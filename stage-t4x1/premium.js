@@ -93,7 +93,7 @@
     var v = { x: 0, y: 0, s: 1 }, sel = null, ptr = {}, pinch = null, drag = null, moved = false;
     var b = { x0: 1e12, y0: 1e12, x1: -1e12, y1: -1e12 };
     areas.forEach(function (a) { a.m.forEach(function (m) { b.x0 = Math.min(b.x0, m[0]); b.x1 = Math.max(b.x1, m[0]); b.y0 = Math.min(b.y0, m[1]); b.y1 = Math.max(b.y1, m[1]); }); }); pts.forEach(function (q) { b.x0 = Math.min(b.x0, q.m[0]); b.x1 = Math.max(b.x1, q.m[0]); b.y0 = Math.min(b.y0, q.m[1]); b.y1 = Math.max(b.y1, q.m[1]); });
-    function size() { var w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; } return [w, h]; }
+    function size() { var w = cv.clientWidth, h = cv.clientHeight, W = Math.round(w * dpr), H = Math.round(h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return [w, h]; }
     function fit() { var z = size(); v.x = (b.x0 + b.x1) / 2; v.y = (b.y0 + b.y1) / 2; v.s = Math.min(z[0] / (b.x1 - b.x0 + 200), z[1] / (b.y1 - b.y0 + 200)); draw(); }
     function toS(m) { var z = size(); return [(m[0] - v.x) * v.s + z[0] / 2, (m[1] - v.y) * v.s + z[1] / 2]; }
     function draw() {
