@@ -1,0 +1,351 @@
+[
+ {
+  "image": "/downloads/image-87e23224.jpg",
+  "name_ar": "شريط المطار",
+  "measured_area_m2": 717183.49,
+  "matched_data_zone": "شريط المطار",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-c661bc31.jpg",
+  "name_ar": "مجاورة ٤ كمبوند روتس شركة الرائد",
+  "measured_area_m2": 70619.41,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-36056e22.jpg",
+  "name_ar": "المجاورة ٥ كمبوند كنان شركة ابني",
+  "measured_area_m2": 247744.55,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-a16ebf06.jpg",
+  "name_ar": "اسكان عمارات",
+  "measured_area_m2": 99216.75,
+  "matched_data_zone": "إسكان عمارات",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-f7793448.jpg",
+  "name_ar": "الشمالية 214",
+  "measured_area_m2": 193398.02,
+  "matched_data_zone": "214 الشمالية",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-dd23e7da.jpg",
+  "name_ar": "الوسطى 214",
+  "measured_area_m2": 365953.37,
+  "matched_data_zone": "214 الوسطى",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-23bd10c1.jpg",
+  "name_ar": "الجنوبية 214",
+  "measured_area_m2": 343039.51,
+  "matched_data_zone": "214 الجنوبية",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-be0f8d7d.jpg",
+  "name_ar": "الحي الاول فيلات",
+  "measured_area_m2": 361807.05,
+  "matched_data_zone": "فيلات الحي الأول",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-34c311da.jpg",
+  "name_ar": "العائلي الاول",
+  "measured_area_m2": 265636.45,
+  "matched_data_zone": "عائلي أول",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-aa95eb88.jpg",
+  "name_ar": "العائلي الثانى",
+  "measured_area_m2": 169245.21,
+  "matched_data_zone": "عائلي ثاني",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-7c0d1b9d.jpg",
+  "name_ar": "الاقتصادي",
+  "measured_area_m2": 196692.49,
+  "matched_data_zone": "الاقتصادي",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-76bac3c7.jpg",
+  "name_ar": "ابني بيتك مرحلة ثانية",
+  "measured_area_m2": 255305.56,
+  "matched_data_zone": "ابني بيتك ثانية",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-80c1ff4b.jpg",
+  "name_ar": "الحي الثالث فيلات",
+  "measured_area_m2": 155925.75,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-00b2f352.jpg",
+  "name_ar": "المستثمر الصغير القديم",
+  "measured_area_m2": 28221.23,
+  "matched_data_zone": "المستثمر القديم",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-f6fe1a13.jpg",
+  "name_ar": "المستثمر الصغير الجديد",
+  "measured_area_m2": 35956.38,
+  "matched_data_zone": "المستثمر الجديد",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-60e31530.jpg",
+  "name_ar": "منطقة ١٥٥ فدان",
+  "measured_area_m2": 223408.11,
+  "matched_data_zone": "فيلات 55 فدان (name/size to confirm)",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-910be7f0.jpg",
+  "name_ar": "كمبوند جوانا شركة سيدرا",
+  "measured_area_m2": 27447.71,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-2547bd05.jpg",
+  "name_ar": "كمبوند جاردن سيتي ٣ ABC",
+  "measured_area_m2": 60072.08,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-b4ebd2f6.jpg",
+  "name_ar": "منطقة المصانع",
+  "measured_area_m2": 399277.19,
+  "matched_data_zone": "المصانع",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-6e99d2bd.jpg",
+  "name_ar": "١٣٨ عمارة",
+  "measured_area_m2": 465514.53,
+  "matched_data_zone": "138 عمارة",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-71f20317.jpg",
+  "name_ar": "المخازن",
+  "measured_area_m2": 228181.58,
+  "matched_data_zone": "المخازن",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-be418ef4.jpg",
+  "name_ar": "نادي B-Valley جاردن سيتي",
+  "measured_area_m2": 74524.58,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-582a2440.jpg",
+  "name_ar": "٥٠ عمارة",
+  "measured_area_m2": 89928.68,
+  "matched_data_zone": "50 عمارة",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-d13e6d03.jpg",
+  "name_ar": "٤١ عمارة",
+  "measured_area_m2": 106245.26,
+  "matched_data_zone": "41 عمارة",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-d8d6b73d.jpg",
+  "name_ar": "مجاورة ٣",
+  "measured_area_m2": 161166.89,
+  "matched_data_zone": "مجاورة 3 (2 screenshots, same name: check)",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-dd5e9543.jpg",
+  "name_ar": "ابني بيتك مرحلة ثالثة",
+  "measured_area_m2": 249590.95,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-7da58141.jpg",
+  "name_ar": "منازل اسكان اجتماعي اول",
+  "measured_area_m2": 139167.83,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-bbe4b0fb.jpg",
+  "name_ar": "١٢٧ فدان بيت الوطن",
+  "measured_area_m2": 35483.6,
+  "matched_data_zone": "127 فدان lands (hull 21903)",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-594169b6.jpg",
+  "name_ar": "مجاورة ٧",
+  "measured_area_m2": 168904.735,
+  "matched_data_zone": "مجاورة 7 (picture shows school+mosque block; caption fits)",
+  "match_confidence": "owner re-sent with exact caption 11:30pm",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-ac265875.jpg",
+  "name_ar": "مجاورة ٣",
+  "measured_area_m2": 278776.18,
+  "matched_data_zone": "مجاورة 3 (2nd screenshot, same name: check)",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-c0cf811a.jpg",
+  "name_ar": "UNNAMED (278776.18; my ٨ guess was wrong)",
+  "measured_area_m2": 160458.09,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false,
+  "measured_area_m2_read_from_file": 278776.18
+ },
+ {
+  "image": "/downloads/image-7aed571c.jpg",
+  "name_ar": "UNCAPTIONED",
+  "measured_area_m2": 85733.68,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false,
+  "measured_area_m2_read_from_file": 160458.09,
+  "note": "duplicate of ac265875"
+ },
+ {
+  "image": "/downloads/image-e24cae9c.jpg",
+  "name_ar": "UNCAPTIONED",
+  "measured_area_m2": 195184.41,
+  "matched_data_zone": null,
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false,
+  "measured_area_m2_read_from_file": 85733.68
+ },
+ {
+  "image": "/downloads/image-c716c2ce.jpg",
+  "name_ar": "مجاورة ١٠",
+  "measured_area_m2": 139320.79,
+  "matched_data_zone": null,
+  "match_confidence": "owner re-sent with exact caption 11:30pm",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false,
+  "measured_area_m2_read_from_file": 195184.41
+ },
+ {
+  "image": "/downloads/image-f761bfce.jpg",
+  "name_ar": "مجاورة ٩",
+  "measured_area_m2": 1093203.98,
+  "matched_data_zone": null,
+  "match_confidence": "owner re-sent with exact caption 11:30pm",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false,
+  "measured_area_m2_read_from_file": 139320.79
+ },
+ {
+  "image": "/downloads/image-54c6b194.jpg",
+  "name_ar": "مدينة بي جاردن سيتي، شركة Abc العقارية",
+  "measured_area_m2": 1093203.98,
+  "matched_data_zone": "none (no plot data)",
+  "match_confidence": "provisional",
+  "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
+  "owner_confirmed": false,
+  "measured_area_m2_read_from_file": 1093203.98
+ },
+ {
+  "image": "/downloads/image-7a0cc443.jpg",
+  "name_ar": "مجاورة ٦",
+  "measured_area_m2": 140060.749,
+  "matched_data_zone": "مجاورة 6 (to verify; hull 87756)",
+  "match_confidence": "owner caption, replaces 4cd1ba0c",
+  "source": "owner screenshot, parent relay 11:30pm",
+  "owner_confirmed": false
+ },
+ {
+  "image": "/downloads/image-6250dc0c.jpg",
+  "name_ar": "مجاورة ٨",
+  "measured_area_m2": 273846.7214,
+  "matched_data_zone": "مجاورة 8 (hull 219896; to verify)",
+  "match_confidence": "owner caption",
+  "source": "owner screenshot re-sent, parent relay 11:32pm",
+  "owner_confirmed": false
+ }
+]

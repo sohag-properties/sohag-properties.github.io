@@ -1,0 +1,1 @@
+Owner-taught zone registry (from his DWG-viewer screenshots, Nov 28 2026). All owner_confirmed=false until he confirms. Internal only, not part of the app; kept on this branch so GitHub Pages does not serve it.
