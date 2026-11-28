@@ -25,3 +25,7 @@ mj_candidates.json: zones derived from the drawing's "مج N" labels (11 to 51).
 ## Owner-taught: مجاورة 36 (voice 2026-11-29 00:17, relayed by main)
 - مجاورة 36 is إسكان اجتماعي (social-housing buildings, 90 m2 units). Owner says the app already classifies it so.
 - App check (not changed): the app has BOTH. LOCATION_META "عماير مجاورة 36" = إسكان اجتماعي 90م, listed in the الإسكان الاجتماعي group (index.html ~2049 and ~2165, same in stage and mgr pages). AND "مجاورة 36" as a land zone "متميز غير مرفق (500م)": admin dropdown (~889), the filter list "المجاورات المتميزة تحت الترفيق" (~1383) and the land group "أراضي متميز — غير مرفقة / تحت الترفيق" (~2131). Not in the map data (premium_map / stage have no مجاورة 36).
+
+## Owner measurements (his own, from his CAD screenshots)
+- مجاورة 6, plot 88: area 630.0000 m2, perimeter 102.0000 (photo 2026-11-29 01:04). Matches the drawing rectangle (630.0).
+- مجاورة 8, plot 1: 459.333 (his CAD measure). Drawing rectangle gives 459.97.
