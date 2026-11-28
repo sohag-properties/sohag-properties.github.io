@@ -35,3 +35,7 @@ mj_candidates.json: zones derived from the drawing's "مج N" labels (11 to 51).
 The area rule is about each مجاورة's AVERAGE area. Single plots differ by a metre or two. Use the zone average as the sanity check, not each plot.
 ## Passage (ممر) rule (owner, 01:07)
 A ممر is the green strip between a row of plots on one side and a row on the other. A corner plot whose side faces a green strip = "ناصية ممر" + sides in his order (قبلية/بحرية first, then غربية/شرقية). Example: zone 3 plot 18 = ناصية ممر قبلية غربية; plot 13 = ناصية ممر بحرية غربية.
+
+## Side order in names (owner, 2026-11-29 01:21)
+- ناصية ممر: start from the STREET side (facing the street), then the passage side. 9/10 = غربية قبلية; 3/18 = قبلية غربية.
+- ناصية صريحة: بحرية/قبلية first, then شرقية/غربية. Example: بحرية شرقية (he corrected plot 15 from شرقية بحرية).
