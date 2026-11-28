@@ -1,0 +1,34 @@
+/* ترتيب الشريط العلوي (staging): أضف عقارك كبير، بريميوم/نبّهني/الألوان متساويين، الشركات في شريط التبويبات، حاسبة الميزانية مخفية. */
+(function () {
+  'use strict';
+  function txt(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function find(kids, re) { return kids.filter(function (c) { return re.test(txt(c)); })[0]; }
+  var BTN = 'display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;height:44px;border-radius:12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;padding:0 6px;margin:0';
+  function run() {
+    var hdr = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!hdr || hdr.getAttribute('data-lay')) return !!(hdr && hdr.getAttribute('data-lay'));
+    var kids = Array.prototype.slice.call(hdr.children);
+    var ent = find(kids, /أضف عقارك/), prem = find(kids, /بريميوم/), comp = find(kids, /الشركات/), alertB = find(kids, /نبّهني/), pal = kids.filter(function (c) { return c.querySelector && c.querySelector('#themePaletteDropdown'); })[0];
+    if (!ent || !prem || !comp || !alertB || !pal) return false;
+    hdr.setAttribute('data-lay', '1'); hdr.style.cssText += ';width:100%;flex-direction:column;align-items:stretch;gap:8px';
+    var wrap = document.createElement('div'); wrap.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px'; wrap.id = 'hdrMain';
+    ent.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;height:54px;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin:0;background:linear-gradient(90deg,#c9a24a,#f0d27a);color:#0b1626;box-shadow:0 4px 14px #0006';
+    var row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%';
+    var STY = BTN + ';background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99';
+    prem.style.cssText = BTN + ';background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0'; prem.className = '';
+    alertB.style.cssText = STY; alertB.className = '';
+    var pb = pal.querySelector('button'); pb.style.cssText = STY; pb.className = ''; var sp = pb.querySelector('span'); if (sp) { sp.className = ''; sp.textContent = 'الألوان'; }
+    pal.style.cssText = 'position:relative;width:100%';
+    row.appendChild(prem); row.appendChild(alertB); row.appendChild(pal);
+    wrap.appendChild(ent); wrap.appendChild(row); hdr.insertBefore(wrap, hdr.firstChild);
+    // الشركات تروح شريط التبويبات مكان فرصة
+    var tabs = document.getElementById('tab-opportunity'); tabs = tabs && tabs.parentNode;
+    if (tabs) {
+      comp.style.cssText = 'background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;border:0;border-radius:12px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap;flex:none;margin:0';
+      comp.className = ''; comp.textContent = '🏢 الشركات';
+      tabs.insertBefore(comp, tabs.firstChild);
+    }
+    var calc = document.getElementById('tab-calculator'); if (calc) calc.style.display = 'none';
+    return true;
+  }
+  var n = 0, t = setInterval(function () { if (run() || ++n > 60) clearInterval(t); }, 250);
+})();
