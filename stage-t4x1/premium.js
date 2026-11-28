@@ -131,14 +131,11 @@
   function cmJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return fetch('../' + u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }); }
   function cmChunk(k) { return CMC[k] || (CMC[k] = cmJSON('citymap/c/' + k + '.json').catch(function () { return { f: [], t: [] }; })); }
   function premCallout(ctx, W, H, it, sel, X, Y, sc, inside, MAPM) {
-    var u = Math.max(0.8, Math.min(1.3, W / 640)), tmp = document.createElement('div'); tmp.innerHTML = window.premSpecHtml(it.sp, it.area);
-    var tEl = tmp.querySelector('div[style*="font-size:14px"]'), yEl = tmp.querySelector('div[style*="font-weight:800;margin-top:4px"]');
-    var L = [{ t: 'قطعة رقم ' + it.num, f: 28, c: '#2a1a00', w: 900 }];
-    if (it.ar) L.push({ t: 'المساحة: ' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²', f: 22, c: '#2a1a00', w: 900 });
-    if (tEl) L.push({ t: tEl.textContent, f: 18, c: '#3b2600', w: 800 });
-    if (yEl) L.push({ t: yEl.textContent.replace(' (تحت الترفيق)', ''), f: 15, c: '#4a3200', w: 700 });
+    var u = Math.max(0.8, Math.min(1.3, W / 640)), FF = "'Cairo', sans-serif";
+    var L = [{ t: 'قطعة رقم ' + it.num, f: 26, c: '#e6c36a', w: 900 }, { t: it.area, f: 17, c: '#ffffff', w: 700 }];
+    if (it.ar) L.push({ t: 'المساحة: ' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²', f: 19, c: '#ffffff', w: 800 });
     var pad = 12 * u, bw = 0, bh = pad, i;
-    L.forEach(function (l) { ctx.font = l.w + ' ' + (l.f * u) + 'px sans-serif'; l.W = ctx.measureText(l.t).width; bw = Math.max(bw, l.W); l.y = bh + l.f * u * 0.62; bh += l.f * u * 1.35; });
+    L.forEach(function (l) { ctx.font = l.w + ' ' + (l.f * u) + 'px ' + FF; l.W = ctx.measureText(l.t).width; bw = Math.max(bw, l.W); l.y = bh + l.f * u * 0.62; bh += l.f * u * 1.35; });
     bw += pad * 2; bh += pad * 0.4;
     var bb = [1e12, 1e12, -1e12, -1e12]; sel.p.forEach(function (q) { var x = X(q[0]), y = Y(q[1]); bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)]; });
     var m = 14 * u, top = 58 * u, xs = [m, (W - bw) / 2, W - bw - m], ys = [top, (H - bh) / 2, H - bh - m], cand = [];
@@ -157,16 +154,16 @@
     var sx = ex, sy = ey, t0 = 0; while (t0 < len && sx > bx - 2 && sx < bx + bw + 2 && sy > by - 2 && sy < by + bh + 2) { t0 += 2; sx = ex + ux * t0; sy = ey + uy * t0; }
     var tx = ax, ty = ay, wx0 = 0; for (var t1 = len; t1 > 0; t1 -= 2) { var px = ex + ux * t1, py = ey + uy * t1; var wx = (px - W / 2) / sc, wy = (H / 2 - py) / sc; tx = px; ty = py; if (!inside(wx + (it.x || 0), wy + (it.y || 0), sel.p)) break; }
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
-    ctx.strokeStyle = '#7a5a12'; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#0e1b2e'; ctx.lineWidth = 6 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
     var hl = 20 * u, px1 = -uy, py1 = ux, h1 = [tx - ux * hl + px1 * hl * 0.5, ty - uy * hl + py1 * hl * 0.5], h2 = [tx - ux * hl - px1 * hl * 0.5, ty - uy * hl - py1 * hl * 0.5];
-    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(h1[0], h1[1]); ctx.lineTo(h2[0], h2[1]); ctx.closePath(); ctx.fillStyle = '#7a5a12'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * u; ctx.stroke(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(h1[0], h1[1]); ctx.lineTo(h2[0], h2[1]); ctx.closePath(); ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = '#0e1b2e'; ctx.lineWidth = 2 * u; ctx.stroke(); ctx.fill();
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 12 * u; ctx.shadowOffsetY = 3 * u;
-    var g = ctx.createLinearGradient(bx, by, bx, by + bh); g.addColorStop(0, '#f6dd85'); g.addColorStop(1, '#d4a937'); ctx.fillStyle = g;
+    var g = ctx.createLinearGradient(bx, by, bx, by + bh); g.addColorStop(0, '#1d3354'); g.addColorStop(1, '#0e1b2e'); ctx.fillStyle = g;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 12 * u); else ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.restore();
-    ctx.strokeStyle = '#7a5a12'; ctx.lineWidth = 2.5 * u; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 12 * u); else ctx.rect(bx, by, bw, bh); ctx.stroke();
+    ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 12 * u); else ctx.rect(bx, by, bw, bh); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    L.forEach(function (l) { ctx.font = l.w + ' ' + (l.f * u) + 'px sans-serif'; ctx.fillStyle = l.c; ctx.fillText(l.t, bx + bw / 2, by + l.y); });
+    L.forEach(function (l) { ctx.font = l.w + ' ' + (l.f * u) + 'px ' + FF; ctx.fillStyle = l.c; ctx.fillText(l.t, bx + bw / 2, by + l.y); });
   }
   function plotDraw(it, cv) {
     if (!cv) return; var MAPM = window.__premMode === 'map'; var OV = cv.getAttribute('data-ov') === '1', R = MAPM ? (OV ? Math.min(420, Math.max(150, 110 * cv.width / cv.height)) : 150) : (OV ? Math.min(200, Math.max(62, 45 * cv.width / cv.height)) : 62), cx = it.x, cy = it.y;
@@ -191,7 +188,7 @@
         ctx.lineJoin = 'round'; ctx.strokeStyle = MAPM ? '#ffffff99' : '#8a8f98'; ctx.lineWidth = MAPM ? 1.2 : 2; ctx.beginPath();
         feats.forEach(function (f) { f.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); });
         ctx.stroke();
-        if (sel && MAPM) { selCol = (window.__premSel && (window.__premAreas || []).filter(function (a) { return a.name === window.__premSel.area; })[0] || { c: '#0f9d8a' }).c; } if (sel) { ctx.beginPath(); sel.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); if (OV) { ctx.save(); ctx.shadowColor = '#f6dd85'; ctx.shadowBlur = 22; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9; ctx.stroke(); ctx.restore(); } ctx.fillStyle = MAPM ? '#e11d48' : '#0f9d8a'; ctx.fill(); ctx.strokeStyle = MAPM ? '#111827' : '#065f53'; ctx.lineWidth = MAPM ? 3.5 : 4; ctx.stroke(); }
+        if (sel && MAPM) { selCol = (window.__premSel && (window.__premAreas || []).filter(function (a) { return a.name === window.__premSel.area; })[0] || { c: '#0f9d8a' }).c; } if (sel) { ctx.beginPath(); sel.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); ctx.fillStyle = MAPM ? '#7a3b12' : '#0f9d8a'; ctx.fill(); ctx.strokeStyle = OV ? 'rgba(255,255,255,.9)' : (MAPM ? '#111827' : '#065f53'); ctx.lineWidth = OV ? 2 : (MAPM ? 3.5 : 4); ctx.stroke(); }
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         texts.forEach(function (t) { if (!/^[0-9]+$/.test(t.s.trim())) return; if (sel && OV && t.s.trim() === String(it.num) && inside(t.x, t.y, sel.p)) return; var fs = MAPM ? Math.max(8, Math.min(13, t.h * sc * 0.8)) : Math.max(11, Math.min(20, t.h * sc * 0.9)); ctx.font = '600 ' + fs + 'px sans-serif'; ctx.fillStyle = MAPM ? '#6b728099' : '#6b7280'; ctx.fillText(t.s.trim(), X(t.x), Y(t.y)); });
         if (sel && OV) { premCallout(ctx, W, H, it, sel, X, Y, sc, inside, MAPM); }
