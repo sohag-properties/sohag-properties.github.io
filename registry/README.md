@@ -10,3 +10,14 @@ mj_candidates.json: zones derived from the drawing's "مج N" labels (11 to 51).
 - Some plots (corner, parking) differ by a metre or two.
 - Do not change these rules. Use them as a sanity check on every area produced; flag any plot far from 276 (210 in 22/23).
 - Bug found 00:09: plot area must come from the plots-layer rectangle (layer 1), not the "smallest outline around the label" (plot 49/115 gave 169.87 instead of 276.2).
+
+## Owner-taught classification of مجاورات (voice 2026-11-29 00:15, automatic transcript, some words "to confirm")
+- 11 to 17: متميز غير مرفق (premium, unserviced). Plots really 500s and 600s m2. Sizes of 11 to 15 are correct per owner (area owner_confirmed still false until he measures).
+- 18 to 21: بيت الوطن "الأكثر تميزا", mixed areas, average about 500.
+- 22 and 23: average 210 m2, متوسط غير مرفق.
+- 24 and 25: 276 m2 average, unserviced so far.
+- 26 to 35: متوسط واجتماعي مرفق (serviced), mostly paid up (installments paid, or cash and settled).
+- 37 to 44: متميز غير مرفق, big plots 500s and 600s (not all measured by him).
+- 45 to 49: متوسط غير مرفق, one installment paid. 49 = 276 consistent.
+- 36: not mentioned, to ask. 
+- Cross-check with app admin dropdown (index.html ~line 873-905): 11-17 listed "متميز تحت الترفيق" (11 = 500/600, 12-13 = 500, 14-17 = 600) vs owner "غير مرفق" (wording differs, to confirm); 36-44 "متميز غير مرفق (500م)" (so 36 IS in the app, as premium unserviced 500); 18-21 "بيت الوطن أكثر تميزاً (500م)"; 3,6,7,8,9,10 premium serviced. Dropdown has no entries for 22-35 and 45-49.
