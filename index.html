@@ -5362,6 +5362,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     window.switchTab = wrapped;
   }
   window.addEventListener('popstate', function(){
+    if (window.__wsBack && window.__wsBack()) return;
     if (navSkipPop) { navSkipPop = false; return; }
     var top = navStack.pop();
     navApplying = true;
@@ -6029,5 +6030,6 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
 <script src="numhint.js?v=1"></script>
-<script src="wholesale.js?v=1"></script>
+<script src="wholesale.js?v=2"></script>
+<script src="layout.js?v=2"></script>
 </body></html>

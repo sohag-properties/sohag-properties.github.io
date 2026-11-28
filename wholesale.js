@@ -1,4 +1,4 @@
-/* "سوق الجملة": محلات تجارية + تلاجات. البيانات من wholesale_public()، والإضافة من لوحة الإدارة (جلسة السحابة). */
+/* "سوق الجملة": محلات تجارية + تلاجات. staging فقط. البيانات من wholesale_public()، والإضافة من لوحة الإدارة (جلسة السحابة). */
 (function () {
   'use strict';
   var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co', KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE', PHONE = '01112303616';
@@ -10,15 +10,21 @@
   var IN = 'width:100%;box-sizing:border-box;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:10px;padding:10px;font-size:14px;margin:4px 0 8px';
   var D = [], M = [], mode = 'ws', curMall = null, TITLE = '🏪 سوق الجملة', tab = 'shop', admin = false, tok = null, edit = null;
   function root() { var m = document.getElementById('wsModal'); if (!m) { m = document.createElement('div'); m.id = 'wsModal'; m.style.cssText = 'position:fixed;inset:0;z-index:9985;background:#0b1626;overflow:auto;direction:rtl;color:#fff;display:none'; document.body.appendChild(m); } return m; }
-  window.wsClose = function () { root().style.display = 'none'; document.body.style.overflow = ''; };
+  var hist = false, skipPop = false;
+  function layerOpen() { var m = document.getElementById('wsModal'); return !!m && m.style.display !== 'none' && m.style.display !== ''; }
+  function setHash(h) { try { history.replaceState(history.state, '', location.pathname + location.search + (h || '')); } catch (e) { } }
+  function pushLayer() { if (hist) { setHash('#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); return; } try { history.pushState({ ws: 1 }, '', location.pathname + location.search + '#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); hist = true; } catch (e) { } }
+  function hide() { root().style.display = 'none'; document.body.style.overflow = ''; }
+  window.wsClose = function () { hide(); if (hist) { hist = false; skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } setHash(''); };
+  window.__wsBack = function () { if (skipPop) { skipPop = false; setHash(''); return true; } if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; } hist = false; return false; };
   function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  window.wsOpen = function () { mode = 'ws'; TITLE = '🏪 سوق الجملة'; load(); };
-  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); };
+  window.wsOpen = function (k) { mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
+  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); pushLayer(); };
   function load() {
     shell('<div style="' + C + '">...</div>');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).catch(function () { return null; }).then(function (t) {
-      tok = t; admin = !!t;
+      tok = t; admin = !!t && (typeof isAdminMode !== 'undefined' && isAdminMode === true);
       return Promise.all([admin ? rpc('admin_wholesale_list', {}, tok) : rpc('wholesale_public'), admin ? rpc('admin_malls_list', {}, tok) : rpc('malls_public')]).then(function (r) { D = r[0]; M = r[1]; draw(); });
     }).catch(function () { shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); });
   }
@@ -38,7 +44,7 @@
     return '<a target="_blank" rel="noopener" href="' + esc(u) + '" style="' + B + '">▶ مشاهدة الفيديو</a>'; }
   window.wsVid = function (id) { var e = document.getElementById('wsv' + id); if (!e) return; if (e.dataset.on) { e.innerHTML = ''; e.dataset.on = ''; return; } var it = D.filter(function (x) { return x.id === id; })[0]; e.innerHTML = embed(it.video); e.dataset.on = '1'; };
   window.wsZoom = function (id, i) { var it = D.filter(function (x) { return x.id === id; })[0], z = document.createElement('div'); z.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#000e;display:flex;align-items:center;justify-content:center'; z.onclick = function () { z.remove(); }; z.innerHTML = '<img src="data:image/jpeg;base64,' + it.images[i] + '" style="max-width:100%;max-height:100%">'; document.body.appendChild(z); };
-  window.wsTab = function (k) { tab = k; edit = null; draw(); };
+  window.wsTab = function (k) { tab = k; edit = null; draw(); if (hist) setHash('#ws' + (k === 'fridge' ? '-fridge' : '')); };
   function wsProblems(o) {
     var m = [], shop = o.kind === 'shop', a = Number(o.area), p = Number(o.price), ins = o.pay === 'inst';
     if (!o.num || !String(o.num).trim()) m.push('رقم ' + (shop ? 'المحل' : 'التلاجة'));
@@ -100,13 +106,13 @@
   window.mallEdit = function (id) {
     var m = id ? M.filter(function (x) { return x.id === id; })[0] : {}; MF = m;
     function f(l, i, v, t, ph) { return '<label style="font-size:13px;color:#cbd5e1">' + l + '</label><input id="' + i + '" type="' + (t || 'text') + '" value="' + esc(v == null ? '' : v) + '" placeholder="' + (ph || '') + '" style="' + IN + '">'; }
-    shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:8px">' + (id ? 'تعديل مول' : 'إضافة مول') + '</div>' + f('اسم المول', 'mlName', m.name) + f('المكان (اختياري)', 'mlLoc', m.location, 'text', 'فين المول') + f('مساحة المول م² (اختياري)', 'mlArea', m.area, 'number') + f('خط العرض (اختياري)', 'mlLat', m.lat, 'number', 'مثال 26.55') + f('خط الطول (اختياري)', 'mlLng', m.lng, 'number', 'مثال 31.69') + f('ملاحظات للإدارة (اختياري)', 'mlNote', m.note) + '<div id="mlErr" style="color:#fca5a5;font-size:13px;min-height:16px"></div><div style="display:flex;gap:8px"><button onclick="mallSave()" style="' + B + ';flex:1">حفظ</button>' + (id ? '<button onclick="mallDel()" style="' + B2 + ';color:#fca5a5">حذف</button>' : '') + '<button onclick="draw_ws()" style="' + B2 + '">رجوع</button></div></div>');
+    shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:8px">' + (id ? 'تعديل مول' : 'إضافة مول') + '</div>' + f('اسم المول', 'mlName', m.name) + (id ? f('المكان (اختياري)', 'mlLoc', m.location, 'text', 'فين المول') + f('مساحة المول م² (اختياري)', 'mlArea', m.area, 'number') + f('ملاحظات للإدارة (اختياري)', 'mlNote', m.note) : '<div style="font-size:12px;color:#94a3b8;margin:-2px 0 8px">اكتب اسم المول بس. المكان والمساحة تتضافوا بعدين من تعديل المول.</div>') + '<div id="mlErr" style="color:#fca5a5;font-size:13px;min-height:16px"></div><div style="display:flex;gap:8px"><button onclick="mallSave()" style="' + B + ';flex:1">حفظ</button>' + (id ? '<button onclick="mallDel()" style="' + B2 + ';color:#fca5a5">حذف</button>' : '') + '<button onclick="draw_ws()" style="' + B2 + '">رجوع</button></div></div>');
   };
   function nn(i) { var e = document.getElementById(i), x = e ? parseFloat(e.value) : NaN; return isNaN(x) ? null : x; }
   function tv(i) { var e = document.getElementById(i); return e ? e.value.trim() : ''; }
   window.mallSave = function () {
     var n = tv('mlName'), err = document.getElementById('mlErr'); if (n.length < 2) { err.textContent = 'اكتب اسم المول'; return; }
-    rpc('admin_mall_save', { p_id: MF.id || null, p_name: n, p_location: tv('mlLoc') || null, p_lat: nn('mlLat'), p_lng: nn('mlLng'), p_area: nn('mlArea'), p_note: tv('mlNote') || null }, tok)
+    rpc('admin_mall_save', { p_id: MF.id || null, p_name: n, p_location: MF.id ? (tv('mlLoc') || null) : null, p_lat: MF.id ? (MF.lat == null ? null : MF.lat) : null, p_lng: MF.id ? (MF.lng == null ? null : MF.lng) : null, p_area: MF.id ? nn('mlArea') : null, p_note: MF.id ? (tv('mlNote') || null) : null }, tok)
       .then(function (r) { if (r && r.existing) { err.textContent = 'المول ده متسجل قبل كده، اختاره من القايمة'; curMall = r.id; return refresh().then(function () { setTimeout(draw, 1200); }); } return refresh().then(function () { curMall = r.id; draw(); }); })
       .catch(function () { err.textContent = 'تعذر الحفظ (اسم مكرر أو لازم تكون داخل بحساب الإدارة)'; });
   };
@@ -179,15 +185,57 @@
     rpc('admin_wholesale_delete', { p_id: id }, tok).then(refresh).then(draw).catch(function () { alert('تعذر الحذف'); });
   };
   (function btn() {
+    var CLS = 'section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer';
     function add() {
       if (document.getElementById('wsBtn')) return true;
-      var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return false;
-      var kids = Array.prototype.slice.call(h.children), prem = kids.filter(function (c) { return /بريميوم/.test(c.textContent || ''); })[0];
-      var b = document.createElement('button'); b.id = 'wsBtn'; b.type = 'button'; b.onclick = window.wsOpen;
-      b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer'; b.textContent = '🏪 سوق الجملة';
-      var after = prem || kids[1]; if (after && after.nextSibling) h.insertBefore(b, after.nextSibling); else h.appendChild(b);
+      var anchor = document.querySelector('#flexibleMenuDrawer button[onclick*="selectSectionFromDrawer(\'factories\')"]'); if (!anchor) return false;
+      var b = document.createElement('button'); b.id = 'wsBtn'; b.type = 'button'; b.className = CLS.replace('section-managed-el ', '');
+      b.onclick = function () { try { if (typeof toggleFlexibleMenuDrawer === 'function') toggleFlexibleMenuDrawer(); } catch (e) { } window.wsOpen(); };
+      b.innerHTML = '<span>🏪</span> سوق الجملة'; anchor.insertAdjacentElement('afterend', b);
       return true;
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 250);
   })();
+  /* بطاقة تلاجة/محل في قائمة أحدث العروض بالصفحة الرئيسية */
+  (function home() {
+    var items = null, busy = false;
+    function cardHtml(it) {
+      var fr = it.kind === 'fridge', img = (it.images || [])[0], t = (fr ? 'تلاجة رقم ' : 'محل رقم ') + esc(it.num) + (it.activity ? ' - ' + esc(it.activity) : fr ? ' - فاكهة' : '');
+      return '<div id="wsHomeCard' + it.id + '" data-wshome="1" onclick="wsOpen(\'' + it.kind + '\')" class="bg-white rounded-2xl border-2 border-amber-300 shadow-md overflow-hidden cursor-pointer" style="direction:rtl">' +
+        (img ? '<div style="position:relative"><img src="data:image/jpeg;base64,' + img + '" style="width:100%;height:190px;object-fit:cover;display:block"><span style="position:absolute;top:10px;right:10px;background:#0b1626;color:#e6c36a;font-weight:900;font-size:12px;border-radius:10px;padding:4px 10px">🏪 سوق الجملة</span></div>' : '') +
+        '<div style="padding:12px"><div style="font-weight:900;font-size:16px;color:#0b1626">' + t + '</div><div style="font-size:12px;color:#475569;margin-top:4px">المساحة: ' + Number(it.area) + ' م²' + (it.negotiable === false ? ' • غير قابل للتفاوض' : it.negotiable ? ' • قابل للتفاوض' : '') + '</div>' +
+        '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;color:#047857;font-size:17px">' + money(it.price) + '</span><span style="background:#e6c36a;color:#0b1626;font-weight:900;font-size:12px;border-radius:10px;padding:6px 12px">شوف التفاصيل ◀</span></div></div></div>';
+    }
+    function hbCard(it) {
+      var fr = it.kind === 'fridge', im = (it.images || [])[0], t = (fr ? 'تلاجة رقم ' : 'محل رقم ') + esc(it.num) + (it.activity ? ' - ' + esc(it.activity) : fr ? ' - فاكهة' : '');
+      return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-wshb="1" onclick="wsOpen(\'' + it.kind + '\')"><div class="hb-ph bg-slate-200">' + (im ? '<img src="data:image/jpeg;base64,' + im + '" decoding="async" alt="">' : '') + '<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">🏪 سوق الجملة</span></div>' +
+        '<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5"><span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">سوق الجملة - سوهاج الجديدة</span><span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">' + Number(it.area) + ' م²</span></div>' +
+        '<div class="hb-t text-sm font-black text-navy-900 leading-snug">' + t + '</div><div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">' + money(it.price) + '</span></div></div></div>';
+    }
+    function injectHome() {
+      var row = document.querySelector('#homeBlocks .hb-row[data-k="latest"]'); if (!row || !items) return;
+      if (row.querySelector('[data-wshb]')) return;
+      items.slice().reverse().forEach(function (it) { row.insertAdjacentHTML('afterbegin', hbCard(it)); });
+      var dots = document.querySelector('#homeBlocks .hb-dots[data-k="latest"]'); if (dots) items.forEach(function () { dots.insertAdjacentHTML('beforeend', '<b class="w-1.5 h-1.5 rounded-full bg-slate-300"></b>'); });
+    }
+    function inject() {
+      var g = document.getElementById('propertiesGrid'); if (!g || !items) return;
+      var show = typeof currentTab !== 'undefined' && currentTab === 'latest';
+      var have = g.querySelectorAll('[data-wshome]');
+      if (!show) { have.forEach(function (e) { e.remove(); }); return; }
+      if (have.length === items.length) return;
+      have.forEach(function (e) { e.remove(); });
+      items.slice().reverse().forEach(function (it) { g.insertAdjacentHTML('afterbegin', cardHtml(it)); });
+    }
+    function start() {
+      fetch(URL_ + '/rest/v1/rpc/wholesale_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
+        items = (r || []).filter(function (x) { return !x.sold && x.section !== 'mall'; }).sort(function (a, b) { return b.id - a.id; }).slice(0, 3); inject(); injectHome();
+        var hbx = document.getElementById('homeBlocks'); if (hbx) new MutationObserver(function () { injectHome(); }).observe(hbx, { childList: true });
+        var g = document.getElementById('propertiesGrid'); if (g) new MutationObserver(function () { if (busy) return; busy = true; try { inject(); } finally { setTimeout(function () { busy = false; }, 0); } }).observe(g, { childList: true });
+      }).catch(function () { });
+    }
+    if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', function () { setTimeout(start, 300); });
+  })();
+  /* الرجوع للصفحة المفتوحة بعد تحديث الصفحة */
+  window.addEventListener('load', function () { setTimeout(function () { var h = location.hash; if (/^#ws/.test(h)) { setHash(''); window.wsOpen(/fridge/.test(h) ? 'fridge' : null); } else if (h === '#ml') { setHash(''); window.mallOpen(); } }, 900); });
 })();
