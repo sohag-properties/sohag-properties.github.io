@@ -39,3 +39,6 @@ A ممر is the green strip between a row of plots on one side and a row on the 
 ## Side order in names (owner, 2026-11-29 01:21)
 - ناصية ممر: start from the STREET side (facing the street), then the passage side. 9/10 = غربية قبلية; 3/18 = قبلية غربية.
 - ناصية صريحة: بحرية/قبلية first, then شرقية/غربية. Example: بحرية شرقية (he corrected plot 15 from شرقية بحرية).
+
+## 01:42 correction (green strip rule)
+A corner next to a green strip is "ناصية ممر" only if plots exist on the other side of the strip (plots within 8 m past the strip end). If nothing is built beyond it, it is "ناصية صريحة" (code suffix `v`). 607 plots now have a `v` edge; 471 keep a passage edge. The plots that flipped are listed in flipped-passage-to-explicit-2026-11-29.json. Zone 10 plot 131 has only a west street edge, no green edge detected, so it reads "واجهة واحدة" (owner calls it صريحة, pending).
