@@ -23,3 +23,13 @@ Source: owner's video (5:28, Egyptian Arabic) relayed via WhatsApp. Notes below 
 - مجاورة 6 (heard "46" west facade, "69" east facade and corner, "68", "63" corner west-south, "88" north facade).
 - مجاورة 8: plot 76, south facade on the main road facing Venezia compound, near Al Ahly club and services.
 - مجاورة 7: plot 144, clear corner (south-west) facing B Garden city.
+
+# How to find the borders of a مجاورة (owner's second video, Nov 28 2026, 2:45, "حدود كل المجاورات من خلال الخريطة")
+Transcript is automatic; numbers may be misheard.
+- Each مجاورة is separated from the next by a main (dividing) street, sometimes a square (ميدان) between two of them. Example in the video: 11 and 13 have a dividing street, 12 has main streets around it, then 14, 15 (its borders are clear), 16, 17; further down 26, 27, 28, 29, 30, 31, each with a main street between them.
+- The "مج N" label is written once inside its مجاورة.
+- Plot numbers do not repeat inside one مجاورة (numbers repeat only across different مجاورات).
+- He says the same method applies to all the new-city maps in Egypt.
+
+## What was tried on the drawing (Nov 28, not solid)
+The drawing contains plots, gardens and the "مج N" text, but the dividing streets are empty space: there are no road lines or road layer to follow. Attempts: nearest-label cells (catches all real plots but about half extra, leaks into unlabeled neighbours); growing plot blocks across street gaps (zones 3, 9, 10 either split into pieces or merge into one 921-plot block); chaining plots by consecutive numbers (fragments). None separates zones 3, 9 and 10 correctly, so no border for مجاورة 11 to 51 is marked solid. They stay candidates, owner_confirmed=false.
