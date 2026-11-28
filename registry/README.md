@@ -29,3 +29,4 @@ mj_candidates.json: zones derived from the drawing's "مج N" labels (11 to 51).
 ## Owner measurements (his own, from his CAD screenshots)
 - مجاورة 6, plot 88: area 630.0000 m2, perimeter 102.0000 (photo 2026-11-29 01:04). Matches the drawing rectangle (630.0).
 - مجاورة 8, plot 1: 459.333 (his CAD measure). Drawing rectangle gives 459.97.
+- مجاورة 3 (as matched by layout; he did not state the zone), plot 18: area 560.0000 m2, perimeter 96.0000 (photo 2026-11-29 01:05). Matches the drawing rectangle (560.0, 20 x 28 m). Zone 3 itself stays UNCONFIRMED; only this plot's area is his measurement.
