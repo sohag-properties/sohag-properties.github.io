@@ -30,3 +30,8 @@ mj_candidates.json: zones derived from the drawing's "مج N" labels (11 to 51).
 - مجاورة 6, plot 88: area 630.0000 m2, perimeter 102.0000 (photo 2026-11-29 01:04). Matches the drawing rectangle (630.0).
 - مجاورة 8, plot 1: 459.333 (his CAD measure). Drawing rectangle gives 459.97.
 - مجاورة 3 (as matched by layout; he did not state the zone), plot 18: area 560.0000 m2, perimeter 96.0000 (photo 2026-11-29 01:05). Matches the drawing rectangle (560.0, 20 x 28 m). Zone 3 itself stays UNCONFIRMED; only this plot's area is his measurement.
+
+## Area rule clarification (owner, 2026-11-29 01:08)
+The area rule is about each مجاورة's AVERAGE area. Single plots differ by a metre or two. Use the zone average as the sanity check, not each plot.
+## Passage (ممر) rule (owner, 01:07)
+A ممر is the green strip between a row of plots on one side and a row on the other. A corner plot whose side faces a green strip = "ناصية ممر" + sides in his order (قبلية/بحرية first, then غربية/شرقية). Example: zone 3 plot 18 = ناصية ممر قبلية غربية; plot 13 = ناصية ممر بحرية غربية.
