@@ -21,3 +21,7 @@ mj_candidates.json: zones derived from the drawing's "مج N" labels (11 to 51).
 - 45 to 49: متوسط غير مرفق, one installment paid. 49 = 276 consistent.
 - 36: not mentioned, to ask. 
 - Cross-check with app admin dropdown (index.html ~line 873-905): 11-17 listed "متميز تحت الترفيق" (11 = 500/600, 12-13 = 500, 14-17 = 600) vs owner "غير مرفق" (wording differs, to confirm); 36-44 "متميز غير مرفق (500م)" (so 36 IS in the app, as premium unserviced 500); 18-21 "بيت الوطن أكثر تميزاً (500م)"; 3,6,7,8,9,10 premium serviced. Dropdown has no entries for 22-35 and 45-49.
+
+## Owner-taught: مجاورة 36 (voice 2026-11-29 00:17, relayed by main)
+- مجاورة 36 is إسكان اجتماعي (social-housing buildings, 90 m2 units). Owner says the app already classifies it so.
+- App check (not changed): the app has BOTH. LOCATION_META "عماير مجاورة 36" = إسكان اجتماعي 90م, listed in the الإسكان الاجتماعي group (index.html ~2049 and ~2165, same in stage and mgr pages). AND "مجاورة 36" as a land zone "متميز غير مرفق (500م)": admin dropdown (~889), the filter list "المجاورات المتميزة تحت الترفيق" (~1383) and the land group "أراضي متميز — غير مرفقة / تحت الترفيق" (~2131). Not in the map data (premium_map / stage have no مجاورة 36).
