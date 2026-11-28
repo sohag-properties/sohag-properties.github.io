@@ -33,3 +33,6 @@ Transcript is automatic; numbers may be misheard.
 
 ## What was tried on the drawing (Nov 28, not solid)
 The drawing contains plots, gardens and the "مج N" text, but the dividing streets are empty space: there are no road lines or road layer to follow. Attempts: nearest-label cells (catches all real plots but about half extra, leaks into unlabeled neighbours); growing plot blocks across street gaps (zones 3, 9, 10 either split into pieces or merge into one 921-plot block); chaining plots by consecutive numbers (fragments). None separates zones 3, 9 and 10 correctly, so no border for مجاورة 11 to 51 is marked solid. They stay candidates, owner_confirmed=false.
+
+## Trace method used for مجاورة 11 onward (Nov 29 2026, not owner-measured)
+Road lines come from the original drawing's road layer. Instinct hand-traces a border from the long dividing road lines, takes the plots inside, then checks that plot numbers run 1..N once each (no duplicates, none missing). That check is strong: it matched the trusted zones 8 and 12 to 13 exactly. Outline areas in mj_traces_batch1.json are the trace polygon area, approximate, NOT his tap-measured area. All owner_confirmed=false until he says yes.
