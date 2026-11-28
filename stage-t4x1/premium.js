@@ -109,8 +109,8 @@
       if (sel) { var p = toS(sel.m); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); }
     }
     function info(it) {
-      sel = it; var la = it.lat, lo = it.lon;
-      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + esc(it.area) + (it.num ? ' - قطعة ' + esc(it.num) : '') + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: ' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²' : 'المساحة: غير متاحة لهذه القطعة') + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع القطعة" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div><div style="font-size:12px;margin:4px 0">الإحداثيات: ' + la.toFixed(5) + ', ' + lo.toFixed(5) + '</div><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + la + ',' + lo + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a><div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع القطعة على الطبيعة.</div>'; if (it.area !== 'منطقة النخيل' && it.x) plotDraw(it, document.getElementById('mPlot')); draw();
+      window.__premAreas = areas; window.__premSel = it; sel = it; var la = it.lat, lo = it.lon;
+      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + esc(it.area) + (it.num ? ' - قطعة ' + esc(it.num) : '') + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: ' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²' : 'المساحة: غير متاحة لهذه القطعة') + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل القطعة على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع القطعة" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div><div style="font-size:12px;margin:4px 0">الإحداثيات: ' + la.toFixed(5) + ', ' + lo.toFixed(5) + '</div><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + la + ',' + lo + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a><div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع القطعة على الطبيعة.</div>'; if (it.area !== 'منطقة النخيل' && it.x) plotDraw(it, document.getElementById('mPlot')); draw();
     }
     function nearest(sx, sy) { var best = null, bd = 22; areas.forEach(function (a) { a.m.forEach(function (m, i) { var p = toS(m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], m: m }; } }); }); pts.forEach(function (q) { var p = toS(q.m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: q.name, sec: q.sec, lat: q.lat, lon: q.lon, m: q.m }; } }); return best; }
     function zoomAt(f, sx, sy) { var z = size(), wx = (sx - z[0] / 2) / v.s + v.x, wy = (sy - z[1] / 2) / v.s + v.y; v.s = Math.max(0.02, Math.min(40, v.s * f)); v.x = wx - (sx - z[0] / 2) / v.s; v.y = wy - (sy - z[1] / 2) / v.s; draw(); }
@@ -130,7 +130,7 @@
   function cmJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return fetch('../' + u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }); }
   function cmChunk(k) { return CMC[k] || (CMC[k] = cmJSON('citymap/c/' + k + '.json').catch(function () { return { f: [], t: [] }; })); }
   function plotDraw(it, cv) {
-    if (!cv) return; var R = 62, cx = it.x, cy = it.y;
+    if (!cv) return; var MAPM = window.__premMode === 'map'; var R = MAPM ? 150 : 62, cx = it.x, cy = it.y;
     var mp = CMM ? Promise.resolve(CMM) : cmJSON('citymap/meta.json').then(function (m) { CMM = m; return m; });
     mp.then(function (meta) {
       var keys = [], C = meta.cell;
@@ -138,7 +138,7 @@
       return Promise.all(keys.map(cmChunk)).then(function (cs) {
         var W = cv.width, H = cv.height, sc = W / (2 * R), ctx = cv.getContext('2d'), HR = H / sc / 2;
         function X(x) { return (x - cx) * sc + W / 2; } function Y(y) { return H / 2 - (y - cy) * sc; }
-        ctx.fillStyle = '#f1ede4'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = MAPM ? '#e9ecef' : '#f1ede4'; ctx.fillRect(0, 0, W, H);
         var feats = [], texts = [];
         cs.forEach(function (d) {
           (d.f || []).forEach(function (r) { var x = 0, y = 0, p = [], i; for (i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.push([x / 10, y / 10]); } var b = [1e12, 1e12, -1e12, -1e12]; p.forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); if (b[2] < cx - R || b[0] > cx + R || b[3] < cy - HR || b[1] > cy + HR) return; feats.push({ p: p, b: b }); });
@@ -146,22 +146,24 @@
         });
         function ar(p) { var a = 0; for (var i = 0; i < p.length; i++) { var q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a) / 2; }
         function inside(x, y, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; }
-        var sel = null, selA = 1e12;
+        var selCol = null; function plotCol(f) { var A = window.__premAreas || [], best = null, bd = 1e9; for (var a = 0; a < A.length; a++) { var P = A[a].p; for (var i = 0; i < P.length; i++) { var dx = P[i][4] - cx, dy = P[i][5] - cy; if (Math.abs(dx) > R + 20 || Math.abs(dy) > R + 20) continue; if (inside(P[i][4], P[i][5], f.p)) { return A[a].c + 'cc'; } } } return '#cfd4da'; } var sel = null, selA = 1e12;
         feats.forEach(function (f) { var p = f.p, n = p.length; f.cl = n >= 4 && Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < 1.5; f.a = f.cl ? ar(p) : 0; if (f.cl && f.a > 40 && f.a < 20000 && f.a < selA && inside(cx, cy, p)) { sel = f; selA = f.a; } });
-        feats.forEach(function (f) { if (!f.cl || f.a < 40 || f.a > 20000) return; ctx.beginPath(); f.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); });
-        ctx.lineJoin = 'round'; ctx.strokeStyle = '#8a8f98'; ctx.lineWidth = 2; ctx.beginPath();
+        feats.forEach(function (f) { if (!f.cl || f.a < 40 || f.a > 20000) return; ctx.beginPath(); f.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); ctx.fillStyle = MAPM ? plotCol(f) : '#fff'; ctx.fill(); });
+        ctx.lineJoin = 'round'; ctx.strokeStyle = MAPM ? '#ffffffcc' : '#8a8f98'; ctx.lineWidth = MAPM ? 1.2 : 2; ctx.beginPath();
         feats.forEach(function (f) { f.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); });
         ctx.stroke();
-        if (sel) { ctx.beginPath(); sel.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); ctx.fillStyle = '#0f9d8a'; ctx.fill(); ctx.strokeStyle = '#065f53'; ctx.lineWidth = 4; ctx.stroke(); }
+        if (sel && MAPM) { selCol = (window.__premSel && (window.__premAreas || []).filter(function (a) { return a.name === window.__premSel.area; })[0] || { c: '#0f9d8a' }).c; } if (sel) { ctx.beginPath(); sel.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); ctx.fillStyle = MAPM ? (selCol || '#0f9d8a') : '#0f9d8a'; ctx.fill(); ctx.strokeStyle = MAPM ? '#111827' : '#065f53'; ctx.lineWidth = MAPM ? 3.5 : 4; ctx.stroke(); }
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        texts.forEach(function (t) { if (!/^[0-9]+$/.test(t.s.trim())) return; var fs = Math.max(11, Math.min(20, t.h * sc * 0.9)); ctx.font = '600 ' + fs + 'px sans-serif'; ctx.fillStyle = '#6b7280'; ctx.fillText(t.s.trim(), X(t.x), Y(t.y)); });
+        texts.forEach(function (t) { if (!/^[0-9]+$/.test(t.s.trim())) return; var fs = MAPM ? Math.max(8, Math.min(13, t.h * sc * 0.8)) : Math.max(11, Math.min(20, t.h * sc * 0.9)); ctx.font = '600 ' + fs + 'px sans-serif'; ctx.fillStyle = '#6b7280'; ctx.fillText(t.s.trim(), X(t.x), Y(t.y)); });
         if (sel) { ctx.font = '900 40px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(String(it.num), X(cx), Y(cy)); }
         else { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(cx), Y(cy), 16, 0, 7); ctx.stroke(); }
         if (it.ar) { var tx = Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²'; ctx.font = '900 30px sans-serif'; var w = ctx.measureText(tx).width + 36; ctx.fillStyle = '#064e45'; ctx.fillRect(W / 2 - w / 2, H - 62, w, 46); ctx.fillStyle = '#fff'; ctx.fillText(tx, W / 2, H - 39); }
       });
     }).catch(function () { });
   }
+  window.__premRedraw = function () { var c = document.getElementById('mPlot'), it = window.__premSel; if (c && it) plotDraw(it, c); };
   window.plotBig = function () { var c = document.getElementById('mPlot'); if (c) window.open(c.toDataURL('image/png')); };
 })();
 
 ;window.premEye=function(){var i=document.getElementById('pp'),b=document.getElementById('ppEye');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';b.style.color=show?'#fff':'#c9a24a';b.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');};
+;window.premPlotMode=function(m){window.__premMode=m;var c=document.getElementById('mPlot');if(c&&window.__premSel){c.getContext('2d').clearRect(0,0,c.width,c.height);window.__premRedraw&&window.__premRedraw();}var a=document.getElementById('mvPlan'),b=document.getElementById('mvMap');if(a&&b){a.style.outline=m==='plan'?'2px solid #e6c36a':'none';b.style.outline=m==='map'?'2px solid #e6c36a':'none';}};
