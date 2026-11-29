@@ -390,13 +390,13 @@
  },
  {
   "image": "registry/traces/mj1_garden_city3_owner_outline_0223.jpg",
-  "name_ar": "مجاورة ١ - كمبوند جاردن سيتي ٣",
+  "name_ar": "مجاورة ١ - كمبوند جاردن سيتي ٤",
   "measured_area_m2": 75371.7035,
   "perimeter_m": 1051.3745,
   "cad_label_feddan": 22,
   "matched_data_zone": null,
-  "match_confidence": "anchor only: app landmark 'كمبوند جاردن سيتي 3' (lat 26.43119, lon 31.68428, DXF about 9732,13478) is about 150 m north of plots 102-106 of 'فيلات منطقة 127 فدان'; boundary not placed",
-  "source": "owner CAD screenshot 2026-11-29 02:23, relayed by main",
+  "match_confidence": "none (not located). Earlier anchor note withdrawn: it used the app landmark for Garden City 3, but the owner corrected the name to Garden City 4",
+  "source": "owner CAD screenshot 2026-11-29 02:23, relayed by main; name corrected by owner at 02:23 (4, not 3)",
   "owner_confirmed": false,
   "note": "CAD label 22 feddan = 92400 m2 at 4200 m2/feddan; owner's outline is 17028 m2 (18%) smaller"
  }

@@ -52,5 +52,5 @@ Search done 2:17am: among plots in the drawing that no app zone owns, no cluster
 - سوق الجملة: 196834.97 m2, perimeter 1952.23. Not placed (image only, no coordinates).
 - موقع الميناء الجاف: 181202.17 m2, perimeter 1774.58; CAD label 44.17 feddan = 185514 m2 (4200 m2/feddan), so his outline is 4312 m2 (2.3%) smaller. Site boundary, not a plot layout. Not placed.
 
-## 02:23 مج 1 / كمبوند جاردن سيتي 3 (owner image, owner_confirmed=false)
-Owner CAD measure 75371.7035 m2, perimeter 1051.3745. CAD label says 22 feddan (= 92400 m2 at 4200), so his outline is 17028 m2 (18%) smaller. Anchor found: the app already has a landmark point "كمبوند جاردن سيتي 3" (26.43119, 31.68428), which sits about 150 m north of "فيلات منطقة 127 فدان" plots 102-106. His image shows the compound with numbered plots just south of it, consistent with that zone. This is an anchor only, the outline is not placed (image has no coordinates).
+## 02:23 مج 1 / كمبوند جاردن سيتي 4 (owner image, owner_confirmed=false)
+Name corrected by the owner at 02:23: Garden City 4 (not 3). Owner CAD measure 75371.7035 m2, perimeter 1051.3745. CAD label says 22 feddan (= 92400 m2 at 4200), so his outline is 17028 m2 (18%) smaller. Not placed (image has no coordinates). The app landmark "كمبوند جاردن سيتي 3" (26.43119, 31.68428) is a different compound, so it is NOT an anchor for this one; the app has no landmark for Garden City 4.
