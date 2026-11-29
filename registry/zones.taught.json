@@ -681,5 +681,19 @@
   "owner_confirmed": true,
   "confirmed_by": "owner voice note 02:55, relayed by main: 'No, I'm sure, sure about this thing' in reply to whether its placement is right / whether to remove the dashed line. Reading by main; the 'No' is ambiguous (could answer 'remove it?').",
   "evidence": "owner villa 58 point is 2.5 m from app plot 58 (02:53)"
+ },
+ {
+  "name_ar": "كمبوند جاردن سيتي ٣ - ركن شمال شرق (بحري شرقي)",
+  "ground_anchor": {
+   "lat": 26.434908,
+   "lon": 31.672728,
+   "dxf_xy": [
+    8576.9,
+    13884.5
+   ]
+  },
+  "owner_confirmed": false,
+  "placement": "unplaced, waiting for the opposite (SW) corner or CAD outline",
+  "flag": "4 m from the 02:50 point he called 'villa 26 of الحي الثالث' (26.434944,31.672741), and 1224 m west of the app landmark 'كمبوند جاردن سيتي 3' (26.43119,31.68428). Possible re-sent link or the same spot labelled twice, needs his answer."
  }
 ]

@@ -95,3 +95,5 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 ## 02:53 مجاورة 3 villa 58 (owner point) 26.416118,31.671815 vs app plot 58 of مجاورة 3 (26.41614,31.67181): about 2.5 m apart, same number. Supports the app position of مجاورة 3. Status stays UNCONFIRMED until the owner says so. The 02:38 point (28 m SE of it) fits as 'last villa SE' of مجاورة 3.
 
 ## 02:55 مجاورة 3: owner_confirmed=true (owner voice note, main's reading, see zones.taught.json). Dashed outline removed on staging v40. If he meant the opposite, revert v40 and set false.
+
+## 03:06 Garden City 3 NE corner 26.434908,31.672728 = DXF (8576.9,13884.5). Only 4 m from the 02:50 'villa 26 of الحي الثالث' point, 1224 m from the app landmark for Garden City 3. Not placed, flagged to main.
