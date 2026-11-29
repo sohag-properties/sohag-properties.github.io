@@ -8,8 +8,20 @@
   var B2 = 'background:#1d3354;color:#e6c36a;font-weight:800;border:1px solid #c9a24a66;border-radius:12px;padding:9px 14px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block';
   var D = null, cur = null;
   function root() { var m = document.getElementById('coModal'); if (!m) { m = document.createElement('div'); m.id = 'coModal'; m.style.cssText = 'position:fixed;inset:0;z-index:9980;background:#0b1626;overflow:auto;direction:rtl;color:#fff;display:none'; document.body.appendChild(m); var st = document.createElement('style'); st.textContent = '@keyframes coIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}#coModal>div{animation:coIn .28s ease both}#coModal{scroll-behavior:smooth}#coTrack::-webkit-scrollbar{display:none}'; document.head.appendChild(st); } return m; }
-  window.coClose = function () { root().style.display = 'none'; document.body.style.overflow = ''; };
-  function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
+  /* history layers: each screen inside the companies modal is one back step */
+  var coDepth = 0, coStack = [], coSkip = 0, coNP = false;
+  function coHide() { root().style.display = 'none'; document.body.style.overflow = ''; }
+  window.coClose = function () { var n = coDepth; coDepth = 0; coStack = []; coHide(); if (n) { coSkip = n; try { history.go(-n); } catch (e) { coSkip = 0; } } };
+  window.__coBack = function () {
+    if (coSkip > 0) { coSkip--; return true; }
+    var m = document.getElementById('coModal');
+    if (!m || m.style.display === 'none' || !coDepth) return false;
+    coDepth--;
+    if (coDepth <= 0 || !coStack.length) { coDepth = 0; coStack = []; coHide(); }
+    else { m.innerHTML = coStack.pop(); m.scrollTop = 0; }
+    return true;
+  };
+  function shell(h) { var m = root(); if (m.style.display !== 'none' && m.innerHTML) { if (!coNP) { coStack.push(m.innerHTML); coDepth++; try { history.pushState({ co: coDepth }, ''); } catch (e) { } } } else { coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { } } m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function img(b, w, r) { if (!b) return ''; var t = b.charAt(0) === 'i' ? 'image/png' : 'image/jpeg'; return '<img src="data:' + t + ';base64,' + b + '" style="width:' + w + 'px;height:' + w + 'px;object-fit:cover;border-radius:' + r + 'px;background:#fff">'; }
   window.coOpen = function () {
     shell('<div style="' + C + '">...</div>');
@@ -61,7 +73,7 @@
   window.coSync = function () { if (syncT) return; syncT = requestAnimationFrame(function () { syncT = 0; var t = document.getElementById('coTrack'), n = document.getElementById('coCnt'); if (!t || !n) return; n.textContent = (coCur() + 1) + ' / ' + t.children.length; }); };
   window.coGo = function (d) { var t = document.getElementById('coTrack'); if (!t) return; var k = Math.max(0, Math.min(t.children.length - 1, coCur() + d)); t.children[k].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); };
   var TAB = 'shop';
-  window.coTab = function (i, j, t) { TAB = t; coProj(i, j, true); };
+  window.coTab = function (i, j, t) { TAB = t; coNP = true; try { coProj(i, j, true); } finally { coNP = false; } };
   window.coProj = function (i, j, keep) {
     var c = D[i], p = c.projects[j], e = p.extra || {}, us = e.units || []; cur = i; if (!keep) TAB = 'shop';
     var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nO = us.length - nS;
