@@ -48,6 +48,6 @@ Owner CAD measure: area 168436.7647 m2, perimeter 1643.2431. His earlier outline
 Search done 2:17am: among plots in the drawing that no app zone owns, no cluster had a hull near 168k with plot numbers 57/92/94/125 all present and a clean 1..N numbering; best look-alikes (hull 164k, 322 plots, avg 276 m2, centre DXF 9649,7871) had duplicate numbers and lacked 57 and 125, so I do not trust it.
 
 ## 02:17-02:19 additions (owner images, relayed by main; owner_confirmed=false)
-- الحي الثالث فيلات: the plot numbers he used (57, 92, 94, 97, 99, 125, 147, 194, 195, 198, 200) all exist in our app zone "فيلات منطقة 55 فدان" (200 plots, about 599 m2 each, 20 x 30 m on drawing layer 10). So الحي الثالث فيلات is very likely that zone. His two outlines (155925.75 and 168436.76 m2) both include streets. Needs his yes.
+- الحي الثالث فيلات: CORRECTION 2:21. The numbers he used (57, 92, 94, 97, 99, 125, 147, 194, 195, 198, 200) exist in our app zone "فيلات منطقة 55 فدان" (200 plots, ~599 m2, 20x30 m). But only 125 fits his description there; 57, 92, 94 do NOT (ours have different fronts), so I do NOT treat that zone as الحي الثالث. The 55 فدان examples he gave (198, 194, 195, 200) do fit our data; 97 and 99 do not (we say corner, he says double face). Unplaced; needs his anchor.
 - سوق الجملة: 196834.97 m2, perimeter 1952.23. Not placed (image only, no coordinates).
 - موقع الميناء الجاف: 181202.17 m2, perimeter 1774.58; CAD label 44.17 feddan = 185514 m2 (4200 m2/feddan), so his outline is 4312 m2 (2.3%) smaller. Site boundary, not a plot layout. Not placed.
