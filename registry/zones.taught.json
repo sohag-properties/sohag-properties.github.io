@@ -116,18 +116,19 @@
   "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
   "owner_confirmed": false,
   "ground_anchor": {
-   "lat": 26.416079,
-   "lon": 31.672093,
-   "dxf_xy": [
-    8524.6,
-    11797.8
-   ],
-   "owner_text": "last villa SE (qibli-eastern) of the villas of neighbourhood 3, 02:38",
-   "owner_confirmed": false,
-   "placement": "REJECTED by owner (photo 02:44): the single-point north-up drawing sat on top of built mج 3, 10 and 9. Hidden on staging v38. Needs a second anchor."
+   "villa_177": {
+    "lat": 26.438426,
+    "lon": 31.670956,
+    "dxf_xy": [
+     8398.1,
+     14273.3
+    ],
+    "note": "owner 02:48, interior villa, not a corner"
+   },
+   "owner_confirmed": false
   },
   "not_same_as": "مجاورة 3 (owner, 02:47)",
-  "placement": "UNPLACED, waiting for owner points"
+  "placement": "UNPLACED: one interior point, outline vertex unknown"
  },
  {
   "image": "/downloads/image-00b2f352.jpg",
@@ -377,18 +378,19 @@
    125
   ],
   "ground_anchor": {
-   "lat": 26.416079,
-   "lon": 31.672093,
-   "dxf_xy": [
-    8524.6,
-    11797.8
-   ],
-   "owner_text": "last villa SE (qibli-eastern) of the villas of neighbourhood 3, 02:38",
-   "owner_confirmed": false,
-   "placement": "REJECTED by owner (photo 02:44): the single-point north-up drawing sat on top of built mج 3, 10 and 9. Hidden on staging v38. Needs a second anchor."
+   "villa_177": {
+    "lat": 26.438426,
+    "lon": 31.670956,
+    "dxf_xy": [
+     8398.1,
+     14273.3
+    ],
+    "note": "owner 02:48, interior villa, not a corner"
+   },
+   "owner_confirmed": false
   },
   "not_same_as": "مجاورة 3 (owner, 02:47)",
-  "placement": "UNPLACED, waiting for owner points"
+  "placement": "UNPLACED: one interior point, outline vertex unknown"
  },
  {
   "image": "registry/traces/wholesale_market_owner_outline_0218.jpg",
@@ -571,5 +573,18 @@
   },
   "owner_confirmed": false,
   "check": "7.6 m from a 276 m2 plot; 10 plots within 60 m average 275.8; about 45 m from the 27/42 anchor, consistent with adjoining zones; dim marker for 28 is 380 m south-west"
+ },
+ {
+  "name_ar": "مجاورة ٣ - آخر فيلا جنوب شرق (point sent 02:38, first tagged hay3 by mistake)",
+  "ground_anchor": {
+   "lat": 26.416079,
+   "lon": 31.672093,
+   "dxf_xy": [
+    8524.6,
+    11797.8
+   ]
+  },
+  "owner_confirmed": false,
+  "check": "28 m from app مجاورة 3 plot 55, the SE-most plot of the app's مجاورة 3 data (x max 8522, y min 11800). Consistent with the app position of مجاورة 3. Owner has not confirmed that this was meant for مجاورة 3."
  }
 ]

@@ -84,3 +84,6 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 
 ## 02:47 owner voice note (owner-stated, unconfirmed until placed)
 الحي الثالث فيلات is a separate zone in the heart of the city. It is NOT مجاورة 3 and must not be linked to it. The neighbourhoods near the coverage-map area (3, 9, 10) are other, smaller villa areas. He will send the location of الحي الثالث and of مجاورة 3 separately. الحي الثالث stays UNPLACED (hidden on staging v38) until his points arrive. Earlier notes here that guessed a link between the two are withdrawn.
+
+## 02:48 villa 177 (الحي الثالث) and re-tag of the 02:38 point
+Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest app plot (open ground), 2.48 km north of the 02:38 point. The 02:38 point (26.416079,31.672093) is 28 m from app مجاورة 3 plot 55, the SE-most plot of the app's مجاورة 3. So it most likely belongs to مجاورة 3 ("villas of neighbourhood 3"), not الحي الثالث. Owner has not confirmed. مجاورة 3 stays UNCONFIRMED. الحي الثالث: one interior point only, unplaced.
