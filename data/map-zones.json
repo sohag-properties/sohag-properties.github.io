@@ -1,0 +1,95 @@
+{
+ "version": 1,
+ "abbreviations": {
+  "موج": "اختصار مجاورة (when shown on the map)"
+ },
+ "naming_rules": [
+  "Use local names: منطقة الـ55 فدان, كمبوند جوانا, منطقة المصانع.",
+  "الحي الثالث (فيلات, في قلب المدينة) ليست مجاورة 3. مجاورة 3 منطقة منفصلة (فيلات اصغر).",
+  "Duplicate plot numbers on the map = merged plots: list under one number.",
+  "Keep mosques/landmarks on the map even if not built."
+ ],
+ "neighborhood_classification": {
+  "note": "Owner restated the rule 00:15 Nov 29. Numbers = مجاورة number. Average areas are per-مجاورة averages; individual plots differ (corner/parking/file).",
+  "3,6,7,8,9,10": {
+   "type": "فيلات متميز",
+   "note": "villas, developed"
+  },
+  "11-17": {
+   "type": "متميز غير مرفق / تحت الترفيق",
+   "area_m2": "500-600 (not all measured)"
+  },
+  "18-21": {
+   "type": "بيت الوطن - الأكثر تميزا",
+   "area_m2": "avg ~500, mixed"
+  },
+  "22,23": {
+   "type": "متوسط غير مرفق",
+   "area_m2": 210
+  },
+  "24,25": {
+   "type": "متوسط غير مرفق",
+   "area_m2": 276
+  },
+  "26-35": {
+   "type": "متوسط ومجتمع، مرفق، اقساط خالصة غالبا (3 اقساط او كاش)"
+  },
+  "36": {
+   "type": "عمارات اسكان اجتماعي 90 م2. Owner: remove the 'مجاورة 36' line, it was wrong info."
+  },
+  "37-44": {
+   "type": "متميز غير مرفق",
+   "area_m2": "500-600 (not all measured)"
+  },
+  "45-49": {
+   "type": "متوسط غير مرفق (قسط واحد مدفوع)"
+  },
+  "median_standard_plot_m2": 276
+ },
+ "colors": {
+  "متميز (all)": "navy كحلي",
+  "متوسط (all)": "light green",
+  "villas Hay 3, Hay 1, 127 فدان, 55 فدان": "charcoal فحمي",
+  "المستثمر الصغير": "separate colour (his 04:37 note)",
+  "commercial malls": "separate colour (04:39)"
+ },
+ "zone_names": [
+  "منطقة شريط المطار",
+  "مجاورة ٤ كمبوند روتس  _ شركة الرائد",
+  "المجاورة ٥  كمبوند كنان _ شركة ابني",
+  "منطقة اسكان عمارات",
+  "الشمالية  _ منطقة ٢١٤ فدان",
+  "الوسطى منطقة ٢١٤ فدان",
+  "الجنوبية منطقة ٢١٤ فدان",
+  "الحي الاول فيلات",
+  "مجاورة ٦",
+  "العائلي الاول",
+  "الاقتصادي",
+  "العائلي الثانى",
+  "ابني بيتك مرحلة ثانية",
+  "الحي الثالث  _ فيلات",
+  "المستثمر الصغير _ القديم",
+  "المستثمر الصغير _ الجديد",
+  "منطقة ١٥٥ فدان",
+  "كمبوند جوانا _ شركة سيدرا",
+  "كمبوند جاردن سيتي ٣ _ شركة Abc العقارية",
+  "منطقة المصانع",
+  "منطقة ١٣٨ عمارة اسكان اجتماعي",
+  "منطقة المخازن",
+  "نادي Bvalli جاردن سيتي",
+  "منطقة ٥٠ عمارة اسكان اجتماعي",
+  "منطقة ٤١ عمارة اسكان اجتماعي",
+  "مجاورة ٣",
+  "ابني بيتك مرحله ثالثة",
+  "منازل اسكان اجتماعي اول",
+  "١٢٧ فدان _ بيت الوطن",
+  "مجاورة ٣",
+  "مجاورة ٧",
+  "مجاورة ٧",
+  "مجاورة ٦",
+  "مجاورة ٩",
+  "مجاورة ١٠",
+  "مجاورة ٨"
+ ],
+ "note": "Public-safe subset: names and categories only. No coordinates, no plot specs. Full private copy lives outside the repo."
+}
