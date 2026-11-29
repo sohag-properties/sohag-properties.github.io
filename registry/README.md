@@ -87,3 +87,5 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 
 ## 02:48 villa 177 (الحي الثالث) and re-tag of the 02:38 point
 Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest app plot (open ground), 2.48 km north of the 02:38 point. The 02:38 point (26.416079,31.672093) is 28 m from app مجاورة 3 plot 55, the SE-most plot of the app's مجاورة 3. So it most likely belongs to مجاورة 3 ("villas of neighbourhood 3"), not الحي الثالث. Owner has not confirmed. مجاورة 3 stays UNCONFIRMED. الحي الثالث: one interior point only, unplaced.
+
+## 02:49 villa 115 (الحي الثالث) 26.436037,31.674683 = DXF (8771.3,14010.5). 456 m from villa 177. Outline (scale 1.089 m/px from area) is 571 x 537 m, longest diagonal 613 m, so 456 m is consistent. Placed on staging v39 north-up, both points inside, zero app plots covered, but only +-80 m / +-50 m certain and rotation unchecked. (My earlier 'about 900 m' estimate for this zone was wrong.)

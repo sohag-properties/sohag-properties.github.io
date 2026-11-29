@@ -125,10 +125,40 @@
     ],
     "note": "owner 02:48, interior villa, not a corner"
    },
-   "owner_confirmed": false
+   "owner_confirmed": false,
+   "villa_115": {
+    "lat": 26.436037,
+    "lon": 31.674683,
+    "dxf_xy": [
+     8771.3,
+     14010.5
+    ]
+   }
   },
   "not_same_as": "مجاورة 3 (owner, 02:47)",
-  "placement": "UNPLACED: one interior point, outline vertex unknown"
+  "placement": "PLACED staging v39 (unlabeled): north-up assumed, both interior villa points inside, 0 app plots covered; position feasible range +-80 m E-W, +-50 m N-S, rotation not checked, unconfirmed",
+  "ll_vertices": [
+   [
+    26.438401115104075,
+    31.670009131570573
+   ],
+   [
+    26.439300915809838,
+    31.673059048415656
+   ],
+   [
+    26.43898302673035,
+    31.673799246221343
+   ],
+   [
+    26.43634052271428,
+    31.675715290729066
+   ],
+   [
+    26.434459562274537,
+    31.672332238044937
+   ]
+  ]
  },
  {
   "image": "/downloads/image-00b2f352.jpg",
@@ -387,10 +417,40 @@
     ],
     "note": "owner 02:48, interior villa, not a corner"
    },
-   "owner_confirmed": false
+   "owner_confirmed": false,
+   "villa_115": {
+    "lat": 26.436037,
+    "lon": 31.674683,
+    "dxf_xy": [
+     8771.3,
+     14010.5
+    ]
+   }
   },
   "not_same_as": "مجاورة 3 (owner, 02:47)",
-  "placement": "UNPLACED: one interior point, outline vertex unknown"
+  "placement": "PLACED staging v39 (unlabeled): north-up assumed, both interior villa points inside, 0 app plots covered; position feasible range +-80 m E-W, +-50 m N-S, rotation not checked, unconfirmed",
+  "ll_vertices": [
+   [
+    26.438401115104075,
+    31.670009131570573
+   ],
+   [
+    26.439300915809838,
+    31.673059048415656
+   ],
+   [
+    26.43898302673035,
+    31.673799246221343
+   ],
+   [
+    26.43634052271428,
+    31.675715290729066
+   ],
+   [
+    26.434459562274537,
+    31.672332238044937
+   ]
+  ]
  },
  {
   "image": "registry/traces/wholesale_market_owner_outline_0218.jpg",
