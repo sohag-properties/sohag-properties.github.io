@@ -192,7 +192,7 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
 
 <div id="sheetHost"></div>
 <div id="toastHost"></div>
-<script src="maprpc.js?v=2"></script><script src="adimg.js?v=7"></script>
+<script src="maprpc.js?v=3"></script><script src="adimg.js?v=7"></script>
 <script>
 'use strict';
 /* ================= الأساسيات ================= */
@@ -1225,7 +1225,7 @@ function wire(){
   });
 }
 var EMBED=/[?&]embed=1/.test(location.search);
-function parentAdmin(){try{return window.parent!==window&&parent.document.documentElement.classList.contains('adm-on');}catch(e){return false;}}
+function parentAdmin(){try{return window.parent!==window&&(parent.document.documentElement.classList.contains('adm-on')||parent.__spAdminOk===true);}catch(e){return false;}}
 if(EMBED&&parentAdmin()){setupPinInputs();wire();unlock();}else{initLock();setupPinInputs();wire();}
 </script>
 </body>

@@ -26,6 +26,7 @@
     if(a&&a.access_token&&a.expires_at-60000>Date.now())return Promise.resolve(a.access_token);
     if(a&&a.refresh_token)return auth('refresh_token',{refresh_token:a.refresh_token}).then(function(x){return x.access_token;}).catch(ask);
     return ask();}
+  window.SPAdminToken=tok; window.SPAdminHas=function(){var a=getA();return !!(a&&a.refresh_token);};
   var P=null;
   window.SPAdz=function(){ if(P)return P; P=tok().then(function(t){return fetch(URL_+'/rest/v1/rpc/adz_get',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});}).then(function(r){if(!r.ok)throw new Error('adz '+r.status);return r.json();}).catch(function(e){P=null;throw e;}); return P; };
 })();
