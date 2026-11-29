@@ -79,3 +79,5 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 
 ## 02:42 مجاورة 28 plot 1 anchor (owner_confirmed=false)
 26.388097,31.682859 = DXF (9615.2, 8702.9), on a 276 m2 plot, about 45 m from the 27/42 anchor (zones adjoin, as in the border rule). The dim marker for 28 is about 380 m away from it.
+
+## 02:44 الحي الثالث placement rejected by the owner (photo). Hidden on staging v38, UNPLACED until a second anchor.
