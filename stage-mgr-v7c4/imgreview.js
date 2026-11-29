@@ -126,13 +126,20 @@
     if (two) { g.fillText(BRAND, x + w / 2, y + h * 0.32, w * 0.94); g.fillText(OWN, x + w / 2, y + h * 0.7, w * 0.94); }
     else g.fillText(BRAND + ' • ' + OWN, x + w / 2, y + h / 2, w * 0.96);
   }
+  async function imrUpload(blob) {
+    var tok = await cloudToken(); if (!tok || !blob) return null;
+    var name = 'clean-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+    var r = await fetch(SUPABASE_URL + '/storage/v1/object/photos/' + name, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'image/jpeg' }, body: blob });
+    if (!r.ok) return null;
+    return SUPABASE_URL + '/storage/v1/object/public/photos/' + name;
+  }
   window.imrSave = async function () {
     if (!S) return; var c = document.getElementById('imrC'), msg = document.getElementById('imrMsg'), btn = document.getElementById('imrSave');
     if (!S.changed) { msg.textContent = 'ما عملتش أي تعديل. لو الصورة نظيفة اقفل المحرر واضغط "✓ نظيفة".'; return; }
     btn.disabled = true; msg.textContent = 'جاري رفع الصورة النظيفة...';
     try {
       var blob = await new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.88); });
-      var url = await uploadPhotoToCloud(blob);
+      var url = await imrUpload(blob);
       if (!url) { msg.textContent = 'تعذر الرفع. ادخل بباسورد السحابة الأول وجرّب تاني.'; btn.disabled = false; return; }
       var sub = subById(S.id); if (!sub) { closeEd(); return; }
       var old = sub.images[S.i]; sub.images[S.i] = url;
