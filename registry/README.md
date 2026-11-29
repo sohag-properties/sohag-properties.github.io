@@ -62,3 +62,8 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 - سوق الجملة: 2 anchors (26.427531,31.680428 bahari-east) and (26.42146,31.681915 qibli-west). Placed on staging coverage v34. Rough area 161k m2 vs his 196,835 m2.
 - Garden City 4 (مج 1): 26.41799,31.680484 (DXF 9361,12014). One point only.
 - مجاورة 2 خدمات: 26.4175208,31.6767121 (DXF 8985,11960). Waiting for outline.
+
+## 02:34 owner voice note: accuracy tiers (owner_confirmed=false, relayed by main)
+- Non-plot zones (wholesale market, services such as مجاورة 2): approximate boundary is fine. Entrance and general shape only. The 18% area gap on the wholesale outline is not a blocker.
+- Plots inside neighborhoods must be exact (nobody should land at the wrong plot).
+- Zones whose contents are unknown: draw the shape from the CAD as a plain drawing, no label. Anything he records later goes on the real map with nothing extra added. A location on a plot is enough.
