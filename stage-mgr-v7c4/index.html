@@ -1041,7 +1041,10 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
 
           <!-- بيانات الأقساط (إسكان اجتماعي) -->
           <div id="adminSocInstBox" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-2.5">
-            <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط (إسكان اجتماعي) — منفصلة عن "المطلوب"</div>
+            <div class="text-[11px] font-black text-amber-900">📋 حالة الوحدة (إسكان اجتماعي) *</div>
+            <select id="adminSocMode" onchange="socRecalc('admin')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: كاش أو تقسيط —</option><option value="cash">كاش (خالصة)</option><option value="inst">تقسيط</option></select>
+            <div id="adminSocFields" class="hidden space-y-2.5">
+            <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط — منفصلة عن "المطلوب"</div>
             <div class="grid grid-cols-2 gap-2.5">
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">إجمالي سنين الأقساط</label><input type="number" min="0" step="0.5" id="adminSocTotalYears" oninput="socRecalc('admin')" placeholder="مثال: 20" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت</label><input type="number" min="0" step="0.5" id="adminSocPaidYears" oninput="socRecalc('admin')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
@@ -1049,6 +1052,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">القسط الشهري الحالي (آخر قسط) (ج.م)</label><input type="number" min="0" id="adminSocMonthly" oninput="socRecalc('admin')" placeholder="مثال: 500" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">فيه زيادة سنوية؟</label><select id="adminSocIncr" onchange="socRecalc('admin')" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"><option value="no">لا</option><option value="yes">نعم</option></select></div>
               <div id="adminSocPctWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">نسبة الزيادة السنوية (٪)</label><input type="number" min="0" step="0.5" id="adminSocPct" oninput="socRecalc('admin')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+            </div>
             </div>
             <div id="adminSocOut"></div>
           </div>
@@ -1542,7 +1546,10 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
 
           <!-- بيانات الأقساط (إسكان اجتماعي) -->
           <div id="clientSocInstBox" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-2.5">
-            <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط (إسكان اجتماعي) — منفصلة عن "المطلوب"</div>
+            <div class="text-[11px] font-black text-amber-900">📋 حالة الوحدة (إسكان اجتماعي) *</div>
+            <select id="clientSocMode" onchange="socRecalc('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: كاش أو تقسيط —</option><option value="cash">كاش (خالصة)</option><option value="inst">تقسيط</option></select>
+            <div id="clientSocFields" class="hidden space-y-2.5">
+            <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط — منفصلة عن "المطلوب"</div>
             <div class="grid grid-cols-2 gap-2.5">
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">إجمالي سنين الأقساط</label><input type="number" min="0" step="0.5" id="clientSocTotalYears" oninput="socRecalc('client')" placeholder="مثال: 20" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت</label><input type="number" min="0" step="0.5" id="clientSocPaidYears" oninput="socRecalc('client')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
@@ -1550,6 +1557,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">القسط الشهري الحالي (آخر قسط) (ج.م)</label><input type="number" min="0" id="clientSocMonthly" oninput="socRecalc('client')" placeholder="مثال: 500" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">فيه زيادة سنوية؟</label><select id="clientSocIncr" onchange="socRecalc('client')" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"><option value="no">لا</option><option value="yes">نعم</option></select></div>
               <div id="clientSocPctWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">نسبة الزيادة السنوية (٪)</label><input type="number" min="0" step="0.5" id="clientSocPct" oninput="socRecalc('client')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+            </div>
             </div>
             <div id="clientSocOut"></div>
           </div>
@@ -2156,6 +2164,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
     }
     function socHTML(si, price) {
       if (!si) return '';
+      if (si.mode === 'cash') return '<div class="bg-emerald-50 border-2 border-emerald-400 text-emerald-900 p-2.5 rounded-xl text-[12px] font-black">💵 كاش، خالصة وقابلة للتنازل</div>';
       const less = Number(price) > 0 && si.remaining < Number(price);
       return '<div class="bg-amber-50 border-2 border-amber-300 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">' +
         '<div class="font-black text-amber-900">بيانات الأقساط</div>' +
@@ -2172,11 +2181,15 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
     function socRead(p) {
       const g = function (id) { const e = document.getElementById(p + id); return e ? (parseFloat(e.value) || 0) : 0; };
       const ie = document.getElementById(p + 'SocIncr'), yes = !!ie && ie.value === 'yes';
-      return { total: g('SocTotalYears'), paid: g('SocPaidYears'), monthly: g('SocMonthly'), pct: yes ? g('SocPct') : 0, yes: yes };
+      const me = document.getElementById(p + 'SocMode');
+      return { mode: me ? me.value : '', total: g('SocTotalYears'), paid: g('SocPaidYears'), monthly: g('SocMonthly'), pct: yes ? g('SocPct') : 0, yes: yes };
     }
     function socRecalc(p) {
       const r = socRead(p), c = socCalc(r.total, r.paid, r.monthly, r.pct);
       const pw = document.getElementById(p + 'SocPctWrap'); if (pw) pw.classList.toggle('hidden', !r.yes);
+      const fl = document.getElementById(p + 'SocFields'); if (fl) fl.classList.toggle('hidden', r.mode !== 'inst');
+      const out0 = document.getElementById(p + 'SocOut');
+      if (r.mode !== 'inst') { if (out0) out0.innerHTML = r.mode === 'cash' ? socHTML({ mode: 'cash' }) : ''; return; }
       const ry = document.getElementById(p + 'SocRemYears'); if (ry) ry.textContent = (r.total || r.paid) ? socFmt(c.remainingYears) + ' سنة' : '—';
       const out = document.getElementById(p + 'SocOut'); if (!out) return;
       if (!(r.total > 0 || r.paid > 0 || r.monthly > 0)) { out.innerHTML = ''; return; }
@@ -2186,9 +2199,19 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
     }
     function socData(p) {
       const box = document.getElementById(p + 'SocInstBox'); if (!box || box.classList.contains('hidden')) return null;
-      const r = socRead(p); if (!(r.total > 0 || r.paid > 0 || r.monthly > 0)) return null;
+      const r = socRead(p);
+      if (r.mode === 'cash') return { mode: 'cash', transferable: true };
+      if (r.mode !== 'inst' || !(r.total > 0 || r.paid > 0 || r.monthly > 0)) return null;
       const c = socCalc(r.total, r.paid, r.monthly, r.pct);
-      return { totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, annualIncrease: r.yes, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable };
+      return { mode: 'inst', totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, annualIncrease: r.yes, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable };
+    }
+    function socNeedsMode(p) {
+      const box = document.getElementById(p + 'SocInstBox'), me = document.getElementById(p + 'SocMode');
+      return !!box && !box.classList.contains('hidden') && !!me && !me.value;
+    }
+    function socPayStatus(p, cur) {
+      const d = socData(p); if (!d) return cur;
+      return d.mode === 'cash' ? 'كاش، خالصة وقابلة للتنازل' : 'بالتقسيط (إسكان اجتماعي — أقساط متبقية)';
     }
     function socToggle(p) {
       try {
@@ -2198,6 +2221,8 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
         const box = document.getElementById(p + 'SocInstBox'); if (box) box.classList.toggle('hidden', !on);
         const pe = document.getElementById(p + 'AptTotalPriceMirror'), lb = pe && pe.previousElementSibling;
         if (lb) { if (!lb.dataset.orig) lb.dataset.orig = lb.textContent; lb.textContent = on ? '7. المطلوب (اللي هيستلمه البائع في إيده) (ج.م) *' : lb.dataset.orig; }
+        const pm = document.getElementById(p + 'AptPayMode');
+        if (pm && pm.parentNode) { pm.parentNode.style.display = on ? 'none' : ''; if (on && pm.value !== 'cash') { pm.value = 'cash'; try { window['on' + (p === 'admin' ? 'Admin' : 'Client') + 'AptPayModeChange'](); } catch (_) {} } }
         if (on) socRecalc(p);
       } catch (_) {}
     }
@@ -2205,6 +2230,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
       try {
         const si = item && item.socialInst;
         const set = function (id, v) { const e = document.getElementById(p + id); if (e) e.value = v; };
+        set('SocMode', si ? (si.mode || 'inst') : '');
         set('SocTotalYears', si ? si.totalYears : ''); set('SocPaidYears', si ? si.paidYears : ''); set('SocMonthly', si ? si.monthly : ''); set('SocIncr', si && si.annualIncrease ? 'yes' : 'no'); set('SocPct', si && si.increasePct ? si.increasePct : '');
         socToggle(p); socRecalc(p);
       } catch (_) {}
@@ -4309,6 +4335,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
             loc = document.getElementById('adminVillaAptAirportSelect').value;
           }
         }
+        if (cat === 'apartments' && socNeedsMode('admin')) { alert('اختار الأول: كاش (خالصة) أو تقسيط'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(baseLoc)) ? 90 : (parseFloat(document.getElementById('adminAptAreaInput').value) || 0))
           : (parseFloat(document.getElementById('propArea').value) || 0);
@@ -4369,7 +4396,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
           title: document.getElementById('propTitle').value.trim(),
           area,
           totalPrice,
-          paymentStatus,
+          paymentStatus: (cat === 'apartments' ? socPayStatus('admin', paymentStatus) : paymentStatus),
           apartmentPaymentDelivery,
           socialInst: (cat === 'apartments' ? socData('admin') : null),
           installments4Info,
@@ -4796,6 +4823,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
           }
         }
 
+        if (cat === 'apartments' && socNeedsMode('client')) { alert('اختار الأول: كاش (خالصة) أو تقسيط'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(loc)) ? 90 : (parseFloat(document.getElementById('clientAptAreaInput').value) || 0))
           : (parseFloat(document.getElementById('clientArea').value) || 0);
@@ -4857,7 +4885,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
           title: `${getCategoryLabel(cat)} للبيع في ${loc} (${area} م²)`,
           area,
           totalPrice,
-          paymentStatus: payStatus,
+          paymentStatus: (cat === 'apartments' ? socPayStatus('client', payStatus) : payStatus),
           apartmentPaymentDelivery,
           socialInst: (cat === 'apartments' ? socData('client') : null),
           installments4Info,
