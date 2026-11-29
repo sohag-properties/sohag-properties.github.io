@@ -5,6 +5,9 @@
   var BASE='../citymap/c/', META=null, ZONES=null, CELLS={}, LOGO=null;
   var NAVY={page:'#10243d',bg:'#1b3a5e',cell:'#eaf2fb',line:'#7da2c8',lw:1.4,txt:'#10243d',svc:'#f4b860',green:'#7cc48a',pale:'#2d527d',frame:'#7da2c8',head:'#ffffff',head2:'#a9c4e0',mark:'#ffd166'};
   var GREEN={page:'#f3f7ee',bg:'#dfe9d3',cell:'#ffffff',line:'#7f8f70',lw:1.4,txt:'#2c3a24',svc:'#f6c06b',green:'#4f9a52',pale:'#c3d0b4',frame:'#8b9a7c',head:'#2c3a24',head2:'#667a58',mark:'#c0392b'};
+  var VILLA={page:'#1d1f24',bg:'#2c2f36',cell:'#f4efe3',line:'#c9a24a',lw:1.4,txt:'#1d1f24',svc:'#c9a24a',green:'#9bbf7a',pale:'#444852',frame:'#c9a24a',head:'#f1e3b5',head2:'#b9a56a',mark:'#ff6b5a'};
+  var INV={page:'#0d2a26',bg:'#14403a',cell:'#e6f4ee',line:'#6fb5a3',lw:1.4,txt:'#0d2a26',svc:'#e8b25a',green:'#8fd694',pale:'#24574f',frame:'#6fb5a3',head:'#ffffff',head2:'#a8d4c8',mark:'#ffd166'};
+  var LABEL={p:'أراضي متميز',m:'أراضي متوسطة',v:'فيلات',i:'المستثمر الصغير'};
   var ORANGE={2:1,26:1,8:1,27:1,3:1}, GRN={0:1,9:1,15:1,19:1,25:1};
   var SITE='sohag-properties.github.io', PHONE='01112303616', NAME='سوهاج الجديدة';
   function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
@@ -68,7 +71,7 @@
     return init(opts.zUrl).then(function(Z){
       var z=Z[zone]; if(!z)throw new Error('zone');
       var pt=z.p[String(plot)]; if(!pt)throw new Error('plot');
-      var P=cat==='m'?GREEN:NAVY, W=1080, H=1350, X=pt[0], Y=pt[1], hw=120, hh=140;
+      var P=cat==='m'?GREEN:cat==='v'?VILLA:cat==='i'?INV:NAVY, W=1080, H=1350, X=pt[0], Y=pt[1], hw=120, hh=140;
       var b=z.b, ovStrip=opts.overview!=='corner';
       return Promise.all([load(X-hw,Y-hh,X+hw,Y+hh),load(b[0],b[1],b[2],b[3]),getLogo(),document.fonts&&document.fonts.ready?document.fonts.ready.catch(function(){}):0]).then(function(r){
         var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
@@ -77,7 +80,7 @@
         g.direction='rtl';g.textBaseline='middle';
         g.textAlign='left';g.fillStyle=P.head;g.font='bold 36px Cairo, Tahoma, Arial';g.fillText(NAME,160,66);
         g.textAlign='right';g.font='bold 40px Cairo, Tahoma, Arial';g.fillText(zone,W-40,60);
-        g.fillStyle=P.head2;g.font='600 24px Cairo, Tahoma, Arial';g.fillText(cat==='m'?'أراضي متوسطة':'أراضي متميز',W-40,102);
+        g.fillStyle=P.head2;g.font='600 24px Cairo, Tahoma, Arial';g.fillText(LABEL[cat]||LABEL.p,W-40,102);
         var mapY=ovStrip?390:136, mapH=ovStrip?H-mapY-150:H-136-110;
         drawMap(g,r[0],X-hw,Y-hh,X+hw,Y+hh,40,mapY,W-80,mapH,P,true,14);
         g.strokeStyle=P.frame;g.lineWidth=3;g.strokeRect(40,mapY,W-80,mapH);

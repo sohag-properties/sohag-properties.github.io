@@ -192,7 +192,7 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
 
 <div id="sheetHost"></div>
 <div id="toastHost"></div>
-<script src="adimg.js?v=3"></script>
+<script src="adimg.js?v=4"></script>
 <script>
 'use strict';
 /* ================= الأساسيات ================= */
@@ -639,7 +639,7 @@ function mapCard(it){
   var Z=window.AdImg&&AdImg.zones();
   if(Z)Object.keys(Z).forEach(function(k){h+='<option value="'+esc(k)+'"'+(sel.zone===k?' selected':'')+'>'+esc(k)+'</option>';});
   h+='</select><input id="mapPlot" inputmode="numeric" placeholder="رقم القطعة" value="'+esc(sel.plot||'')+'" style="flex:1;min-width:90px">'+
-    '<select id="mapCat" style="flex:1;min-width:110px"><option value="">الفئة</option><option value="p"'+(sel.cat==='p'?' selected':'')+'>متميز (كحلي)</option><option value="m"'+(sel.cat==='m'?' selected':'')+'>متوسط (أخضر)</option></select></div>'+
+    '<select id="mapCat" style="flex:1;min-width:110px"><option value="">الفئة</option><option value="p"'+(sel.cat==='p'?' selected':'')+'>متميز (كحلي)</option><option value="m"'+(sel.cat==='m'?' selected':'')+'>متوسط (أخضر)</option><option value="v"'+(sel.cat==='v'?' selected':'')+'>فيلات (فحمي وذهبي)</option><option value="i"'+(sel.cat==='i'?' selected':'')+'>مستثمر صغير (زمردي)</option></select></div>'+
     '<div class="row" style="margin-top:8px"><button class="btn-gold btn-sm" id="mapGen">ولّد الصورة</button></div>'+
     '<div id="mapOut" style="margin-top:8px">'+(S.mapImg[it.id]?'<img src="'+S.mapImg[it.id]+'" style="max-width:100%;border-radius:10px" alt="">':'')+'</div>'+
     '<div class="mut" style="margin-top:6px">الصورة بتتبني من بيانات الخريطة بتاعتنا، القطعة من غير تعليم، والهيدر فيه المجاورة بس. بتتحط أول صورة في التحميل والمشاركة.</div></div>';
