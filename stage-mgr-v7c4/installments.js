@@ -97,6 +97,22 @@
     if (pct != null && pct !== '' && total) da = Math.round(total * pct / 100); else if (da && total) pct = Math.round(da / total * 1000) / 10;
     return { ppm: ppm, area: area, base: base, ga: ga, gp: gp, g: g, ra: ra, rp: rp, rf: rf, total: total, pct: pct, da: da || 0, rest: total - (da || 0) };
   }
+  var PER = { 'شهري': 12, 'ربع سنوي': 4, 'نصف سنوي': 2, 'سنوي': 1 };
+  function yrLbl(y) { return y === 2 ? 'سنتين' : y + ' سنوات'; }
+  function planCalc(u, pl, fq) {
+    var u2 = {}; for (var k in u) u2[k] = u[k];
+    if (pl.ppm) u2.ppm = pl.ppm; if (pl.gp) u2.garden_ppm = pl.gp; if (pl.rp) u2.roof_ppm = pl.rp;
+    var c = calc(u2), per = PER[fq] || 12, n = pl.y * per; c.y = pl.y; c.n = n; c.v = n ? Math.round(c.rest / n) : 0; c.last = c.rest - c.v * (n - 1); return c;
+  }
+  function planTable(c, fq) {
+    var T = 'border-bottom:1px solid #1e3a5f;padding:4px', rows = [['الوحدة', c.area, c.ppm, c.base]];
+    if (c.g) rows.push(['الحديقة', c.ga, c.gp, c.g]); if (c.rf) rows.push(['الروف', c.ra, c.rp, c.rf]);
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#94a3b8"><td style="' + T + '">البند</td><td style="' + T + '">المساحة م²</td><td style="' + T + '">سعر المتر</td><td style="' + T + '">المبلغ</td></tr>' + rows.map(function (r) { return '<tr><td style="' + T + '">' + r[0] + '</td><td style="' + T + '">' + r[1] + '</td><td style="' + T + '">' + money(Math.round(r[2])) + '</td><td style="' + T + ';font-weight:800">' + money(r[3]) + '</td></tr>'; }).join('') + '</table>';
+    h += '<div style="line-height:1.9;margin-top:4px">الإجمالي = <b>' + money(c.total) + '</b>' + (c.da ? '<br>المقدم' + (c.pct ? ' (' + c.pct + '%)' : '') + ' = <b>' + money(c.da) + '</b><br>المتبقي للتقسيط = ' + money(c.total) + ' − ' + money(c.da) + ' = <b>' + money(c.rest) + '</b>' : '') + '<br>عدد الأقساط = ' + yrLbl(c.y) + ' × ' + (PER[fq] || 12) + ' = <b>' + c.n + ' قسط ' + esc(fq) + '</b>' + '<br>قيمة القسط = ' + money(c.rest) + ' ÷ ' + c.n + ' = <b style="color:#e6c36a">' + money(c.v) + ' ج.م</b></div>';
+    var cells = ''; for (var k = 1; k <= c.n; k++) cells += '<div style="background:#0b1626;border:1px solid #1e3a5f;border-radius:8px;padding:3px 6px;display:flex;justify-content:space-between"><span style="color:#94a3b8">القسط ' + k + '</span><b>' + money(k === c.n ? c.last : c.v) + '</b></div>';
+    h += '<div style="margin-top:6px;font-weight:800;color:#e6c36a">جدول الأقساط</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;font-size:12px">' + cells + '</div>' + (c.last !== c.v ? '<div style="font-size:11px;color:#94a3b8;margin-top:3px">القسط الأخير ' + money(c.last) + ' بسبب تقريب الكسور.</div>' : '');
+    return h;
+  }
   function minPrice(us) { var m = null; (us || []).forEach(function (u) { var t = calc(u).total; if (t && stOf(u) === 'available' && (m == null || t < m)) m = t; }); return m; }
   function cnt(us) { var c = { available: 0, reserved: 0, sold: 0 }; (us || []).forEach(function (u) { c[stOf(u)]++; }); return c; }
 
@@ -132,7 +148,7 @@
       '<div>' + c.area + ' م² × ' + money(Math.round(c.ppm)) + ' (سعر المتر) = <b>' + money(c.base) + '</b></div>' +
       (c.g ? '<div>حديقة ' + c.ga + ' م² × ' + money(c.gp) + ' (سعر متر الحديقة) = <b>' + money(c.g) + '</b></div>' : '') + (c.rf ? '<div>روف ' + c.ra + ' م² × ' + money(c.rp) + ' (سعر متر الروف) = <b>' + money(c.rf) + '</b></div>' : '') + ((c.g || c.rf) ? '<div>الإجمالي = ' + money(c.base) + (c.g ? ' + ' + money(c.g) : '') + (c.rf ? ' + ' + money(c.rf) : '') + ' = <b>' + money(c.total) + '</b></div>' : '') +
       (c.da ? '<div>المقدم' + (c.pct ? ' (' + c.pct + '%)' : '') + ' = <b>' + money(c.da) + '</b></div><div>المتبقي للتقسيط = ' + money(c.total) + ' − ' + money(c.da) + ' = <b>' + money(c.rest) + '</b></div>' : '') + '</div>';
-    if ((u.plans || []).length) h += '<div style="margin-top:8px;font-weight:900;font-size:13px;color:#e6c36a">خطط التقسيط (القسط ' + esc(fq) + ')</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + u.plans.map(function (x) { return '<div style="background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:6px 10px;font-size:13px"><b>' + esc(x.y) + ' سنين</b> ← ' + money(x.v) + ' ج.م</div>'; }).join('') + '</div>';
+    if ((u.plans || []).length) h += '<div style="margin-top:8px;font-weight:900;font-size:13px;color:#e6c36a">خطط التقسيط (القسط ' + esc(fq) + ')</div>' + u.plans.map(function (x) { var pc = planCalc(u, x, fq); return '<details open style="background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:8px 10px;margin-top:6px"><summary style="cursor:pointer;font-weight:900;font-size:13px">' + yrLbl(x.y) + ' ← ' + pc.n + ' قسط ' + esc(fq) + ' × ' + money(pc.v) + ' ج.م</summary><div style="font-size:12px;margin-top:6px">' + planTable(pc, fq) + '</div></details>'; }).join('');
     h += st === 'available' ? '<button onclick="instReserve(' + p.id + ',' + i + ')" style="' + B + ';width:100%;margin-top:10px">📩 احجز الآن</button>' : '<div style="margin-top:10px;text-align:center;font-weight:900;color:' + ST[st][1] + '">' + ST[st][0] + ' - غير متاحة للحجز</div>';
     return h + '</div>';
   }
@@ -210,7 +226,7 @@
       var o = { no: ev('iu' + i + 'no'), floor: ev('iu' + i + 'fl'), status: ev('iu' + i + 'st') || 'available', area: num(ev('iu' + i + 'ar')), ppm: num(ev('iu' + i + 'pm')), garden_area: num(ev('iu' + i + 'ga')), garden_ppm: num(ev('iu' + i + 'gp')), features: ev('iu' + i + 'ft'), notes: ev('iu' + i + 'nt'), delivery_date: ev('iu' + i + 'dd'), delivery_status: ev('iu' + i + 'ds'), layout: ev('iu' + i + 'ly'), hidden: ev('iu' + i + 'hd') === '1', layout_url: ev('iu' + i + 'lu').trim(), plans: [], _open: u._open, roof_area: document.getElementById('iu' + i + 'ra') ? num(ev('iu' + i + 'ra')) : u.roof_area, roof_ppm: document.getElementById('iu' + i + 'rp') ? num(ev('iu' + i + 'rp')) : u.roof_ppm };
       var np = num(ev('iu' + i + 'dp')), na = num(ev('iu' + i + 'da'));
       if (na !== (u.down_amt == null ? null : u.down_amt) && np === (u.down_pct == null ? null : u.down_pct)) { o.down_amt = na; o.down_pct = null; } else { o.down_pct = np; o.down_amt = na; }
-      [2, 3, 4].forEach(function (y) { if (chk('iu' + i + 'c' + y)) o.plans.push({ y: y, v: num(ev('iu' + i + 'v' + y)) }); });
+      var fqc = d.freq || 'شهري'; [2, 3, 4].forEach(function (y) { if (chk('iu' + i + 'c' + y)) { var pl = { y: y, ppm: num(ev('iu' + i + 'p' + y)), gp: num(ev('iu' + i + 'g' + y)), rp: num(ev('iu' + i + 'r' + y)) }; var pn = { down_pct: num(ev('iu' + i + 'dp')), down_amt: num(ev('iu' + i + 'da')) }; var uu = {}; for (var kk in o) uu[kk] = o[kk]; uu.down_pct = o.down_pct; uu.down_amt = o.down_amt; pl.v = planCalc(uu, pl, fqc).v; o.plans.push(pl); } });
       return o;
     });
   }
@@ -233,8 +249,10 @@
     if (!gr && u.floor != null && u.floor !== '') h += '<div style="background:#0b1626;border-radius:10px;padding:8px;margin-bottom:6px"><div style="font-weight:800;font-size:13px">🏠 الروف (اختياري، للدور الأخير)</div><div style="display:flex;gap:6px"><div style="flex:1">' + f('مساحة الروف م²', 'iu' + i + 'ra', u.roof_area, '', 'decimal', 'oninput="instPrev(' + i + ')"') + '</div><div style="flex:1">' + f('سعر متر الروف', 'iu' + i + 'rp', u.roof_ppm, '', 'numeric', 'oninput="instPrev(' + i + ')"') + '</div></div><div style="font-size:11px;color:#94a3b8">سيب المساحة فاضية لو الوحدة مفيهاش روف.</div></div>';
     h += '<div style="display:flex;gap:6px"><div style="flex:1">' + f('المقدم %', 'iu' + i + 'dp', u.down_pct, '', 'decimal', 'oninput="instPrev(' + i + ')"') + '</div><div style="flex:1">' + f('أو المقدم بالمبلغ', 'iu' + i + 'da', u.down_amt, '', 'numeric', 'oninput="instPrev(' + i + ')"') + '</div></div>';
     h += '<div id="iu' + i + 'pv" style="background:#0b1626;border-radius:10px;padding:8px;font-size:12px;line-height:1.8;margin-bottom:8px">' + prevHtml(c, gr) + '</div>';
-    h += '<button type="button" onclick="instAutoPlans(' + i + ')" style="' + B2 + ';width:100%;margin-bottom:6px">🧮 احسب قيمة القسط من الحساب</button>';
-    h += '<div style="font-weight:800;font-size:13px">خطط التقسيط (اختار المتاح)</div>' + [2, 3, 4].map(function (y) { return '<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><label style="display:flex;gap:6px;align-items:center;min-width:90px"><input type="checkbox" id="iu' + i + 'c' + y + '"' + (pl[y] !== undefined ? ' checked' : '') + '> ' + y + ' سنين</label><input id="iu' + i + 'v' + y + '" value="' + esc(pl[y] == null ? '' : pl[y]) + '" placeholder="قيمة القسط" inputmode="numeric" style="' + IN + ';margin:0"></div>'; }).join('');
+    var rfq = (E && E.data && E.data.freq) || 'شهري', hasRoof = !gr && u.floor != null && u.floor !== '';
+    h += '<div style="font-weight:800;font-size:13px;margin-top:4px">خطط التقسيط (اختار المدة، ولكل مدة سعر متر خاص لو عايز)</div><div style="font-size:11px;color:#94a3b8;margin-bottom:4px">سيب سعر المتر فاضي لخطة = نفس سعر المتر فوق. الإجمالي والمقدم والمتبقي والأقساط بتتحسب لكل خطة لوحدها.</div>';
+    h += [2, 3, 4].map(function (y) { var x = (u.plans || []).filter(function (q) { return q.y === y; })[0]; var on = !!x; x = x || {};
+      return '<div style="border:1px solid #c9a24a33;border-radius:12px;padding:8px;margin:6px 0"><label style="display:flex;gap:6px;align-items:center;font-weight:900"><input type="checkbox" id="iu' + i + 'c' + y + '"' + (on ? ' checked' : '') + ' onchange="instPrev(' + i + ')"> ' + yrLbl(y) + '</label><div style="display:flex;gap:6px"><div style="flex:1">' + f('سعر المتر لهذه الخطة', 'iu' + i + 'p' + y, x.ppm, 'نفس السعر: ' + money(Math.round(c.ppm || 0)), 'numeric', 'oninput="instPrev(' + i + ')"') + '</div>' + (gr ? '<div style="flex:1">' + f('سعر متر الحديقة', 'iu' + i + 'g' + y, x.gp, c.gp ? 'نفس السعر: ' + money(c.gp) : '', 'numeric', 'oninput="instPrev(' + i + ')"') + '</div>' : '') + (hasRoof ? '<div style="flex:1">' + f('سعر متر الروف', 'iu' + i + 'r' + y, x.rp, c.rp ? 'نفس السعر: ' + money(c.rp) : '', 'numeric', 'oninput="instPrev(' + i + ')"') + '</div>' : '') + '</div><div id="iu' + i + 't' + y + '" style="background:#0b1626;border-radius:10px;padding:8px;font-size:12px">' + (on ? planTable(planCalc(u, x, rfq), rfq) : '') + '</div></div>'; }).join('');
     h += sel('الظهور للزبائن', 'iu' + i + 'hd', [['0', 'ظاهرة'], ['1', 'مخفية']], u.hidden ? '1' : '0');
     h += sel('📐 تقسيمة الوحدة (من التقسيمات المضافة فوق)', 'iu' + i + 'ly', [['', '— من غير —']].concat((E.data.layouts || []).map(function (l) { return [l.k, (l.t || l.k) + (l.area ? ' - ' + l.area + ' م²' : '')]; })), u.layout || '') + f('أو لينك صورة تقسيمة لهذه الوحدة فقط', 'iu' + i + 'lu', u.layout_url, 'https://...', 'url', 'dir="ltr"');
     h += f('المميزات', 'iu' + i + 'ft', u.features) + f('ملاحظات (صيانة / دفعات إضافية / أي حاجة)', 'iu' + i + 'nt', u.notes);
@@ -248,13 +266,11 @@
     if (c.g) rows.push(['الحديقة', c.ga, money(c.gp), money(c.g)]);
     if (c.rf) rows.push(['الروف', c.ra, money(c.rp), money(c.rf)]);
     return '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#94a3b8"><td style="' + T + '">البند</td><td style="' + T + '">المساحة م²</td><td style="' + T + '">سعر المتر</td><td style="' + T + '">المبلغ</td></tr>' + rows.map(function (r) { return '<tr><td style="' + T + '">' + r[0] + '</td><td style="' + T + '">' + r[1] + '</td><td style="' + T + '">' + r[2] + '</td><td style="' + T + ';font-weight:800">' + r[3] + '</td></tr>'; }).join('') + '</table><b>الإجمالي ' + money(c.total) + '</b>' + (c.da ? '<br>المقدم ' + money(c.da) + (c.pct ? ' (' + c.pct + '%)' : '') + ' • المتبقي للتقسيط ' + money(c.rest) : ''); }
+  function formUnit(i) { return { floor: ev('iu' + i + 'fl'), area: num(ev('iu' + i + 'ar')), ppm: num(ev('iu' + i + 'pm')), garden_area: num(ev('iu' + i + 'ga')), garden_ppm: num(ev('iu' + i + 'gp')), roof_area: num(ev('iu' + i + 'ra')), roof_ppm: num(ev('iu' + i + 'rp')), down_pct: num(ev('iu' + i + 'dp')), down_amt: num(ev('iu' + i + 'da')) }; }
   window.instPrev = function (i) {
-    var u = { floor: ev('iu' + i + 'fl'), area: num(ev('iu' + i + 'ar')), ppm: num(ev('iu' + i + 'pm')), garden_area: num(ev('iu' + i + 'ga')), garden_ppm: num(ev('iu' + i + 'gp')), roof_area: num(ev('iu' + i + 'ra')), roof_ppm: num(ev('iu' + i + 'rp')), down_pct: num(ev('iu' + i + 'dp')), down_amt: num(ev('iu' + i + 'da')) };
-    var e = document.getElementById('iu' + i + 'pv'); if (e) e.innerHTML = prevHtml(calc(u)); };
-  window.instAutoPlans = function (i) {
-    var u = { floor: ev('iu' + i + 'fl'), area: num(ev('iu' + i + 'ar')), ppm: num(ev('iu' + i + 'pm')), garden_area: num(ev('iu' + i + 'ga')), garden_ppm: num(ev('iu' + i + 'gp')), roof_area: num(ev('iu' + i + 'ra')), roof_ppm: num(ev('iu' + i + 'rp')), down_pct: num(ev('iu' + i + 'dp')), down_amt: num(ev('iu' + i + 'da')) };
-    var c = calc(u), fq = ev('ipFreq') || (E && E.data && E.data.freq) || 'شهري', per = { 'شهري': 12, 'ربع سنوي': 4, 'نصف سنوي': 2, 'سنوي': 1 }[fq] || 12;
-    if (!c.rest) return; [2, 3, 4].forEach(function (y) { var e = document.getElementById('iu' + i + 'v' + y); if (e && !e.value) { e.value = Math.round(c.rest / (y * per)); document.getElementById('iu' + i + 'c' + y).checked = true; } });
+    var u = formUnit(i), e = document.getElementById('iu' + i + 'pv'); if (e) e.innerHTML = prevHtml(calc(u));
+    var fq = ev('ipFreq') || (E && E.data && E.data.freq) || 'شهري';
+    [2, 3, 4].forEach(function (y) { var t = document.getElementById('iu' + i + 't' + y); if (!t) return; if (!chk('iu' + i + 'c' + y)) { t.innerHTML = ''; return; } var c = planCalc(u, { y: y, ppm: num(ev('iu' + i + 'p' + y)), gp: num(ev('iu' + i + 'g' + y)), rp: num(ev('iu' + i + 'r' + y)) }, fq); t.innerHTML = c.total ? planTable(c, fq) : 'اكتب المساحة وسعر المتر'; });
   };
   window.instFloor = function (i) { collect(); E.data.units[i]._open = true; draw(); };
   window.instDup = function (i) { collect(); var u = JSON.parse(JSON.stringify(E.data.units[i])); var n = parseInt(u.no, 10); u.no = isNaN(n) ? '' : String(n + 1); u._open = true; E.data.units[i]._open = false; E.data.units.splice(i + 1, 0, u); draw(); };
@@ -262,7 +278,7 @@
     var d = E.data, gs = kids(null, 'group'), h = '<div style="display:flex;gap:8px;align-items:center;margin:14px 0"><div style="font-weight:900;font-size:16px;flex:1">' + (E.id ? 'تعديل مشروع' : 'إضافة مشروع') + '</div></div><div style="' + C + '">';
     h += f('اسم المشروع / العمارة *', 'ipName', E.name, 'مثال: عمارة ...');
     h += '<label style="font-size:12px;color:#cbd5e1">القسم (المنطقة)</label><select id="ipGrp" style="' + IN + '">' + gs.map(function (g) { return '<option value="' + g.id + '"' + (g.id === E.parent ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>';
-    h += sel('النوع', 'ipType', ['عمارة', 'فيلا', 'مجموعة فيلات'].map(function (x) { return [x, x]; }), d.type) + sel('نظام القسط', 'ipFreq', ['شهري', 'ربع سنوي', 'نصف سنوي', 'سنوي'].map(function (x) { return [x, x]; }), d.freq);
+    h += sel('النوع', 'ipType', ['عمارة', 'فيلا', 'مجموعة فيلات'].map(function (x) { return [x, x]; }), d.type) + sel('نظام القسط', 'ipFreq', ['شهري', 'ربع سنوي', 'نصف سنوي', 'سنوي'].map(function (x) { return [x, x]; }), d.freq, 'onchange="E.data.freq=this.value;Array.prototype.forEach.call(document.querySelectorAll(\'[id^=iu][id$=pv]\'),function(e){instPrev(e.id.slice(2,-2))})"');
     h += f('موعد الاستلام *', 'ipDD', d.delivery_date, 'مثال: ديسمبر 2028') + sel('حالة التشطيب *', 'ipDS', [['', '— اختار —']].concat(DST.map(function (x) { return [x, x]; })), d.delivery_status || '');
     h += '<label style="font-size:12px;color:#cbd5e1">نبذة</label><textarea id="ipSum" rows="3" style="' + IN + '">' + esc(d.summary || '') + '</textarea>';
     h += sel('الحالة', 'ipAct', [['1', 'ظاهر للجمهور'], ['0', 'مخفي']], E.active === false ? '0' : '1') + '</div>';
@@ -290,7 +306,7 @@
     draw(); };
   window.instBulk = function () {
     collect(); var M = num(ev('bM')), D = num(ev('bD')), S = ev('bS'), ys = [2, 3, 4].filter(function (y) { return chk('bC' + y); });
-    E.data.units.forEach(function (u) { if (M) u.ppm = M; if (D != null) { u.down_pct = D; u.down_amt = null; } if (S) u.status = S; if (!u.layout) { var ml = (E.data.layouts || []).filter(function (l) { return l.area && u.area && Math.abs(l.area - u.area) < 0.5; })[0]; if (ml) u.layout = ml.k; } var c = calc(u); if (c.total && ys.length) u.plans = ys.map(function (y) { return { y: y, v: Math.round(c.rest / (y * 12)) }; }); });
+    E.data.units.forEach(function (u) { if (M) u.ppm = M; if (D != null) { u.down_pct = D; u.down_amt = null; } if (S) u.status = S; if (!u.layout) { var ml = (E.data.layouts || []).filter(function (l) { return l.area && u.area && Math.abs(l.area - u.area) < 0.5; })[0]; if (ml) u.layout = ml.k; } var c = calc(u); if (c.total && ys.length) u.plans = ys.map(function (y) { return { y: y, v: planCalc(u, { y: y }, E.data.freq || 'شهري').v }; }); });
     draw(); };
   window.instPlanDel = function () { collect(); E.data.plan = ''; draw(); };
   function shrink(file) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var s = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.66)); }; im.onerror = function () { ok(null); }; im.src = r.result; }; r.readAsDataURL(file); }); }
