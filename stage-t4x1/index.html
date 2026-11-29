@@ -1031,6 +1031,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <div id="adminSocInstBox" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-2.5">
             <div class="text-[11px] font-black text-amber-900">📋 حالة الوحدة (إسكان اجتماعي) *</div>
             <select id="adminSocMode" onchange="socRecalc('admin')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: كاش أو تقسيط —</option><option value="cash">كاش (خالصة)</option><option value="inst">تقسيط</option></select>
+            <div id="adminSocCashWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت *</label><input type="number" min="0" step="0.5" id="adminSocCashPaid" oninput="socRecalc('admin')" placeholder="مثال: 8" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
             <div id="adminSocFields" class="hidden space-y-2.5">
             <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط — منفصلة عن "المطلوب"</div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -1536,6 +1537,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <div id="clientSocInstBox" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-2.5">
             <div class="text-[11px] font-black text-amber-900">📋 حالة الوحدة (إسكان اجتماعي) *</div>
             <select id="clientSocMode" onchange="socRecalc('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: كاش أو تقسيط —</option><option value="cash">كاش (خالصة)</option><option value="inst">تقسيط</option></select>
+            <div id="clientSocCashWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت *</label><input type="number" min="0" step="0.5" id="clientSocCashPaid" oninput="socRecalc('client')" placeholder="مثال: 8" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
             <div id="clientSocFields" class="hidden space-y-2.5">
             <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط — منفصلة عن "المطلوب"</div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -2160,8 +2162,10 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       const sum = yearly.reduce(function (a, b) { return a + b; }, 0);
       return { remainingYears: rem, remaining: sum, yearly: yearly, transferable: paid >= 7 };
     }
+    function socFixedLoc(p) { const e = document.getElementById(p === 'admin' ? 'propLocation' : 'clientLocation'); return !!e && FIXED90_APT.has(e.value); }
     function socHTML(si, price) {
       if (!si) return '';
+      if (si.mode === 'cash' && si.paidYears !== undefined && si.paidYears !== null) return '<div class="border-2 rounded-xl p-2.5 text-[12px] font-black ' + (si.transferable ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-red-50 border-red-300 text-red-800') + '">💵 كاش • اتدفع: ' + socFmt(si.paidYears) + ' سنة • ' + (si.transferable ? '✅ قابل للتنازل' : '⛔ غير قابل للتنازل (الحد الأدنى ٧ سنين)') + '</div>';
       if (si.mode === 'cash') return '<div class="bg-emerald-50 border-2 border-emerald-400 text-emerald-900 p-2.5 rounded-xl text-[12px] font-black">💵 كاش، خالصة وقابلة للتنازل</div>';
       const less = Number(price) > 0 && si.remaining < Number(price);
       return '<div class="bg-amber-50 border-2 border-amber-300 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">' +
@@ -2187,7 +2191,9 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       const pw = document.getElementById(p + 'SocPctWrap'); if (pw) pw.classList.toggle('hidden', !r.yes);
       const fl = document.getElementById(p + 'SocFields'); if (fl) fl.classList.toggle('hidden', r.mode !== 'inst');
       const out0 = document.getElementById(p + 'SocOut');
-      if (r.mode !== 'inst') { if (out0) out0.innerHTML = r.mode === 'cash' ? socHTML({ mode: 'cash' }) : ''; return; }
+      const cw = document.getElementById(p + 'SocCashWrap'), cf = (r.mode === 'cash' && socFixedLoc(p));
+      if (cw) cw.classList.toggle('hidden', !cf);
+      if (r.mode !== 'inst') { if (out0) out0.innerHTML = r.mode === 'cash' ? (cf ? (document.getElementById(p + 'SocCashPaid').value !== '' ? socHTML(socData(p)) : '') : socHTML({ mode: 'cash' })) : ''; return; }
       const ry = document.getElementById(p + 'SocRemYears'); if (ry) ry.textContent = (r.total || r.paid) ? socFmt(c.remainingYears) + ' سنة' : '—';
       const out = document.getElementById(p + 'SocOut'); if (!out) return;
       if (!(r.total > 0 || r.paid > 0 || r.monthly > 0)) { out.innerHTML = ''; return; }
@@ -2198,18 +2204,26 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     function socData(p) {
       const box = document.getElementById(p + 'SocInstBox'); if (!box || box.classList.contains('hidden')) return null;
       const r = socRead(p);
-      if (r.mode === 'cash') return { mode: 'cash', transferable: true };
+      if (r.mode === 'cash') {
+        if (!socFixedLoc(p)) return { mode: 'cash', transferable: true };
+        const cp = document.getElementById(p + 'SocCashPaid'), pv = cp ? parseFloat(cp.value) : NaN;
+        if (isNaN(pv)) return { mode: 'cash', transferable: false };
+        return { mode: 'cash', paidYears: pv, transferable: pv >= 7 };
+      }
       if (r.mode !== 'inst' || !(r.total > 0 || r.paid > 0 || r.monthly > 0)) return null;
       const c = socCalc(r.total, r.paid, r.monthly, r.pct);
       return { mode: 'inst', totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, annualIncrease: r.yes, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable };
     }
     function socNeedsMode(p) {
       const box = document.getElementById(p + 'SocInstBox'), me = document.getElementById(p + 'SocMode');
-      return !!box && !box.classList.contains('hidden') && !!me && !me.value;
+      if (!box || box.classList.contains('hidden') || !me) return false;
+      if (!me.value) return true;
+      if (me.value === 'cash' && socFixedLoc(p)) { const cp = document.getElementById(p + 'SocCashPaid'); return !cp || cp.value === ''; }
+      return false;
     }
     function socPayStatus(p, cur) {
       const d = socData(p); if (!d) return cur;
-      return d.mode === 'cash' ? 'كاش، خالصة وقابلة للتنازل' : 'بالتقسيط (إسكان اجتماعي — أقساط متبقية)';
+      return d.mode === 'cash' ? (d.transferable ? 'كاش، خالصة وقابلة للتنازل' : 'كاش (غير قابل للتنازل قبل ٧ سنين)') : 'بالتقسيط (إسكان اجتماعي — أقساط متبقية)';
     }
     function socToggle(p) {
       try {
@@ -2229,6 +2243,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         const si = item && item.socialInst;
         const set = function (id, v) { const e = document.getElementById(p + id); if (e) e.value = v; };
         set('SocMode', si ? (si.mode || 'inst') : '');
+        set('SocCashPaid', si && si.mode === 'cash' && si.paidYears !== undefined ? si.paidYears : '');
         set('SocTotalYears', si ? si.totalYears : ''); set('SocPaidYears', si ? si.paidYears : ''); set('SocMonthly', si ? si.monthly : ''); set('SocIncr', si && si.annualIncrease ? 'yes' : 'no'); set('SocPct', si && si.increasePct ? si.increasePct : '');
         socToggle(p); socRecalc(p);
       } catch (_) {}
@@ -4287,7 +4302,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
             loc = document.getElementById('adminVillaAptAirportSelect').value;
           }
         }
-        if (cat === 'apartments' && socNeedsMode('admin')) { alert('اختار الأول: كاش (خالصة) أو تقسيط'); return; }
+        if (cat === 'apartments' && socNeedsMode('admin')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(baseLoc)) ? 90 : (parseFloat(document.getElementById('adminAptAreaInput').value) || 0))
           : (parseFloat(document.getElementById('propArea').value) || 0);
@@ -4765,7 +4780,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           }
         }
 
-        if (cat === 'apartments' && socNeedsMode('client')) { alert('اختار الأول: كاش (خالصة) أو تقسيط'); return; }
+        if (cat === 'apartments' && socNeedsMode('client')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(loc)) ? 90 : (parseFloat(document.getElementById('clientAptAreaInput').value) || 0))
           : (parseFloat(document.getElementById('clientArea').value) || 0);
