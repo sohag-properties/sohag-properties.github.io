@@ -1035,6 +1035,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت</label><input type="number" min="0" step="0.5" id="adminSocPaidYears" oninput="socRecalc('admin')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين المتبقية (تلقائي)</label><div id="adminSocRemYears" class="px-2.5 py-2 bg-slate-100 border border-slate-300 rounded-xl text-xs font-black text-navy-900">—</div></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">القسط الشهري (ج.م)</label><input type="number" min="0" id="adminSocMonthly" oninput="socRecalc('admin')" placeholder="مثال: 500" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">فيه زيادة سنوية؟</label><select id="adminSocIncr" onchange="socRecalc('admin')" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"><option value="no">لا</option><option value="yes">نعم</option></select></div>
+              <div id="adminSocPctWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">نسبة الزيادة السنوية (٪)</label><input type="number" min="0" step="0.5" id="adminSocPct" oninput="socRecalc('admin')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
             </div>
             <div id="adminSocOut"></div>
           </div>
@@ -1534,6 +1536,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت</label><input type="number" min="0" step="0.5" id="clientSocPaidYears" oninput="socRecalc('client')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين المتبقية (تلقائي)</label><div id="clientSocRemYears" class="px-2.5 py-2 bg-slate-100 border border-slate-300 rounded-xl text-xs font-black text-navy-900">—</div></div>
               <div><label class="block text-[11px] font-black text-slate-700 mb-1">القسط الشهري (ج.م)</label><input type="number" min="0" id="clientSocMonthly" oninput="socRecalc('client')" placeholder="مثال: 500" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">فيه زيادة سنوية؟</label><select id="clientSocIncr" onchange="socRecalc('client')" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"><option value="no">لا</option><option value="yes">نعم</option></select></div>
+              <div id="clientSocPctWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">نسبة الزيادة السنوية (٪)</label><input type="number" min="0" step="0.5" id="clientSocPct" oninput="socRecalc('client')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
             </div>
             <div id="clientSocOut"></div>
           </div>
@@ -2141,9 +2145,12 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     // ===== إسكان اجتماعي: بيانات الأقساط (منفصلة عن المطلوب) =====
     const SOC_NOTE = 'المتبقي ده لا يشمل الدعم (نسبة/مبلغ الدعم) اللي البنك دفعه للمواطن. ولو اتعمل تنازل عن الوحدة، البنك بيطلب رد الدعم.';
     function socFmt(n) { return Number(n || 0).toLocaleString('ar-EG'); }
-    function socCalc(total, paid, monthly) {
-      const rem = Math.max(0, total - paid);
-      return { remainingYears: rem, remaining: Math.round(rem * 12 * monthly), transferable: paid >= 7 };
+    function socCalc(total, paid, monthly, pct) {
+      const rem = Math.max(0, total - paid), p = Number(pct) > 0 ? Number(pct) / 100 : 0;
+      const yearly = []; let left = rem, k = 0;
+      while (left > 0 && k < 60) { const part = Math.min(1, left); yearly.push(Math.round(monthly * 12 * part * Math.pow(1 + p, k))); left -= part; k++; }
+      const sum = yearly.reduce(function (a, b) { return a + b; }, 0);
+      return { remainingYears: rem, remaining: sum, yearly: yearly, transferable: paid >= 7 };
     }
     function socHTML(si, price) {
       if (!si) return '';
@@ -2152,7 +2159,9 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         '<div class="font-black text-amber-900">بيانات الأقساط</div>' +
         '<div>إجمالي سنين الأقساط: <span class="font-black">' + socFmt(si.totalYears) + '</span> • اتدفع: <span class="font-black">' + socFmt(si.paidYears) + '</span> • متبقي: <span class="font-black">' + socFmt(si.remainingYears) + ' سنة</span></div>' +
         '<div>القسط الشهري: <span class="font-black">' + socFmt(si.monthly) + ' ج.م</span></div>' +
-        '<div class="text-slate-600">' + socFmt(si.remainingYears) + ' سنين × ١٢ شهر × ' + socFmt(si.monthly) + ' = ' + socFmt(si.remaining) + ' ج.م</div>' +
+        (Number(si.increasePct) > 0 && si.yearly && si.yearly.length
+          ? '<div class="text-slate-600">زيادة سنوية ' + socFmt(si.increasePct) + '٪ على القسط: ' + si.yearly.map(function (v, i) { return 'سنة ' + socFmt(i + 1) + ': ' + socFmt(v); }).join(' + ') + ' = ' + socFmt(si.remaining) + ' ج.م</div>'
+          : '<div class="text-slate-600">' + socFmt(si.remainingYears) + ' سنين × ١٢ شهر × ' + socFmt(si.monthly) + ' = ' + socFmt(si.remaining) + ' ج.م</div>') +
         '<div class="text-navy-900 font-black">المتبقي من الأقساط: ' + socFmt(si.remaining) + ' ج.م</div>' +
         '<div class="text-emerald-800 font-black">الإجمالي الفعلي للشقة: ' + socFmt(si.remaining) + ' ج.م' + (less ? ' <span class="text-slate-500 font-bold">(أقل من المطلوب)</span>' : '') + '</div>' +
         '<div class="text-[10px] text-red-700 font-black">⚠ ' + SOC_NOTE + '</div>' +
@@ -2160,22 +2169,24 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
     function socRead(p) {
       const g = function (id) { const e = document.getElementById(p + id); return e ? (parseFloat(e.value) || 0) : 0; };
-      return { total: g('SocTotalYears'), paid: g('SocPaidYears'), monthly: g('SocMonthly') };
+      const ie = document.getElementById(p + 'SocIncr'), yes = !!ie && ie.value === 'yes';
+      return { total: g('SocTotalYears'), paid: g('SocPaidYears'), monthly: g('SocMonthly'), pct: yes ? g('SocPct') : 0, yes: yes };
     }
     function socRecalc(p) {
-      const r = socRead(p), c = socCalc(r.total, r.paid, r.monthly);
+      const r = socRead(p), c = socCalc(r.total, r.paid, r.monthly, r.pct);
+      const pw = document.getElementById(p + 'SocPctWrap'); if (pw) pw.classList.toggle('hidden', !r.yes);
       const ry = document.getElementById(p + 'SocRemYears'); if (ry) ry.textContent = (r.total || r.paid) ? socFmt(c.remainingYears) + ' سنة' : '—';
       const out = document.getElementById(p + 'SocOut'); if (!out) return;
       if (!(r.total > 0 || r.paid > 0 || r.monthly > 0)) { out.innerHTML = ''; return; }
       const priceEl = document.getElementById(p + 'AptTotalPriceMirror');
-      out.innerHTML = socHTML({ totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, remaining: c.remaining, transferable: c.transferable }, priceEl ? priceEl.value : 0) +
+      out.innerHTML = socHTML({ totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable }, priceEl ? priceEl.value : 0) +
         (r.paid > r.total && r.total > 0 ? '<div class="text-[11px] font-black text-red-700 mt-1">السنين المدفوعة أكبر من إجمالي السنين، راجع الأرقام.</div>' : '');
     }
     function socData(p) {
       const box = document.getElementById(p + 'SocInstBox'); if (!box || box.classList.contains('hidden')) return null;
       const r = socRead(p); if (!(r.total > 0 || r.paid > 0 || r.monthly > 0)) return null;
-      const c = socCalc(r.total, r.paid, r.monthly);
-      return { totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, remaining: c.remaining, transferable: c.transferable };
+      const c = socCalc(r.total, r.paid, r.monthly, r.pct);
+      return { totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, annualIncrease: r.yes, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable };
     }
     function socToggle(p) {
       try {
@@ -2192,7 +2203,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       try {
         const si = item && item.socialInst;
         const set = function (id, v) { const e = document.getElementById(p + id); if (e) e.value = v; };
-        set('SocTotalYears', si ? si.totalYears : ''); set('SocPaidYears', si ? si.paidYears : ''); set('SocMonthly', si ? si.monthly : '');
+        set('SocTotalYears', si ? si.totalYears : ''); set('SocPaidYears', si ? si.paidYears : ''); set('SocMonthly', si ? si.monthly : ''); set('SocIncr', si && si.annualIncrease ? 'yes' : 'no'); set('SocPct', si && si.increasePct ? si.increasePct : '');
         socToggle(p); socRecalc(p);
       } catch (_) {}
     }
