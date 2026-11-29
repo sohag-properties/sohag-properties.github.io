@@ -116,3 +116,9 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 - Workflow: he says "plot X in zone Y, premium (or middle) style" -> we answer with the image. One step: `python3 registry/tools/adimage.py "<zone as in plot data>" <plot> premium|middle out.png` (needs the city data checkout at /tmp/sp/citymap and plot data pms_now.json; adapt the two paths).
 - Category map: see registry/STANDARDS_2026-11-29.md.
 - Pending from him: inset position; palette for social housing, small investor, villas, family houses, factories, warehouses, compounds; مجاورة 36; the 5 cream flyer ads; north-up question.
+
+## Palettes by category (owner, 2026-11-29 04:23 to 04:37, relayed by main)
+- Navy = المتميز (premium). Light green = المتوسط. Charcoal + gold (v3_charcoal) = all villas (فيلات الحي الأول, 55 فدان, 127 فدان; the owner said "for all villas"). Emerald (v2_emerald) = المستثمر الصغير (old + new).
+- OPEN: he also said "and everything serviced (مرفق) in the premium category" about the charcoal/gold sample. Ambiguous: may mean serviced premium plots also use charcoal/gold instead of navy. Navy for premium is NOT changed until he confirms.
+- Villa layout: villa picture beside the plot location from afar (illustrative image labelled as sample, not the real villa; generated, he may supply his own). Overview strip on top. Which 127 فدان he meant (villas zone vs land zone) is not confirmed. Still undecided palettes: social housing, family houses, factories, warehouses, compounds.
+- Posting panel is being moved into the app (admin-only button "لوحة النشر" in the staging app, opens the panel inside the app; panel auto-unlocks when embedded under an admin session, direct link shows its own PIN sign-in). Old standalone URL stays.
