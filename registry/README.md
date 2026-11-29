@@ -81,3 +81,6 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 26.388097,31.682859 = DXF (9615.2, 8702.9), on a 276 m2 plot, about 45 m from the 27/42 anchor (zones adjoin, as in the border rule). The dim marker for 28 is about 380 m away from it.
 
 ## 02:44 الحي الثالث placement rejected by the owner (photo). Hidden on staging v38, UNPLACED until a second anchor.
+
+## 02:47 owner voice note (owner-stated, unconfirmed until placed)
+الحي الثالث فيلات is a separate zone in the heart of the city. It is NOT مجاورة 3 and must not be linked to it. The neighbourhoods near the coverage-map area (3, 9, 10) are other, smaller villa areas. He will send the location of الحي الثالث and of مجاورة 3 separately. الحي الثالث stays UNPLACED (hidden on staging v38) until his points arrive. Earlier notes here that guessed a link between the two are withdrawn.

@@ -125,7 +125,9 @@
    "owner_text": "last villa SE (qibli-eastern) of the villas of neighbourhood 3, 02:38",
    "owner_confirmed": false,
    "placement": "REJECTED by owner (photo 02:44): the single-point north-up drawing sat on top of built mج 3, 10 and 9. Hidden on staging v38. Needs a second anchor."
-  }
+  },
+  "not_same_as": "مجاورة 3 (owner, 02:47)",
+  "placement": "UNPLACED, waiting for owner points"
  },
  {
   "image": "/downloads/image-00b2f352.jpg",
@@ -384,7 +386,9 @@
    "owner_text": "last villa SE (qibli-eastern) of the villas of neighbourhood 3, 02:38",
    "owner_confirmed": false,
    "placement": "REJECTED by owner (photo 02:44): the single-point north-up drawing sat on top of built mج 3, 10 and 9. Hidden on staging v38. Needs a second anchor."
-  }
+  },
+  "not_same_as": "مجاورة 3 (owner, 02:47)",
+  "placement": "UNPLACED, waiting for owner points"
  },
  {
   "image": "registry/traces/wholesale_market_owner_outline_0218.jpg",
