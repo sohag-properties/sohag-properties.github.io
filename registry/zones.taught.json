@@ -554,5 +554,18 @@
   },
   "owner_confirmed": false,
   "check": "16 m from a 276 m2 plot; 13 plots within 60 m average 275.8 m2, matches zone 27 average 276; dim marker for 27 is 282 m west"
+ },
+ {
+  "name_ar": "مجاورة ٢٨ - قطعة 1",
+  "ground_anchor": {
+   "lat": 26.388097,
+   "lon": 31.682859,
+   "dxf_xy": [
+    9615.2,
+    8702.9
+   ]
+  },
+  "owner_confirmed": false,
+  "check": "7.6 m from a 276 m2 plot; 10 plots within 60 m average 275.8; about 45 m from the 27/42 anchor, consistent with adjoining zones; dim marker for 28 is 380 m south-west"
  }
 ]
