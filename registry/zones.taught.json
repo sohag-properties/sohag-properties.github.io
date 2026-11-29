@@ -675,5 +675,11 @@
   },
   "owner_confirmed": false,
   "check": "1.5 m (about 2.5 m on the ground) from app plot 58 of مجاورة 3 (26.41614,31.67181). Same plot number, same place. The 02:38 point is 28 m from it (SE of plot 58, near plots 55-57). Owner has not said the zone is confirmed."
+ },
+ {
+  "name_ar": "مجاورة ٣ (التطبيق)",
+  "owner_confirmed": true,
+  "confirmed_by": "owner voice note 02:55, relayed by main: 'No, I'm sure, sure about this thing' in reply to whether its placement is right / whether to remove the dashed line. Reading by main; the 'No' is ambiguous (could answer 'remove it?').",
+  "evidence": "owner villa 58 point is 2.5 m from app plot 58 (02:53)"
  }
 ]
