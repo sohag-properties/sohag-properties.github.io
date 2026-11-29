@@ -333,6 +333,9 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <i class="fa-solid fa-file-code text-gold-400"></i>
         </button>
 
+        <button type="button" id="pubPanelBtn" onclick="openPubPanel()" class="admin-only-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer" title="لوحة النشر (تجريبي)">
+          <i class="fa-solid fa-paper-plane"></i><span>لوحة النشر</span>
+        </button>
         <button type="button" id="viewModeToggleBtn" onclick="handleAdminAccess()" class="admin-only-btn bg-amber-400 hover:bg-amber-300 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
           <i id="viewModeIcon" class="fa-solid fa-right-from-bracket"></i>
           <span id="viewModeLabel">خروج الإدارة</span>
@@ -6142,4 +6145,23 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 <script src="numhint.js?v=1"></script>
 <script src="wholesale.js?v=18"></script>
 <script src="layout.js?v=2"></script>
+<script>
+/* لوحة النشر داخل التطبيق (تجريبي على النسخة التجريبية، للأدمن فقط) */
+function openPubPanel(){
+  if(!document.documentElement.classList.contains('adm-on'))return;
+  var o=document.getElementById('pubPanelBox');
+  if(!o){
+    o=document.createElement('div');o.id='pubPanelBox';
+    o.style.cssText='position:fixed;inset:0;z-index:2147480000;background:#0b1626;display:flex;flex-direction:column;direction:rtl';
+    o.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0f1d33;border-bottom:1px solid #c9a24a55"><button type="button" onclick="closePubPanel()" style="background:#c9a24a;color:#0b1626;font-weight:800;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">رجوع للتطبيق</button><span style="color:#e6c36a;font-weight:800">لوحة النشر (تجريبي)</span></div><iframe id="pubPanelFrame" style="flex:1;border:0;width:100%;background:#0b1626" title="لوحة النشر"></iframe>';
+    document.body.appendChild(o);
+  }
+  var f=document.getElementById('pubPanelFrame');
+  if(!f.getAttribute('src'))f.setAttribute('src','../panel/index.html?embed=1');
+  o.style.display='flex';
+}
+function closePubPanel(){var o=document.getElementById('pubPanelBox');if(o)o.style.display='none';}
+function killPubPanel(){var o=document.getElementById('pubPanelBox');if(o)o.remove();}
+new MutationObserver(function(){if(!document.documentElement.classList.contains('adm-on'))killPubPanel();}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+</script>
 </body></html>

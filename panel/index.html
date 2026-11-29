@@ -192,7 +192,7 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
 
 <div id="sheetHost"></div>
 <div id="toastHost"></div>
-<script src="adimg.js"></script>
+<script src="adimg.js?v=3"></script>
 <script>
 'use strict';
 /* ================= الأساسيات ================= */
@@ -293,6 +293,7 @@ function lockNow(){
   initLock();
 }
 function resetIdle(){
+  if(typeof EMBED!=='undefined'&&EMBED)return;
   if(S.lockTimer)clearTimeout(S.lockTimer);
   S.lockTimer=setTimeout(function(){if(S.unlocked)lockNow();},10*60*1000);
 }
@@ -1148,9 +1149,9 @@ function wire(){
     document.addEventListener(ev,function(){if(S.unlocked)resetIdle();},{passive:true});
   });
 }
-initLock();
-setupPinInputs();
-wire();
+var EMBED=/[?&]embed=1/.test(location.search);
+function parentAdmin(){try{return window.parent!==window&&parent.document.documentElement.classList.contains('adm-on');}catch(e){return false;}}
+if(EMBED&&parentAdmin()){setupPinInputs();wire();unlock();}else{initLock();setupPinInputs();wire();}
 </script>
 </body>
 </html>
