@@ -133,10 +133,18 @@
      8771.3,
      14010.5
     ]
+   },
+   "villa_26": {
+    "lat": 26.434944,
+    "lon": 31.672741,
+    "dxf_xy": [
+     8578.2,
+     13888.4
+    ]
    }
   },
   "not_same_as": "مجاورة 3 (owner, 02:47)",
-  "placement": "PLACED staging v39 (unlabeled): north-up assumed, both interior villa points inside, 0 app plots covered; position feasible range +-80 m E-W, +-50 m N-S, rotation not checked, unconfirmed",
+  "placement": "PLACED staging v39 (unlabeled): north-up assumed, both interior villa points inside, 0 app plots covered; position feasible range +-80 m E-W, +-50 m N-S, rotation not checked, unconfirmed; villa 26 added: all 3 points inside, feasible range +-75 m E-W, +-50 m N-S (barely tighter), staging v39 unchanged (11 m from the 3-point mean)",
   "ll_vertices": [
    [
     26.438401115104075,
@@ -425,10 +433,18 @@
      8771.3,
      14010.5
     ]
+   },
+   "villa_26": {
+    "lat": 26.434944,
+    "lon": 31.672741,
+    "dxf_xy": [
+     8578.2,
+     13888.4
+    ]
    }
   },
   "not_same_as": "مجاورة 3 (owner, 02:47)",
-  "placement": "PLACED staging v39 (unlabeled): north-up assumed, both interior villa points inside, 0 app plots covered; position feasible range +-80 m E-W, +-50 m N-S, rotation not checked, unconfirmed",
+  "placement": "PLACED staging v39 (unlabeled): north-up assumed, both interior villa points inside, 0 app plots covered; position feasible range +-80 m E-W, +-50 m N-S, rotation not checked, unconfirmed; villa 26 added: all 3 points inside, feasible range +-75 m E-W, +-50 m N-S (barely tighter), staging v39 unchanged (11 m from the 3-point mean)",
   "ll_vertices": [
    [
     26.438401115104075,
