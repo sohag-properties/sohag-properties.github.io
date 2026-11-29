@@ -114,7 +114,18 @@
   "matched_data_zone": null,
   "match_confidence": "provisional",
   "source": "owner DWG-viewer screenshot, parent relay 11:23-11:25pm Nov 28",
-  "owner_confirmed": false
+  "owner_confirmed": false,
+  "ground_anchor": {
+   "lat": 26.416079,
+   "lon": 31.672093,
+   "dxf_xy": [
+    8524.6,
+    11797.8
+   ],
+   "owner_text": "last villa SE (qibli-eastern) of the villas of neighbourhood 3, 02:38",
+   "owner_confirmed": false,
+   "placement": "drawn on staging v37 north-up with the east vertex at the anchor, one anchor so rotation/scale not checked; overlaps app مجاورة 3 for 93 of its 151 points, no clean match"
+  }
  },
  {
   "image": "/downloads/image-00b2f352.jpg",
@@ -362,7 +373,18 @@
    92,
    94,
    125
-  ]
+  ],
+  "ground_anchor": {
+   "lat": 26.416079,
+   "lon": 31.672093,
+   "dxf_xy": [
+    8524.6,
+    11797.8
+   ],
+   "owner_text": "last villa SE (qibli-eastern) of the villas of neighbourhood 3, 02:38",
+   "owner_confirmed": false,
+   "placement": "drawn on staging v37 north-up with the east vertex at the anchor, one anchor so rotation/scale not checked; overlaps app مجاورة 3 for 93 of its 151 points, no clean match"
+  }
  },
  {
   "image": "registry/traces/wholesale_market_owner_outline_0218.jpg",
@@ -439,16 +461,58 @@
   "owner_confirmed": false,
   "note": "CAD label 22 feddan = 92400 m2 at 4200 m2/feddan; owner's outline is 17028 m2 (18%) smaller",
   "ground_anchor": {
-   "lat": 26.41799,
-   "lon": 31.680484,
-   "dxf_xy": [
-    9361,
-    12014
+   "pin_center": [
+    26.41799,
+    31.680484
    ],
-   "owner_text": "location link for Garden City 4, 02:30",
+   "corner_NE_bahari_east": [
+    26.41912,
+    31.681298
+   ],
+   "corner_SW_qibli_west": [
+    26.416801,
+    31.679295
+   ],
    "owner_confirmed": false,
-   "placement": "single anchor, not placed; nearest app zone mج 6 at 188 m",
-   "visual_ref": "traces/garden_city4_google_sat_0230.jpg"
+   "placement": "PLACED staging v36 by 2-corner similarity fit: 0.615 m/px (area-based 0.612), rotation -0.5 deg, area 76222 m2 vs 75371.70 (+1.1%); pin lies inside the outline; matches the real compound on Google satellite",
+   "ll_vertices": [
+    [
+     26.41945504186087,
+     31.678897887354957
+    ],
+    [
+     26.419454526810732,
+     31.680741911429582
+    ],
+    [
+     26.41912,
+     31.681298
+    ],
+    [
+     26.41820068564105,
+     31.68153673928926
+    ],
+    [
+     26.417054393994462,
+     31.681716486075892
+    ],
+    [
+     26.416784591115295,
+     31.6815273217913
+    ],
+    [
+     26.416801,
+     31.679295
+    ],
+    [
+     26.416972293868806,
+     31.67891525666296
+    ],
+    [
+     26.41715644556491,
+     31.678844077383626
+    ]
+   ]
   }
  },
  {
@@ -464,5 +528,18 @@
   },
   "owner_confirmed": false,
   "placement": "anchor only, waiting for his CAD outline; nearest app zone mج 8 at 214 m"
+ },
+ {
+  "name_ar": "مجاورة ٢٦ - قطعة 213",
+  "ground_anchor": {
+   "lat": 26.391492,
+   "lon": 31.679875,
+   "dxf_xy": [
+    9315.5,
+    9077.6
+   ]
+  },
+  "owner_confirmed": false,
+  "check": "8 m from a 275 m2 plot rectangle; 19 plots within 60 m average 275.9 m2, matches zone 26 average 276; dim marker for 26 is 214 m west"
  }
 ]

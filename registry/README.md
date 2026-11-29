@@ -67,3 +67,9 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 - Non-plot zones (wholesale market, services such as مجاورة 2): approximate boundary is fine. Entrance and general shape only. The 18% area gap on the wholesale outline is not a blocker.
 - Plots inside neighborhoods must be exact (nobody should land at the wrong plot).
 - Zones whose contents are unknown: draw the shape from the CAD as a plain drawing, no label. Anything he records later goes on the real map with nothing extra added. A location on a plot is enough.
+
+## 02:36-02:41 anchors (owner_confirmed=false)
+- GC4 (مج 1): 2 corner points fit well, see zones.taught.json. Screenshot traces/garden_city4_placed_v36.png.
+- الحي الثالث: SE anchor 26.416079,31.672093. Drawn north-up on staging v37, unverified.
+- مجاورة 26 plot 213: 26.391492,31.679875, DXF (9315.5, 9077.6). Lands on 275-276 m2 plots, consistent with zone 26 average 276 and the fitted map transform.
+- CORRECTION: the point-in-polygon helper in /tmp/geo.py was wrong (sets true instead of toggling). The overlap statements made for the wholesale and GC4 placements at 02:27-02:36 were wrong: with a correct test neither overlaps any app plot. The earlier 'unassigned plots' cluster search for الحي الثالث also used it and is not reliable.
