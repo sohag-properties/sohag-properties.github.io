@@ -261,6 +261,19 @@
   };
   window.instProjDel = function () { if (!confirm('حذف المشروع نهائياً؟')) return; var i = E.id; rpc('admin_inst_delete', { p_id: i }, tok).then(function () { E = null; pid = null; return refresh(); }).then(draw).catch(function () { alert('تعذر الحذف'); }); };
 
+  /* ---------- إشعار الأدمن بطلبات الحجز الجديدة (فحص دوري والصفحة مفتوحة) ---------- */
+  function badge(n) { var b = document.getElementById('instBtn'); if (!b) return; var e = document.getElementById('instBadge'); if (!n) { if (e) e.remove(); return; } if (!e) { e = document.createElement('span'); e.id = 'instBadge'; e.style.cssText = 'background:#dc2626;color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900;margin-inline-start:6px'; b.appendChild(e); } e.textContent = n; }
+  function watch() {
+    if (typeof isAdminMode === 'undefined' || isAdminMode !== true) return;
+    Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).then(function (t) { return t ? rpc('admin_inst_requests', {}, t) : null; }).then(function (r) {
+      if (!r) return; REQS = r; var nw = r.filter(function (x) { return x.status === 'new'; }); badge(nw.length);
+      var seen = 0; try { seen = Number(localStorage.getItem('inst_req_notified') || 0); } catch (e) { }
+      var fresh = nw.filter(function (x) { return x.id > seen; }), mx = r.reduce(function (m, x) { return Math.max(m, x.id); }, seen);
+      try { localStorage.setItem('inst_req_notified', String(mx)); } catch (e) { }
+      if (fresh.length) { var x = fresh[0]; try { showToast('📩 طلب حجز جديد: ' + x.group_name + ' - وحدة ' + x.unit_no + ' (' + x.client_name + ')' + (fresh.length > 1 ? ' +' + (fresh.length - 1) : '')); } catch (e) { } try { playListingChime(); } catch (e) { } if (document.getElementById('instModal') && root().style.display !== 'none' && !gid && !pid && !E) draw(); }
+    }).catch(function () { });
+  }
+  setTimeout(watch, 6000); setInterval(watch, 45000);
   /* ---------- زر في القائمة الجانبية ---------- */
   (function btn() {
     function add() {
