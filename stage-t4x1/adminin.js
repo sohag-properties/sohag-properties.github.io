@@ -28,4 +28,21 @@
   }
   window.addEventListener('load',function(){check();if(window.SPAdminHas&&window.SPAdminHas())show();});
   window.addEventListener('hashchange',check);
+
+  /* long press (5 s) on the logo: no visual hint; short taps and short presses do nothing extra */
+  function bindLP(){
+    var b=document.querySelector('button[onclick="handleAppLogoAdminTrigger()"]'); if(!b||b.__lp)return !!b; b.__lp=true;
+    b.style.webkitTouchCallout='none'; b.style.webkitUserSelect='none'; b.style.userSelect='none'; b.style.touchAction='manipulation';
+    var tm=null,sx=0,sy=0,fired=false;
+    function stop(){if(tm){clearTimeout(tm);tm=null;}}
+    b.addEventListener('pointerdown',function(e){fired=false;sx=e.clientX;sy=e.clientY;stop();tm=setTimeout(function(){tm=null;fired=true;login();},5000);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,stop);});
+    b.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)stop();});
+    b.addEventListener('contextmenu',function(e){e.preventDefault();});
+    b.addEventListener('selectstart',function(e){e.preventDefault();});
+    b.addEventListener('dragstart',function(e){e.preventDefault();});
+    b.addEventListener('click',function(e){if(fired){fired=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+    return true;
+  }
+  window.addEventListener('load',function(){var k=0,iv=setInterval(function(){if(bindLP()||++k>20)clearInterval(iv);},400);});
 })();
