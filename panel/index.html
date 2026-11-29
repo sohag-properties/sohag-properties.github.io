@@ -68,7 +68,7 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
 .gitem .n{width:24px;height:24px;border-radius:50%;background:#c9a24a1e;color:var(--gold2);font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .gitem .nm{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gitem .nm small{display:block;font-size:11px;color:var(--mut);font-weight:600}
-.iconbtn{background:transparent;color:var(--mut);padding:6px 7px;font-size:15px;border-radius:8px}
+.iconbtn{background:transparent;color:var(--mut);padding:6px 8px;font-size:14px;border-radius:8px;white-space:nowrap;flex:0 0 auto}
 .tabs{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}
 .tabs button{background:#0e1c2e;border:1px solid var(--line);color:var(--mut);font-size:12.5px;padding:8px 12px;white-space:nowrap}
 .tabs button.on{background:#c9a24a1e;color:var(--gold2);border-color:#c9a24a66}
@@ -147,6 +147,8 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
         <input id="setGap" type="number" min="1" max="120" step="1" style="margin:6px 0 12px">
         <label class="mut">أقصى عدد جروبات في اليوم</label>
         <input id="setCap" type="number" min="1" max="100" step="1" style="margin:6px 0 12px">
+        <label class="mut">حجم الدفعة (عدد الجروبات لكل إعلان)</label>
+        <input id="setBatch" type="number" min="1" max="50" step="1" style="margin:6px 0 12px">
         <label class="mut">لينك التطبيق اللي في البوست</label>
         <input id="setAppUrl" type="text" dir="ltr" style="margin:6px 0 12px;text-align:left">
         <label class="mut">سطر الحث (Call to action)</label>
@@ -195,9 +197,9 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
 /* ================= الأساسيات ================= */
 var SUPABASE_URL='https://ddjdejmzuucdbsprigbz.supabase.co';
 var ANON_KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-var K={pin:'ctl_pin_v1',groups:'ctl_groups_v1',seen:'ctl_seen_v1',set:'ctl_set_v1',log:'ctl_log_v1',prog:'ctl_prog_v1',cache:'ctl_cache_v1'};
-var DEF={gap:3,cap:50,appUrl:'https://sohag-properties.github.io/',cta:'افتح التطبيق، حمّله وكلّم البائع مباشرة من جوه الإعلان 👇',ws:true};
-var S={items:[],settings:null,groups:[],log:[],prog:{},seen:{},filter:'new',currentItem:null,variant:0,session:{},lastSync:0,unlocked:false,lockTimer:null};
+var K={pin:'ctl_pin_v1',groups:'ctl_groups_v1',seen:'ctl_seen_v1',set:'ctl_set_v1',log:'ctl_log_v1',prog:'ctl_prog_v1',cache:'ctl_cache_v1',plan:'ctl_plan_v1'};
+var DEF={gap:3,cap:50,batch:10,appUrl:'https://sohag-properties.github.io/',cta:'افتح التطبيق، حمّله وكلّم البائع مباشرة من جوه الإعلان 👇',ws:true};
+var S={branded:{},items:[],settings:null,groups:[],log:[],prog:{},seen:{},filter:'new',currentItem:null,variant:0,session:{},lastSync:0,unlocked:false,lockTimer:null};
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -427,6 +429,9 @@ function facts(it){
   if(it.pay)f.push('💳 '+it.pay);
   return f;
 }
+function contactBlock(){
+  return ['','للتواصل والاستفسار:','📞 01112303616','💬 واتساب: https://wa.me/201112303616'];
+}
 function buildPost(it,v){
   var cta=S.settings.cta||DEF.cta;
   var url=S.settings.appUrl||DEF.appUrl;
@@ -436,17 +441,17 @@ function buildPost(it,v){
   var head;
   if(v===0){
     head=['🏡 '+it.title,'','عرض جديد في سوهاج الجديدة 👇'];
-    return head.concat(f).concat([''].concat(note?[note,'']:[]).concat([cta,url,'',tags])).join('\n');
+    return head.concat(f).concat([''].concat(note?[note,'']:[]).concat([cta,url]).concat(contactBlock()).concat(['',tags])).join('\n');
   }
   if(v===1){
     head=['فرصة في سوهاج الجديدة ✨','',it.title];
     var mid=f.slice();
     if(mid.length)mid=['',mid.join('\n')];
-    return head.concat(mid).concat([''].concat(note?[note,'']:[]).concat(['— — —',cta,url,tags])).join('\n');
+    return head.concat(mid).concat([''].concat(note?[note,'']:[]).concat(['— — —',cta,url]).concat(contactBlock()).concat([tags])).join('\n');
   }
   head=['📣 '+it.title,''];
   var body=f.join(' | ');
-  return head.concat(body?[body,'']:[]).concat(note?[note,'']:[]).concat([cta,url,tags]).join('\n');
+  return head.concat(body?[body,'']:[]).concat(note?[note,'']:[]).concat([cta,url]).concat(contactBlock()).concat([tags]).join('\n');
 }
 function variantName(v){return ['صيغة ١','صيغة ٢','صيغة ٣'][v]||'صيغة';}
 
@@ -477,21 +482,81 @@ function openPost(id){
 function todayCount(){var t=today();return S.log.filter(function(l){return l.day===t;}).length;}
 function saveProg(){
   if(!S.session)return;
-  S.prog[S.session.itemId]={idx:S.session.idx,done:S.session.done};
+  S.prog[S.session.itemId]={batch:S.session.batch,skip:S.session.skip||{}};
   save(K.prog,S.prog);
+}
+/* ===== الدفعات ===== */
+function batchSize(){return Math.max(1,Number(S.settings.batch)||10);}
+function batchCount(){return Math.ceil(S.groups.length/batchSize());}
+function batchRange(b){var st=b*batchSize();return {from:st+1,to:Math.min(S.groups.length,st+batchSize())};}
+function batchGroups(b){return S.groups.slice(b*batchSize(),(b+1)*batchSize());}
+function planToday(){
+  if(!S.plan||S.plan.day!==today()){S.plan={day:today(),map:{}};save(K.plan,S.plan);}
+  return S.plan;
+}
+function assignBatch(itemId){
+  var plan=planToday(),b;
+  for(b=0;b<batchCount();b++){if(plan.map[b]===itemId)return b;}
+  for(b=0;b<batchCount();b++){
+    if(!plan.map[b]&&!batchFinished(b)){plan.map[b]=itemId;save(K.plan,plan);return b;}
+  }
+  return -1;
+}
+function batchFinished(b){
+  var gs=batchGroups(b);if(!gs.length)return false;
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i],ok=false;
+    for(var j=0;j<S.log.length;j++){if(S.log[j].day===today()&&S.log[j].groupId===g.id){ok=true;break;}}
+    if(!ok)return false;
+  }
+  return true;
+}
+function groupDoneToday(g,itemId){
+  if(S.session&&S.session.itemId===itemId&&S.session.skip&&S.session.skip[g.id])return true;
+  var t=today();
+  for(var i=S.log.length-1;i>=0;i--){
+    var l=S.log[i];
+    if(l.groupId===g.id&&l.itemId===itemId&&l.day===t)return true;
+  }
+  return false;
+}
+function groupEverHad(g,itemId){
+  for(var i=S.log.length-1;i>=0;i--){
+    var l=S.log[i];
+    if(l.groupId===g.id&&l.itemId===itemId&&l.day!==today())return l;
+  }
+  return null;
+}
+function groupLastAd(g){
+  for(var i=S.log.length-1;i>=0;i--){if(S.log[i].groupId===g.id)return S.log[i];}
+  return null;
+}
+function daysAgo(t){
+  var d=Math.floor((Date.now()-t)/86400000);
+  if(d<=0)return 'النهاردة';if(d===1)return 'إمبارح';return 'من '+d+' يوم';
+}
+function todayBatches(){
+  var t=today(),seen={},n=0;
+  S.log.forEach(function(l){if(l.day===t&&!seen[l.itemId]){seen[l.itemId]=1;n++;}});
+  return n;
+}
+function currentGroup(){
+  if(!S.session||S.session.batch<0)return null;
+  var gs=batchGroups(S.session.batch);
+  for(var i=0;i<gs.length;i++){if(!groupDoneToday(gs[i],S.session.itemId))return gs[i];}
+  return null;
 }
 function renderPost(){
   var it=S.currentItem;
   if(!it){$('vPost').innerHTML='<div class="card"><div class="mut">اختار إعلان من تاب الإعلانات الأول.</div></div>';return;}
   if(!S.session||S.session.itemId!==it.id){
-    var pr0=S.prog[it.id]||{idx:0,done:{}};
     var last0=Number(load('ctl_lastdone',0))||0;
     var gapMs0=(Number(S.settings.gap)||3)*60000;
     var wait0=Math.max(0,last0+gapMs0-Date.now());
-    S.session={itemId:it.id,idx:pr0.idx||0,done:pr0.done||{},waitUntil:wait0?Date.now()+wait0:0};
+    S.session={itemId:it.id,batch:-1,skip:{},waitUntil:wait0?Date.now()+wait0:0};
   }
   var text=buildPost(it,S.variant);
-  var thumbs=(it.imgs||[]).slice(0,8).map(function(s){return '<img src="'+esc(s)+'" alt="">';}).join('');
+  var thumbs=(it.imgs||[]).slice(0,8).map(function(x){return '<img src="'+esc(x)+'" alt="">';}).join('');
   var h='';
   h+='<div class="card"><div class="row"><span class="badge">'+(it.src==='ws'?'سوق الجملة':'التطبيق')+'</span><span class="spacer"></span><button class="btn-ghost btn-sm" id="backAds">↩ الإعلانات</button></div>'+
      '<h3 style="margin-top:8px">'+esc(it.title)+'</h3>'+factLines(it)+
@@ -504,50 +569,86 @@ function renderPost(){
      '<button class="btn-ghost" id="dlImgs">🖼️ حمّل الصور</button></div>'+
      '<div class="mut" style="margin-top:8px">الصور: '+((it.imgs||[]).length)+' — لو الجروب بياخد صور، نزّلهم وحطّهم من الاستوديو.</div></div>';
 
-  h+='<div class="card"><div class="row"><h3 style="margin:0">النشر على الجروبات</h3><span class="spacer"></span><span class="badge">النهاردة: '+todayCount()+' من '+S.settings.cap+'</span></div>';
+  h+='<div class="card"><div class="row"><h3 style="margin:0">الصور بالبراند</h3><span class="spacer"></span><span class="badge" id="brandState">بيتجهز...</span></div>'+
+     '<div class="thumbs" id="brandThumbs" style="margin-top:8px"></div>'+
+     '<div class="mut" style="margin-top:8px">الأصل بيبقى زي ما هو. اللي بيتحمّل أو بيتشارك هو النسخة اللي عليها اسم التطبيق واللينك ورقم التواصل.</div>'+
+     '<div class="row" style="margin-top:8px"><button class="btn-ghost btn-sm" id="previewBrand">👁️ شوف صورة</button>'+
+     '<button class="btn-ghost btn-sm" id="dlBrand">⬇️ حمّل الصور بالبراند</button></div></div>';
+
+  h+='<div class="card">';
   if(!S.groups.length){
-    h+='<div class="mut" style="margin-top:8px">ضيف جروباتك الأول من تاب الجروبات.</div><button class="btn-gold btn-sm" style="margin-top:10px" id="goGroups">ضيف جروبات</button>';
-    h+='</div>';
-    $('vPost').innerHTML=h;bindPost(it);return;
-  }
-  var total=S.groups.length, doneCount=Object.keys(S.session.done||{}).length;
-  var pct=Math.round(doneCount/total*100);
-  h+='<div class="prog"><i style="width:'+pct+'%"></i></div><div class="mut">'+doneCount+' من '+total+' جروب خلصوا</div>';
-
-  var cur=S.groups[S.session.idx];
-  if(!cur){
-    h+='<div class="okbox" style="margin-top:10px">خلصت كل الجروبات في القائمة لهذا الإعلان ✓</div>'+
-       '<div class="row" style="margin-top:10px"><button class="btn-ghost btn-sm" id="restartQueue">ابدأ من الأول</button></div>';
+    h+='<div class="mut">ضيف جروباتك الأول من تاب الجروبات.</div><button class="btn-gold btn-sm" style="margin-top:10px" id="goGroups">ضيف جروبات</button>';
   }else{
-    var capHit=todayCount()>=S.settings.cap;
-    h+='<div class="card" style="background:var(--card2);margin:10px 0 0">'+
-       '<div class="row"><span class="badge '+(cur.platform==='wa'?'wa':'fb')+'">'+(cur.platform==='wa'?'واتساب':'فيسبوك')+'</span><span class="spacer"></span><span class="mut">جروب '+(S.session.idx+1)+' من '+total+'</span></div>'+
-       '<h3 style="margin:8px 0 2px">'+esc(cur.name)+'</h3>'+
-       (cur.note?('<div class="mut">'+esc(cur.note)+'</div>'):'')+
-       '<div id="timerLine" class="mut" style="margin-top:8px"></div>'+
-       '<div id="groupActions" style="margin-top:10px" class="row"></div>'+
-       '</div>';
-    if(capHit)h+='<div class="warnbox" style="margin-top:10px">وصلت لحد '+S.settings.cap+' جروب النهاردة. الأفضل تكمّل بكرة — الجروبات الكتير في يوم واحد هي اللي بتعرّض الحساب للقفل.</div>';
+    if(S.session.batch<0)S.session.batch=assignBatch(it.id);
+    var b=S.session.batch;
+    if(b<0){
+      h+='<div class="warnbox">كل الدفعات النهاردة متخصصة لإعلانات تانية. من تاب الجروبات تقدر تفكّ دفعة وتستخدمها للإعلان ده.</div>';
+    }else{
+      var groups=batchGroups(b),rng=batchRange(b);
+      var done=0;groups.forEach(function(g){if(groupDoneToday(g,it.id))done++;});
+      h+='<div class="row"><h3 style="margin:0">الدفعة '+(b+1)+'</h3><span class="spacer"></span><span class="badge">جروبات من '+rng.from+' لـ '+rng.to+'</span></div>'+
+         '<div class="prog"><i style="width:'+Math.round(done/groups.length*100)+'%"></i></div>'+
+         '<div class="mut">'+done+' من '+groups.length+' جروب خلصوا في الدفعة دي</div>';
+      var cur=null,curIdx=-1;
+      for(var i=0;i<groups.length;i++){if(!groupDoneToday(groups[i],it.id)){cur=groups[i];curIdx=i;break;}}
+      if(!cur){
+        h+='<div class="okbox" style="margin-top:10px">الدفعة دي خلصت للإعلان ده ✓ — افتح إعلان تاني وهيتاخد الدفعة اللي بعدها.</div>';
+      }else{
+        var ever=groupEverHad(cur,it.id);
+        h+='<div class="card" style="background:var(--card2);margin:10px 0 0">'+
+           '<div class="row"><span class="badge '+(cur.platform==='wa'?'wa':'fb')+'">'+(cur.platform==='wa'?'واتساب':'فيسبوك')+'</span><span class="spacer"></span><span class="mut">جروب '+(curIdx+1)+' من '+groups.length+' في الدفعة</span></div>'+
+           '<h3 style="margin:8px 0 2px">'+esc(cur.name)+'</h3>'+
+           (cur.note?('<div class="mut">'+esc(cur.note)+'</div>'):'')+
+           (ever?('<div class="warnbox" style="margin-top:8px">الجروب ده خد نفس الإعلان قبل كده ('+daysAgo(ever.t)+'). الأفضل تختار إعلان تاني للجروب ده.</div><button class="btn-ghost btn-sm" id="skipGroup" style="margin-top:8px">تخطّي الجروب ده</button>'):'')+
+           '<div id="timerLine" class="mut" style="margin-top:8px"></div>'+
+           '<div id="groupActions" style="margin-top:10px" class="row"></div></div>';
+      }
+      if(todayCount()>=S.settings.cap)h+='<div class="warnbox" style="margin-top:10px">وصلت لحد '+S.settings.cap+' جروب النهاردة. الأفضل تكمّل بكرة — الجروبات الكتير في يوم واحد هي اللي بتعرّض الحساب للقفل.</div>';
+      h+='<div class="mut" style="margin-top:10px">النهاردة: '+todayCount()+' جروب من '+S.settings.cap+' • '+todayBatches()+' إعلان اتنشر</div>';
+      h+='<div style="margin-top:10px">';
+      groups.forEach(function(g,j){
+        var st=groupDoneToday(g,it.id)?'<span class="badge done">تم ✓</span>':'';
+        var last=groupLastAd(g);
+        h+='<div class="gitem"><div class="n">'+(rng.from+j)+'</div><div class="nm">'+esc(g.name)+'<small>'+(g.platform==='wa'?'واتساب':'فيسبوك')+(last?(' • آخر إعلان: '+esc(String(last.title).slice(0,26))):' • لسه مفيهوش نشر')+'</small></div>'+st+'</div>';
+      });
+      h+='</div>';
+    }
   }
-  h+='</div>';
-
-  h+='<div class="card"><h3>قائمة الجروبات</h3>';
-  S.groups.forEach(function(g,i){
-    var st=S.session.done[g.id]?'<span class="badge done">تم ✓</span>':(i===S.session.idx?'<span class="badge">الحالي</span>':'');
-    h+='<div class="gitem" data-jump="'+i+'" style="cursor:pointer"><div class="n">'+(i+1)+'</div><div class="nm">'+esc(g.name)+'<small>'+(g.platform==='wa'?'واتساب':'فيسبوك')+'</small></div>'+st+'</div>';
-  });
   h+='</div>';
   $('vPost').innerHTML=h;
-  var jumps=$('vPost').querySelectorAll('[data-jump]');
-  for(var jj=0;jj<jumps.length;jj++){
-    jumps[jj].addEventListener('click',function(){
-      S.session.idx=Number(this.getAttribute('data-jump'));
-      saveProg();renderPost();
-    });
-  }
   bindPost(it);
-  renderGroupActions(cur);
+  startBranding(it);
+  if(S.session.batch>=0)renderGroupActions(currentGroup());
   startTimer();
+}
+function startBranding(it){
+  var box=$('brandThumbs'),state=$('brandState');
+  if(!it.imgs||!it.imgs.length){
+    if(box)box.innerHTML='<div class="mut">الإعلان ده مفيهوش صور.</div>';
+    if(state)state.textContent='مفيش صور';
+    return;
+  }
+  if(S.branded&&S.branded[it.id]){paintBrand(it);return;}
+  brandAll(it).then(function(){paintBrand(it);},function(){if(state)state.textContent='تعذر التجهيز';});
+}
+function paintBrand(it){
+  var box=$('brandThumbs'),state=$('brandState');
+  var imgs=(S.branded&&S.branded[it.id])||[];
+  if(state)state.textContent=imgs.length?('جاهزة ('+imgs.length+')'):'تعذر التجهيز';
+  if(box)box.innerHTML=imgs.map(function(x){return '<img src="'+x+'" alt="">';}).join('');
+  var pb=$('previewBrand');if(pb)pb.disabled=!imgs.length;
+}
+function previewBrand(it){
+  var imgs=(S.branded&&S.branded[it.id])||[];
+  if(!imgs.length){toast('الصور لسه بتتجهز');return;}
+  var h='<h3>الصورة بالبراند</h3><img src="'+imgs[0]+'" style="width:100%;border-radius:12px;border:1px solid var(--line)">'+
+    '<div class="mut" style="margin-top:8px">نسخة من الصورة عليها اسم التطبيق واللينك ورقم التواصل — دي اللي بتتحمّل وبتتشارك.</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn-gold" id="dlOne">حمّلها</button><button class="btn-ghost" onclick="closeSheet()">قفل</button></div>';
+  openSheet(h);
+  var d=$('dlOne');if(d)d.addEventListener('click',function(){
+    var a=document.createElement('a');a.href=imgs[0];a.download='sohag-ad-branded.jpg';
+    document.body.appendChild(a);a.click();a.remove();toast('اتحمّلت');
+  });
 }
 function bindPost(it){
   var b=$('backAds');if(b)b.addEventListener('click',function(){showView('vAds');});
@@ -555,8 +656,14 @@ function bindPost(it){
   var cp=$('copyPost');if(cp)cp.addEventListener('click',function(){copyText(buildPost(it,S.variant));});
   var sp=$('sharePost');if(sp)sp.addEventListener('click',function(){shareGeneric(it);});
   var dl=$('dlImgs');if(dl)dl.addEventListener('click',function(){downloadImages(it);});
+  var pv=$('previewBrand');if(pv)pv.addEventListener('click',function(){previewBrand(it);});
+  var db=$('dlBrand');if(db)db.addEventListener('click',function(){downloadImages(it);});
   var gg=$('goGroups');if(gg)gg.addEventListener('click',function(){showView('vGroups');});
-  var rq=$('restartQueue');if(rq)rq.addEventListener('click',function(){S.session.idx=0;S.session.done={};S.session.waitUntil=0;saveProg();renderPost();});
+  var sk=$('skipGroup');if(sk)sk.addEventListener('click',function(){
+    var g=currentGroup();if(!g)return;
+    S.session.skip=S.session.skip||{};S.session.skip[g.id]=true;
+    saveProg();renderPost();
+  });
 }
 
 /* ================= أدوات النسخ والمشاركة ================= */
@@ -578,8 +685,102 @@ function dataURLtoBlob(d){
   for(var i=0;i<len;i++)arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type:mime});
 }
+var BRAND={name:'سوهاج الجديدة',mgr:'إدارة أ/ محمد علي أبوالحمد',site:'sohag-properties.github.io',phone:'01112303616',wa:'wa.me/201112303616'};
+var LOGO=null,LOGO_TRIED=false;
+function loadImg(src,cross){
+  return new Promise(function(res,rej){
+    var im=new Image();
+    if(cross)im.crossOrigin='anonymous';
+    im.onload=function(){res(im);};
+    im.onerror=function(){rej(new Error('img'));};
+    im.src=src;
+  });
+}
+function getLogo(){
+  if(LOGO_TRIED)return Promise.resolve(LOGO);
+  LOGO_TRIED=true;
+  return loadImg('https://sohag-properties.github.io/icon-512.png',true).then(function(im){LOGO=im;return LOGO;},function(){LOGO=null;return null;});
+}
+function drawGrid(g,x,y,w,h,step,color){
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  g.strokeStyle=color;g.lineWidth=1;
+  for(var i=x;i<x+w;i+=step){g.beginPath();g.moveTo(i,y);g.lineTo(i,y+h);g.stroke();}
+  for(var j=y;j<y+h;j+=step){g.beginPath();g.moveTo(x,j);g.lineTo(x+w,j);g.stroke();}
+  g.restore();
+}
+function drawLogoMark(g,x,y,size){
+  g.save();
+  g.fillStyle='#c9a24a';
+  var r=size*0.22;
+  g.beginPath();
+  g.moveTo(x+r,y);g.lineTo(x+size-r,y);g.quadraticCurveTo(x+size,y,x+size,y+r);
+  g.lineTo(x+size,y+size-r);g.quadraticCurveTo(x+size,y+size,x+size-r,y+size);
+  g.lineTo(x+r,y+size);g.quadraticCurveTo(x,y+size,x,y+size-r);
+  g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();g.fill();
+  g.fillStyle='#0b1626';g.textAlign='center';g.textBaseline='middle';
+  g.font='bold '+Math.round(size*0.6)+'px Cairo, Tahoma, Arial';
+  g.direction='rtl';
+  g.fillText('س',x+size/2,y+size/2+size*0.04);
+  g.restore();
+}
+async function brandImage(src,it){
+  var img=await loadImg(src);
+  var W=Math.min(1080,Math.max(img.naturalWidth,760));
+  var H=Math.round(img.naturalHeight*(W/img.naturalWidth));
+  if(H>2000){var k=2000/H;W=Math.round(W*k);H=2000;}
+  var top=112,bot=168;
+  var c=document.createElement('canvas');
+  c.width=W;c.height=top+H+bot;
+  var g=c.getContext('2d');
+  g.fillStyle='#0b1626';g.fillRect(0,0,c.width,c.height);
+  drawGrid(g,0,0,W,top,34,'rgba(201,162,74,0.10)');
+  drawGrid(g,0,top+H,W,bot,34,'rgba(201,162,74,0.10)');
+  g.drawImage(img,0,top,W,H);
+  g.strokeStyle='#c9a24a';g.lineWidth=4;g.strokeRect(2,2,c.width-4,c.height-4);
+  g.strokeStyle='rgba(201,162,74,0.55)';g.lineWidth=2;g.strokeRect(0,top-2,W,H+4);
+  var logo=await getLogo();
+  var ls=84;
+  if(logo){g.drawImage(logo,W-24-ls,Math.round((top-ls)/2),ls,ls);}
+  else{drawLogoMark(g,W-24-ls,Math.round((top-ls)/2),ls);}
+  g.textAlign='right';g.textBaseline='middle';g.direction='rtl';
+  g.fillStyle='#e6c36a';g.font='bold 40px Cairo, Tahoma, Arial';
+  g.fillText(BRAND.name,W-24-ls-18,top/2-14);
+  g.fillStyle='#9fb0c7';g.font='600 25px Cairo, Tahoma, Arial';
+  g.fillText(BRAND.mgr,W-24-ls-18,top/2+22);
+  g.textAlign='left';g.direction='ltr';
+  g.fillStyle='#c9a24a';g.font='600 25px Cairo, Tahoma, Arial';
+  g.fillText(BRAND.site,26,top/2);
+  var yb=top+H;
+  g.textAlign='right';g.direction='rtl';
+  g.fillStyle='#ffffff';g.font='bold 30px Cairo, Tahoma, Arial';
+  g.fillText('حمّل التطبيق وكلّم البائع مباشرة',W-26,yb+52);
+  g.fillStyle='#9fb0c7';g.font='600 24px Cairo, Tahoma, Arial';
+  var locTxt=it&&it.loc?('خريطة '+it.loc):'سوهاج الجديدة';
+  g.fillText(locTxt,W-26,yb+100);
+  g.textAlign='left';g.direction='ltr';
+  g.fillStyle='#e6c36a';g.font='bold 40px Cairo, Tahoma, Arial';
+  g.fillText(BRAND.phone,26,yb+52);
+  g.fillStyle='#9fb0c7';g.font='600 23px Cairo, Tahoma, Arial';
+  g.fillText(BRAND.wa,26,yb+100);
+  return c.toDataURL('image/jpeg',0.92);
+}
+async function brandAll(it){
+  S.branded=S.branded||{};
+  if(S.branded[it.id])return S.branded[it.id];
+  var list=(it.imgs||[]).slice(0,6),out=[];
+  if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
+  for(var i=0;i<list.length;i++){
+    try{out.push(await brandImage(list[i],it));}catch(e){}
+  }
+  if(out.length)S.branded[it.id]=out;
+  return out;
+}
+function currentImages(it){
+  if(S.branded&&S.branded[it.id]&&S.branded[it.id].length)return S.branded[it.id];
+  return it.imgs||[];
+}
 function imgFiles(it,max){
-  var out=[];var list=(it.imgs||[]).slice(0,max||6);
+  var out=[],list=currentImages(it).slice(0,max||6);
   list.forEach(function(src,i){
     try{
       var blob=dataURLtoBlob(src);
@@ -611,11 +812,11 @@ function shareWhatsApp(it){
   }
 }
 function downloadImages(it){
-  var list=(it.imgs||[]).slice(0,10);
+  var list=currentImages(it).slice(0,10);
   if(!list.length){toast('الإعلان ده مفيهوش صور');return;}
   list.forEach(function(src,i){
     try{
-      var a=document.createElement('a');a.href=src;a.download='ad-'+(i+1)+'.jpg';
+      var a=document.createElement('a');a.href=src;a.download='sohag-ad-'+(i+1)+'.jpg';
       document.body.appendChild(a);a.click();a.remove();
     }catch(e){}
   });
@@ -678,8 +879,6 @@ function markDone(g){
   }
   S.log.push({t:Date.now(),day:today(),itemId:S.session.itemId,title:S.currentItem.title,groupId:g.id,name:g.name,platform:g.platform});
   save(K.log,S.log);
-  S.session.done[g.id]=true;
-  S.session.idx=Math.min(S.session.idx+1,S.groups.length);
   S.session.waitUntil=Date.now()+(Number(S.settings.gap)||3)*60000;
   save('ctl_lastdone',Date.now());
   saveProg();
@@ -697,7 +896,25 @@ function renderGroups(){
     return;
   }
   var h='';
+  var plan=planToday();
+  var used=[];
+  for(var pb=0;pb<batchCount();pb++){if(plan.map[pb])used.push(pb);}
+  if(used.length){
+    h+='<div style="padding:2px 0 6px;border-bottom:1px solid #c9a24a1a"><b style="font-size:13px;color:var(--gold2)">دفعات النهاردة</b></div>';
+    used.forEach(function(bi){
+      var gs=batchGroups(bi),rng=batchRange(bi);
+      var it=S.items.filter(function(x){return x.id===plan.map[bi];})[0];
+      var dn=0;gs.forEach(function(g){for(var q=0;q<S.log.length;q++){if(S.log[q].day===today()&&S.log[q].groupId===g.id){dn++;break;}}});
+      h+='<div class="gitem"><div class="n">'+(bi+1)+'</div><div class="nm">'+esc(it?it.title:'إعلان مش موجود')+
+         '<small>من جروب '+rng.from+' لـ '+rng.to+' • '+dn+' من '+gs.length+' خلصوا</small></div>'+
+         '<button class="iconbtn" data-unassign="'+bi+'">فكّ</button></div>';
+    });
+  }
   S.groups.forEach(function(g,i){
+    if(i%batchSize()===0){
+      var br=batchRange(Math.floor(i/batchSize()));
+      h+='<div style="padding:10px 0 4px;border-bottom:1px solid #c9a24a1a;margin-top:4px"><b style="font-size:12.5px;color:var(--gold2)">دفعة '+(Math.floor(i/batchSize())+1)+' (من جروب '+br.from+' لـ '+br.to+')</b></div>';
+    }
     h+='<div class="gitem"><div class="n">'+(i+1)+'</div>'+
       '<div class="nm">'+esc(g.name)+'<small>'+(g.platform==='wa'?'واتساب':'فيسبوك')+(g.link?' • فيه لينك':' • بدون لينك')+'</small></div>'+
       '<button class="iconbtn" data-up="'+i+'" '+(i===0?'disabled':'')+' aria-label="فوق">▲</button>'+
@@ -715,6 +932,15 @@ function renderGroups(){
   for(var k=0;k<eds.length;k++)eds[k].addEventListener('click',function(){editGroup(this.getAttribute('data-edit'));});
   var dls=$('groupsList').querySelectorAll('[data-del]');
   for(var m=0;m<dls.length;m++)dls[m].addEventListener('click',function(){delGroup(this.getAttribute('data-del'));});
+  var uns=$('groupsList').querySelectorAll('[data-unassign]');
+  for(var u=0;u<uns.length;u++)uns[u].addEventListener('click',function(){
+    var b=this.getAttribute('data-unassign');
+    var plan=planToday();
+    if(!confirm('تفكّ الدفعة '+(Number(b)+1)+' من الإعلان ده؟'))return;
+    delete plan.map[b];save(K.plan,plan);
+    if(S.session&&S.session.batch===Number(b)){S.session.batch=-1;}
+    renderGroups();renderPost();
+  });
 }
 function moveGroup(i,d){
   var j=i+d;if(j<0||j>=S.groups.length)return;
@@ -767,6 +993,7 @@ function delGroup(id){
 function fillSettings(){
   $('setGap').value=S.settings.gap;
   $('setCap').value=S.settings.cap;
+  $('setBatch').value=S.settings.batch;
   $('setAppUrl').value=S.settings.appUrl;
   $('setCta').value=S.settings.cta;
   $('setWs').checked=!!S.settings.ws;
@@ -774,6 +1001,7 @@ function fillSettings(){
 function saveSettings(){
   S.settings.gap=Math.max(1,Math.min(120,Number($('setGap').value)||3));
   S.settings.cap=Math.max(1,Math.min(100,Number($('setCap').value)||50));
+  S.settings.batch=Math.max(1,Math.min(50,Number($('setBatch').value)||10));
   S.settings.appUrl=$('setAppUrl').value.trim()||DEF.appUrl;
   S.settings.cta=$('setCta').value.trim()||DEF.cta;
   S.settings.ws=$('setWs').checked;
@@ -836,6 +1064,7 @@ function boot(){
   S.log=load(K.log,[]);
   S.prog=load(K.prog,{});
   S.seen=load(K.seen,{});
+  S.plan=load(K.plan,{day:today(),map:{}});
   var cache=load(K.cache,null);
   if(cache&&cache.items&&cache.items.length){
     S.items=cache.items;
