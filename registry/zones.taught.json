@@ -694,6 +694,16 @@
   },
   "owner_confirmed": false,
   "placement": "unplaced, waiting for the opposite (SW) corner or CAD outline",
-  "flag": "4 m from the 02:50 point he called 'villa 26 of الحي الثالث' (26.434944,31.672741), and 1224 m west of the app landmark 'كمبوند جاردن سيتي 3' (26.43119,31.68428). Possible re-sent link or the same spot labelled twice, needs his answer."
+  "flag": "4 m from the 02:50 point he called 'villa 26 of الحي الثالث' (26.434944,31.672741), and 1224 m west of the app landmark 'كمبوند جاردن سيتي 3' (26.43119,31.68428). Possible re-sent link or the same spot labelled twice, needs his answer.",
+  "ground_anchor_sw": {
+   "lat": 26.42976891102318,
+   "lon": 31.68360926141399,
+   "dxf_xy": [
+    9665.7,
+    13320.6
+   ],
+   "note": "owner 03:08, qibli-western corner"
+  },
+  "plausibility": "NE and SW are 1226 m apart (box 1089 x 564 m = 614,000 m2) vs a CAD area 60,072 m2 on file for GC3 ABC (about 245 m square). Implausible as two corners of one compound. SW is 171 m from the app GC3 landmark, so SW looks right and the NE point (4 m from villa 26) looks like the wrong one. NOT placed."
  }
 ]

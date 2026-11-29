@@ -97,3 +97,5 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 ## 02:55 مجاورة 3: owner_confirmed=true (owner voice note, main's reading, see zones.taught.json). Dashed outline removed on staging v40. If he meant the opposite, revert v40 and set false.
 
 ## 03:06 Garden City 3 NE corner 26.434908,31.672728 = DXF (8576.9,13884.5). Only 4 m from the 02:50 'villa 26 of الحي الثالث' point, 1224 m from the app landmark for Garden City 3. Not placed, flagged to main.
+
+## 03:08 Garden City 3 SW corner 26.42976891,31.68360926 = DXF (9665.7,13320.6). Distance to the NE point 1226 m, implausible (CAD area on file 60,072 m2). SW is 171 m from the app GC3 landmark. NE point probably wrong. Not placed.
