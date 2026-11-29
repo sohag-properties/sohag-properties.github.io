@@ -29,8 +29,8 @@
   }
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
   window.__numWords = words; window.__numFmt = fmt;
-  var AREA = ['wsArea'];
-  var MONEY = ['wsPrice', 'wsDown', 'wsPaid', 'wsOver', 'wsInstAmt'];
+  var AREA = ['propArea', 'adminAptAreaInput', 'clientAptAreaInput', 'clientArea', 'adminFactoryBuiltArea', 'clientFactoryBuiltArea', 'wsArea'];
+  var MONEY = ['calcBudget', 'calcDown', 'adminAptPricePerMeter', 'adminAptDownPayment', 'adminAptOver', 'adminAptTotalPriceMirror', 'adminCompPricePerMeter', 'adminCompDownPayment', 'adminCompOver', 'adminMallPricePerMeter', 'adminMallDown', 'adminMallOver', 'adminMallInstTotal', 'adminMallInstPaid', 'propTotalPrice', 'clientAptPricePerMeter', 'clientAptDownPayment', 'clientAptTotalPriceMirror', 'clientTotalPrice', 'clientCompDownPayment', 'clientMallPricePerMeter', 'clientMallDown', 'clientMallOver', 'clientMallInstTotal', 'clientMallInstPaid', 'alertBudget', 'wsPrice', 'wsDown', 'wsPaid', 'wsOver', 'wsInstAmt'];
   function upd(el) {
     var id = el.id, isA = AREA.indexOf(id) > -1;
     if (!isA && MONEY.indexOf(id) === -1) return;
