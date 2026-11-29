@@ -1,4 +1,4 @@
-/* Hidden admin entry inside the regular app. Nothing is added to the page until the owner taps the logo 7 times and signs in with the cloud password. */
+/* Hidden admin entry inside the regular app. Nothing is added to the page until the owner opens his private link (secret in the URL fragment) and signs in with the cloud password. */
 (function(){
   var taps=0,t0=0,box=null;
   function css(){if(document.getElementById('spAdmCss'))return;var s=document.createElement('style');s.id='spAdmCss';s.textContent='#spAdmFab{position:fixed;left:10px;top:70px;z-index:99990;background:#059669;color:#fff;font-weight:900;font-size:13px;border:0;border-radius:999px;padding:9px 14px;box-shadow:0 4px 14px #0008;font-family:Cairo,sans-serif}#spAdmMenu{position:fixed;left:10px;top:112px;z-index:99991;background:#0b1626;border:1px solid #c9a24a;border-radius:14px;padding:8px;min-width:210px;direction:rtl;font-family:Cairo,sans-serif;box-shadow:0 8px 24px #000a}#spAdmMenu button,#spAdmMenu a{display:block;width:100%;text-align:right;color:#fff;background:#13233b;border:1px solid #c9a24a44;border-radius:10px;padding:11px 12px;margin:5px 0;font-weight:800;font-size:14px;text-decoration:none}#spAdmMenu .first{background:#059669;border-color:#059669}';document.head.appendChild(s);}
@@ -19,10 +19,13 @@
   }
   function show(){window.__spAdminOk=true;css();if(document.getElementById('spAdmFab'))return;var b=document.createElement('button');b.id='spAdmFab';b.type='button';b.textContent='🛠 الإدارة';b.onclick=menu;document.body.appendChild(b);}
   function login(){ if(!window.SPAdminToken)return; window.SPAdminToken().then(function(){show();menu();}).catch(function(){}); }
-  function bind(){
-    var b=document.querySelector('button[onclick="handleAppLogoAdminTrigger()"]'); if(!b)return false;
-    b.addEventListener('click',function(){var n=Date.now();if(n-t0>4000)taps=0;t0=n;taps++;if(taps>=7){taps=0;login();}},true);
-    return true;}
-  window.addEventListener('load',function(){var k=0,iv=setInterval(function(){if(bind()||++k>20)clearInterval(iv);},400);
-    if(window.SPAdminHas&&window.SPAdminHas())show();});
+  var HASH='1aed439b1455365dde4940d0fdeb36aad3ba51a1a409663230defd619754b932';
+  function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+  function check(){
+    var m=/[#&]adm=([A-Za-z0-9_\-]{16,64})/.exec(location.hash||''); if(!m)return;
+    var v=m[1]; try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    sha(v).then(function(x){ if(x===HASH)login(); });
+  }
+  window.addEventListener('load',function(){check();if(window.SPAdminHas&&window.SPAdminHas())show();});
+  window.addEventListener('hashchange',check);
 })();
