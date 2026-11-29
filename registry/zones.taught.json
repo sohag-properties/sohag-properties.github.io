@@ -705,5 +705,53 @@
    "note": "owner 03:08, qibli-western corner"
   },
   "plausibility": "NE and SW are 1226 m apart (box 1089 x 564 m = 614,000 m2) vs a CAD area 60,072 m2 on file for GC3 ABC (about 245 m square). Implausible as two corners of one compound. SW is 171 m from the app GC3 landmark, so SW looks right and the NE point (4 m from villa 26) looks like the wrong one. NOT placed."
+ },
+ {
+  "name_ar": "كمبوند جاردن سيتي ٢",
+  "corners": {
+   "SE": [
+    26.44042397100271,
+    31.679534934098697
+   ],
+   "NE": [
+    26.441456421502057,
+    31.678654328300688
+   ],
+   "SW": [
+    26.437921146780592,
+    31.675460040434444
+   ],
+   "NW": [
+    26.439639393911044,
+    31.674610806621317
+   ]
+  },
+  "area_m2_from_corners": 82377,
+  "sides_m": {
+   "NW-NE": 451,
+   "NE-SE": 144,
+   "SE-SW": 492,
+   "SW-NW": 208
+  },
+  "owner_confirmed": false,
+  "placement": "PLACED staging v41, unlabeled; 0 app plots covered; convex; no CAD area to compare",
+  "ll_vertices": [
+   [
+    26.439639393911044,
+    31.674610806621317
+   ],
+   [
+    26.441456421502057,
+    31.678654328300688
+   ],
+   [
+    26.44042397100271,
+    31.679534934098697
+   ],
+   [
+    26.437921146780592,
+    31.675460040434444
+   ]
+  ]
  }
 ]
