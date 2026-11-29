@@ -816,6 +816,11 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <i class="fa-solid fa-circle-info text-amber-600"></i>
           <span id="adminLocationHintText"></span>
         </div>
+        <div id="adminPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
+          <label class="block text-[11px] font-black text-amber-900">نوع القطعة في المجاورة دي (مجاورات ٢٦ إلى ٣٥) *</label>
+          <select id="adminPlotClass" onchange="plotClassChanged('admin')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي (كله خالص الأقساط)</option></select>
+          <div id="adminPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية بتتسجل «خالصة الأقساط» بالكامل.</div>
+        </div>
 
         <!-- اختيارات إضافية ديناميكية لفيلات المنازل -->
         <div id="adminExtraHouseLocWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -1387,6 +1392,11 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         </div>
 
         <div id="clientLocationHint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl"></div>
+        <div id="clientPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
+          <label class="block text-[11px] font-black text-amber-900">نوع القطعة في المجاورة دي (مجاورات ٢٦ إلى ٣٥) *</label>
+          <select id="clientPlotClass" onchange="plotClassChanged('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي (كله خالص الأقساط)</option></select>
+          <div id="clientPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية بتتسجل «خالصة الأقساط» بالكامل.</div>
+        </div>
 
         <!-- ==================== القسم الموحد للوحدات السكنية للعميل (مرتب بدون تكرار) ==================== -->
         <div id="clientUnifiedApartmentSection" class="hidden bg-sky-50/90 border-2 border-sky-400 p-3.5 rounded-2xl space-y-3">
@@ -3622,6 +3632,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         </div>`;
       }
       if (item.socialInst) { extraSpecsHTML += socHTML(item.socialInst, item.totalPrice); }
+      if (item.plotClass) { extraSpecsHTML += `<div class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-xl text-[11px] font-black">نوع القطعة: ${item.plotClass === 'social' ? 'اجتماعي (خالصة الأقساط)' : 'متوسط'}</div>`; }
       if (item.apartmentPaymentDelivery) {
         const ap = item.apartmentPaymentDelivery;
         extraSpecsHTML += `<div class="bg-emerald-50/90 border border-emerald-200 text-emerald-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
@@ -3833,6 +3844,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         document.getElementById('propArea').value = item.area || '';
         document.getElementById('propTotalPrice').value = item.totalPrice || '';
         document.getElementById('propPaymentStatus').value = item.paymentStatus || 'خالص الأقساط (كاش)';
+        try { const _pc = document.getElementById('adminPlotClass'); plotClassSync('admin'); if (_pc && plotClassActive('admin')) { _pc.value = item.plotClass || ''; plotClassChanged('admin'); } } catch (_) {}
         document.getElementById('propSecretNumber').value = item.secretNumber || '';
         document.getElementById('propNegotiable').value = item.negotiable === true ? 'yes' : (item.negotiable === false ? 'no' : '');
         document.getElementById('propOwnerPhone').value = item.ownerPhone || '';
@@ -4302,6 +4314,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
             loc = document.getElementById('adminVillaAptAirportSelect').value;
           }
         }
+        if (plotClassNeeds('admin')) { alert('اختار الأول: القطعة دي متوسط ولا اجتماعي'); return; }
         if (cat === 'apartments' && socNeedsMode('admin')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(baseLoc)) ? 90 : (parseFloat(document.getElementById('adminAptAreaInput').value) || 0))
@@ -4363,7 +4376,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           title: document.getElementById('propTitle').value.trim(),
           area,
           totalPrice,
-          paymentStatus: (cat === 'apartments' ? socPayStatus('admin', paymentStatus) : paymentStatus),
+          paymentStatus: plotClassPay('admin', (cat === 'apartments' ? socPayStatus('admin', paymentStatus) : paymentStatus)),
+          plotClass: plotClassVal('admin'),
           apartmentPaymentDelivery,
           socialInst: (cat === 'apartments' ? socData('admin') : null),
           installments4Info,
@@ -4780,6 +4794,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           }
         }
 
+        if (plotClassNeeds('client')) { alert('اختار الأول: القطعة دي متوسط ولا اجتماعي'); return; }
         if (cat === 'apartments' && socNeedsMode('client')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(loc)) ? 90 : (parseFloat(document.getElementById('clientAptAreaInput').value) || 0))
@@ -4843,7 +4858,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           area,
           totalPrice,
           negotiable: (function(){ const v = document.getElementById('clientNegotiable').value; return v === 'yes' ? true : (v === 'no' ? false : null); })(),
-          paymentStatus: (cat === 'apartments' ? socPayStatus('client', payStatus) : payStatus),
+          paymentStatus: plotClassPay('client', (cat === 'apartments' ? socPayStatus('client', payStatus) : payStatus)),
+          plotClass: plotClassVal('client'),
           apartmentPaymentDelivery,
           socialInst: (cat === 'apartments' ? socData('client') : null),
           installments4Info,
@@ -6342,5 +6358,27 @@ function openPubPanel(){
 function closePubPanel(){var o=document.getElementById('pubPanelBox');if(o)o.style.display='none';}
 function killPubPanel(){var o=document.getElementById('pubPanelBox');if(o)o.remove();}
 new MutationObserver(function(){if(!document.documentElement.classList.contains('adm-on'))killPubPanel();}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+</script>
+<script>
+/* نوع القطعة (متوسط / اجتماعي) لمجاورات 26 إلى 35 */
+(function(){
+  function inRange(loc){var m=/^مجاورة (\d+)$/.exec(String(loc||'').trim());return !!m&&+m[1]>=26&&+m[1]<=35;}
+  function ids(p){return p==='admin'?{cat:'propCategory',loc:'propLocation',sel:'adminPlotClass',wrap:'adminPlotClassWrap',note:'adminPlotClassNote'}:{cat:'clientCategory',loc:'clientLocation',sel:'clientPlotClass',wrap:'clientPlotClassWrap',note:'clientPlotClassNote'};}
+  function g(id){return document.getElementById(id);}
+  window.plotClassActive=function(p){var i=ids(p),c=g(i.cat),l=g(i.loc);return !!c&&!!l&&c.value==='lands'&&inRange(l.value);};
+  window.plotClassVal=function(p){if(!window.plotClassActive(p))return null;var s=g(ids(p).sel);return s&&s.value?s.value:null;};
+  window.plotClassNeeds=function(p){return window.plotClassActive(p)&&!window.plotClassVal(p);};
+  window.plotClassPay=function(p,cur){return window.plotClassVal(p)==='social'?'خالص الأقساط (كاش)':cur;};
+  window.plotClassChanged=function(p){
+    var i=ids(p),s=g(i.sel),n=g(i.note);if(n)n.classList.toggle('hidden',!(s&&s.value==='social'));
+    if(p==='admin'&&s&&s.value==='social'){var ps=g('propPaymentStatus');if(ps){ps.value='خالص الأقساط (كاش)';try{onAdminPaymentStatusChange();}catch(_){}}}
+  };
+  window.plotClassSync=function(p){
+    var i=ids(p),w=g(i.wrap),s=g(i.sel);if(!w)return;var on=window.plotClassActive(p);
+    w.classList.toggle('hidden',!on);if(!on&&s)s.value='';window.plotClassChanged(p);
+  };
+  function wrap(name){var f=window[name];if(typeof f!=='function')return;window[name]=function(){var r=f.apply(this,arguments);try{window.plotClassSync('admin');window.plotClassSync('client');}catch(_){}return r;};}
+  ['onAdminLocationChange','onClientLocationChange','onAdminCategoryChange','onClientCategoryChange','onAdminSubcategoryChange','onClientSubcategoryChange'].forEach(wrap);
+})();
 </script>
 </body></html>

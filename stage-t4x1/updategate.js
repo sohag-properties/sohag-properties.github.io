@@ -1,7 +1,7 @@
 /* Update gate: if the server's build.json differs from this page's build, block the app with an "update required" screen. */
 (function () {
   'use strict';
-  var BUILD = '2026-11-29.1045', shown = false;
+  var BUILD = '2026-11-29.1115', shown = false;
   function show() {
     if (shown) return; shown = true;
     var d = document.createElement('div'); d.id = 'updGate';
