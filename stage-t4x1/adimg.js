@@ -7,7 +7,8 @@
   var GREEN={page:'#f3f7ee',bg:'#dfe9d3',cell:'#ffffff',line:'#7f8f70',lw:1.4,txt:'#2c3a24',svc:'#f6c06b',green:'#4f9a52',pale:'#c3d0b4',frame:'#8b9a7c',head:'#2c3a24',head2:'#667a58',mark:'#c0392b'};
   var VILLA={page:'#1d1f24',bg:'#2c2f36',cell:'#f4efe3',line:'#c9a24a',lw:1.4,txt:'#1d1f24',svc:'#c9a24a',green:'#9bbf7a',pale:'#444852',frame:'#c9a24a',head:'#f1e3b5',head2:'#b9a56a',mark:'#ff6b5a'};
   var INV={page:'#0d2a26',bg:'#14403a',cell:'#e6f4ee',line:'#6fb5a3',lw:1.4,txt:'#0d2a26',svc:'#e8b25a',green:'#8fd694',pale:'#24574f',frame:'#6fb5a3',head:'#ffffff',head2:'#a8d4c8',mark:'#ffd166'};
-  var LABEL={p:'أراضي متميز',m:'أراضي متوسطة',v:'فيلات',i:'المستثمر الصغير'};
+  var MALL={page:'#f6ece0',bg:'#ead7bd',cell:'#fffaf2',line:'#9a6b45',lw:1.4,txt:'#4a2f1a',svc:'#d9824b',green:'#6f9a4a',pale:'#d9c4a2',frame:'#b4835a',head:'#4a2f1a',head2:'#8a6a4a',mark:'#b03a2e'};
+  var LABEL={p:'أراضي متميز',m:'أراضي متوسطة',v:'فيلات',i:'المستثمر الصغير',c:'المولات التجارية'};
   var ORANGE={2:1,26:1,8:1,27:1,3:1}, GRN={0:1,9:1,15:1,19:1,25:1};
   var SITE='sohag-properties.github.io', PHONE='01112303616', NAME='سوهاج الجديدة';
   function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
@@ -71,7 +72,7 @@
     return init(opts.zUrl).then(function(Z){
       var z=Z[zone]; if(!z)throw new Error('zone');
       var pt=z.p[String(plot)]; if(!pt)throw new Error('plot');
-      var P=cat==='m'?GREEN:cat==='v'?VILLA:cat==='i'?INV:NAVY, W=1080, H=1350, X=pt[0], Y=pt[1], hw=120, hh=140;
+      var P=cat==='m'?GREEN:cat==='v'?VILLA:cat==='i'?INV:cat==='c'?MALL:NAVY, W=1080, H=1350, X=pt[0], Y=pt[1], hw=120, hh=140;
       var b=z.b, ovStrip=opts.overview!=='corner';
       return Promise.all([load(X-hw,Y-hh,X+hw,Y+hh),load(b[0],b[1],b[2],b[3]),getLogo(),document.fonts&&document.fonts.ready?document.fonts.ready.catch(function(){}):0]).then(function(r){
         var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
