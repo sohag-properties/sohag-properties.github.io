@@ -363,5 +363,29 @@
    94,
    125
   ]
+ },
+ {
+  "image": "registry/traces/wholesale_market_owner_outline_0218.jpg",
+  "name_ar": "سوق الجملة",
+  "measured_area_m2": 196834.9669,
+  "perimeter_m": 1952.2342,
+  "matched_data_zone": null,
+  "match_confidence": "none (not located in drawing data yet)",
+  "source": "owner CAD screenshot 2026-11-29 02:18, relayed by main",
+  "owner_confirmed": false,
+  "kind": "site boundary, block layout without plot numbers"
+ },
+ {
+  "image": "registry/traces/dry_port_owner_outline_0219.jpg",
+  "name_ar": "موقع الميناء الجاف",
+  "measured_area_m2": 181202.1706,
+  "perimeter_m": 1774.5775,
+  "cad_label_feddan": 44.17,
+  "matched_data_zone": null,
+  "match_confidence": "none (not located in drawing data yet)",
+  "source": "owner CAD screenshot 2026-11-29 02:19, relayed by main",
+  "owner_confirmed": false,
+  "kind": "site boundary, not a plot layout",
+  "note": "CAD label says 44.17 feddan = 185514 m2 at 4200 m2/feddan; owner's outline measures 181202.17 m2, 4312 m2 (2.3%) less"
  }
 ]
