@@ -12,17 +12,36 @@
   var IN = 'width:100%;box-sizing:border-box;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:10px;padding:10px;font-size:14px;margin:4px 0 8px';
   var ZS = [];
   function zref(s) { ZS.push(s); return ZS.length - 1; }
-  window.instZ = function (i) { var s = ZS[i]; if (!s) return; var z = document.createElement('div'); z.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#000e;display:flex;align-items:center;justify-content:center'; z.onclick = function () { z.remove(); }; z.innerHTML = '<img src="' + esc(s) + '" style="max-width:100%;max-height:100%;background:#fff">'; document.body.appendChild(z); };
+  window.instZ = function (i) { var s = ZS[i]; if (!s) return; var z = document.createElement('div'); z.id = 'instZoom'; try { history.pushState({ inst: 1, d: dep() + 1, g: gid, p: pid, f: 'z' }, '', location.href); } catch (e) { } z.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#000e;display:flex;align-items:center;justify-content:center'; z.onclick = function () { try { history.back(); } catch (e) { z.remove(); } }; z.innerHTML = '<div style="position:absolute;top:12px;left:12px;background:#0b1626;color:#e6c36a;border:1px solid #c9a24a;border-radius:10px;padding:6px 12px;font-weight:900">✕ رجوع</div><img src="' + esc(s) + '" style="max-width:100%;max-height:100%;background:#fff">'; document.body.appendChild(z); };
   (function css() { var st = document.createElement('style'); st.textContent = '@keyframes instUp{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}@keyframes instPop{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.12)}to{opacity:1;transform:none}}@keyframes instSlide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}@keyframes instGlow{0%,100%{box-shadow:0 0 0 0 #c9a24a00}50%{box-shadow:0 0 14px 2px #c9a24a66}}.ia{opacity:0;animation:instUp .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms)}.iap{opacity:0;animation:instPop .45s ease-out forwards;animation-delay:calc(var(--i,0)*25ms + 250ms)}.ias{opacity:0;animation:instSlide .6s ease-out forwards;animation-delay:calc(var(--i,0)*90ms)}.iar{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.iar.in{opacity:1;transform:none}.iag{animation:instGlow 2.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ia,.iap,.ias{animation:none;opacity:1}.iar{opacity:1;transform:none;transition:none}.iag{animation:none}}'; document.head.appendChild(st); })();
   function reveal() { var m = root(), els = m.querySelectorAll('.iar'); if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; } var k = 0, io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { var e = x.target; setTimeout(function () { e.classList.add('in'); }, (k++ % 4) * 90); io.unobserve(e); } }); }, { root: m, threshold: 0.08 }); els.forEach(function (e) { io.observe(e); }); setTimeout(function () { k = 0; }, 800); }
   function AI(i, c) { return ' class="' + (c || 'ia') + '" style="--i:' + Math.min(i, 14) + ';'; }
-  var N = [], admin = false, tok = null, gid = null, pid = null, E = null, hist = false;
+  var N = [], admin = false, tok = null, gid = null, pid = null, E = null;
   function root() { var m = document.getElementById('instModal'); if (!m) { m = document.createElement('div'); m.id = 'instModal'; m.style.cssText = 'position:fixed;inset:0;z-index:9986;background:#0b1626;overflow:auto;direction:rtl;color:#fff;display:none'; document.body.appendChild(m); } return m; }
   function shell(h) { var m = root(); var top = m.scrollTop; m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px 14px 60px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="instClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; m.scrollTop = top; reveal(); }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); }
-  function pushLayer() { if (hist) return; try { history.pushState({ inst: 1 }, '', location.pathname + location.search + '#inst'); hist = true; } catch (e) { } }
-  window.instClose = function () { root().style.display = 'none'; document.body.style.overflow = ''; gid = pid = E = null; if (hist) { hist = false; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { } } };
-  window.instOpen = function () { gid = pid = E = null; load(); pushLayer(); };
+  function base() { return location.pathname + location.search; }
+  function modalOpen() { var m = document.getElementById('instModal'); return !!m && m.style.display !== 'none' && m.style.display !== ''; }
+  function dep() { return history.state && history.state.inst ? (history.state.d || 1) : 0; }
+  function push(f) { try { history.pushState({ inst: 1, d: dep() + 1, g: gid, p: pid, f: f || null }, '', base() + '#inst/' + (gid || 0) + '/' + (pid || 0) + (f ? '/' + f : '')); } catch (e) { } }
+  function hideModal() { var m = root(); m.style.display = 'none'; document.body.style.overflow = ''; gid = pid = E = RQ = null; var z = document.getElementById('instZoom'); if (z) z.remove(); try { if (/#inst/.test(location.hash)) history.replaceState(history.state, '', base()); } catch (e) { } }
+  var closing = false;
+  window.instClose = function () { if (!modalOpen()) return; var d = dep(); hideModal(); if (d) { closing = true; try { history.go(-d); } catch (e) { closing = false; } } };
+  window.instOpen = function () { gid = pid = E = RQ = null; load(); push(); };
+  window.__instBack = function () {
+    if (closing) { closing = false; return true; }
+    var z = document.getElementById('instZoom'); if (z) { z.remove(); return true; }
+    var st = history.state, open = modalOpen();
+    if (st && st.inst) {
+      gid = st.g || null; pid = st.p || null; RQ = null;
+      if (!open) { load(); return true; }
+      if (st.f === 'e' && E) { draw(); return true; }
+      if (st.f === 'q') { renderReqs(); return true; }
+      E = null; draw(); root().scrollTop = 0; return true;
+    }
+    if (open) { hideModal(); return true; }
+    return false;
+  };
   function load() {
     shell('<div style="' + C + '">...</div>');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).catch(function () { return null; }).then(function (t) {
@@ -49,8 +68,8 @@
     }).join('') || '<div style="' + C + '">لسه مفيش أقسام</div>';
     shell(h);
   }
-  window.instGo = function (g) { gid = g; pid = null; draw(); root().scrollTop = 0; };
-  window.instBack = function () { if (pid) { pid = null; } else gid = null; draw(); root().scrollTop = 0; };
+  window.instGo = function (g) { gid = g; pid = null; push(); draw(); root().scrollTop = 0; };
+  window.instBack = function () { try { history.back(); } catch (e) { if (pid) pid = null; else gid = null; draw(); } };
   window.instGrpEdit = function (id) {
     var g = id ? byId(id) : null, a = g ? prompt('اسم القسم (سيب فاضي واضغط موافق للإلغاء):', g.name) : prompt('اسم المنطقة / القسم الجديد:', '');
     if (a == null) return; a = a.trim(); if (a.length < 2) return;
@@ -90,7 +109,7 @@
     }).join('') || '<div style="' + C + ';text-align:center">قريباً، مفيش مشاريع هنا لسه</div>';
     shell(h);
   }
-  window.instProj = function (id) { pid = id; draw(); root().scrollTop = 0; };
+  window.instProj = function (id) { pid = id; push(); draw(); root().scrollTop = 0; };
 
   /* ---------- صفحة المشروع ---------- */
   function table(rows) { rows = (rows || []).filter(function (r) { return r && (r[0] || r[1]); }); if (!rows.length) return ''; return '<table style="width:100%;border-collapse:collapse;font-size:13px">' + rows.map(function (r, i) { return '<tr style="background:' + (i % 2 ? '#0f1d33' : '#162a47') + '"><td style="padding:8px 10px;color:#cbd5e1;width:42%">' + esc(r[0]) + '</td><td style="padding:8px 10px;font-weight:800">' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>'; }
@@ -144,12 +163,12 @@
   var RQ = null;
   window.instReserve = function (id, i) {
     var p = byId(id), u = (p.data.units || [])[i] || {}; RQ = { pid: id, i: i };
-    var c = calc(u);
+    var c = calc(u); push('r');
     shell('<div style="' + C + '"><div style="font-weight:900;font-size:16px">📩 طلب حجز وحدة رقم ' + esc(u.no || (i + 1)) + '</div><div style="font-size:13px;color:#cbd5e1;margin:6px 0">' + esc(p.name) + ' • ' + floorLbl(u.floor) + ' • ' + c.area + ' م² • ' + money(c.total) + ' ج.م</div>' +
       '<label style="font-size:12px;color:#cbd5e1">الاسم *</label><input id="rqName" style="' + IN + '"><label style="font-size:12px;color:#cbd5e1">رقم التليفون *</label><input id="rqPhone" inputmode="tel" style="' + IN + ';direction:ltr;text-align:right"><label style="font-size:12px;color:#cbd5e1">ملاحظة (اختياري، مثلاً خطة التقسيط اللي تناسبك)</label><textarea id="rqNote" rows="2" style="' + IN + '"></textarea><div id="rqErr" style="color:#fca5a5;font-size:13px"></div>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><button onclick="instReqSend()" style="' + B + ';flex:1">إرسال الطلب</button><button onclick="instReqBack()" style="' + B2 + '">رجوع</button></div><div style="font-size:11px;color:#94a3b8;margin-top:8px">الطلب بيوصل للإدارة وهنتواصل معاك. الحجز مش مؤكد غير بعد رد الإدارة.</div></div>');
   };
-  window.instReqBack = function () { RQ = null; draw(); };
+  window.instReqBack = function () { try { history.back(); } catch (e) { RQ = null; draw(); } };
   window.instReqSend = function () {
     var n = ev('rqName').trim(), ph = ev('rqPhone').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d+]/g, ''), er = document.getElementById('rqErr');
     if (n.length < 2) { er.textContent = 'اكتب اسمك'; return; } if (ph.replace(/\D/g, '').length < 10) { er.textContent = 'اكتب رقم تليفون صحيح'; return; }
@@ -163,10 +182,11 @@
   /* ---------- طلبات الحجز (للإدارة) ---------- */
   var REQS = [];
   function loadReqs() { return admin ? rpc('admin_inst_requests', {}, tok).then(function (r) { REQS = r || []; }).catch(function () { REQS = []; }) : Promise.resolve(); }
-  window.instReqs = function () { loadReqs().then(function () { var h = '<div style="display:flex;gap:8px;align-items:center;margin:14px 0"><button onclick="instBack()" style="' + B2 + '">◀ رجوع</button><div style="font-weight:900;font-size:16px">🔔 طلبات الحجز</div></div>';
+  function renderReqs() { loadReqs().then(function () { var h = '<div style="display:flex;gap:8px;align-items:center;margin:14px 0"><button onclick="instBack()" style="' + B2 + '">◀ رجوع</button><div style="font-weight:900;font-size:16px">🔔 طلبات الحجز</div></div>';
     h += REQS.map(function (r) { var d = new Date(r.created_at), stl = { new: ['جديد', '#dc2626'], seen: ['اتشاف', '#d97706'], done: ['تم الرد', '#16a34a'] }[r.status] || ['', '#555'];
-      return '<div style="' + C + '"><div style="display:flex;justify-content:space-between"><b>' + esc(r.client_name) + '</b><span style="background:' + stl[1] + ';border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900">' + stl[0] + '</span></div><div style="font-size:13px;margin:4px 0">' + esc(r.group_name) + ' • ' + esc(r.project_name) + ' • وحدة ' + esc(r.unit_no) + '</div>' + (r.note ? '<div style="font-size:12px;color:#cbd5e1">' + esc(r.note) + '</div>' : '') + '<div style="font-size:12px;color:#94a3b8">' + d.toLocaleString('ar-EG') + '</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><a href="tel:' + esc(r.client_phone) + '" style="' + B2 + '">📞 ' + esc(r.client_phone) + '</a><button onclick="instReqSet(' + r.id + ',\'seen\')" style="' + B2 + '">اتشاف</button><button onclick="instReqSet(' + r.id + ',\'done\')" style="' + B2 + '">تم الرد</button></div></div>'; }).join('') || '<div style="' + C + '">مفيش طلبات</div>'; shell(h); }); };
-  window.instReqSet = function (id, st) { rpc('admin_inst_request_set', { p_id: id, p_status: st }, tok).then(function () { return window.instReqs(); }); };
+      return '<div style="' + C + '"><div style="display:flex;justify-content:space-between"><b>' + esc(r.client_name) + '</b><span style="background:' + stl[1] + ';border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900">' + stl[0] + '</span></div><div style="font-size:13px;margin:4px 0">' + esc(r.group_name) + ' • ' + esc(r.project_name) + ' • وحدة ' + esc(r.unit_no) + '</div>' + (r.note ? '<div style="font-size:12px;color:#cbd5e1">' + esc(r.note) + '</div>' : '') + '<div style="font-size:12px;color:#94a3b8">' + d.toLocaleString('ar-EG') + '</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><a href="tel:' + esc(r.client_phone) + '" style="' + B2 + '">📞 ' + esc(r.client_phone) + '</a><button onclick="instReqSet(' + r.id + ',\'seen\')" style="' + B2 + '">اتشاف</button><button onclick="instReqSet(' + r.id + ',\'done\')" style="' + B2 + '">تم الرد</button></div></div>'; }).join('') || '<div style="' + C + '">مفيش طلبات</div>'; shell(h); }); }
+  window.instReqs = function () { push('q'); renderReqs(); };
+  window.instReqSet = function (id, st) { rpc('admin_inst_request_set', { p_id: id, p_status: st }, tok).then(function () { return renderReqs(); }); };
 
   /* ---------- نموذج الإدارة ---------- */
   function ev(i) { var e = document.getElementById(i); return e ? e.value : ''; }
@@ -190,7 +210,7 @@
   window.instProjEdit = function (id) {
     var p = id ? byId(id) : null;
     E = p ? JSON.parse(JSON.stringify(p)) : { id: null, parent: gid, kind: 'project', name: '', active: true, data: { type: 'عمارة', freq: 'شهري', rows: [['', '']], plot: [['', '']], videos: [{ t: 'فيديو القطعة', u: '' }], photos: [], plan: '', units: [] } };
-    var d = E.data; d.rows = d.rows || [['', '']]; d.plot = d.plot || [['', '']]; d.videos = d.videos || []; d.photos = d.photos || []; d.units = d.units || []; d.layouts = d.layouts || []; d.facade = d.facade || []; d.maquette = d.maquette || []; draw(); root().scrollTop = 0;
+    var d = E.data; d.rows = d.rows || [['', '']]; d.plot = d.plot || [['', '']]; d.videos = d.videos || []; d.photos = d.photos || []; d.units = d.units || []; d.layouts = d.layouts || []; d.facade = d.facade || []; d.maquette = d.maquette || []; push('e'); draw(); root().scrollTop = 0;
   };
   function f(label, id, val, ph, type, ex) { return '<label style="font-size:12px;color:#cbd5e1">' + label + '</label><input id="' + id + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '" inputmode="' + (type || 'text') + '" ' + (ex || '') + ' style="' + IN + '">'; }
   function sel(label, id, opts, cur, ex) { return '<label style="font-size:12px;color:#cbd5e1">' + label + '</label><select id="' + id + '" ' + (ex || '') + ' style="' + IN + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
@@ -261,7 +281,7 @@
   window.instLDel = function (i) { collect(); var k = E.data.layouts[i].k; E.data.layouts.splice(i, 1); E.data.units.forEach(function (u) { if (u.layout === k) u.layout = ''; }); draw(); };
   window.instLLink = function (i) { collect(); var u = ev('ipL' + i + 'u').trim(); if (!okUrl(u)) { alert('اكتب لينك صورة يبدأ بـ https://'); return; } E.data.layouts[i].img = u; draw(); };
   window.instPic = function (inp, k) { collect(); var fs = Array.prototype.slice.call(inp.files || []).slice(0, 8); Promise.all(fs.map(shrink)).then(function (a) { a = a.filter(Boolean); if (k === 'plan') E.data.plan = a[0] || ''; else if (/^L/.test(k)) E.data.layouts[Number(k.slice(1))].img = a[0] || ''; else E.data[k] = (E.data[k] || []).concat(a).slice(0, 12); draw(); }); };
-  window.instCancel = function () { E = null; draw(); };
+  window.instCancel = function () { try { history.back(); } catch (e) { E = null; draw(); } };
   window.instSave = function () {
     collect(); var d = E.data, err = document.getElementById('ipErr');
     if ((E.name || '').trim().length < 2) { err.textContent = 'اكتب اسم المشروع'; return; }
@@ -278,9 +298,9 @@
     var bad = (d.facade || []).concat(d.maquette || [], d.photos || []).concat((d.layouts || []).map(function (l) { return l.img; }), d.units.map(function (u) { return u.layout_url; })).filter(function (x) { return x && !/^(data:image\/|https:\/\/)/i.test(x); }); if (bad.length) { err.textContent = 'في لينك صورة مش https'; return; }
     d.layouts = (d.layouts || []).filter(function (l) { return l.img; });
     var nol = d.units.filter(function (u) { return !(u.layout || u.layout_url); }).length; if (nol && !confirm(nol + ' وحدة من غير تقسيمة. تحفظ كده؟')) return;
-    save(E.id, E.parent, 'project', E.name, d, E.active, E.id ? (byId(E.id) || {}).sort : (N.length + 1)).then(function (r) { gid = E.parent; E = null; pid = r && r.id || null; return refresh(); }).then(draw).catch(function () { err.textContent = 'تعذر الحفظ (تأكد إنك داخل أدمن)'; });
+    save(E.id, E.parent, 'project', E.name, d, E.active, E.id ? (byId(E.id) || {}).sort : (N.length + 1)).then(function (r) { var was = E.id; gid = E.parent; pid = was || (r && r.id) || null; return refresh().then(function () { E = null; if (was) { try { history.back(); } catch (e) { draw(); } } else { try { history.replaceState({ inst: 1, d: dep(), g: gid, p: pid, f: null }, '', base() + '#inst/' + (gid || 0) + '/' + (pid || 0)); } catch (e) { } draw(); } }); }).catch(function () { err.textContent = 'تعذر الحفظ (تأكد إنك داخل أدمن)'; });
   };
-  window.instProjDel = function () { if (!confirm('حذف المشروع نهائياً؟')) return; var i = E.id; rpc('admin_inst_delete', { p_id: i }, tok).then(function () { E = null; pid = null; return refresh(); }).then(draw).catch(function () { alert('تعذر الحذف'); }); };
+  window.instProjDel = function () { if (!confirm('حذف المشروع نهائياً؟')) return; var i = E.id; rpc('admin_inst_delete', { p_id: i }, tok).then(function () { E = null; return refresh(); }).then(function () { try { history.go(-2); } catch (e) { pid = null; draw(); } }).catch(function () { alert('تعذر الحذف'); }); };
 
   /* ---------- إشعار الأدمن بطلبات الحجز الجديدة (فحص دوري والصفحة مفتوحة) ---------- */
   function badge(n) { var b = document.getElementById('instBtn'); if (!b) return; var e = document.getElementById('instBadge'); if (!n) { if (e) e.remove(); return; } if (!e) { e = document.createElement('span'); e.id = 'instBadge'; e.style.cssText = 'background:#dc2626;color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900;margin-inline-start:6px'; b.appendChild(e); } e.textContent = n; }
@@ -306,5 +326,10 @@
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 300);
   })();
-  window.addEventListener('popstate', function () { if (hist && document.getElementById('instModal') && root().style.display !== 'none') { hist = false; root().style.display = 'none'; document.body.style.overflow = ''; } });
+  /* استرجاع الشاشة بعد إعادة تحميل التطبيق (الحالة في الـ hash) */
+  window.addEventListener('load', function () { setTimeout(function () {
+    var m = /^#inst\/(\d+)\/(\d+)/.exec(location.hash); if (!m || modalOpen()) return; var g = Number(m[1]) || null, p = Number(m[2]) || null;
+    try { history.replaceState(history.state, '', base()); } catch (e) { }
+    gid = pid = E = RQ = null; push(); if (g) { gid = g; push(); } if (p) { pid = p; push(); } load();
+  }, 1200); });
 })();

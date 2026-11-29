@@ -5707,6 +5707,7 @@ window.addEventListener('DOMContentLoaded', function(){
     window.switchTab = wrapped;
   }
   window.addEventListener('popstate', function(){
+    if (window.__instBack && window.__instBack()) return;
     if (navSkipPop) { navSkipPop = false; return; }
     var top = navStack.pop();
     navApplying = true;

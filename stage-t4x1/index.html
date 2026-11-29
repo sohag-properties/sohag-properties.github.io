@@ -5649,6 +5649,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   window.addEventListener('popstate', function(){
     if (window.__coBack && window.__coBack()) return;
     if (window.__wsBack && window.__wsBack()) return;
+    if (window.__instBack && window.__instBack()) return;
     if (navSkipPop) { navSkipPop = false; return; }
     var top = navStack.pop();
     navApplying = true;
