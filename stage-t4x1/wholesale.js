@@ -80,20 +80,22 @@
     if (it.sold) h += '<div style="margin-top:10px;background:#7f1d1d;color:#fecaca;border-radius:10px;padding:8px;text-align:center;font-weight:900">تم البيع</div>';
     var wa = it.sold ? '<span style="' + B + ';opacity:.35;pointer-events:none">واتساب</span><span style="' + B2 + ';opacity:.35;pointer-events:none">اتصال</span>' : '<a href="https://wa.me/2' + PHONE + '?text=' + encodeURIComponent('أنا مهتم بـ' + (shop ? 'المحل رقم ' : 'التلاجة رقم ') + it.num + ' في سوق الجملة') + '" target="_blank" style="' + B + '">واتساب</a><a href="tel:' + PHONE + '" style="' + B2 + '">اتصال</a>';
     h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' + wa;
-    if (!it.sold && (!it.status || it.status === 'approved')) h += '<button onclick="wsFb(' + it.id + ')" style="' + B2 + ';background:#1d4ed8;color:#fff;width:100%">شارك على فيسبوك</button>';
+    if (!it.sold && (!it.status || it.status === 'approved')) h += '<button onclick="wsFb(' + it.id + ')" style="' + B2 + ';background:#1d4ed8;color:#fff">شارك على فيسبوك</button><button onclick="wsWa(' + it.id + ')" style="' + B2 + ';background:#0f766e;color:#fff">شارك واتساب</button>';
     if (admin && it.status !== 'approved') h += '<button onclick="wsReview(' + it.id + ',\'approved\')" style="' + B + '">موافقة</button>' + (it.status === 'pending' ? '<button onclick="wsReview(' + it.id + ',\'rejected\')" style="' + B2 + ';color:#fca5a5">رفض</button>' : '');
     if (it.video) h += '<button onclick="wsVid(' + it.id + ')" style="' + B2 + '">▶ فيديو</button>';
     if (admin) h += '<button onclick="wsEdit(' + it.id + ')" style="' + B2 + '">تعديل</button><button onclick="wsDel(' + it.id + ')" style="' + B2 + ';color:#fca5a5">حذف</button>';
     return h + '</div><div id="wsv' + it.id + '" style="margin-top:10px"></div></div>';
   }
-  window.wsFb = function (id) {
-    var it = (D || []).filter(function (x) { return x.id === id; })[0]; if (!it) return;
+  function wsText(it) {
     var shop = it.kind === 'shop';
-    var t = '🏢 *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '💰 السعر: ' + money(it.price) + '\n📞 للتواصل: ' + PHONE;
-    try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) { }
-    var u = location.href.indexOf('http') === 0 ? location.href : 'https://web.facebook.com';
-    window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u) + '&quote=' + encodeURIComponent(t), '_blank', 'width=650,height=550');
-  };
+    return '🏢 *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '💰 السعر: ' + money(it.price) + '\n📞 للتواصل: ' + PHONE;
+  }
+  function wsShare(id, via) {
+    var it = (D || []).filter(function (x) { return x.id === id; })[0]; if (!it || !window.shareAdCore) return;
+    window.shareAdCore(wsText(it), (it.images || []).map(function (b) { return 'data:image/jpeg;base64,' + b; }), via);
+  }
+  window.wsFb = function (id) { wsShare(id, 'fb'); };
+  window.wsWa = function (id) { wsShare(id, 'wa'); };
   function sortL(l) { return l.slice().sort(function (a, b) { return (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || (a.sold ? 1 : 0) - (b.sold ? 1 : 0); }); }
   function refresh() { return Promise.all([admin ? rpc('admin_wholesale_list', {}, tok) : rpc('wholesale_public'), admin ? rpc('admin_malls_list', {}, tok) : rpc('malls_public')]).then(function (r) { D = r[0]; M = r[1]; }); }
   window.mallGo = function (id) { curMall = id; draw(); };

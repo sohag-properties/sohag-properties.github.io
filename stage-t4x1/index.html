@@ -1945,6 +1945,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <span id="galleryCounter" class="text-[11px] font-black bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full shrink-0" dir="ltr">1 / 1</span>
         </div>
         <button type="button" onclick="if(activeGalleryPropId)sharePropertyToFacebook(activeGalleryPropId)" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0"><i class="fa-brands fa-facebook"></i> شارك على فيسبوك</button>
+        <button type="button" onclick="if(activeGalleryPropId)sharePropertyToWhatsApp(activeGalleryPropId)" class="bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button>
         <button type="button" onclick="closeImageGallery()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-xl font-black text-slate-200 flex items-center justify-center cursor-pointer shrink-0">×</button>
       </div>
       <div id="galleryStage" class="relative flex items-center justify-center bg-black rounded-2xl overflow-hidden h-[58vh] sm:h-[68vh] select-none">
@@ -3584,6 +3585,9 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
             <button type="button" onclick="sharePropertyToFacebook('${item.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i class="fa-brands fa-facebook"></i> فيسبوك
             </button>
+            <button type="button" onclick="sharePropertyToWhatsApp('${item.id}')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-black py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-share-nodes"></i> شارك واتساب
+            </button>
           </div>
         </article>
       `;
@@ -5071,14 +5075,45 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       }
     }
 
+    function adShareText(item) {
+      return `🏢 *${item.title}*\n📍 الموقع: ${item.location}\n${item.area ? '📐 المساحة: ' + item.area + ' م²\n' : ''}💰 السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n📞 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد: 01112303616`;
+    }
+    async function shareAdCore(text, imgs, via) {
+      const link = location.href.split('#')[0].split('?')[0];
+      const full = text + '\n\n📲 افتح التطبيق وحمّله وتواصل معنا:\n' + link;
+      const files = [];
+      try {
+        for (const u of (imgs || []).slice(0, 4)) {
+          const r = await fetch(u); const b = await r.blob();
+          if (b.type && b.type.indexOf('image/') === 0) files.push(new File([b], 'sohag-' + (files.length + 1) + '.' + b.type.split('/')[1].replace('jpeg', 'jpg'), { type: b.type }));
+        }
+      } catch (e) {}
+      copyTextFallback(full);
+      if (files.length && navigator.canShare && navigator.canShare({ files })) {
+        try {
+          await navigator.share({ files, text: full });
+          showToast(via === 'fb' ? 'اختر فيسبوك من القائمة. النص اتنسخ، الصقه في البوست' : 'تمت المشاركة');
+          return;
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      if (via === 'wa') {
+        showToast('تم نسخ الإعلان مع رابط التطبيق');
+        window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank');
+      } else {
+        showToast('تم نسخ الإعلان مع رابط التطبيق، الصقه في البوست');
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}&quote=${encodeURIComponent(full)}`, '_blank', 'width=650,height=550');
+      }
+    }
+    window.shareAdCore = shareAdCore;
     function sharePropertyToFacebook(propId) {
       const item = properties.find(p => p.id === propId);
       if (!item) return;
-      const shareText = `🏢 *${item.title}*\n📍 الموقع: ${item.location}\n${item.area ? '📐 المساحة: ' + item.area + ' م²\n' : ''}💰 السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n📞 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد: 01112303616`;
-      copyTextFallback(shareText);
-      showToast("تم نسخ تفاصيل العرض للمشاركة!");
-      const shareUrl = window.location.href.startsWith('http') ? window.location.href : 'https://web.facebook.com';
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`, '_blank', 'width=650,height=550');
+      shareAdCore(adShareText(item), (item.images || []).map(normalizeExternalImageUrl).filter(Boolean), 'fb');
+    }
+    function sharePropertyToWhatsApp(propId) {
+      const item = properties.find(p => p.id === propId);
+      if (!item) return;
+      shareAdCore(adShareText(item), (item.images || []).map(normalizeExternalImageUrl).filter(Boolean), 'wa');
     }
 
     function shareNewsToFacebook(newsId) {
@@ -5929,7 +5964,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       +'<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">'+(p.location?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.location)+'</span>':'')+(p.area?'<span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.area)+' م²</span>':'')+'</div>'
       +'<div class="hb-t text-sm font-black text-navy-900 leading-snug">'+esc(p.title)+'</div>'
       +'<div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">'+(price>0?price.toLocaleString('ar-EG')+' ج.م':'اتصل للسعر')+'</span></div>'
-      +(p.subcategory?'<div class="hb-loc text-[11px] font-bold text-slate-500 truncate"><i class="fa-solid fa-tag text-gold-600"></i> '+esc(p.subcategory)+'</div>':'')+'</div><div class="pv-badge" data-pv="'+esc(p.id)+'" style="display:none;position:absolute;top:8px;left:8px;z-index:5;background:#0b1626cc;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:3px 8px"></div><div class="hb-sh" style="padding:0 14px 12px"><button type="button" onclick="event.stopPropagation();sharePropertyToFacebook(\''+esc(p.id)+'\')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 w-full cursor-pointer"><i class="fa-brands fa-facebook"></i> شارك على فيسبوك</button></div></div>';
+      +(p.subcategory?'<div class="hb-loc text-[11px] font-bold text-slate-500 truncate"><i class="fa-solid fa-tag text-gold-600"></i> '+esc(p.subcategory)+'</div>':'')+'</div><div class="pv-badge" data-pv="'+esc(p.id)+'" style="display:none;position:absolute;top:8px;left:8px;z-index:5;background:#0b1626cc;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:3px 8px"></div><div class="hb-sh" style="padding:0 14px 12px;display:flex;gap:6px"><a href="https://wa.me/201112303616?text=\'+encodeURIComponent(\'السلام عليكم، أستفسر عن العرض العقاري: \'+(p.title||\'\')+(p.location?\' - \'+p.location:\'\'))+\'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-emerald-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-whatsapp"></i> تواصل</a><button type="button" onclick="event.stopPropagation();sharePropertyToFacebook(\''+esc(p.id)+'\')" class="bg-blue-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-facebook"></i> فيسبوك</button><button type="button" onclick="event.stopPropagation();sharePropertyToWhatsApp(\''+esc(p.id)+'\')" class="bg-teal-700 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button></div></div>';
   }
   function rowHtml(rk,list,open){
     return (list.length?'<button type="button" class="hb-ar r w-8 h-8 rounded-full bg-black/65 text-gold-400 items-center justify-center cursor-pointer" onclick="window.__home.step(\''+esc(rk)+'\',-1)"><i class="fa-solid fa-chevron-right text-xs"></i></button><button type="button" class="hb-ar l w-8 h-8 rounded-full bg-black/65 text-gold-400 items-center justify-center cursor-pointer" onclick="window.__home.step(\''+esc(rk)+'\',1)"><i class="fa-solid fa-chevron-left text-xs"></i></button>':'')
@@ -6067,6 +6102,6 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 <script src="companies.js?v=9"></script>
 <script src="adminar.js?v=2"></script>
 <script src="numhint.js?v=1"></script>
-<script src="wholesale.js?v=16"></script>
+<script src="wholesale.js?v=17"></script>
 <script src="layout.js?v=2"></script>
 </body></html>
