@@ -105,3 +105,14 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 ## 03:15 Garden City 3: re-sent NE 26.432105,31.685644 + SW 26.429769,31.683609. Box 202x260 m = 52,421 m2 vs CAD 60,072 on file (box 13% smaller), app GC3 landmark inside, no app plots covered. Staging v42, bounding box only.
 
 ## 03:22 Garden City 3 = owner CAD area 52,574.29 m2, perimeter 885.61, label 15.2 feddan (owner confirmed the screenshot is GC3 at 03:22). Replaces 60,072. Staging v43 draws the real outline fitted to his 2 corners, fitted area 49,082 (-6.6%).
+
+## STANDARD: ad/listing map images (owner decision, voice 2026-11-29 04:23 and 04:26, relayed by main). PERMANENT, do not re-ask.
+- Built from OUR data (CAD faces and plot list), not from the client's uploaded image. Fall back to the uploaded image (recolored) only when the zone has no plot list.
+- Two palettes by category: NAVY (his brand color) for كل قطعة متميز; LIGHT GREEN for كل قطعة متوسط. Navy: ground #1b3a5e, cells #eaf2fb. Green: ground #dfe9d3, cells #ffffff. Amber service blocks.
+- Header: app logo + "سوهاج الجديدة", zone name only (e.g. مجاورة 8) and a small category line. NEVER the plot number in the header.
+- Plot is NOT marked or highlighted (the viewer finds it by the number), centred in a window about 240 x 280 m (zoomed out, surroundings visible), plot numbers drawn, small overview of the whole zone as an inset (position pending his answer; it now covers some neighbours). Orientation = the drawing as is (north-up vs drawing: still open).
+- Footer: sohag-properties.github.io and 01112303616 only (never Aman's number).
+- Apply in: app listing images, the posting panel, and everything shared from the app. Live release only on his explicit go.
+- Workflow: he says "plot X in zone Y, premium (or middle) style" -> we answer with the image. One step: `python3 registry/tools/adimage.py "<zone as in plot data>" <plot> premium|middle out.png` (needs the city data checkout at /tmp/sp/citymap and plot data pms_now.json; adapt the two paths).
+- Category map: see registry/STANDARDS_2026-11-29.md.
+- Pending from him: inset position; palette for social housing, small investor, villas, family houses, factories, warehouses, compounds; مجاورة 36; the 5 cream flyer ads; north-up question.
