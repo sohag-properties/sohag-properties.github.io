@@ -6072,12 +6072,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
       showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة ✓ — '+msg : '⚠ لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)');
     });
   }
+  var ICON_AR={'fa-folder':'مجلد','fa-building':'مبنى','fa-city':'مدينة','fa-house':'بيت','fa-map-location-dot':'موقع على الخريطة','fa-shop':'محل','fa-industry':'مصنع','fa-briefcase':'حقيبة','fa-store':'متجر','fa-hotel':'فندق','fa-warehouse':'مخزن','fa-tree':'شجرة','fa-star':'نجمة','fa-handshake':'مصافحة'};
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
   function btn(cls,fn,txt,title){ return '<button type="button" onclick="'+fn+'" '+(title?'title="'+esc(title)+'" ':'')+'class="'+cls+' text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+txt+'</button>'; }
   function render(){
     var box=document.getElementById('sectionsVisibilityList'); if(!box) return;
     var keys=allKeys(), html='';
-    html+='<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1.5"><div class="text-[11px] font-black text-indigo-900">➕ قسم جديد</div><div class="flex gap-1.5 flex-wrap"><input id="sec2NewName" placeholder="اسم القسم" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold flex-1 min-w-[8rem]"><select id="sec2NewIcon" class="px-1 py-1 border border-slate-300 rounded-lg text-xs">'+ICONS.map(function(i){return '<option value="'+i+'">'+i.replace('fa-','')+'</option>';}).join('')+'</select>'+btn('bg-indigo-600','window.__sec2.add()','إضافة القسم')+'</div></div>';
+    html+='<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1.5"><div class="text-[11px] font-black text-indigo-900">➕ قسم جديد</div><div class="flex gap-1.5 flex-wrap"><input id="sec2NewName" placeholder="اسم القسم" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold flex-1 min-w-[8rem]"><select id="sec2NewIcon" onchange="document.getElementById(\'sec2IconPrev\').className=\'fa-solid \'+this.value+\' text-gold-600 text-lg\'" class="px-1 py-1 border border-slate-300 rounded-lg text-xs">'+ICONS.map(function(i){return '<option value="'+i+'">'+(ICON_AR[i]||i.replace('fa-',''))+'</option>';}).join('')+'</select><i id="sec2IconPrev" class="fa-solid fa-folder text-gold-600 text-lg"></i>'+btn('bg-indigo-600','window.__sec2.add()','إضافة القسم')+'</div></div>';
     var delList=[];
     keys.forEach(function(k,idx){
       var m=meta(k), del=isDeleted(k);
