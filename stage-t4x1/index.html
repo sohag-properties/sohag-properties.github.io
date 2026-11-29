@@ -2090,6 +2090,30 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       LOCATION_META[`مجاورة ${m}`] = { area: 500, hint: "أراضي متميز تحت الترفيق — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true };
     }
 
+    // مساحة ثابتة 90م² للوحدات السكنية (إسكان اجتماعي) — مواقع محددة فقط
+    const FIXED90_APT = new Set(["إسكان اجتماعي الحي الأول - عماير القاهرة","عماير عثمان - الحي الأول","عمارات الشرطة والنيابة","عماير الشريف","منطقة 138 عمارة","منطقة الـ 50 عمارة","منطقة 41 عمارة","عماير مجاورة 36"]);
+    function applyFixedAptArea(p) {
+      try {
+        const cat = document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory').value;
+        const loc = document.getElementById(p === 'admin' ? 'propLocation' : 'clientLocation').value;
+        const inp = document.getElementById(p + 'AptAreaInput'); if (!inp) return;
+        let note = document.getElementById(p + 'AptAreaNote');
+        if (!note) { note = document.createElement('div'); note.id = p + 'AptAreaNote'; note.className = 'text-[10px] font-black text-emerald-700 mt-1'; inp.parentNode.appendChild(note); }
+        if (cat === 'apartments' && FIXED90_APT.has(loc)) {
+          inp.value = 90; inp.readOnly = true; inp.dataset.fx = '1'; inp.style.background = '#e2e8f0';
+          note.textContent = '🔒 مساحة ثابتة ٩٠ م² لهذا الموقع (لا تحتاج إدخال)'; note.style.display = '';
+          try { (p === 'admin' ? syncAdminAptAreaAndPpm : syncClientAptAreaAndPpm)('area'); } catch (_) {}
+        } else if (inp.dataset.fx === '1') {
+          inp.readOnly = false; inp.dataset.fx = ''; inp.style.background = ''; inp.value = ''; note.style.display = 'none';
+          try { (p === 'admin' ? syncAdminAptAreaAndPpm : syncClientAptAreaAndPpm)('area'); } catch (_) {}
+        }
+      } catch (_) {}
+    }
+    (function () {
+      const a = onAdminLocationChange; onAdminLocationChange = function () { const r = a.apply(this, arguments); applyFixedAptArea('admin'); return r; };
+      const c = onClientLocationChange; onClientLocationChange = function () { const r = c.apply(this, arguments); applyFixedAptArea('client'); return r; };
+    })();
+
     // القائمة المنسدلة المرنة للأقسام والبحث
     function toggleFlexibleMenuDrawer(forceState) {
       const drawer = document.getElementById('flexibleMenuDrawer');
@@ -4134,7 +4158,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           }
         }
         const area = cat === 'apartments'
-          ? (parseFloat(document.getElementById('adminAptAreaInput').value) || 0)
+          ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(baseLoc)) ? 90 : (parseFloat(document.getElementById('adminAptAreaInput').value) || 0))
           : (parseFloat(document.getElementById('propArea').value) || 0);
         const totalPrice = cat === 'apartments'
           ? (parseFloat(document.getElementById('adminAptTotalPriceMirror').value) || 0)
@@ -4610,7 +4634,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         }
 
         const area = cat === 'apartments'
-          ? (parseFloat(document.getElementById('clientAptAreaInput').value) || 0)
+          ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(loc)) ? 90 : (parseFloat(document.getElementById('clientAptAreaInput').value) || 0))
           : (parseFloat(document.getElementById('clientArea').value) || 0);
         const totalPrice = cat === 'apartments'
           ? (parseFloat(document.getElementById('clientAptTotalPriceMirror').value) || 0)
