@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><script>(function(){try{var __n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};if(sessionStorage.getItem('mgr_just_login')==='1'){sessionStorage.removeItem('mgr_just_login');}else if(__n.type==='reload'||__n.type==='back_forward'){sessionStorage.removeItem('mgr_unlocked');sessionStorage.removeItem('abuelhamd_cloud_auth');}if(sessionStorage.getItem('mgr_unlocked')!=='1'){localStorage.removeItem('abuelhamd_cloud_auth');document.documentElement.classList.add('mgr-locked');}}catch(e){document.documentElement.classList.add('mgr-locked');}})();</script><style>html.mgr-locked body>*:not(#lockScreen):not(#cloudLoginModal){display:none!important}html.mgr-locked #cloudLoginModal{z-index:2147483000!important}#lockScreen{display:none}html.mgr-locked #lockScreen{position:fixed;inset:0;z-index:2147482000;background:#0a1428;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#94a3b8;font:700 14px sans-serif;direction:rtl}html.mgr-locked #lockScreen img{width:88px;height:88px;border-radius:22px;opacity:.9}</style><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><script>(function(){try{var ok=sessionStorage.getItem('mgr_just_login')==='1';sessionStorage.removeItem('mgr_just_login');sessionStorage.removeItem('mgr_unlocked');window.__mgrOk=ok?1:0;if(!ok){sessionStorage.removeItem('abuelhamd_cloud_auth');localStorage.removeItem('abuelhamd_cloud_auth');document.documentElement.classList.add('mgr-locked');}}catch(e){window.__mgrOk=0;document.documentElement.classList.add('mgr-locked');}})();</script><style>html.mgr-locked body>*:not(#lockScreen):not(#cloudLoginModal){display:none!important}html.mgr-locked #cloudLoginModal{z-index:2147483000!important}#lockScreen{display:none}html.mgr-locked #lockScreen{position:fixed;inset:0;z-index:2147482000;background:#0a1428;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#94a3b8;font:700 14px sans-serif;direction:rtl}html.mgr-locked #lockScreen img{width:88px;height:88px;border-radius:22px;opacity:.9}</style><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0f766e">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
@@ -3045,7 +3045,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
       if (!pw) return;
       try {
         await cloudAuthCall('password', { email: CLOUD_ADMIN_EMAIL, password: pw });
-        try { sessionStorage.setItem('mgr_unlocked', '1'); } catch (_) {}
+        window.__mgrOk = 1;
         if (document.documentElement.classList.contains('mgr-locked')) { try { sessionStorage.setItem('mgr_just_login', '1'); } catch (_) {} location.reload(); return; }
         closeCloudLogin();
         await cloudPullAll();
@@ -5656,7 +5656,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 window.addEventListener('DOMContentLoaded', function(){
   setTimeout(function(){
     try {
-      if (sessionStorage.getItem('mgr_unlocked') === '1' && cloudHasSession()) { document.title = 'إدارة سوهاج الجديدة'; enterAdminFromCloud(); }
+      if (window.__mgrOk === 1 && cloudHasSession()) { document.title = 'إدارة سوهاج الجديدة'; enterAdminFromCloud(); }
     } catch(_) {}
   }, 500);
 });
@@ -6151,7 +6151,7 @@ window.panelPushState=async function(){
  var h='<div class="flex items-center justify-between gap-2 flex-wrap"><span>'+txt+'</span>'+btn+'</div>'+(window.__pushErr?'<div class="mt-2 text-red-300 break-all">السبب: '+String(window.__pushErr).replace(/</g,'&lt;')+'</div>':'');
  if(el.__h!==h){el.__h=h;el.innerHTML=h;}
 };
-window.addEventListener('load',function(){setTimeout(async function(){try{if(localStorage.getItem('mgr_push_on')==='1'&&Notification.permission==='granted'&&sessionStorage.getItem('mgr_unlocked')==='1'){var r=await navigator.serviceWorker.getRegistration();var sub=r&&await r.pushManager.getSubscription();if(sub)await reg(sub);}}catch(e){}panelPushState();},3000);});
+window.addEventListener('load',function(){setTimeout(async function(){try{if(localStorage.getItem('mgr_push_on')==='1'&&Notification.permission==='granted'&&window.__mgrOk===1){var r=await navigator.serviceWorker.getRegistration();var sub=r&&await r.pushManager.getSubscription();if(sub)await reg(sub);}}catch(e){}panelPushState();},3000);});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.type==='admin-go'&&typeof panelGo==='function'&&d.go){try{panelGo(d.go)}catch(_){}}});
 })();
 </script>
@@ -6351,7 +6351,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   function clearAuth(){ try{ ss.removeItem('mgr_unlocked'); ss.removeItem('mgr_last_pend'); ss.removeItem('mgr_last_ac'); ss.removeItem('abuelhamd_cloud_auth'); localStorage.removeItem('abuelhamd_cloud_auth'); }catch(_){} }
   // 1) refresh / close / leave page => locked (the one-shot flag only lets the login's own reload through)
   window.addEventListener('pagehide', function(e){ if (e.persisted) return; try{ if (ss.getItem('mgr_just_login')==='1') return; }catch(_){} clearAuth(); });
-  window.addEventListener('pageshow', function(e){ if (e.persisted && ss.getItem('mgr_unlocked')!=='1') location.replace(location.pathname); });
+  window.addEventListener('pageshow', function(e){ if (e.persisted && window.__mgrOk!==1) location.replace(location.pathname); });
   // 2) settings (minutes). Defaults: idle 5, hidden-tab 2. Changing them needs an unlocked panel.
   function num(k,d,lo,hi){ var v=parseFloat(localStorage.getItem(k)); if(!(v>=lo&&v<=hi)) v=d; return v; }
   function idleMin(){ return num('mgr_idle_min',5,1,120); }
