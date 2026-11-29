@@ -69,7 +69,7 @@
       var z=Z[zone]; if(!z)throw new Error('zone');
       var pt=z.p[String(plot)]; if(!pt)throw new Error('plot');
       var P=cat==='m'?GREEN:NAVY, W=1080, H=1350, X=pt[0], Y=pt[1], hw=120, hh=140;
-      var b=z.b, ovStrip=opts.overview==='strip';
+      var b=z.b, ovStrip=opts.overview!=='corner';
       return Promise.all([load(X-hw,Y-hh,X+hw,Y+hh),load(b[0],b[1],b[2],b[3]),getLogo(),document.fonts&&document.fonts.ready?document.fonts.ready.catch(function(){}):0]).then(function(r){
         var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
         g.fillStyle=P.page;g.fillRect(0,0,W,H);
