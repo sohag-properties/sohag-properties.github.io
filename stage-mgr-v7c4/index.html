@@ -829,9 +829,9 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
           <span id="adminLocationHintText"></span>
         </div>
         <div id="adminPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
-          <label class="block text-[11px] font-black text-amber-900">نوع القطعة في المجاورة دي (مجاورات ٢٦ إلى ٣٥) *</label>
-          <select id="adminPlotClass" onchange="plotClassChanged('admin')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي (كله خالص الأقساط)</option></select>
-          <div id="adminPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية بتتسجل «خالصة الأقساط» بالكامل.</div>
+          <label class="block text-[11px] font-black text-amber-900">نوع القطعة (مجاورات ٢٦ إلى ٣٥) *</label>
+          <select id="adminPlotClass" onchange="plotClassChanged('admin')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختر: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي خالص الأقساط</option></select>
+          <div id="adminPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية خالصة الأقساط بالكامل.</div>
         </div>
 
         <!-- اختيارات إضافية ديناميكية لفيلات المنازل -->
@@ -1405,9 +1405,9 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
 
         <div id="clientLocationHint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl"></div>
         <div id="clientPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
-          <label class="block text-[11px] font-black text-amber-900">نوع القطعة في المجاورة دي (مجاورات ٢٦ إلى ٣٥) *</label>
-          <select id="clientPlotClass" onchange="plotClassChanged('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي (كله خالص الأقساط)</option></select>
-          <div id="clientPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية بتتسجل «خالصة الأقساط» بالكامل.</div>
+          <label class="block text-[11px] font-black text-amber-900">نوع القطعة (مجاورات ٢٦ إلى ٣٥) *</label>
+          <select id="clientPlotClass" onchange="plotClassChanged('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختر: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي خالص الأقساط</option></select>
+          <div id="clientPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية خالصة الأقساط بالكامل.</div>
         </div>
 
         <!-- ==================== القسم الموحد للوحدات السكنية للعميل (مرتب بدون تكرار) ==================== -->
@@ -3684,7 +3684,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
         </div>`;
       }
       if (item.socialInst) { extraSpecsHTML += socHTML(item.socialInst, item.totalPrice); }
-      if (item.plotClass) { extraSpecsHTML += `<div class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-xl text-[11px] font-black">نوع القطعة: ${item.plotClass === 'social' ? 'اجتماعي (خالصة الأقساط)' : 'متوسط'}</div>`; }
+      if (item.plotClass) { extraSpecsHTML += `<div class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-xl text-[11px] font-black">نوع القطعة: ${item.plotClass === 'social' ? 'اجتماعي خالص الأقساط' : 'متوسط'}</div>`; }
       if (item.apartmentPaymentDelivery) {
         const ap = item.apartmentPaymentDelivery;
         extraSpecsHTML += `<div class="bg-emerald-50/90 border border-emerald-200 text-emerald-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
@@ -4362,7 +4362,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
             loc = document.getElementById('adminVillaAptAirportSelect').value;
           }
         }
-        if (plotClassNeeds('admin')) { alert('اختار الأول: القطعة دي متوسط ولا اجتماعي'); return; }
+        if (plotClassNeeds('admin')) { alert('من فضلك اختر نوع القطعة: متوسط أو اجتماعي'); return; }
         if (cat === 'apartments' && socNeedsMode('admin')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(baseLoc)) ? 90 : (parseFloat(document.getElementById('adminAptAreaInput').value) || 0))
@@ -4852,7 +4852,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
           }
         }
 
-        if (plotClassNeeds('client')) { alert('اختار الأول: القطعة دي متوسط ولا اجتماعي'); return; }
+        if (plotClassNeeds('client')) { alert('من فضلك اختر نوع القطعة: متوسط أو اجتماعي'); return; }
         if (cat === 'apartments' && socNeedsMode('client')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
         const area = cat === 'apartments'
           ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(loc)) ? 90 : (parseFloat(document.getElementById('clientAptAreaInput').value) || 0))
