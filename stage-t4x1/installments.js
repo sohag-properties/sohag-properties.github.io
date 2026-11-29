@@ -92,9 +92,10 @@
   function calc(u) {
     var area = u.area || 0, ppm = u.ppm || (u.price && area ? u.price / area : 0), base = Math.round(area * ppm), ga = 0, gp = 0, g = 0;
     if (String(u.floor) === '0' && u.garden_area) { ga = u.garden_area; gp = u.garden_ppm || Math.round(ppm / 4); g = Math.round(ga * gp); }
-    var total = base + g, pct = u.down_pct, da = u.down_amt;
+    var ra = u.roof_area || 0, rp = ra ? (u.roof_ppm || 0) : 0, rf = Math.round(ra * rp);
+    var total = base + g + rf, pct = u.down_pct, da = u.down_amt;
     if (pct != null && pct !== '' && total) da = Math.round(total * pct / 100); else if (da && total) pct = Math.round(da / total * 1000) / 10;
-    return { ppm: ppm, area: area, base: base, ga: ga, gp: gp, g: g, total: total, pct: pct, da: da || 0, rest: total - (da || 0) };
+    return { ppm: ppm, area: area, base: base, ga: ga, gp: gp, g: g, ra: ra, rp: rp, rf: rf, total: total, pct: pct, da: da || 0, rest: total - (da || 0) };
   }
   function minPrice(us) { var m = null; (us || []).forEach(function (u) { var t = calc(u).total; if (t && stOf(u) === 'available' && (m == null || t < m)) m = t; }); return m; }
   function cnt(us) { var c = { available: 0, reserved: 0, sold: 0 }; (us || []).forEach(function (u) { c[stOf(u)]++; }); return c; }
@@ -124,12 +125,12 @@
   function unitHtml(p, u, i) {
     var d = p.data || {}, c = calc(u), fq = d.freq || 'شهري', st = stOf(u), dd = u.delivery_date || d.delivery_date, ds = u.delivery_status || d.delivery_status;
     var h = '<div id="iuc' + i + '" class="iar" style="' + C + ';' + (st === 'available' ? '' : 'border-color:' + ST[st][1] + ';') + (u.hidden ? 'opacity:.6;border-style:dashed;' : '') + '">' + (admin ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button onclick="instUnitEdit(' + i + ')" style="' + B2 + '">✎ تعديل</button><button onclick="instUnitHide(' + i + ')" style="' + B2 + '">' + (u.hidden ? '👁 إظهار' : '🙈 إخفاء') + '</button><button onclick="instUnitDel(' + i + ')" style="' + B2 + ';color:#fca5a5">🗑 حذف</button>' + (u.hidden ? '<span style="color:#fbbf24;font-size:12px;align-self:center">مخفية عن الزبائن</span>' : '') + '</div>' : '') + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:900;font-size:16px">وحدة رقم ' + esc(u.no || (i + 1)) + '</div>' + tag(u) + '</div>';
-    h += '<div style="color:#e6c36a;font-weight:900;font-size:17px;margin:6px 0">' + money(c.total) + ' ج.م <span style="font-size:11px;color:#cbd5e1;font-weight:400">' + (c.g ? 'الإجمالي (شامل الحديقة)' : 'الإجمالي') + '</span></div>';
+    h += '<div style="color:#e6c36a;font-weight:900;font-size:17px;margin:6px 0">' + money(c.total) + ' ج.م <span style="font-size:11px;color:#cbd5e1;font-weight:400">' + (c.g && c.rf ? 'الإجمالي (شامل الحديقة والروف)' : (c.g ? 'الإجمالي (شامل الحديقة)' : (c.rf ? 'الإجمالي (شامل الروف)' : 'الإجمالي'))) + '</span></div>';
     var ly = layoutOf(p, u); if (ly) h += '<div style="margin:6px 0"><div style="font-size:12px;color:#cbd5e1;margin-bottom:4px">📐 تقسيمة الوحدة' + (ly.t ? ' (' + esc(ly.t) + ')' : '') + ' <span style="color:#94a3b8">- اضغط للتكبير</span></div><img src="' + esc(ly.img) + '" onclick="instZ(' + zref(ly.img) + ')" style="width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:10px;cursor:pointer"></div>';
-    h += table([['الدور', floorLbl(u.floor)], ['المساحة', c.area ? c.area + ' م²' + (String(u.floor) === '0' && c.ga ? ' + حديقة ' + c.ga + ' م²' : '') : ''], ['موعد الاستلام', dd], ['حالة التشطيب', ds], ['المميزات', u.features], ['ملاحظات', u.notes]]);
+    h += table([['الدور', floorLbl(u.floor)], ['المساحة', c.area ? c.area + ' م²' + (String(u.floor) === '0' && c.ga ? ' + حديقة ' + c.ga + ' م²' : '') + (c.ra ? ' + روف ' + c.ra + ' م²' : '') : ''], ['موعد الاستلام', dd], ['حالة التشطيب', ds], ['المميزات', u.features], ['ملاحظات', u.notes]]);
     h += '<div style="margin-top:8px;background:#0b1626;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.9"><div style="font-weight:900;color:#e6c36a">🧮 الحساب</div>' +
       '<div>' + c.area + ' م² × ' + money(Math.round(c.ppm)) + ' (سعر المتر) = <b>' + money(c.base) + '</b></div>' +
-      (c.g ? '<div>حديقة ' + c.ga + ' م² × ' + money(c.gp) + ' (سعر متر الحديقة) = <b>' + money(c.g) + '</b></div><div>الإجمالي = ' + money(c.base) + ' + ' + money(c.g) + ' = <b>' + money(c.total) + '</b></div>' : '') +
+      (c.g ? '<div>حديقة ' + c.ga + ' م² × ' + money(c.gp) + ' (سعر متر الحديقة) = <b>' + money(c.g) + '</b></div>' : '') + (c.rf ? '<div>روف ' + c.ra + ' م² × ' + money(c.rp) + ' (سعر متر الروف) = <b>' + money(c.rf) + '</b></div>' : '') + ((c.g || c.rf) ? '<div>الإجمالي = ' + money(c.base) + (c.g ? ' + ' + money(c.g) : '') + (c.rf ? ' + ' + money(c.rf) : '') + ' = <b>' + money(c.total) + '</b></div>' : '') +
       (c.da ? '<div>المقدم' + (c.pct ? ' (' + c.pct + '%)' : '') + ' = <b>' + money(c.da) + '</b></div><div>المتبقي للتقسيط = ' + money(c.total) + ' − ' + money(c.da) + ' = <b>' + money(c.rest) + '</b></div>' : '') + '</div>';
     if ((u.plans || []).length) h += '<div style="margin-top:8px;font-weight:900;font-size:13px;color:#e6c36a">خطط التقسيط (القسط ' + esc(fq) + ')</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + u.plans.map(function (x) { return '<div style="background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:6px 10px;font-size:13px"><b>' + esc(x.y) + ' سنين</b> ← ' + money(x.v) + ' ج.م</div>'; }).join('') + '</div>';
     h += st === 'available' ? '<button onclick="instReserve(' + p.id + ',' + i + ')" style="' + B + ';width:100%;margin-top:10px">📩 طلب حجز الوحدة</button>' : '<div style="margin-top:10px;text-align:center;font-weight:900;color:' + ST[st][1] + '">' + ST[st][0] + ' - غير متاحة للحجز</div>';
@@ -206,7 +207,7 @@
     d.layouts = (d.layouts || []).map(function (l, i) { return { k: l.k, t: ev('ipL' + i + 't'), area: num(ev('ipL' + i + 'a')), img: l.img }; });
     d.units = d.units.map(function (u, i) {
       if (!document.getElementById('iu' + i + 'no')) return u;
-      var o = { no: ev('iu' + i + 'no'), floor: ev('iu' + i + 'fl'), status: ev('iu' + i + 'st') || 'available', area: num(ev('iu' + i + 'ar')), ppm: num(ev('iu' + i + 'pm')), garden_area: num(ev('iu' + i + 'ga')), garden_ppm: num(ev('iu' + i + 'gp')), features: ev('iu' + i + 'ft'), notes: ev('iu' + i + 'nt'), delivery_date: ev('iu' + i + 'dd'), delivery_status: ev('iu' + i + 'ds'), layout: ev('iu' + i + 'ly'), hidden: ev('iu' + i + 'hd') === '1', layout_url: ev('iu' + i + 'lu').trim(), plans: [], _open: u._open };
+      var o = { no: ev('iu' + i + 'no'), floor: ev('iu' + i + 'fl'), status: ev('iu' + i + 'st') || 'available', area: num(ev('iu' + i + 'ar')), ppm: num(ev('iu' + i + 'pm')), garden_area: num(ev('iu' + i + 'ga')), garden_ppm: num(ev('iu' + i + 'gp')), features: ev('iu' + i + 'ft'), notes: ev('iu' + i + 'nt'), delivery_date: ev('iu' + i + 'dd'), delivery_status: ev('iu' + i + 'ds'), layout: ev('iu' + i + 'ly'), hidden: ev('iu' + i + 'hd') === '1', layout_url: ev('iu' + i + 'lu').trim(), plans: [], _open: u._open, roof_area: u.roof_area, roof_ppm: u.roof_ppm };
       var np = num(ev('iu' + i + 'dp')), na = num(ev('iu' + i + 'da'));
       if (na !== (u.down_amt == null ? null : u.down_amt) && np === (u.down_pct == null ? null : u.down_pct)) { o.down_amt = na; o.down_pct = null; } else { o.down_pct = np; o.down_amt = na; }
       [2, 3, 4].forEach(function (y) { if (chk('iu' + i + 'c' + y)) o.plans.push({ y: y, v: num(ev('iu' + i + 'v' + y)) }); });
