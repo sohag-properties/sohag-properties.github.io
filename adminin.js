@@ -18,7 +18,7 @@
     m.querySelector('#spM3').onclick=function(){try{sessionStorage.removeItem('abuelhamd_cloud_auth');}catch(e){}window.__spAdminOk=false;m.remove();var f=document.getElementById('spAdmFab');if(f)f.remove();var p=document.getElementById('spAdmPanel');if(p)p.remove();};
   }
   function show(){window.__spAdminOk=true;css();if(document.getElementById('spAdmFab'))return;var b=document.createElement('button');b.id='spAdmFab';b.type='button';b.textContent='🛠 الإدارة';b.onclick=menu;document.body.appendChild(b);}
-  function login(){ if(!window.SPAdminToken)return; window.SPAdminToken().then(function(){show();menu();}).catch(function(){}); }
+  function login(){ if(!window.SPAdminToken)return; try{sessionStorage.removeItem('abuelhamd_cloud_auth');}catch(e){} window.SPAdminToken().then(function(){show();menu();}).catch(function(){}); }
   var HASH='1aed439b1455365dde4940d0fdeb36aad3ba51a1a409663230defd619754b932';
   function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
   function check(){

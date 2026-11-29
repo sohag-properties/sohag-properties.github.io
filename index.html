@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0f766e">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
@@ -2919,8 +2919,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     const CLOUD_ADMIN_EMAIL = 'admin@sohag-new.app';
     const CLOUD_STRICT = true; // الكتابة والقراءة الكاملة بتسجيل دخول الإدارة فقط
     let cloudTok = null;
-    function cloudAuthGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_cloud_auth') || 'null'); } catch (_) { return null; } }
-    function cloudAuthSet(a) { try { if (a) localStorage.setItem('abuelhamd_cloud_auth', JSON.stringify(a)); else localStorage.removeItem('abuelhamd_cloud_auth'); } catch (_) {} }
+    function cloudAuthGet() { try { return JSON.parse(sessionStorage.getItem('abuelhamd_cloud_auth') || 'null'); } catch (_) { return null; } }
+    function cloudAuthSet(a) { try { localStorage.removeItem('abuelhamd_cloud_auth'); if (a) sessionStorage.setItem('abuelhamd_cloud_auth', JSON.stringify(a)); else sessionStorage.removeItem('abuelhamd_cloud_auth'); } catch (_) {} }
     function cloudHasSession() { const a = cloudAuthGet(); return !!(a && a.refresh_token); }
     async function cloudAuthCall(grant, body) {
       const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -2943,7 +2943,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
     function cloudReadTable(tok) { return (tok || !CLOUD_STRICT) ? 'app_kv' : 'public_kv'; }
     function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
-    function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
     async function submitCloudLogin() {
       const pw = document.getElementById('cloudPassInput').value;
       const err = document.getElementById('cloudLoginErr');
@@ -2951,6 +2951,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       try {
         await cloudAuthCall('password', { email: CLOUD_ADMIN_EMAIL, password: pw });
         closeCloudLogin();
+        if (adminAfterCloud) { adminAfterCloud = false; enterAdminFromCloud(); }
         await cloudPullAll();
         await cloudFlushAll();
         showToast('تم الدخول للسحابة ✓ الحفظ والموافقات بقت على السيرفر');
@@ -5010,10 +5011,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         handleSearchFilter();
         showToast('تم تسجيل الخروج من لوحة الإدارة');
       } else {
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminLoginModal').classList.remove('hidden');
-        document.getElementById('adminLoginModal').classList.add('flex');
-        setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+        adminAfterCloud = true;
+        showCloudLogin();
       }
     }
     let adminAfterCloud = false;
@@ -5565,7 +5564,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     });
   </script>
 
-<script src="maprpc.js?v=2"></script><script src="adminin.js?v=3"></script><script src="citymap.js?v=1"></script>
+<script src="maprpc.js?v=3"></script><script src="adminin.js?v=4"></script><script src="citymap.js?v=1"></script>
 <script src="chat.js?v=9"></script>
 <script src="admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
