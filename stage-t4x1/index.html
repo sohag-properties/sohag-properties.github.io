@@ -1147,7 +1147,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         <!-- حقول خاصة بالمولات التجارية -->
         <div id="adminMallFields" class="hidden bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl space-y-3">
           <div class="text-xs font-black text-amber-950 flex items-center gap-1.5">
-            <i class="fa-solid fa-shop text-amber-600"></i> بيانات المحل التجاري (المساحة × سعر المتر = الإجمالي تلقائيًا)
+            <i class="fa-solid fa-shop text-amber-600"></i> بيانات المحل التجاري (سعر المتر يتحسب من السعر المطلوب والمساحة)
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div>
@@ -1155,8 +1155,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               <input type="text" id="adminMallFloor" placeholder="الأرضي / الأول..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
             </div>
             <div>
-              <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (ج.م/م²)</label>
-              <input type="number" id="adminMallPricePerMeter" oninput="mallSync('admin','ppm')" placeholder="سعر المتر" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+              <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (يتحسب تلقائي = السعر ÷ المساحة)</label>
+              <input type="number" id="adminMallPricePerMeter" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
             </div>
             <div>
               <label class="block text-[11px] font-black text-slate-700 mb-1">الاستلام *</label>
@@ -1175,6 +1175,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               </select>
             </div>
           </div>
+          <div id="adminMallSummary" class="bg-navy-900 text-gold-300 rounded-xl px-3 py-2 text-[11px] font-black leading-6"></div>
           <div id="adminMallInstBox" class="hidden bg-white border border-emerald-300 p-3 rounded-xl space-y-2.5">
             <div class="text-[11px] font-black text-emerald-900">تفاصيل التقسيط (احتساب تلقائي):</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -1183,7 +1184,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
                 <input type="number" id="adminMallDown" oninput="mallRecalc('admin')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
               </div>
               <div>
-                <label class="block text-[11px] font-black text-slate-700 mb-1">الأوفر (ج.م)</label>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">الأوفر (اختياري، لإعادة البيع فقط)</label>
                 <input type="number" id="adminMallOver" oninput="mallRecalc('admin')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
               </div>
               <div>
@@ -1388,6 +1389,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <div>
             <label class="block text-xs font-black text-slate-700 mb-1">المجاورة / الموقع *</label>
             <select id="clientLocation" onchange="onClientLocationChange()" required="" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+            <input type="text" id="clientMallNewName" placeholder="اكتب اسم المول (غير موجود في القائمة)" class="hidden mt-2 w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
           </div>
         </div>
 
@@ -1667,7 +1669,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         <!-- حقول المولات للعميل -->
         <div id="clientMallFields" class="hidden bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl space-y-3">
           <div class="text-xs font-black text-amber-950 flex items-center gap-1.5">
-            <i class="fa-solid fa-shop text-amber-600"></i> بيانات المحل التجاري (المساحة × سعر المتر = الإجمالي تلقائيًا)
+            <i class="fa-solid fa-shop text-amber-600"></i> بيانات المحل التجاري (سعر المتر يتحسب من السعر المطلوب والمساحة)
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div>
@@ -1675,8 +1677,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               <input type="text" id="clientMallFloor" placeholder="الأرضي / الأول..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
             </div>
             <div>
-              <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (ج.م/م²)</label>
-              <input type="number" id="clientMallPricePerMeter" oninput="mallSync('client','ppm')" placeholder="سعر المتر" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+              <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (يتحسب تلقائي = السعر ÷ المساحة)</label>
+              <input type="number" id="clientMallPricePerMeter" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
             </div>
             <div>
               <label class="block text-[11px] font-black text-slate-700 mb-1">الاستلام *</label>
@@ -1695,6 +1697,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               </select>
             </div>
           </div>
+          <div id="clientMallSummary" class="bg-navy-900 text-gold-300 rounded-xl px-3 py-2 text-[11px] font-black leading-6"></div>
           <div id="clientMallInstBox" class="hidden bg-white border border-emerald-300 p-3 rounded-xl space-y-2.5">
             <div class="text-[11px] font-black text-emerald-900">تفاصيل التقسيط (احتساب تلقائي):</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -1703,7 +1706,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
                 <input type="number" id="clientMallDown" oninput="mallRecalc('client')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
               </div>
               <div>
-                <label class="block text-[11px] font-black text-slate-700 mb-1">الأوفر (ج.م)</label>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">الأوفر (اختياري، لإعادة البيع فقط)</label>
                 <input type="number" id="clientMallOver" oninput="mallRecalc('client')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
               </div>
               <div>
@@ -3670,11 +3673,14 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       if (item.mallDetails) {
         const m = item.mallDetails;
         const nf = v => Number(v || 0).toLocaleString('ar-EG');
+        m.pricePerMeter = (Number(item.area) > 0 && Number(item.totalPrice) > 0) ? Math.round(item.totalPrice / item.area) : (m.pricePerMeter || 0);
+        const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ج.م${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
         if (m.payMode) {
           extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
             <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ج.م</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
+            ${totLine}
             ${m.payMode === 'installments' ? `
-              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ج.م</span> • الأوفر: <span class="font-black">${nf(m.over)} ج.م</span></div>
+              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ج.م</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ج.م</span>` : ''}</div>
               <div>الأقساط: مدفوع <span class="font-black">${nf(m.installmentsPaid)}</span> • متبقي <span class="font-black">${nf(m.installmentsRemaining)}</span> من <span class="font-black">${nf(m.installmentsTotal)}</span> (${m.freq || ''})</div>
               <div class="text-navy-900 font-black">قيمة القسط: ${nf(m.installmentVal)} ج.م • المتبقي: ${nf(m.remaining)} ج.م</div>
               <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${nf(m.cashNow)} ج.م</div>
@@ -3683,7 +3689,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         } else {
         extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
           <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span></div>
-          <div>المدفوع: <span class="font-black">${Number(m.paid || 0).toLocaleString('ar-EG')}</span> • الأوفر: <span class="font-black">${Number(m.over || 0).toLocaleString('ar-EG')}</span></div>
+          ${totLine}
+          <div>المدفوع: <span class="font-black">${Number(m.paid || 0).toLocaleString('ar-EG')}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${Number(m.over).toLocaleString('ar-EG')}</span>` : ''}</div>
           <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ج.م</div>
           <div>المتبقي: <span class="font-black">${Number(m.remaining || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(m.installmentVal || 0).toLocaleString('ar-EG')} (${m.freq || ''})</span></div>
           ${m.remYears ? `<div>المدة المتبقية: <span class="font-black">${m.remYears}</span></div>` : ''}
@@ -4188,6 +4195,12 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       return { ppm: base.ppm, saleType, count: rs.count, singleVal: rs.singleVal, lastVal: rs.lastVal, remaining: base.remaining, paidN: rs.paidN, paidAmount: rs.paidAmount, remainingCount: rs.remainingCount, remainingAmount: rs.remainingAmount, remainingYears: rs.remainingYears };
     }
 
+    function mallNorm(t) {
+      const raw = String(t || '').trim().replace(/\s+/g, ' ');
+      const key = raw.toLowerCase().replace(/[\u064B-\u0652\u0640\s]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+      return { raw, key };
+    }
+    function mallFind(name) { const k = mallNorm(name).key; if (!k) return null; return mallsList.find(m => mallNorm(m).key === k) || null; }
     // ===== المحلات التجارية: المساحة × سعر المتر = الإجمالي، وكاش/تقسيط =====
     function mallNum(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
     function mallCat(p) { return document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory')?.value; }
@@ -4197,12 +4210,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       const tId = p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice';
       const area = mallNum(aId), total = mallNum(tId), ppm = mallNum(p + 'MallPricePerMeter');
       const tEl = document.getElementById(tId), pEl = document.getElementById(p + 'MallPricePerMeter');
-      if (src === 'area' || src === 'ppm') {
-        if (area > 0 && ppm > 0) tEl.value = Math.round(area * ppm);
-        else if (src === 'area' && area > 0 && total > 0) pEl.value = Math.round(total / area);
-      } else if (src === 'total') {
-        if (area > 0 && total > 0) pEl.value = Math.round(total / area);
-      }
+      pEl.value = (area > 0 && total > 0) ? Math.round(total / area) : '';
       mallRecalc(p);
     }
     function mallRecalc(p) {
@@ -4224,6 +4232,15 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       set('MallInstValDisp', fmt(val) + ' ج.م');
       set('MallRemAmtDisp', fmt(remAmt) + ' ج.م');
       set('MallCashNowDisp', fmt(cashNow) + ' ج.م');
+      const sm = document.getElementById(p + 'MallSummary');
+      if (sm) {
+        const ar = mallNum(p === 'admin' ? 'propArea' : 'clientArea');
+        const pm = (ar > 0 && total > 0) ? Math.round(total / ar) : 0;
+        let t = 'سعر المتر: ' + (pm ? fmt(pm) + ' ج.م' : '—') + ' • الإجمالي: ' + (total ? fmt(total) + ' ج.م' : '—');
+        if (mode === 'cash') t += '<br>كاش: دفعة واحدة ' + (total ? fmt(total) + ' ج.م' : '—') + ' (مفيش أقساط كاش)';
+        else t += '<br>بالتقسيط: مقدم ' + fmt(down) + ' + ' + fmt(n) + ' قسط × ' + fmt(val) + ' = ' + fmt(down + val * n) + ' ج.م' + (over > 0 ? '<br>الأوفر (إعادة بيع): ' + fmt(over) + ' ج.م' : '');
+        sm.innerHTML = t;
+      }
       return { mode, down, over, n, paidN, remN, val, paidAmt, remAmt, cashNow };
     }
     function mallBuildDetails(p, area, totalPrice) {
@@ -4618,7 +4635,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       const sub = document.getElementById('clientSubcategory').value;
       const catalog = getCatalog();
       const locs = (catalog[cat] && catalog[cat][sub]) ? catalog[cat][sub] : [];
-      document.getElementById('clientLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('');
+      document.getElementById('clientLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('') + (cat === 'malls' ? '<option value="__newmall__">＋ مول غير موجود في القائمة</option>' : '');
       onClientLocationChange();
     }
 
@@ -4641,6 +4658,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       const cat = document.getElementById('clientCategory').value;
       const sub = document.getElementById('clientSubcategory').value;
       const loc = document.getElementById('clientLocation').value;
+      try { const nm = document.getElementById('clientMallNewName'); if (nm) { nm.classList.toggle('hidden', loc !== '__newmall__'); nm.required = (loc === '__newmall__'); } } catch (_) {}
       const meta = LOCATION_META[loc];
       const hintBox = document.getElementById('clientLocationHint');
 
@@ -4782,7 +4800,13 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       try {
         const cat = document.getElementById('clientCategory').value;
         const sub = document.getElementById('clientSubcategory').value;
-        const baseLoc = document.getElementById('clientLocation').value;
+        let baseLoc = document.getElementById('clientLocation').value;
+        if (baseLoc === '__newmall__') {
+          const nn = mallNorm(document.getElementById('clientMallNewName').value);
+          if (!nn.raw) { showToast('اكتب اسم المول'); return; }
+          const ex = mallFind(nn.raw);
+          baseLoc = ex || nn.raw;
+        }
         let loc = baseLoc;
 
         if (cat === 'apartments' && sub === 'إسكان متميز فيلات') {
@@ -5275,8 +5299,10 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
 
     function addNewMall() {
-      const val = document.getElementById('newMallNameInput').value.trim();
+      const val = document.getElementById('newMallNameInput').value.trim().replace(/\s+/g, ' ');
       if (!val) return;
+      const dup = mallFind(val);
+      if (dup) { showToast('المول ده موجود بالفعل: ' + dup); return; }
       mallsList.push(val);
       safeSaveStorage('abuelhamd_malls', mallsList);
       document.getElementById('newMallNameInput').value = '';
