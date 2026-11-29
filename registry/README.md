@@ -124,3 +124,5 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 - Posting panel is being moved into the app (admin-only button "لوحة النشر" in the staging app, opens the panel inside the app; panel auto-unlocks when embedded under an admin session, direct link shows its own PIN sign-in). Old standalone URL stays.
 
 ## FINAL palette map (owner 2026-11-29 04:38): navy = premium (serviced and unserviced), light green = middle, charcoal/gold = villas (الحي الثالث, الحي الأول, 127 فدان, 55 فدان), emerald = المستثمر الصغير. الحي الثالث has no plot list in our data yet. Social housing, family houses, factories, warehouses, compounds: palette still undecided.
+
+## Palette added 2026-11-29 04:39 (owner): sand/terracotta (v1_sand) = المولات التجارية (commercial malls). FINAL map: navy premium, light green middle, charcoal/gold villas, emerald المستثمر الصغير, sand/terracotta commercial malls. No mall plot data in our registry yet.
