@@ -91,7 +91,7 @@
     return '🏢 *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '💰 السعر: ' + money(it.price) + '\n📞 للتواصل: ' + PHONE;
   }
   function wsShare(id, via) {
-    var it = (D || []).filter(function (x) { return x.id === id; })[0]; if (!it || !window.shareAdCore) return;
+    var it = (D || []).concat(window.__wsItems || []).filter(function (x) { return x.id === id; })[0]; if (!it || !window.shareAdCore) return;
     window.shareAdCore(wsText(it), (it.images || []).map(function (b) { return 'data:image/jpeg;base64,' + b; }), via);
   }
   window.wsFb = function (id) { wsShare(id, 'fb'); };
@@ -224,7 +224,7 @@
       var fr = it.kind === 'fridge', im = (it.images || [])[0], t = (fr ? 'تلاجة رقم ' : 'محل رقم ') + esc(it.num) + (it.activity ? ' - ' + esc(it.activity) : fr ? ' - فاكهة' : '');
       return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-wshb="1" onclick="wsOpen(\'' + it.kind + '\')"><div class="hb-ph bg-slate-200">' + (im ? '<img src="data:image/jpeg;base64,' + im + '" decoding="async" alt="">' : '') + '<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">🏪 سوق الجملة</span></div>' +
         '<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5"><span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">سوق الجملة - سوهاج الجديدة</span><span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">' + Number(it.area) + ' م²</span></div>' +
-        '<div class="hb-t text-sm font-black text-navy-900 leading-snug">' + t + '</div><div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">' + money(it.price) + '</span></div></div></div>';
+        '<div class="hb-t text-sm font-black text-navy-900 leading-snug">' + t + '</div><div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">' + money(it.price) + '</span></div></div><div class="hb-sh" style="padding:0 14px 12px;display:flex;gap:6px"><a href="https://wa.me/2' + PHONE + '?text=' + encodeURIComponent('أنا مهتم بـ ' + t + ' - سوق الجملة') + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-emerald-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-whatsapp"></i> تواصل</a><button type="button" onclick="event.stopPropagation();wsFb(' + it.id + ')" class="bg-blue-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-facebook"></i> فيسبوك</button><button type="button" onclick="event.stopPropagation();wsWa(' + it.id + ')" class="bg-teal-700 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button></div></div>';
     }
     function injectHome() {
       var row = document.querySelector('#homeBlocks .hb-row[data-k="latest"]'); if (!row || !items) return;
@@ -243,7 +243,7 @@
     }
     function start() {
       fetch(URL_ + '/rest/v1/rpc/wholesale_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
-        items = (r || []).filter(function (x) { return !x.sold && x.section !== 'mall'; }).sort(function (a, b) { return b.id - a.id; }).slice(0, 3); inject(); injectHome();
+        items = (r || []).filter(function (x) { return !x.sold && x.section !== 'mall'; }).sort(function (a, b) { return b.id - a.id; }).slice(0, 3); window.__wsItems = items; inject(); injectHome();
         var hbx = document.getElementById('homeBlocks'); if (hbx) new MutationObserver(function () { injectHome(); }).observe(hbx, { childList: true });
         var g = document.getElementById('propertiesGrid'); if (g) new MutationObserver(function () { if (busy) return; busy = true; try { inject(); } finally { setTimeout(function () { busy = false; }, 0); } }).observe(g, { childList: true });
       }).catch(function () { });
