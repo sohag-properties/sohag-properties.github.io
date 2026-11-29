@@ -679,7 +679,7 @@
  {
   "name_ar": "مجاورة ٣ (التطبيق)",
   "owner_confirmed": true,
-  "confirmed_by": "owner voice note 02:55, relayed by main: 'No, I'm sure, sure about this thing' in reply to whether its placement is right / whether to remove the dashed line. Reading by main; the 'No' is ambiguous (could answer 'remove it?').",
+  "confirmed_by": "owner voice note 03:29, relayed by main: YES, remove the dashed line (his own explicit confirmation; supersedes the 02:55 reading)",
   "evidence": "owner villa 58 point is 2.5 m from app plot 58 (02:53)"
  },
  {
@@ -742,7 +742,7 @@
    "SW-NW": 208
   },
   "owner_confirmed": false,
-  "placement": "PLACED staging v41, unlabeled; 0 app plots covered; convex; no CAD area to compare",
+  "placement": "PLACED staging v44: CAD polygon traced by pixels (8 vertices), scale fixed from owner area, rotation+offset fitted to his 4 corners; corner residuals 4-20 m; fitted area 85,235 by construction. Caveat: CAD label text inside reads about 20.15 or 24.15 feddan (small text, unsure); polygon may be a subset of the labelled parcel.",
   "ll_vertices": [
    [
     26.439639393911044,
@@ -760,6 +760,44 @@
     26.437921146780592,
     31.675460040434444
    ]
-  ]
+  ],
+  "measured_area_m2_owner_cad": 85234.9946,
+  "perimeter_m_owner_cad": 1336.0977,
+  "cad_trace": "registry/traces/garden_city2_cad_0325.jpg, owner CAD screenshot 03:25, no caption; PROBABLE GC2 (main's reading, owner did not say). Satellite outline: registry/traces/garden_city2_owner_outline_0324.jpg"
+ },
+ {
+  "name_ar": "كمبوند ريتاج ١ فيلات",
+  "measured_area_m2": 59011.844,
+  "perimeter_m": 1073.5085,
+  "match_confidence": "probable (caption sent 03:27 after two images, not explicitly tied)",
+  "source": "owner CAD screenshot + satellite outline 03:27, relayed by main",
+  "images": [
+   "registry/traces/ritaj1_cad_0327.jpg",
+   "registry/traces/ritaj1_owner_outline_0327.jpg"
+  ],
+  "placement": "PLACED staging v45 unlabeled: no coordinate points; georeferenced through the CAD parcels shared with the GC2 screenshot (zoom 1.108 from 10/1, 10/2, pump-station labels), then GC2 fit. Traced area 61,647 vs owner 59,012 (+4.5%).",
+  "ll_vertices": [
+   [
+    26.4398632,
+    31.6786083
+   ],
+   [
+    26.4394852,
+    31.678279
+   ],
+   [
+    26.4372608,
+    31.678218
+   ],
+   [
+    26.4362778,
+    31.6765626
+   ],
+   [
+    26.4379618,
+    31.6753
+   ]
+  ],
+  "owner_confirmed": false
  }
 ]
