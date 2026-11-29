@@ -91,3 +91,5 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 ## 02:49 villa 115 (الحي الثالث) 26.436037,31.674683 = DXF (8771.3,14010.5). 456 m from villa 177. Outline (scale 1.089 m/px from area) is 571 x 537 m, longest diagonal 613 m, so 456 m is consistent. Placed on staging v39 north-up, both points inside, zero app plots covered, but only +-80 m / +-50 m certain and rotation unchecked. (My earlier 'about 900 m' estimate for this zone was wrong.)
 
 ## 02:50 villa 26 (الحي الثالث) 26.434944,31.672741 = DXF (8578.2,13888.4). 425 m from villa 177 and 228 m from villa 115. All three fit inside the 571x537 m outline north-up with zero app plots covered; feasible offsets +-75 m / +-50 m. Staging v39 stays.
+
+## 02:53 مجاورة 3 villa 58 (owner point) 26.416118,31.671815 vs app plot 58 of مجاورة 3 (26.41614,31.67181): about 2.5 m apart, same number. Supports the app position of مجاورة 3. Status stays UNCONFIRMED until the owner says so. The 02:38 point (28 m SE of it) fits as 'last villa SE' of مجاورة 3.

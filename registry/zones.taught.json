@@ -662,5 +662,18 @@
   },
   "owner_confirmed": false,
   "check": "28 m from app مجاورة 3 plot 55, the SE-most plot of the app's مجاورة 3 data (x max 8522, y min 11800). Consistent with the app position of مجاورة 3. Owner has not confirmed that this was meant for مجاورة 3."
+ },
+ {
+  "name_ar": "مجاورة ٣ (التطبيق) - فيلا 58",
+  "ground_anchor": {
+   "lat": 26.416118,
+   "lon": 31.671815,
+   "dxf_xy": [
+    8496.8,
+    11802.0
+   ]
+  },
+  "owner_confirmed": false,
+  "check": "1.5 m (about 2.5 m on the ground) from app plot 58 of مجاورة 3 (26.41614,31.67181). Same plot number, same place. The 02:38 point is 28 m from it (SE of plot 58, near plots 55-57). Owner has not said the zone is confirmed."
  }
 ]
