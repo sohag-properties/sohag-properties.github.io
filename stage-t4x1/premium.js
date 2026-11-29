@@ -129,7 +129,7 @@
 
   /* plot picture from the city drawing (same vector chunks as the city map); area printed from the stored value */
   var CMB = null, CMM = null, CMC = {};
-  function cmJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return fetch('../' + u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }); }
+  function cmJSON(u) { return window.SPMapGet(u); }
   function cmChunk(k) { return CMC[k] || (CMC[k] = cmJSON('citymap/c/' + k + '.json').catch(function () { return { f: [], t: [] }; })); }
   /* coverage overview: zone outlines on satellite tiles. lit = zones in the app drawn from the city drawing; dim = zones labelled "مج N" in the drawing that are not done yet */
   var COVDIM = [["16",26.38935,31.64714],["17",26.38474,31.65281],["19",26.37398,31.62819],["20",26.37375,31.63384],["21",26.37413,31.64292],["22",26.38407,31.6627],["23",26.38052,31.65349],["24",26.37765,31.65682],["25",26.37938,31.66644],["26",26.39185,31.67777],["27",26.38836,31.67978],["28",26.38467,31.68268],["29",26.38058,31.68268],["30",26.37798,31.68598],["31",26.37749,31.68077],["32",26.37773,31.67565],["33",26.38092,31.6736],["34",26.38469,31.67233],["35",26.3892,31.67144],["36",26.38395,31.67647],["37",26.38418,31.64052],["38",26.38024,31.64191],["39",26.37903,31.635],["40",26.38194,31.63286],["41",26.3824,31.62943],["42",26.38491,31.62472],["43",26.37908,31.62156],["44",26.3783,31.62776],["45",26.37182,31.6861],["46",26.37314,31.68178],["47",26.37303,31.67485],["48",26.36524,31.67531],["50",26.39085,31.63298],["51",26.39772,31.64457]];
