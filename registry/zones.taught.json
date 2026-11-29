@@ -695,7 +695,7 @@
    ]
   },
   "owner_confirmed": false,
-  "placement": "PLACED staging v42 as an unlabeled bounding-box rectangle",
+  "placement": "PLACED staging v43 as the real outline (replaces the rectangle)",
   "flag": "NE point at 03:06 was the wrong one (owner 03:15)",
   "ground_anchor_sw": {
    "lat": 26.42976891102318,
@@ -706,7 +706,13 @@
    ],
    "note": "owner 03:08, qibli-western corner"
   },
-  "plausibility": "box 202 x 260 m = 52,421 m2 (bounding box); CAD area on file 60,072 m2 is 13% larger than the box, so the true outline is not this rectangle or the 60,072 figure is a different measure. App GC3 landmark is inside the box. 0 app plots covered."
+  "plausibility": "owner CAD area 52,574.29 vs bounding box of his two corners 52,421 (0.3%). Outline fitted to the two corners: scale 0.888 m/px (area-based 0.919, 3.4% apart), rotation 3.6 deg, fitted area 49,082 m2 (-6.6%), app GC3 landmark inside, 0 app plots covered.",
+  "measured_area_m2": 52574.2893,
+  "perimeter_m": 885.6089,
+  "cad_label_feddan": 15.2,
+  "owner_confirmed_zone": true,
+  "image": "registry/traces/garden_city3_owner_outline_0321.jpg",
+  "replaces_area": "older 60,072 m2 (GC3 ABC measure) is not used for this outline"
  },
  {
   "name_ar": "كمبوند جاردن سيتي ٢",

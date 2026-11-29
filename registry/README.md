@@ -103,3 +103,5 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 ## 03:14 Garden City 2: 4 owner corners, quadrilateral 82,377 m2 (sides 451/144/492/208 m), convex, no app plots covered, nearest app zone 395 m (127 فدان villas). Staging v41, no CAD area to check.
 
 ## 03:15 Garden City 3: re-sent NE 26.432105,31.685644 + SW 26.429769,31.683609. Box 202x260 m = 52,421 m2 vs CAD 60,072 on file (box 13% smaller), app GC3 landmark inside, no app plots covered. Staging v42, bounding box only.
+
+## 03:22 Garden City 3 = owner CAD area 52,574.29 m2, perimeter 885.61, label 15.2 feddan (owner confirmed the screenshot is GC3 at 03:22). Replaces 60,072. Staging v43 draws the real outline fitted to his 2 corners, fitted area 49,082 (-6.6%).
