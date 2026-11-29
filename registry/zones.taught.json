@@ -541,5 +541,18 @@
   },
   "owner_confirmed": false,
   "check": "8 m from a 275 m2 plot rectangle; 19 plots within 60 m average 275.9 m2, matches zone 26 average 276; dim marker for 26 is 214 m west"
+ },
+ {
+  "name_ar": "مجاورة ٢٧ - قطعة 42",
+  "ground_anchor": {
+   "lat": 26.388436,
+   "lon": 31.682609,
+   "dxf_xy": [
+    9590.0,
+    8740.3
+   ]
+  },
+  "owner_confirmed": false,
+  "check": "16 m from a 276 m2 plot; 13 plots within 60 m average 275.8 m2, matches zone 27 average 276; dim marker for 27 is 282 m west"
  }
 ]

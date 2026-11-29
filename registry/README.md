@@ -73,3 +73,6 @@ Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 19
 - الحي الثالث: SE anchor 26.416079,31.672093. Drawn north-up on staging v37, unverified.
 - مجاورة 26 plot 213: 26.391492,31.679875, DXF (9315.5, 9077.6). Lands on 275-276 m2 plots, consistent with zone 26 average 276 and the fitted map transform.
 - CORRECTION: the point-in-polygon helper in /tmp/geo.py was wrong (sets true instead of toggling). The overlap statements made for the wholesale and GC4 placements at 02:27-02:36 were wrong: with a correct test neither overlaps any app plot. The earlier 'unassigned plots' cluster search for الحي الثالث also used it and is not reliable.
+
+## 02:41 مجاورة 27 plot 42 anchor (owner_confirmed=false)
+26.388436,31.682609 = DXF (9590.0, 8740.3), on 276 m2 plots. With zone 26 plot 213 (209 m east of the 26 label) and this one (282 m east of the 27 label), both owner plots sit 200-280 m east of the dim label positions, 17 plots within 60 m each average 276.
