@@ -192,6 +192,7 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
 
 <div id="sheetHost"></div>
 <div id="toastHost"></div>
+<script src="adimg.js"></script>
 <script>
 'use strict';
 /* ================= الأساسيات ================= */
@@ -575,6 +576,7 @@ function renderPost(){
      '<div class="row" style="margin-top:8px"><button class="btn-ghost btn-sm" id="previewBrand">👁️ شوف صورة</button>'+
      '<button class="btn-ghost btn-sm" id="dlBrand">⬇️ حمّل الصور بالبراند</button></div></div>';
 
+  h+=mapCard(it);
   h+='<div class="card">';
   if(!S.groups.length){
     h+='<div class="mut">ضيف جروباتك الأول من تاب الجروبات.</div><button class="btn-gold btn-sm" style="margin-top:10px" id="goGroups">ضيف جروبات</button>';
@@ -621,6 +623,49 @@ function renderPost(){
   if(S.session.batch>=0)renderGroupActions(currentGroup());
   startTimer();
 }
+
+/* ================= صورة الخريطة من بياناتنا ================= */
+S.mapSel=S.mapSel||{};S.mapImg=S.mapImg||{};
+function guessMap(it){
+  var t=[it.loc,it.title,it.notes].join(' ');
+  var z=t.match(/مجاورة\s*(\d+)/),p=t.match(/(?:قطعة|قطعه|رقم)\s*(?:رقم\s*)?(\d+)/);
+  return {zone:z?('مجاورة '+z[1]):'',plot:p?p[1]:''};
+}
+function mapCard(it){
+  var sel=S.mapSel[it.id]||(S.mapSel[it.id]=guessMap(it));
+  var h='<div class="card"><div class="row"><h3 style="margin:0">🗺️ صورة الخريطة من بياناتنا</h3><span class="spacer"></span><span class="badge" id="mapState">'+(S.mapImg[it.id]?'اتضافت أول صورة':'')+'</span></div>'+
+    '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="mapZone" style="flex:2;min-width:140px"><option value="">اختار المجاورة / المنطقة</option>';
+  var Z=window.AdImg&&AdImg.zones();
+  if(Z)Object.keys(Z).forEach(function(k){h+='<option value="'+esc(k)+'"'+(sel.zone===k?' selected':'')+'>'+esc(k)+'</option>';});
+  h+='</select><input id="mapPlot" inputmode="numeric" placeholder="رقم القطعة" value="'+esc(sel.plot||'')+'" style="flex:1;min-width:90px">'+
+    '<select id="mapCat" style="flex:1;min-width:110px"><option value="">الفئة</option><option value="p"'+(sel.cat==='p'?' selected':'')+'>متميز (كحلي)</option><option value="m"'+(sel.cat==='m'?' selected':'')+'>متوسط (أخضر)</option></select></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn-gold btn-sm" id="mapGen">ولّد الصورة</button></div>'+
+    '<div id="mapOut" style="margin-top:8px">'+(S.mapImg[it.id]?'<img src="'+S.mapImg[it.id]+'" style="max-width:100%;border-radius:10px" alt="">':'')+'</div>'+
+    '<div class="mut" style="margin-top:6px">الصورة بتتبني من بيانات الخريطة بتاعتنا، القطعة من غير تعليم، والهيدر فيه المجاورة بس. بتتحط أول صورة في التحميل والمشاركة.</div></div>';
+  return h;
+}
+function bindMapCard(it){
+  var g=$('mapGen');if(!g)return;
+  if(window.AdImg&&!AdImg.zones()){AdImg.init('adz.json').then(function(){if(S.currentItem===it)renderPost();}).catch(function(){var m=$('mapState');if(m)m.textContent='تعذر تحميل البيانات';});}
+  $('mapZone').addEventListener('change',function(){var Z=AdImg.zones(),z=Z&&Z[this.value];if(z&&z.c)$('mapCat').value=z.c;});
+  if($('mapZone').value&&!$('mapCat').value){var Z0=AdImg.zones(),z0=Z0&&Z0[$('mapZone').value];if(z0&&z0.c)$('mapCat').value=z0.c;}
+  g.addEventListener('click',function(){
+    var zone=$('mapZone').value,plot=$('mapPlot').value.trim(),cat=$('mapCat').value,m=$('mapState');
+    S.mapSel[it.id]={zone:zone,plot:plot,cat:cat};
+    if(!zone||!plot){toast('اختار المجاورة واكتب رقم القطعة');return;}
+    if(!cat){toast('اختار الفئة: متميز أو متوسط');return;}
+    m.textContent='بيتبني...';g.disabled=true;
+    AdImg.render(zone,plot,cat,{zUrl:'adz.json'}).then(function(url){
+      S.mapImg[it.id]=url;$('mapOut').innerHTML='<img src="'+url+'" style="max-width:100%;border-radius:10px" alt="">';
+      m.textContent='اتضافت أول صورة';
+      return brandAll(it).then(function(){
+        var rest=(S.branded[it.id]||[]).filter(function(x){return x!==S.mapPrev&&!(S.mapUsedList&&S.mapUsedList[x]);});
+        S.mapUsedList=S.mapUsedList||{};S.mapUsedList[url]=1;
+        S.branded[it.id]=[url].concat(rest);paintBrand(it);
+      });
+    }).catch(function(e){m.textContent=(e&&e.message==='plot')?'القطعة مش في بياناتنا للمنطقة دي':(e&&e.message==='zone')?'المنطقة مش في بياناتنا':'تعذر البناء';}).then(function(){g.disabled=false;});
+  });
+}
 function startBranding(it){
   var box=$('brandThumbs'),state=$('brandState');
   if(!it.imgs||!it.imgs.length){
@@ -656,6 +701,7 @@ function bindPost(it){
   var cp=$('copyPost');if(cp)cp.addEventListener('click',function(){copyText(buildPost(it,S.variant));});
   var sp=$('sharePost');if(sp)sp.addEventListener('click',function(){shareGeneric(it);});
   var dl=$('dlImgs');if(dl)dl.addEventListener('click',function(){downloadImages(it);});
+  bindMapCard(it);
   var pv=$('previewBrand');if(pv)pv.addEventListener('click',function(){previewBrand(it);});
   var db=$('dlBrand');if(db)db.addEventListener('click',function(){downloadImages(it);});
   var gg=$('goGroups');if(gg)gg.addEventListener('click',function(){showView('vGroups');});
