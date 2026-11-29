@@ -12,7 +12,7 @@
 /* Plot-level zone data (adz): served only to a signed-in admin (cloud login). Same-tab session is reused; otherwise a sign-in box appears. */
 (function(){
   var URL_='https://ddjdejmzuucdbsprigbz.supabase.co', KEY=window.__SPK, SK='abuelhamd_cloud_auth', EMAIL='admin@sohag-new.app';
-  try{sessionStorage.removeItem(SK);}catch(e){} /* admin session never survives a page load: the password is asked again every time */
+  if(window.__mgrOk!==1){try{sessionStorage.removeItem(SK);}catch(e){}} /* admin session never survives a page load: the password is asked again every time */
   function getA(){try{return JSON.parse(sessionStorage.getItem(SK)||'null');}catch(e){return null;}}
   function setA(a){try{sessionStorage.setItem(SK,JSON.stringify(a));}catch(e){}}
   function auth(grant,body){return fetch(URL_+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('auth '+r.status);return r.json();}).then(function(d){var a={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000};setA(a);return a;});}
