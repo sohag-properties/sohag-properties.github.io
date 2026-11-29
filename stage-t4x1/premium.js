@@ -133,7 +133,8 @@
   };
 
   /* ===== Premium map: plot pins with zone labels + locator ===== */
-  var PAL = ['#f59e0b', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb7185', '#facc15', '#22d3ee'];
+  function zcol(n, sec, sub, d) { n = n || ''; sub = sub || ''; var m = /مجاورة (\d+)/.exec(n), z = m ? +m[1] : 0; if (/المستثمر الصغير/.test(n + sub)) return '#10b981'; if (/^فيلات/.test(n) || /الحي الثالث/.test(n)) return '#d4a93c'; if (/مول/.test(n)) return '#c2703d'; if (z >= 22 && z <= 35 || z >= 45 && z <= 49) return '#86efac'; if (/النخيل|شريط المطار|214 فدان|127 فدان/.test(n) || (z >= 3 && z <= 21) || (z >= 37 && z <= 44)) return '#4f8fe0'; return '#94a3b8'; }
+    var PAL = ['#f59e0b', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb7185', '#facc15', '#22d3ee'];
   var MP = null;
   window.premMap = function () {
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
@@ -142,7 +143,7 @@
   function mapInit(D) {
     var areas = [], pts = [], si = 0;
     (D.t || []).forEach(function (sec, i) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) {
-      if (l.p && l.p.length) areas.push({ name: l.n, sec: sec.n, sub: sub.n, c: PAL[i % PAL.length], p: l.p });
+      if (l.p && l.p.length) areas.push({ name: l.n, sec: sec.n, sub: sub.n, c: zcol(l.n, sec.n, sub.n, PAL[i % PAL.length]), p: l.p });
       else if (l.pt) pts.push({ name: l.n, sec: sec.n, c: PAL[i % PAL.length], lat: l.pt[0], lon: l.pt[1] });
     }); }); });
     var all = []; areas.forEach(function (a) { a.p.forEach(function (q) { all.push(q); }); }); pts.forEach(function (q) { all.push([0, q.lat, q.lon]); });
@@ -155,6 +156,7 @@
     var opts = areas.map(function (a, i) { return '<option value="' + i + '">' + esc(a.name) + '</option>'; }).join('');
     document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px"><select id="mA" style="' + I + ';flex:2">' + opts + '</select><input id="mN" placeholder="رقم القطعة" inputmode="numeric" style="' + I + ';flex:1"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div><div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
       '<div id="mWrap" style="position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e"><canvas id="mC" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button onclick="premMapZ(1.5)" style="' + B2 + '">+</button><button onclick="premMapZ(1/1.5)" style="' + B2 + '">-</button><button onclick="premMapFit()" style="' + B2 + '">⤢</button></div></div>' +
+      '<div style="' + C + ';font-size:12px;color:#cbd5e1;line-height:1.9"><span style="color:#4f8fe0">●</span> متميز &nbsp; <span style="color:#86efac">●</span> متوسط &nbsp; <span style="color:#d4a93c">●</span> فيلات &nbsp; <span style="color:#10b981">●</span> المستثمر الصغير &nbsp; <span style="color:#94a3b8">●</span> ألوان لم تُحدد بعد</div>' +
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
       '<button onclick="premClose();try{switchTab(\'citymap\')}catch(e){}" style="' + B2 + ';width:100%">فتح مخطط المدينة (الخريطة العامة)</button><button onclick="premOpen()" style="' + B2 + ';width:100%;margin-top:8px">رجوع</button>';
     window.__premAreasAll = areas;
