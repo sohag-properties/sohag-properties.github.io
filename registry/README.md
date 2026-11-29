@@ -54,3 +54,6 @@ Search done 2:17am: among plots in the drawing that no app zone owns, no cluster
 
 ## 02:23 مج 1 / كمبوند جاردن سيتي 4 (owner image, owner_confirmed=false)
 Name corrected by the owner at 02:23: Garden City 4 (not 3). Owner CAD measure 75371.7035 m2, perimeter 1051.3745. CAD label says 22 feddan (= 92400 m2 at 4200), so his outline is 17028 m2 (18%) smaller. Not placed (image has no coordinates). The app landmark "كمبوند جاردن سيتي 3" (26.43119, 31.68428) is a different compound, so it is NOT an anchor for this one; the app has no landmark for Garden City 4.
+
+## 02:27 سوق الجملة ground anchor (owner_confirmed=false)
+Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 196834.97 m2 gives about 1.277 m per image pixel (outline traced roughly from his screenshot, about 5 vertices, long side about 900 m). Anchor sits 223 m from the nearest app plot (المستثمر الصغير الجديد), 251 m from 55 فدان villas. Pinning either the east vertex or the top vertex to it, north-up, covers hundreds of plots of already assigned zones (المصانع, المخازن, 138/50/41 عمارة, 55 فدان). So not placed. Needs a second anchor or his exact vertex.

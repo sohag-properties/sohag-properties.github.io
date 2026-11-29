@@ -373,7 +373,18 @@
   "match_confidence": "none (not located in drawing data yet)",
   "source": "owner CAD screenshot 2026-11-29 02:18, relayed by main",
   "owner_confirmed": false,
-  "kind": "site boundary, block layout without plot numbers"
+  "kind": "site boundary, block layout without plot numbers",
+  "ground_anchor": {
+   "lat": 26.427531,
+   "lon": 31.680428,
+   "dxf_xy": [
+    9349.5,
+    13071.0
+   ],
+   "owner_text": "farthest point of the wholesale market, bahari-eastern side (Google Maps link, 2026-11-29 02:27)",
+   "owner_confirmed": false,
+   "placement": "NOT placed: single anchor, outline vertex ambiguous and every north-up placement overlaps assigned zones"
+  }
  },
  {
   "image": "registry/traces/dry_port_owner_outline_0219.jpg",
