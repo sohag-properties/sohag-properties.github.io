@@ -101,3 +101,5 @@ Villa 177: 26.438426,31.670956 = DXF (8398.1, 14273.3), 495 m from the nearest a
 ## 03:08 Garden City 3 SW corner 26.42976891,31.68360926 = DXF (9665.7,13320.6). Distance to the NE point 1226 m, implausible (CAD area on file 60,072 m2). SW is 171 m from the app GC3 landmark. NE point probably wrong. Not placed.
 
 ## 03:14 Garden City 2: 4 owner corners, quadrilateral 82,377 m2 (sides 451/144/492/208 m), convex, no app plots covered, nearest app zone 395 m (127 فدان villas). Staging v41, no CAD area to check.
+
+## 03:15 Garden City 3: re-sent NE 26.432105,31.685644 + SW 26.429769,31.683609. Box 202x260 m = 52,421 m2 vs CAD 60,072 on file (box 13% smaller), app GC3 landmark inside, no app plots covered. Staging v42, bounding box only.
