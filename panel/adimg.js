@@ -11,7 +11,7 @@
   var LABEL={p:'أراضي متميز',m:'أراضي متوسطة',v:'فيلات',i:'المستثمر الصغير',c:'المولات التجارية'};
   var ORANGE={2:1,26:1,8:1,27:1,3:1}, GRN={0:1,9:1,15:1,19:1,25:1};
   var SITE='sohag-properties.github.io', PHONE='01112303616', NAME='سوهاج الجديدة';
-  function getJSON(u){if(/meta\.json/.test(u)&&window.SPMapGet)return window.SPMapGet(u);return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
+  function getJSON(u){if(/adz\.json/.test(u)&&window.SPAdz)return window.SPAdz();if(/meta\.json/.test(u)&&window.SPMapGet)return window.SPMapGet(u);return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
   function init(zUrl){
     if(ZONES)return Promise.resolve(ZONES);
     return Promise.all([getJSON(zUrl||'adz.json'),getJSON(BASE+'../meta.json')]).then(function(r){ZONES=r[0];META=r[1];return ZONES;});
