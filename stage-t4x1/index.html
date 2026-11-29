@@ -3575,7 +3575,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       if (q) {
         list = list.filter(p => {
           const hay = [
-            p.title, p.location, p.subcategory, p.notes,
+            ...[pubItem(p)].map(q2 => [q2.title, q2.location, q2.notes]).flat(), p.subcategory,
             String(p.area || ''),
             isAdminMode ? (p.secretNumber || '') : '',
             isAdminMode ? (p.ownerPhone || '') : ''
@@ -3608,6 +3608,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
 
     function createPropertyCardHTML(item) {
+      item = pubItem(item);
       const priceStr = Number(item.totalPrice || 0).toLocaleString('ar-EG');
       const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
 
@@ -4195,6 +4196,28 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       return { ppm: base.ppm, saleType, count: rs.count, singleVal: rs.singleVal, lastVal: rs.lastVal, remaining: base.remaining, paidN: rs.paidN, paidAmount: rs.paidAmount, remainingCount: rs.remainingCount, remainingAmount: rs.remainingAmount, remainingYears: rs.remainingYears };
     }
 
+    /* إخفاء اسم المول عن الزبائن: الاسم يظهر للإدارة فقط */
+    function mallHideText(t, loc) {
+      let x = String(t || '');
+      const names = [];
+      const L = String(loc || '').trim();
+      if (L) { names.push(L); names.push(L.replace(/\s*\([^)]*\)\s*/g, ' ').trim()); const m = L.match(/\(([^)]*)\)/); if (m && m[1].trim()) names.push(m[1].trim()); }
+      names.filter(n => n && n.length > 1).sort((a, b) => b.length - a.length).forEach(n => {
+        const esc2 = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+        x = x.replace(new RegExp('(?:ب|في |داخل |فى |بـ)?(?:مول\\s+)?' + esc2, 'gi'), ' بسوهاج الجديدة ');
+      });
+      return x.replace(/(?:\s*بسوهاج الجديدة\s*){2,}/g, ' بسوهاج الجديدة ').replace(/\s{2,}/g, ' ').trim();
+    }
+    function pubItem(it) {
+      try {
+        if (!it || it.category !== 'malls' || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
+        const c = Object.assign({}, it);
+        c.title = mallHideText(it.title, it.location);
+        c.notes = mallHideText(it.notes, it.location);
+        c.location = 'محلات تجارية - سوهاج الجديدة';
+        return c;
+      } catch (_) { return it; }
+    }
     function mallNorm(t) {
       const raw = String(t || '').trim().replace(/\s+/g, ' ');
       const key = raw.toLowerCase().replace(/[\u064B-\u0652\u0640\s]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
@@ -5331,6 +5354,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
 
     function adShareText(item) {
+      item = pubItem(item);
       return `🏢 *${item.title}*\n📍 الموقع: ${item.location}\n${item.area ? '📐 المساحة: ' + item.area + ' م²\n' : ''}💰 السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n📞 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد: 01112303616`;
     }
     async function shareAdCore(text, imgs, via) {
@@ -5553,7 +5577,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     function stepGallerySlide(delta) { setGallerySlide(activeGalleryIndex + delta); }
 
     function openImageGallery(propId, startIdx = 0) {
-      const item = properties.find(p => p.id === propId);
+      const item = pubItem(properties.find(p => p.id === propId));
       if (!item || !item.images || item.images.length === 0) return;
       activeGalleryPropId = propId;
       activeGalleryImages = item.images.map(normalizeExternalImageUrl).filter(Boolean);
@@ -6205,7 +6229,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   function icon(k){ try{ var m=MANAGED_SECTIONS_META.filter(function(s){return s.key===k})[0]; var c=(((hiddenSections.__custom||{}).sections)||{})[k]; return (c&&c.icon)||(m&&m.icon)||'fa-folder'; }catch(_){ return 'fa-folder'; } }
   var GROUPED = {apartments:true,lands:true,houses:true,compounds:true,malls:true,factories:true,landmarks:true}; /* categories whose ads are grouped by division (compound / neighborhood / other). Add keys to extend. */
   function gOf(p){
-    var loc=String(p.location||'').trim(), t=String(p.title||''), m;
+    p=pubItem(p); var loc=String(p.location||'').trim(), t=String(p.title||''), m;
     if(p.category==='compounds' || /كمبوند|كومباوند|compound/i.test(loc)) return {kind:0,key:'c:'+loc,name:loc||'كمبوند غير محدد',icon:'fa-city',tag:'كمبوند'};
     if((m=(loc.match(/مجاور[ةه]\s*([0-9٠-٩]+)/)))){ var n=m[1].replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)}); return {kind:1,key:'n:'+n,name:'مجاورة '+n,icon:'fa-house-chimney',tag:'مجاورة',num:parseInt(n,10)}; }
     if(loc) return {kind:2,key:'o:'+loc,name:loc,icon:'fa-map-pin',tag:'منطقة'};
@@ -6218,7 +6242,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   function subHead(x,cnt){ return '<div class="col-span-full flex items-center gap-2 pt-2"><span class="w-8 h-8 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid '+x.icon+' text-sm"></i></span><div class="min-w-0"><div class="text-sm sm:text-base font-black text-navy-900 truncate">'+esc(x.name)+'</div>'+(x.tag?'<div class="text-[10px] font-bold text-slate-500">'+x.tag+'</div>':'')+'</div><span class="mr-auto text-[11px] font-extrabold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-300">'+cnt+'</span><span class="flex-1 h-px bg-amber-300/70"></span></div>'; }
   function card(p,first){
-    var im=cadSwap((p.images&&p.images[0])||''); var price=Number(p.totalPrice||0);
+    p=pubItem(p); var im=cadSwap((p.images&&p.images[0])||''); var price=Number(p.totalPrice||0);
     return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-pid="'+esc(p.id)+'" data-id="'+esc(p.id)+'" onclick="openImageGallery(\''+esc(p.id)+'\',0)">'
       +'<div class="hb-ph bg-slate-200">'+(im?'<img src="'+esc(im)+'" '+(first?'':'loading="lazy" ')+'decoding="async" referrerpolicy="no-referrer" alt="">':'')+'<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">'+esc(getCategoryLabel(p.category))+'</span>'+(p.sold?'<span class="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full">تم البيع</span>':'')+'</div>'
       +'<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">'+(p.location?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.location)+'</span>':'')+(p.area?'<span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.area)+' م²</span>':'')+'</div>'
