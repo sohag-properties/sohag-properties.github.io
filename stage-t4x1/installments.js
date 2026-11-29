@@ -133,7 +133,7 @@
       (c.g ? '<div>حديقة ' + c.ga + ' م² × ' + money(c.gp) + ' (سعر متر الحديقة) = <b>' + money(c.g) + '</b></div>' : '') + (c.rf ? '<div>روف ' + c.ra + ' م² × ' + money(c.rp) + ' (سعر متر الروف) = <b>' + money(c.rf) + '</b></div>' : '') + ((c.g || c.rf) ? '<div>الإجمالي = ' + money(c.base) + (c.g ? ' + ' + money(c.g) : '') + (c.rf ? ' + ' + money(c.rf) : '') + ' = <b>' + money(c.total) + '</b></div>' : '') +
       (c.da ? '<div>المقدم' + (c.pct ? ' (' + c.pct + '%)' : '') + ' = <b>' + money(c.da) + '</b></div><div>المتبقي للتقسيط = ' + money(c.total) + ' − ' + money(c.da) + ' = <b>' + money(c.rest) + '</b></div>' : '') + '</div>';
     if ((u.plans || []).length) h += '<div style="margin-top:8px;font-weight:900;font-size:13px;color:#e6c36a">خطط التقسيط (القسط ' + esc(fq) + ')</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + u.plans.map(function (x) { return '<div style="background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:6px 10px;font-size:13px"><b>' + esc(x.y) + ' سنين</b> ← ' + money(x.v) + ' ج.م</div>'; }).join('') + '</div>';
-    h += st === 'available' ? '<button onclick="instReserve(' + p.id + ',' + i + ')" style="' + B + ';width:100%;margin-top:10px">📩 طلب حجز الوحدة</button>' : '<div style="margin-top:10px;text-align:center;font-weight:900;color:' + ST[st][1] + '">' + ST[st][0] + ' - غير متاحة للحجز</div>';
+    h += st === 'available' ? '<button onclick="instReserve(' + p.id + ',' + i + ')" style="' + B + ';width:100%;margin-top:10px">📩 احجز الآن</button>' : '<div style="margin-top:10px;text-align:center;font-weight:900;color:' + ST[st][1] + '">' + ST[st][0] + ' - غير متاحة للحجز</div>';
     return h + '</div>';
   }
   function drawProject() {
