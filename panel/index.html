@@ -398,7 +398,7 @@ function renderAds(){
   }
   var html='';
   list.forEach(function(it){
-    var thumb=it.imgs&&it.imgs[0]?'<img src="'+esc(it.imgs[0])+'" alt="" loading="lazy">':'<div style="width:86px;height:70px;border-radius:10px;background:#0e1c2e;display:flex;align-items:center;justify-content:center;font-size:22px">🏠</div>';
+    var thumb=(S.mapImg[it.id]||(it.imgs&&it.imgs[0]))?'<img src="'+esc(S.mapImg[it.id]||cadSwapP(it.imgs[0]))+'" alt="" loading="lazy">':'<div style="width:86px;height:70px;border-radius:10px;background:#0e1c2e;display:flex;align-items:center;justify-content:center;font-size:22px">🏠</div>';
     var meta=[];
     if(it.area)meta.push(it.area+' م²');
     if(it.loc)meta.push(it.loc);
@@ -411,9 +411,11 @@ function renderAds(){
       '<span class="badge">'+(it.src==='ws'?'سوق الجملة':'التطبيق')+'</span></div>'+
       '<div class="mut">'+esc(meta.join(' • '))+'</div>'+
       '<button class="btn-gold btn-sm" style="margin-top:8px" data-open="'+esc(it.id)+'">جهّز البوست</button>'+
-      '</div></div>';
+      cardMapHtml(it)+'</div></div>';
   });
   $('adsList').innerHTML=html;
+  var mbs=$('adsList').querySelectorAll('[data-mapfor]');for(var q=0;q<mbs.length;q++)bindCardMap(mbs[q]);
+  autoMaps();
   var btns=$('adsList').querySelectorAll('[data-open]');
   for(var j=0;j<btns.length;j++){
     btns[j].addEventListener('click',function(){openPost(this.getAttribute('data-open'));});
@@ -421,12 +423,13 @@ function renderAds(){
 }
 
 /* ================= تجهيز البوست ================= */
-function trimNotes(n,max){n=String(n||'').replace(/\s+\n/g,'\n').trim();if(n.length<=max)return n;return n.slice(0,max).replace(/\s+\S*$/,'')+'…';}
+function stripPrice(n){return String(n||'').split(/\n/).filter(function(l){return !/(سعر|السعر|جنيه|ج\.?\s?م|مقدم|قسط|أقساط|مليون|ألف|الف|EGP|\d[\d,\.]{3,})/i.test(l);}).join('\n');}
+function trimNotes(n,max){n=stripPrice(n).replace(/\s+\n/g,'\n').trim();if(n.length<=max)return n;return n.slice(0,max).replace(/\s+\S*$/,'')+'…';}
 function facts(it){
   var f=[];
   if(it.loc)f.push('📍 '+it.loc);
   if(it.area)f.push('📐 المساحة: '+it.area+' م²');
-  if(it.price&&money(it.price))f.push('💰 السعر: '+money(it.price));
+  f.push('💬 السعر والتفاصيل: كلّمنا واتساب أو افتح التطبيق');
   if(it.sub)f.push('🏷️ '+it.sub);
   if(it.pay)f.push('💳 '+it.pay);
   return f;
@@ -667,6 +670,77 @@ function bindMapCard(it){
     }).catch(function(e){m.textContent=(e&&e.message==='plot')?'القطعة مش في بياناتنا للمنطقة دي':(e&&e.message==='zone')?'المنطقة مش في بياناتنا':'تعذر البناء';}).then(function(){g.disabled=false;});
   });
 }
+
+/* ====== صورة الخريطة على كارت الإعلان ====== */
+var CADMAP=null;
+fetch('cadmap.json').then(function(r){return r.json();}).then(function(j){CADMAP=j;if(S.unlocked)renderAds();}).catch(function(){});
+function cadKey(u){u=String(u||'');return u.indexOf('data:')===0?('D:'+u.length+':'+u.slice(0,200)):u;}
+function cadSwapP(u){var k=cadKey(u);return (CADMAP&&CADMAP[k])?('../stage-t4x1/cad/'+CADMAP[k].replace(/^cad\//,'')):u;}
+function mapInfo(it){
+  var sel=S.mapSel[it.id]||(S.mapSel[it.id]=guessMap(it));
+  var Z=window.AdImg&&AdImg.zones();
+  var z=Z&&sel.zone?Z[sel.zone]:null;
+  var recolored=!!(CADMAP&&it.imgs&&it.imgs[0]&&CADMAP[cadKey(it.imgs[0])]);
+  var st,msg;
+  if(S.mapImg[it.id]){st='ok';msg='✅ صورة الخريطة الجديدة جاهزة (من بياناتنا)';}
+  else if(!Z){st='load';msg='بيتحمّل بيانات الخرائط...';}
+  else if(!sel.zone){st='nozone';msg='⚠️ المجاورة مش معروفة من الإعلان. اختارها من القايمة.';}
+  else if(!z){st='nodata';msg='⚠️ '+sel.zone+': مفيش قطع في بياناتنا لحد دلوقتي، فمينفعش نبني الصورة. '+(recolored?'اتستخدمت صورة الرفع بعد إعادة التلوين.':'هتتستخدم صورة الرفع زي ما هي.');}
+  else if(!sel.plot){st='noplot';msg='✏️ اكتب رقم القطعة وهنبني الصورة.';}
+  else if(!z.p[String(sel.plot)]){st='noplot';msg='⚠️ القطعة '+sel.plot+' مش موجودة في '+sel.zone+' في بياناتنا.';}
+  else{st='ready';msg='⏳ بيتبني...';}
+  return {sel:sel,z:z,st:st,msg:msg,recolored:recolored};
+}
+function cardMapHtml(it){
+  if(it.src!=='app')return '';
+  var mi=mapInfo(it),sel=mi.sel,Zs=window.AdImg&&AdImg.zones();
+  var h='<div class="mapbox" data-mapfor="'+esc(it.id)+'" style="margin-top:8px;padding:8px;border:1px dashed var(--gold);border-radius:10px;background:#0b1626">'+
+   '<div style="font-size:12px;font-weight:800;margin-bottom:6px" id="mm-'+esc(it.id)+'">🗺️ '+esc(mi.msg)+'</div>'+
+   '<div class="row" style="gap:6px;flex-wrap:wrap"><select data-mz style="flex:2;min-width:110px"><option value="">المجاورة/المنطقة</option>';
+  if(Zs)Object.keys(Zs).forEach(function(k){h+='<option value="'+esc(k)+'"'+(sel.zone===k?' selected':'')+'>'+esc(k)+'</option>';});
+  var cat=sel.cat||(mi.z&&mi.z.c)||'';
+  h+='</select><input data-mp inputmode="numeric" placeholder="رقم القطعة" value="'+esc(sel.plot||'')+'" style="flex:1;min-width:70px">'+
+   '<select data-mc style="flex:1;min-width:100px"><option value="">الفئة</option>'+
+   [['p','متميز'],['m','متوسط'],['v','فيلات'],['i','مستثمر صغير'],['c','مول']].map(function(o){return '<option value="'+o[0]+'"'+(cat===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+
+   '</select><button class="btn-gold btn-sm" data-mg>ولّد الصورة</button></div></div>';
+  return h;
+}
+function bindCardMap(box){
+  var id=box.getAttribute('data-mapfor');
+  var it=S.items.filter(function(x){return x.id===id;})[0];if(!it)return;
+  function read(){var sel=S.mapSel[id]||{};sel.zone=box.querySelector('[data-mz]').value;sel.plot=box.querySelector('[data-mp]').value.trim();sel.cat=box.querySelector('[data-mc]').value;S.mapSel[id]=sel;return sel;}
+  box.querySelector('[data-mz]').addEventListener('change',function(){var sel=read(),Z=AdImg.zones(),z=Z&&Z[sel.zone];if(z&&z.c){sel.cat=z.c;box.querySelector('[data-mc]').value=z.c;}});
+  box.querySelector('[data-mp]').addEventListener('change',read);
+  box.querySelector('[data-mc]').addEventListener('change',read);
+  box.querySelector('[data-mg]').addEventListener('click',function(){genMap(it,true);});
+}
+function setMapMsg(it,t){var e=document.getElementById('mm-'+it.id);if(e)e.textContent='🗺️ '+t;}
+function genMap(it,manual){
+  var mi=mapInfo(it),sel=mi.sel;
+  if(manual){var b=document.querySelector('[data-mapfor="'+it.id+'"]');if(b){sel.zone=b.querySelector('[data-mz]').value;sel.plot=b.querySelector('[data-mp]').value.trim();sel.cat=b.querySelector('[data-mc]').value;S.mapSel[it.id]=sel;}mi=mapInfo(it);}
+  var cat=sel.cat||(mi.z&&mi.z.c)||'';
+  if(!sel.zone||!sel.plot||!mi.z||!mi.z.p[String(sel.plot)]){if(manual){setMapMsg(it,mi.msg);if(!sel.zone||!sel.plot)toast('اختار المجاورة واكتب رقم القطعة');}return Promise.resolve(false);}
+  if(!cat){if(manual){setMapMsg(it,'اختار الفئة (متميز / متوسط / فيلات / ...)');}return Promise.resolve(false);}
+  sel.cat=cat;setMapMsg(it,'بيتبني الصورة الجديدة...');
+  return AdImg.render(sel.zone,sel.plot,cat,{zUrl:'adz.json'}).then(function(url){
+    S.mapImg[it.id]=url;setMapMsg(it,'✅ صورة الخريطة الجديدة جاهزة (من بياناتنا)');
+    return brandAll(it).then(function(){
+      S.mapUsedList=S.mapUsedList||{};var rest=(S.branded[it.id]||[]).filter(function(x){return !S.mapUsedList[x];});
+      S.mapUsedList[url]=1;S.branded[it.id]=[url].concat(rest);
+      var th=document.querySelector('.adcard[data-id="'+it.id+'"] img');if(th)th.src=url;
+      if(S.currentItem===it&&typeof paintBrand==='function')paintBrand(it);
+      return true;
+    });
+  }).catch(function(){setMapMsg(it,'تعذر بناء الصورة');return false;});
+}
+function autoMaps(){
+  if(!window.AdImg||!AdImg.zones())return;
+  S.items.forEach(function(it){
+    if(it.src!=='app'||S.mapImg[it.id]||S.mapAuto&&S.mapAuto[it.id])return;
+    var mi=mapInfo(it);
+    if(mi.st==='ready'&&(mi.sel.cat||(mi.z&&mi.z.c))){S.mapAuto=S.mapAuto||{};S.mapAuto[it.id]=1;genMap(it,false);}
+  });
+}
 function startBranding(it){
   var box=$('brandThumbs'),state=$('brandState');
   if(!it.imgs||!it.imgs.length){
@@ -814,7 +888,7 @@ async function brandImage(src,it){
 async function brandAll(it){
   S.branded=S.branded||{};
   if(S.branded[it.id])return S.branded[it.id];
-  var list=(it.imgs||[]).slice(0,6),out=[];
+  var list=(it.imgs||[]).slice(0,6).map(cadSwapP),out=[];
   if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
   for(var i=0;i<list.length;i++){
     try{out.push(await brandImage(list[i],it));}catch(e){}
@@ -1106,6 +1180,7 @@ function showView(v){
   window.scrollTo(0,0);
 }
 function boot(){
+  if(window.AdImg)AdImg.init('adz.json').then(function(){renderAds();}).catch(function(){});
   S.settings=Object.assign({},DEF,load(K.set,{}));
   S.groups=load(K.groups,[]);
   S.log=load(K.log,[]);
