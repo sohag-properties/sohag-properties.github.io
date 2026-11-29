@@ -162,7 +162,7 @@
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none;user-drag:none}
-@media print{body *{display:none!important}body::after{content:"المحتوى محمي";display:block;font:900 24px sans-serif;text-align:center;padding:40px}}
+@media print{body *{display:none!important}body::after{content:"";display:none}}
 #protectShield{position:fixed;inset:0;z-index:2147483000;background:#0a1428;color:#facc15;display:none;align-items:center;justify-content:center;font:900 18px sans-serif;direction:rtl}
 #protectMark{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden}
 </style><style id="hdr-v1">/* header v1: notification button is icon-only beside install; news badge bigger. Remove this style block to restore. */
@@ -184,16 +184,16 @@ button[onclick="handleAppLogoAdminTrigger()"]{background:transparent!important;p
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
-<div id="protectShield">🔒 المحتوى محمي — ارجع للتطبيق</div><div id="protectMark"></div>
+<div id="protectShield"></div><div id="protectMark"></div>
 <script>(function(){
 function ge(i){return document.getElementById(i)}
 var sh=ge('protectShield');
-function hide(){sh.style.display='flex'}function show(){sh.style.display='none'}
+function hide(){}function show(){sh.style.display='none'}
 document.addEventListener('visibilitychange',function(){document.hidden?hide():show()});
 window.addEventListener('blur',hide);window.addEventListener('focus',show);window.addEventListener('pageshow',show);
 document.addEventListener('contextmenu',function(e){var t=e.target&&e.target.tagName;if(t!=='INPUT'&&t!=='TEXTAREA')e.preventDefault()});
 ['copy','cut','dragstart'].forEach(function(n){document.addEventListener(n,function(e){var t=e.target&&e.target.tagName;if(t!=='INPUT'&&t!=='TEXTAREA')e.preventDefault()})});
-document.addEventListener('keyup',function(e){if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('المحتوى محمي')}catch(_){}hide();setTimeout(show,1500)}});
+document.addEventListener('keyup',function(e){if(e.key==='PrintScreen'){hide();setTimeout(show,1500)}});
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='s'||e.key==='u')){e.preventDefault()}});
 function mark(){var id='';try{id=(localStorage.getItem('sohag_vid')||'').slice(-6)}catch(_){}
 var d=new Date(),t='سوهاج الجديدة • '+(id||'زائر')+' • '+d.getDate()+'/'+(d.getMonth()+1);
@@ -5707,6 +5707,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     // ==================== رسالة عاجلة: عرض مباشر داخل التطبيق ====================
     var __urgentCur = null;
     async function pollUrgent() {
+      return; /* staging: urgent banner hidden by owner request; live untouched */
       try {
         const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_latest_urgent', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' });
         if (!r.ok) return;
