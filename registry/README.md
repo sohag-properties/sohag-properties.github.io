@@ -57,3 +57,8 @@ Name corrected by the owner at 02:23: Garden City 4 (not 3). Owner CAD measure 7
 
 ## 02:27 سوق الجملة ground anchor (owner_confirmed=false)
 Owner link resolves to 26.427531, 31.680428 = DXF about (9349.5, 13071). Area 196834.97 m2 gives about 1.277 m per image pixel (outline traced roughly from his screenshot, about 5 vertices, long side about 900 m). Anchor sits 223 m from the nearest app plot (المستثمر الصغير الجديد), 251 m from 55 فدان villas. Pinning either the east vertex or the top vertex to it, north-up, covers hundreds of plots of already assigned zones (المصانع, المخازن, 138/50/41 عمارة, 55 فدان). So not placed. Needs a second anchor or his exact vertex.
+
+## 02:28-02:31 owner location links (owner_confirmed=false)
+- سوق الجملة: 2 anchors (26.427531,31.680428 bahari-east) and (26.42146,31.681915 qibli-west). Placed on staging coverage v34. Rough area 161k m2 vs his 196,835 m2.
+- Garden City 4 (مج 1): 26.41799,31.680484 (DXF 9361,12014). One point only.
+- مجاورة 2 خدمات: 26.4175208,31.6767121 (DXF 8985,11960). Waiting for outline.

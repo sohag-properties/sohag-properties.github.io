@@ -375,15 +375,43 @@
   "owner_confirmed": false,
   "kind": "site boundary, block layout without plot numbers",
   "ground_anchor": {
-   "lat": 26.427531,
-   "lon": 31.680428,
-   "dxf_xy": [
-    9349.5,
-    13071.0
+   "point_1_bahari_east": [
+    26.427531,
+    31.680428
    ],
-   "owner_text": "farthest point of the wholesale market, bahari-eastern side (Google Maps link, 2026-11-29 02:27)",
+   "point_2_qibli_west": [
+    26.42146,
+    31.681915
+   ],
    "owner_confirmed": false,
-   "placement": "NOT placed: single anchor, outline vertex ambiguous and every north-up placement overlaps assigned zones"
+   "placement": "PLACED on staging coverage map (v34) by 2-point similarity fit on the traced outline vertices top and bottom: scale 1.123 m/px, rotation 1.7 deg, resulting area about 161,000 m2 vs his 196,834.97 (18% smaller, traced hull rough)",
+   "ll_vertices": [
+    [
+     26.425856824856048,
+     31.678605338298595
+    ],
+    [
+     26.426633049716052,
+     31.679293140798553
+    ],
+    [
+     26.427531,
+     31.680428
+    ],
+    [
+     26.422695941559923,
+     31.684087731718737
+    ],
+    [
+     26.422088673285263,
+     31.683248816711718
+    ],
+    [
+     26.42146,
+     31.681915
+    ]
+   ],
+   "visual_check": "owner google satellite image 02:28 (traces/wholesale_google_sat_0228.jpg); placement screenshot traces/wholesale_placed_on_coverage_v34.png"
   }
  },
  {
@@ -409,6 +437,32 @@
   "match_confidence": "none (not located). Earlier anchor note withdrawn: it used the app landmark for Garden City 3, but the owner corrected the name to Garden City 4",
   "source": "owner CAD screenshot 2026-11-29 02:23, relayed by main; name corrected by owner at 02:23 (4, not 3)",
   "owner_confirmed": false,
-  "note": "CAD label 22 feddan = 92400 m2 at 4200 m2/feddan; owner's outline is 17028 m2 (18%) smaller"
+  "note": "CAD label 22 feddan = 92400 m2 at 4200 m2/feddan; owner's outline is 17028 m2 (18%) smaller",
+  "ground_anchor": {
+   "lat": 26.41799,
+   "lon": 31.680484,
+   "dxf_xy": [
+    9361,
+    12014
+   ],
+   "owner_text": "location link for Garden City 4, 02:30",
+   "owner_confirmed": false,
+   "placement": "single anchor, not placed; nearest app zone mج 6 at 188 m",
+   "visual_ref": "traces/garden_city4_google_sat_0230.jpg"
+  }
+ },
+ {
+  "name_ar": "مجاورة ٢ - خدمات",
+  "ground_anchor": {
+   "lat": 26.4175208,
+   "lon": 31.6767121,
+   "dxf_xy": [
+    8985,
+    11960
+   ],
+   "owner_text": "location link, 02:31 (Google place 'المجاورة 2')"
+  },
+  "owner_confirmed": false,
+  "placement": "anchor only, waiting for his CAD outline; nearest app zone mج 8 at 214 m"
  }
 ]
