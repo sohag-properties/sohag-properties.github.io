@@ -42,3 +42,7 @@ A ممر is the green strip between a row of plots on one side and a row on the 
 
 ## 01:42 correction (green strip rule)
 A corner next to a green strip is "ناصية ممر" only if plots exist on the other side of the strip (plots within 8 m past the strip end). If nothing is built beyond it, it is "ناصية صريحة" (code suffix `v`). 607 plots now have a `v` edge; 471 keep a passage edge. The plots that flipped are listed in flipped-passage-to-explicit-2026-11-29.json. Zone 10 plot 131 has only a west street edge, no green edge detected, so it reads "واجهة واحدة" (owner calls it صريحة, pending).
+
+## الحي الثالث فيلات, second outline (owner image 2026-11-29 02:16)
+Owner CAD measure: area 168436.7647 m2, perimeter 1643.2431. His earlier outline for the same name (Nov 28 11:23pm) measured 155925.75 m2, so the two outlines differ by 12511 m2 (8%). Which one is the zone is the owner's call. Not yet located in our drawing data (no assigned zone, no coordinates), so nothing placed on staging. Plot examples from his video to keep for this zone: 57, 92, 94, 125. owner_confirmed=false.
+Search done 2:17am: among plots in the drawing that no app zone owns, no cluster had a hull near 168k with plot numbers 57/92/94/125 all present and a clean 1..N numbering; best look-alikes (hull 164k, 322 plots, avg 276 m2, centre DXF 9649,7871) had duplicate numbers and lacked 57 and 125, so I do not trust it.

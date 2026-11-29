@@ -347,5 +347,21 @@
   "match_confidence": "owner caption",
   "source": "owner screenshot re-sent, parent relay 11:32pm",
   "owner_confirmed": false
+ },
+ {
+  "image": "registry/traces/hay3_villas_owner_outline_0216.jpg",
+  "name_ar": "الحي الثالث فيلات",
+  "measured_area_m2": 168436.7647,
+  "perimeter_m": 1643.2431,
+  "matched_data_zone": null,
+  "match_confidence": "none (not located in our drawing data yet)",
+  "source": "owner CAD screenshot 2026-11-29 02:16, relayed by main (second outline for this name; the first, from 11:23pm Nov 28, measured 155925.75)",
+  "owner_confirmed": false,
+  "plot_examples_from_video": [
+   57,
+   92,
+   94,
+   125
+  ]
  }
 ]
