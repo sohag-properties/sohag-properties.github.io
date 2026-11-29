@@ -6078,7 +6078,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   function render(){
     var box=document.getElementById('sectionsVisibilityList'); if(!box) return;
     var keys=allKeys(), html='';
-    html+='<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1.5"><div class="text-[11px] font-black text-indigo-900">➕ قسم جديد</div><div class="flex gap-1.5 flex-wrap"><input id="sec2NewName" placeholder="اسم القسم" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold flex-1 min-w-[8rem]"><select id="sec2NewIcon" onchange="document.getElementById(\'sec2IconPrev\').className=\'fa-solid \'+this.value+\' text-gold-600 text-lg\'" class="px-1 py-1 border border-slate-300 rounded-lg text-xs">'+ICONS.map(function(i){return '<option value="'+i+'">'+(ICON_AR[i]||i.replace('fa-',''))+'</option>';}).join('')+'</select><i id="sec2IconPrev" class="fa-solid fa-folder text-gold-600 text-lg"></i>'+btn('bg-indigo-600','window.__sec2.add()','إضافة القسم')+'</div></div>';
+    html+='<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1.5"><div class="text-[11px] font-black text-indigo-900">➕ قسم جديد</div><div class="flex gap-1.5 flex-wrap"><input id="sec2NewName" placeholder="اسم القسم" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold flex-1 min-w-[8rem]"><input type="hidden" id="sec2NewIcon" value="fa-folder"></div><div id="sec2IconGrid" class="grid grid-cols-3 gap-1.5">'+ICONS.map(function(i){return '<button type="button" data-ic="'+i+'" onclick="window.__sec2.pick(\''+i+'\')" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-bold '+(i==='fa-folder'?'bg-indigo-600 text-white border-indigo-700':'bg-white text-slate-700 border-slate-300')+'"><i class="fa-solid '+i+' text-base"></i><span>'+(ICON_AR[i]||i)+'</span></button>';}).join('')+'</div><div class="flex gap-1.5 flex-wrap">'+btn('bg-indigo-600','window.__sec2.add()','إضافة القسم')+'</div></div>';
     var delList=[];
     keys.forEach(function(k,idx){
       var m=meta(k), del=isDeleted(k);
@@ -6115,6 +6115,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   function val(id){ var e=document.getElementById(id); return e?String(e.value).trim():''; }
   window.__sec2 = {
     render: render, apply: applySections, keys: allKeys, isDeleted: isDeleted,
+    pick: function(ic){ document.getElementById('sec2NewIcon').value=ic; document.querySelectorAll('#sec2IconGrid button').forEach(function(b){ var on=b.getAttribute('data-ic')===ic; b.className='flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-bold '+(on?'bg-indigo-600 text-white border-indigo-700':'bg-white text-slate-700 border-slate-300'); }); },
     add: function(){
       var n=val('sec2NewName'); if(!n){ showToast('اكتب اسم القسم'); return; }
       var dup=allKeys().some(function(k){return meta(k).label===n}); if(dup && !confirm('فيه قسم بنفس الاسم. تضيف برضه؟')) return;
