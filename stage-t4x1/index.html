@@ -6357,9 +6357,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   if(!('IntersectionObserver' in window)) return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var st=document.createElement('style');
-  st.textContent='.rv-pre{opacity:.001;transform:translate3d(0,36px,0) scale(.965);transition:opacity .95s ease-out,transform 1s cubic-bezier(.22,.8,.2,1);will-change:opacity,transform}.rv-pre.rv-in{opacity:1;transform:none;will-change:auto}@keyframes pgIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}.pg-in{animation:pgIn .6s cubic-bezier(.22,.8,.2,1)}.cursor-pointer,button{transition:transform .18s ease}.cursor-pointer:active,button:active{transform:scale(.97)}';
+  st.textContent='.rv-pre{opacity:.001;transform:translate3d(0,38px,0) scale(.96);transition:opacity .95s ease,transform .95s cubic-bezier(.22,.8,.2,1);will-change:opacity,transform}.rv-pre.rv-in{opacity:1;transform:none;will-change:auto}@keyframes pgIn{from{opacity:0;transform:translate3d(0,38px,0) scale(.96)}to{opacity:1;transform:none}}.pg-in{animation:pgIn .95s cubic-bezier(.2,.8,.2,1)}.cursor-pointer,button{transition:transform .18s ease}.cursor-pointer:active,button:active{transform:scale(.97)}';
   document.head.appendChild(st);
-  var io=new IntersectionObserver(function(es){var k=0;es.forEach(function(e){ if(e.isIntersecting){ e.target.style.transitionDelay=(Math.min(k++,5)*90)+'ms'; e.target.classList.add('rv-in'); io.unobserve(e.target); var t=e.target; setTimeout(function(){t.style.transitionDelay='';},1700);} });},{threshold:0,rootMargin:'0px 0px 8% 0px'});
+  var io=new IntersectionObserver(function(es){var k=0;es.forEach(function(e){ if(e.isIntersecting){ e.target.style.transitionDelay=(Math.min(k++,5)*110)+'ms'; e.target.classList.add('rv-in'); io.unobserve(e.target); var t=e.target; setTimeout(function(){t.style.transitionDelay='';},1700);} });},{threshold:0,rootMargin:'0px 0px 8% 0px'});
   var SEL='.hb, #propertiesGrid > *, #propertiesSection > div, main > section, #newsSection, #statsSection, #citymapSection > *, main .grid > *';
   function scan(){
     document.querySelectorAll(SEL).forEach(function(el){
