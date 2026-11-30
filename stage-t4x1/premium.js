@@ -395,7 +395,7 @@
     var ar = it.ar ? Number(it.ar) : 0, fmt = function (n) { return n.toLocaleString('ar-EG', { maximumFractionDigits: 2 }); };
     c.innerHTML = '<div class="pcN">' + esc(it.num) + '</div><div class="pcT"><div class="pcA">' + esc(it.area) + '</div><div class="pcR">' + (ar ? 'المساحة: <span id="pcAr">' + fmt(still ? ar : 0) + '</span> م²' : 'المساحة: غير متاحة لهذه القطعة') + '</div></div>';
     wrap.parentNode.insertBefore(c, wrap);
-    if (ar && !still) { var t0 = 0, D = 1800, el = c.querySelector('#pcAr'); (function tick(ts) { if (!document.body.contains(c)) return; if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(ar * e * 100) / 100); if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(ar); })(performance.now()); }
+    if (ar && !still) { var t0 = 0, D = 1800, el = c.querySelector('#pcAr'); (function tick(ts) { if (!document.body.contains(c)) return; if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(ar * e * 100) / 100); if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(ar); })(performance.now()); setTimeout(function () { var e2 = c.querySelector('#pcAr'); if (e2) e2.textContent = fmt(ar); }, 2300); }
   }
   function plotDraw(it, cv) {
     if (!cv) return; var MAPM = window.__premMode === 'map'; var OV = cv.getAttribute('data-ov') === '1', R = MAPM ? (OV ? Math.min(420, Math.max(150, 110 * cv.width / cv.height)) : 150) : (OV ? Math.min(200, Math.max(62, 45 * cv.width / cv.height)) : 62), cx = it.x, cy = it.y;
