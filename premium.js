@@ -280,6 +280,28 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     L.forEach(function (l) { ctx.font = l.w + ' ' + (l.f * u) + 'px ' + FF; ctx.fillStyle = l.c; ctx.fillText(l.t, bx + bw / 2, by + l.y); }); ctx.restore(); ctx.globalAlpha = 1;
   }
+
+  function premCard(it, still) {
+    var wrap = document.getElementById('mWrap'); if (!wrap || !wrap.parentNode) return;
+    if (!document.getElementById('pcCss')) { var st = document.createElement('style'); st.id = 'pcCss'; st.textContent =
+      '@keyframes pcIn{0%{opacity:0;transform:translateY(-16px) scale(.94)}60%{opacity:1;transform:translateY(2px) scale(1.02)}100%{opacity:1;transform:none}}' +
+      '@keyframes pcPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}55%{transform:scale(1.3) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}' +
+      '@keyframes pcSlide{from{opacity:0;transform:translateX(18px);letter-spacing:4px}to{opacity:1;transform:none;letter-spacing:0}}' +
+      '@keyframes pcShine{from{transform:translateX(-160%) skewX(-20deg)}to{transform:translateX(320%) skewX(-20deg)}}' +
+      '@keyframes pcGlow{0%,100%{box-shadow:0 0 10px 0 #c9a24a44}50%{box-shadow:0 0 26px 4px #e6c36a99}}' +
+      '#mCard{position:relative;overflow:hidden;align-items:center;gap:12px;padding:10px 14px;margin:0 0 8px 0;border-radius:14px;background:linear-gradient(135deg,#1d3354,#0e1b2e);border:1px solid #c9a24a;color:#fff;animation:pcIn 1.1s cubic-bezier(.2,.8,.2,1) both,pcGlow 2.4s .9s 2}' +
+      '#mCard::after{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,#e6c36a44,transparent);animation:pcShine 1.8s .7s 2 both;pointer-events:none}' +
+      '#mCard .pcN{font-size:34px;font-weight:900;color:#e6c36a;line-height:1;min-width:56px;text-align:center;animation:pcPop 1.1s .25s both}' +
+      '#mCard .pcT{flex:1;min-width:0}#mCard .pcA{font-size:12px;color:#cbd5e1;animation:pcSlide .9s .5s both}#mCard .pcR{font-size:20px;font-weight:900;margin-top:2px;animation:pcSlide .9s .75s both}' +
+      '@media (prefers-reduced-motion:reduce){#mCard,#mCard *{animation:none!important}#mCard::after{display:none}}';
+      document.head.appendChild(st); }
+    var c = document.getElementById('mCard'); if (c) c.remove();
+    c = document.createElement('div'); c.id = 'mCard'; c.style.display = 'flex';
+    var ar = it.ar ? Number(it.ar) : 0, fmt = function (n) { return n.toLocaleString('ar-EG', { maximumFractionDigits: 2 }); };
+    c.innerHTML = '<div class="pcN">' + esc(it.num) + '</div><div class="pcT"><div class="pcA">' + esc(it.area) + '</div><div class="pcR">' + (ar ? 'المساحة: <span id="pcAr">' + fmt(still ? ar : 0) + '</span> م²' : 'المساحة: غير متاحة لهذه القطعة') + '</div></div>';
+    wrap.parentNode.insertBefore(c, wrap);
+    if (ar && !still) { var t0 = 0, D = 1800, el = c.querySelector('#pcAr'); (function tick(ts) { if (!document.body.contains(c)) return; if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(ar * e * 100) / 100); if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(ar); })(performance.now()); }
+  }
   function plotDraw(it, cv) {
     if (!cv) return; var MAPM = window.__premMode === 'map'; var OV = cv.getAttribute('data-ov') === '1', R = MAPM ? (OV ? Math.min(420, Math.max(150, 110 * cv.width / cv.height)) : 150) : (OV ? Math.min(200, Math.max(62, 45 * cv.width / cv.height)) : 62), cx = it.x, cy = it.y;
     var mp = CMM ? Promise.resolve(CMM) : cmJSON('citymap/meta.json').then(function (m) { CMM = m; return m; });
@@ -309,16 +331,16 @@
         window.__premSelFound = !!sel; if (cv.__anim) cancelAnimationFrame(cv.__anim); cv.__anim = 0;
         if (sel && OV) {
           var st = {}, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (reduce) { premCallout(ctx, W, H, it, sel, X, Y, sc, inside, MAPM, st, 1, 1); }
+          if (reduce) { premCard(it, true); }
           else {
             var base = document.createElement('canvas'); base.width = W; base.height = H; base.getContext('2d').drawImage(cv, 0, 0);
             var P = sel.p.map(function (q) { return [X(q[0]), Y(q[1])]; }), cum = [0], k2; P.push(P[0]); for (k2 = 1; k2 < P.length; k2++) cum.push(cum[k2 - 1] + Math.hypot(P[k2][0] - P[k2 - 1][0], P[k2][1] - P[k2 - 1][1]));
-            var tot = cum[cum.length - 1] || 1, t0 = 0, T1 = 750, T2 = 300;
+            var tot = cum[cum.length - 1] || 1, t0 = 0, T1 = 1700, T2 = 3600, bbx = [1e12, 1e12, -1e12, -1e12]; P.forEach(function (q) { bbx = [Math.min(bbx[0], q[0]), Math.min(bbx[1], q[1]), Math.max(bbx[2], q[0]), Math.max(bbx[3], q[1])]; }); var pcx2 = (bbx[0] + bbx[2]) / 2, pcy2 = (bbx[1] + bbx[3]) / 2, rr0 = Math.max(14, Math.hypot(bbx[2] - bbx[0], bbx[3] - bbx[1]) / 2); premCard(it, false);
             function pt(d) { d = ((d % tot) + tot) % tot; var i2 = 1; while (i2 < cum.length - 1 && cum[i2] < d) i2++; var r = (d - cum[i2 - 1]) / ((cum[i2] - cum[i2 - 1]) || 1); return [P[i2 - 1][0] + (P[i2][0] - P[i2 - 1][0]) * r, P[i2 - 1][1] + (P[i2][1] - P[i2 - 1][1]) * r]; }
             function frame(ts) {
               if (!document.body.contains(cv)) return; if (!t0) t0 = ts; var e = ts - t0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0);
               if (e < T1) { var h = e / T1, head = h * tot, tail = 0.35 * tot, seg = 8, i3; ctx.lineCap = 'round'; ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 8; for (i3 = 0; i3 < seg; i3++) { var a0 = head - tail * (i3 + 1) / seg, a1 = head - tail * i3 / seg; if (a0 < 0 && h < 1) a0 = Math.max(a0, 0); if (a1 < 0) continue; ctx.strokeStyle = 'rgba(255,236,170,' + (0.95 - i3 * 0.11) + ')'; ctx.lineWidth = 4; ctx.beginPath(); var p0 = pt(a0); ctx.moveTo(p0[0], p0[1]); for (var m2 = 0; m2 <= 3; m2++) { var q2 = pt(a0 + (a1 - a0) * m2 / 3); ctx.lineTo(q2[0], q2[1]); } ctx.stroke(); } ctx.shadowBlur = 0; cv.__anim = requestAnimationFrame(frame); }
-              else { var a = Math.min(1, (e - T1) / T2), ease = 1 - Math.pow(1 - a, 3); premCallout(ctx, W, H, it, sel, X, Y, sc, inside, MAPM, st, ease, 0.9 + 0.1 * ease); if (a < 1) cv.__anim = requestAnimationFrame(frame); else cv.__anim = 0; }
+              else { var a = Math.min(1, (e - T1) / T2); if (a < 1) { var tt = e - T1, r2, ph, i5; ctx.save(); ctx.beginPath(); P.forEach(function (q, i6) { if (i6) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(255,214,102,' + (0.16 + 0.22 * Math.abs(Math.sin(tt / 380))) + ')'; ctx.fill(); ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 10 + 12 * Math.abs(Math.sin(tt / 380)); ctx.strokeStyle = 'rgba(255,236,170,.95)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); for (r2 = 0; r2 < 3; r2++) { ph = ((tt / 1100) - r2 * 0.34); if (ph < 0) continue; ph = ph % 1; ctx.strokeStyle = 'rgba(255,211,106,' + (0.75 * (1 - ph)) + ')'; ctx.lineWidth = 3 * (1 - ph) + 1; ctx.beginPath(); ctx.arc(pcx2, pcy2, rr0 * (0.5 + 2.2 * ph), 0, 7); ctx.stroke(); } cv.__anim = requestAnimationFrame(frame); } else cv.__anim = 0; }
             }
             cv.__anim = requestAnimationFrame(frame);
           }
@@ -331,9 +353,9 @@
     }).catch(function () { });
   }
   window.__premRedraw = function () { var c = document.getElementById('mPlot'), it = window.__premSel; if (c && it) plotDraw(it, c); };
-  window.premBar = function () { var wrap = document.getElementById('mWrap'); if (!wrap || document.getElementById('mBar')) return; var bar = document.createElement('div'); bar.id = 'mBar'; bar.style.cssText = 'position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:9'; bar.innerHTML = '<button type="button" onclick="premOv(1,\'map\')" style="' + B2 + ';padding:6px 10px">على الخريطة</button><button type="button" onclick="premOv(1,\'plan\')" style="' + B2 + ';padding:6px 10px">رسم المخطط</button><button type="button" onclick="premOv(0)" style="' + B2 + ';padding:6px 10px">✕ الخريطة العامة</button>'; wrap.appendChild(bar); };
-  window.premOv = function (show, mode) { var ov = document.getElementById('mOv'); if (mode) window.__premMode = mode; if (ov) ov.style.display = show ? 'block' : 'none'; if (show && !ov && window.__premSel) window.premShape(window.__premSel); else if (show && ov && mode) premPlotMode(mode); };
-  window.premShape = function (it) { var wrap = document.getElementById('mWrap'), old = document.getElementById('mOv'); if (old) old.remove(); var pc = document.querySelector('#mInfo #mPlot'); if (!wrap || !pc) return; premBar(); var ov = document.createElement('div'); ov.id = 'mOv'; ov.style.cssText = 'position:absolute;inset:0;z-index:5;background:#e9ecef'; var dpr = Math.min(window.devicePixelRatio || 1, 2); pc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;margin:0'; pc.onclick = null; pc.width = Math.round(wrap.clientWidth * dpr); pc.height = Math.round(wrap.clientHeight * dpr); pc.setAttribute('data-ov', '1'); ov.appendChild(pc); wrap.appendChild(ov); premPlotMode(window.__premMode); };
+  window.premBar = function () { var wrap = document.getElementById('mWrap'); if (!wrap || document.getElementById('mBar')) return; var bar = document.createElement('div'); bar.id = 'mBar'; bar.style.cssText = 'display:none;flex-wrap:wrap;gap:6px;margin:0 0 8px 0;justify-content:flex-start'; bar.innerHTML = '<button type="button" onclick="premOv(1,\'map\')" style="' + B2 + ';padding:6px 10px">على الخريطة</button><button type="button" onclick="premOv(1,\'plan\')" style="' + B2 + ';padding:6px 10px">رسم المخطط</button><button type="button" onclick="premOv(0)" style="' + B2 + ';padding:6px 10px">✕ الخريطة العامة</button>'; wrap.parentNode.insertBefore(bar, wrap); };
+  window.premOv = function (show, mode) { var ov = document.getElementById('mOv'), cd = document.getElementById('mCard'); if (cd) cd.style.display = show ? 'flex' : 'none'; if (mode) window.__premMode = mode; if (ov) ov.style.display = show ? 'block' : 'none'; if (show && !ov && window.__premSel) window.premShape(window.__premSel); else if (show && ov && mode) premPlotMode(mode); };
+  window.premShape = function (it) { var wrap = document.getElementById('mWrap'), old = document.getElementById('mOv'); if (old) old.remove(); var pc = document.querySelector('#mInfo #mPlot'); if (!wrap || !pc) return; premBar(); var bb0 = document.getElementById('mBar'); if (bb0) bb0.style.display = 'flex'; var ov = document.createElement('div'); ov.id = 'mOv'; ov.style.cssText = 'position:absolute;inset:0;z-index:5;background:#e9ecef'; var dpr = Math.min(window.devicePixelRatio || 1, 2); pc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;margin:0'; pc.onclick = null; pc.width = Math.round(wrap.clientWidth * dpr); pc.height = Math.round(wrap.clientHeight * dpr); pc.setAttribute('data-ov', '1'); ov.appendChild(pc); wrap.appendChild(ov); premPlotMode(window.__premMode); };
   window.plotBig = function () { var c = document.getElementById('mPlot'); if (c) window.open(c.toDataURL('image/png')); };
 })();
 
