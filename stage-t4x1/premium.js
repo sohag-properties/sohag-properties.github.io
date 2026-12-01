@@ -19,7 +19,7 @@
   var B2 = 'background:#1d3354;color:#e6c36a;font-weight:800;border:1px solid #c9a24a66;border-radius:12px;padding:9px 14px;cursor:pointer;font-size:13px';
   function shell(inner, title) { var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 1 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; }
   function msg(t, ok) { var e = document.getElementById('premMsg'); if (e) { e.style.color = ok ? '#6ee7b7' : '#fca5a5'; e.textContent = t; } }
-  window.premClose = function () { var m = root(); m.classList.add('hidden'); document.body.style.overflow = ''; };
+  window.premClose = function () { var m = root(); if (m.classList.contains('hidden')) return; window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; var sq = window.__pmCloseSeq; window.premSnd('gateclose'); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:10002;pointer-events:none;display:flex;transition:opacity .3s'; d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorLIn .6s cubic-bezier(.7,0,.3,1) forwards"></div>' + '<div style="flex:1;background:linear-gradient(255deg,#0d1a30,#16294a);border-right:2px solid #e6c36a;animation:pmDoorRIn .6s cubic-bezier(.7,0,.3,1) forwards"></div>'; document.body.appendChild(d); setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 320); if (window.__pmCloseSeq === sq) { m.classList.add('hidden'); document.body.style.overflow = ''; } }, 620); };
   /* زر الرجوع في أندرويد: يرجع شاشة واحدة داخل بريميوم، وميخرجش من التطبيق غير من الجذر */
   var pmStack = [], pmNavSilent = false;
   function pmReg(fn) { if (pmNavSilent) return; pmStack.push(fn); try { history.pushState({ pmK: pmStack.length }, ''); } catch (e) { } }
@@ -40,7 +40,7 @@
   window.pmBackBtn = function () { if (pmStack.length > 1) { try { history.back(); } catch (e) { } } else window.premClose(); };
   window.addEventListener('popstate', function (e) { pmBack(e); });
   function fmt(s) { s = Math.max(0, s); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return d + ' يوم ' + h + ' ساعة ' + mi + ' دقيقة ' + se + ' ثانية'; }
-  window.premOpen = function () { pmReset(); if (tok && me) return dash(); landing(); };
+  window.premOpen = function () { window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; pmReset(); if (tok && me) return dash(); landing(); };
 
   /* Premium landing: animated entrance + animated example under each upcoming service. CSS only, no network. Examples show masked (blurred) placeholders, no real plot id or area. */
   function premCss() { if (document.getElementById('premAnimCss')) return; var st = document.createElement('style'); st.id = 'premAnimCss'; st.textContent =
@@ -547,6 +547,8 @@
     '@keyframes pmSweep{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(2.2)}}' +
     '@keyframes pmDoorL{to{transform:translateX(-102%)}}' +
     '@keyframes pmDoorR{to{transform:translateX(102%)}}' +
+    '@keyframes pmDoorLIn{from{transform:translateX(-102%)}to{transform:translateX(0)}}' +
+    '@keyframes pmDoorRIn{from{transform:translateX(102%)}to{transform:translateX(0)}}' +
     '.pmEnter{position:relative;display:block;width:100%;background:linear-gradient(120deg,#b8862b,#f3d77a 50%,#b8862b);background-size:200% auto;color:#0b1626;font-family:inherit;font-weight:900;font-size:16.5px;padding:15px;border-radius:16px;border:0;cursor:pointer;animation:pmShimmer 3.2s linear infinite,pmEnterGlow 2.6s ease-in-out infinite}' +
     '@media (prefers-reduced-motion:reduce){.pmCat,.pmRow,.pmZCard,.pmRing2c::before,.pmKV b,.pmCat::after{animation:none!important}}';
     document.head.appendChild(st); }
@@ -554,6 +556,7 @@
   window.premSnd = function (k, fr) { var a = pmAC(); if (!a) return; try {
     if (k === 'whoosh') { var d = 0.28, b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0); for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length); var s = a.createBufferSource(); s.buffer = b; var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(500, a.currentTime); f.frequency.exponentialRampToValueAtTime(2600, a.currentTime + d); f.Q.value = 1.1; var g = a.createGain(); g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(0.16, a.currentTime + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d); s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }
     else if (k === 'vip') { var t0 = a.currentTime; var th = a.createOscillator(), tg = a.createGain(); th.type = 'sine'; th.frequency.setValueAtTime(130, t0); th.frequency.exponentialRampToValueAtTime(46, t0 + 0.55); tg.gain.setValueAtTime(0.3, t0); tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75); th.connect(tg); tg.connect(a.destination); th.start(t0); th.stop(t0 + 0.8); var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(340, t0); lp.frequency.exponentialRampToValueAtTime(3400, t0 + 1.0); lp.connect(a.destination);[98, 130.81, 196, 261.63].forEach(function (fr) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.7); o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + 1.8); });[523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (fr, n) { var o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = fr; var st = t0 + 0.38 + n * 0.09; g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.12, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.7); o.connect(g); g.connect(a.destination); o.start(st); o.stop(st + 0.75); }); }
+    else if (k === 'gateopen' || k === 'gateclose') { var t0 = a.currentTime, op = (k === 'gateopen'); var r = a.createOscillator(), rg = a.createGain(); r.type = 'sine'; if (op) { r.frequency.setValueAtTime(95, t0); r.frequency.exponentialRampToValueAtTime(42, t0 + 0.8); } else { r.frequency.setValueAtTime(50, t0); r.frequency.exponentialRampToValueAtTime(85, t0 + 0.5); } rg.gain.setValueAtTime(0.0001, t0); rg.gain.exponentialRampToValueAtTime(0.3, t0 + 0.08); rg.gain.exponentialRampToValueAtTime(0.0001, t0 + (op ? 0.9 : 0.6)); r.connect(rg); rg.connect(a.destination); r.start(t0); r.stop(t0 + 1); var nd = op ? 0.7 : 0.45, nb = a.createBuffer(1, Math.floor(a.sampleRate * nd), a.sampleRate), nch = nb.getChannelData(0); for (var i = 0; i < nch.length; i++) nch[i] = (Math.random() * 2 - 1) * (1 - i / nch.length); var ns = a.createBufferSource(); ns.buffer = nb; var nf = a.createBiquadFilter(); nf.type = 'bandpass'; nf.Q.value = 2.2; if (op) { nf.frequency.setValueAtTime(160, t0); nf.frequency.exponentialRampToValueAtTime(750, t0 + nd); } else { nf.frequency.setValueAtTime(700, t0); nf.frequency.exponentialRampToValueAtTime(150, t0 + nd); } var ng = a.createGain(); ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.14, t0 + 0.1); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + nd); ns.connect(nf); nf.connect(ng); ng.connect(a.destination); ns.start(t0); var ct = op ? t0 : t0 + nd - 0.12, co = a.createOscillator(), cg = a.createGain(); co.type = 'triangle'; co.frequency.setValueAtTime(op ? 240 : 150, ct); co.frequency.exponentialRampToValueAtTime(op ? 90 : 55, ct + 0.09); cg.gain.setValueAtTime(0.0001, ct); cg.gain.exponentialRampToValueAtTime(0.4, ct + 0.008); cg.gain.exponentialRampToValueAtTime(0.0001, ct + 0.16); co.connect(cg); cg.connect(a.destination); co.start(ct); co.stop(ct + 0.2); }
     else if (k === 'tick') { var t0 = a.currentTime, f0 = fr || 900, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t0 + 0.045); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.24, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.1); }
     else { var t0 = a.currentTime;[880, 1318.5].forEach(function (fr, n) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0.0001, t0 + n * 0.09); g.gain.exponentialRampToValueAtTime(0.12, t0 + n * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n * 0.09 + 0.22); o.connect(g); g.connect(a.destination); o.start(t0 + n * 0.09); o.stop(t0 + n * 0.09 + 0.25); }); }
   } catch (e) { } };
@@ -688,12 +691,15 @@
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
   };
   window.premGateIn = function () {
+    window.premSnd('gateopen');
     window.premSnd('vip');
     premCats();
     var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 55%,#e6c36a70,#e6c36a14 42%,transparent 72%);animation:pmSweep .95s ease-out forwards';
+    d.style.cssText = 'position:fixed;inset:0;z-index:10002;pointer-events:none;display:flex';
+    d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorL 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>' +
+      '<div style="flex:1;background:linear-gradient(255deg,#0d1a30,#16294a);border-right:2px solid #e6c36a;animation:pmDoorR 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>';
     document.body.appendChild(d);
-    setTimeout(function () { d.remove(); }, 1000);
+    setTimeout(function () { d.remove(); }, 1250);
   };
   window.premCats = function () {
     pmReg(window.premCats);
