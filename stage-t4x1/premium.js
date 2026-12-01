@@ -209,7 +209,7 @@
     }
     function nearest(sx, sy) { var best = null, bd = 22; areas.forEach(function (a) { a.m.forEach(function (m, i) { var p = toS(m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: m }; } }); }); pts.forEach(function (q) { var p = toS(q.m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: q.name, sec: q.sec, lat: q.lat, lon: q.lon, m: q.m }; } }); return best; }
     function zoneTap(sx, sy) { var z = size(), mx = (sx - z[0] / 2) / v.s + v.x, my = (sy - z[1] / 2) / v.s + v.y, hit = null; ZZ.forEach(function (zz) { var ins = false, P = zz.m; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > my) !== (P[j][1] > my) && mx < (P[j][0] - P[i][0]) * (my - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; } if (ins && (!hit || (zz.a || 1e12) < (hit.a || 1e12))) hit = zz; }); if (!hit) return; showZone(hit); }
-    function showZone(hit) { sel = null; draw(); document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + esc(hit.n) + '</div><div style="font-size:12px;color:#cbd5e1">' + esc(hit.s || '') + '</div>' + (hit.u ? '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>' : ''); }
+    function showZone(hit) { sel = null; draw(); var _ba = areas.find(function (a) { return a.name === hit.n; }); document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + esc(hit.n) + '</div>' + (_ba && pmLandClass(hit.n) === 'housing' ? '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>' : '') + '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s || '') + '</div>' + (hit.u ? '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>' : ''); }
         function zoomAt(f, sx, sy) { var z = size(), wx = (sx - z[0] / 2) / v.s + v.x, wy = (sy - z[1] / 2) / v.s + v.y; v.s = Math.max(0.02, Math.min(40, v.s * f)); v.x = wx - (sx - z[0] / 2) / v.s; v.y = wy - (sy - z[1] / 2) / v.s; draw(); }
     window.premGesture(cv, { pan: function (dx, dy) { v.x -= dx / v.s; v.y -= dy / v.s; draw(); }, zoomAt: zoomAt, tap: function (x, y) { var n = nearest(x, y); if (n) info(n); else zoneTap(x, y); } });
     cv.onwheel = function (e) { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.offsetX, e.offsetY); };
@@ -658,7 +658,7 @@
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'سوهاج بريميوم');
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo;
+      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; }); }); });
       ['lands', 'malls_open', 'services', 'parks'].forEach(function (k) {
         var e = document.getElementById('pmCnt-' + k); if (!e) return;
         var sn = {}; zo.forEach(function (z) { if (pmCatOf(z.n) === k) sn[z.n] = 1; });
@@ -732,7 +732,8 @@
       if (k === 'services' || k === 'parks') return pmPlaceCard(k, z, zo.indexOf(z), i);
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
       var chip = '';
-      return '<div class="pmRow" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><span style="font-size:13px;font-weight:800">' + esc(z.n) + chip + '</span><b>' + PM_CLASS[pmLandClass(z.n)].rt + '</b></div>';
+      var bc = (window.pmBldg && window.pmBldg[z.n] && pmLandClass(z.n) === 'housing') ? ' <span style="color:#93a7c2;font-size:11px;font-weight:700">· ' + window.pmBldg[z.n].toLocaleString('ar-EG') + ' عمارة</span>' : '';
+      return '<div class="pmRow" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><span style="font-size:13px;font-weight:800">' + esc(z.n) + chip + bc + '</span><b>' + PM_CLASS[pmLandClass(z.n)].rt + '</b></div>';
     }).join('');
   }
   window.pmZoneFilter = function (k, fn) {
@@ -776,7 +777,7 @@
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', T[k]);
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo;
+      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; }); }); });
       var e = document.getElementById('pmZList'); if (!e) return;
       if (k === 'lands') {
         var byC = {};
