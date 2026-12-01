@@ -524,6 +524,10 @@
     '.pmZCard{position:relative;margin:46px 0 10px;padding:38px 12px 13px;border:1px solid #c9a24a55;border-radius:16px;background:linear-gradient(160deg,#16294a,#0f1d33);cursor:pointer;animation:pmIn .5s ease both,pmFloat 6.5s ease-in-out infinite;text-align:center;overflow:visible}' +
     '.pmZMed{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;border:2px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -6px #000,0 0 14px #c9a24a40}' +
     '.pmZMed svg{width:26px;height:26px}' +
+    '.pmZGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:36px}' +
+    '.pmZGrid .pmZCard{margin:0;padding:31px 7px 10px}' +
+    '.pmZGrid .pmZMed{width:46px;height:46px;top:-23px}' +
+    '.pmZGrid .pmZMed svg{width:20px;height:20px}' +
     '.pmRow:hover{border-color:#e6c36a99}' +
     '.pmRow b{color:#e6c36a;white-space:nowrap;font-size:12.5px}' +
     '.pmKV{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1;padding:6px 2px;border-bottom:1px dashed #c9a24a33}.pmKV b{color:#e6c36a;animation:pmNumGlow 2.8s ease-in-out infinite}' +
@@ -806,15 +810,16 @@
       var img = ph ? '<img src="' + ph + '" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #e6c36a;box-shadow:0 0 12px #e6c36a55" alt="">' : '<div style="width:64px;height:64px;border-radius:50%;border:2px dashed #c9a24a77;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:inline-flex;align-items:center;justify-content:center;color:#93a7c2;font-size:10px;font-weight:800;text-align:center;line-height:1.4">صورة<br>قريبا</div>';
       return '<div class="pmCat" style="animation-delay:' + (0.1 + i * 0.06).toFixed(2) + 's,' + (0.1 + i * 0.06).toFixed(2) + 's;padding:12px 6px 10px" onclick="pmMallPage(\'' + String(z.n).replace(/'/g, '') + '\')">' + img + '<div style="font-weight:800;font-size:12.5px;color:#f2e3ac;margin-top:7px;line-height:1.5">' + esc(z.n) + '</div></div>';
     }).join('') + '</div>';
-    return H + rows.map(function (z, i) {
-      if (k === 'services' || k === 'parks') return pmPlaceCard(k, z, zo.indexOf(z), i);
+    if (k === 'services' || k === 'parks') return H + rows.map(function (z, i) { return pmPlaceCard(k, z, zo.indexOf(z), i); }).join('');
+    return H + '<div class="pmZGrid">' + rows.map(function (z, i) {
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
       var chip = '';
       var BCL = { housing: 'عمارة', soc_build: 'عمارة', family: 'منزل', soc_homes: 'منزل', homes: 'منزل', prem_housing: 'وحدة', investor: 'قطعة' };
       var _cl = pmLandClass(z.n);
-      var bc = (window.pmBldg && window.pmBldg[z.n] && BCL[_cl]) ? '<div style="font-size:12px;color:#93a7c2;margin-top:3px">' + window.pmBldg[z.n].toLocaleString('ar-EG') + ' ' + BCL[_cl] + '</div>' : '';
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:15px;color:#fff">' + esc(z.n) + chip + '</div>' + bc + '<div style="color:#e8c658;font-weight:900;font-size:12.5px;margin-top:5px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:12.5px;margin-top:6px">◀ اضغط للدخول</div></div>';
-    }).join('');
+      var bc = (window.pmBldg && window.pmBldg[z.n] && BCL[_cl]) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + window.pmBldg[z.n].toLocaleString('ar-EG') + ' ' + BCL[_cl] + '</div>' : '';
+      var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(z.a).toLocaleString('ar-EG') + ' م²</div>' : '';
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
+    }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
     var zo = window.pmZo || []; var e = document.getElementById('pmZList'); if (!e) return;
