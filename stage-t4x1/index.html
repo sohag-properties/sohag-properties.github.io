@@ -5633,7 +5633,18 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 <script src="maprpc.js?v=4"></script><script src="adminin.js?v=4"></script><script src="citymap.js?v=1"></script>
 <script src="chat.js?v=10"></script>
 <script src="../admin-chats.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){
+var APP_V='stage-v71';
+navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+reg.update();setInterval(function(){reg.update();},300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+}).catch(function(){});
+var __swr=false;
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(__swr)return;__swr=true;location.reload();});
+function appVerChk(){fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/CACHE='(stage-v\d+)'/);if(m&&m[1]!==APP_V)location.reload();}).catch(function(){});}
+setInterval(appVerChk,300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)appVerChk();});
+});}</script>
 <script>
 (function(){try{
 var ss=window.sessionStorage;
@@ -6380,7 +6391,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=70"></script>
+<script src="premium.js?v=71"></script>
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
