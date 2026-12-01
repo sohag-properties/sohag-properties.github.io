@@ -711,6 +711,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       <div class="text-center sm:text-right space-y-1">
         <div class="text-gold-400 font-black text-sm">سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد</div>
         <div class="text-slate-400">للتسويق والاستثمار العقاري — أراضي • وحدات سكنية • كمبوندات • منازل وفيلات • مولات • مصانع ومخازن</div>
+        <div class="text-slate-500" style="font-size:10px">الموسيقى: Kevin MacLeod (incompetech.com) — رخصة CC BY 4.0</div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <a href="https://wa.me/201112303616" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3.5 py-2 rounded-xl flex items-center gap-1.5">
@@ -5634,7 +5635,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 <script src="chat.js?v=10"></script>
 <script src="../admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){
-var APP_V='stage-v78';
+var APP_V='stage-v79';
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
 reg.update();setInterval(function(){reg.update();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
@@ -6391,7 +6392,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=78"></script>
+<script src="premium.js?v=79"></script>
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
@@ -6439,6 +6440,39 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   };
   function wrap(name){var f=window[name];if(typeof f!=='function')return;window[name]=function(){var r=f.apply(this,arguments);try{window.plotClassSync('admin');window.plotClassSync('client');}catch(_){}return r;};}
   ['onAdminLocationChange','onClientLocationChange','onAdminCategoryChange','onClientCategoryChange','onAdminSubcategoryChange','onClientSubcategoryChange'].forEach(wrap);
+})();
+</script>
+<audio id="introApp" src="audio/intro_app_calm.mp3" preload="auto"></audio>
+<audio id="introPrime" src="audio/intro_prime_calm.mp3" preload="auto"></audio>
+<script>
+(function () {
+  function play(id, key, vol) {
+    try {
+      if (sessionStorage.getItem(key)) return;
+      var a = document.getElementById(id); if (!a) return;
+      a.volume = vol;
+      var p = a.play();
+      if (p && p.then) p.then(function () { sessionStorage.setItem(key, '1'); }).catch(function () { });
+    } catch (e) { }
+  }
+  window.__introPrime = function () {
+    try {
+      if (sessionStorage.getItem('intro_prime_played')) return;
+      var app = document.getElementById('introApp');
+      if (app && !app.paused && !app.ended) {
+        app.addEventListener('ended', function h() { app.removeEventListener('ended', h); play('introPrime', 'intro_prime_played', 0.5); });
+        return;
+      }
+      play('introPrime', 'intro_prime_played', 0.5);
+    } catch (e) { }
+  };
+  var fired = false;
+  function onFirst() {
+    if (fired) return; fired = true;
+    play('introApp', 'intro_app_played', 0.5);
+    document.removeEventListener('pointerdown', onFirst);
+  }
+  document.addEventListener('pointerdown', onFirst);
 })();
 </script>
 </body></html>

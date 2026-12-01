@@ -7,7 +7,7 @@
   function run() {
     var hdr = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!hdr || hdr.getAttribute('data-lay')) return !!(hdr && hdr.getAttribute('data-lay'));
     var kids = Array.prototype.slice.call(hdr.children);
-    var ent = find(kids, /أضف عقارك/), prem = find(kids, /بريميوم/), comp = find(kids, /الشركات/), alertB = find(kids, /نبّهني/), pal = kids.filter(function (c) { return c.querySelector && c.querySelector('#themePaletteDropdown'); })[0];
+    var ent = find(kids, /أضف عقارك/), prem = find(kids, /الخدمات الذهبية|بريميوم/), comp = find(kids, /الشركات/), alertB = find(kids, /نبّهني/), pal = kids.filter(function (c) { return c.querySelector && c.querySelector('#themePaletteDropdown'); })[0];
     if (!ent || !prem || !comp || !alertB || !pal) return false;
     hdr.setAttribute('data-lay', '1'); hdr.style.cssText += ';width:100%;flex-direction:column;align-items:stretch;gap:8px';
     var wrap = document.createElement('div'); wrap.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px'; wrap.id = 'hdrMain';
