@@ -733,6 +733,7 @@
     n = n || '';
     if (/طرح مسكن/.test(n)) return 'hidden';
     if (/^حديقة - النخيل$/.test(n)) return 'hidden';
+    if (/^منطقة الـ 127 فدان$/.test(n)) return 'prime_plus';
     if (/بيت الوطن الحي الثامن - بلوك/.test(n)) return 'hidden';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
