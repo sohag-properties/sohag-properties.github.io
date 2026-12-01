@@ -487,6 +487,7 @@
     '.pmSvc{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #c9a24a44;border-radius:14px;background:linear-gradient(160deg,#14264a,#0e1c34);margin:9px 0;animation:pmIn .55s cubic-bezier(.22,1,.36,1) both,pmCatGlow 5s ease-in-out infinite}' +
     '.pmSvcPh{width:76px;height:76px;border-radius:12px;border:1.5px dashed #c9a24a77;background:radial-gradient(circle at 40% 30%,#1b3257,#0b1626);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:#93a7c2;font-weight:800;line-height:1.5;flex:none}' +
     '.pmSvcLoc{background:linear-gradient(135deg,#f6d976,#c9971f);color:#0b1626;border:none;font-family:inherit;font-weight:900;font-size:11.5px;padding:7px 12px;border-radius:99px;cursor:pointer;margin-top:7px}' +
+    '.pmMallGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px}' +
     '@keyframes pmShimmer{to{background-position:200% center}}' +
     '@keyframes pmTw{0%,100%{opacity:.12}50%{opacity:.85}}' +
     '@keyframes pmDraw2{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}' +
@@ -507,7 +508,7 @@
   var PM_PHOTOS = { 'مول الدون تاون': 'img/mall_downtown.jpg', 'صنية الخدمات بمنطقة ٧٤٥ فدان (خدمات المجاورات المتوسط والاجتماعي)': 'img/saniya_745.jpg', 'النادي الاهلي': 'img/ahly2.jpg', 'نادي بي فالي - جاردن سيتي': 'img/bv_aerial.jpg', 'جامعة ميريت الخاصة': 'img/merit_gate.jpg' };
   var PM_NOPHOTO = ['خدمات منطقة ١٣٨ عمارة', 'محطة المياه', 'محطة الصرف الصحي'];
   var PM_GALLERY = {
-    social: { title: 'نماذج بيوت — الإسكان الاجتماعي والمتوسط', imgs: ['img/social1.jpg', 'img/social2.jpg', 'img/social3.jpg'] },
+    housing_models: { title: 'نماذج الاسكان المتوسط والاجتماعي', imgs: ['img/social1.jpg', 'img/social2.jpg', 'img/social3.jpg', 'img/model1_ground.jpg', 'img/model1_repeat.jpg'] },
     ahly: { title: 'النادي الأهلي - فرع سوهاج الجديدة', imgs: ['img/ahly2.jpg', 'img/ahly1.jpg', 'img/ahly3.jpg'] },
     bv: { title: 'نادي بي فالي - جاردن سيتي', imgs: ['img/bv_aerial.jpg', 'img/bv_rest.jpg', 'img/bv_promo.jpg', 'img/bv_promo2.jpg', 'img/bv_logo.jpg'] },
     merit: { title: 'جامعة ميريت الخاصة', imgs: ['img/merit_gate.jpg', 'img/merit_pool.jpg', 'img/merit_bldg.jpg', 'img/merit_carpet.jpg', 'img/merit_logo.jpg'] }
@@ -526,21 +527,14 @@
   };
   function pmPlaceCard(k, z, zi, i) {
     var ph = PM_PHOTOS[z.n];
-    if (k === 'malls_open')
-      return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's;cursor:pointer" onclick="pmMallPage(\'' + String(z.n).replace(/'/g, '') + '\')">' + (ph ? '<img src="' + ph + '" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1.5px solid #c9a24a77;flex:none" alt="">' : '<div class="pmSvcPh">صورة<br>المكان</div>') + '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">' + esc(z.n) + '</div><button class="pmSvcLoc" onclick="event.stopPropagation();premGoZone(' + zi + ',\'' + String(z.n).replace(/'/g, '') + '\')">📍 الموقع على الخريطة</button><div style="font-size:10.5px;color:#93a7c2;margin-top:5px">اضغط الكارت لصفحة المول</div></div></div>';
     if (PM_NOPHOTO.indexOf(z.n) > -1)
       return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">' + esc(z.n) + '</div><button class="pmSvcLoc" onclick="premGoZone(' + zi + ',\'' + String(z.n).replace(/'/g, '') + '\')">📍 الموقع على الخريطة</button></div></div>';
     var img = ph ? '<img src="' + ph + '" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1.5px solid #c9a24a77;flex:none" alt="">' : '<div class="pmSvcPh">صورة<br>المكان</div>';
     var gal = PM_CARD_GALLERY[z.n] ? '<button class="pmSvcLoc" onclick="event.stopPropagation();pmGallery(\'' + PM_CARD_GALLERY[z.n] + '\')">📷 صور</button>' : '';
     return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's">' + img + '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">' + esc(z.n) + '</div><button class="pmSvcLoc" onclick="premGoZone(' + zi + ',\'' + String(z.n).replace(/'/g, '') + '\')">📍 الموقع على الخريطة</button>' + gal + '</div></div>';
   }
-  var PM_SOCIAL_ZONES = {};
-  [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 46, 47, 48, 49].forEach(function (z) { PM_SOCIAL_ZONES[z] = 1; });
-  var PM_SOCIAL_MODELS = [
-    { t: 'نموذج بيت — الإسكان الاجتماعي والمتوسط (١)', u: 'صورة من الموقع', img: 'img/social1.jpg' },
-    { t: 'نموذج بيت — الإسكان الاجتماعي والمتوسط (٢)', u: 'صورة من الموقع', img: 'img/social2.jpg' },
-    { t: 'نموذج بيت — الإسكان الاجتماعي والمتوسط (٣)', u: 'صورة من الموقع', img: 'img/social3.jpg' }
-  ];
+  var PM_MODEL_ZONES = {};
+  (function () { var a = []; for (var z = 19; z <= 36; z++) a.push(z); for (var z2 = 45; z2 <= 49; z2++) a.push(z2); a.forEach(function (z) { PM_MODEL_ZONES[z] = 1; }); })();
   var PM_MODELS = [
     { t: 'النموذج الأول — المسقط الأفقي للدور الأرضي', u: 'مساحة الوحدة ٢٣٠ م²', img: 'img/model1_ground.jpg' },
     { t: 'النموذج الأول — المسقط الأفقي للدور المتكرر', u: 'مساحة الوحدة ١٤٨ م²', img: 'img/model1_repeat.jpg' }
@@ -556,19 +550,20 @@
   window.pmModels = function () {
     pmReg(window.pmModels);
     premCss(); window.premSnd('chime');
-    shell('<div style="' + C + '"><div style="font-weight:900">نماذج المنازل المعتمدة</div><div style="font-size:12px;color:#cbd5e1">من كراسة الشروط — المجاورات المتوسط والاجتماعي (قطع ٢٧٦ م²)</div></div>' +
+    var photos = ['img/social1.jpg', 'img/social2.jpg', 'img/social3.jpg'];
+    shell('<div style="' + C + '"><div style="font-weight:900">نماذج الاسكان المتوسط والاجتماعي</div><div style="font-size:12px;color:#cbd5e1">نموذج واحد يسري على كل قطع المتوسط والاجتماعي — صور التنفيذ ورسومات كراسة الشروط</div></div>' +
+      '<div class="pmSvc" style="cursor:pointer" onclick="pmGallery(\'housing_models\')"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">📷 ألبوم النماذج كامل</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">صور المباني + رسومات النموذج — اضغط للعرض</div></div></div>' +
+      photos.map(function (u, i) {
+        return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's;align-items:flex-start;cursor:zoom-in" onclick="pmZoom(\'' + u + '\',\'نموذج الاسكان المتوسط والاجتماعي\')">' +
+          '<img src="' + u + '" style="width:96px;height:96px;object-fit:cover;border-radius:12px;border:1.5px solid #c9a24a77;flex:none" alt="">' +
+          '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px;color:#f2e3ac;line-height:1.7">نموذج البيت من الموقع</div><div style="font-size:10.5px;color:#93a7c2;margin-top:5px">اضغط للتكبير</div></div></div>';
+      }).join('') +
       PM_MODELS.map(function (m, i) {
-        return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's;align-items:flex-start;cursor:zoom-in" onclick="pmZoom(\'' + m.img + '\',\'' + m.t + '<br>' + m.u + '\')">' +
+        return '<div class="pmSvc" style="animation-delay:' + (0.3 + i * 0.08).toFixed(2) + 's;align-items:flex-start;cursor:zoom-in" onclick="pmZoom(\'' + m.img + '\',\'' + m.t + '<br>' + m.u + '\')">' +
           '<img src="' + m.img + '" style="width:96px;height:120px;object-fit:cover;object-position:top;border-radius:12px;border:1.5px solid #c9a24a77;flex:none" alt="">' +
           '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px;color:#f2e3ac;line-height:1.7">' + m.t + '</div><div class="pmKV" style="border:none"><span>الوحدة</span><b>' + m.u + '</b></div><div style="font-size:10.5px;color:#93a7c2;margin-top:5px">اضغط للتكبير</div></div></div>';
       }).join('') +
-      '<div style="' + C + ';margin-top:10px"><div style="font-weight:900">نماذج بيوت الإسكان الاجتماعي والمتوسط</div><div style="font-size:12px;color:#cbd5e1">لمجاورات المتوسط والاجتماعي غير المرفقة</div></div>' +
-      PM_SOCIAL_MODELS.map(function (m, i) {
-        return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's;align-items:flex-start;cursor:zoom-in" onclick="pmZoom(\'' + m.img + '\',\'' + m.t + '\')">' +
-          '<img src="' + m.img + '" style="width:96px;height:96px;object-fit:cover;border-radius:12px;border:1.5px solid #c9a24a77;flex:none" alt="">' +
-          '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px;color:#f2e3ac;line-height:1.7">' + m.t + '</div><div style="font-size:10.5px;color:#93a7c2;margin-top:5px">اضغط للتكبير</div></div></div>';
-      }).join('') +
-      '<div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', 'نماذج المنازل');
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', 'نماذج الاسكان المتوسط والاجتماعي');
   };
   var PM_MALL_OPEN = ['مول الدون تاون', 'مول تومورا'];
   var PM_SHOPS = [
@@ -595,6 +590,7 @@
       '<div style="padding:12px 14px"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(nm) + '</div><div style="font-size:12px;color:#93a7c2;margin-top:2px">مول تجاري شغال</div>' +
       (zi > -1 ? '<button class="pmSvcLoc" onclick="premGoZone(' + zi + ',\'' + String(nm).replace(/'/g, '') + '\')">📍 الموقع على الخريطة</button>' : '') +
       '</div></div>' +
+      '<div style="' + C + ';margin-top:10px"><div style="font-weight:900;margin-bottom:4px">صور من داخل المول</div><div style="font-size:12.5px;color:#94a3b8">هتتضاف أول ما صور المول توصل</div></div>' +
       '<div style="' + C + ';margin-top:10px"><div style="font-weight:900;margin-bottom:4px">المحلات والمميزات</div>' +
       (shops.length ? shops.map(function (x, i) { return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.06).toFixed(2) + 's"><div class="pmSvcPh" style="border-style:solid">محل</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">' + esc(x.n) + '</div><div style="font-size:12px;color:#cbd5e1">' + esc(x.t) + '</div></div></div>'; }).join('') : '<div style="font-size:12.5px;color:#94a3b8">قائمة المحلات والمميزات هتتضاف قريبا</div>') +
       '</div>' +
@@ -665,24 +661,26 @@
     }).catch(function () { });
   };
   var PM_CLASS = {
-    prime_plus: { t: 'أراضي أكثر تميزا', d: 'النخيل وبيت الوطن وأمثالها', ic: '🌟', rt: 'أكثر تميزا' },
-    villas_srv: { t: 'فيلات متميز — مرفق', d: 'مجاورات الفيلات المرفقة', ic: '🏡', rt: 'فيلات متميز مرفق' },
-    villas_unsrv: { t: 'فيلات متميز — غير مرفق', d: 'تحت الترفيق', ic: '🏗️', rt: 'تحت الترفيق' },
-    mid_unsrv: { t: 'إسكان اجتماعي ومتوسط — غير مرفق', d: 'مجاورات المتوسط والاجتماعي', ic: '🏘️', rt: 'متوسط غير مرفق' },
-    housing: { t: 'وحدات سكنية (عمارات)', d: 'عمارات الإسكان والمستثمر', ic: '🏢', rt: 'وحدات سكنية' },
-    homes: { t: 'منازل وبيوت', d: 'ابني بيتك والمنازل العائلية', ic: '🏠', rt: 'منازل وبيوت' },
-    compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: '🏙️', rt: 'كمبوند' },
-    other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '📌', rt: '—' }
+    prime_plus: { t: 'أراضي أكثر تميزا', d: 'النخيل وبيت الوطن وأمثالها', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزا' },
+    villas_srv: { t: 'فيلات متميز — مرفق', d: 'مجاورات الفيلات المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'فيلات متميز مرفق' },
+    villas_unsrv: { t: 'فيلات متميز — غير مرفق', d: 'تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'تحت الترفيق' },
+    mid_srv: { t: 'أراضي متوسط — مرفق', d: 'مجاورات المتوسط المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l7-6 7 6"/><path d="M5 11v8h10v-8"/><path d="M15 19h6v-7l-4-3"/><path d="M8 19v-4h4v4"/></svg>', rt: 'متوسط مرفق' },
+    mid_unsrv: { t: 'إسكان اجتماعي ومتوسط — غير مرفق', d: 'مجاورات المتوسط والاجتماعي', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l6-5 6 5"/><path d="M4 12v7h8v-7"/><path d="M12 19h10v-8l-5-4-5 4"/><path d="M17 7V4" stroke-dasharray="2 2"/></svg>', rt: 'متوسط غير مرفق' },
+    housing: { t: 'وحدات سكنية (عمارات)', d: 'عمارات الإسكان والمستثمر', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10 21v-3h4v3"/></svg>', rt: 'وحدات سكنية' },
+    homes: { t: 'منازل وبيوت', d: 'ابني بيتك والمنازل العائلية', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M12 19v-5"/><path d="M9 19h6"/></svg>', rt: 'منازل وبيوت' },
+    compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/><path d="M5.5 11h2M5.5 14h2M5.5 17h2M15.5 7h2M15.5 11h2M15.5 15h2"/><path d="M3 21h18"/></svg>', rt: 'كمبوند' },
+    other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>', rt: '—' }
   };
-  var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_unsrv', 'housing', 'homes', 'compounds', 'other'];
+  var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'housing', 'homes', 'compounds', 'other'];
   function pmLandClass(n) {
     n = n || '';
-    var m = /مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
+    var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك|المنازل العائلية/.test(n)) return 'homes';
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
     if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
     if (z === 18) return 'prime_plus';
     if (z && ((z >= 24 && z <= 35) || (z >= 46 && z <= 49))) return 'mid_unsrv';
+    if (z && [19, 20, 21, 22, 23, 36, 45].indexOf(z) > -1) return 'mid_srv';
     if (z) return 'other';
     if (/214 فدان|127 فدان|فيلات/.test(n)) return 'villas_srv';
     if (/^منطقة النخيل$|^حديقة - النخيل$|بيت الوطن/.test(n)) return 'prime_plus';
@@ -706,7 +704,7 @@
     } else {
       body += pmZoneRows('lands', zo, zones, false);
     }
-    if (c === 'mid_unsrv') body = '<div style="' + C + '"><span class="pmChipD" onclick="pmModels()">🏠 نماذج البيوت والمنازل</span><span class="pmChipD" onclick="pmGallery(\'social\')">📷 صور نماذج البيوت</span></div>' + body;
+    if (c === 'mid_unsrv' || c === 'mid_srv') body = '<div style="' + C + '"><span class="pmChipD" onclick="pmModels()">🏠 نماذج الاسكان المتوسط والاجتماعي</span><span class="pmChipD" onclick="pmGallery(\'housing_models\')">📷 ألبوم النماذج</span></div>' + body;
     shell('<div style="' + C + '"><div style="font-weight:900">' + M.t + '</div><div style="font-size:12px;color:#cbd5e1">' + M.d + ' — اضغط أي منطقة لموقعها على الخريطة</div></div><div style="margin-top:8px">' + body + '</div><div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للتصنيفات</button></div>', M.t);
   };
   window.pmHomesPhase = function () {
@@ -718,10 +716,16 @@
   };
   function pmZoneRows(k, zo, rows, hdr) {
     var seen = {}; rows = rows.filter(function (z) { if (seen[z.n]) return false; seen[z.n] = 1; return true; });
-    return (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>') + rows.map(function (z, i) {
-      if (k === 'services' || k === 'malls_open' || k === 'parks') return pmPlaceCard(k, z, zo.indexOf(z), i);
+    var H = (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>');
+    if (k === 'malls_open') return H + '<div class="pmMallGrid">' + rows.map(function (z, i) {
+      var ph = PM_PHOTOS[z.n];
+      var img = ph ? '<img src="' + ph + '" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #e6c36a;box-shadow:0 0 12px #e6c36a55" alt="">' : '<div style="width:64px;height:64px;border-radius:50%;border:2px dashed #c9a24a77;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:inline-flex;align-items:center;justify-content:center;color:#93a7c2;font-size:10px;font-weight:800;text-align:center;line-height:1.4">صورة<br>قريبا</div>';
+      return '<div class="pmCat" style="animation-delay:' + (0.1 + i * 0.06).toFixed(2) + 's,' + (0.1 + i * 0.06).toFixed(2) + 's;padding:12px 6px 10px" onclick="pmMallPage(\'' + String(z.n).replace(/'/g, '') + '\')">' + img + '<div style="font-weight:800;font-size:12.5px;color:#f2e3ac;margin-top:7px;line-height:1.5">' + esc(z.n) + '</div></div>';
+    }).join('') + '</div>';
+    return H + rows.map(function (z, i) {
+      if (k === 'services' || k === 'parks') return pmPlaceCard(k, z, zo.indexOf(z), i);
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
-      var chip = (zn2 && PM_SOCIAL_ZONES[zn2]) ? '<span class="pmChipD" onclick="event.stopPropagation();pmGallery(\'social\')">🏠 نموذج البيت</span>' : '';
+      var chip = (zn2 && PM_MODEL_ZONES[zn2]) ? '<span class="pmChipD" onclick="event.stopPropagation();pmGallery(\'housing_models\')">🏠 نموذج الإسكان</span>' : '';
       return '<div class="pmRow" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><span style="font-size:13px;font-weight:800">' + esc(z.n) + chip + '</span><b>' + PM_CLASS[pmLandClass(z.n)].rt + '</b></div>';
     }).join('');
   }
@@ -774,7 +778,7 @@
         zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); (byC[c] = byC[c] || []).push(z); } });
         e.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">اختار التصنيف أولاً، ثم المنطقة، ثم القطعة على الخريطة</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' +
           PM_CLASS_ORDER.filter(function (c) { return byC[c] && byC[c].length; }).map(function (c, i) {
-            return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c"><span style="font-size:24px">' + PM_CLASS[c].ic + '</span></div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
+            return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
           }).join('') + '</div>';
         return;
       }
