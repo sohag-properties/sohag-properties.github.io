@@ -239,11 +239,23 @@
       if (!show) { have.forEach(function (e) { e.remove(); }); return; }
       if (have.length === items.length) return;
       have.forEach(function (e) { e.remove(); });
-      items.slice().reverse().forEach(function (it) { g.insertAdjacentHTML('afterbegin', cardHtml(it)); });
+      /* تنساق حسب تاريخ الإضافة زي أي عرض عادي — مش مثبتة فوق */
+      items.forEach(function (it) {
+        var ts = Date.parse(it.created_at || '') || 0;
+        var kids = Array.prototype.slice.call(g.children);
+        var before = null;
+        for (var i = 0; i < kids.length; i++) {
+          if (kids[i].hasAttribute('data-wshome')) continue;
+          var pc = +(kids[i].getAttribute('data-created') || 0);
+          if (ts > pc) { before = kids[i]; break; }
+        }
+        var html = cardHtml(it);
+        if (before) before.insertAdjacentHTML('beforebegin', html); else g.insertAdjacentHTML('beforeend', html);
+      });
     }
     function start() {
       fetch(URL_ + '/rest/v1/rpc/wholesale_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
-        items = (r || []).filter(function (x) { return !x.sold && x.section !== 'mall'; }).sort(function (a, b) { return b.id - a.id; }).slice(0, 3); window.__wsItems = items; inject(); injectHome();
+        items = (r || []).filter(function (x) { return !x.sold && x.section !== 'mall'; }).sort(function (a, b) { return Date.parse(b.created_at || '') - Date.parse(a.created_at || ''); }).slice(0, 3); window.__wsItems = items; inject(); injectHome();
         var hbx = document.getElementById('homeBlocks'); if (hbx) new MutationObserver(function () { injectHome(); }).observe(hbx, { childList: true });
         var g = document.getElementById('propertiesGrid'); if (g) new MutationObserver(function () { if (busy) return; busy = true; try { inject(); } finally { setTimeout(function () { busy = false; }, 0); } }).observe(g, { childList: true });
       }).catch(function () { });

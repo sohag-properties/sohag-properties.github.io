@@ -172,7 +172,7 @@
     var ZZ = ((D && D.zo) || []).filter(function (z) { return z.P && z.P.length > 2; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
     var haveN = {}; areas.forEach(function (a) { haveN[a.name] = 1; });
-    var ZL = []; ZZ.forEach(function (zz, i) { if (!haveN[zz.n] && !/بدون اسم/.test(zz.n)) ZL.push({ i: i, zz: zz }); });
+    var ZL = []; ZZ.forEach(function (zz, i) { if (!haveN[zz.n] && !/بدون اسم/.test(zz.n) && !/طرح مسكن/.test(zz.n)) ZL.push({ i: i, zz: zz }); });
     function zlab(o) { return esc((o.zz.u ? '؟ ' : '') + o.zz.n); }
     var FLT2 = FLT || null;
     function clsOK(n) { return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
@@ -675,6 +675,7 @@
     }).catch(function () { });
   };
   var PM_CLASS = {
+    hidden: { t: '', d: '', ic: '', rt: '' },
     prime_plus: { t: 'أراضي أكثر تميزا', d: 'النخيل وبيت الوطن وأمثالها', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزا' },
     villas_srv: { t: 'فيلات متميز — مرفق', d: 'مجاورات الفيلات المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'فيلات متميز مرفق' },
     villas_unsrv: { t: 'فيلات متميز — غير مرفق', d: 'تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'تحت الترفيق' },
@@ -693,6 +694,7 @@
   var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'soc_build', 'soc_homes', 'family', 'prem_housing', 'investor', 'housing', 'homes', 'compounds', 'other'];
   function pmLandClass(n) {
     n = n || '';
+    if (/طرح مسكن/.test(n)) return 'hidden';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
     if (/المنازل العائلية/.test(n)) return 'family';
@@ -763,7 +765,7 @@
     shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك — مرحلة أولى</div><div style="font-size:12px;color:#cbd5e1">اختار التقسيمة ثم القطعة على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, ph1, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'homes\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك — مرحلة أولى');
   };
   function pmZoneRows(k, zo, rows, hdr) {
-    var seen = {}; rows = rows.filter(function (z) { if (/بدون اسم/.test(z.n)) return false; if (seen[z.n]) return false; seen[z.n] = 1; return true; });
+    var seen = {}; rows = rows.filter(function (z) { if (/بدون اسم/.test(z.n)) return false; if (pmLandClass(z.n) === 'hidden') return false; if (seen[z.n]) return false; seen[z.n] = 1; return true; });
     var H = (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>');
     if (k === 'malls_open') return H + '<div class="pmMallGrid">' + rows.map(function (z, i) {
       var ph = PM_PHOTOS[z.n];
@@ -826,7 +828,7 @@
       if (k === 'lands') {
         var byC = {};
         var seenN = {};
-        zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); (byC[c] = byC[c] || []).push(z); } });
+        zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
         e.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">اختار التصنيف أولاً، ثم المنطقة، ثم القطعة على الخريطة</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' +
           PM_CLASS_ORDER.filter(function (c) { return byC[c] && byC[c].length; }).map(function (c, i) {
             return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';

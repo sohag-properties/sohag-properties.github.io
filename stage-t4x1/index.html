@@ -3039,12 +3039,13 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     function cloudDirtyDel(key) { cloudDirtySet(cloudDirtyGet().filter(k => k !== key)); }
     const cloudOverride = {};
     let cloudFlushing = false, cloudFailToastAt = 0;
+    const cloudDirtySession = {}; // keys dirtied in THIS session only: banner/toasts show for these; pre-refresh flags retry silently in background
     let cloudLastError = '', cloudFailStreak = 0;
 
     // بانر ثابت يفضل ظاهر طول ما فيه تعديلات ما اترفعتش — الفشل مستحيل يتفوت
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
-      const dirty = cloudDirtyGet();
+      const dirty = cloudDirtyGet().filter(k => cloudDirtySession[k]);
       if (!dirty.length) { if (b) b.classList.add('hidden'); return; }
       if (!b) {
         b = document.createElement('div');
@@ -3094,7 +3095,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           catch (e) {
             cloudFailStreak++;
             console.warn('cloud push failed, will retry', key, e);
-            if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('تعذّر الرفع للسحابة حاليًا، هيعيد المحاولة تلقائيًا'); } catch (_) {} }
+            if (cloudDirtySession[key] && Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('تعذّر الرفع للسحابة حاليًا، هيعيد المحاولة تلقائيًا'); } catch (_) {} }
           }
         }));
       } finally { cloudFlushing = false; updateCloudSyncBanner(); }
@@ -3108,6 +3109,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         return Promise.resolve();
       }
       cloudDirtyAdd(key);
+      cloudDirtySession[key] = 1;
       return cloudFlushAll();
     }
 
@@ -3605,7 +3607,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         return;
       }
 
-      grid.innerHTML = list.map(item => createPropertyCardHTML(item)).join('');
+      grid.innerHTML = list.map(item => '<div data-created="' + (item.createdAt || 0) + '">' + createPropertyCardHTML(item) + '</div>').join('');
     }
 
     function createPropertyCardHTML(item) {
@@ -5635,7 +5637,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 <script src="chat.js?v=10"></script>
 <script src="../admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){
-var APP_V='stage-v79';
+var APP_V='stage-v80';
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
 reg.update();setInterval(function(){reg.update();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
@@ -6392,7 +6394,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=79"></script>
+<script src="premium.js?v=80"></script>
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
