@@ -582,7 +582,7 @@
     return '<div class="pmSvc" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's">' + img + '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">' + esc(z.n) + '</div><button class="pmSvcLoc" onclick="premGoZone(' + zi + ',\'' + String(z.n).replace(/'/g, '') + '\')">📍 الموقع على الخريطة</button>' + gal + '</div></div>';
   }
   var PM_MODEL_ZONES = {};
-  (function () { var a = []; for (var z = 19; z <= 36; z++) a.push(z); for (var z2 = 45; z2 <= 49; z2++) a.push(z2); a.forEach(function (z) { PM_MODEL_ZONES[z] = 1; }); })();
+  (function () { var a = []; for (var z = 21; z <= 36; z++) a.push(z); for (var z2 = 45; z2 <= 49; z2++) a.push(z2); a.forEach(function (z) { PM_MODEL_ZONES[z] = 1; }); })();
   function pmModelArea(n) { var m = /^مجاورة (\d+)$/.exec(n || ''); return m && PM_MODEL_ZONES[+m[1]]; }
   var PM_MODELS = [
     { t: 'النموذج الأول — المسقط الأفقي للدور الأرضي', u: 'مساحة الوحدة ٢٣٠ م²', img: 'img/model1_ground.jpg' },
@@ -732,6 +732,7 @@
   function pmLandClass(n) {
     n = n || '';
     if (/طرح مسكن/.test(n)) return 'hidden';
+    if (/^حديقة - النخيل$/.test(n)) return 'hidden';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
     if (/المنازل العائلية/.test(n)) return 'family';
