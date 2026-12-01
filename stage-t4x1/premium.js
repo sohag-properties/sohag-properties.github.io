@@ -233,14 +233,14 @@
       var cls = pmLandClass(hit.n), ct = (PM_CLASS[cls] || {}).t || '';
       var h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(hit.n) + '</div>';
       if (ct && ct !== '—') h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(ct) + '</div>';
-      if (_ba && cls === 'housing') h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>';
+      if (_ba && (cls === 'housing' || cls === 'soc_build')) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>';
       else if (_ba) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>';
-      if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); if (ars.length > 6) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات القطع: الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²</div>'; else if (ars.length) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات القطع: ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 2 }); }).join(' — ') + ' م²</div>'; }
+      if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = (cls === 'housing' || cls === 'soc_build') ? 'العمارات' : 'القطع'; if (ars.length > 6) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²</div>'; else if (ars.length) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 2 }); }).join(' — ') + ' م²</div>'; }
       if (hit.a) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(hit.a).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' م²</div>';
       if (hit.s) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s) + '</div>';
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
       if (pmModelArea(hit.n)) h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
-      h += '<div style="font-size:11.5px;color:#93a7c2;margin-top:6px">اضغط على أي قطعة جوه المنطقة لتفاصيلها</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>';
+      h += '<div style="font-size:11.5px;color:#93a7c2;margin-top:6px">اضغط على أي ' + ((cls === 'housing' || cls === 'soc_build') ? 'عمارة' : 'قطعة') + ' جوه المنطقة لتفاصيلها</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>';
       document.getElementById('mInfo').innerHTML = h;
     }
     window.premSpotOff = function () { spotZ = null; sel = null; fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
@@ -733,8 +733,9 @@
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
     if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
     if (z === 18) return 'prime_plus';
+    if (z === 36) return 'soc_build';
     if (z && (z === 24 || z === 25 || (z >= 46 && z <= 49))) return 'mid_unsrv';
-    if (z && ((z >= 19 && z <= 23) || (z >= 26 && z <= 36) || z === 45)) return 'mid_srv';
+    if (z && ((z >= 19 && z <= 23) || (z >= 26 && z <= 35) || z === 45)) return 'mid_srv';
     if (z) return 'other';
     if (/كمبوند|ريتاج|مدينة بي جاردن/.test(n)) return 'compounds';
     if (/214 فدان|127 فدان|فيلات/.test(n)) return 'villas_srv';
@@ -749,7 +750,7 @@
     var M = PM_CLASS[c];
     var zones = zo.filter(function (z) { return pmCatOf(z.n) === 'lands' && pmLandClass(z.n) === c; });
     if (c === 'soc_build') {
-      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر'];
+      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'مجاورة 36'];
       zones.sort(function (a, b) { var ia = ORD.indexOf(a.n), ib = ORD.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     }
     var body = '';
