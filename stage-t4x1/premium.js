@@ -202,7 +202,7 @@
     window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var a = areas[+document.getElementById('mA').value], n = document.getElementById('mN').value.trim(), e = document.getElementById('mMsg'); e.textContent = ''; var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { e.textContent = 'الرقم ده مش مسجل في ' + a.name + ' (الأرقام من ' + a.p[0][0] + ' إلى ' + a.p[a.p.length - 1][0] + ' والتسجيل لسه مستمر)'; return; } v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = Math.max(v.s, 2.5); info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
     fit(); setTimeout(fit, 150);
   }
-  (function btn() { function add() { if (document.getElementById('premBtn')) return; var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return; var b = document.createElement('button'); b.id = 'premBtn'; b.type = 'button'; b.onclick = window.premOpen; b.style.cssText = 'background:linear-gradient(90deg,#c9a24a,#f3d77a);color:#0b1626;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer;border:0;box-shadow:0 0 10px #e6c36a88'; b.innerHTML = '👑 بريميوم'; h.insertBefore(b, h.firstChild); var hd=document.querySelector('header'); if(hd&&!document.getElementById('premBanner')){var bn=document.createElement('button');bn.id='premBanner';bn.type='button';bn.onclick=window.premOpen;bn.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;cursor:pointer;background:linear-gradient(90deg,#b8862b,#f3d77a,#b8862b);color:#0b1626;font-weight:900;font-size:14px;padding:9px 12px;direction:rtl';bn.innerHTML='<span style="font-size:20px">👑</span><span>قسم بريميوم للمشتركين: استشارات، معاينات ونماذج عقود</span><span style="background:#0b1626;color:#f3d77a;border-radius:10px;padding:3px 10px;font-size:12px">اعرف أكتر ◀</span>';hd.parentNode.insertBefore(bn,hd.nextSibling);} } if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add); })();
+  (function btn() { function add() { if (document.getElementById('premBtn')) return; var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return; var b = document.createElement('button'); b.id = 'premBtn'; b.type = 'button'; b.onclick = window.premOpen; b.style.cssText = 'background:linear-gradient(90deg,#c9a24a,#f3d77a);color:#0b1626;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer;border:0;box-shadow:0 0 10px #e6c36a88'; b.innerHTML = '👑 بريميوم'; h.insertBefore(b, h.firstChild); var hd=document.querySelector('header'); if(hd&&!document.getElementById('premBanner')){var bn=document.createElement('button');bn.id='premBanner';bn.type='button';bn.onclick=window.premOpen;bn.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;border:0;cursor:pointer;background:linear-gradient(90deg,#b8862b,#f3d77a,#b8862b);background-size:200% auto;color:#0b1626;font-weight:900;padding:15px 12px 13px;direction:rtl;border-radius:0 0 14px 14px;box-shadow:0 6px 22px -6px #c9a24a88';bn.innerHTML='<span style="font-size:18px">👑 قسم بريميوم</span><span style="font-size:12.5px;font-weight:800;opacity:.85">خرائط وأماكن المدينة كاملة للمشتركين — اضغط للدخول ◀</span>';hd.parentNode.insertBefore(bn,hd.nextSibling);} } if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add); })();
 
   /* plot picture from the city drawing (same vector chunks as the city map); area printed from the stored value */
   var CMB = null, CMM = null, CMC = {};
@@ -460,8 +460,8 @@
     '@keyframes pmCatGlow{0%,100%{box-shadow:0 0 14px 2px #c9a24a44}50%{box-shadow:0 0 34px 8px #e6c36a66}}' +
     '@keyframes pmRing2{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}' +
     '@keyframes pmNumGlow{0%,100%{text-shadow:0 0 4px #e6c36a33}50%{text-shadow:0 0 16px #e6c36add}}' +
-    '.pmCat{position:relative;overflow:hidden;background:linear-gradient(160deg,#16294a,#0f1d33);border:1px solid #c9a24a66;border-radius:16px;padding:16px 10px 13px;text-align:center;cursor:pointer;animation:pmIn .55s ease both,pmFloat 4.6s ease-in-out infinite,pmCatGlow 2.8s ease-in-out infinite}' +
-    '.pmCat::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,#f6d97622,transparent);animation:pmSheen 4.2s linear infinite}' +
+    '.pmCat{position:relative;overflow:hidden;background:linear-gradient(160deg,#16294a,#0f1d33);border:1px solid #c9a24a66;border-radius:16px;padding:16px 10px 13px;text-align:center;cursor:pointer;animation:pmIn .6s cubic-bezier(.22,1,.36,1) both,pmFloat 6.5s ease-in-out infinite}' +
+    '.pmCat::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,#f6d97622,transparent);animation:pmSheen 6.5s linear infinite}' +
     '.pmNum{position:absolute;top:0;left:0;width:24px;height:24px;background:linear-gradient(135deg,#f6d976,#c9971f);color:#0b1626;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;border-radius:0 0 10px 0}' +
     '.pmRing2c{position:relative;width:56px;height:56px;margin:2px auto 9px;border-radius:50%;border:1.6px solid #e6c36a99;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #e6c36a55}' +
     '.pmRing2c::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid #e6c36a80;animation:pmRing2 2.2s ease-out infinite}' +
@@ -470,13 +470,15 @@
     '.pmRow b{color:#e6c36a;white-space:nowrap;font-size:12.5px}' +
     '.pmKV{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1;padding:6px 2px;border-bottom:1px dashed #c9a24a33}.pmKV b{color:#e6c36a;animation:pmNumGlow 2.8s ease-in-out infinite}' +
     '.pmChipD{display:inline-block;background:#c9a24a1f;border:1px solid #c9a24a55;color:#f2e3ac;font-size:11px;font-weight:800;padding:4px 11px;border-radius:99px;margin:8px 0 0 6px;cursor:pointer}' +
-    '.pmSvc{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #c9a24a44;border-radius:14px;background:linear-gradient(160deg,#14264a,#0e1c34);margin:9px 0;animation:pmIn .5s ease both,pmCatGlow 2.8s ease-in-out infinite}' +
+    '.pmSvc{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #c9a24a44;border-radius:14px;background:linear-gradient(160deg,#14264a,#0e1c34);margin:9px 0;animation:pmIn .55s cubic-bezier(.22,1,.36,1) both,pmCatGlow 5s ease-in-out infinite}' +
     '.pmSvcPh{width:76px;height:76px;border-radius:12px;border:1.5px dashed #c9a24a77;background:radial-gradient(circle at 40% 30%,#1b3257,#0b1626);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:#93a7c2;font-weight:800;line-height:1.5;flex:none}' +
     '.pmSvcLoc{background:linear-gradient(135deg,#f6d976,#c9971f);color:#0b1626;border:none;font-family:inherit;font-weight:900;font-size:11.5px;padding:7px 12px;border-radius:99px;cursor:pointer;margin-top:7px}' +
     '@keyframes pmShimmer{to{background-position:200% center}}' +
     '@keyframes pmTw{0%,100%{opacity:.12}50%{opacity:.85}}' +
     '@keyframes pmDraw2{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}' +
     '@keyframes pmEnterGlow{0%,100%{box-shadow:0 10px 30px -8px #c9a24a99,0 0 0 0 #e6c36a55}50%{box-shadow:0 10px 30px -8px #c9a24a99,0 0 0 12px #e6c36a00}}' +
+    '@keyframes pmDraw3{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}' +
+    '@keyframes pmSweep{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(2.2)}}' +
     '@keyframes pmDoorL{to{transform:translateX(-102%)}}' +
     '@keyframes pmDoorR{to{transform:translateX(102%)}}' +
     '.pmEnter{position:relative;display:block;width:100%;background:linear-gradient(120deg,#b8862b,#f3d77a 50%,#b8862b);background-size:200% auto;color:#0b1626;font-family:inherit;font-weight:900;font-size:16.5px;padding:15px;border-radius:16px;border:0;cursor:pointer;animation:pmShimmer 3.2s linear infinite,pmEnterGlow 2.6s ease-in-out infinite}' +
@@ -485,6 +487,7 @@
   function pmAC() { try { if (!window.__pmAC) window.__pmAC = new (window.AudioContext || window.webkitAudioContext)(); if (window.__pmAC.state === 'suspended') window.__pmAC.resume(); return window.__pmAC; } catch (e) { return null; } }
   window.premSnd = function (k) { var a = pmAC(); if (!a) return; try {
     if (k === 'whoosh') { var d = 0.28, b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0); for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length); var s = a.createBufferSource(); s.buffer = b; var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(500, a.currentTime); f.frequency.exponentialRampToValueAtTime(2600, a.currentTime + d); f.Q.value = 1.1; var g = a.createGain(); g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(0.16, a.currentTime + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d); s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }
+    else if (k === 'vip') { var t0 = a.currentTime; var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(380, t0); lp.frequency.exponentialRampToValueAtTime(2600, t0 + 1.1); lp.connect(a.destination);[130.81, 196].forEach(function (fr) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.5); o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + 1.6); });[523.25, 659.25, 783.99, 1046.5].forEach(function (fr, n) { var o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = fr; var st = t0 + 0.4 + n * 0.1; g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.075, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.55); o.connect(g); g.connect(a.destination); o.start(st); o.stop(st + 0.6); }); }
     else { var t0 = a.currentTime;[880, 1318.5].forEach(function (fr, n) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0.0001, t0 + n * 0.09); g.gain.exponentialRampToValueAtTime(0.12, t0 + n * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n * 0.09 + 0.22); o.connect(g); g.connect(a.destination); o.start(t0 + n * 0.09); o.stop(t0 + n * 0.09 + 0.25); }); }
   } catch (e) { } };
   var PM_PHOTOS = { 'مول الدون تاون': 'img/mall_downtown.jpg', 'صنية الخدمات بمنطقة ٧٤٥ فدان (خدمات المجاورات المتوسط والاجتماعي)': 'img/saniya_745.jpg', 'النادي الاهلي': 'img/ahly2.jpg', 'نادي بي فالي - جاردن سيتي': 'img/bv_aerial.jpg', 'جامعة ميريت الخاصة': 'img/merit_gate.jpg' };
@@ -543,52 +546,80 @@
       }).join('') +
       '<div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', 'نماذج المنازل');
   };
-  function pmCatOf(n) { n = n || ''; if (/عمارات الشرطة/.test(n)) return 'lands'; if (/مول/.test(n)) return 'malls'; if (/مدرسة|نادي|نادى|مستشفى|مسجد|كنيسة|حضانة|ملعب|نقابة|جهاز|مركز خدمات|خدمات|معهد|جامعة|بريد|شرطة|إطفاء|اطفاء|محطة/.test(n)) return 'services'; return 'lands'; }
+  var PM_MALL_OPEN = ['مول الجامعة', 'مول الدون تاون', 'مول تومورا'];
+  var PM_SHOPS = [
+    { n: 'محل ريلاكس', t: 'ملابس', mall: 'مول جاردن سيتي ٢' },
+    { n: 'فودافون', t: 'اتصالات', mall: 'مول جاردن سيتي ٢' }
+  ];
+  function pmCatOf(n) {
+    n = n || '';
+    if (/عمارات الشرطة/.test(n)) return 'lands';
+    if (/مول/.test(n)) return PM_MALL_OPEN.indexOf(n) > -1 ? 'malls_open' : 'malls_build';
+    if (/حديقة|منتزه/.test(n)) return 'parks';
+    if (/مدرسة|نادي|نادى|مستشفى|مسجد|كنيسة|حضانة|ملعب|نقابة|جهاز|مركز خدمات|خدمات|معهد|جامعة|بريد|شرطة|إطفاء|اطفاء|محطة|صيدلية|بنك|موقف/.test(n)) return 'services';
+    return 'lands';
+  }
+  function pmSvcGroup(n) {
+    n = n || '';
+    if (/مدرسة|جامعة|معهد|حضانة/.test(n)) return 'teach';
+    if (/نادي|نادى|ملعب/.test(n)) return 'clubs';
+    if (/مسجد|كنيسة/.test(n)) return 'worship';
+    if (/مستشفى|صيدلية/.test(n)) return 'health';
+    if (/محطة|خدمات|صنية/.test(n)) return 'util';
+    return 'gov';
+  }
   var PM_IC = {
     lands: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>',
-    malls: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.2 12.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 7z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>',
-    services: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>'
+    malls_open: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.2 12.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 7z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>',
+    malls_build: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V8l6-5 6 5v13"/><path d="M12 3v4" stroke-dasharray="2 2"/><path d="M9 21v-4h6v4"/></svg>',
+    services: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
+    parks: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-6"/><path d="M12 16c-4 0-6.5-2.6-6.5-6C5.5 6 8 3 12 3s6.5 3 6.5 7c0 3.4-2.5 6-6.5 6z"/><path d="M12 8v5"/><path d="M9 10l3 2 3-2"/></svg>'
   };
-  function pmCatCard(n, k, t, d) { return '<div class="pmCat" style="animation-delay:' + (n * 0.14) + 's,' + (n * 0.5) + 's,' + (n * 0.3) + 's" onclick="premCat(\'' + k + '\')"><span class="pmNum">' + n + '</span><div class="pmRing2c">' + PM_IC[k] + '</div><div style="font-weight:900;font-size:15.5px;color:#f2e3ac">' + t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px;line-height:1.6">' + d + '</div></div>'; }
+  function pmCatCard(n, k, t, d) { return '<div class="pmCat" style="animation-delay:' + (n * 0.13) + 's,' + (n * 0.4) + 's" onclick="premCat(\'' + k + '\')"><div class="pmRing2c">' + PM_IC[k] + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + t + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + d + '</div><div id="pmCnt-' + k + '" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>'; }
   window.premHome = function () {
     premCss(); pmHomeCss(); window.premSnd('whoosh');
-    var stars = '';
-    var sp = [[12, 18], [82, 12], [30, 38], [68, 30], [18, 62], [88, 55], [45, 10], [55, 72]];
-    for (var si = 0; si < sp.length; si++)
-      stars += '<span style="position:absolute;left:' + sp[si][0] + '%;top:' + sp[si][1] + '%;width:3px;height:3px;border-radius:50%;background:#f6d976;animation:pmTw ' + (2 + (si % 3)) + 's ' + (si * 0.35) + 's ease-in-out infinite"></span>';
-    shell('<div style="position:relative;overflow:hidden;border-radius:22px;border:1px solid #c9a24a88;background:radial-gradient(circle at 50% 16%,#1d3a66,#0a1322 74%);padding:36px 16px 26px;text-align:center;box-shadow:0 18px 50px -18px #000,inset 0 0 70px #c9a24a14">' + stars +
-      '<div style="position:relative;width:176px;height:200px;margin:0 auto">' +
-      '<svg width="176" height="200" viewBox="0 0 176 200" fill="none" style="display:block">' +
-      '<path d="M22 186 L22 92 Q22 18 88 18 Q154 18 154 92 L154 186" stroke="#e6c36a" stroke-width="2.6" style="stroke-dasharray:520;animation:pmDraw2 1.5s .2s ease forwards;stroke-dashoffset:520;filter:drop-shadow(0 0 6px #e6c36a88)"/>' +
-      '<path d="M36 186 L36 96 Q36 32 88 32 Q140 32 140 96 L140 186" stroke="#c9a24a77" stroke-width="1.4" style="stroke-dasharray:520;animation:pmDraw2 1.5s .55s ease forwards;stroke-dashoffset:520"/>' +
-      '<circle cx="22" cy="188" r="4" fill="#e6c36a"/><circle cx="154" cy="188" r="4" fill="#e6c36a"/></svg>' +
-      '<div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:56px;animation:pmZoom .9s .9s ease both,pmGlow 1.8s 1.8s infinite">👑</div></div>' +
-      '<div style="font-weight:900;font-size:27px;margin-top:6px;background:linear-gradient(90deg,#8a6a24,#f6d976 45%,#fff3c4 50%,#f6d976 55%,#8a6a24);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pmShimmer 3.5s linear infinite">سوهاج بريميوم</div>' +
-      '<div style="color:#cbd5e1;font-size:13px;margin-top:5px;letter-spacing:.3px">بوابة خرائط سوهاج الجديدة</div>' +
+    var win = '';
+    var wx = [38, 47, 88, 99, 156, 168, 212, 221, 258, 308, 318];
+    for (var wi = 0; wi < wx.length; wi++)
+      win += '<rect x="' + wx[wi] + '" y="' + (40 + (wi % 4) * 12) + '" width="4" height="6" fill="#f6d976" style="animation:pmTw ' + (2.2 + (wi % 3)) + 's ' + (wi * 0.3) + 's ease-in-out infinite"/>';
+    shell('<div style="position:relative;overflow:hidden;border-radius:22px;border:1px solid #c9a24a88;background:linear-gradient(180deg,#0e1c34,#070d18);padding:26px 14px 22px;text-align:center;box-shadow:0 18px 50px -18px #000,inset 0 0 70px #c9a24a10">' +
+      '<div style="position:absolute;inset:8px;border:1px solid #c9a24a33;border-radius:16px;pointer-events:none"></div>' +
+      '<svg viewBox="0 0 360 110" style="width:100%;max-width:340px;display:block;margin:0 auto">' +
+      '<path d="M4 106 L4 70 L30 70 L30 44 L56 44 L56 80 L80 80 L80 30 L96 30 L96 16 L106 16 L106 30 L122 30 L122 74 L150 74 L150 48 L176 48 L176 84 L206 84 L206 24 L226 24 L226 58 L250 58 L250 38 L272 38 L272 76 L302 76 L302 52 L332 52 L332 68 L356 68 L356 106" fill="none" stroke="#e6c36a" stroke-width="2.2" style="stroke-dasharray:1200;stroke-dashoffset:1200;animation:pmDraw3 1.8s .2s ease forwards;filter:drop-shadow(0 0 5px #e6c36a66)"/>' + win +
+      '<line x1="0" y1="107" x2="360" y2="107" stroke="#c9a24a" stroke-width="1.4"/></svg>' +
+      '<div style="font-weight:900;font-size:28px;margin-top:10px;background:linear-gradient(90deg,#8a6a24,#f6d976 45%,#fff3c4 50%,#f6d976 55%,#8a6a24);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pmShimmer 3.5s linear infinite">سوهاج بريميوم</div>' +
+      '<div style="color:#cbd5e1;font-size:13px;margin-top:5px">مفتاحك لكل مكان في سوهاج الجديدة</div>' +
       '<div style="display:flex;align-items:center;gap:10px;margin:16px 8px 18px"><span style="flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a24a)"></span><span style="color:#e6c36a;font-size:11px">◆</span><span style="flex:1;height:1px;background:linear-gradient(90deg,#c9a24a,transparent)"></span></div>' +
-      '<button class="pmEnter" onclick="premGateIn()">افتح بوابة الخرائط 👑</button>' +
-      '<div style="color:#93a7c2;font-size:11.5px;margin-top:12px">أراضي • مولات تجارية • خدمات — كل أماكن المدينة</div></div>' +
+      '<button class="pmEnter" onclick="premGateIn()">✦ ادخل تجربة بريميوم ✦</button>' +
+      '<div style="color:#93a7c2;font-size:11.5px;margin-top:12px">٥ أقسام تغطي المدينة بالكامل</div></div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'سوهاج بريميوم');
   };
   window.premGateIn = function () {
-    window.premSnd('chime');
+    window.premSnd('vip');
     premCats();
     var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex';
-    d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorL 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>' +
-      '<div style="flex:1;background:linear-gradient(255deg,#0d1a30,#16294a);border-right:2px solid #e6c36a;animation:pmDoorR 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 55%,#e6c36a70,#e6c36a14 42%,transparent 72%);animation:pmSweep .95s ease-out forwards';
     document.body.appendChild(d);
-    setTimeout(function () { d.remove(); }, 1250);
+    setTimeout(function () { d.remove(); }, 1000);
   };
   window.premCats = function () {
     premCss(); pmHomeCss();
-    shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px">أقسام البرايم</div><div style="font-size:12px;color:#cbd5e1">كل قسم لوحده — اختار اللي محتاجه</div></div>' +
-      '<div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px">' +
-      pmCatCard(1, 'lands', 'الأراضي', 'مرفقة ومتميزة / غير مرفقة<br>المجاورة ثم القطعة') +
-      pmCatCard(2, 'malls', 'المولات التجارية', 'كل المولات ومواقعها') +
-      pmCatCard(3, 'services', 'الخدمات', 'مدارس، نوادي، مستشفيات، جهات') +
+    shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px">أقسام بريميوم</div><div style="font-size:12px;color:#cbd5e1">اختار القسم — كل مكان في المدينة له بيت</div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr;gap:11px;margin-top:10px">' +
+      pmCatCard(1, 'lands', 'الأراضي والإسكان', 'مرفقة ومتميزة / غير مرفقة<br>المجاورة ثم القطعة') +
+      pmCatCard(2, 'malls_open', 'المولات الشغالة', 'مولات عاملة ومحلاتها<br>ابحث باسم المحل') +
+      pmCatCard(3, 'malls_build', 'مولات تحت الإنشاء', 'أراضي المولات المرقمة<br>على الخريطة') +
+      pmCatCard(4, 'services', 'الخدمات', 'مدارس، جامعات، نوادي<br>عبادة، صحة، جهات، مرافق') +
+      pmCatCard(5, 'parks', 'الحدائق والمنتزهات', 'المساحات الخضراء<br>في كل حي') +
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'سوهاج بريميوم');
+    rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
+      var zo = (D && D.zo) || []; window.pmZo = zo;
+      ['lands', 'malls_open', 'malls_build', 'services', 'parks'].forEach(function (k) {
+        var e = document.getElementById('pmCnt-' + k); if (!e) return;
+        e.textContent = zo.filter(function (z) { return pmCatOf(z.n) === k; }).length + ' منطقة';
+      });
+    }).catch(function () { });
   };
   function pmPlotCard() {
     return '<div style="border:1px solid #c9a24a55;border-radius:16px;padding:12px;background:linear-gradient(165deg,#10223f,#0c1930);margin-top:8px;position:relative;overflow:hidden">' +
@@ -600,23 +631,59 @@
       '<span class="pmChipD">عرض على الخريطة</span><span class="pmChipD" onclick="pmModels()">نموذج المنازل</span>' +
       '<button onclick="premSnd(\'chime\')" style="' + B + ';width:100%;margin-top:10px">اطلب التفاصيل</button></div>';
   }
+  function pmZoneRows(k, zo, rows) {
+    return '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + rows.length + ' منطقة مسجلة في هذا القسم</div>' + rows.map(function (z, i) {
+      var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
+      var rt = mm ? ([3, 6, 7, 8, 9, 10].indexOf(zn2) > -1 ? 'فيلات متميز' : ((zn2 >= 11 && zn2 <= 17) || (zn2 >= 37 && zn2 <= 44)) ? 'أراضي متميز (تحت الترفيق)' : '—') : (z.a ? Number(z.a).toLocaleString('ar-EG') + ' م²' : '—');
+      if (k === 'services' || k === 'malls_open' || k === 'parks') return pmPlaceCard(k, z, zo.indexOf(z), i);
+      if (PM_LAND_PHOTOS[z.n]) return pmLandCard(z, zo.indexOf(z), i);
+      return '<div class="pmRow" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><span style="font-size:13px;font-weight:800">' + esc(z.n) + '</span><b>' + rt + '</b></div>';
+    }).join('');
+  }
+  window.pmZoneFilter = function (k, fn) {
+    var zo = window.pmZo || []; var e = document.getElementById('pmZList'); if (!e) return;
+    e.innerHTML = pmZoneRows(k, zo, zo.filter(function (z) { return pmCatOf(z.n) === k && (!fn || fn(z)); }));
+  };
+  window.pmSvcFilter = function (g) {
+    window.premSnd('chime');
+    pmZoneFilter('services', g === 'all' ? null : function (z) { return pmSvcGroup(z.n) === g; });
+  };
+  window.pmMallSearch = function (q) {
+    var zo = window.pmZo || []; var e = document.getElementById('pmZList'); if (!e) return;
+    q = (q || '').trim();
+    var html = '';
+    if (q) {
+      var sm = PM_SHOPS.filter(function (x) { return x.n.indexOf(q) > -1 || x.t.indexOf(q) > -1 || x.mall.indexOf(q) > -1; });
+      html += sm.map(function (x, i) {
+        var zi = -1; for (var m = 0; m < zo.length; m++) if (zo[m].n === x.mall) { zi = m; break; }
+        return '<div class="pmSvc" style="animation-delay:' + (0.08 + i * 0.06).toFixed(2) + 's"><div class="pmSvcPh" style="border-style:solid">محل</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px;color:#f2e3ac">' + esc(x.n) + ' <span style="color:#93a7c2;font-weight:600;font-size:11.5px">(' + esc(x.t) + ')</span></div><div style="font-size:12px;color:#cbd5e1;margin-top:2px">داخل ' + esc(x.mall) + '</div>' + (zi > -1 ? '<button class="pmSvcLoc" onclick="premGoZone(' + zi + ',\'' + x.mall.replace(/'/g, '') + '\')">📍 موقع المول</button>' : '<div style="font-size:11px;color:#94a3b8;margin-top:6px">موقع المول على الخريطة قريبا</div>') + '</div></div>';
+      }).join('');
+    }
+    var rows = zo.filter(function (z) { return pmCatOf(z.n) === 'malls_open' && (!q || (z.n || '').indexOf(q) > -1); });
+    html += pmZoneRows('malls_open', zo, rows);
+    e.innerHTML = (q && !sm.length && !rows.length) ? '<div style="padding:14px;text-align:center;color:#94a3b8">لا توجد نتائج مطابقة — جرّب اسم محل أو مول آخر</div>' : html;
+  };
   window.premCat = function (k) {
     window.premSnd('chime');
-    var T = { lands: 'الأراضي', malls: 'المولات التجارية', services: 'الخدمات (والمدارس من ضمنها)' };
-    shell('<div style="' + C + '"><div style="font-weight:900">' + T[k] + '</div><div style="font-size:12px;color:#cbd5e1">' + (k === 'lands' ? 'البيانات من التقسيم الرسمي المعتمد — الخريطة للوصول للموقع فقط' : 'صورة المكان والموقع فقط — بدون مساحات') + '</div></div>' +
+    var T = { lands: 'الأراضي والإسكان', malls_open: 'المولات الشغالة', malls_build: 'مولات تحت الإنشاء', services: 'الخدمات', parks: 'الحدائق والمنتزهات' };
+    var SUB = {
+      lands: 'البيانات من التقسيم الرسمي المعتمد — الخريطة للوصول للموقع فقط',
+      malls_open: 'مولات عاملة ومحلاتها — ابحث باسم المحل أو المول',
+      malls_build: 'أراضي مولات مرقمة — الخريطة للوصول للموقع فقط',
+      services: 'صورة المكان والموقع فقط — بدون مساحات',
+      parks: 'صورة المكان والموقع فقط — بدون مساحات'
+    };
+    shell('<div style="' + C + '"><div style="font-weight:900">' + T[k] + '</div><div style="font-size:12px;color:#cbd5e1">' + SUB[k] + '</div></div>' +
+      (k === 'malls_open' ? '<div style="' + C + '"><input id="pmShopQ" oninput="pmMallSearch(this.value)" placeholder="ابحث عن محل أو مول... (مثال: فودافون)" style="width:100%;box-sizing:border-box;background:#0d1a30;border:1px solid #c9a24a66;border-radius:12px;color:#f2e3ac;font-family:inherit;font-size:14px;font-weight:700;padding:11px 13px;outline:none"></div>' : '') +
+      (k === 'services' ? '<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px;font-size:13px">نوع الخدمة</div>' +
+        [['all', 'الكل'], ['teach', 'تعليم'], ['clubs', 'نوادي'], ['worship', 'عبادة'], ['health', 'صحة'], ['util', 'مرافق'], ['gov', 'جهات']].map(function (g) { return '<span class="pmChipD" onclick="pmSvcFilter(\'' + g[0] + '\')">' + g[1] + '</span>'; }).join('') + '</div>' : '') +
       (k === 'lands' ? '<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px;font-size:13px">فلترة الأراضي</div><span class="pmChipD" onclick="premSnd(\'chime\')">مرفقة ومتميزة</span><span class="pmChipD" onclick="premSnd(\'chime\')">غير مرفقة</span><div style="font-size:11px;color:#94a3b8;margin-top:8px">ثم المجاورة ثم القطعة — شكل كارت القطعة (مثال):</div>' + pmPlotCard() + '</div>' : '') +
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', T[k]);
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; var rows = zo.filter(function (z) { return pmCatOf(z.n) === k; });
+      var zo = (D && D.zo) || []; window.pmZo = zo;
       var e = document.getElementById('pmZList'); if (!e) return;
-      e.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + rows.length + ' منطقة مسجلة في هذا القسم</div>' + rows.map(function (z, i) {
-        var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
-        var rt = mm ? ([3, 6, 7, 8, 9, 10].indexOf(zn2) > -1 ? 'فيلات متميز' : ((zn2 >= 11 && zn2 <= 17) || (zn2 >= 37 && zn2 <= 44)) ? 'أراضي متميز (تحت الترفيق)' : '—') : (z.a ? Number(z.a).toLocaleString('ar-EG') + ' م²' : '—');
-        if (k === 'services' || k === 'malls') return pmPlaceCard(k, z, zo.indexOf(z), i);
-        if (PM_LAND_PHOTOS[z.n]) return pmLandCard(z, zo.indexOf(z), i);
-        return '<div class="pmRow" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><span style="font-size:13px;font-weight:800">' + esc(z.n) + '</span><b>' + rt + '</b></div>';
-      }).join('');
+      e.innerHTML = pmZoneRows(k, zo, zo.filter(function (z) { return pmCatOf(z.n) === k; }));
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = '<div style="' + C + '">' + esc(e.message) + '</div>'; });
   };
   window.premGoZone = function (zi, nm) {
