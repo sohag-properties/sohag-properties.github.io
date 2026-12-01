@@ -5637,14 +5637,14 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 <script src="chat.js?v=10"></script>
 <script src="../admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){
-var APP_V='stage-v80';
+var APP_V='stage-v81';
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
 reg.update();setInterval(function(){reg.update();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
 }).catch(function(){});
 var __swr=false;
-navigator.serviceWorker.addEventListener('controllerchange',function(){if(__swr)return;__swr=true;location.reload();});
-function appVerChk(){fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/CACHE='(stage-v\d+)'/);if(m&&m[1]!==APP_V)location.reload();}).catch(function(){});}
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(__swr)return;__swr=true;if(window.__introQuietReload)window.__introQuietReload();else location.reload();});
+function appVerChk(){fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/CACHE='(stage-v\d+)'/);if(m&&m[1]!==APP_V){if(window.__introQuietReload)window.__introQuietReload();else location.reload();}}).catch(function(){});}
 setInterval(appVerChk,300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)appVerChk();});
 });}</script>
@@ -6394,7 +6394,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=80"></script>
+<script src="premium.js?v=81"></script>
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
@@ -6448,33 +6448,78 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <audio id="introPrime" src="audio/intro_prime_calm.mp3" preload="auto"></audio>
 <script>
 (function () {
-  function play(id, key, vol) {
+  /* مقدمات الصوت: مرة واحدة بس في الجلسة، بتكمل للآخر، وممنوع تتقطع مع التنقل أو التحديث */
+  var S = window.__introState = { app: 'idle', prime: 'idle' };
+  function el(id) { return document.getElementById(id); }
+  function key(id) { return id === 'introApp' ? 'intro_app_played' : 'intro_prime_played'; }
+  function st(id) { return id === 'introApp' ? 'app' : 'prime'; }
+  function fadeOut(a, ms) {
     try {
-      if (sessionStorage.getItem(key)) return;
-      var a = document.getElementById(id); if (!a) return;
-      a.volume = vol;
-      var p = a.play();
-      if (p && p.then) p.then(function () { sessionStorage.setItem(key, '1'); }).catch(function () { });
+      if (!a || a.paused) return;
+      var v0 = a.volume, i = 0, steps = 8;
+      var t = setInterval(function () {
+        i++; try { a.volume = Math.max(0, v0 * (1 - i / steps)); } catch (e) { }
+        if (i >= steps) { clearInterval(t); try { a.pause(); } catch (e) { } }
+      }, ms / steps);
     } catch (e) { }
+  }
+  function play(id, vol) {
+    try {
+      var k = key(id);
+      if (sessionStorage.getItem(k)) return;
+      if (S[st(id)] === 'playing') return;
+      var a = el(id); if (!a) return;
+      a.volume = vol;
+      S[st(id)] = 'playing';
+      sessionStorage.setItem(k, '1'); // العلامة بتتسجل مع النية عشان أي تنقل بعدها ميعيدهاش
+      a.addEventListener('ended', function h() { a.removeEventListener('ended', h); S[st(id)] = 'done'; });
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {
+        S[st(id)] = 'idle';
+        try { sessionStorage.removeItem(k); } catch (e) { } // اتمنعت: نسمح بمحاولة تانية عند دخول حقيقي
+      });
+    } catch (e) { }
+  }
+  function premVisible() {
+    var m = document.getElementById('premModal');
+    return !!(m && !m.classList.contains('hidden'));
   }
   window.__introPrime = function () {
     try {
       if (sessionStorage.getItem('intro_prime_played')) return;
-      var app = document.getElementById('introApp');
+      if (S.prime === 'playing' || S.prime === 'queued') return;
+      var app = el('introApp');
       if (app && !app.paused && !app.ended) {
-        app.addEventListener('ended', function h() { app.removeEventListener('ended', h); play('introPrime', 'intro_prime_played', 0.5); });
+        S.prime = 'queued';
+        app.addEventListener('ended', function h() {
+          app.removeEventListener('ended', h);
+          S.prime = 'idle';
+          if (premVisible()) play('introPrime', 0.5); // لو خرج من القسم قبل ما تخلص مقدمة التطبيق، تشتغل عند دخوله الجاي
+        });
         return;
       }
-      play('introPrime', 'intro_prime_played', 0.5);
+      play('introPrime', 0.5);
     } catch (e) { }
   };
   var fired = false;
   function onFirst() {
     if (fired) return; fired = true;
-    play('introApp', 'intro_app_played', 0.5);
+    play('introApp', 0.5);
     document.removeEventListener('pointerdown', onFirst);
   }
   document.addEventListener('pointerdown', onFirst);
+  /* خروج ناعم: خفوت سريع بدل القطع الصامت المفاجئ */
+  window.addEventListener('pagehide', function () { fadeOut(el('introApp'), 220); fadeOut(el('introPrime'), 220); });
+  /* أي reload (تحديث نسخة/سويتشر) يستنى الصوت يخلص بدل ما يقطعه */
+  window.__introQuietReload = function () {
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var a = el('introApp'), p = el('introPrime');
+      var busy = (a && !a.paused && !a.ended) || (p && !p.paused && !p.ended);
+      if (!busy || tries > 40) { clearInterval(t); location.reload(); }
+    }, 700);
+  };
 })();
 </script>
 </body></html>
