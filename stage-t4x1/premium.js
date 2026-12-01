@@ -184,7 +184,7 @@
     var ZL = []; ZZ.forEach(function (zz, i) { if (!haveN[zz.n] && !/بدون اسم/.test(zz.n) && !/طرح مسكن/.test(zz.n)) ZL.push({ i: i, zz: zz }); });
     function zlab(o) { return esc((o.zz.u ? '؟ ' : '') + o.zz.n); }
     var FLT2 = FLT || null;
-    function clsOK(n) { return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
+    function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
     var grp = {}, order = [];
     areas.forEach(function (a, i) { if (!clsOK(a.name)) return; var g = a.sub || a.sec || 'أخرى'; if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push('<option value="' + i + '">' + esc(a.name) + '</option>'); });
     var opts = order.map(function (g) { return '<optgroup label="' + esc(g) + '">' + grp[g].join('') + '</optgroup>'; }).join('');
