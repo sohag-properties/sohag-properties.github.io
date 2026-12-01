@@ -886,7 +886,7 @@
       var s = document.getElementById('mA'); tries++;
       if (s && s.options.length > 1) {
         clearInterval(iv);
-        var hit = [].slice.call(s.options).filter(function (o) { return o.textContent.indexOf(nm) > -1; })[0];
+        var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '') === nm; })[0] || _os.filter(function (o) { return o.textContent.indexOf(nm) > -1; })[0];
         if (hit) { s.value = hit.value; premMapFind(); window.premSnd('chime'); }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
