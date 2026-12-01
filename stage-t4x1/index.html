@@ -201,6 +201,8 @@ var box=ge('protectMark');if(!box)return;var h='';for(var r=0;r<14;r++){for(var 
 var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set true to restore */ if(SHOW_TILE_MARK)mark();})();</script>
 <div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">أهلاً بكم في سوهاج الجديدة</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
 <script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);return;}localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}
+function spWhoosh(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return false;var ac=window.__spAC||(window.__spAC=new A());if(ac.state==='suspended')ac.resume();if(ac.state!=='running')return false;var d=0.4,t0=ac.currentTime,b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),ch=b.getChannelData(0);for(var i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,1.4);var sr=ac.createBufferSource();sr.buffer=b;var f=ac.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(380,t0);f.frequency.exponentialRampToValueAtTime(3400,t0+d*0.85);f.Q.value=1.1;var g=ac.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.25,t0+0.07);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);sr.connect(f);f.connect(g);g.connect(ac.destination);sr.start(t0);return true;}catch(e){return false;}}
+setTimeout(function(){if(!spWhoosh()){var h=function(){if(!document.getElementById('splashScreen')){document.removeEventListener('pointerdown',h);return;}if(spWhoosh())document.removeEventListener('pointerdown',h);};document.addEventListener('pointerdown',h);}},250);
 function done(){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
 setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 
@@ -5637,7 +5639,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 <script src="chat.js?v=10"></script>
 <script src="../admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){
-var APP_V='stage-v104';
+var APP_V='stage-v105';
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
 reg.update();setInterval(function(){reg.update();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
@@ -6433,7 +6435,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=104"></script>
+<script src="premium.js?v=105"></script>
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
