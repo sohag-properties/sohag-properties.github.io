@@ -178,7 +178,7 @@
     function px(lat, lon) { return [(lon - lon0) * kx, -(lat - lat0) * ky]; }
     areas.forEach(function (a) { a.m = a.p.map(function (q) { return px(q[1], q[2]); }); var cx = 0, cy = 0; a.m.forEach(function (m) { cx += m[0]; cy += m[1]; }); a.cx = cx / a.m.length; a.cy = cy / a.m.length; });
     pts.forEach(function (q) { q.m = px(q.lat, q.lon); }); var bnd = (D.boundary && D.boundary.p) ? D.boundary.p.map(function (q) { return px(q[0], q[1]); }) : null;
-    var ZZ = ((D && D.zo) || []).filter(function (z) { return z.P && z.P.length > 2; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
+    var ZZ = ((D && D.zo) || []).filter(function (z) { return z.P && z.P.length > 2 && !/^حديقة - النخيل$/.test(z.n); }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
     var haveN = {}; areas.forEach(function (a) { haveN[a.name] = 1; });
     var ZL = []; ZZ.forEach(function (zz, i) { if (!haveN[zz.n] && !/بدون اسم/.test(zz.n) && !/طرح مسكن/.test(zz.n)) ZL.push({ i: i, zz: zz }); });
