@@ -591,7 +591,7 @@
       '<div style="color:#cbd5e1;font-size:13px;margin-top:5px">مفتاحك لكل مكان في سوهاج الجديدة</div>' +
       '<div style="display:flex;align-items:center;gap:10px;margin:16px 8px 18px"><span style="flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a24a)"></span><span style="color:#e6c36a;font-size:11px">◆</span><span style="flex:1;height:1px;background:linear-gradient(90deg,#c9a24a,transparent)"></span></div>' +
       '<button class="pmEnter" onclick="premGateIn()">✦ ادخل تجربة بريميوم ✦</button>' +
-      '<div style="color:#93a7c2;font-size:11.5px;margin-top:12px">٥ أقسام تغطي المدينة بالكامل</div></div>' +
+      '<div style="color:#93a7c2;font-size:11.5px;margin-top:12px">خمسة أقسام تغطي المدينة بالكامل</div></div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'سوهاج بريميوم');
   };
   window.premGateIn = function () {
@@ -631,8 +631,8 @@
       '<span class="pmChipD">عرض على الخريطة</span><span class="pmChipD" onclick="pmModels()">نموذج المنازل</span>' +
       '<button onclick="premSnd(\'chime\')" style="' + B + ';width:100%;margin-top:10px">اطلب التفاصيل</button></div>';
   }
-  function pmZoneRows(k, zo, rows) {
-    return '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + rows.length + ' منطقة مسجلة في هذا القسم</div>' + rows.map(function (z, i) {
+  function pmZoneRows(k, zo, rows, hdr) {
+    return (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>') + rows.map(function (z, i) {
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
       var rt = mm ? ([3, 6, 7, 8, 9, 10].indexOf(zn2) > -1 ? 'فيلات متميز' : ((zn2 >= 11 && zn2 <= 17) || (zn2 >= 37 && zn2 <= 44)) ? 'أراضي متميز (تحت الترفيق)' : '—') : (z.a ? Number(z.a).toLocaleString('ar-EG') + ' م²' : '—');
       if (k === 'services' || k === 'malls_open' || k === 'parks') return pmPlaceCard(k, z, zo.indexOf(z), i);
@@ -660,7 +660,7 @@
       }).join('');
     }
     var rows = zo.filter(function (z) { return pmCatOf(z.n) === 'malls_open' && (!q || (z.n || '').indexOf(q) > -1); });
-    html += pmZoneRows('malls_open', zo, rows);
+    html += pmZoneRows('malls_open', zo, rows, q ? (rows.length ? rows.length + ' مول مطابق للبحث' : false) : undefined);
     e.innerHTML = (q && !sm.length && !rows.length) ? '<div style="padding:14px;text-align:center;color:#94a3b8">لا توجد نتائج مطابقة — جرّب اسم محل أو مول آخر</div>' : html;
   };
   window.premCat = function (k) {
