@@ -162,9 +162,24 @@
     var parts = [];
     if (!known.need) parts.push('إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، فيلا، محل)');
     if (!known.budget) parts.push('ميزانيتك تقريباً كام');
-    if (parts.length) return 'قولي ' + parts.join(' و') + ' وأنا أدورلك.';
-    if (!state.haveContact) return 'ابعتلي اسمك ورقم موبايلك علشان فريق الأستاذ محمد يتواصل معاك.';
+    var ask = parts.length ? 'قولي ' + parts.join(' و') : '';
+    if (!state.haveContact && !known.phone) {
+      var c = 'سيب اسمك ورقم موبايلك علشان فريق الأستاذ محمد يتواصل معاك';
+      if (ask) return ask + '، و' + c + '.';
+      return 'علشان فريق الأستاذ محمد يقدر يتواصل معاك، ' + c + '.';
+    }
+    if (ask) return ask + ' وأنا أدورلك.';
     return 'أقدر أساعدك في حاجة تانية؟';
+  }
+  /* اسم لوحده من غير كلمات مفتاحية: لما الزائر يرد على سؤال الاسم والرقم */
+  function bareName(raw) {
+    var s = String(raw || '').replace(/[^\u0600-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (s.length < 3 || s.length > 40) return null;
+    var w = s.split(' ');
+    if (w.length > 4) return null;
+    if (/(عايز|عاوز|محتاج|بدور|بادور|ابحث|ببحث|ميزاني|بكام|فين|عندك|عندكم|متاح|عرض|عروض|اسعار|سعر|معاين|حجز|تواصل|اكلم|كلمني|اتصال|مسجل|متسجل|شكرا|تمام|ماشي|حاضر|اهلا|مرحب|سلام|ازيك|صباح|مساء|هلا|هاي|هلو|رقم|موبايل|تليفون|تلفون|جوال|اسمي|اسمى|انا|أنا|لو سمحت|من فضلك|ايوه|ايه|إيه|كام|اوكي|حلو|جميل|كويس)/.test(s)) return null;
+    if (detectCat(s) || parseBudget(s) || parseArea(s) || parseLoc(s)) return null;
+    return s;
   }
   function detectName(raw) {
     var m = String(raw).match(/(?:اسمي|اسمى|انا|أنا)\s+([^\d،,.]{2,30}?)(?=\s+(?:و|رقم)|\s*[،,.\d]|$)/);
@@ -215,7 +230,7 @@
     rpc('chat_start', { p_session: sessionId, p_visitor: visitorId, p_name: null, p_phone: null });
   }
 
-  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. قولي إنت محتاج إيه (أرض، شقة، كمبوند، محل...) وميزانيتك تقريباً، وأنا أعرضلك المتاح عندنا.';
+  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. علشان فريقنا يقدر يتواصل معاك، اكتبلي اسمك ورقم موبايلك الأول 📱 وعلى طول قولي إنت محتاج إيه (أرض، شقة، كمبوند، محل...) وميزانيتك تقريباً وأنا أعرضلك المتاح عندنا.';
 
   function openChat() {
     el.panel.classList.add('open'); el.tease.style.display = 'none';
@@ -275,6 +290,7 @@
     /* رقم موبايل في الرسالة: تسجيل وتأكيد */
     if (phone) {
       var nm = detectName(raw);
+      if (!nm) nm = bareName(String(raw).replace(/[0-9٠-٩+]/g, ' '));
       if (nm) out.name = nm;
       known.phone = phone; if (out.name) known.name = out.name;
       saveKnown(); setUnclear(0);
@@ -319,6 +335,17 @@
 
     var st = smallTalk(t);
     if (st) { setUnclear(0); out.text = st; return out; }
+
+    /* الزائر بيبعت اسمه (رداً على سؤال البوت عن الاسم والرقم في أول الشات) */
+    if (!state.haveContact && !known.phone && !known.name) {
+      var bn = detectName(raw) || bareName(raw);
+      if (bn) {
+        known.name = bn; saveKnown(); setUnclear(0);
+        rpc('request_contact', { p_session: sessionId, p_name: bn, p_phone: null });
+        out.text = 'تمام يا أستاذ ' + bn + ' 🌹 ابعتلي رقم موبايلك علشان فريق الأستاذ محمد يتواصل معاك، وقولي كمان إنت محتاج إيه وميزانيتك تقريباً.';
+        return out;
+      }
+    }
 
     /* العميل بيقول إن اسمه أو رقمه مسجل عندنا */
     if (regdClaim(t)) {
