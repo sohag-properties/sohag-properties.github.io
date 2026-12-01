@@ -713,6 +713,7 @@
   };
   var PM_CLASS = {
     hidden: { t: '', d: '', ic: '', rt: '' },
+    svc: { t: 'خدمات', d: '', ic: '', rt: '' },
     prime_plus: { t: 'أراضي أكثر تميزا', d: 'النخيل وبيت الوطن وأمثالها', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزا' },
     villas_srv: { t: 'فيلات متميز — مرفق', d: 'مجاورات الفيلات المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'فيلات متميز مرفق' },
     villas_unsrv: { t: 'فيلات متميز — غير مرفق', d: 'تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'تحت الترفيق' },
@@ -734,6 +735,7 @@
     if (/طرح مسكن/.test(n)) return 'hidden';
     if (/^حديقة - النخيل$/.test(n)) return 'hidden';
     if (/^منطقة الـ 127 فدان$/.test(n)) return 'prime_plus';
+    if (/^خدمات منطقة 127 فدان/.test(n)) return 'svc';
     if (/بيت الوطن الحي الثامن - بلوك/.test(n)) return 'hidden';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
