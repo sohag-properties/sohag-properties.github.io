@@ -473,6 +473,13 @@
     '.pmSvc{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #c9a24a44;border-radius:14px;background:linear-gradient(160deg,#14264a,#0e1c34);margin:9px 0;animation:pmIn .5s ease both,pmCatGlow 2.8s ease-in-out infinite}' +
     '.pmSvcPh{width:76px;height:76px;border-radius:12px;border:1.5px dashed #c9a24a77;background:radial-gradient(circle at 40% 30%,#1b3257,#0b1626);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:#93a7c2;font-weight:800;line-height:1.5;flex:none}' +
     '.pmSvcLoc{background:linear-gradient(135deg,#f6d976,#c9971f);color:#0b1626;border:none;font-family:inherit;font-weight:900;font-size:11.5px;padding:7px 12px;border-radius:99px;cursor:pointer;margin-top:7px}' +
+    '@keyframes pmShimmer{to{background-position:200% center}}' +
+    '@keyframes pmTw{0%,100%{opacity:.12}50%{opacity:.85}}' +
+    '@keyframes pmDraw2{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}' +
+    '@keyframes pmEnterGlow{0%,100%{box-shadow:0 10px 30px -8px #c9a24a99,0 0 0 0 #e6c36a55}50%{box-shadow:0 10px 30px -8px #c9a24a99,0 0 0 12px #e6c36a00}}' +
+    '@keyframes pmDoorL{to{transform:translateX(-102%)}}' +
+    '@keyframes pmDoorR{to{transform:translateX(102%)}}' +
+    '.pmEnter{position:relative;display:block;width:100%;background:linear-gradient(120deg,#b8862b,#f3d77a 50%,#b8862b);background-size:200% auto;color:#0b1626;font-family:inherit;font-weight:900;font-size:16.5px;padding:15px;border-radius:16px;border:0;cursor:pointer;animation:pmShimmer 3.2s linear infinite,pmEnterGlow 2.6s ease-in-out infinite}' +
     '@media (prefers-reduced-motion:reduce){.pmCat,.pmRow,.pmRing2c::before,.pmKV b,.pmCat::after{animation:none!important}}';
     document.head.appendChild(st); }
   function pmAC() { try { if (!window.__pmAC) window.__pmAC = new (window.AudioContext || window.webkitAudioContext)(); if (window.__pmAC.state === 'suspended') window.__pmAC.resume(); return window.__pmAC; } catch (e) { return null; } }
@@ -545,6 +552,36 @@
   function pmCatCard(n, k, t, d) { return '<div class="pmCat" style="animation-delay:' + (n * 0.14) + 's,' + (n * 0.5) + 's,' + (n * 0.3) + 's" onclick="premCat(\'' + k + '\')"><span class="pmNum">' + n + '</span><div class="pmRing2c">' + PM_IC[k] + '</div><div style="font-weight:900;font-size:15.5px;color:#f2e3ac">' + t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px;line-height:1.6">' + d + '</div></div>'; }
   window.premHome = function () {
     premCss(); pmHomeCss(); window.premSnd('whoosh');
+    var stars = '';
+    var sp = [[12, 18], [82, 12], [30, 38], [68, 30], [18, 62], [88, 55], [45, 10], [55, 72]];
+    for (var si = 0; si < sp.length; si++)
+      stars += '<span style="position:absolute;left:' + sp[si][0] + '%;top:' + sp[si][1] + '%;width:3px;height:3px;border-radius:50%;background:#f6d976;animation:pmTw ' + (2 + (si % 3)) + 's ' + (si * 0.35) + 's ease-in-out infinite"></span>';
+    shell('<div style="position:relative;overflow:hidden;border-radius:22px;border:1px solid #c9a24a88;background:radial-gradient(circle at 50% 16%,#1d3a66,#0a1322 74%);padding:36px 16px 26px;text-align:center;box-shadow:0 18px 50px -18px #000,inset 0 0 70px #c9a24a14">' + stars +
+      '<div style="position:relative;width:176px;height:200px;margin:0 auto">' +
+      '<svg width="176" height="200" viewBox="0 0 176 200" fill="none" style="display:block">' +
+      '<path d="M22 186 L22 92 Q22 18 88 18 Q154 18 154 92 L154 186" stroke="#e6c36a" stroke-width="2.6" style="stroke-dasharray:520;animation:pmDraw2 1.5s .2s ease forwards;stroke-dashoffset:520;filter:drop-shadow(0 0 6px #e6c36a88)"/>' +
+      '<path d="M36 186 L36 96 Q36 32 88 32 Q140 32 140 96 L140 186" stroke="#c9a24a77" stroke-width="1.4" style="stroke-dasharray:520;animation:pmDraw2 1.5s .55s ease forwards;stroke-dashoffset:520"/>' +
+      '<circle cx="22" cy="188" r="4" fill="#e6c36a"/><circle cx="154" cy="188" r="4" fill="#e6c36a"/></svg>' +
+      '<div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:56px;animation:pmZoom .9s .9s ease both,pmGlow 1.8s 1.8s infinite">👑</div></div>' +
+      '<div style="font-weight:900;font-size:27px;margin-top:6px;background:linear-gradient(90deg,#8a6a24,#f6d976 45%,#fff3c4 50%,#f6d976 55%,#8a6a24);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pmShimmer 3.5s linear infinite">سوهاج بريميوم</div>' +
+      '<div style="color:#cbd5e1;font-size:13px;margin-top:5px;letter-spacing:.3px">بوابة خرائط سوهاج الجديدة</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;margin:16px 8px 18px"><span style="flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a24a)"></span><span style="color:#e6c36a;font-size:11px">◆</span><span style="flex:1;height:1px;background:linear-gradient(90deg,#c9a24a,transparent)"></span></div>' +
+      '<button class="pmEnter" onclick="premGateIn()">افتح بوابة الخرائط 👑</button>' +
+      '<div style="color:#93a7c2;font-size:11.5px;margin-top:12px">أراضي • مولات تجارية • خدمات — كل أماكن المدينة</div></div>' +
+      '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'سوهاج بريميوم');
+  };
+  window.premGateIn = function () {
+    window.premSnd('chime');
+    premCats();
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex';
+    d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorL 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>' +
+      '<div style="flex:1;background:linear-gradient(255deg,#0d1a30,#16294a);border-right:2px solid #e6c36a;animation:pmDoorR 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1250);
+  };
+  window.premCats = function () {
+    premCss(); pmHomeCss();
     shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px">أقسام البرايم</div><div style="font-size:12px;color:#cbd5e1">كل قسم لوحده — اختار اللي محتاجه</div></div>' +
       '<div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px">' +
       pmCatCard(1, 'lands', 'الأراضي', 'مرفقة ومتميزة / غير مرفقة<br>المجاورة ثم القطعة') +
@@ -569,7 +606,7 @@
     shell('<div style="' + C + '"><div style="font-weight:900">' + T[k] + '</div><div style="font-size:12px;color:#cbd5e1">' + (k === 'lands' ? 'البيانات من التقسيم الرسمي المعتمد — الخريطة للوصول للموقع فقط' : 'صورة المكان والموقع فقط — بدون مساحات') + '</div></div>' +
       (k === 'lands' ? '<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px;font-size:13px">فلترة الأراضي</div><span class="pmChipD" onclick="premSnd(\'chime\')">مرفقة ومتميزة</span><span class="pmChipD" onclick="premSnd(\'chime\')">غير مرفقة</span><div style="font-size:11px;color:#94a3b8;margin-top:8px">ثم المجاورة ثم القطعة — شكل كارت القطعة (مثال):</div>' + pmPlotCard() + '</div>' : '') +
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
-      '<div style="' + C + ';margin-top:8px"><button onclick="premHome()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', T[k]);
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', T[k]);
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
       var zo = (D && D.zo) || []; var rows = zo.filter(function (z) { return pmCatOf(z.n) === k; });
       var e = document.getElementById('pmZList'); if (!e) return;
