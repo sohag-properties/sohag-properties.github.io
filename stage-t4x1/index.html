@@ -5637,7 +5637,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 <script src="chat.js?v=10"></script>
 <script src="../admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){
-var APP_V='stage-v86';
+var APP_V='stage-v87';
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
 reg.update();setInterval(function(){reg.update();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
@@ -5710,7 +5710,18 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var m = document.getElementById(id);
       if (m) obs.observe(m, { attributes: true, attributeFilter: ['class'] });
     });
-    try { if (!(history.state && (history.state.nav === 'armed' || history.state.co))) { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'armed' }, ''); } } catch (_) {}
+    var exitNoApk = false;
+    try {
+      var qs = new URLSearchParams(location.search);
+      if (qs.get('apk') === '2') localStorage.setItem('sohagApkExit', '1');
+      exitNoApk = qs.has('exit-noapk');
+    } catch (_) {}
+    if (exitNoApk) {
+      try { localStorage.setItem('exitGuide', '1'); } catch (_) {}
+      setTimeout(function(){ try { history.go(-2); } catch (_) {} }, 250);
+    } else {
+      try { if (!(history.state && (history.state.nav === 'armed' || history.state.co))) { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'armed' }, ''); } } catch (_) {}
+    }
   });
   if (typeof window.switchTab === 'function' && !window.switchTab.__navWrapped) {
     var origSwitchTab = window.switchTab;
@@ -5726,6 +5737,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     window.switchTab = wrapped;
   }
   window.addEventListener('popstate', function(ev){
+    try { if (localStorage.getItem('exitGuide') === '1') { localStorage.removeItem('exitGuide'); return; } } catch (_) {}
     if (window.__coBack && window.__coBack()) return;
     if (window.__wsBack && window.__wsBack()) return;
     if (window.__instBack && window.__instBack()) return;
@@ -5746,6 +5758,24 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       }
     } finally { navApplying = false; }
   });
+  function showExitGuideOverlay() {
+    var g = document.getElementById('exitGuideOverlay');
+    if (!g) {
+      g = document.createElement('div');
+      g.id = 'exitGuideOverlay';
+      g.className = 'fixed inset-0 flex flex-col items-center justify-center p-6 text-center';
+      g.style.cssText = 'z-index:2147483001;background:#0b1626;color:#fff;';
+      g.innerHTML = '<div class="font-black" style="font-size:22px;color:#e6c36a">للخروج من التطبيق</div>'
+        + '<div class="font-bold" style="font-size:17px;line-height:2;margin-top:14px;color:#fff">اضغط زرار الرجوع في الموبايل مرة واحدة</div>'
+        + '<button id="exitGuideStay" class="rounded-xl text-sm font-black cursor-pointer" style="margin-top:28px;padding:12px 28px;background:#0f2744;color:#fff;border:2px solid #c9a24a">البقاء في التطبيق</button>';
+      document.body.appendChild(g);
+      g.querySelector('#exitGuideStay').addEventListener('click', function(){
+        g.classList.add('hidden');
+        try { history.pushState({ nav: 'armed' }, ''); } catch (_) {}
+      });
+    }
+    g.classList.remove('hidden');
+  }
   function showExitConfirmModal() {
     var m = document.getElementById('exitConfirmModal');
     if (!m) {
@@ -5762,10 +5792,18 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       document.body.appendChild(m);
       m.querySelector('#exitConfirmYes').addEventListener('click', function(){
         m.classList.add('hidden');
-        navSkipPop = true;
         try { window.close(); } catch (_) {}
-        try { history.back(); } catch (_) {}
-        setTimeout(function(){ navSkipPop = false; if (!document.hidden && typeof showToast === 'function') showToast('اضغط رجوع مرة كمان للخروج'); }, 700);
+        var hasNativeExit = false;
+        try { hasNativeExit = (localStorage.getItem('sohagApkExit') === '1'); } catch (_) {}
+        if (hasNativeExit) {
+          try {
+            var fb = location.origin + location.pathname + '?exit-noapk=1';
+            location.href = 'intent://exit#Intent;scheme=sohag-exit;package=io.github.sohag_properties.twa;S.browser_fallback_url=' + encodeURIComponent(fb) + ';end';
+          } catch (_) {}
+          setTimeout(function(){ if (!document.hidden) showExitGuideOverlay(); }, 1200);
+        } else {
+          showExitGuideOverlay();
+        }
       });
       m.querySelector('#exitConfirmNo').addEventListener('click', function(){
         m.classList.add('hidden');
@@ -6395,7 +6433,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=86"></script>
+<script src="premium.js?v=87"></script>
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
