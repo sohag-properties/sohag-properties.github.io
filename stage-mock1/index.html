@@ -5708,10 +5708,11 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     wrapped.__navWrapped = true;
     window.switchTab = wrapped;
   }
-  window.addEventListener('popstate', function(){
+  window.addEventListener('popstate', function(ev){
     if (window.__coBack && window.__coBack()) return;
     if (window.__wsBack && window.__wsBack()) return;
     if (window.__instBack && window.__instBack()) return;
+    if (window.__pmBack && window.__pmBack(ev)) return;
     if (navSkipPop) { navSkipPop = false; return; }
     var top = navStack.pop();
     navApplying = true;
@@ -6377,7 +6378,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=66"></script>
+<script src="premium.js?v=111"></script>
 <style id="stage-topicons">
 /* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
 #premBtn,#coBtn,#tab-opportunity,button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
@@ -6397,6 +6398,10 @@ nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawe
 #hdrMain #premBtn,#hdrMain #tab-opportunity,#hdrMain button[onclick="openDemandAlertModal()"],#hdrMain button[onclick="toggleThemePaletteDropdown()"]{width:100%!important;max-width:none!important;min-width:0!important}
 nav.ic-closed #coBtn,nav.ic-closed .tab-btn,nav.ic-closed .tab-btn:not(.hidden){display:none!important}
 </style>
+<audio id="introPrime" src="audio/intro_prime_calm.mp3" preload="auto"></audio>
+<script>
+(function(){var played=false;window.__introPrime=function(){try{if(sessionStorage.getItem('intro_prime_played'))return;var a=document.getElementById('introPrime');if(!a)return;a.volume=0.5;sessionStorage.setItem('intro_prime_played','1');var p=a.play();if(p&&p.catch)p.catch(function(){try{sessionStorage.removeItem('intro_prime_played');}catch(e){}});}catch(e){}};})();
+</script>
 <script src="stage-sync.js?v=1"></script><script src="stage-voice.js?v=1"></script>
 
 <script src="updategate.js?v=1"></script>
