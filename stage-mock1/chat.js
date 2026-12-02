@@ -464,8 +464,8 @@
     setTimeout(function () {
       if (typeof isAdminMode !== 'undefined' && isAdminMode) return;
       if (el.panel.classList.contains('open')) return;
-      if (!state.msgs.length) openChat();      /* أول زيارة: يفتح ويرحب */
-      else { el.tease.style.display = 'block'; setTimeout(function () { el.tease.style.display = 'none'; }, 9000); }
+      /* أول زيارة: بابل ترحيب صغيرة بس جنب الزر — من غير فتح (طلب المالك 2026-12-03) */
+      el.tease.style.display = 'block'; setTimeout(function () { el.tease.style.display = 'none'; }, 9000);
     }, 2500);
   }
 
