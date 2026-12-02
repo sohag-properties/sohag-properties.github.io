@@ -146,7 +146,19 @@ select.fin{cursor:pointer}
 .newsc .dt{color:var(--gold);font-size:11px;font-weight:800;margin-bottom:4px}
 .calcbox{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .soldov{position:absolute;top:10px;left:10px;background:#b91c1c;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;z-index:2}
+
+.fcwrap{animation:cardIn 2s cubic-bezier(.16,1,.3,1) backwards;animation-delay:var(--cd,0s)}
+.feat .fcwrap{min-width:252px;max-width:272px;scroll-snap-align:start;display:flex}
+.feat .fcwrap>article{flex:1}
+.fgrid .fcwrap{min-width:0;display:flex}
+.fgrid .fcwrap>article{flex:1}
+nav a.addb{display:flex;align-items:center;justify-content:center}
+nav a.addb .pl{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e6c36a,#c9a24a);color:#0b1626;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-26px;box-shadow:0 6px 18px rgba(201,162,74,.45),0 0 0 4px var(--bg,#0b1626);transition:transform .2s;line-height:1;padding-bottom:4px}
+nav a.addb:active .pl{transform:scale(.92)}
 </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={corePlugins:{preflight:false},theme:{extend:{fontFamily:{cairo:['Cairo','sans-serif']},colors:{navy:{700:'#1e3a5f',800:'#152a45',900:'#0f1f35',950:'#091322'},gold:{300:'#fde047',400:'#facc15',500:'#eab308',600:'#ca8a04'}}}}};</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 <div class="demo">نسخة تجريبية — معاينة التصميم الجديد بنفس ترتيب النسخة الحالية</div>
@@ -280,32 +292,11 @@ select.fin{cursor:pointer}
   <div id="newsBody"></div>
 </div>
 
-<div id="vdash" class="view">
-  <div class="sec-t">لوحة التحكم<a href="#" onclick="toast('تصدير تقرير — قريباً');return false">تصدير تقرير ←</a></div>
-  <div class="dash">
-    <div class="dc"><div class="ic">🏷️</div><b id="dProps">—</b><span>عرض متاح</span></div>
-    <div class="dc"><div class="ic">💰</div><b id="dVal">—</b><span>إجمالي القيمة (مليون ج.م)</span></div>
-    <div class="dc"><div class="ic">🗺️</div><b>٦٧</b><span>مجاورة مرسومة</span></div>
-    <div class="dc"><div class="ic">👑</div><b>٢٢٫٧ ألف</b><span>قطعة بمواصفات الكاد</span></div>
-  </div>
-  <div class="sec-t">توزيع العروض بالأقسام</div>
-  <div style="padding:0 14px" id="dBars"></div>
-  <div class="sec-t">إجراءات سريعة</div>
-  <div class="dact">
-    <div class="da" onclick="toast('إضافة عرض — قريباً')"><span class="ic">➕</span>إضافة عرض</div>
-    <div class="da" onclick="toast('إدارة الصور — قريباً')"><span class="ic">🖼️</span>الصور</div>
-    <div class="da" onclick="toast('الأخبار — قريباً')"><span class="ic">📢</span>الأخبار</div>
-    <div class="da" onclick="toast('المشتركين — قريباً')"><span class="ic">👑</span>المشتركين</div>
-    <div class="da" onclick="toast('النسخ الاحتياطي — قريباً')"><span class="ic">💾</span>نسخة احتياطية</div>
-    <div class="da" onclick="toast('الإعدادات — قريباً')"><span class="ic">⚙️</span>الإعدادات</div>
-  </div>
-</div>
-
 <nav>
   <a href="#" class="on" id="nv1" onclick="goTab('latest');return false"><span class="ic">🏠</span>الرئيسية</a>
   <a href="#" onclick="toggleDrawer();return false"><span class="ic">▦</span>الأقسام</a>
+  <a href="#" class="addb" onclick="openClientSubmitModal();return false" title="أضف عقارك"><span class="pl">+</span></a>
   <a href="#" id="nv3" onclick="go('map');return false"><span class="ic">🗺️</span>الخريطة</a>
-  <a href="#" id="nv4" onclick="go('dash');return false"><span class="ic">📊</span>التحكم</a>
   <a href="https://wa.me/201112303616" target="_blank" rel="noopener"><span class="ic">💬</span>تواصل</a>
 </nav>
 <a class="waf" href="https://wa.me/201112303616" target="_blank" rel="noopener">💬</a>
@@ -330,20 +321,23 @@ function setT(t){document.documentElement.setAttribute('data-theme',t);tgl.textC
 tgl.onclick=function(){setT(document.documentElement.getAttribute('data-theme')==='night'?'day':'night')};
 try{setT(localStorage.getItem('mockTheme')||'night')}catch(e){}
 var CN={lands:'الأراضي',apartments:'الوحدات السكنية',compounds:'وحدات الكمبوندات',houses:'المنازل والفيلات',malls:'المولات التجارية',factories:'المصانع والمخازن'};
-var CI={latest:'🔥',lands:'🗺️',apartments:'🏢',compounds:'🏙️',houses:'🏡',malls:'🏪',factories:'🏭',citymap:'🗺️',landmarks:'🏛️',news:'📰'};
+var CI={latest:'🔥',lands:'🗺️',apartments:'🏢',compounds:'🏙️',houses:'🏡',malls:'🏪',factories:'🏭',citymap:'🗺️',landmarks:'🏛️',news:'📰',wholesale:'🏪',inst:'🏢',companies:'🏢'};
 var TABS=[['opportunity','⚡','فرصة'],['calculator','🧮','حاسبة الميزانية'],['latest','🔥','أحدث العروض'],['lands','🗺️','الأراضي'],['apartments','🏢','الوحدات السكنية'],['compounds','🏙️','وحدات الكمبوندات'],['houses','🏡','المنازل والفيلات'],['malls','🏪','المولات التجارية'],['factories','🏭','المصانع والمخازن'],['citymap','🗺️','خريطة المدينة'],['landmarks','🏛️','المعالم'],['news','📰','أخبار الجهاز']];
-var DRAW=[['latest','أحدث العروض'],['lands','الأراضي'],['apartments','الوحدات السكنية'],['compounds','وحدات الكمبوندات'],['houses','المنازل والفيلات'],['malls','المولات التجارية'],['factories','المصانع والمخازن'],['citymap','خريطة المدينة'],['landmarks','المعالم'],['news','أخبار الجهاز']];
+var DRAW=[['latest','أحدث العروض'],['lands','الأراضي'],['apartments','الوحدات السكنية'],['compounds','وحدات الكمبوندات'],['houses','المنازل والفيلات'],['malls','المولات التجارية'],['factories','المصانع والمخازن'],['wholesale','سوق الجملة'],['inst','وحدات سكنية بالتقسيط'],['companies','الشركات داخل المدينة'],['citymap','خريطة المدينة'],['landmarks','المعالم'],['news','أخبار الجهاز']];
 var SUBCATS=['أراضي متميز — مرفقة وخالصة الأقساط','أراضي متميز — غير مرفقة / تحت الترفيق','أراضي بيت الوطن — أكثر تميزاً','أراضي بيت الوطن — الحي الثامن','أراضي بيت الوطن','أراضي أكثر تميزاً — منطقة النخيل','أراضي الإسكان المتوسط — غير مرفقة','أراضي الإسكان الاجتماعي والمتوسط — مرفقة','الإسكان الاجتماعي','المستثمر الصغير','إسكان متميز فيلات','وحدات الإسكان المتوسط بالمجاورات','شركة ABC العقارية','شركة ابني','شركة حراء','شركة سيدرا','كمبوندات أخرى','منازل الإسكان الاجتماعي والمتوسط','منازل الإسكان المتميز والفيلات','المنازل الأكثر تميزاً','محلات تجارية','مكاتب إدارية','عيادات طبية','مصانع المنطقة الصناعية','المخازن'];
 var NEWS=[['أعمال الترفيق','متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة'],['عرض جديد','قطعة أرض متميزة ناصية على شارع رئيسي بمجاورة 8 (مجاورة 8 - 460م²)'],['عرض جديد','شقة سوبر لوكس 165م بكمبوند جاردن سيتي 4 (مجاورة 1 - كمبوند جاردن سيتي 4 - 165م²)'],['عرض جديد','محل تجاري 45م بالدور الأرضي واجهة رئيسية بالداون تاون (الداون تاون (Downtown) - 45م²)']];
 function egp(n){return Number(n||0).toLocaleString('ar-EG')}
 function toast(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:110px;right:50%;transform:translateX(50%);background:var(--nav);color:var(--ink);border:1px solid var(--gold2);border-radius:14px;padding:10px 18px;font-size:12.5px;font-weight:800;z-index:99;animation:fadeUp .3s both';document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
 function go(v){document.querySelectorAll('.view').forEach(function(x){x.classList.remove('show')});var el=document.getElementById('v'+v);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('on')});
- var nv={home:'nv1',map:'nv3',dash:'nv4'}[v];if(nv)document.getElementById(nv).classList.add('on');
+ var nv={home:'nv1',map:'nv3'}[v];if(nv)document.getElementById(nv).classList.add('on');
  if(v==='map')setTimeout(function(){try{window.cityMapInit&&cityMapInit()}catch(e){}},60);
  if(v==='pmap')setTimeout(initMap,60);
  reveal();
 }
 function goTab(k){
+ if(k==='wholesale'){closeDrawer();try{wsOpen()}catch(e){}return}
+ if(k==='inst'){closeDrawer();try{instOpen()}catch(e){}return}
+ if(k==='companies'){closeDrawer();try{coOpen()}catch(e){}return}
  if(k==='latest')go('home');
  else if(k==='citymap')go('map');
  else if(k==='opportunity')go('opp');
@@ -363,10 +357,9 @@ document.getElementById('fSub').innerHTML='<option value="">كل التصنيف�
 document.getElementById('tick').innerHTML=(NEWS.map(function(n){return (n[0]==='عرض جديد'?'🏢 ':'📰 ')+n[1]}).join('&nbsp;&nbsp;★&nbsp;&nbsp;')+'&nbsp;&nbsp;★&nbsp;&nbsp;').repeat(2);
 document.getElementById('cats').innerHTML=DRAW.map(function(t,i){return '<div class="cat" style="--cd:'+(i*0.12)+'s" onclick="goTab(\''+t[0]+'\')"><div class="ic">'+CI[t[0]]+'</div><div class="nm">'+t[1]+'</div></div>'}).join('');
 function card(p,i){
- var img=(p.images&&p.images[0])||'';
- return '<div class="fc" style="--cd:'+((i||0)*0.18)+'s"><div class="vrf">✓ موثّق</div>'+(p.sold?'<div class="soldov">تم البيع</div>':'')+(img?'<img src="'+img+'" loading="lazy">':'')+'<div class="bd"><div class="tt">'+(p.title||'عرض')+'</div><div class="meta">'+(p.area?'<span class="chip">'+egp(p.area)+' م²</span>':'')+(p.subcategory?'<span class="chip">'+p.subcategory+'</span>':'')+'</div><div class="price">'+egp(p.totalPrice)+' ج.م</div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/201112303616?text='+encodeURIComponent('أستفسر عن: '+(p.title||''))+'">تواصل واتساب</a></div></div>'
+ return '<div class="fcwrap" style="--cd:'+((i||0)*0.18)+'s">'+createPropertyCardHTML(p)+'</div>'
 }
-var PROPS=[];
+var PROPS=[];Object.defineProperty(window,'properties',{get:function(){return PROPS}});
 function renderHome(){
  var h='';
  h+='<div class="sec-t rv">🔥 أحدث العروض<a href="#" onclick="goTab(\''+(PROPS[0]?CAT0(PROPS[0]):'lands')+'\');return false">'+egp(PROPS.length)+' عرض ←</a></div>';
@@ -427,20 +420,10 @@ function renderNews(){
  document.getElementById('newsBody').innerHTML=NEWS.map(function(n,i){return '<div class="newsc" style="--cd:'+(i*0.2)+'s"><div class="dt">'+(n[0]==='عرض جديد'?'🏢 عرض جديد':'📰 أخبار الترفيق')+'</div>'+n[1]+'</div>'}).join('');
 }
 renderNews();
-function renderDash(){
- document.getElementById('dProps').textContent=egp(PROPS.length);
- document.getElementById('dVal').textContent=(PROPS.reduce(function(a,p){return a+(+p.totalPrice||0)},0)/1e6).toLocaleString('ar-EG',{maximumFractionDigits:1});
- var byCat={};PROPS.forEach(function(p){byCat[p.category]=(byCat[p.category]||0)+1});
- var mx=Math.max.apply(0,Object.keys(byCat).map(function(k){return byCat[k]}));
- document.getElementById('dBars').innerHTML=Object.keys(byCat).map(function(k){
-  return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>'+(CN[k]||k)+'</span><span style="color:var(--gold)">'+egp(byCat[k])+'</span></div><div class="bar"><i style="width:0" data-w="'+(byCat[k]/mx*100)+'%"></i></div></div>'
- }).join('');
- setTimeout(function(){document.querySelectorAll('.bar i').forEach(function(i){i.style.width=i.getAttribute('data-w')})},300);
- document.getElementById('stats').innerHTML='<div class="st" onclick="goTab(\'latest\')" style="cursor:pointer"><b>'+egp(PROPS.length)+'</b><span>عرض متاح</span></div>'+Object.keys(byCat).map(function(k){return '<div class="st" onclick="goTab(\''+k+'\')" style="cursor:pointer"><b>'+egp(byCat[k])+'</b><span>'+(CN[k]||k)+'</span></div>'}).join('');
-}
+
 fetch(SUPA+'/rest/v1/public_kv?select=value&key=eq.abuelhamd_properties',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).then(function(r){return r.json()}).then(function(d){
  PROPS=(d[0].value||[]).filter(function(p){return !p.hidden});
- renderHome();renderDash();
+ renderHome();
 }).catch(function(){document.getElementById('homeBlocks').innerHTML='<div class="empty">تعذر تحميل العروض</div>'});
 /* ---- map: real CAD polygons over satellite (مجاورة 34 demo) ---- */
 var N={'ب':'بحرية','ق':'قبلية','ش':'شرقية','غ':'غربية'},ORD={'ب':0,'ق':0,'ش':1,'غ':1};
@@ -552,5 +535,2094 @@ function reveal(){document.querySelectorAll('.rv:not(.in)').forEach(function(el)
 addEventListener('scroll',reveal,{passive:true});
 reveal();
 </script>
+  <div id="clientSubmitModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-navy-900 flex items-center gap-2">
+            <i class="fa-solid fa-house-medical text-gold-600"></i> أضف عقارك للبيع عبر مكتبنا
+          </h3>
+          <p class="text-[11px] text-slate-500 font-bold">تُرسل البيانات مباشرة لإدارة سوهاج الجديدة — أ / محمد علي أبوالحمد للمراجعة والنشر</p>
+        </div>
+        <button type="button" onclick="closeClientSubmitModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-black cursor-pointer">×</button>
+      </div>
+
+      <form id="clientSubmitForm" onsubmit="submitClientProperty(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">اسم المالك / مقدم الطلب *</label>
+            <input type="text" id="clientOwnerName" required="" placeholder="الاسم بالكامل" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">رقم الهاتف / واتساب *</label>
+            <input type="tel" id="clientOwnerPhone" required="" placeholder="01xxxxxxxxx" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">القسم *</label>
+            <select id="clientCategory" onchange="onClientCategoryChange()" required="" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="lands">الأراضي</option>
+              <option value="apartments">الوحدات السكنية</option>
+              <option value="compounds">وحدات الكمبوندات</option>
+              <option value="houses">المنازل والفيلات</option>
+              <option value="malls">المولات التجارية</option>
+              <option value="factories">المصانع والمخازن</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">التصنيف *</label>
+            <select id="clientSubcategory" onchange="onClientSubcategoryChange()" required="" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">المجاورة / الموقع *</label>
+            <select id="clientLocation" onchange="onClientLocationChange()" required="" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+            <input type="text" id="clientMallNewName" placeholder="اكتب اسم المول (غير موجود في القائمة)" class="hidden mt-2 w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+          </div>
+        </div>
+
+        <div id="clientLocationHint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl"></div>
+        <div id="clientPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
+          <label class="block text-[11px] font-black text-amber-900">نوع القطعة (مجاورات ٢٦ إلى ٣٥) *</label>
+          <select id="clientPlotClass" onchange="plotClassChanged('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختر: متوسط أو اجتماعي —</option><option value="medium">متوسط</option><option value="social">اجتماعي خالص الأقساط</option></select>
+          <div id="clientPlotClassNote" class="hidden text-[11px] font-black text-emerald-800">القطعة الاجتماعية خالصة الأقساط بالكامل.</div>
+        </div>
+
+        <!-- ==================== القسم الموحد للوحدات السكنية للعميل (مرتب بدون تكرار) ==================== -->
+        <div id="clientUnifiedApartmentSection" class="hidden bg-sky-50/90 border-2 border-sky-400 p-3.5 rounded-2xl space-y-3">
+          <div class="text-xs font-black text-sky-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-building-circle-check text-sky-600"></i> بيانات الوحدة السكنية (مرتبة بدون تكرار)
+          </div>
+
+          <div id="clientVillaAptMujawaraSelectWrap" class="hidden">
+            <label class="block text-[11px] font-black text-navy-900 mb-1">اختر رقم المجاورة *</label>
+            <select id="clientVillaAptMujawaraSelect" onchange="onClientVillaAptMujawaraChange()" class="w-full px-3 py-2 bg-white border-2 border-sky-500 rounded-xl text-xs font-black text-navy-900">
+              <optgroup label="المجاورات المتميزة المرفقة">
+                <option value="مجاورة 3">مجاورة 3 (500م)</option>
+                <option value="مجاورة 6">مجاورة 6 (630م)</option>
+                <option value="مجاورة 7">مجاورة 7 (500م)</option>
+                <option value="مجاورة 8">مجاورة 8 (460م)</option>
+                <option value="مجاورة 9">مجاورة 9 (460م)</option>
+                <option value="مجاورة 10">مجاورة 10 (460م)</option>
+              </optgroup>
+              <optgroup label="المجاورات المتميزة تحت الترفيق">
+                <option value="مجاورة 11">مجاورة 11 (500م / 600م)</option>
+                <option value="مجاورة 12">مجاورة 12 (500م)</option>
+                <option value="مجاورة 13">مجاورة 13 (500م)</option>
+                <option value="مجاورة 14">مجاورة 14 (600م)</option>
+                <option value="مجاورة 15">مجاورة 15 (600م)</option>
+                <option value="مجاورة 16">مجاورة 16 (600م)</option>
+                <option value="مجاورة 17">مجاورة 17 (600م)</option>
+                <option value="مجاورة 37">مجاورة 37 (500م)</option>
+                <option value="مجاورة 38">مجاورة 38 (500م)</option>
+                <option value="مجاورة 39">مجاورة 39 (500م)</option>
+                <option value="مجاورة 40">مجاورة 40 (500م)</option>
+                <option value="مجاورة 41">مجاورة 41 (500م)</option>
+                <option value="مجاورة 42">مجاورة 42 (500م)</option>
+                <option value="مجاورة 43">مجاورة 43 (500م)</option>
+                <option value="مجاورة 44">مجاورة 44 (500م)</option>
+              </optgroup>
+              <optgroup label="المجاورات المتوسطة تحت الترفيق">
+                <option value="مجاورة 22">مجاورة 22 (210م)</option>
+                <option value="مجاورة 23">مجاورة 23 (210م)</option>
+                <option value="مجاورة 24">مجاورة 24 (276م)</option>
+                <option value="مجاورة 25">مجاورة 25 (276م)</option>
+                <option value="مجاورة 45">مجاورة 45 (276م)</option>
+                <option value="مجاورة 46">مجاورة 46 (276م)</option>
+                <option value="مجاورة 47">مجاورة 47 (276م)</option>
+                <option value="مجاورة 48">مجاورة 48 (276م)</option>
+                <option value="مجاورة 49">مجاورة 49 (276م)</option>
+              </optgroup>
+              <optgroup label="مجاورات بيت الوطن أكثر تميزاً">
+                <option value="مجاورة 18">مجاورة 18 (500م)</option>
+                <option value="مجاورة 19">مجاورة 19 (500م)</option>
+                <option value="مجاورة 20">مجاورة 20 (500م)</option>
+                <option value="مجاورة 21">مجاورة 21 (500م)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div id="clientVillaApt214SelectWrap" class="hidden">
+            <label class="block text-[11px] font-black text-navy-900 mb-1">اختر قطاع 214 فدان *</label>
+            <select id="clientVillaApt214Select" onchange="onClientVillaAptMujawaraChange()" class="w-full px-3 py-2 bg-white border-2 border-sky-500 rounded-xl text-xs font-black text-navy-900">
+              <option value="214 فدان - الشمالية">214 فدان - الشمالية</option>
+              <option value="214 فدان - الوسطى">214 فدان - الوسطى</option>
+              <option value="214 فدان - الجنوبية">214 فدان - الجنوبية</option>
+            </select>
+          </div>
+          <div id="clientVillaAptAirportSelectWrap" class="hidden">
+            <label class="block text-[11px] font-black text-navy-900 mb-1">اختر طرح شريط المطار *</label>
+            <select id="clientVillaAptAirportSelect" onchange="onClientVillaAptMujawaraChange()" class="w-full px-3 py-2 bg-white border-2 border-sky-500 rounded-xl text-xs font-black text-navy-900">
+              <option value="شريط المطار - الطرح القديم">شريط المطار - الطرح القديم</option>
+              <option value="شريط المطار - طرح بيت الوطن 2024">شريط المطار - طرح بيت الوطن 2024</option>
+            </select>
+          </div>
+
+          <!-- 1. رقم القطعة / العمارة -> 2. رقم الوحدة -> الدور -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">1. رقم القطعة / العمارة *</label>
+              <input type="text" id="clientAptPlotNo" placeholder="مثال: قطعة 45 / عمارة 12" class="w-full px-2.5 py-2 bg-white border border-sky-300 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">2. رقم الوحدة *</label>
+              <input type="text" id="clientAptUnitNo" placeholder="مثال: وحدة 12 / شقة 3" class="w-full px-2.5 py-2 bg-white border border-sky-300 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">الدور</label>
+              <input type="text" id="clientAptFloorNo" placeholder="الأرضي / الأول / الثاني..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            </div>
+          </div>
+
+          <!-- 3. المساحة -> 4. سعر المتر -> 5. نظام الدفع -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">3. المساحة (م²) *</label>
+              <input type="number" id="clientAptAreaInput" oninput="syncClientAptAreaAndPpm('area')" placeholder="165" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-black text-navy-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">4. سعر المتر (ج.م/م²) *</label>
+              <input type="number" id="clientAptPricePerMeter" oninput="syncClientAptAreaAndPpm('ppm')" placeholder="يُحسب تلقائياً أو أدخله" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-navy-900 mb-1">5. نظام الدفع *</label>
+              <select id="clientAptPayMode" onchange="onClientAptPayModeChange()" class="w-full px-2.5 py-2 bg-white border-2 border-emerald-500 rounded-xl text-xs font-black text-navy-900">
+                <option value="cash">كاش بالكامل</option>
+                <option value="installments">بالتقسيط</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 6. احتساب الأقساط والمدة والمقدم (في حالة اختيار نظام الأقساط) -->
+          <div id="clientAptInstallmentsBox" class="hidden bg-white border border-emerald-300 p-2.5 rounded-xl space-y-2">
+            <div class="text-[11px] font-black text-emerald-900">6. تفاصيل التقسيط والمدة والمقدم:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">المقدم (ج.م)</label>
+                <input type="number" id="clientAptDownPayment" oninput="recalcClientAptInstallments()" placeholder="0" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">المدة (عدد السنوات)</label>
+                <input type="number" step="0.5" min="0.5" max="15" id="clientAptInstallmentYears" oninput="recalcClientAptInstallments()" placeholder="مثال: 5" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">نظام التقسيط</label>
+                <select id="clientAptInstallmentFreq" onchange="recalcClientAptInstallments()" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                  <option value="ربع سنوي">ربع سنوي</option>
+                  <option value="نصف سنوي">نصف سنوي</option>
+                  <option value="سنوي">سنوي</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">نوع البيع</label>
+                <select id="clientAptSaleType" onchange="recalcClientAptInstallments()" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                  <option value="new">نظام جديد (من الشركة)</option>
+                  <option value="resale">ريسيل (إعادة بيع)</option>
+                </select>
+              </div>
+              <div data-apt-resale="client" class="hidden">
+                <label class="block text-[11px] font-black text-slate-700 mb-1">عدد الأقساط المدفوعة حتى الآن</label>
+                <input type="number" min="0" id="clientAptPaidCount" oninput="recalcClientAptInstallments()" placeholder="مثال: 4" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-black">
+              <div data-apt-resale="client" class="hidden bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg text-amber-950">المدفوع حتى الآن: <span id="clientAptPaidDisplay">0 ج.م</span></div>
+              <div class="bg-sky-50 border border-sky-200 px-2.5 py-1.5 rounded-lg text-sky-950">عدد الأقساط المتبقية: <span id="clientAptCountDisplay">0 قسط</span></div>
+              <div class="bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-emerald-900">قيمة كل قسط: <span id="clientAptSingleValDisplay">0 ج.م</span></div>
+            </div>
+          </div>
+
+          <!-- بيانات الأقساط (إسكان اجتماعي) -->
+          <div id="clientSocInstBox" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-2.5">
+            <div class="text-[11px] font-black text-amber-900">📋 حالة الوحدة (إسكان اجتماعي) *</div>
+            <select id="clientSocMode" onchange="socRecalc('client')" class="w-full px-2.5 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-black text-navy-900"><option value="">— اختار: كاش أو تقسيط —</option><option value="cash">كاش (خالصة)</option><option value="inst">تقسيط</option></select>
+            <div id="clientSocCashWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت *</label><input type="number" min="0" step="0.5" id="clientSocCashPaid" oninput="socRecalc('client')" placeholder="مثال: 8" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+            <div id="clientSocFields" class="hidden space-y-2.5">
+            <div class="text-[11px] font-black text-amber-900">📋 بيانات الأقساط — منفصلة عن "المطلوب"</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">إجمالي سنين الأقساط</label><input type="number" min="0" step="0.5" id="clientSocTotalYears" oninput="socRecalc('client')" placeholder="مثال: 20" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين اللي اتدفعت</label><input type="number" min="0" step="0.5" id="clientSocPaidYears" oninput="socRecalc('client')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">السنين المتبقية (تلقائي)</label><div id="clientSocRemYears" class="px-2.5 py-2 bg-slate-100 border border-slate-300 rounded-xl text-xs font-black text-navy-900">—</div></div>
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">القسط الشهري الحالي (آخر قسط) (ج.م)</label><input type="number" min="0" id="clientSocMonthly" oninput="socRecalc('client')" placeholder="مثال: 500" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+              <div><label class="block text-[11px] font-black text-slate-700 mb-1">فيه زيادة سنوية؟</label><select id="clientSocIncr" onchange="socRecalc('client')" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"><option value="no">لا</option><option value="yes">نعم</option></select></div>
+              <div id="clientSocPctWrap" class="hidden"><label class="block text-[11px] font-black text-slate-700 mb-1">نسبة الزيادة السنوية (٪)</label><input type="number" min="0" step="0.5" id="clientSocPct" oninput="socRecalc('client')" placeholder="مثال: 10" class="w-full px-2.5 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-navy-900"></div>
+            </div>
+            </div>
+            <div id="clientSocOut"></div>
+          </div>
+
+          <!-- 7. السعر الإجمالي -> 8. موعد الاستلام وحالة التشطيب -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-black text-navy-900 mb-1">7. السعر الإجمالي (ج.م) *</label>
+              <input type="number" id="clientAptTotalPriceMirror" oninput="syncClientAptTotalPriceMirror()" placeholder="يُحسب تلقائياً أو أدخله" class="w-full px-2.5 py-2 bg-white border-2 border-navy-700 rounded-xl text-xs font-black text-navy-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">8. موعد الاستلام *</label>
+              <select id="clientAptDeliveryTime" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+                <option value="استلام فوري">استلام فوري</option>
+                <option value="بعد سنة">بعد سنة</option>
+                <option value="بعد سنتين">بعد سنتين</option>
+                <option value="بعد 3 سنوات">بعد 3 سنوات</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">حالة التشطيب *</label>
+              <select id="clientAptFinishStatus" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+                <option value="على الطوب">على الطوب</option>
+                <option value="نصف تشطيب">نصف تشطيب</option>
+                <option value="تشطيب كامل">تشطيب كامل</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- الحقول العامة لباقي الأقسام (غير الوحدات السكنية) -->
+        <div id="clientGeneralFieldsRow" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label id="clientSecretUnitLabel" class="block text-xs font-black text-slate-700 mb-1">رقم القطعة</label>
+            <input type="text" id="clientSecretNumber" placeholder="رقم القطعة / الوحدة" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">المساحة (م²) *</label>
+            <input type="number" id="clientArea" oninput="mallSync('client','area')" required="" placeholder="500" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">السعر المطلوب (ج.م) *</label>
+            <input type="number" id="clientTotalPrice" oninput="mallSync('client','total')" required="" placeholder="2000000" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">هل السعر قابل للتفاوض؟</label>
+            <select id="clientNegotiable" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="">غير محدد</option>
+              <option value="yes">قابل للتفاوض</option>
+              <option value="no">غير قابل للتفاوض</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- حقول الكمبوند للعميل -->
+        <div id="clientCompoundFields" class="hidden bg-indigo-50/70 border border-indigo-200 p-3 rounded-2xl grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">رقم العمارة</label>
+            <input type="text" id="clientCompBuilding" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">الدور</label>
+            <input type="text" id="clientCompFloor" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">موعد الاستلام</label>
+            <select id="clientCompDelivery" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="فوري">استلام فوري</option>
+              <option value="بعد سنة">بعد سنة</option>
+              <option value="بعد سنتين">بعد سنتين</option>
+              <option value="بعد 3 سنوات">بعد 3 سنوات</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">نظام الأقساط</label>
+            <select id="clientCompFreq" onchange="compSyncInst('client')" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="ربع سنوي">ربع سنوي</option>
+              <option value="نصف سنوي">نصف سنوي</option>
+              <option value="سنوي">سنوي</option>
+              <option value="كاش">كاش</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">نوع البيع</label>
+            <select id="clientCompSaleType" onchange="compSyncInst('client')" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="new">نظام جديد (من الشركة)</option>
+              <option value="resale">ريسيل (إعادة بيع)</option>
+            </select>
+          </div>
+          <div id="clientCompInstGroup" class="col-span-full bg-white/70 border border-indigo-200 rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">المقدم (ج.م)</label>
+              <input type="number" id="clientCompDownPayment" oninput="compSyncInst('client')" placeholder="مثال: 100000" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">مدة التقسيط (سنوات)</label>
+              <input type="number" step="0.5" min="0.5" max="15" id="clientCompYears" oninput="compSyncInst('client')" placeholder="مثال: 4" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            </div>
+            <div data-comp-resale="client" class="hidden">
+              <label class="block text-[11px] font-black text-slate-700 mb-1">عدد الأقساط المدفوعة حتى الآن</label>
+              <input type="number" min="0" id="clientCompPaidCount" oninput="compSyncInst('client')" placeholder="مثال: 4" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            </div>
+            <div id="clientCompTotalNote" class="sm:col-span-3 text-[11px] font-black text-indigo-900"></div>
+          </div>
+        </div>
+
+        <!-- حقول المولات للعميل -->
+        <div id="clientMallFields" class="hidden bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl space-y-3">
+          <div class="text-xs font-black text-amber-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-shop text-amber-600"></i> بيانات المحل التجاري (سعر المتر يتحسب من السعر المطلوب والمساحة)
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">الدور</label>
+              <input type="text" id="clientMallFloor" placeholder="الأرضي / الأول..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (يتحسب تلقائي = السعر ÷ المساحة)</label>
+              <input type="number" id="clientMallPricePerMeter" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">الاستلام *</label>
+              <select id="clientMallDelivery" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+                <option value="استلام فوري">استلام فوري</option>
+                <option value="بعد سنة">بعد سنة</option>
+                <option value="بعد سنتين">بعد سنتين</option>
+                <option value="بعد 3 سنوات">بعد 3 سنوات</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-3">
+              <label class="block text-[11px] font-black text-navy-900 mb-1">نظام الدفع *</label>
+              <select id="clientMallPayMode" onchange="mallRecalc('client')" class="w-full px-2.5 py-2 bg-white border-2 border-emerald-500 rounded-xl text-xs font-black text-navy-900">
+                <option value="cash">كاش بالكامل</option>
+                <option value="installments">بالتقسيط</option>
+              </select>
+            </div>
+          </div>
+          <div id="clientMallSummary" class="bg-navy-900 text-gold-300 rounded-xl px-3 py-2 text-[11px] font-black leading-6"></div>
+          <div id="clientMallInstBox" class="hidden bg-white border border-emerald-300 p-3 rounded-xl space-y-2.5">
+            <div class="text-[11px] font-black text-emerald-900">تفاصيل التقسيط (احتساب تلقائي):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">المقدم (ج.م)</label>
+                <input type="number" id="clientMallDown" oninput="mallRecalc('client')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">الأوفر (اختياري، لإعادة البيع فقط)</label>
+                <input type="number" id="clientMallOver" oninput="mallRecalc('client')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">دورية السداد</label>
+                <select id="clientMallFreq" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+                  <option value="ربع سنوي">ربع سنوي</option>
+                  <option value="نصف سنوي">نصف سنوي</option>
+                  <option value="سنوي">سنوي</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">إجمالي عدد الأقساط</label>
+                <input type="number" min="0" id="clientMallInstTotal" oninput="mallRecalc('client')" placeholder="مثال: 12" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-black text-slate-700 mb-1">الأقساط المدفوعة</label>
+                <input type="number" min="0" id="clientMallInstPaid" oninput="mallRecalc('client')" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-bold">
+              <div class="bg-sky-50 border border-sky-200 px-2.5 py-2 rounded-xl flex items-center justify-between gap-1"><span class="text-sky-900">الأقساط المتبقية:</span><span id="clientMallRemCountDisp" class="font-black text-sky-950">0</span></div>
+              <div class="bg-emerald-50 border border-emerald-300 px-2.5 py-2 rounded-xl flex items-center justify-between gap-1"><span class="text-emerald-900">قيمة القسط:</span><span id="clientMallInstValDisp" class="font-black text-emerald-800">0</span></div>
+              <div class="bg-slate-50 border border-slate-200 px-2.5 py-2 rounded-xl flex items-center justify-between gap-1"><span class="text-slate-600">المبلغ المتبقي:</span><span id="clientMallRemAmtDisp" class="font-black text-navy-900">0</span></div>
+              <div class="bg-amber-50 border border-amber-300 px-2.5 py-2 rounded-xl flex items-center justify-between gap-1"><span class="text-amber-900">المطلوب كاش الآن:</span><span id="clientMallCashNowDisp" class="font-black text-amber-900">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- حقول المصانع للعميل -->
+        <div id="clientFactoryFields" class="hidden bg-slate-100 border border-slate-300 p-3 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">نوع النشاط</label>
+            <input type="text" id="clientFactoryActivity" placeholder="مواد بناء / غذائي / مخزن..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">حالة الإنشاءات</label>
+            <select id="clientFactoryBuildStatus" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="أرض فضاء">أرض فضاء</option>
+              <option value="أساسات وسور">أساسات وسور</option>
+              <option value="جمالون معدني">جمالون معدني</option>
+              <option value="مباني خرسانية كاملة">مباني خرسانية كاملة</option>
+              <option value="تشطيب كامل وجاهز للتشغيل">تشطيب كامل وجاهز للتشغيل</option>
+              <option value="رخصة تشغيل وسجل صناعي">رخصة تشغيل وسجل صناعي</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-slate-700 mb-1">مساحة المباني / الجمالون (م²)</label>
+            <input type="number" id="clientFactoryBuiltArea" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+          </div>
+        </div>
+
+        <div id="client4InstallmentsWrap" class="hidden bg-sky-50 border border-sky-200 p-3 rounded-xl">
+          <label class="block text-xs font-black text-sky-950 mb-1">عدد الأقساط السنوية المدفوعة حتى الآن (من أصل 4 أقساط)</label>
+          <select id="clientPaidInstallmentsCount" class="w-full px-3 py-2 bg-white border border-sky-300 rounded-xl text-xs font-black">
+            <option value="1">مدفوع قسط 1 حتى الآن (متبقي 3 أقساط سنوية)</option>
+            <option value="2">مدفوع قسطين حتى الآن (متبقي قسطين)</option>
+            <option value="3">مدفوع 3 أقساط حتى الآن (متبقي قسط واحد)</option>
+            <option value="4">مدفوع الـ 4 أقساط بالكامل</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">المواصفات الخاصة بالقطعة / العقار *</label>
+          <textarea id="clientNotes" rows="3" required="" placeholder="اكتب كافة المواصفات: الواجهة، الشارع، التميز، حالة السداد..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">إرفاق صور (اختياري)</label>
+          <input type="file" id="clientImagesInput" accept="image/*" multiple="" onchange="handleClientImageUpload(event)" class="w-full text-xs file:ml-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-gold-500 file:text-navy-950 file:font-black">
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">رابط فيديو للعقار (اختياري: فيسبوك / يوتيوب / تيك توك)</label>
+          <input type="url" id="clientVideoUrl" placeholder="https://..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeClientSubmitModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm cursor-pointer">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-black rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+            <i class="fa-solid fa-paper-plane ml-1"></i> إرسال العقار للإدارة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="imageGalleryModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-3 sm:p-4" onclick="if(event.target===this)closeImageGallery()">
+    <div class="bg-navy-950 rounded-3xl max-w-4xl w-full p-3 sm:p-4 border border-slate-700 space-y-3">
+      <div class="flex items-center justify-between text-white gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="galleryTitle" class="text-xs sm:text-sm font-black text-gold-400 truncate">معرض الصور</span>
+          <span id="galleryCounter" class="text-[11px] font-black bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full shrink-0" dir="ltr">1 / 1</span>
+        </div>
+        <button type="button" onclick="if(activeGalleryPropId)sharePropertyToFacebook(activeGalleryPropId)" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0"><i class="fa-brands fa-facebook"></i> شارك على فيسبوك</button>
+        <button type="button" onclick="if(activeGalleryPropId)sharePropertyToWhatsApp(activeGalleryPropId)" class="bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button>
+        <button type="button" onclick="closeImageGallery()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-xl font-black text-slate-200 flex items-center justify-center cursor-pointer shrink-0">×</button>
+      </div>
+      <div id="galleryStage" class="relative flex items-center justify-center bg-black rounded-2xl overflow-hidden h-[58vh] sm:h-[68vh] select-none">
+        <img id="galleryMainImg" referrerpolicy="no-referrer" alt="صورة العقار" class="max-h-full max-w-full object-contain transition-opacity duration-200 hidden" onerror="handleGalleryImageError(this)">
+        <div id="galleryErrorFallback" class="hidden text-center text-slate-300 p-6 space-y-2">
+          <i class="fa-solid fa-image-slash text-3xl text-amber-400"></i>
+          <div class="text-xs font-bold">تعذر تحميل الصورة الخارجية</div>
+        </div>
+        <button type="button" id="galleryPrevBtn" onclick="stepGallerySlide(-1)" class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-navy-900 text-gold-400 border border-gold-500/40 flex items-center justify-center cursor-pointer shadow-lg">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button type="button" id="galleryNextBtn" onclick="stepGallerySlide(1)" class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-navy-900 text-gold-400 border border-gold-500/40 flex items-center justify-center cursor-pointer shadow-lg">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+      <div id="galleryThumbs" class="flex gap-2 overflow-x-auto py-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 11.5 نافذة عارض الفيديو الداخلي ==================== -->
+  <div id="videoPlayerModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-3 sm:p-4" onclick="if(event.target===this)closeVideoPlayer()">
+    <div class="bg-navy-950 rounded-3xl max-w-4xl w-full p-3 sm:p-4 border border-slate-700 space-y-3">
+      <div class="flex items-center justify-between text-white gap-2">
+        <span id="videoPlayerTitle" class="text-xs sm:text-sm font-black text-gold-400 truncate">فيديو معاينة العقار</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="closeVideoPlayer()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-xl font-black text-slate-200 flex items-center justify-center cursor-pointer">×</button>
+        </div>
+      </div>
+      <div class="relative bg-black rounded-2xl overflow-hidden w-full aspect-video flex items-center justify-center">
+        <video id="internalVideoEl" controls="" playsinline="" class="hidden w-full h-full object-contain bg-black"></video>
+        <iframe id="internalVideoIframe" src="" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen="" class="hidden w-full h-full border-0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. شريط إشعار صغير ==================== -->
+  <div id="toastBox" onclick="this.classList.add('hidden')" class="fixed bottom-4 left-4 bg-navy-900/95 text-gold-300 border border-gold-500/60 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-black z-50 cursor-pointer max-w-xs hidden">تم تنزيل النسخة الاحتياطية بنجاح</div>
+
+<script>
+/* ===== v3.2: بطاقات وتفاصيل وفورم إضافة العقار — نفس كود النسخة الحالية حرفياً ===== */
+let isAdminMode = false;
+let tempClientImages = [];
+let cardSlideIndices = {};
+let cardTouchStartX = {};
+let activeGalleryImages = [];
+let activeGalleryPropId = null;
+let activeGalleryIndex = 0;
+let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
+const SUPABASE_URL = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+const SUPABASE_ANON_KEY = KEY;
+const CLOUD_STRICT = true;
+const FIXED90_APT = new Set(["إسكان اجتماعي الحي الأول - عماير القاهرة","عماير عثمان - الحي الأول","عمارات الشرطة والنيابة","عماير الشريف","منطقة 138 عمارة","منطقة الـ 50 عمارة","منطقة 41 عمارة","عماير مجاورة 36"]);
+const CLOUD_SYNC_KEYS = ['abuelhamd_properties', 'abuelhamd_pending', 'abuelhamd_news', 'abuelhamd_hidden_sections', 'abuelhamd_malls'];
+const DEFAULT_MALLS = [
+      "الداون تاون (Downtown)",
+      "مول الجامعة",
+      "سنتر مول",
+      "زاد مول",
+      "مول العوامي",
+      "ريتاج 3 (شانص مول)",
+      "الهنا مول",
+      "فيستيفال مول",
+      "أزاليا مول",
+      "ريتاج 2 مول",
+      "مجاورة 2 - منطقة خدمات"
+    ];
+let mallsList = JSON.parse(localStorage.getItem('abuelhamd_malls') || 'null') || [...DEFAULT_MALLS];
+function cloudCanWrite(key) { return cloudHasSession() || (!CLOUD_STRICT && (key !== 'abuelhamd_pending' || isAdminMode)); }
+function syncMetaGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_sync_meta') || '{}'); } catch (_) { return {}; } }
+let cloudOverride = {};
+    const LOCATION_META = {
+      "مجاورة 3": { area: 500, hint: "متميز مرفق وخالص الأقساط — المساحة: 500م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
+      "مجاورة 6": { area: 630, hint: "متميز مرفق وخالص الأقساط — المساحة: 630م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
+      "مجاورة 7": { area: 500, hint: "متميز مرفق وخالص الأقساط — المساحة: 500م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
+      "مجاورة 8": { area: 460, hint: "متميز مرفق وخالص الأقساط — المساحة: 460م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
+      "مجاورة 9": { area: 460, hint: "متميز مرفق وخالص الأقساط — المساحة: 460م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
+      "مجاورة 10": { area: 460, hint: "متميز مرفق وخالص الأقساط — المساحة: 460م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
+      "شريط المطار - الطرح القديم": { area: 600, hint: "مساحات تبدأ من 600م فأكثر — مهلة بناء سنة واحدة فقط — خالص الأقساط", nonServiced4Inst: false },
+      "شريط المطار - طرح بيت الوطن 2024": { area: 600, hint: "مساحات تبدأ من 600م فأكثر — مهلة بناء 4 سنوات", nonServiced4Inst: false },
+      "214 فدان - الشمالية": { area: 875, hint: "متميزة ومرفقة وخالصة الأقساط — متوسط المساحة 875 متر", nonServiced4Inst: false },
+      "214 فدان - الوسطى": { area: 600, hint: "متميزة ومرفقة وخالصة الأقساط — متوسط المساحة 600 متر", nonServiced4Inst: false },
+      "214 فدان - الجنوبية": { area: 735, hint: "متميزة ومرفقة وخالصة الأقساط — متوسط المساحة 735 إلى 875م (وقطع أكبر من 1000م)", nonServiced4Inst: false },
+      "مجاورة 11": { area: 500, hint: "متميز تحت الترفيق — مساحة 500م و 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 12": { area: 500, hint: "متميز تحت الترفيق — مساحة 500م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 13": { area: 500, hint: "متميز تحت الترفيق — مساحة 500م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 14": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 15": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 16": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 17": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 18": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
+      "مجاورة 19": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
+      "مجاورة 20": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
+      "مجاورة 21": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
+      "الحي الثامن - منطقة A": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
+      "الحي الثامن - منطقة B": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
+      "الحي الثامن - منطقة C": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
+      "الحي الثامن - منطقة D": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
+      "منطقة النخيل": { area: 775, hint: "أكثر تميزاً — مساحات تبدأ من 775م إلى +1500م | مرفقة بالكامل | خالصة الأقساط", nonServiced4Inst: false },
+      "مجاورة 22": { area: 210, hint: "إسكان متوسط تحت الترفيق — مساحة 210م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 23": { area: 210, hint: "إسكان متوسط تحت الترفيق — مساحة 210م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 24": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 25": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 45": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 46": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 47": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 48": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "مجاورة 49": { area: 276, hint: "إسكان متوسط تحت الترفيق — مساحة 276م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
+      "إسكان قومي": { area: 65, hint: "إسكان اجتماعي — مساحة 65م / 75م (يقبل التنازل بعد مرور 7 سنوات)", nonServiced4Inst: false },
+      "إسكان اجتماعي الحي الأول - عماير القاهرة": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "عماير عثمان - الحي الأول": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "عمارات الشرطة والنيابة": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "عماير الشريف": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "عماير البندق": { area: 65, hint: "إسكان اجتماعي — مساحة 65م", nonServiced4Inst: false },
+      "منطقة 138 عمارة": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "منطقة الـ 50 عمارة": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "منطقة 41 عمارة": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false },
+      "عماير مجاورة 36": { area: 90, hint: "إسكان اجتماعي — مساحة 90م", nonServiced4Inst: false }
+    };
+
+    for (let m = 26; m <= 35; m++) {
+      LOCATION_META[`مجاورة ${m}`] = { area: 276, hint: "إسكان اجتماعي ومتوسط — مساحة 276م | مرفقة | خالصة الأقساط", nonServiced4Inst: false };
+    }
+    for (let m = 37; m <= 44; m++) {
+      LOCATION_META[`مجاورة ${m}`] = { area: 500, hint: "أراضي متميز تحت الترفيق — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true };
+    }
+
+    // مساحة ثابتة 90م² للوحدات السكنية (إسكان اجتماعي) — مواقع محددة فقط
+
+const CAD_MAP = {};
+function cadSwap(u) { return (u && CAD_MAP[u]) || u; }
+
+    function pubItem(it) {
+      try {
+        if (!it || it.category !== 'malls' || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
+        const c = Object.assign({}, it);
+        c.title = mallHideText(it.title, it.location);
+        c.notes = mallHideText(it.notes, it.location);
+        c.location = 'محلات تجارية - سوهاج الجديدة';
+        return c;
+      } catch (_) { return it; }
+    }
+
+    function oppActive(item) { return !!(item && item.opportunity && item.oppExpiresAt && item.oppExpiresAt > Date.now()); }
+
+    function oppRemainingText(exp) {
+      const ms = exp - Date.now();
+      if (ms <= 0) return 'انتهت';
+      const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+      return Number(h).toLocaleString('ar-EG') + ' ساعة و ' + Number(m).toLocaleString('ar-EG') + ' دقيقة';
+    }
+
+    function socHTML(si, price) {
+      if (!si) return '';
+      if (si.mode === 'cash' && si.paidYears !== undefined && si.paidYears !== null) return '<div class="border-2 rounded-xl p-2.5 text-[12px] font-black ' + (si.transferable ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-red-50 border-red-300 text-red-800') + '">💵 كاش • اتدفع: ' + socFmt(si.paidYears) + ' سنة • ' + (si.transferable ? '✅ قابل للتنازل' : '⛔ غير قابل للتنازل (الحد الأدنى ٧ سنين)') + '</div>';
+      if (si.mode === 'cash') return '<div class="bg-emerald-50 border-2 border-emerald-400 text-emerald-900 p-2.5 rounded-xl text-[12px] font-black">💵 كاش، خالصة وقابلة للتنازل</div>';
+      const less = Number(price) > 0 && si.remaining < Number(price);
+      return '<div class="bg-amber-50 border-2 border-amber-300 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">' +
+        '<div class="font-black text-amber-900">بيانات الأقساط</div>' +
+        '<div>إجمالي سنين الأقساط: <span class="font-black">' + socFmt(si.totalYears) + '</span> • اتدفع: <span class="font-black">' + socFmt(si.paidYears) + '</span> • متبقي: <span class="font-black">' + socFmt(si.remainingYears) + ' سنة</span></div>' +
+        '<div>القسط الشهري الحالي (آخر قسط): <span class="font-black">' + socFmt(si.monthly) + ' ج.م</span></div>' +
+        (Number(si.increasePct) > 0 && si.yearly && si.yearly.length
+          ? '<div class="text-slate-600">زيادة سنوية ' + socFmt(si.increasePct) + '٪ بدءاً من القسط الحالي ' + socFmt(si.monthly) + ' ج.م (يشمل الزيادات السابقة): ' + si.yearly.map(function (v, i) { return 'سنة ' + socFmt(i + 1) + ': ' + socFmt(v); }).join(' + ') + ' = ' + socFmt(si.remaining) + ' ج.م</div>'
+          : '<div class="text-slate-600">' + socFmt(si.remainingYears) + ' سنين × ١٢ شهر × ' + socFmt(si.monthly) + ' = ' + socFmt(si.remaining) + ' ج.م</div>') +
+        '<div class="text-navy-900 font-black">المتبقي من الأقساط: ' + socFmt(si.remaining) + ' ج.م</div>' +
+        '<div class="text-emerald-800 font-black">الإجمالي الفعلي للشقة: ' + socFmt(si.remaining) + ' ج.م' + (less ? ' <span class="text-slate-500 font-bold">(أقل من المطلوب)</span>' : '') + '</div>' +
+        '<div class="text-[10px] text-red-700 font-black">⚠ ' + SOC_NOTE + '</div>' +
+        '<div class="font-black ' + (si.transferable ? 'text-emerald-700' : 'text-red-700') + '">' + (si.transferable ? '✅ قابل للتنازل' : '⛔ غير قابل للتنازل (الحد الأدنى ٧ سنين)') + '</div></div>';
+    }
+
+    function socFmt(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+
+    function createPropertyCardHTML(item) {
+      item = pubItem(item);
+      const priceStr = Number(item.totalPrice || 0).toLocaleString('ar-EG');
+      const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
+
+      let extraSpecsHTML = '';
+      if (oppActive(item)) {
+        extraSpecsHTML += `<div class="bg-red-50 border border-red-300 text-red-900 px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5">
+          <span class="opp-blink inline-block w-2 h-2 rounded-full bg-red-600 shrink-0"></span>
+          <span>فرصة — متبقي: <span data-opp-exp="${item.oppExpiresAt}">${oppRemainingText(item.oppExpiresAt)}</span></span>
+        </div>`;
+      }
+      if (item.installments4Info) {
+        extraSpecsHTML += `<div class="bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1.5 rounded-xl text-[11px] font-black">
+          نظام 4 أقساط سنوية: مدفوع ${item.installments4Info.paid} • متبقي ${item.installments4Info.remaining} أقساط
+        </div>`;
+      }
+      if (item.distinguishedVillaAptDetails) {
+        const d = item.distinguishedVillaAptDetails;
+        const resolvedLoc = d.mujawara || item.location;
+        extraSpecsHTML += `<div class="bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">
+          المجاورة / القطاع: <span class="font-black text-navy-900">${resolvedLoc}</span>${d.floor ? ` • الدور: <span class="font-black">${d.floor}</span>` : ''}
+        </div>`;
+      }
+      if (item.apartmentUnitDetails && item.apartmentUnitDetails.floor) {
+        extraSpecsHTML += `<div class="bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+          الدور: <span class="font-black">${item.apartmentUnitDetails.floor}</span>
+        </div>`;
+      }
+      if (item.socialInst) { extraSpecsHTML += socHTML(item.socialInst, item.totalPrice); }
+      if (item.plotClass) { extraSpecsHTML += `<div class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-xl text-[11px] font-black">نوع القطعة: ${item.plotClass === 'social' ? 'اجتماعي خالص الأقساط' : 'متوسط'}</div>`; }
+      if (item.apartmentPaymentDelivery) {
+        const ap = item.apartmentPaymentDelivery;
+        extraSpecsHTML += `<div class="bg-emerald-50/90 border border-emerald-200 text-emerald-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
+          <div>سعر المتر: <span class="font-black">${Number(ap.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span> • الاستلام: <span class="font-black text-emerald-800">${ap.deliveryTime || 'استلام فوري'}</span> • التشطيب: <span class="font-black">${ap.finishStatus || 'على الطوب'}</span></div>
+          ${ap.payMode === 'installments' ? `
+            <div>المقدم: <span class="font-black">${Number(ap.downPayment || 0).toLocaleString('ar-EG')} ج.م</span> • نظام التقسيط: <span class="font-black">${ap.freq}</span> لمدة <span class="font-black">${ap.years} سنوات</span> (${ap.installmentsCount} قسط)</div>
+            <div class="text-navy-900 font-black">قيمة كل قسط: ${Number(ap.singleInstallmentVal || 0).toLocaleString('ar-EG')} ج.م${ap.lastInstallmentVal && ap.lastInstallmentVal !== ap.singleInstallmentVal ? ` • القسط الأخير: ${Number(ap.lastInstallmentVal).toLocaleString('ar-EG')} ج.م` : ''}</div>
+            ${ap.saleType === 'resale' ? `
+            <div>المدفوع حتى الآن: <span class="font-black">${Number(ap.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span> • المتبقي: <span class="font-black">${Number(ap.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span> (${Number(ap.remainingInstallmentsCount || 0).toLocaleString('ar-EG')} قسط / حوالي ${ap.remainingYears} سنة) • <span class="font-black text-emerald-800">ريسيل</span></div>` : ''}
+            <div class="text-slate-500">الأرقام تقديرية محسوبة من السعر الإجمالي والمقدم ومدة التقسيط — تُعتمد أقساط العقد عند الاتفاق</div>
+          ` : `<div class="text-emerald-800 font-black">نظام السداد: كاش بالكامل</div>`}
+          ${isAdminMode && item.overPrice ? `<div class="text-red-700 font-black">الأوفر (للإدارة فقط): ${Number(item.overPrice).toLocaleString('ar-EG')} ج.م</div><div class="text-red-700 font-black">كاش البائع (المدفوع حتى الآن + الأوفر): ${Number((ap.paidAmount || 0) + item.overPrice).toLocaleString('ar-EG')} ج.م • المتبقي أقساط: ${Number(ap.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</div>` : ''}
+        </div>`;
+      }
+      if (item.smallInvestorDetails && item.smallInvestorDetails.floor) {
+        extraSpecsHTML += `<div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+          الدور: ${item.smallInvestorDetails.floor}
+        </div>`;
+      }
+      if (item.compoundDetails) {
+        const c = item.compoundDetails;
+        extraSpecsHTML += `<div class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
+          <div>عمارة: <span class="font-black">${c.building || '-'}</span> • الدور: <span class="font-black">${c.floor || '-'}</span> • الاستلام: <span class="font-black text-indigo-700">${c.delivery || '-'}</span></div>
+          <div>سعر المتر (من الإجمالي): <span class="font-black">${Number(c.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span> • النظام: <span class="font-black">${c.freq || '-'}</span></div>
+          ${c.saleType ? `
+            <div>قيمة القسط: <span class="font-black">${Number(c.instValue || 0).toLocaleString('ar-EG')} ج.م</span> (${c.freq || ''}) × <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')}</span> قسط${c.lastInstValue && c.lastInstValue !== c.instValue ? ` • القسط الأخير: <span class="font-black">${Number(c.lastInstValue).toLocaleString('ar-EG')} ج.م</span>` : ''} • المقدم: <span class="font-black">${Number(c.downPayment || 0).toLocaleString('ar-EG')} ج.م</span></div>
+            ${c.saleType === 'resale' ? `<div>المدفوع حتى الآن: <span class="font-black">${Number(c.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span> • المتبقي: <span class="font-black">${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span> (${Number(c.remainingCount || 0).toLocaleString('ar-EG')} قسط / حوالي ${c.remainingYears} سنة) • <span class="font-black text-indigo-700">ريسيل</span></div>` : ''}
+            <div>الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0).toLocaleString('ar-EG')} ج.م</span></div>
+            <div class="text-slate-500">الأرقام تقديرية محسوبة من السعر الإجمالي والمقدم ومدة التقسيط — تُعتمد أقساط العقد عند الاتفاق</div>
+            ${isAdminMode && item.overPrice ? `<div class="text-red-700 font-black">الأوفر (للإدارة فقط): ${Number(item.overPrice).toLocaleString('ar-EG')} ج.م</div><div class="text-red-700 font-black">كاش البائع (المدفوع حتى الآن + الأوفر): ${Number((c.paidAmount || 0) + item.overPrice).toLocaleString('ar-EG')} ج.م • المتبقي أقساط: ${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</div>` : ''}
+          ` : (c.instValue ? `<div>المدفوع: <span class="font-black">${Number(c.paid || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(c.instValue).toLocaleString('ar-EG')} ج.م ${c.freq || ''}</span></div><div>الأقساط المتبقية: <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')} قسط</span> (${Number(c.remInstallments || 0).toLocaleString('ar-EG')} ج.م) • الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0).toLocaleString('ar-EG')} ج.م</span></div>` : c.remInstallments ? `<div>الأقساط المتبقية: <span class="font-black">${Number(c.remInstallments).toLocaleString('ar-EG')} ج.م</span> (${c.duration || ''})</div>` : '')}
+        </div>`;
+      }
+      if (item.mallDetails) {
+        const m = item.mallDetails;
+        const nf = v => Number(v || 0).toLocaleString('ar-EG');
+        m.pricePerMeter = (Number(item.area) > 0 && Number(item.totalPrice) > 0) ? Math.round(item.totalPrice / item.area) : (m.pricePerMeter || 0);
+        const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ج.م${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
+        if (m.payMode) {
+          extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
+            <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ج.م</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
+            ${totLine}
+            ${m.payMode === 'installments' ? `
+              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ج.م</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ج.م</span>` : ''}</div>
+              <div>الأقساط: مدفوع <span class="font-black">${nf(m.installmentsPaid)}</span> • متبقي <span class="font-black">${nf(m.installmentsRemaining)}</span> من <span class="font-black">${nf(m.installmentsTotal)}</span> (${m.freq || ''})</div>
+              <div class="text-navy-900 font-black">قيمة القسط: ${nf(m.installmentVal)} ج.م • المتبقي: ${nf(m.remaining)} ج.م</div>
+              <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${nf(m.cashNow)} ج.م</div>
+            ` : `<div class="text-emerald-700 font-black">كاش بالكامل</div>`}
+          </div>`;
+        } else {
+        extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
+          <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span></div>
+          ${totLine}
+          <div>المدفوع: <span class="font-black">${Number(m.paid || 0).toLocaleString('ar-EG')}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${Number(m.over).toLocaleString('ar-EG')}</span>` : ''}</div>
+          <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ج.م</div>
+          <div>المتبقي: <span class="font-black">${Number(m.remaining || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(m.installmentVal || 0).toLocaleString('ar-EG')} (${m.freq || ''})</span></div>
+          ${m.remYears ? `<div>المدة المتبقية: <span class="font-black">${m.remYears}</span></div>` : ''}
+        </div>`;
+        }
+      }
+      if (item.factoryDetails) {
+        const f = item.factoryDetails;
+        extraSpecsHTML += `<div class="bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
+          <div>النشاط: <span class="font-black">${f.activity || 'صناعي / تخزيني'}</span> • الحالة: <span class="font-black">${f.buildStatus || '-'}</span></div>
+          <div>مساحة المباني: <span class="font-black">${f.builtArea || 0} م²</span> • الارتفاع: <span class="font-black">${f.height || '-'} م</span> • <span class="text-emerald-700 font-black">كاش بالكامل</span></div>
+        </div>`;
+      }
+
+      // صندوق الإدارة السري (يظهر فقط عند تفعيل صلاحيات الإدارة)
+      const adminSecretHTML = isAdminMode ? `
+        <div class="bg-red-50 border border-red-300 p-2.5 rounded-xl text-[11px] space-y-1">
+          <div class="font-black text-red-900 flex items-center justify-between gap-1">
+            <span><i class="fa-solid fa-lock text-red-600"></i> بيانات الإدارة السرية:</span>
+            ${item.hidden ? '<span class="bg-purple-700 text-white text-[10px] px-2 py-0.5 rounded-full">مخفي عن الجمهور</span>' : ''}
+          </div>
+          <div class="font-black text-red-950">البيانات التفصيلية (مجاورة / قطعة / وحدة): ${item.secretNumber || 'غير مسجل'}</div>
+          <div class="font-bold text-red-900">المالك والهاتف: ${item.ownerPhone || 'غير مسجل'}</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <button type="button" onclick="toggleOpportunity('${item.id}')" class="flex-1 ${oppActive(item) ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-red-100 hover:bg-red-200 text-red-900'} text-[11px] font-black py-1.5 px-2 rounded-lg cursor-pointer"><i class="fa-solid fa-bolt"></i> ${oppActive(item) ? 'إزالة الفرصة' : 'فرصة ٤٨س'}</button>
+          <button type="button" onclick="editProperty('${item.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-black py-1.5 px-2 rounded-lg cursor-pointer">تعديل</button>
+          <button type="button" onclick="togglePropertyHidden('${item.id}')" class="flex-1 ${item.hidden ? 'bg-purple-700 hover:bg-purple-600' : 'bg-slate-600 hover:bg-slate-500'} text-white text-[11px] font-black py-1.5 px-2 rounded-lg cursor-pointer">${item.hidden ? 'إظهار للجمهور' : 'إخفاء عن الجمهور'}</button>
+          <button type="button" onclick="toggleSoldStatus('${item.id}')" class="flex-1 ${item.sold ? 'bg-emerald-600' : 'bg-amber-600'} text-white text-[11px] font-black py-1.5 px-2 rounded-lg cursor-pointer">${item.sold ? 'إعادة كمتاح' : 'تم البيع'}</button>
+          <button type="button" onclick="deleteProperty('${item.id}')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-black px-2.5 py-1.5 rounded-lg cursor-pointer flex items-center gap-1"><i class="fa-solid fa-trash"></i> حذف</button>
+        </div>
+      ` : '';
+
+      return `
+        <article data-pid="${item.id}" class="bg-white rounded-3xl border ${item.hidden ? 'border-purple-400 opacity-75' : 'border-slate-200'} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between relative">
+          ${item.sold ? `<div class="sold-stamp">تم البيع</div>` : ''}
+          <div class="pv-badge" data-pv="${item.id}" style="display:none;position:absolute;bottom:8px;left:8px;z-index:15;background:#0b1626cc;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:3px 8px"></div>
+          ${oppActive(item) ? `<div class="absolute top-2 left-2 z-20 bg-red-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow-lg opp-blink flex items-center gap-1"><i class="fa-solid fa-bolt"></i> فرصة</div>` : ''}
+          <div>
+            <div class="relative h-48 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 flex items-center justify-center overflow-hidden group"
+                 data-slide-prop="${item.id}" data-slide-idx="0"
+                 ontouchstart="handleCardTouchStart(event, '${item.id}')"
+                 ontouchend="handleCardTouchEnd(event, '${item.id}')">
+              ${(item.images && item.images.length > 0)
+                ? `
+                  <div class="w-full h-full relative">
+                    ${item.images.map((rawSrc, sIdx) => {
+                      const imgSrc = normalizeExternalImageUrl(rawSrc);
+                      return `
+                        <img src="${imgSrc}" referrerpolicy="no-referrer" loading="lazy"
+                             data-card-slide="${item.id}-${sIdx}"
+                             onclick="openImageGallery('${item.id}', ${sIdx})"
+                             class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 ${sIdx === 0 ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'}" />
+                      `;
+                    }).join('')}
+                  </div>
+                  ${item.images.length > 1 ? `
+                    <button type="button" onclick="event.stopPropagation();stepCardSlide('${item.id}', -1)" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/65 hover:bg-navy-900 text-gold-400 flex items-center justify-center text-xs cursor-pointer shadow">
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                    <button type="button" onclick="event.stopPropagation();stepCardSlide('${item.id}', 1)" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/65 hover:bg-navy-900 text-gold-400 flex items-center justify-center text-xs cursor-pointer shadow">
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 bg-black/60 px-2 py-1 rounded-full">
+                      ${item.images.map((_, dIdx) => `
+                        <button type="button" onclick="event.stopPropagation();goToCardSlide('${item.id}', ${dIdx})"
+                                data-card-dot="${item.id}-${dIdx}"
+                                class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer ${dIdx === 0 ? 'bg-gold-400 w-3.5' : 'bg-white/50'}"></button>
+                      `).join('')}
+                    </div>
+                    <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute bottom-2.5 left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
+                      <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${item.images.length}</span>
+                    </button>
+                  ` : ''}
+                `
+                : `<div class="text-center p-4">
+                    <i class="fa-solid fa-building-columns text-3xl text-gold-400/80 mb-1.5"></i>
+                    <div class="text-xs font-black text-gold-300">${item.location}</div>
+                    <div class="text-[10px] text-slate-300 mt-0.5">${getCategoryLabel(item.category)}</div>
+                  </div>`
+              }
+              <span class="absolute top-3 right-3 z-20 bg-navy-950/90 text-gold-400 border border-gold-500/40 text-[10px] font-black px-2.5 py-1 rounded-full">
+                ${getCategoryLabel(item.category)}
+              </span>
+            </div>
+
+            <div class="p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
+                <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${item.location}</span>
+                ${item.area ? `<span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${item.area} م²</span>` : ''}
+              </div>
+
+              <h3 class="text-sm sm:text-base font-black text-navy-900 leading-snug">${item.title}</h3>
+              ${item.createdAt ? `<div class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5"><i class="fa-regular fa-clock text-slate-400"></i><span>تاريخ النشر: ${fmtPostedAt(item.createdAt)}</span></div>` : ''}
+
+              <div class="flex items-baseline justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
+                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">ج.م</small></span>
+              </div>
+              ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
+              ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
+
+              <div class="text-[11px] font-black text-navy-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>${item.paymentStatus || 'متاح للبيع'}</span>
+              </div>
+
+              ${extraSpecsHTML}
+
+              ${item.notes ? `<p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${item.notes}</p>` : ''}
+
+              ${adminSecretHTML}
+            </div>
+          </div>
+
+          <div class="p-3.5 pt-0 flex flex-wrap items-center gap-1.5">
+            <a href="https://wa.me/201112303616?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i> واتساب المكتب
+            </a>
+            <button type="button" onclick="sharePropertyToFacebook('${item.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-brands fa-facebook"></i> فيسبوك
+            </button>
+            <button type="button" onclick="sharePropertyToWhatsApp('${item.id}')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-black py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-share-nodes"></i> شارك واتساب
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function getCategoryLabel(cat) {
+      const map = {
+        lands: 'الأراضي',
+        apartments: 'الوحدات السكنية',
+        compounds: 'وحدات الكمبوندات',
+        houses: 'المنازل والفيلات',
+        malls: 'المولات التجارية',
+        factories: 'المصانع والمخازن',
+        opportunity: 'فرص ٤٨ ساعة'
+      };
+      return map[cat] || cat;
+    }
+
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+    function openImageGallery(propId, startIdx = 0) {
+      const item = pubItem(properties.find(p => p.id === propId));
+      if (!item || !item.images || item.images.length === 0) return;
+      activeGalleryPropId = propId;
+      activeGalleryImages = item.images.map(normalizeExternalImageUrl).filter(Boolean);
+      if (!activeGalleryImages.length) return;
+      activeGalleryIndex = Math.max(0, Math.min(startIdx, activeGalleryImages.length - 1));
+      document.getElementById('galleryTitle').textContent = item.title;
+      renderGallerySlide();
+      const modal = document.getElementById('imageGalleryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderGallerySlide() {
+      if (!activeGalleryImages.length) return;
+      const mainImg = document.getElementById('galleryMainImg');
+      const errBox = document.getElementById('galleryErrorFallback');
+      const counter = document.getElementById('galleryCounter');
+      if (errBox) errBox.classList.add('hidden');
+      mainImg.classList.remove('hidden');
+      mainImg.src = activeGalleryImages[activeGalleryIndex];
+      if (counter) counter.textContent = `${activeGalleryIndex + 1} / ${activeGalleryImages.length}`;
+
+      document.getElementById('galleryThumbs').innerHTML = activeGalleryImages.map((src, idx) => `
+        <img src="${src}" referrerpolicy="no-referrer" onclick="setGallerySlide(${idx})"
+             class="w-16 h-16 object-cover rounded-xl border-2 cursor-pointer shrink-0 transition ${idx === activeGalleryIndex ? 'border-gold-400 scale-105' : 'border-slate-600 opacity-70 hover:opacity-100'}" />
+      `).join('');
+    }
+
+    function setGallerySlide(idx) {
+      if (!activeGalleryImages.length) return;
+      const total = activeGalleryImages.length;
+      activeGalleryIndex = ((idx % total) + total) % total;
+      renderGallerySlide();
+    }
+
+    function getCardSlideIndex(propId) { return cardSlideIndices[propId] || 0; }
+
+    function goToCardSlide(propId, nextIdx) {
+      const item = properties.find(p => p.id === propId);
+      if (!item || !item.images || item.images.length === 0) return;
+      const total = item.images.length;
+      const idx = ((nextIdx % total) + total) % total;
+      cardSlideIndices[propId] = idx;
+      for (let i = 0; i < total; i++) {
+        const img = document.querySelector(`[data-card-slide="${propId}-${i}"]`);
+        const dot = document.querySelector(`[data-card-dot="${propId}-${i}"]`);
+        if (img) {
+          img.classList.toggle('opacity-100', i === idx);
+          img.classList.toggle('z-10', i === idx);
+          img.classList.toggle('opacity-0', i !== idx);
+          img.classList.toggle('pointer-events-none', i !== idx);
+          img.classList.toggle('z-0', i !== idx);
+        }
+        if (dot) {
+          dot.classList.toggle('bg-gold-400', i === idx);
+          dot.classList.toggle('w-3.5', i === idx);
+          dot.classList.toggle('bg-white/50', i !== idx);
+        }
+      }
+      const counter = document.querySelector(`[data-card-counter="${propId}"]`);
+      if (counter) counter.textContent = `${idx + 1} / ${total}`;
+    }
+
+    function stepCardSlide(propId, delta) { goToCardSlide(propId, getCardSlideIndex(propId) + delta); }
+
+    function handleCardTouchStart(e, propId) {
+      if (e.touches && e.touches.length === 1) cardTouchStartX[propId] = e.touches[0].clientX;
+    }
+
+    function handleCardTouchEnd(e, propId) {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const startX = cardTouchStartX[propId];
+      if (typeof startX !== 'number') return;
+      const diff = e.changedTouches[0].clientX - startX;
+      if (Math.abs(diff) > 35) stepCardSlide(propId, diff < 0 ? 1 : -1);
+    }
+
+    function openVideoPlayer(propId) {
+      const item = properties.find(p => p.id === propId);
+      if (!item || !item.videoUrl) return;
+      const resolved = resolveEmbedVideo(item.videoUrl);
+      if (!resolved) return;
+      if (resolved.type === 'external') { showToast('الفيديو ده مش بيشتغل جوه التطبيق — الأفضل يرفعه المكتب كملف'); return; }
+
+      document.getElementById('videoPlayerTitle').textContent = `فيديو: ${item.title}`;
+
+      const videoEl = document.getElementById('internalVideoEl');
+      const iframeEl = document.getElementById('internalVideoIframe');
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      iframeEl.src = '';
+
+      if (resolved.type === 'video') {
+        iframeEl.classList.add('hidden');
+        videoEl.classList.remove('hidden');
+        videoEl.src = resolved.src;
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.classList.add('hidden');
+        iframeEl.classList.remove('hidden');
+        iframeEl.src = resolved.src;
+      }
+
+      const modal = document.getElementById('videoPlayerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resolveEmbedVideo(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return null;
+      if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url) || url.startsWith('blob:') || url.startsWith('data:video/')) {
+        return { type: 'video', src: url };
+      }
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (ytMatch) return { type: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1` };
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch) return { type: 'iframe', src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
+      const ttMatch = url.match(/tiktok\.com\/(?:@[^\/]+\/video|embed(?:\/v2)?|v)\/(\d{8,})/i);
+      if (ttMatch) return { type: 'iframe', src: `https://www.tiktok.com/embed/v2/${ttMatch[1]}` };
+      if (/tiktok\.com/i.test(url)) return { type: 'external', src: url };
+      if (/facebook\.com|fb\.watch/i.test(url)) {
+        return { type: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1` };
+      }
+      return { type: 'iframe', src: url };
+    }
+
+    function sharePropertyToWhatsApp(propId) {
+      const item = properties.find(p => p.id === propId);
+      if (!item) return;
+      shareAdCore(adShareText(item), (item.images || []).map(normalizeExternalImageUrl).filter(Boolean), 'wa');
+    }
+
+    function sharePropertyToFacebook(propId) {
+      const item = properties.find(p => p.id === propId);
+      if (!item) return;
+      shareAdCore(adShareText(item), (item.images || []).map(normalizeExternalImageUrl).filter(Boolean), 'fb');
+    }
+
+    async function shareAdCore(text, imgs, via) {
+      const link = location.href.split('#')[0].split('?')[0];
+      const full = text + '\n\n📲 افتح التطبيق وحمّله وتواصل معنا:\n' + link;
+      const files = [];
+      try {
+        for (const u of (imgs || []).slice(0, 4)) {
+          const r = await fetch(u); const b = await r.blob();
+          if (b.type && b.type.indexOf('image/') === 0) files.push(new File([b], 'sohag-' + (files.length + 1) + '.' + b.type.split('/')[1].replace('jpeg', 'jpg'), { type: b.type }));
+        }
+      } catch (e) {}
+      copyTextFallback(full);
+      if (files.length && navigator.canShare && navigator.canShare({ files })) {
+        try {
+          await navigator.share({ files, text: full });
+          showToast(via === 'fb' ? 'اختر فيسبوك من القائمة. النص اتنسخ، الصقه في البوست' : 'تمت المشاركة');
+          return;
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      if (via === 'wa') {
+        showToast('تم نسخ الإعلان مع رابط التطبيق');
+        window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank');
+      } else {
+        showToast('تم نسخ الإعلان مع رابط التطبيق، الصقه في البوست');
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}&quote=${encodeURIComponent(full)}`, '_blank', 'width=650,height=550');
+      }
+    }
+
+    function adShareText(item) {
+      item = pubItem(item);
+      return `🏢 *${item.title}*\n📍 الموقع: ${item.location}\n${item.area ? '📐 المساحة: ' + item.area + ' م²\n' : ''}💰 السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n📞 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد: 01112303616`;
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+  function isPhoto(u){ return typeof u==='string' && /\/storage\/v1\/object\/public\//.test(u) && !/\/(icons?|assets|brand)\//.test(u); }
+
+    function normalizeExternalImageUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      const url = cadSwap(rawUrl.trim());
+      if (!url) return '';
+      if (url.startsWith('data:image/')) return url;
+      const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveFileMatch) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1600`;
+      const driveOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*?id=([a-zA-Z0-9_-]+)/);
+      if (driveOpenMatch) return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1600`;
+      if (url.includes('dropbox.com') && url.includes('dl=0')) return url.replace('dl=0', 'raw=1');
+      return url;
+    }
+
+    function mallHideText(t, loc) {
+      let x = String(t || '');
+      const names = [];
+      const L = String(loc || '').trim();
+      if (L) { names.push(L); names.push(L.replace(/\s*\([^)]*\)\s*/g, ' ').trim()); const m = L.match(/\(([^)]*)\)/); if (m && m[1].trim()) names.push(m[1].trim()); }
+      names.filter(n => n && n.length > 1).sort((a, b) => b.length - a.length).forEach(n => {
+        const esc2 = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+        x = x.replace(new RegExp('(?:ب|في |داخل |فى |بـ)?(?:مول\\s+)?' + esc2, 'gi'), ' بسوهاج الجديدة ');
+      });
+      return x.replace(/(?:\s*بسوهاج الجديدة\s*){2,}/g, ' بسوهاج الجديدة ').replace(/\s{2,}/g, ' ').trim();
+    }
+
+    function fmtPostedAt(ms) {
+      try {
+        const d = new Date(Number(ms)); if (isNaN(d)) return '';
+        const date = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        const time = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
+        return date + ' - ' + time;
+      } catch (_) { return ''; }
+    }
+
+    function stepGallerySlide(delta) { setGallerySlide(activeGalleryIndex + delta); }
+
+    function closeImageGallery() {
+      const modal = document.getElementById('imageGalleryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeVideoPlayer() {
+      const videoEl = document.getElementById('internalVideoEl');
+      const iframeEl = document.getElementById('internalVideoIframe');
+      if (videoEl) { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); }
+      if (iframeEl) iframeEl.src = '';
+      const modal = document.getElementById('videoPlayerModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function openClientSubmitModal() {
+      const form = document.getElementById('clientSubmitForm');
+      if (form) form.reset();
+      tempClientImages = [];
+      onClientCategoryChange();
+      const modal = document.getElementById('clientSubmitModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeClientSubmitModal() {
+      const modal = document.getElementById('clientSubmitModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function onClientCategoryChange() {
+      const cat = document.getElementById('clientCategory').value;
+      const isApt = (cat === 'apartments');
+      const catalog = getCatalog();
+      const subSelect = document.getElementById('clientSubcategory');
+      subSelect.innerHTML = Object.keys(catalog[cat]).map(s => `<option value="${s}">${s}</option>`).join('');
+
+      document.getElementById('clientCompoundFields').classList.toggle('hidden', cat !== 'compounds');
+      try { compSyncInst('client'); } catch (_) {}
+      document.getElementById('clientMallFields').classList.toggle('hidden', cat !== 'malls');
+      document.getElementById('clientFactoryFields').classList.toggle('hidden', cat !== 'factories');
+      document.getElementById('clientUnifiedApartmentSection').classList.toggle('hidden', !isApt);
+      if (cat === 'malls') mallRecalc('client');
+
+      const genRow = document.getElementById('clientGeneralFieldsRow');
+      const genAreaInput = document.getElementById('clientArea');
+      const genPriceInput = document.getElementById('clientTotalPrice');
+      if (genRow) genRow.classList.toggle('hidden', isApt);
+      if (genAreaInput) genAreaInput.required = !isApt;
+      if (genPriceInput) genPriceInput.required = !isApt;
+
+      if (isApt) onClientAptPayModeChange();
+
+      const labels = {
+        lands: 'رقم القطعة',
+        apartments: 'رقم الوحدة السكنية',
+        compounds: 'رقم الوحدة السكنية',
+        houses: 'رقم المنزل / الفيلا',
+        malls: 'رقم المحل / الوحدة',
+        factories: 'رقم القطعة / المخزن'
+      };
+      document.getElementById('clientSecretUnitLabel').textContent = labels[cat] || 'رقم القطعة';
+      onClientSubcategoryChange();
+    }
+
+    function onClientSubcategoryChange() {
+      const cat = document.getElementById('clientCategory').value;
+      const sub = document.getElementById('clientSubcategory').value;
+      const catalog = getCatalog();
+      const locs = (catalog[cat] && catalog[cat][sub]) ? catalog[cat][sub] : [];
+      document.getElementById('clientLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('') + (cat === 'malls' ? '<option value="__newmall__">＋ مول غير موجود في القائمة</option>' : '');
+      onClientLocationChange();
+    }
+
+    function onClientVillaAptMujawaraChange() {
+      const loc = document.getElementById('clientLocation').value;
+      let chosen = '';
+      if (loc === 'فيلات المجاورات') chosen = document.getElementById('clientVillaAptMujawaraSelect').value;
+      else if (loc === 'فيلات منطقة 214 فدان') chosen = document.getElementById('clientVillaApt214Select').value;
+      else if (loc === 'فيلات شريط المطار') chosen = document.getElementById('clientVillaAptAirportSelect').value;
+
+      const meta = LOCATION_META[chosen];
+      const hintBox = document.getElementById('clientLocationHint');
+      if (meta && hintBox) {
+        hintBox.textContent = `${chosen}: ${meta.hint}`;
+        hintBox.classList.remove('hidden');
+      }
+    }
+
+    function onClientLocationChange() {
+      const cat = document.getElementById('clientCategory').value;
+      const sub = document.getElementById('clientSubcategory').value;
+      const loc = document.getElementById('clientLocation').value;
+      try { const nm = document.getElementById('clientMallNewName'); if (nm) { nm.classList.toggle('hidden', loc !== '__newmall__'); nm.required = (loc === '__newmall__'); } } catch (_) {}
+      const meta = LOCATION_META[loc];
+      const hintBox = document.getElementById('clientLocationHint');
+
+      if (cat === 'apartments' && sub === 'إسكان متميز فيلات') {
+        document.getElementById('clientVillaAptMujawaraSelectWrap').classList.toggle('hidden', loc !== 'فيلات المجاورات');
+        document.getElementById('clientVillaApt214SelectWrap').classList.toggle('hidden', loc !== 'فيلات منطقة 214 فدان');
+        document.getElementById('clientVillaAptAirportSelectWrap').classList.toggle('hidden', loc !== 'فيلات شريط المطار');
+        if (loc === 'فيلات المجاورات' || loc === 'فيلات منطقة 214 فدان' || loc === 'فيلات شريط المطار') {
+          onClientVillaAptMujawaraChange();
+        } else if (meta && hintBox) {
+          hintBox.textContent = meta.hint;
+          hintBox.classList.remove('hidden');
+        } else if (hintBox) {
+          hintBox.classList.add('hidden');
+        }
+      } else if (meta && hintBox) {
+        hintBox.textContent = meta.hint;
+        hintBox.classList.remove('hidden');
+        if (meta.area) document.getElementById('clientArea').value = meta.area;
+      } else if (hintBox) {
+        hintBox.classList.add('hidden');
+      }
+
+      const inst4Wrap = document.getElementById('client4InstallmentsWrap');
+      if (inst4Wrap) {
+        inst4Wrap.classList.toggle('hidden', !(meta && meta.nonServiced4Inst && cat === 'lands'));
+      }
+      recalcClientAptInstallments();
+    }
+
+    function onClientAptPayModeChange() {
+      const mode = document.getElementById('clientAptPayMode')?.value || 'cash';
+      const box = document.getElementById('clientAptInstallmentsBox');
+      if (box) box.classList.toggle('hidden', mode !== 'installments');
+      if (mode === 'installments') recalcClientAptInstallments();
+    }
+
+    function syncClientAptAreaAndPpm(source = '') {
+      if (document.getElementById('clientCategory')?.value !== 'apartments') return;
+      const areaEl = document.getElementById('clientAptAreaInput');
+      const mainAreaEl = document.getElementById('clientArea');
+      const ppmEl = document.getElementById('clientAptPricePerMeter');
+      const totalMirrorEl = document.getElementById('clientAptTotalPriceMirror');
+      const totalMainEl = document.getElementById('clientTotalPrice');
+
+      const area = parseFloat(areaEl?.value) || 0;
+      if (mainAreaEl) mainAreaEl.value = area > 0 ? area : '';
+
+      let ppm = parseFloat(ppmEl?.value) || 0;
+      let total = parseFloat(totalMirrorEl?.value) || 0;
+
+      if ((source === 'area' || source === 'ppm') && area > 0 && ppm > 0) {
+        total = Math.round(area * ppm);
+        if (totalMirrorEl) totalMirrorEl.value = total;
+        if (totalMainEl) totalMainEl.value = total;
+      } else if (source === 'total' && area > 0 && total > 0) {
+        ppm = Math.round(total / area);
+        if (ppmEl) ppmEl.value = ppm;
+      }
+
+      if (document.getElementById('clientAptPayMode')?.value === 'installments') {
+        recalcClientAptInstallments();
+      }
+    }
+
+    function syncClientAptTotalPriceMirror() {
+      const val = document.getElementById('clientAptTotalPriceMirror')?.value || '';
+      const totalMainEl = document.getElementById('clientTotalPrice');
+      if (totalMainEl) totalMainEl.value = val;
+      syncClientAptAreaAndPpm('total');
+    }
+
+    function recalcClientAptInstallments() {
+      if (document.getElementById('clientCategory')?.value !== 'apartments') return null;
+      if (document.getElementById('clientAptPayMode')?.value !== 'installments') return null;
+
+      const area = parseFloat(document.getElementById('clientAptAreaInput')?.value) || 0;
+      const ppmVal = parseFloat(document.getElementById('clientAptPricePerMeter')?.value) || 0;
+      const total = parseFloat(document.getElementById('clientAptTotalPriceMirror')?.value) || 0;
+      const downPayment = parseFloat(document.getElementById('clientAptDownPayment')?.value) || 0;
+      const years = parseFloat(document.getElementById('clientAptInstallmentYears')?.value) || 0;
+      const freq = document.getElementById('clientAptInstallmentFreq')?.value || 'ربع سنوي';
+      const saleType = document.getElementById('clientAptSaleType')?.value || 'new';
+      document.querySelectorAll('[data-apt-resale="client"]').forEach(el => el.classList.toggle('hidden', saleType !== 'resale'));
+      const paidCount = saleType === 'resale' ? (parseFloat(document.getElementById('clientAptPaidCount')?.value) || 0) : 0;
+      const base = computeInstallmentsSchedule(total, area, ppmVal, downPayment, years, freq);
+      const rs = computeResaleSchedule(total, downPayment, years, freq, paidCount);
+      const cntEl = document.getElementById('clientAptCountDisplay');
+      const valEl = document.getElementById('clientAptSingleValDisplay');
+      const paidEl = document.getElementById('clientAptPaidDisplay');
+      if (cntEl) cntEl.textContent = saleType === 'resale' ? `${rs.remainingCount} من ${rs.count} قسط (${freq})` : `${rs.count} قسط (${freq})`;
+      if (valEl) valEl.textContent = `${rs.singleVal.toLocaleString('ar-EG')} ج.م`;
+      if (paidEl) paidEl.textContent = `${rs.paidAmount.toLocaleString('ar-EG')} ج.م`;
+      return { ppm: base.ppm, saleType, count: rs.count, singleVal: rs.singleVal, lastVal: rs.lastVal, remaining: base.remaining, paidN: rs.paidN, paidAmount: rs.paidAmount, remainingCount: rs.remainingCount, remainingAmount: rs.remainingAmount, remainingYears: rs.remainingYears };
+    }
+
+    async function handleClientImageUpload(e) {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      tempClientImages = [];
+      for (const f of files) {
+        const compressed = await compressImageFile(f);
+        tempClientImages.push(compressed);
+      }
+    }
+
+    async function submitClientProperty(e) {
+      e.preventDefault();
+      try {
+        const cat = document.getElementById('clientCategory').value;
+        const sub = document.getElementById('clientSubcategory').value;
+        let baseLoc = document.getElementById('clientLocation').value;
+        if (baseLoc === '__newmall__') {
+          const nn = mallNorm(document.getElementById('clientMallNewName').value);
+          if (!nn.raw) { showToast('اكتب اسم المول'); return; }
+          const ex = mallFind(nn.raw);
+          baseLoc = ex || nn.raw;
+        }
+        let loc = baseLoc;
+
+        if (cat === 'apartments' && sub === 'إسكان متميز فيلات') {
+          if (baseLoc === 'فيلات المجاورات') {
+            loc = `فيلات ${document.getElementById('clientVillaAptMujawaraSelect').value}`;
+          } else if (baseLoc === 'فيلات منطقة 214 فدان') {
+            loc = `فيلات ${document.getElementById('clientVillaApt214Select').value}`;
+          } else if (baseLoc === 'فيلات شريط المطار') {
+            loc = document.getElementById('clientVillaAptAirportSelect').value;
+          }
+        }
+
+        if (plotClassNeeds('client')) { alert('من فضلك اختر نوع القطعة: متوسط أو اجتماعي'); return; }
+        if (cat === 'apartments' && socNeedsMode('client')) { alert('كمّل الاختيار: كاش أو تقسيط (وفي الكاش للوحدات ٩٠ م² اكتب السنين اللي اتدفعت)'); return; }
+        const area = cat === 'apartments'
+          ? ((FIXED90_APT.has(loc) || FIXED90_APT.has(loc)) ? 90 : (parseFloat(document.getElementById('clientAptAreaInput').value) || 0))
+          : (parseFloat(document.getElementById('clientArea').value) || 0);
+        const totalPrice = cat === 'apartments'
+          ? (parseFloat(document.getElementById('clientAptTotalPriceMirror').value) || 0)
+          : (parseFloat(document.getElementById('clientTotalPrice').value) || 0);
+        const meta = LOCATION_META[loc];
+
+        let installments4Info = null;
+        let payStatus = cat === 'factories' ? 'كاش بالكامل (لا يوجد تقسيط)' : 'متاح للبيع';
+        let apartmentPaymentDelivery = null;
+
+        if (cat === 'apartments') {
+          const deliveryTime = document.getElementById('clientAptDeliveryTime').value;
+          const finishStatus = document.getElementById('clientAptFinishStatus').value;
+          const payMode = document.getElementById('clientAptPayMode').value;
+          const ppmVal = parseFloat(document.getElementById('clientAptPricePerMeter').value) || (area > 0 ? Math.round(totalPrice / area) : 0);
+          if (payMode === 'installments') {
+            const downPayment = parseFloat(document.getElementById('clientAptDownPayment').value) || 0;
+            const years = parseFloat(document.getElementById('clientAptInstallmentYears').value) || 0;
+            const freq = document.getElementById('clientAptInstallmentFreq').value;
+            const sched = recalcClientAptInstallments();
+            payStatus = `بالتقسيط (${freq} لمدة ${years} سنوات — ${deliveryTime} — ${finishStatus})`;
+            apartmentPaymentDelivery = {
+              deliveryTime,
+              finishStatus,
+              payMode: 'installments',
+              pricePerMeter: ppmVal,
+              downPayment,
+              years,
+              freq,
+              saleType: sched ? sched.saleType : 'new',
+              remainingAmount: sched ? (sched.saleType === 'resale' ? sched.remainingAmount : sched.remaining) : 0,
+              installmentsCount: sched ? sched.count : 0,
+              singleInstallmentVal: sched ? sched.singleVal : 0,
+              lastInstallmentVal: sched ? sched.lastVal : 0,
+              ...(sched && sched.saleType === 'resale' ? { paidInstallments: sched.paidN, paidAmount: sched.paidAmount, remainingInstallmentsCount: sched.remainingCount, remainingYears: sched.remainingYears } : {})
+            };
+          } else {
+            payStatus = `كاش بالكامل (${deliveryTime} — ${finishStatus})`;
+            apartmentPaymentDelivery = { deliveryTime, finishStatus, payMode: 'cash', pricePerMeter: ppmVal };
+          }
+        }
+
+        if (cat === 'lands' && meta && meta.nonServiced4Inst) {
+          const paid = parseInt(document.getElementById('clientPaidInstallmentsCount').value || '1', 10);
+          installments4Info = { paid, remaining: Math.max(0, 4 - paid) };
+          payStatus = 'بالتقسيط (نظام 4 أقساط سنوية)';
+        }
+
+        const subObj = {
+          id: 'sub-' + Date.now(),
+          videoUrl: (document.getElementById('clientVideoUrl')?.value || '').trim(),
+          ownerName: document.getElementById('clientOwnerName').value.trim(),
+          ownerPhone: `${document.getElementById('clientOwnerName').value.trim()} - ${document.getElementById('clientOwnerPhone').value.trim()}`,
+          category: cat,
+          subcategory: sub,
+          location: loc,
+          title: `${getCategoryLabel(cat)} للبيع في ${loc} (${area} م²)`,
+          area,
+          totalPrice,
+          negotiable: (function(){ const v = document.getElementById('clientNegotiable').value; return v === 'yes' ? true : (v === 'no' ? false : null); })(),
+          paymentStatus: plotClassPay('client', (cat === 'apartments' ? socPayStatus('client', payStatus) : payStatus)),
+          plotClass: plotClassVal('client'),
+          apartmentPaymentDelivery,
+          socialInst: (cat === 'apartments' ? socData('client') : null),
+          installments4Info,
+          secretNumber: document.getElementById('clientSecretNumber').value.trim(),
+          notes: document.getElementById('clientNotes').value.trim(),
+          images: [...tempClientImages]
+        };
+
+        if (cat === 'apartments') {
+          const plotNo = document.getElementById('clientAptPlotNo').value.trim();
+          const unitNo = document.getElementById('clientAptUnitNo').value.trim();
+          const flr = document.getElementById('clientAptFloorNo').value.trim();
+          if (sub === 'إسكان متميز فيلات') {
+            subObj.distinguishedVillaAptDetails = {
+              baseLocation: baseLoc,
+              mujawara: loc,
+              plotNo,
+              unitNo,
+              floor: flr
+            };
+          } else if (sub === 'المستثمر الصغير') {
+            subObj.smallInvestorDetails = { unitNo, buildingNo: plotNo, floor: flr };
+          } else {
+            subObj.apartmentUnitDetails = { buildingOrPlot: plotNo, unitNo, floor: flr };
+          }
+          subObj.secretNumber = [
+            sub === 'إسكان متميز فيلات' ? loc : '',
+            plotNo ? `قطعة/عمارة ${plotNo}` : '',
+            unitNo ? `وحدة ${unitNo}` : ''
+          ].filter(Boolean).join(' | ');
+        }
+
+        if (cat === 'compounds') {
+          subObj.compoundDetails = {
+            building: document.getElementById('clientCompBuilding').value.trim(),
+            floor: document.getElementById('clientCompFloor').value.trim(),
+            delivery: document.getElementById('clientCompDelivery').value,
+            pricePerMeter: area > 0 ? Math.round(totalPrice / area) : 0,
+            ...compInstFields('client'),
+            freq: document.getElementById('clientCompFreq').value
+          };
+        }
+        if (cat === 'malls') {
+          subObj.mallDetails = mallBuildDetails('client', area, totalPrice);
+          subObj.paymentStatus = mallPaymentText(subObj.mallDetails);
+        }
+        if (cat === 'factories') {
+          subObj.factoryDetails = {
+            activity: document.getElementById('clientFactoryActivity').value.trim(),
+            buildStatus: document.getElementById('clientFactoryBuildStatus').value,
+            builtArea: parseFloat(document.getElementById('clientFactoryBuiltArea').value) || 0,
+            height: 0
+          };
+        }
+
+        if (blockIfBadListing(subObj, true)) return;
+        if (window.__submitting) return;
+        window.__submitting = true;
+        clientSubmitStatus('wait');
+        let res;
+        try { res = await cloudSubmitPending(subObj); } finally { window.__submitting = false; }
+        if (!res.ok) {
+          if (res.network) {
+            const q = submitQueueGet(); q.push(subObj); submitQueueSet(q);
+            clientSubmitStatus('err', '⚠ ما اتبعتش لسه — ' + res.error + '. طلبك محفوظ على جهازك وهيتبعت تلقائيًا أول ما الاتصال يرجع. متبعتوش مرة تانية.');
+          } else {
+            clientSubmitStatus('err', '⚠ ما اتبعتش — ' + res.error + '. البيانات لسه في النموذج، صلّح وابعت تاني.');
+          }
+          return;
+        }
+        pendingSubmissions.unshift(subObj);
+        safeSaveStorage('abuelhamd_pending', pendingSubmissions);
+        updatePendingBadges();
+        clientSubmitStatus('clear');
+        closeClientSubmitModal();
+        showToast("✓ وصل للإدارة — تم استلام بيانات عقارك بنجاح");
+      } catch (err) {
+        window.__submitting = false; try { clientSubmitStatus('err', '⚠ حصل خطأ أثناء الإرسال — جرّب تاني'); } catch (_) {}
+        console.error(err);
+        showToast("حدث خطأ أثناء الإرسال");
+      }
+    }
+
+    function clientSubmitStatus(kind, msg) {
+      const form = document.getElementById('clientSubmitForm'); if (!form) return;
+      let b = document.getElementById('clientSubmitStatus');
+      if (!b) { b = document.createElement('div'); b.id = 'clientSubmitStatus'; b.className = 'rounded-xl px-3 py-2 text-xs font-black'; form.insertBefore(b, form.firstChild); }
+      const btn = form.querySelector('button[type=submit]');
+      if (kind === 'clear') { b.className = 'hidden'; b.textContent = ''; if (btn) btn.disabled = false; return; }
+      b.className = 'rounded-xl px-3 py-2 text-xs font-black ' + (kind === 'wait' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-red-100 text-red-800 border-2 border-red-500');
+      b.textContent = msg || (kind === 'wait' ? 'جاري الإرسال... متقفلش الصفحة' : '');
+      if (btn) btn.disabled = (kind === 'wait');
+      if (kind === 'err') { try { b.scrollIntoView({ block: 'center' }); } catch (_) {} }
+    }
+
+    function submitQueueGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_submit_queue') || '[]'); } catch (_) { return []; } }
+
+    function submitQueueSet(a) { try { localStorage.setItem('abuelhamd_submit_queue', JSON.stringify(a)); } catch (_) {} }
+
+    function safeSaveStorage(key, data) {
+      if (CLOUD_SYNC_KEYS.indexOf(key) !== -1) syncMetaStamp(key);
+      let ok = true;
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        ok = false;
+        showToast("تنبيه: مساحة التخزين ممتلئة، يرجى تقليل عدد الصور");
+      }
+      // الرفع للسحابة بعد الحفظ المحلي (بيقرا النسخة المحفوظة ويعيد المحاولة لو فشل)
+      if (!ok) { try { cloudOverride[key] = JSON.stringify(data); } catch (_) {} }
+      cloudPush(key, data);
+      return ok;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function blockIfBadListing(o, isClient) {
+      const bad = listingProblems(o, isClient);
+      if (!bad.length) return false;
+      showToast('⚠ ' + bad.join(' • '));
+      alert('لا يمكن الحفظ قبل استكمال البيانات التالية:\n\n- ' + bad.join('\n- '));
+      return true;
+    }
+
+    function listingProblems(o, isClient) {
+      const bad = [];
+      if (!o.category || !o.subcategory) bad.push('اختر القسم والقسم الفرعي');
+      if (!o.location || !String(o.location).trim()) bad.push('حدد المنطقة / المجاورة');
+      if (!(Number(o.area) > 0)) bad.push('اكتب المساحة (أكبر من صفر)');
+      if (!(Number(o.totalPrice) > 0)) bad.push('اكتب السعر (لازم يكون أكبر من صفر)');
+      if (!Array.isArray(o.images) || o.images.length < 1) bad.push('أضف صورة واحدة على الأقل للعقار');
+      if (isClient) {
+        if (!String(o.ownerName || '').trim()) bad.push('اكتب اسمك');
+        const ph = String(o.ownerPhone || '').replace(/\D/g, '');
+        if (ph.length < 10) bad.push('اكتب رقم موبايل صحيح للتواصل');
+        if (String(o.notes || '').trim().length < 10) bad.push('اكتب وصف واضح للعقار (تفاصيل الموقع والحالة والتشطيب)');
+      }
+      if (!isClient && String(o.ownerPhone || '').replace(/\D/g, '').length < 10) bad.push('اكتب رقم موبايل المالك (١٠ أرقام على الأقل)');
+      { const _d = (o.apartmentPaymentDelivery || o.compoundDetails || {}), _dp = Number(_d.downPayment) || 0; if (Number(o.totalPrice) > 0 && _dp > Number(o.totalPrice)) bad.push('السعر أقل من المقدم المدفوع، راجع الأرقام'); }
+      const apd = o.apartmentPaymentDelivery;
+      if (apd && apd.payMode === 'installments' && !(Number(apd.years) > 0)) bad.push('استكمل بيانات التقسيط (المدة بالسنوات)');
+      const cd = o.compoundDetails;
+      if (cd && cd.freq && cd.freq !== 'كاش' && cd.saleType && !(Number(cd.years) > 0)) bad.push('استكمل بيانات التقسيط (المدة بالسنوات)');
+      if (apd && apd.saleType === 'resale' && (apd.paidInstallments || 0) > (apd.installmentsCount || 0)) bad.push('عدد الأقساط المدفوعة أكبر من إجمالي عدد الأقساط');
+      if (cd && cd.saleType === 'resale' && (cd.paidCount || 0) > (cd.instCount || 0)) bad.push('عدد الأقساط المدفوعة أكبر من إجمالي عدد الأقساط');
+      return bad;
+    }
+
+    async function cloudSubmitPending(item) {
+      let last = { ok: false, error: 'الاتصال بالسيرفر فشل', network: true };
+      for (let i = 0; i < 3; i++) {
+        try {
+          const tok = await cloudToken();
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending2', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
+          if (!r.ok) { last = { ok: false, error: 'السيرفر رد بخطأ (' + r.status + ')', network: r.status >= 500 }; if (r.status < 500) return last; }
+          else { const j = await r.json(); if (j && j.ok) return { ok: true }; return { ok: false, error: submitReasonAr(j && j.error), network: false }; }
+        } catch (e) { last = { ok: false, error: 'الاتصال بالسيرفر فشل — اتأكد من الإنترنت', network: true }; }
+        await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+      }
+      return last;
+    }
+
+    async function cloudToken() {
+      const a = cloudAuthGet();
+      if (!a) { cloudTok = null; return null; }
+      if (a.access_token && a.expires_at - 60000 > Date.now()) { cloudTok = a.access_token; return cloudTok; }
+      try { return (await cloudAuthCall('refresh_token', { refresh_token: a.refresh_token })).access_token; }
+      catch (e) { if (String(e).indexOf('auth 4') !== -1) { cloudAuthSet(null); cloudTok = null; } return null; }
+    }
+
+    function cloudHeaders(extra, tok) {
+      return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || SUPABASE_ANON_KEY), 'Content-Type': 'application/json' }, extra || {});
+    }
+
+    function submitReasonAr(m) {
+      m = String(m || '');
+      if (/needs a price/.test(m)) return 'السعر الإجمالي ناقص أو صفر';
+      if (/needs an area/.test(m)) return 'المساحة ناقصة';
+      if (/needs a photo/.test(m)) return 'لازم صورة واحدة على الأقل';
+      if (/section and location/.test(m)) return 'القسم أو القسم الفرعي أو الموقع ناقص';
+      if (/details and phone/.test(m)) return 'التفاصيل (١٠ حروف على الأقل) أو رقم الهاتف (١٠ أرقام) ناقص';
+      if (/too large/.test(m)) return 'حجم الصور كبير — قلّل عدد الصور أو استخدم صور أصغر';
+      if (/inbox full/.test(m)) return 'صندوق الطلبات ممتلئ';
+      return m || 'خطأ غير معروف';
+    }
+
+    function compInstFields(p) {
+      const n = id => parseFloat(document.getElementById(p + id)?.value) || 0;
+      const freq = document.getElementById(p + 'CompFreq').value;
+      if (freq === 'كاش') return { remInstallments: 0, duration: '' };
+      const priceEl = document.getElementById(p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice');
+      const total = parseFloat(priceEl?.value) || 0;
+      const saleType = document.getElementById(p + 'CompSaleType')?.value || 'new';
+      const downPayment = n('CompDownPayment'), years = n('CompYears');
+      const paidCount = saleType === 'resale' ? n('CompPaidCount') : 0;
+      const rs = computeResaleSchedule(total, downPayment, years, freq, paidCount);
+      return {
+        saleType,
+        downPayment,
+        years,
+        instValue: rs.singleVal,
+        lastInstValue: rs.lastVal,
+        instCount: rs.count,
+        paidCount: rs.paidN,
+        paidAmount: rs.paidAmount,
+        remainingAmount: rs.remainingAmount,
+        remainingCount: rs.remainingCount,
+        remainingYears: rs.remainingYears
+      };
+    }
+
+    function computeResaleSchedule(total, downPayment, years, freq, paidCount) {
+      const perYear = freq === 'ربع سنوي' ? 4 : (freq === 'نصف سنوي' ? 2 : 1);
+      const count = years > 0 ? Math.max(1, Math.round(years * perYear)) : 0;
+      const financed = Math.max(0, (total || 0) - (downPayment || 0));
+      const singleVal = count > 0 ? Math.round(financed / count) : 0;
+      // القسط الأخير يستوعب فرق التقريب حتى يطابق مجموع الأقساط (المتبقي بعد المقدم) تمامًا
+      const lastVal = count > 0 ? (financed - singleVal * (count - 1)) : 0;
+      const paidN = Math.min(Math.max(0, Math.round(paidCount || 0)), count);
+      const paidInstAmount = (count > 0 && paidN >= count) ? financed : paidN * singleVal;
+      const paidAmount = (downPayment || 0) + paidInstAmount;
+      const remainingCount = Math.max(0, count - paidN);
+      const remainingAmount = Math.max(0, (total || 0) - paidAmount);
+      const remainingYears = perYear > 0 ? Math.round((remainingCount / perYear) * 10) / 10 : 0;
+      return { perYear, count, singleVal, lastVal, paidN, paidAmount, remainingCount, remainingAmount, remainingYears };
+    }
+
+    function computeInstallmentsSchedule(totalPrice, area, ppmInputVal, downPayment, years, freq) {
+      const perYear = freq === 'ربع سنوي' ? 4 : (freq === 'نصف سنوي' ? 2 : 1);
+      const count = years > 0 ? Math.max(1, Math.round(years * perYear)) : 0;
+      const ppm = ppmInputVal > 0 ? ppmInputVal : (area > 0 && totalPrice > 0 ? Math.round(totalPrice / area) : 0);
+      const remaining = Math.max(0, totalPrice - downPayment);
+      const singleVal = count > 0 ? Math.round(remaining / count) : 0;
+      return { ppm, remaining, count, singleVal };
+    }
+
+    function mallBuildDetails(p, area, totalPrice) {
+      const r = mallRecalc(p);
+      const d = {
+        floor: document.getElementById(p + 'MallFloor').value.trim(),
+        pricePerMeter: mallNum(p + 'MallPricePerMeter') || (area > 0 ? Math.round(totalPrice / area) : 0),
+        deliveryTime: document.getElementById(p + 'MallDelivery').value,
+        payMode: r.mode
+      };
+      if (r.mode === 'installments') {
+        Object.assign(d, {
+          freq: document.getElementById(p + 'MallFreq').value,
+          downPayment: r.down, over: r.over, installmentsTotal: r.n, installmentsPaid: r.paidN,
+          installmentsRemaining: r.remN, installmentVal: r.val, paid: r.paidAmt, remaining: r.remAmt, cashNow: r.cashNow
+        });
+      }
+      return d;
+    }
+
+    function mallRecalc(p) {
+      const mode = document.getElementById(p + 'MallPayMode')?.value || 'cash';
+      const box = document.getElementById(p + 'MallInstBox');
+      if (box) box.classList.toggle('hidden', mode !== 'installments');
+      const total = mallNum(p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice');
+      const down = mallNum(p + 'MallDown'), over = mallNum(p + 'MallOver');
+      const n = Math.max(0, Math.round(mallNum(p + 'MallInstTotal')));
+      const paidN = Math.min(n, Math.max(0, Math.round(mallNum(p + 'MallInstPaid'))));
+      const remN = Math.max(0, n - paidN);
+      const val = n > 0 ? Math.round(Math.max(0, total - down) / n) : 0;
+      const paidAmt = down + val * paidN;
+      const remAmt = Math.max(0, total - paidAmt);
+      const cashNow = paidAmt + over;
+      const fmt = v => Number(v || 0).toLocaleString('ar-EG');
+      const set = (id, t) => { const e = document.getElementById(p + id); if (e) e.textContent = t; };
+      set('MallRemCountDisp', fmt(remN) + ' قسط');
+      set('MallInstValDisp', fmt(val) + ' ج.م');
+      set('MallRemAmtDisp', fmt(remAmt) + ' ج.م');
+      set('MallCashNowDisp', fmt(cashNow) + ' ج.م');
+      const sm = document.getElementById(p + 'MallSummary');
+      if (sm) {
+        const ar = mallNum(p === 'admin' ? 'propArea' : 'clientArea');
+        const pm = (ar > 0 && total > 0) ? Math.round(total / ar) : 0;
+        let t = 'سعر المتر: ' + (pm ? fmt(pm) + ' ج.م' : '—') + ' • الإجمالي: ' + (total ? fmt(total) + ' ج.م' : '—');
+        if (mode === 'cash') t += '<br>كاش: دفعة واحدة ' + (total ? fmt(total) + ' ج.م' : '—') + ' (مفيش أقساط كاش)';
+        else t += '<br>بالتقسيط: مقدم ' + fmt(down) + ' + ' + fmt(n) + ' قسط × ' + fmt(val) + ' = ' + fmt(down + val * n) + ' ج.م' + (over > 0 ? '<br>الأوفر (إعادة بيع): ' + fmt(over) + ' ج.م' : '');
+        sm.innerHTML = t;
+      }
+      return { mode, down, over, n, paidN, remN, val, paidAmt, remAmt, cashNow };
+    }
+
+    function mallNum(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+
+    function mallPaymentText(d) {
+      return d.payMode === 'installments' ? `بالتقسيط (${d.freq} — ${d.deliveryTime})` : `كاش بالكامل (${d.deliveryTime})`;
+    }
+
+    function mallNorm(t) {
+      const raw = String(t || '').trim().replace(/\s+/g, ' ');
+      const key = raw.toLowerCase().replace(/[\u064B-\u0652\u0640\s]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+      return { raw, key };
+    }
+
+    function mallFind(name) { const k = mallNorm(name).key; if (!k) return null; return mallsList.find(m => mallNorm(m).key === k) || null; }
+
+    function socData(p) {
+      const box = document.getElementById(p + 'SocInstBox'); if (!box || box.classList.contains('hidden')) return null;
+      const r = socRead(p);
+      if (r.mode === 'cash') {
+        if (!socFixedLoc(p)) return { mode: 'cash', transferable: true };
+        const cp = document.getElementById(p + 'SocCashPaid'), pv = cp ? parseFloat(cp.value) : NaN;
+        if (isNaN(pv)) return { mode: 'cash', transferable: false };
+        return { mode: 'cash', paidYears: pv, transferable: pv >= 7 };
+      }
+      if (r.mode !== 'inst' || !(r.total > 0 || r.paid > 0 || r.monthly > 0)) return null;
+      const c = socCalc(r.total, r.paid, r.monthly, r.pct);
+      return { mode: 'inst', totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, annualIncrease: r.yes, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable };
+    }
+
+    function socNeedsMode(p) {
+      const box = document.getElementById(p + 'SocInstBox'), me = document.getElementById(p + 'SocMode');
+      if (!box || box.classList.contains('hidden') || !me) return false;
+      if (!me.value) return true;
+      if (me.value === 'cash' && socFixedLoc(p)) { const cp = document.getElementById(p + 'SocCashPaid'); return !cp || cp.value === ''; }
+      return false;
+    }
+
+    function socPayStatus(p, cur) {
+      const d = socData(p); if (!d) return cur;
+      return d.mode === 'cash' ? (d.transferable ? 'كاش، خالصة وقابلة للتنازل' : 'كاش (غير قابل للتنازل قبل ٧ سنين)') : 'بالتقسيط (إسكان اجتماعي — أقساط متبقية)';
+    }
+
+    function socCalc(total, paid, monthly, pct) {
+      const rem = Math.max(0, total - paid), p = Number(pct) > 0 ? Number(pct) / 100 : 0;
+      const yearly = []; let left = rem, k = 0;
+      while (left > 0 && k < 60) { const part = Math.min(1, left); yearly.push(Math.round(monthly * 12 * part * Math.pow(1 + p, k))); left -= part; k++; }
+      const sum = yearly.reduce(function (a, b) { return a + b; }, 0);
+      return { remainingYears: rem, remaining: sum, yearly: yearly, transferable: paid >= 7 };
+    }
+
+    function socRead(p) {
+      const g = function (id) { const e = document.getElementById(p + id); return e ? (parseFloat(e.value) || 0) : 0; };
+      const ie = document.getElementById(p + 'SocIncr'), yes = !!ie && ie.value === 'yes';
+      const me = document.getElementById(p + 'SocMode');
+      return { mode: me ? me.value : '', total: g('SocTotalYears'), paid: g('SocPaidYears'), monthly: g('SocMonthly'), pct: yes ? g('SocPct') : 0, yes: yes };
+    }
+
+    function socRecalc(p) {
+      const r = socRead(p), c = socCalc(r.total, r.paid, r.monthly, r.pct);
+      const pw = document.getElementById(p + 'SocPctWrap'); if (pw) pw.classList.toggle('hidden', !r.yes);
+      const fl = document.getElementById(p + 'SocFields'); if (fl) fl.classList.toggle('hidden', r.mode !== 'inst');
+      const out0 = document.getElementById(p + 'SocOut');
+      const cw = document.getElementById(p + 'SocCashWrap'), cf = (r.mode === 'cash' && socFixedLoc(p));
+      if (cw) cw.classList.toggle('hidden', !cf);
+      if (r.mode !== 'inst') { if (out0) out0.innerHTML = r.mode === 'cash' ? (cf ? (document.getElementById(p + 'SocCashPaid').value !== '' ? socHTML(socData(p)) : '') : socHTML({ mode: 'cash' })) : ''; return; }
+      const ry = document.getElementById(p + 'SocRemYears'); if (ry) ry.textContent = (r.total || r.paid) ? socFmt(c.remainingYears) + ' سنة' : '—';
+      const out = document.getElementById(p + 'SocOut'); if (!out) return;
+      if (!(r.total > 0 || r.paid > 0 || r.monthly > 0)) { out.innerHTML = ''; return; }
+      const priceEl = document.getElementById(p + 'AptTotalPriceMirror');
+      out.innerHTML = socHTML({ totalYears: r.total, paidYears: r.paid, remainingYears: c.remainingYears, monthly: r.monthly, increasePct: r.pct, yearly: c.yearly, remaining: c.remaining, transferable: c.transferable }, priceEl ? priceEl.value : 0) +
+        (r.paid > r.total && r.total > 0 ? '<div class="text-[11px] font-black text-red-700 mt-1">السنين المدفوعة أكبر من إجمالي السنين، راجع الأرقام.</div>' : '');
+    }
+
+    function socToggle(p) {
+      try {
+        const cat = document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory').value;
+        const sub = document.getElementById(p === 'admin' ? 'propSubcategory' : 'clientSubcategory').value;
+        const on = (cat === 'apartments' && sub === 'الإسكان الاجتماعي');
+        const box = document.getElementById(p + 'SocInstBox'); if (box) box.classList.toggle('hidden', !on);
+        const pe = document.getElementById(p + 'AptTotalPriceMirror'), lb = pe && pe.previousElementSibling;
+        if (lb) { if (!lb.dataset.orig) lb.dataset.orig = lb.textContent; lb.textContent = on ? '7. المطلوب (اللي هيستلمه البائع في إيده) (ج.م) *' : lb.dataset.orig; }
+        const pm = document.getElementById(p + 'AptPayMode');
+        if (pm && pm.parentNode) { pm.parentNode.style.display = on ? 'none' : ''; if (on && pm.value !== 'cash') { pm.value = 'cash'; try { window['on' + (p === 'admin' ? 'Admin' : 'Client') + 'AptPayModeChange'](); } catch (_) {} } }
+        if (on) socRecalc(p);
+      } catch (_) {}
+    }
+
+    function socFmt(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compSyncInst(p) {
+      const catEl = document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory');
+      const priceEl = document.getElementById(p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice');
+      const g = document.getElementById(p + 'CompInstGroup');
+      const note = document.getElementById(p + 'CompTotalNote');
+      if (!catEl || !priceEl || !g) return;
+      const freq = document.getElementById(p + 'CompFreq').value;
+      const inst = catEl.value === 'compounds' && freq !== 'كاش';
+      g.classList.toggle('hidden', !inst);
+      priceEl.readOnly = false; priceEl.classList.remove('bg-slate-200');
+      if (!inst) { if (note) note.textContent = ''; return; }
+      const saleType = document.getElementById(p + 'CompSaleType')?.value || 'new';
+      document.querySelectorAll('[data-comp-resale="' + p + '"]').forEach(el => el.classList.toggle('hidden', saleType !== 'resale'));
+      const n = id => parseFloat(document.getElementById(p + id)?.value) || 0;
+      const total = parseFloat(priceEl.value) || 0;
+      const downPayment = n('CompDownPayment'), years = n('CompYears');
+      const paidCount = saleType === 'resale' ? n('CompPaidCount') : 0;
+      const rs = computeResaleSchedule(total, downPayment, years, freq, paidCount);
+      const fmt = v => Math.round(v).toLocaleString('ar-EG');
+      if (note) {
+        if (total > 0 && years > 0) {
+          note.textContent = 'القسط: ' + fmt(rs.singleVal) + ' ج.م × ' + rs.count + ' قسط (' + freq + ')' +
+            (rs.lastVal !== rs.singleVal ? ' (القسط الأخير: ' + fmt(rs.lastVal) + ' ج.م)' : '') +
+            (saleType === 'resale'
+              ? ' • المدفوع حتى الآن: ' + fmt(rs.paidAmount) + ' ج.م • المتبقي: ' + fmt(rs.remainingAmount) + ' ج.م (' + rs.remainingCount + ' قسط / حوالي ' + rs.remainingYears + ' سنة)'
+              : ' • المتبقي بعد المقدم: ' + fmt(rs.remainingAmount) + ' ج.م');
+        } else {
+          note.textContent = 'أدخل السعر الإجمالي والمقدم والمدة ليُحسب القسط تلقائيًا';
+        }
+      }
+    }
+
+    function mallSync(p, src) {
+      if (mallCat(p) !== 'malls') return;
+      const aId = p === 'admin' ? 'propArea' : 'clientArea';
+      const tId = p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice';
+      const area = mallNum(aId), total = mallNum(tId), ppm = mallNum(p + 'MallPricePerMeter');
+      const tEl = document.getElementById(tId), pEl = document.getElementById(p + 'MallPricePerMeter');
+      pEl.value = (area > 0 && total > 0) ? Math.round(total / area) : '';
+      mallRecalc(p);
+    }
+
+    function cloudHasSession() { const a = cloudAuthGet(); return !!(a && a.refresh_token); }
+
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+    function getCatalog() {
+      return {
+        lands: {
+          "أراضي متميز — مرفقة وخالصة الأقساط": [
+            "مجاورة 3", "مجاورة 6", "مجاورة 7", "مجاورة 8", "مجاورة 9", "مجاورة 10",
+            "شريط المطار - الطرح القديم", "شريط المطار - طرح بيت الوطن 2024",
+            "214 فدان - الشمالية", "214 فدان - الوسطى", "214 فدان - الجنوبية"
+          ],
+          "أراضي متميز — غير مرفقة / تحت الترفيق": [
+            "مجاورة 11", "مجاورة 12", "مجاورة 13", "مجاورة 14", "مجاورة 15", "مجاورة 16", "مجاورة 17",
+            "مجاورة 37", "مجاورة 38", "مجاورة 39", "مجاورة 40", "مجاورة 41", "مجاورة 42", "مجاورة 43", "مجاورة 44"
+          ],
+          "أراضي بيت الوطن — أكثر تميزاً": [
+            "مجاورة 18", "مجاورة 19", "مجاورة 20", "مجاورة 21"
+          ],
+          "أراضي بيت الوطن — الحي الثامن": [
+            "الحي الثامن - منطقة A", "الحي الثامن - منطقة B", "الحي الثامن - منطقة C", "الحي الثامن - منطقة D"
+          ],
+          "أراضي بيت الوطن": [
+            "منطقة الـ 127 فدان"
+          ],
+          "أراضي أكثر تميزاً — منطقة النخيل": [
+            "منطقة النخيل"
+          ],
+          "أراضي الإسكان المتوسط — غير مرفقة": [
+            "مجاورة 22", "مجاورة 23",
+            "مجاورة 24", "مجاورة 25", "مجاورة 45", "مجاورة 46", "مجاورة 47", "مجاورة 48", "مجاورة 49"
+          ],
+          "أراضي الإسكان الاجتماعي والمتوسط — مرفقة": [
+            "مجاورة 26", "مجاورة 27", "مجاورة 28", "مجاورة 29", "مجاورة 30",
+            "مجاورة 31", "مجاورة 32", "مجاورة 33", "مجاورة 34", "مجاورة 35"
+          ]
+        },
+        apartments: {
+          "الإسكان الاجتماعي": [
+            "إسكان قومي",
+            "إسكان اجتماعي الحي الأول - عماير القاهرة",
+            "عماير عثمان - الحي الأول",
+            "عمارات الشرطة والنيابة",
+            "عماير الشريف",
+            "عماير البندق",
+            "منطقة 138 عمارة",
+            "منطقة الـ 50 عمارة",
+            "منطقة 41 عمارة",
+            "عماير مجاورة 36"
+          ],
+          "المستثمر الصغير": [
+            "المستثمر الصغير القديم",
+            "المستثمر الصغير الجديد"
+          ],
+          "إسكان متميز فيلات": [
+            "فيلات المجاورات",
+            "فيلات شريط المطار",
+            "فيلات منطقة 214 فدان",
+            "فيلات 127 فدان",
+            "فيلات النخيل"
+          ],
+          "وحدات الإسكان المتوسط بالمجاورات": [
+            "مجاورة 26", "مجاورة 27", "مجاورة 28", "مجاورة 29", "مجاورة 30",
+            "مجاورة 31", "مجاورة 32", "مجاورة 33", "مجاورة 34", "مجاورة 35"
+          ]
+        },
+        compounds: {
+          "شركة ABC العقارية": [
+            "مجاورة 1 - كمبوند جاردن سيتي 4",
+            "كمبوند جاردن سيتي 1",
+            "كمبوند جاردن سيتي 2",
+            "كمبوند جاردن سيتي 3",
+            "كمبوند بي جاردن"
+          ],
+          "شركة ابني": [
+            "مجاورة 5 - كمبوند كنان (شركة ابني)",
+            "كمبوند جرين أفينيو (شركة ابني)"
+          ],
+          "شركة حراء": [
+            "كمبوند ريتاج 2",
+            "كمبوند ريتاج 3"
+          ],
+          "شركة سيدرا": [
+            "كمبوند جوانا (شركة سيدرا)",
+            "كمبوند جوانا إسكوير (شركة سيدرا)"
+          ],
+          "كمبوندات أخرى": [
+            "مجاورة 4 - كمبوند روتس",
+            "كمبوند سوكابيتال",
+            "كمبوند توكاسا",
+            "كمبوند لافيلا",
+            "كمبوند سيليا",
+            "كمبوند فينيسيا",
+            "كمبوند ساوث هيلز"
+          ]
+        },
+        houses: {
+          "منازل الإسكان الاجتماعي والمتوسط": [
+            "ابني بيتك - مرحلة أولى",
+            "ابني بيتك - مرحلة ثانية",
+            "ابني بيتك - مرحلة ثالثة",
+            "المنازل العائلية - عائلي أول",
+            "المنازل العائلية - عائلي ثاني",
+            "إسكان اجتماعي أول",
+            "إسكان اجتماعي 2",
+            "إسكان اجتماعي 3",
+            "إسكان عمارات"
+          ],
+          "منازل الإسكان المتميز والفيلات": [
+            "الاقتصادي المتميز",
+            "فيلات الحي الأول",
+            "فيلات الحي الثالث",
+            "فيلات منطقة 55 فدان",
+            "فيلات منطقة 127 فدان",
+            "فيلات المجاورات",
+            "فيلات شريط المطار",
+            "فيلات منطقة 214 فدان"
+          ],
+          "المنازل الأكثر تميزاً": [
+            "فيلات منطقة النخيل"
+          ]
+        },
+        malls: {
+          "محلات تجارية": mallsList,
+          "مكاتب إدارية": mallsList,
+          "عيادات طبية": mallsList
+        },
+        factories: {
+          "مصانع المنطقة الصناعية": [
+            "منطقة المصانع",
+            "المنطقة الصناعية - أراضي صناعية"
+          ],
+          "المخازن": [
+            "منطقة المخازن",
+            "مخازن المنطقة الصناعية / الحديثة"
+          ]
+        }
+      };
+    }
+
+    function getCategoryLabel(cat) {
+      const map = {
+        lands: 'الأراضي',
+        apartments: 'الوحدات السكنية',
+        compounds: 'وحدات الكمبوندات',
+        houses: 'المنازل والفيلات',
+        malls: 'المولات التجارية',
+        factories: 'المصانع والمخازن',
+        opportunity: 'فرص ٤٨ ساعة'
+      };
+      return map[cat] || cat;
+    }
+
+    function mallCat(p) { return document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory')?.value; }
+
+    function socFixedLoc(p) { const e = document.getElementById(p === 'admin' ? 'propLocation' : 'clientLocation'); return !!e && FIXED90_APT.has(e.value); }
+
+    function socHTML(si, price) {
+      if (!si) return '';
+      if (si.mode === 'cash' && si.paidYears !== undefined && si.paidYears !== null) return '<div class="border-2 rounded-xl p-2.5 text-[12px] font-black ' + (si.transferable ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-red-50 border-red-300 text-red-800') + '">💵 كاش • اتدفع: ' + socFmt(si.paidYears) + ' سنة • ' + (si.transferable ? '✅ قابل للتنازل' : '⛔ غير قابل للتنازل (الحد الأدنى ٧ سنين)') + '</div>';
+      if (si.mode === 'cash') return '<div class="bg-emerald-50 border-2 border-emerald-400 text-emerald-900 p-2.5 rounded-xl text-[12px] font-black">💵 كاش، خالصة وقابلة للتنازل</div>';
+      const less = Number(price) > 0 && si.remaining < Number(price);
+      return '<div class="bg-amber-50 border-2 border-amber-300 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">' +
+        '<div class="font-black text-amber-900">بيانات الأقساط</div>' +
+        '<div>إجمالي سنين الأقساط: <span class="font-black">' + socFmt(si.totalYears) + '</span> • اتدفع: <span class="font-black">' + socFmt(si.paidYears) + '</span> • متبقي: <span class="font-black">' + socFmt(si.remainingYears) + ' سنة</span></div>' +
+        '<div>القسط الشهري الحالي (آخر قسط): <span class="font-black">' + socFmt(si.monthly) + ' ج.م</span></div>' +
+        (Number(si.increasePct) > 0 && si.yearly && si.yearly.length
+          ? '<div class="text-slate-600">زيادة سنوية ' + socFmt(si.increasePct) + '٪ بدءاً من القسط الحالي ' + socFmt(si.monthly) + ' ج.م (يشمل الزيادات السابقة): ' + si.yearly.map(function (v, i) { return 'سنة ' + socFmt(i + 1) + ': ' + socFmt(v); }).join(' + ') + ' = ' + socFmt(si.remaining) + ' ج.م</div>'
+          : '<div class="text-slate-600">' + socFmt(si.remainingYears) + ' سنين × ١٢ شهر × ' + socFmt(si.monthly) + ' = ' + socFmt(si.remaining) + ' ج.م</div>') +
+        '<div class="text-navy-900 font-black">المتبقي من الأقساط: ' + socFmt(si.remaining) + ' ج.م</div>' +
+        '<div class="text-emerald-800 font-black">الإجمالي الفعلي للشقة: ' + socFmt(si.remaining) + ' ج.م' + (less ? ' <span class="text-slate-500 font-bold">(أقل من المطلوب)</span>' : '') + '</div>' +
+        '<div class="text-[10px] text-red-700 font-black">⚠ ' + SOC_NOTE + '</div>' +
+        '<div class="font-black ' + (si.transferable ? 'text-emerald-700' : 'text-red-700') + '">' + (si.transferable ? '✅ قابل للتنازل' : '⛔ غير قابل للتنازل (الحد الأدنى ٧ سنين)') + '</div></div>';
+    }
+
+    function cloudAuthGet() { try { return JSON.parse(sessionStorage.getItem('abuelhamd_cloud_auth') || 'null'); } catch (_) { return null; } }
+
+    function cloudAuthSet(a) { try { localStorage.removeItem('abuelhamd_cloud_auth'); if (a) sessionStorage.setItem('abuelhamd_cloud_auth', JSON.stringify(a)); else sessionStorage.removeItem('abuelhamd_cloud_auth'); } catch (_) {} }
+
+    async function cloudAuthCall(grant, body) {
+      const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error('auth ' + r.status);
+      const d = await r.json();
+      const a = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 };
+      cloudAuthSet(a); cloudTok = a.access_token; return a;
+    }
+
+    function cloudPush(key, data) {
+      if (CLOUD_SYNC_KEYS.indexOf(key) === -1) return Promise.resolve();
+      if (!cloudCanWrite(key)) {
+        const d = cloudDirtyGet(); if (d.indexOf(key) === -1) { d.push(key); cloudDirtySet(d); }
+        if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('⚠️ مش مسجل دخول السحابة — التعديل اتحفظ على جهازك بس وهيترفع أول ما تسجل دخول'); } catch (_) {} }
+        return Promise.resolve();
+      }
+      cloudDirtyAdd(key);
+      return cloudFlushAll();
+    }
+
+    function syncMetaStamp(key, ts) {
+      const m = syncMetaGet();
+      m[key] = ts || Date.now();
+      try { localStorage.setItem('abuelhamd_sync_meta', JSON.stringify(m)); } catch (_) {}
+    }
+
+    function updatePendingBadges() {
+      const badge = document.getElementById('pendingCountBadge');
+      const headerBadge = document.getElementById('headerPendingCountBadge');
+      const dot = document.getElementById('headerPendingDot');
+      if (badge) badge.textContent = pendingSubmissions.length;
+      if (headerBadge) headerBadge.textContent = pendingSubmissions.length;
+      if (dot) {
+        if (isAdminMode && pendingSubmissions.length > 0) dot.classList.remove('hidden');
+        else dot.classList.add('hidden');
+      }
+    }
+
+/* نوع القطعة (متوسط / اجتماعي) لمجاورات 26 إلى 35 */
+(function(){
+  function inRange(loc){var m=/^مجاورة (\d+)$/.exec(String(loc||'').trim());return !!m&&+m[1]>=26&&+m[1]<=35;}
+  function ids(p){return p==='admin'?{cat:'propCategory',loc:'propLocation',sel:'adminPlotClass',wrap:'adminPlotClassWrap',note:'adminPlotClassNote'}:{cat:'clientCategory',loc:'clientLocation',sel:'clientPlotClass',wrap:'clientPlotClassWrap',note:'clientPlotClassNote'};}
+  function g(id){return document.getElementById(id);}
+  window.plotClassActive=function(p){var i=ids(p),c=g(i.cat),l=g(i.loc);return !!c&&!!l&&c.value==='lands'&&inRange(l.value);};
+  window.plotClassVal=function(p){if(!window.plotClassActive(p))return null;var s=g(ids(p).sel);return s&&s.value?s.value:null;};
+  window.plotClassNeeds=function(p){return window.plotClassActive(p)&&!window.plotClassVal(p);};
+  window.plotClassPay=function(p,cur){return window.plotClassVal(p)==='social'?'خالص الأقساط (كاش)':cur;};
+  window.plotClassChanged=function(p){
+    var i=ids(p),s=g(i.sel),n=g(i.note);if(n)n.classList.toggle('hidden',!(s&&s.value==='social'));
+    if(p==='admin'&&s&&s.value==='social'){var ps=g('propPaymentStatus');if(ps){ps.value='خالص الأقساط (كاش)';try{onAdminPaymentStatusChange();}catch(_){}}}
+  };
+  window.plotClassSync=function(p){
+    var i=ids(p),w=g(i.wrap),s=g(i.sel);if(!w)return;var on=window.plotClassActive(p);
+    w.classList.toggle('hidden',!on);if(!on&&s)s.value='';window.plotClassChanged(p);
+  };
+  function wrap(name){var f=window[name];if(typeof f!=='function')return;window[name]=function(){var r=f.apply(this,arguments);try{window.plotClassSync('admin');window.plotClassSync('client');}catch(_){}return r;};}
+  ['onAdminLocationChange','onClientLocationChange','onAdminCategoryChange','onClientCategoryChange','onAdminSubcategoryChange','onClientSubcategoryChange'].forEach(wrap);
+})();
+
+/* det-v1: full ad details shown under the photo gallery (staging). Flag DETAILS_ON=false restores photos-only. */
+(function(){
+  var DETAILS_ON=true; if(!DETAILS_ON) return;
+  var modal=document.getElementById('imageGalleryModal'); if(!modal) return;
+  var box=modal.firstElementChild; box.style.maxHeight='96vh'; box.style.overflowY='auto';
+  var st=document.getElementById('galleryStage'); if(st){ st.classList.remove('h-[58vh]','sm:h-[68vh]'); st.style.height='min(46vh,520px)'; }
+  var thumbs=document.getElementById('galleryThumbs');
+  var d=document.createElement('div'); d.id='galleryDetails'; d.className='bg-white rounded-2xl p-1'; d.setAttribute('dir','rtl');
+  thumbs.parentNode.insertBefore(d,thumbs.nextSibling);
+  var _o=window.openImageGallery;
+  window.openImageGallery=function(id){
+    var r=_o.apply(this,arguments); try{ fill(id); }catch(e){ console.warn('det',e); } try{ cat(id); }catch(e){} return r;
+  };
+  function cat(id){
+    var it=properties.find(function(p){return p.id===id;}); var b=document.getElementById('galleryCatBadge');
+    if(!b){ b=document.createElement('span'); b.id='galleryCatBadge'; document.getElementById('galleryStage').appendChild(b); }
+    b.textContent=it?getCategoryLabel(it.category):'';
+  }
+  function fill(id){
+    var item=(window.properties||properties).find(function(p){return p.id===id;}); if(!item){d.innerHTML='';return;}
+    var t=document.createElement('div'); t.innerHTML=createPropertyCardHTML(item);
+    var body=t.querySelector('.p-4.space-y-2\\.5'); if(!body){d.innerHTML='';return;}
+    body.querySelectorAll('.line-clamp-3').forEach(function(e){e.classList.remove('line-clamp-3');});
+    var h=body.querySelector('h3'); if(h) h.remove();
+    var acts=t.querySelector('article > .p-3\\.5'); 
+    d.innerHTML='<div class="p-3 space-y-2.5">'+body.innerHTML+'</div>'+(acts?'<div class="p-3 pt-0 flex flex-wrap gap-1.5">'+acts.innerHTML+'</div>':'');
+    box.scrollTop=0;
+  }
+})();
+</script>
+<script src="companies.js"></script>
+<script src="installments.js"></script>
+<script src="wholesale.js"></script>
 </body>
 </html>
