@@ -199,10 +199,20 @@ function mark(){var id='';try{id=(localStorage.getItem('sohag_vid')||'').slice(-
 var d=new Date(),t='سوهاج الجديدة • '+(id||'زائر')+' • '+d.getDate()+'/'+(d.getMonth()+1);
 var box=ge('protectMark');if(!box)return;var h='';for(var r=0;r<14;r++){for(var c=0;c<4;c++){h+='<span style="position:absolute;left:'+(c*30-8+(r%2)*15)+'%;top:'+(r*9)+'%;transform:rotate(-24deg);white-space:nowrap;font:800 12px sans-serif;color:rgba(128,128,128,.17)">'+t+'</span>'}}box.innerHTML=h}
 var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set true to restore */ if(SHOW_TILE_MARK)mark();})();</script>
-<div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">أهلاً بكم في سوهاج الجديدة</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
+<div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">مرحباً بكم في بوابة مصر للعقارات</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
 <script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);return;}localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}
-function done(){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
-setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
+var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
+var started=false,closed=false,justStarted=false,va=null,mu=null;
+var hint=document.createElement('div');hint.textContent='المس الشاشة لتشغيل الصوت';hint.style.cssText='color:#94a3b8;font-size:12px;font-weight:700;display:none';el.appendChild(hint);
+function tts(){try{var u=new SpeechSynthesisUtterance(G_TXT);u.lang='ar-EG';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function music(){try{mu=new Audio('audio/intro_prime_calm.mp3');mu.volume=.3;var mp=mu.play();if(mp&&mp.catch)mp.catch(function(){});}catch(e){}}
+function voice(){try{va=new Audio('audio/gate_intro.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){tts();});}catch(e){tts();}}
+function start(){if(started)return;started=true;hint.style.display='none';music();voice();setTimeout(done,SPLASH_MS);}
+function done(){if(closed)return;closed=true;try{if(va)va.pause();}catch(e){}try{if(mu)mu.pause();}catch(e){}try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
+setTimeout(function(){if(started)return;try{var a=new Audio('audio/gate_intro.mp3');var p=a.play();if(p&&p.then){p.then(function(){if(started)return;started=true;va=a;music();setTimeout(done,SPLASH_MS);}).catch(function(){hint.style.display='block';});}else{started=true;va=a;music();setTimeout(done,SPLASH_MS);}}catch(e){hint.style.display='block';}},300);
+el.addEventListener('pointerdown',function(){if(!started){start();justStarted=true;setTimeout(function(){justStarted=false;},500);}});
+el.addEventListener('click',function(){if(started&&!justStarted)done();});
+setTimeout(done,6500);})();</script>
 
 
   <!-- ==================== 1. شريط التنبيهات العاجلة ==================== -->
@@ -6402,7 +6412,7 @@ nav.ic-closed #coBtn,nav.ic-closed .tab-btn,nav.ic-closed .tab-btn:not(.hidden){
 <script>
 (function(){var played=false;window.__introPrime=function(){try{if(sessionStorage.getItem('intro_prime_played'))return;var a=document.getElementById('introPrime');if(!a)return;a.volume=0.5;sessionStorage.setItem('intro_prime_played','1');var p=a.play();if(p&&p.catch)p.catch(function(){try{sessionStorage.removeItem('intro_prime_played');}catch(e){}});}catch(e){}};})();
 </script>
-<script src="stage-sync.js?v=1"></script><script src="stage-voice.js?v=1"></script>
+<script src="stage-sync.js?v=1"></script><script src="stage-voice.js?v=2"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
