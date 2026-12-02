@@ -6410,11 +6410,13 @@ nav.ic-closed #coBtn,nav.ic-closed .tab-btn,nav.ic-closed .tab-btn:not(.hidden){
 /* v9: زر التقسيط مربع زي الشركات والخدمات؛ نبّهني والألوان أيقونات صغيرة؛ أضف عقارك بارز */
 #instTopBtn{box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;text-align:center!important;font-size:11px!important;line-height:1.35!important;padding:4px 3px!important}
 header button[onclick="openDemandAlertModal()"],header button[onclick="toggleThemePaletteDropdown()"]{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;border-radius:12px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* fix: في وضع القائمة المقفولة زر "الأقسام والبحث" ياخد مقاسه الطبيعي علشان نصه يقرا (كان مضغوط في مربع صغير ومتقصوص) */
+nav.ic-closed button[onclick="toggleFlexibleMenuDrawer()"]{width:auto!important;min-width:0!important;max-width:none!important;aspect-ratio:auto!important;height:44px!important;flex-direction:row!important;padding:6px 14px!important;font-size:12px!important;gap:8px!important;overflow:visible!important}
 header button[onclick="openDemandAlertModal()"] span,header button[onclick="toggleThemePaletteDropdown()"] span.hidden{display:none!important}
 header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-height:48px!important;font-size:13px!important;justify-content:center!important}
 header .relative{display:flex!important}
 </style>
-<script src="stage-sync.js?v=3"></script><script src="stage-voice.js?v=3"></script>
+<script src="stage-sync.js?v=4"></script><script src="stage-voice.js?v=3"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
