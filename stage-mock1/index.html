@@ -202,14 +202,14 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 <div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">مرحباً بكم في بوابة مصر للعقارات</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
 <script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);return;}localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}
 var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
-var started=false,closed=false,justStarted=false,va=null,mu=null;
+var started=false,closed=false,justStarted=false,va=null;
 var hint=document.createElement('div');hint.textContent='المس الشاشة لتشغيل الصوت';hint.style.cssText='color:#94a3b8;font-size:12px;font-weight:700;display:none';el.appendChild(hint);
 function tts(){try{var u=new SpeechSynthesisUtterance(G_TXT);u.lang='ar-EG';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function music(){try{mu=new Audio('audio/intro_prime_calm.mp3');mu.volume=.3;var mp=mu.play();if(mp&&mp.catch)mp.catch(function(){});}catch(e){}}
-function voice(){try{va=new Audio('audio/gate_intro.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){tts();});}catch(e){tts();}}
-function start(){if(started)return;started=true;hint.style.display='none';music();voice();setTimeout(done,SPLASH_MS);}
-function done(){if(closed)return;closed=true;try{if(va)va.pause();}catch(e){}try{if(mu)mu.pause();}catch(e){}try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
-setTimeout(function(){if(started)return;try{var a=new Audio('audio/gate_intro.mp3');var p=a.play();if(p&&p.then){p.then(function(){if(started)return;started=true;va=a;music();setTimeout(done,SPLASH_MS);}).catch(function(){hint.style.display='block';});}else{started=true;va=a;music();setTimeout(done,SPLASH_MS);}}catch(e){hint.style.display='block';}},300);
+function voice(){try{va=new Audio('audio/intro_app_calm.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){tts();});}catch(e){tts();}}
+function start(){if(started)return;started=true;hint.style.display='none';voice();setTimeout(done,SPLASH_MS);}
+window.__stageSplashStop=function(){try{if(va)va.pause();}catch(e){}};
+function done(){if(closed)return;closed=true;window.__stageSplashStop();try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
+setTimeout(function(){if(started)return;try{var a=new Audio('audio/intro_app_calm.mp3');var p=a.play();if(p&&p.then){p.then(function(){if(started)return;started=true;va=a;setTimeout(done,SPLASH_MS);}).catch(function(){hint.style.display='block';});}else{started=true;va=a;setTimeout(done,SPLASH_MS);}}catch(e){hint.style.display='block';}},300);
 el.addEventListener('pointerdown',function(){if(!started){start();justStarted=true;setTimeout(function(){justStarted=false;},500);}});
 el.addEventListener('click',function(){if(started&&!justStarted)done();});
 setTimeout(done,6500);})();</script>
@@ -6388,7 +6388,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=116"></script>
+<script src="premium.js?v=117"></script>
 <style id="stage-topicons">
 /* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
 #premBtn,#coBtn,#tab-opportunity,button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
@@ -6407,12 +6407,14 @@ nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawe
 #hdrMain>div:has(#premBtn){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
 #hdrMain #premBtn,#hdrMain #tab-opportunity,#hdrMain button[onclick="openDemandAlertModal()"],#hdrMain button[onclick="toggleThemePaletteDropdown()"]{width:100%!important;max-width:none!important;min-width:0!important}
 nav.ic-closed #coBtn,nav.ic-closed .tab-btn,nav.ic-closed .tab-btn:not(.hidden){display:none!important}
+/* v9: زر التقسيط مربع زي الشركات والخدمات؛ نبّهني والألوان أيقونات صغيرة؛ أضف عقارك بارز */
+#instTopBtn{box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;text-align:center!important;font-size:11px!important;line-height:1.35!important;padding:4px 3px!important}
+header button[onclick="openDemandAlertModal()"],header button[onclick="toggleThemePaletteDropdown()"]{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;border-radius:12px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+header button[onclick="openDemandAlertModal()"] span,header button[onclick="toggleThemePaletteDropdown()"] span.hidden{display:none!important}
+header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-height:48px!important;font-size:13px!important;justify-content:center!important}
+header .relative{display:flex!important}
 </style>
-<audio id="introPrime" src="audio/intro_prime_calm.mp3" preload="auto"></audio>
-<script>
-(function(){var played=false;window.__introPrime=function(){try{if(sessionStorage.getItem('intro_prime_played'))return;var a=document.getElementById('introPrime');if(!a)return;a.volume=0.5;sessionStorage.setItem('intro_prime_played','1');var p=a.play();if(p&&p.catch)p.catch(function(){try{sessionStorage.removeItem('intro_prime_played');}catch(e){}});}catch(e){}};})();
-</script>
-<script src="stage-sync.js?v=1"></script><script src="stage-voice.js?v=2"></script>
+<script src="stage-sync.js?v=2"></script><script src="stage-voice.js?v=3"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
