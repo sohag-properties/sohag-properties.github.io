@@ -2411,6 +2411,11 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         houses: {
           "منازل الإسكان الاجتماعي والمتوسط": [
             "ابني بيتك - مرحلة أولى",
+            "ابني بيتك - مرحلة أولى - قسم أ",
+            "ابني بيتك - مرحلة أولى - قسم ب",
+            "ابني بيتك - مرحلة أولى - قسم ج",
+            "ابني بيتك - مرحلة أولى - قسم د",
+            "ابني بيتك - مرحلة أولى - قسم هـ",
             "ابني بيتك - مرحلة ثانية",
             "ابني بيتك - مرحلة ثالثة",
             "المنازل العائلية - عائلي أول",
@@ -3529,7 +3534,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
 
     function handleSearchFilter() {
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ');
+      const q = nzA(document.getElementById('searchInput')?.value || '').trim();
       const subFilter = document.getElementById('filterSubcat')?.value || '';
       const statusFilter = document.getElementById('filterStatus')?.value || '';
       const sortBy = document.getElementById('sortSelect')?.value || 'newest';
@@ -3557,8 +3563,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
             String(p.area || ''),
             isAdminMode ? (p.secretNumber || '') : '',
             isAdminMode ? (p.ownerPhone || '') : ''
-          ].join(' ').toLowerCase();
-          return hay.includes(q);
+          ].join(' ');
+          return nzA(hay).includes(q);
         });
       }
 
