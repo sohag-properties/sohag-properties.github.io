@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عروض سوهاج الجديدة — تصميم تجريبي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1626;--navy2:#132238;--navy3:#1e293b;--gold:#e6c36a;--gold2:#c9a24a;--ink:#e2e8f0;--mut:#94a3b8}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--navy);color:var(--ink);padding-bottom:86px;min-height:100vh}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(230,195,106,.35)}50%{box-shadow:0 0 22px 3px rgba(230,195,106,.28)}}
+header{padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;animation:fadeUp .5s both}
+.brand{font-weight:900;font-size:19px}.brand small{display:block;color:var(--gold);font-size:11px;font-weight:700}
+.prem{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1626;border:none;border-radius:14px;padding:8px 14px;font-weight:900;font-size:13px;cursor:pointer}
+.hero{padding:14px 16px 6px;animation:fadeUp .55s .05s both}
+.hero h1{font-size:22px;font-weight:900;line-height:1.5}.hero h1 span{color:var(--gold)}
+.hero p{color:var(--mut);font-size:13px;margin-top:2px}
+.search{display:flex;gap:8px;margin:14px 16px;animation:fadeUp .6s .1s both}
+.search input{flex:1;background:var(--navy2);border:1.5px solid #2a3b52;border-radius:16px;padding:14px 16px;color:#fff;font-size:15px;font-family:'Cairo';outline:none;transition:border-color .2s,box-shadow .2s}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,195,106,.15)}
+.search button{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1626;border:none;border-radius:16px;padding:0 22px;font-weight:900;font-size:15px;cursor:pointer;transition:transform .15s}
+.search button:active{transform:scale(.95)}
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:20px 16px 12px;font-weight:900;font-size:16px;animation:fadeUp .6s .15s both}
+.sec-t a{color:var(--gold);font-size:12px;text-decoration:none;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px;animation:fadeUp .65s .2s both}
+.cat{background:var(--navy2);border:1px solid #22334c;border-radius:18px;padding:14px 4px;text-align:center;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.cat:hover{transform:translateY(-3px);border-color:var(--gold);background:var(--navy3)}
+.cat .ic{width:44px;height:44px;margin:0 auto 8px;border-radius:14px;background:linear-gradient(135deg,rgba(230,195,106,.18),rgba(230,195,106,.06));display:flex;align-items:center;justify-content:center;font-size:21px}
+.cat .nm{font-size:11.5px;font-weight:700;color:var(--ink)}
+.feat{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 14px;scroll-snap-type:x mandatory;animation:fadeUp .7s .25s both}
+.feat::-webkit-scrollbar{display:none}
+.fc{min-width:232px;max-width:232px;background:var(--navy2);border:1px solid #22334c;border-radius:20px;overflow:hidden;scroll-snap-align:start;transition:transform .2s,border-color .2s;position:relative}
+.fc:hover{transform:translateY(-4px);border-color:var(--gold2)}
+.fc img{width:100%;height:132px;object-fit:cover;display:block}
+.fc .bd{padding:10px 12px 12px}
+.fc .tt{font-size:13px;font-weight:800;line-height:1.6;min-height:42px}
+.fc .meta{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.chip{background:rgba(230,195,106,.12);color:var(--gold);font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px}
+.price{color:var(--gold);font-weight:900;font-size:16px}
+.vrf{position:absolute;top:10px;right:10px;background:rgba(11,22,38,.85);color:var(--gold);font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;border:1px solid var(--gold2)}
+.fc .wa{margin-top:9px;display:block;text-align:center;background:#16a34a;color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:8px;text-decoration:none}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;animation:fadeUp .7s .3s both}
+.sv{background:var(--navy2);border:1px solid #22334c;border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center}
+.sv .ic{font-size:22px}.sv b{font-size:13px;display:block}.sv span{font-size:11px;color:var(--mut)}
+.tag{font-size:10px;background:rgba(230,195,106,.14);color:var(--gold);border-radius:999px;padding:1px 8px;font-weight:700}
+nav{position:fixed;bottom:0;right:0;left:0;background:rgba(11,22,38,.96);backdrop-filter:blur(12px);border-top:1px solid #22334c;display:flex;z-index:50;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-size:11px;font-weight:700;padding:6px 0;border-radius:12px;transition:color .2s}
+nav a.on{color:var(--gold)}
+nav a .ic{font-size:20px;display:block;margin-bottom:2px}
+.waf{position:fixed;bottom:96px;left:14px;width:54px;height:54px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;text-decoration:none;z-index:60;animation:glow 2.6s infinite}
+#vmap{display:none;animation:fadeUp .4s both}
+#vmap.show{display:block}
+.mapwrap{margin:14px 12px;background:var(--navy2);border:1px solid #22334c;border-radius:20px;overflow:hidden;position:relative}
+canvas#mcv{width:100%;display:block;touch-action:manipulation}
+.maphint{position:absolute;top:10px;right:10px;background:rgba(11,22,38,.85);border:1px solid #22334c;color:var(--mut);font-size:11px;border-radius:10px;padding:4px 10px}
+.sheet{position:fixed;bottom:0;right:0;left:0;background:var(--navy2);border-top:2px solid var(--gold2);border-radius:22px 22px 0 0;padding:16px 18px 20px;z-index:70;transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 40px rgba(0,0,0,.5)}
+.sheet.show{transform:none}
+.sheet .gr{width:44px;height:4px;border-radius:99px;background:#334155;margin:0 auto 12px}
+.sheet h3{color:var(--gold);font-size:16px;font-weight:900}
+.sheet .ar{font-size:14px;font-weight:800;margin:2px 0 8px}
+.spec{background:var(--navy3);border-radius:12px;padding:10px 12px;margin:8px 0}
+.spec .hd{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
+.spec .bl{font-size:12px;color:#cbd5e1;line-height:1.9}
+.sheet .cls{position:absolute;top:12px;left:14px;background:none;border:none;color:var(--mut);font-size:20px;cursor:pointer}
+.note{text-align:center;color:var(--mut);font-size:10.5px;margin-top:8px}
+.demo{position:fixed;top:8px;left:8px;z-index:80;background:rgba(201,162,74,.16);color:var(--gold);border:1px solid var(--gold2);font-size:10px;font-weight:800;border-radius:999px;padding:3px 10px}
+</style>
+</head>
+<body>
+<div class="demo">نسخة تجريبية — معاينة التصميم الجديد</div>
+<header>
+  <div class="brand">عروض سوهاج الجديدة<small>الأستاذ محمد علي أبوالحمد</small></div>
+  <button class="prem" onclick="alert('قسم بريميوم: خريطة القطع والمواصفات والأقساط — يفتح من النسخة الحالية')">👑 بريميوم</button>
+</header>
+
+<div id="vhome">
+  <div class="hero"><h1>دور على عقارك في <span>سوهاج الجديدة</span></h1><p>أراضي، شقق، فيلات، محلات — كل العروض في مكان واحد</p></div>
+  <div class="search"><input id="q" placeholder="ابحث: مجاورة، مساحة، نوع العقار..." oninput="fil()"><button onclick="fil()">ابحث</button></div>
+  <div class="sec-t">الأقسام<a href="#" onclick="return false">كل الأقسام ←</a></div>
+  <div class="cats" id="cats"></div>
+  <div class="sec-t">عروض مميزة<a href="#" onclick="return false">المزيد ←</a></div>
+  <div class="feat" id="feat"><div style="color:var(--mut);font-size:13px;padding:20px">بيجهز العروض…</div></div>
+  <div class="sec-t">خدماتنا المجانية</div>
+  <div class="svc">
+    <div class="sv"><div class="ic">📐</div><div><b>معاينة على الطبيعة</b><span>موعد مع مهندس <span class="tag">مجاني</span></span></div></div>
+    <div class="sv"><div class="ic">📄</div><div><b>نماذج عقود</b><span>جاهزة للطباعة <span class="tag">مجاني</span></span></div></div>
+    <div class="sv"><div class="ic">🧭</div><div><b>مواصفات القطعة من الرسم</b><span>واجهات ونواصي <span class="tag">تقريبي</span></span></div></div>
+    <div class="sv"><div class="ic">💳</div><div><b>حاسبة أقساط</b><span>خطط سداد مرنة <span class="tag">تقريبي</span></span></div></div>
+  </div>
+</div>
+
+<div id="vmap">
+  <div class="sec-t" style="margin-top:14px">خريطة القطع — مجاورة 34 <a href="#" onclick="return false">غيّر المجاورة ←</a></div>
+  <div class="mapwrap"><canvas id="mcv" height="560"></canvas><div class="maphint">دوس على أي قطعة لعرض مواصفاتها</div></div>
+  <div class="note">الخريطة تتحرك وتكبّر بالإيد — الحدود محسوبة من رسم الأوتوكاد وموضوعة على الصورة الجوية (تقريبي)</div>
+</div>
+
+<nav>
+  <a href="#" class="on" id="nv1" onclick="go('home');return false"><span class="ic">🏠</span>الرئيسية</a>
+  <a href="#" onclick="toast('الأقسام — قريباً في التجريبية');return false"><span class="ic">▦</span>الأقسام</a>
+  <a href="#" id="nv3" onclick="go('map');return false"><span class="ic">🗺️</span>الخريطة</a>
+  <a href="#" onclick="toast('الخدمات — قريباً في التجريبية');return false"><span class="ic">🛠️</span>خدمات</a>
+  <a href="https://wa.me/201112303616" target="_blank" rel="noopener"><span class="ic">💬</span>تواصل</a>
+</nav>
+<a class="waf" href="https://wa.me/201112303616" target="_blank" rel="noopener">💬</a>
+
+<div class="sheet" id="sheet">
+  <div class="gr"></div>
+  <button class="cls" onclick="sheet.classList.remove('show')">✕</button>
+  <h3 id="shT"></h3><div class="ar" id="shA"></div>
+  <div class="spec"><div class="hd" id="shH"></div><div id="shB"></div></div>
+  <a class="wa" id="shW" style="display:block;text-align:center;background:#16a34a;color:#fff;font-weight:800;border-radius:12px;padding:9px;text-decoration:none;margin-top:8px" target="_blank" rel="noopener">اسأل عن القطعة واتساب</a>
+  <div class="note">الموقع تقريبي (حوالي متر إلى مترين). راجع القطعة على الطبيعة.</div>
+</div>
+
+<script>
+var PLOTS=[[1, 8264.6, 8382.5, 275, "ب25s|غ14v"], [2, 8274.5, 8386.4, 275, "ب25s|غ14v"], [3, 8283.9, 8391.9, 275, "ب25s|ش1g|غ13"], [4, 8295.1, 8398.5, 275, "ب25s|ش1g|غ13"], [5, 8275.6, 8364.6, 275, "ق16s|غ2v"], [6, 8285.7, 8368.9, 276, "ق15s"], [7, 8295.4, 8375.3, 276, "ق29s"], [8, 8305.2, 8381, 276, "ق15|ش1g"], [9, 8314.8, 8409.7, 275, "ب25s|ق11|غ10g"], [10, 8325.1, 8416.1, 275, "ب25s|ق11|غ10g"], [11, 8335, 8421.6, 275, "ب24s|ش3g|غ13"], [12, 8344.9, 8427.3, 275, "ب24s|ش3g|غ13"], [13, 8325.9, 8393.4, 276, "ق14|غ1g"], [14, 8335.4, 8398.9, 276, "ق15s|غ13"], [15, 8345.9, 8403.9, 276, "ق15s|غ13"], [16, 8354.7, 8410.4, 276, "ق32s|ش2g"], [17, 8366.3, 8440, 275, "ب25s|غ14g"], [18, 8375.6, 8445.7, 275, "ب25s|غ14g"], [19, 8384.6, 8451.5, 275, "ب25s|ش3g|غ13"], [20, 8394.4, 8457.8, 275, "ب25s|ش3g|غ13"], [21, 8375.6, 8422.6, 276, "ق31s|غ14g"], [22, 8387.2, 8427.6, 276, "ق31s|غ14g"], [23, 8395.7, 8433.9, 276, "ق18s|ش2g|غ13"], [24, 8407.2, 8440.2, 276, "ق18s|ش2g|غ13"], [25, 8426.4, 8452.7, 276, "ق17s|غ3g"], [26, 8435.3, 8458.3, 277, "ق31s|ش29s"], [27, 8467.1, 8475.1, 275, "ق17s"], [28, 8477.3, 8482.9, 275, "ق17s"], [29, 8416.2, 8470.3, 275, "ب25s|غ15g"], [30, 8424.6, 8476.2, 275, "ب25s|غ15g"], [31, 8436.8, 8481.8, 276, "ب24s|ق40s|غ12"], [32, 8444.2, 8487.9, 276, "ب24s|ق40s|غ12"], [33, 8456, 8494, 275, "ب25s|غ13"], [34, 8466.4, 8499.2, 275, "ب25s|غ13"], [35, 8509.9, 8502.3, 275, "ق15s|غ1v"], [36, 8521.1, 8508.6, 276, "ق15s|غ13"], [37, 8531.5, 8514.3, 276, "ق15s|غ13"], [38, 8540.7, 8521.3, 277, "ق16s"], [39, 8551.6, 8527.2, 275, "ق23s"], [40, 8561.9, 8533.7, 277, "ق49s|ش2g"], [41, 8500.8, 8522, 275, "ب24s|غ1v"], [42, 8512.8, 8528.3, 276, "ب25s|ق11"], [43, 8521.5, 8532.7, 275, "ب24s|غ13"], [44, 8531.3, 8538.8, 275, "ب24s|غ13"], [45, 8541.4, 8546.2, 276, "ب24s|ش3g|غ12"], [46, 8550.6, 8551, 276, "ب24s|ش3g|غ12"], [47, 8589.5, 8545.8, 334, "ق14s|غ3g"], [48, 8602.1, 8547.1, 333, "ق14s"], [49, 8618.1, 8545.6, 336, "ق15s"], [50, 8628.8, 8543, 333, "ق0s"], [51, 8644.1, 8537.9, 333, "ق1g|غ14s"], [52, 8654.1, 8529.4, 333, "ق1g|غ14s"], [53, 8569.4, 8563.3, 320, "ب25s|ق3v|غ2g"], [54, 8582.9, 8566.1, 319, "ب30s"], [55, 8595.8, 8569.4, 321, "ب34s"], [56, 8607.8, 8570, 320, "ب64s"], [57, 8622.2, 8568.9, 318, "ب0s"], [58, 8636.4, 8566.3, 320, "ب0"], [59, 8649.5, 8560.6, 318, "ب0s"], [60, 8660.9, 8554.3, 319, "ب0s|ش0s"], [61, 8672, 8544.9, 319, "ق1g|ش0s|غ1v"], [62, 8679.9, 8533.6, 319, "ق1g|ش0s|غ1v"], [63, 8673.4, 8503.6, 275, "ب1g|غ18s"], [64, 8679.6, 8493.9, 276, "غ30s"], [65, 8684.9, 8483.5, 276, "غ19s"], [66, 8691.1, 8475.5, 276, "ق1g|غ14s"], [67, 8692.4, 8513, 276, "ب10g|ش0s"], [68, 8697.5, 8502.5, 275, "ش0s"], [69, 8704.6, 8493.4, 275, "ش0s"], [70, 8708.6, 8483.3, 277, "ق1g|ش0s"], [71, 8703.3, 8455.5, 277, "ب1g|غ18s"], [72, 8708.4, 8444.9, 274, "ق1v|غ18s"], [73, 8721.5, 8465.1, 274, "ب10g|ق1v|ش0sx"], [74, 8726.8, 8454.4, 274, "ب10g|ق1v|ش0sx"], [75, 8729.1, 8409.9, 275, "ب2v|غ18s"], [76, 8734.3, 8400.5, 275, "غ13s"], [77, 8741.4, 8389.3, 277, "ق1g|غ19s"], [78, 8745.5, 8381.2, 275, "ق1g|غ19s"], [79, 8747.3, 8419.7, 275, "ب2v|ش0s"], [80, 8752.2, 8411.2, 276, "ب13|ش0sx|غ42"], [81, 8758.4, 8400.9, 276, "ق1g|ش0sx"], [82, 8762, 8391.7, 276, "ق1g|ش0sx"], [83, 8757.7, 8363.5, 276, "ب1g|غ19s"], [84, 8762.8, 8354.1, 276, "غ31s"], [85, 8767.6, 8344.9, 276, "غ19s"], [86, 8774.2, 8334.5, 276, "ق1g|غ22s"], [87, 8773.7, 8372, 275, "ب9g|ش0sx"], [88, 8779.6, 8364.1, 275, "ب9g|ش0sx"], [89, 8786.5, 8353.8, 275, "ق1g|ش0sx"], [90, 8790.7, 8345.3, 275, "ق1g|ش0sx"], [91, 8783.7, 8316.7, 275, "ب1g|غ29s"], [92, 8790.5, 8304.4, 275, "ب13|غ0s"], [93, 8798.1, 8295.5, 275, "ب13|غ0s"], [94, 8801.7, 8285.8, 275, "ق1v|غ18s"], [95, 8802, 8327.2, 276, "ش0sx|غ11"], [96, 8806.3, 8319, 276, "ش0sx|غ11"], [97, 8813.9, 8307.1, 275, "ب13|ق1v|ش0sx"], [98, 8818.2, 8296.8, 275, "ب13|ق1v|ش0sx"], [99, 8766, 8263.5, 274, "ق18s"], [100, 8755.6, 8256.6, 274, "ق18s"], [101, 8746.1, 8251.1, 276, "ق18s|غ10g"], [102, 8737.1, 8245.8, 276, "ق18s|غ10g"], [103, 8755.3, 8281.5, 275, "ب0s"], [104, 8745.4, 8275.8, 275, "ب0s"], [105, 8734.1, 8270, 275, "ب0s|ق11|غ13"], [106, 8725.3, 8265.4, 275, "ب38s|ق8|غ1g"], [107, 8720.5, 8237.2, 276, "ق22|ش1g|غ13"], [108, 8709, 8231.4, 276, "ق22|ش1g|غ13"], [109, 8699, 8225.5, 276, "ق18s|غ14g"], [110, 8689, 8219.9, 276, "ق18s|غ14g"], [111, 8708.3, 8255.8, 275, "ب22s|ش1g"], [112, 8698.8, 8249.1, 275, "ب22s|ش1g"], [113, 8689.5, 8244.2, 276, "ب26s|ق11|غ13"], [114, 8677.3, 8237.6, 276, "ب42s|ق11|غ2g"], [115, 8673.4, 8209.7, 275, "ق20s"], [116, 8662.9, 8203.6, 276, "ق20s"], [117, 8652.9, 8197.6, 276, "ق23s|غ13"], [118, 8642.8, 8192.4, 276, "ق21|غ1g"], [119, 8662.4, 8227.9, 277, "ب18s"], [120, 8651.5, 8220.9, 275, "ب21s|غ13"], [121, 8641.4, 8214.6, 275, "ب21s|غ13"], [122, 8632.1, 8209.5, 276, "ب19s|غ1g"], [123, 8627.2, 8181, 276, "ق27|ش1g"], [124, 8616.7, 8175.6, 276, "ق20s"], [125, 8605.9, 8169.3, 275, "ق20s|غ15v"], [126, 8595.2, 8164.7, 275, "ق20s|غ15v"], [127, 8615.5, 8200.3, 276, "ب18s|ش1g"], [128, 8605.7, 8194, 276, "ب18s"], [129, 8595.5, 8188.4, 276, "ب18s"], [130, 8585.4, 8182.6, 276, "ب14s|غ15v"], [131, 8560.7, 8143.8, 273, "ق19s|غ9g"], [132, 8551.1, 8139.1, 273, "ق19s|غ9g"], [133, 8550.8, 8160.8, 272, "ب19s|غ9g"], [134, 8541.2, 8154.4, 272, "ب19s|غ9g"], [135, 8534.6, 8128.5, 275, "ق20s|ش1g|غ10g"], [136, 8525.9, 8123.4, 275, "ق20s|ش1g|غ10g"], [137, 8524.7, 8145.2, 276, "ب19s|ش1g"], [138, 8513.9, 8137.7, 275, "ب24s|ق8|غ1g"], [139, 8507.8, 8110.9, 276, "ق18s|ش1g"], [140, 8498.4, 8106, 275, "ق27s|غ1g"], [141, 8497.2, 8131.1, 276, "ب23s|ش1g"], [142, 8486.1, 8126.2, 276, "ب19s|غ1g"], [143, 8480.9, 8096.5, 275, "ق20s|ش1g|غ15g"], [144, 8472.2, 8093.2, 275, "ق20s|ش1g|غ15g"], [145, 8472, 8113.4, 276, "ب0s|ش1g"], [146, 8460.2, 8107.3, 275, "ب15s|ق11"], [147, 8455.3, 8081, 276, "ق18s"], [148, 8445.4, 8076.1, 275, "ق20s|غ2v"], [149, 8444.4, 8098.4, 275, "ب14s|غ14v"], [150, 8435.3, 8093, 275, "ب14s|غ14v"], [151, 8405.4, 8050.9, 274, "ب13|ش0s"], [152, 8398.9, 8059.9, 274, "ب13|ش0s"], [153, 8393.2, 8069.7, 275, "ش0s"], [154, 8388.2, 8079.9, 275, "ش0s"], [155, 8381.8, 8090.6, 276, "ب13|ش41s"], [156, 8375.1, 8101.8, 276, "ش18s"], [157, 8386.3, 8040.9, 277, ""], [158, 8381.5, 8050.2, 275, "غ0s"], [159, 8375.3, 8060.4, 275, "غ0s"], [160, 8369.9, 8069.2, 276, "غ0s"], [161, 8363.9, 8079.2, 276, "غ0s"], [162, 8357.2, 8092.3, 276, "ب2g|غ0s"], [163, 8366.5, 8121.2, 276, "ب10v|ش19s"], [164, 8360.5, 8131.4, 276, "ب10v|ش19s"], [165, 8341.2, 8161, 275, "ق34s|ش19s"], [166, 8335, 8173.1, 275, "ق34s|ش19s"], [167, 8345.5, 8109.8, 276, "غ0s"], [168, 8340, 8119.5, 275, "ب13|غ0s"], [169, 8333.4, 8130, 275, "ب13|غ0s"], [170, 8328.6, 8140.5, 275, "ش41s|غ0s"], [171, 8322.6, 8151.4, 275, "ش41s|غ0s"], [172, 8317.9, 8160.5, 276, "ب9g|غ0s"], [173, 8325, 8189.9, 277, "ق1g|ش18"], [174, 8316.7, 8199.7, 275, "ب13|ش18s"], [175, 8312.6, 8209.4, 275, "ب13|ش18s"], [176, 8304.5, 8220.1, 276, "ب1g|ش17"], [177, 8305, 8177, 276, "ق1g|غ0s"], [178, 8300.7, 8189.2, 276, "ب13|غ0s"], [179, 8293.3, 8198.9, 276, "ب13|غ0s"], [180, 8286.6, 8209.4, 275, "ب1g|غ0s"], [181, 8296.2, 8238.5, 278, "ق1g|ش17"], [182, 8289.7, 8247.6, 275, "ب13|ش19s"], [183, 8283.3, 8259.5, 275, "ب13|ش19s"], [184, 8277.8, 8267.8, 276, "ب13|ش0s"], [185, 8271.1, 8278.1, 276, "ب13|ش0s"], [186, 8264.9, 8288.6, 276, "ب1g|ش22"], [187, 8275.9, 8227.1, 276, "ق1g|غ0s"], [188, 8269.5, 8238.3, 276, "غ0s"], [189, 8264.2, 8248.5, 276, "غ0s"], [190, 8258.7, 8258.5, 275, "ب13|غ0s"], [191, 8252.8, 8268.1, 275, "ب13|غ0s"], [192, 8246.8, 8278.3, 275, "ب1g|غ0s"], [193, 8255.8, 8307, 276, "ق1g|ش22"], [194, 8249.3, 8316.8, 275, "ب13|ش29s"], [195, 8242.9, 8328.3, 275, "ب13|ش29s"], [196, 8236.6, 8339.3, 275, "ب13|ش20s"], [197, 8231.8, 8349.1, 275, "ب13|ش20s"], [198, 8226.3, 8358.9, 275, "ب2v|ش0s"], [199, 8235.9, 8296.4, 275, "ق1g|غ0s"], [200, 8229.9, 8308.2, 276, "غ0s"], [201, 8223.9, 8318, 276, "غ0s"], [202, 8217.2, 8329, 276, "ب13|غ0s"], [203, 8213.1, 8337.9, 276, "ب13|غ0s"], [204, 8208.6, 8348.2, 266, "ب2s|غ0s"], [205, 8298, 8326.6, 274, "ب19s|غ3v"], [206, 8307.4, 8331.5, 276, "ب18s|ق11"], [207, 8317.8, 8337.3, 276, "ب19s|غ13"], [208, 8328.2, 8343.3, 275, "ب14s|ق11"], [209, 8339.1, 8350.6, 275, "ب14s|ق11"], [210, 8349.1, 8355.9, 276, "ب19s|ش3g"], [211, 8308.9, 8307.3, 275, "ق15s|غ2v"], [212, 8317.8, 8312.8, 275, "ق14s|غ13"], [213, 8329, 8319.6, 275, "ق14s|غ13"], [214, 8339.4, 8325.7, 276, "ق21s"], [215, 8349.3, 8332.4, 275, "ق13s|ش3g|غ13"], [216, 8360.4, 8337.3, 275, "ق13s|ش3g|غ13"], [217, 8369.4, 8369, 275, "ب18s|ق11|غ3g"], [218, 8379.1, 8375.5, 275, "ب0s|غ13"], [219, 8389, 8382.3, 275, "ب0s|غ13"], [220, 8398.5, 8387.9, 276, "ب20s"], [221, 8409.1, 8394.4, 275, "ب20s|ش3g|غ13"], [222, 8420, 8400.9, 275, "ب20s|ش3g|غ13"], [223, 8380.8, 8349.4, 276, "ق21s|غ15g"], [224, 8390.2, 8356.2, 276, "ق21s|غ15g"], [225, 8399.7, 8362.7, 276, "ق0s"], [226, 8410.8, 8369, 275, "ق0sx"], [227, 8421.7, 8377, 276, "ق0sx|ش3g|غ13"], [228, 8430.4, 8380.8, 276, "ق0sx|ش3g|غ13"], [229, 8442.3, 8411.8, 276, "ب19s|غ3g"], [230, 8450.5, 8416.5, 276, "ب18s"], [231, 8462.6, 8423.8, 275, "ب42s|ق17s|غ13"], [232, 8471.1, 8430.8, 275, "ب42s|ق17s|غ13"], [233, 8482, 8435.8, 276, "ب41s"], [234, 8493.2, 8441.4, 276, "ب19s|ش2g"], [235, 8452.6, 8391.6, 276, "ق0sx|غ2g"], [236, 8461.1, 8397.6, 276, "ق0sx|ش17s"], [237, 8493.1, 8416.8, 275, "ق0sx|غ25s"], [238, 8503.4, 8423.3, 276, "ق0sx|ش2g"], [239, 8513.6, 8453.5, 276, "ب0s|غ2g"], [240, 8523.9, 8460.9, 276, "ب16s"], [241, 8531.3, 8465.5, 276, "ب19s"], [242, 8544.2, 8472.8, 275, "ب18s|غ13"], [243, 8553.4, 8479, 275, "ب18s|غ13"], [244, 8564.3, 8484.7, 275, "ب18s"], [245, 8524.1, 8437.4, 275, "ق0sx|غ3g"], [246, 8531.9, 8442.1, 277, "ق0s"], [247, 8544.7, 8448.1, 275, "ق26s"], [248, 8554.6, 8455, 277, "ق13s"], [249, 8564.3, 8460.4, 276, "ق15s"], [250, 8574.3, 8466.9, 274, "ق15s"], [251, 8601.5, 8501.4, 275, "ب10v|ش1v|غ15s"], [252, 8606.3, 8492.7, 275, "ب10v|ش1v|غ15s"], [253, 8612.7, 8481.2, 276, "ب13|غ0s"], [254, 8617.6, 8472.1, 276, "ب13|غ0s"], [255, 8622.9, 8463, 276, "غ40s"], [256, 8630.2, 8451.8, 276, "ق1g|غ24s"], [257, 8629.9, 8492.3, 275, "ب10v|ش15s"], [258, 8636.9, 8481.1, 275, "ب10v|ش15s"], [259, 8643.8, 8471.5, 275, "ب13|ق1g|ش14"], [260, 8648.5, 8461.7, 275, "ب13|ق1g|ش14"], [261, 8643.1, 8432, 275, "ب1g|غ11s"], [262, 8649.3, 8420.7, 276, "ق29s|غ16s"], [263, 8666.6, 8388.9, 275, "ب37|ق1g|غ10s"], [264, 8673.4, 8379.7, 275, "ب37|ق1g|غ10s"], [265, 8662.1, 8440.5, 276, "ش16s"], [266, 8667.9, 8432.7, 276, "ش16s"], [267, 8673.9, 8420.4, 275, "ش25s|غ39s"], [268, 8678.9, 8409.7, 276, "ب13|ش23s|غ11"], [269, 8686.1, 8401.7, 276, "ب13|ش23s|غ11"], [270, 8690.2, 8390.7, 276, "ق1g|ش17s"], [271, 8684.6, 8359.6, 275, "ب10g|غ14s"], [272, 8690, 8351.3, 275, "ب10g|غ14s"], [273, 8697.2, 8338.3, 276, "ب13|غ16s"], [274, 8701.1, 8329.9, 276, "ب13|غ16s"], [275, 8707.9, 8319.1, 276, "غ15s"], [276, 8713.8, 8308.5, 275, "غ15s"], [277, 8701.8, 8371.5, 276, "ب1g|ش38|غ8"], [278, 8706.2, 8361.5, 276, "ش25s"], [279, 8716.7, 8348.7, 275, "ش15s"], [280, 8721.4, 8340.5, 275, "ش15s"], [281, 8727, 8329.4, 274, "ب13|ش14s"], [282, 8732.4, 8320.2, 274, "ب13|ش14s"], [283, 8575.9, 8421.2, 275, "ب3v|غ0sx"], [284, 8581.5, 8412, 276, "ق1g|غ0sx"], [285, 8595.4, 8431, 275, "ب15v|ق1g|ش11s"], [286, 8601.6, 8422.2, 275, "ب15v|ق1g|ش11s"], [287, 8593.6, 8390.9, 275, "ب10g|غ0sx"], [288, 8600.3, 8379.9, 275, "ب10g|غ0sx"], [289, 8606.5, 8368.9, 276, "ب12|ق1g|غ0sx"], [290, 8611.8, 8360.2, 276, "ب12|ق1g|غ0sx"], [291, 8613.6, 8402, 275, "ب1g|ش13s|غ8"], [292, 8619.3, 8393, 276, "ش37s"], [293, 8624.9, 8382.7, 276, "ش44s|غ11"], [294, 8631.1, 8371.4, 276, "ق1g|ش21s"], [295, 8623.4, 8340.7, 275, "ب1g|غ0sx"], [296, 8629.6, 8330.9, 275, "ق1g|غ0sx"], [297, 8642.7, 8353, 276, "ب1g|ش10s"], [298, 8650.1, 8342.4, 275, "ق1g|ش20s"], [299, 8669.9, 8306.7, 274, "ب11s"], [300, 8659.1, 8301.3, 274, "ب11s"], [301, 8649.9, 8295.4, 276, "ب10s"], [302, 8639.3, 8289, 276, "ب11s|ق17s|غ13"], [303, 8628, 8283.1, 276, "ب0s"], [304, 8618.3, 8278.2, 275, "ب0sx|ق8|غ1g"], [305, 8680.7, 8287.4, 274, "ق17s"], [306, 8670.1, 8282.1, 277, "ق20s|غ24s"], [307, 8639.6, 8264.3, 275, "ق15s|ش17s|غ10g"], [308, 8628.8, 8259.2, 275, "ق15s|ش17s|غ10g"], [309, 8601.3, 8265.8, 275, "ب0sx|ش1g|غ13"], [310, 8590.8, 8260.7, 275, "ب0sx|ش1g|غ13"], [311, 8581.5, 8255.8, 276, "ب0sx"], [312, 8571, 8248.6, 276, "ب0sx|غ1g"], [313, 8610.8, 8248.4, 276, "ق16|ش1g|غ13"], [314, 8602.1, 8243, 276, "ق16|ش1g|غ13"], [315, 8592.1, 8236.3, 276, "ق16s"], [316, 8581.5, 8230.7, 276, "ق16s|غ1g"], [317, 8553.8, 8238.4, 275, "ب0sx|ش1g|غ13"], [318, 8543.5, 8231.9, 275, "ب0sx|ش1g|غ13"], [319, 8532.8, 8226.6, 275, "ب0sx|غ14"], [320, 8522.2, 8221.2, 275, "ب0sx|غ14"], [321, 8563.6, 8221.2, 276, "ق28s|ش1g"], [322, 8553.3, 8215.8, 276, "ق0s"], [323, 8543, 8209.1, 276, "ق0s"], [324, 8532.2, 8202.9, 277, "ق20s|غ2g"], [325, 8506.3, 8209.3, 276, "ب0sx|غ13"], [326, 8495, 8204.4, 276, "ب0sx|غ13"], [327, 8484.2, 8198.3, 276, "ب15s|ق11|غ13"], [328, 8475.2, 8193.4, 276, "ب15s|ق11|غ13"], [329, 8462.4, 8186.5, 275, "ب11s|ق11|غ15v"], [330, 8453.4, 8181.3, 275, "ب11s|ق11|غ15v"], [331, 8515.8, 8191.9, 277, "ق30s"], [332, 8505.8, 8186.7, 275, "ق16s|غ13"], [333, 8496.3, 8179.8, 275, "ق16s|غ13"], [334, 8486.2, 8173.4, 275, "ق15s|غ13"], [335, 8475.5, 8167.2, 275, "ق15s|غ13"], [336, 8464.9, 8162.6, 275, "ق16s|غ2v"], [337, 8410.8, 8129.1, 274, "ق1v|غ21s"], [338, 8406.6, 8140.3, 274, "ق1v|غ21s"], [339, 8399.9, 8150.6, 276, "غ21s"], [340, 8393.9, 8159.7, 276, "ب3g|غ0s"], [341, 8430.2, 8142.1, 275, "ق1v|ش15s"], [342, 8424, 8149.6, 275, "ق1v|ش15s"], [343, 8419.1, 8160.7, 275, "ش15s"], [344, 8413.9, 8170.8, 275, "ب3g|ش35s"], [345, 8381.7, 8181, 276, "ق3g|غ22s"], [346, 8375, 8192.2, 275, "ب3g|غ21s"], [347, 8400.1, 8193.7, 276, "ق2g|ش12s"], [348, 8391, 8201.2, 276, "ب2g|ش18s"], [349, 8364.1, 8212.1, 276, "ق3g|غ22s"], [350, 8357.6, 8222.5, 275, "ب1g|غ22s"], [351, 8380.2, 8222.2, 276, "ق2g|ش12s"], [352, 8376.8, 8232.8, 276, "ق2g|ش12s"], [353, 8346.7, 8244, 277, "ق1g|غ21s"], [354, 8339.5, 8253.8, 275, "غ0s"], [355, 8332.5, 8265.2, 276, "غ21s"], [356, 8326.5, 8275, 275, "ب3v|غ21s"], [357, 8365.1, 8255.1, 276, "ب13|ق1g|ش13s"], [358, 8357.9, 8264.9, 276, "ب13|ق1g|ش13s"], [359, 8350.9, 8275, 275, "ش12s"], [360, 8344.9, 8285.4, 275, "ب3v|ش12s"], [361, 8380.4, 8304.1, 275, "ب2v|غ15s"], [362, 8386.1, 8296.6, 276, "ق2g|غ15s"], [363, 8398.8, 8316, 274, "ب2v|ش0sx"], [364, 8404.8, 8305.4, 277, "ق2g|ش0sx"], [365, 8394.2, 8274.6, 276, "ب2g|غ16s"], [366, 8401.7, 8263.4, 275, "ب13|غ16s"], [367, 8409.2, 8253.6, 275, "ب13|غ16s"], [368, 8415.7, 8243.2, 276, "ق2g|غ16s"], [369, 8417, 8285.7, 275, "ب15g|ش0sx|غ11"], [370, 8422.7, 8277.7, 275, "ب15g|ش0sx|غ11"], [371, 8428.6, 8267.1, 276, "ش0sx"], [372, 8434.3, 8256.2, 276, "ق2g|ش0sx"], [373, 8427.1, 8222.5, 275, "ب15g|ق1v|غ16s"], [374, 8432.8, 8212.9, 275, "ب15g|ق1v|غ16s"], [375, 8447.6, 8234.4, 274, "ب15g|ق1v|ش0sx"], [376, 8452.2, 8224.3, 274, "ب15g|ق1v|ش0sx"]];
+var SUPA='https://ddjdejmzuucdbsprigbz.supabase.co',KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+function toast(m){alert(m)}
+function go(v){
+  document.getElementById('vhome').style.display=v==='home'?'block':'none';
+  document.getElementById('vmap').className=v==='map'?'show':'';
+  document.getElementById('nv1').classList.toggle('on',v==='home');
+  document.getElementById('nv3').classList.toggle('on',v==='map');
+  if(v==='map')drawMap();
+}
+var CATS=[['🗺️','أراضي'],['🏢','شقق'],['🏡','فيلات'],['🏪','محلات'],['🛍️','مولات'],['🔑','إيجارات'],['🛠️','خدمات'],['💬','استشارات']];
+document.getElementById('cats').innerHTML=CATS.map(function(c){return '<div class="cat" onclick="toast(\'قسم '+c[1]+' — قريباً في التجريبية\')"><div class="ic">'+c[0]+'</div><div class="nm">'+c[1]+'</div></div>'}).join('');
+var PROPS=[];
+function egp(n){return Number(n||0).toLocaleString('ar-EG')}
+function render(list){
+  var f=document.getElementById('feat');
+  if(!list.length){f.innerHTML='<div style="color:var(--mut);font-size:13px;padding:20px">لا توجد عروض مطابقة</div>';return}
+  f.innerHTML=list.map(function(p){
+    var img=(p.images&&p.images[0])||'';
+    return '<div class="fc"><div class="vrf">✓ موثّق</div>'+(img?'<img src="'+img+'" loading="lazy">':'')+'<div class="bd"><div class="tt">'+(p.title||'عرض')+'</div><div class="meta">'+(p.area?'<span class="chip">'+egp(p.area)+' م²</span>':'')+(p.subcategory?'<span class="chip">'+p.subcategory+'</span>':'')+'</div><div class="price">'+egp(p.totalPrice)+' ج.م</div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/201112303616?text='+encodeURIComponent('أستفسر عن: '+(p.title||''))+'">تواصل واتساب</a></div></div>'
+  }).join('');
+}
+fetch(SUPA+'/rest/v1/public_kv?select=value&key=eq.abuelhamd_properties',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).then(function(r){return r.json()}).then(function(d){
+  PROPS=(d[0]&&d[0].value||[]).filter(function(p){return !p.sold&&!p.hidden});
+  render(PROPS.slice(0,10));
+}).catch(function(){document.getElementById('feat').innerHTML='<div style="color:var(--mut);font-size:13px;padding:20px">تعذر تحميل العروض</div>'});
+function fil(){
+  var q=(document.getElementById('q').value||'').trim();
+  if(!q){render(PROPS.slice(0,10));return}
+  render(PROPS.filter(function(p){return JSON.stringify([p.title,p.category,p.subcategory,p.area,p.totalPrice]).indexOf(q)>-1}).slice(0,12));
+}
+/* ---- map ---- */
+var N={'ب':'بحرية','ق':'قبلية','ش':'شرقية','غ':'غربية'},ORD={'ب':0,'ق':0,'ش':1,'غ':1};
+function specHead(c){
+  if(!c)return['مواصفات القطعة غير متاحة من الرسم',''];
+  var o=c.split('|').filter(Boolean).map(function(t){var xx=/x$/.test(t);if(xx)t=t.slice(0,-1);return{d:t[0],g:parseInt(t.slice(1),10),p:/g$/.test(t),v:/v$/.test(t),st:/s$/.test(t),k:/k$/.test(t),x:xx}});
+  if(!o.length||o.length>4)return['لا توجد واجهة مفتوحة واضحة في الرسم',''];
+  var hasP=o.some(function(e){return e.p}),hasK=o.some(function(e){return e.k}),anyX=o.some(function(e){return e.x});
+  var sides=o.slice().sort(function(a,b){return ORD[a.d]-ORD[b.d]}).map(function(e){return N[e.d]}).join(' ');
+  var STS=o.filter(function(e){return e.st}),ds=STS.map(function(e){return e.d});
+  var stAdj=(ds.indexOf('ب')>-1||ds.indexOf('ق')>-1)&&(ds.indexOf('ش')>-1||ds.indexOf('غ')>-1);
+  var stSides=STS.slice().sort(function(a,b){return ORD[a.d]-ORD[b.d]}).map(function(e){return N[e.d]}).join(' ');
+  var h=STS.length>=3?'ثلاث نواصي '+stSides:STS.length>=2&&stAdj?'ناصية صريحة '+stSides:hasK&&o.length>1?'ناصية باركينج '+sides:hasP&&o.length>1?'ناصية ممر '+sides:o.length===1?'واجهة '+sides+(hasP?' على ممر':hasK?' على باركينج':''):STS.length===1?'واجهة '+N[STS[0].d]:o.length===2?'دابل فيس '+sides:o.length===3?'ثلاث واجهات '+sides:o.length+' واجهات '+sides;
+  if(anyX)h+=' تطل على الخدمات';
+  var b=o.map(function(e){return '• واجهة '+N[e.d]+(e.p?' على ممر (شريط أخضر)':e.k?' على باركينج سيارات':e.v?' على شريط أخضر ولا توجد مبانٍ خلفه':e.st?' تطل على شارع':' على مساحة مفتوحة')+(e.x?' — تطل على الخدمات':'')}).join('<br>');
+  return[h,b];
+}
+var cv=document.getElementById('mcv'),ctx=cv.getContext('2d'),sel=null;
+function drawMap(){
+  var w=cv.clientWidth||cv.parentElement.clientWidth;cv.width=w*2;cv.height=1120;
+  var xs=PLOTS.map(function(p){return p[1]}),ys=PLOTS.map(function(p){return p[2]});
+  var x0=Math.min.apply(0,xs)-14,x1=Math.max.apply(0,xs)+14,y0=Math.min.apply(0,ys)-14,y1=Math.max.apply(0,ys)+14;
+  var s=Math.min(cv.width/(x1-x0),cv.height/(y1-y0));
+  var X=function(x){return(x-x0)*s},Y=function(y){return cv.height-(y-y0)*s};
+  ctx.fillStyle='#f1ede4';ctx.fillRect(0,0,cv.width,cv.height);
+  PLOTS.forEach(function(p){
+    var x=X(p[1]),y=Y(p[2]);
+    var w2=13*s,h2=17*s;
+    ctx.fillStyle=sel===p?'#e6c36a':'#bfd4ee';
+    ctx.strokeStyle=sel===p?'#c9a24a':'#8fb0d8';ctx.lineWidth=sel===p?3:1.2;
+    ctx.fillRect(x-w2/2,y-h2/2,w2,h2);ctx.strokeRect(x-w2/2,y-h2/2,w2,h2);
+    if(w2>26){ctx.fillStyle='#41505f';ctx.font=(w2>44?13:10)+'px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=sel===p?'#0b1626':'#41505f';ctx.fillText(p[0],x,y)}
+  });
+  cv._tr={X:X,Y:Y,s:s};
+}
+cv.addEventListener('click',function(e){
+  var r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*2,py=(e.clientY-r.top)*2,best=null,bd=1e9;
+  PLOTS.forEach(function(p){var x=cv._tr.X(p[1]),y=cv._tr.Y(p[2]);var d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=p}});
+  if(bd>40)return;sel=best;drawMap();
+  var sp=specHead(best[4]);
+  document.getElementById('shT').textContent='مجاورة 34 — قطعة '+best[0];
+  document.getElementById('shA').textContent=best[3]?'المساحة: '+Number(best[3]).toLocaleString('ar-EG')+' م²':'المساحة: غير متاحة';
+  document.getElementById('shH').textContent=sp[0];
+  document.getElementById('shB').innerHTML=sp[1]||'';
+  document.getElementById('shW').href='https://wa.me/201112303616?text='+encodeURIComponent('أستفسر عن قطعة '+best[0]+' — مجاورة 34');
+  document.getElementById('sheet').classList.add('show');
+});
+</script>
+</body>
+</html>
