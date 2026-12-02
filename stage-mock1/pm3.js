@@ -127,9 +127,12 @@ function premFind(){
    if(k<1)cv.__zan=requestAnimationFrame(zan);else cv.__zan=0})(performance.now())}
  drawMap();showPlot(n);
 }
-window.pm3Open=function(){document.getElementById('pm3').classList.add('on');try{sessionStorage.setItem('pm3_state','map')}catch(e){}setTimeout(function(){fitMap();if(window.__pm3sel){sel=window.__pm3sel;drawMap();showPlot(sel)}},60)};
-window.pm3Back=function(){document.getElementById('sheet').classList.remove('show');document.getElementById('pm3').classList.remove('on');try{sessionStorage.removeItem('pm3_state')}catch(e){}};
+window.pm3Open=function(){document.getElementById('pm3').classList.add('on');try{sessionStorage.setItem('pm3_state','map')}catch(e){}setTimeout(function(){fitMap();var ps=window.__pm3sel||+sessionStorage.getItem('pm3_sel')||0;if(ps&&MH.hit[ps]){sel=ps;drawMap();showPlot(sel)}},60)};
+window.pm3Back=function(){document.getElementById('sheet').classList.remove('show');document.getElementById('pm3').classList.remove('on');try{sessionStorage.setItem('pm3_state','dash');sessionStorage.removeItem('pm3_sel')}catch(e){};window.__pm3sel=0};
 window.pm3Exit=function(){pm3Back();try{window.premClose&&premClose()}catch(e){}};
+function pm3Clr(){try{sessionStorage.removeItem('pm3_state')}catch(e){}}
+var _pc=window.premClose;window.premClose=function(){pm3Clr();return _pc.apply(this,arguments)};
+var _po=window.premLogout;window.premLogout=function(){pm3Clr();return _po.apply(this,arguments)};
 window.premMap=window.pm3Open;
 window.premFind=premFind;
 window.pm3Intro=function(){
@@ -142,6 +145,6 @@ window.pm3Intro=function(){
 /* login entry effect: fires once when the premium dashboard appears right after a successful sign-in */
 var pl=window.premLogin;
 window.premLogin=function(){window.__pm3L=1;return pl.apply(this,arguments)};
-new MutationObserver(function(){if(window.__pm3L&&document.getElementById('left')){window.__pm3L=0;pm3Intro()}}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(){if(document.getElementById('left')&&!sessionStorage.getItem('pm3_state'))try{sessionStorage.setItem('pm3_state','dash')}catch(e){};if(window.__pm3L&&document.getElementById('left')){window.__pm3L=0;pm3Intro()}}).observe(document.body,{childList:true,subtree:true});
 var _sp=showPlot;
 })();

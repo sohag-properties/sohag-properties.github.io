@@ -61,10 +61,10 @@ function say(id,txt){
 }
 var started=false;
 function startGate(){if(started)return;started=true;document.getElementById('tapHint').style.display='none';say('aGate',G_TXT);
-  setTimeout(function(){document.getElementById('intro').classList.add('out');document.getElementById('cards').classList.add('on')},4200)}
+  setTimeout(function(){document.getElementById('intro').classList.add('out');document.getElementById('cards').classList.add('on')},4600)}
 document.addEventListener('pointerdown',startGate,{once:true});
-setTimeout(function(){ if(!started){ try{ var a=document.getElementById('aGate');var p=a.play();if(p&&p.then)p.then(function(){started=true;document.getElementById('tapHint').style.display='none';setTimeout(function(){document.getElementById('intro').classList.add('out');document.getElementById('cards').classList.add('on')},4200)}).catch(function(){}) }catch(e){} } },300);
+setTimeout(function(){ if(!started){ try{ var a=document.getElementById('aGate');var p=a.play();if(p&&p.then)p.then(function(){started=true;document.getElementById('tapHint').style.display='none';setTimeout(function(){document.getElementById('intro').classList.add('out');document.getElementById('cards').classList.add('on')},4600)}).catch(function(){}) }catch(e){} } },300);
 setTimeout(function(){document.getElementById('intro').classList.add('out');document.getElementById('cards').classList.add('on')},6500);
 function soon(n){document.getElementById('soonT').textContent=n;document.getElementById('soon').classList.add('on')}
-function enterNew(){var e=document.getElementById('enter');e.style.display='flex';say('aNew',N_TXT);setTimeout(function(){location.href='../stage-mock1/'},3300)}
+function enterNew(){var e=document.getElementById('enter');e.style.display='flex';say('aNew',N_TXT);setTimeout(function(){location.href='../stage-mock1/'},4400)}
 </script></body></html>

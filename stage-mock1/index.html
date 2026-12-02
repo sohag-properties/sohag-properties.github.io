@@ -372,9 +372,6 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <button type="button" onclick="switchTab('opportunity')" id="tab-opportunity" class="tab-btn opp-blink bg-red-600 text-white px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition font-black">
             <i class="fa-solid fa-bolt"></i> فرصة
           </button>
-          <button type="button" onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition font-black">
-            <i class="fa-solid fa-calculator"></i> حاسبة الميزانية
-          </button>
           <button type="button" onclick="switchTab('latest')" id="tab-latest" class="tab-btn px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition text-slate-300">
             <i class="fa-solid fa-fire"></i> أحدث العروض
           </button>
@@ -6383,13 +6380,14 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 <script src="premium.js?v=66"></script>
 <style id="stage-topicons">
 /* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
-#premBtn,#coBtn,#tab-opportunity,button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:74px!important;min-width:74px!important;max-width:74px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
+#premBtn,#coBtn,#tab-opportunity,button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
 button[onclick="toggleThemePaletteDropdown()"] span.hidden,button[onclick="openDemandAlertModal()"] span{display:inline!important}
 #tab-opportunity i,button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDropdown()"] i,nav .tab-btn i,nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:18px!important;margin:0!important}
 nav button[onclick="toggleFlexibleMenuDrawer()"] #flexMenuChevron{display:none!important}
-nav .no-scrollbar{gap:10px!important;padding:2px 4px!important;min-width:0!important;flex:1 1 0%!important}
-nav>div{gap:10px!important}
+nav .no-scrollbar{display:contents!important}
+nav>div{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;padding-top:8px!important;padding-bottom:8px!important}
 #premBtn{padding:4px 3px!important}
+nav .tab-btn{border:1px solid rgba(201,162,74,.35)!important}
 #hdrMain>div:has(#premBtn){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
 #hdrMain #premBtn,#hdrMain #tab-opportunity,#hdrMain button[onclick="openDemandAlertModal()"],#hdrMain button[onclick="toggleThemePaletteDropdown()"]{width:100%!important;max-width:none!important;min-width:0!important}
 </style>
