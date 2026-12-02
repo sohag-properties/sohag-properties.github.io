@@ -12,3 +12,6 @@
   }catch(e){}
   addEventListener('load',function(){var t=document.createElement('div');t.textContent='نسخة تجريبية '+V.slice(-2);t.style.cssText='position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#7f1d1d;color:#fff;font:700 9px Cairo,sans-serif;padding:1px 6px;border-radius:8px 8px 0 0;opacity:.85;pointer-events:none';document.body.appendChild(t)});
 })();
+/* staging only: the nav icon rows open and close together with the sections drawer (closed by default) */
+(function(){function go(){var d=document.getElementById('flexibleMenuDrawer'),n=document.querySelector('nav');if(!d||!n)return setTimeout(go,500);function s(){n.classList.toggle('ic-closed',d.classList.contains('hidden'))}s();new MutationObserver(s).observe(d,{attributes:true,attributeFilter:['class']});}
+addEventListener('DOMContentLoaded',go);})();
