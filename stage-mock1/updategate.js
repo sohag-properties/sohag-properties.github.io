@@ -17,7 +17,7 @@
     };
   }
   function check() {
-    fetch('/build.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    fetch('build.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.build && j.build !== BUILD) show(); }).catch(function () { });
   }
   window.addEventListener('load', function () { setTimeout(check, 1500); });

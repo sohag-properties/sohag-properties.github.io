@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0f766e">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icon-192.png">
-  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   
@@ -182,21 +182,6 @@ img{-webkit-user-drag:none;user-drag:none}
 #hdrLogoImg{pointer-events:none}
 button[onclick="handleAppLogoAdminTrigger()"]{background:transparent!important;padding:0!important;overflow:visible!important;box-shadow:0 1px 5px rgba(0,0,0,.45);width:46px!important;height:46px!important}
 </style>
-<style>
-#premBtn,#coBtn,nav button[onclick="toggleFlexibleMenuDrawer()"]{width:62px!important;min-width:62px!important;height:60px!important;border-radius:14px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px!important;font-size:10px!important;line-height:1.15!important;text-align:center!important;white-space:normal!important}
-nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:17px}
-#premBanner{border-radius:14px!important}
-</style>
-<style>
-.tab-btn{flex-direction:column!important;min-width:62px!important;height:60px!important;justify-content:center!important;align-items:center!important;gap:3px!important;padding:4px 6px!important;border-radius:14px!important;font-size:10px!important;line-height:1.1!important;text-align:center!important}
-.tab-btn i{font-size:17px!important}
-#flexibleMenuDrawer .grid.grid-cols-2{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-@media(min-width:640px){#flexibleMenuDrawer .grid.grid-cols-2{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
-#flexibleMenuDrawer .grid button{aspect-ratio:1/1!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:6px!important;text-align:center!important;border-radius:18px!important;padding:8px!important}
-#flexibleMenuDrawer .grid button i{font-size:20px!important}
-.card-det{animation:detIn .35s ease both}
-@keyframes detIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -246,8 +231,8 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
   <!-- ==================== 2. الهيدر الرئيسي ==================== -->
   <div id="appDlBanner" class="hidden bg-gold-500 text-navy-900 border-b border-gold-600">
     <div class="max-w-7xl mx-auto px-3 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm font-black">
-      <a href="/download/" class="flex items-center gap-2 flex-1 min-w-0"><i class="fa-solid fa-mobile-screen-button"></i><span class="truncate">حمّل تطبيق سوهاج الجديدة وتابع كل العروض أول بأول</span></a>
-      <a href="/download/" class="bg-navy-900 text-gold-400 px-3 py-1 rounded-lg whitespace-nowrap">حمّل التطبيق</a>
+      <a href="./download/" class="flex items-center gap-2 flex-1 min-w-0"><i class="fa-solid fa-mobile-screen-button"></i><span class="truncate">حمّل تطبيق سوهاج الجديدة وتابع كل العروض أول بأول</span></a>
+      <a href="./download/" class="bg-navy-900 text-gold-400 px-3 py-1 rounded-lg whitespace-nowrap">حمّل التطبيق</a>
       <button type="button" aria-label="إغلاق" onclick="try{localStorage.setItem('appDlBannerHide',String(Date.now()))}catch(e){};document.getElementById('appDlBanner').classList.add('hidden')" class="text-navy-900/70 text-lg leading-none px-1">&times;</button>
     </div>
   </div>
@@ -257,7 +242,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       <!-- الشعار والاسم (5 ضغطات متتالية لفتح لوحة الإدارة) -->
       <div class="flex items-center gap-2.5">
         <button type="button" onclick="handleAppLogoAdminTrigger()" title="سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg shrink-0 cursor-pointer relative active:scale-95 transition">
-          <img src="icon-192.png" alt="سوهاج الجديدة" id="hdrLogoImg" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" draggable="false">
+          <img src="./icon-192.png" alt="سوهاج الجديدة" id="hdrLogoImg" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" draggable="false">
           <span id="headerPendingDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-navy-900 animate-ping"></span>
         </button>
         <div>
@@ -387,7 +372,9 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <button type="button" onclick="switchTab('opportunity')" id="tab-opportunity" class="tab-btn opp-blink bg-red-600 text-white px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition font-black">
             <i class="fa-solid fa-bolt"></i> فرصة
           </button>
-          
+          <button type="button" onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition font-black">
+            <i class="fa-solid fa-calculator"></i> حاسبة الميزانية
+          </button>
           <button type="button" onclick="switchTab('latest')" id="tab-latest" class="tab-btn px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition text-slate-300">
             <i class="fa-solid fa-fire"></i> أحدث العروض
           </button>
@@ -412,7 +399,9 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
           <button type="button" onclick="switchTab('citymap')" id="tab-citymap" data-section-key="citymap" class="tab-btn section-managed-el hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition bg-gold-500 text-navy-950">
             <i class="fa-solid fa-map text-emerald-400"></i> خريطة المدينة
           </button>
-          
+          <button type="button" onclick="switchTab('landmarks')" id="tab-landmarks" data-section-key="landmarks" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-landmark text-gold-400"></i> المعالم
+          </button>
           <button type="button" onclick="switchTab('news')" id="tab-news" data-section-key="news" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-newspaper text-sky-400"></i> أخبار الجهاز
           </button>
@@ -443,7 +432,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
               <button type="button" data-section-key="malls" onclick="selectSectionFromDrawer('malls')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية</button>
               <button type="button" data-section-key="factories" onclick="selectSectionFromDrawer('factories')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن</button>
               <button type="button" data-section-key="citymap" onclick="selectSectionFromDrawer('citymap')" class="section-managed-el bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-map"></i> خريطة المدينة</button>
-              
+              <button type="button" data-section-key="landmarks" onclick="selectSectionFromDrawer('landmarks')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-landmark text-gold-400"></i> المعالم</button>
               <button type="button" data-section-key="news" onclick="selectSectionFromDrawer('news')" class="section-managed-el bg-navy-800 hover:bg-sky-500 hover:text-navy-950 text-sky-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-newspaper"></i> أخبار الجهاز</button>
               <button type="button" onclick="selectSectionFromDrawer('pending')" class="admin-only-btn bg-amber-500/20 hover:bg-amber-500 hover:text-navy-950 text-amber-300 border border-amber-400/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-inbox"></i> طلبات العملاء</button>
               <button type="button" onclick="selectSectionFromDrawer('chats')" class="admin-only-btn bg-teal-500/20 hover:bg-teal-500 hover:text-navy-950 text-teal-300 border border-teal-400/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-comments"></i> المحادثات</button>
@@ -495,7 +484,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       <div class="news-ticker-wrap flex-1 overflow-hidden relative h-5 flex items-center">
         <div id="liveNewsTickerText" class="news-ticker-track font-bold text-slate-200 cursor-pointer" onclick="switchTab('news')">📰 متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة   ★   🏢 عرض جديد: قطعة أرض متميزة ناصية على شارع رئيسي بمجاورة 8 (مجاورة 8 - 460م²)   ★   🏢 عرض جديد: شقة سوبر لوكس 165م بكمبوند جاردن سيتي 4 (مجاورة 1 - كمبوند جاردن سيتي 4 - 165م²)   ★   🏢 عرض جديد: محل تجاري 45م بالدور الأرضي واجهة رئيسية بالداون تاون (الداون تاون (Downtown) - 45م²)</div>
       </div>
-      <a href="/download/" id="headerDlBtn" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
+      <a href="./download/" id="headerDlBtn" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
         <i class="fa-solid fa-mobile-screen-button"></i>
         <span>حمّل التطبيق</span>
       </a>
@@ -568,9 +557,36 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
 
     <!-- قسم أخبار جهاز مدينة سوهاج الجديدة -->
     <!-- قسم المعالم: أسماء معالم المدينة فقط (بدون إحداثيات ولا بيانات خاصة) -->
-    
+    <section id="landmarksSection" class="hidden space-y-4">
+      <div class="bg-navy-900 text-white p-4 rounded-2xl border border-gold-500/40">
+        <h2 class="text-base sm:text-lg font-black text-gold-400 flex items-center gap-2"><i class="fa-solid fa-landmark"></i> معالم مدينة سوهاج الجديدة</h2>
+        <p class="text-[11px] text-slate-300 mt-1">أهم المعالم والخدمات الموجودة حالياً أو المخطط لها بالمدينة. تُضاف المعالم تباعاً.</p>
+      </div>
+      <div id="landmarksList" class="space-y-4"></div>
+    </section>
 
-    
+    <section id="calculatorSection" class="hidden space-y-4">
+      <div class="bg-navy-900 text-white p-4 rounded-2xl border border-gold-500/40 space-y-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-gold-400 flex items-center gap-2">
+            <i class="fa-solid fa-calculator"></i> حاسبة الميزانية
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">اكتب اللي معاك وهنعرضلك العروض المتاحة اللي تناسب ميزانيتك مع المطلوب الآن والقسط</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-black text-gold-300 mb-1">معاك كام؟ (ج.م)</label>
+            <input type="number" id="calcBudget" min="0" oninput="renderCalculator()" placeholder="مثال: 500000" class="w-full px-3 py-2.5 bg-slate-900 text-white border border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:border-gold-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-gold-300 mb-1">المقدم اللي تقدر تدفعه (اختياري)</label>
+            <input type="number" id="calcDown" min="0" oninput="renderCalculator()" placeholder="مثال: 200000" class="w-full px-3 py-2.5 bg-slate-900 text-white border border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:border-gold-500">
+          </div>
+        </div>
+        <div id="calcSummary"></div>
+      </div>
+      <div id="calcGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
 
     <section id="newsSection" class="hidden space-y-4">
       <div class="bg-navy-900 text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 border border-gold-500/40">
@@ -2411,11 +2427,6 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         houses: {
           "منازل الإسكان الاجتماعي والمتوسط": [
             "ابني بيتك - مرحلة أولى",
-            "ابني بيتك - مرحلة أولى - قسم أ",
-            "ابني بيتك - مرحلة أولى - قسم ب",
-            "ابني بيتك - مرحلة أولى - قسم ج",
-            "ابني بيتك - مرحلة أولى - قسم د",
-            "ابني بيتك - مرحلة أولى - قسم هـ",
             "ابني بيتك - مرحلة ثانية",
             "ابني بيتك - مرحلة ثالثة",
             "المنازل العائلية - عائلي أول",
@@ -2632,6 +2643,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
       { key: 'malls', label: 'قسم المولات التجارية', icon: 'fa-shop' },
       { key: 'factories', label: 'قسم المصانع والمخازن', icon: 'fa-industry' },
       { key: 'citymap', label: 'قسم خريطة المدينة', icon: 'fa-map' },
+      { key: 'landmarks', label: 'قسم المعالم', icon: 'fa-landmark' },
       { key: 'news', label: 'قسم أخبار الجهاز', icon: 'fa-newspaper' }
     ];
 
@@ -3505,6 +3517,11 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
         if (typeof renderChatsAdmin === 'function') renderChatsAdmin(true);
         return;
       }
+      if (tab === 'calculator') {
+        if (calcSec) calcSec.classList.remove('hidden');
+        renderCalculator();
+        return;
+      }
 
       propSec.classList.remove('hidden');
       if (filterSec) filterSec.classList.remove('hidden');
@@ -3534,8 +3551,7 @@ setTimeout(done,SPLASH_MS);el.addEventListener('click',done);})();</script>
     }
 
     function handleSearchFilter() {
-const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ');
-      const q = nzA(document.getElementById('searchInput')?.value || '').trim();
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const subFilter = document.getElementById('filterSubcat')?.value || '';
       const statusFilter = document.getElementById('filterStatus')?.value || '';
       const sortBy = document.getElementById('sortSelect')?.value || 'newest';
@@ -3548,7 +3564,7 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
 
       if (currentTab === 'opportunity') {
         list = list.filter(p => oppActive(p));
-      } else if (currentTab !== 'latest' && currentTab !== 'news' && currentTab !== 'citymap' && currentTab !== 'landmarks' && currentTab !== 'pending') {
+      } else if (currentTab !== 'latest' && currentTab !== 'news' && currentTab !== 'citymap' && currentTab !== 'landmarks' && currentTab !== 'pending' && currentTab !== 'calculator') {
         list = list.filter(p => p.category === currentTab);
       }
 
@@ -3563,8 +3579,8 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
             String(p.area || ''),
             isAdminMode ? (p.secretNumber || '') : '',
             isAdminMode ? (p.ownerPhone || '') : ''
-          ].join(' ');
-          return nzA(hay).includes(q);
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
         });
       }
 
@@ -3589,15 +3605,6 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
       }
 
       grid.innerHTML = list.map(item => createPropertyCardHTML(item)).join('');
-    }
-
-    function toggleCardDetails(pid, btn) {
-      const d = document.getElementById('det-' + pid);
-      if (!d) return;
-      const open = d.style.display === 'none' || d.style.display === '';
-      d.style.display = open ? 'block' : 'none';
-      d.classList.remove('card-det'); void d.offsetWidth; d.classList.add('card-det');
-      if (btn) btn.innerHTML = open ? 'إخفاء التفاصيل <i class="fa-solid fa-chevron-up"></i>' : 'التفاصيل <i class="fa-solid fa-chevron-down"></i>';
     }
 
     function createPropertyCardHTML(item) {
@@ -3724,7 +3731,7 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
           <div class="pv-badge" data-pv="${item.id}" style="display:none;position:absolute;bottom:8px;left:8px;z-index:15;background:#0b1626cc;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:3px 8px"></div>
           ${oppActive(item) ? `<div class="absolute top-2 left-2 z-20 bg-red-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow-lg opp-blink flex items-center gap-1"><i class="fa-solid fa-bolt"></i> فرصة</div>` : ''}
           <div>
-            <div class="relative ${['apartments','compounds','houses'].includes(item.category) ? 'h-32' : 'h-48'} bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 flex items-center justify-center overflow-hidden group"
+            <div class="relative h-48 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 flex items-center justify-center overflow-hidden group"
                  data-slide-prop="${item.id}" data-slide-idx="0"
                  ontouchstart="handleCardTouchStart(event, '${item.id}')"
                  ontouchend="handleCardTouchEnd(event, '${item.id}')">
@@ -3784,8 +3791,6 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
                 <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
                 <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">ج.م</small></span>
               </div>
-              <button type="button" onclick="toggleCardDetails('${item.id}', this)" class="w-full text-[11px] font-black text-navy-900 bg-gold-500/15 hover:bg-gold-500/30 border border-gold-500/50 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition">التفاصيل <i class="fa-solid fa-chevron-down"></i></button>
-              <div id="det-${item.id}" style="display:none" class="space-y-2.5">
               ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
               ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
 
@@ -3799,7 +3804,6 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
               ${item.notes ? `<p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${item.notes}</p>` : ''}
 
               ${adminSecretHTML}
-              </div>
             </div>
           </div>
 
@@ -4205,8 +4209,6 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
       return x.replace(/(?:\s*بسوهاج الجديدة\s*){2,}/g, ' بسوهاج الجديدة ').replace(/\s{2,}/g, ' ').trim();
     }
     function pubItem(it) {
-      // [STAGING-ONLY] تصحيح عنوان إعلان مجاورة 26 -> 32 بطلب المالك (عرض فقط، لا يُكتب في القاعدة)
-      if (it && it.id === 'prop-1795964793555') { try { it = Object.assign({}, it, { title: 'الأراضي للبيع في مجاورة 32 (276 م²)' }); } catch (_) {} }
       try {
         if (!it || it.category !== 'malls' || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
         const c = Object.assign({}, it);
@@ -6379,7 +6381,21 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 
 </script>
 <script src="premium.js?v=66"></script>
+<style id="stage-topicons">
+/* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
+#premBtn,#coBtn,#tab-opportunity,button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:74px!important;min-width:74px!important;max-width:74px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
+button[onclick="toggleThemePaletteDropdown()"] span.hidden,button[onclick="openDemandAlertModal()"] span{display:inline!important}
+#tab-opportunity i,button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDropdown()"] i,nav .tab-btn i,nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:18px!important;margin:0!important}
+nav button[onclick="toggleFlexibleMenuDrawer()"] #flexMenuChevron{display:none!important}
+nav .no-scrollbar{gap:10px!important;padding:2px 4px!important;min-width:0!important;flex:1 1 0%!important}
+nav>div{gap:10px!important}
+#premBtn{padding:4px 3px!important}
+#hdrMain>div:has(#premBtn){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#hdrMain #premBtn,#hdrMain #tab-opportunity,#hdrMain button[onclick="openDemandAlertModal()"],#hdrMain button[onclick="toggleThemePaletteDropdown()"]{width:100%!important;max-width:none!important;min-width:0!important}
+</style>
 <script src="pm3.js?v=1"></script>
+<script src="stage-sync.js?v=1"></script>
+
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=9"></script>
