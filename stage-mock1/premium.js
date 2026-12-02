@@ -172,13 +172,15 @@
       if (l.p && l.p.length) areas.push({ name: l.n, sec: sec.n, sub: sub.n, c: zcol(l.n, sec.n, sub.n, PAL[i % PAL.length]), p: l.p });
       else if (l.pt) pts.push({ name: l.n, sec: sec.n, c: PAL[i % PAL.length], lat: l.pt[0], lon: l.pt[1] });
     }); }); });
+    /* مؤقتاً: الخريطة والبحث بالمجاورات فقط. المولات والخدمات والأماكن التانية مخفية (مش ممسوحة) لحد ما المزامنة تخلص */
+    areas = areas.filter(function (a) { return /^مجاورة\s*\d/.test(a.name); }); pts = [];
     var all = []; areas.forEach(function (a) { a.p.forEach(function (q) { all.push(q); }); }); pts.forEach(function (q) { all.push([0, q.lat, q.lon]); });
     if (!all.length) { document.getElementById('mapWrap').innerHTML = '<div style="' + C + '">لا توجد بيانات خريطة بعد</div>'; return; }
     var lat0 = all.reduce(function (a, q) { return a + q[1]; }, 0) / all.length, lon0 = all.reduce(function (a, q) { return a + q[2]; }, 0) / all.length, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110574;
     function px(lat, lon) { return [(lon - lon0) * kx, -(lat - lat0) * ky]; }
     areas.forEach(function (a) { a.m = a.p.map(function (q) { return px(q[1], q[2]); }); var cx = 0, cy = 0; a.m.forEach(function (m) { cx += m[0]; cy += m[1]; }); a.cx = cx / a.m.length; a.cy = cy / a.m.length; });
     pts.forEach(function (q) { q.m = px(q.lat, q.lon); }); var bnd = (D.boundary && D.boundary.p) ? D.boundary.p.map(function (q) { return px(q[0], q[1]); }) : null;
-    var ZZ = ((D && D.zo) || []).filter(function (z) { return z.P && z.P.length > 2 && !/^حديقة - النخيل$/.test(z.n); }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
+    var ZZ = ((D && D.zo) || []).filter(function () { return false; }).filter(function (z) { return z.P && z.P.length > 2 && !/^حديقة - النخيل$/.test(z.n) && pmCatOf(z.n) === 'lands'; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
     var haveN = {}; areas.forEach(function (a) { haveN[a.name] = 1; });
     var ZL = []; ZZ.forEach(function (zz, i) { if (!haveN[zz.n] && !/بدون اسم/.test(zz.n) && !/طرح مسكن/.test(zz.n) && !/الحي الثامن - بلوك [A-D] - قطعة/.test(zz.n)) ZL.push({ i: i, zz: zz }); });
@@ -186,7 +188,7 @@
     var FLT2 = FLT || null;
     function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
     var grp = {}, order = [];
-    areas.forEach(function (a, i) { if (!clsOK(a.name)) return; var g = a.sub || a.sec || 'أخرى'; if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push('<option value="' + i + '">' + esc(a.name) + '</option>'); });
+    areas.forEach(function (a, i) { if (!clsOK(a.name)) return; if (!/^مجاورة\s*\d/.test(a.name)) return; /* البحث بالمجاورة فقط حالياً */ var g = a.sub || a.sec || 'أخرى'; if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push('<option value="' + i + '">' + esc(a.name) + '</option>'); });
     var opts = order.map(function (g) { return '<optgroup label="' + esc(g) + '">' + grp[g].join('') + '</optgroup>'; }).join('');
     document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px"><select id="mA" style="' + I + ';flex:2">' + opts + '</select><input id="mN" placeholder="رقم القطعة" inputmode="numeric" style="' + I + ';flex:1"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div><div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
       '<div id="mWrap" style="position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e"><canvas id="mC" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button onclick="premMapZ(1.5)" style="' + B2 + '">+</button><button onclick="premMapZ(1/1.5)" style="' + B2 + '">-</button><button onclick="premMapFit()" style="' + B2 + '">⤢</button></div></div>' +
@@ -706,9 +708,7 @@
     shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px">أقسام الخدمات الذهبية</div><div style="font-size:12px;color:#cbd5e1">اختار القسم — كل مكان في المدينة له بيت</div></div>' +
       '<div style="display:grid;grid-template-columns:1fr;gap:11px;margin-top:10px">' +
       pmCatCard(1, 'lands', 'الأراضي والإسكان', 'حسب التصنيف: فيلات، متوسط<br>عمارات، منازل، كمبوندات') +
-      pmCatCard(2, 'malls_open', 'المولات الشغالة', 'مولات عاملة ومحلاتها<br>ابحث باسم المحل') +
-      pmCatCard(3, 'services', 'الخدمات', 'مدارس، جامعات، نوادي<br>عبادة، صحة، جهات، مرافق') +
-      pmCatCard(4, 'parks', 'الحدائق والمنتزهات', 'المساحات الخضراء<br>في كل حي') +
+      /* مخفي مؤقتاً لحد ما مزامنة الخريطة تخلص: المولات والخدمات والحدائق (البيانات موجودة وما اتمسحتش) */
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {

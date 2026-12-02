@@ -414,6 +414,18 @@
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 300);
   })();
+  /* زر في الصف العلوي للصفحة الرئيسية (جنب الشركات) */
+  (function topBtn() {
+    function add() {
+      if (document.getElementById('instTopBtn')) return true;
+      var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return false;
+      var b = document.createElement('button'); b.id = 'instTopBtn'; b.type = 'button'; b.onclick = function () { window.instOpen(); };
+      b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer';
+      b.textContent = '🏢 وحدات سكنية بالتقسيط';
+      var co = document.getElementById('coBtn'); if (co && co.parentNode === h) co.insertAdjacentElement('afterend', b); else h.insertBefore(b, h.firstChild); return true;
+    }
+    var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 300);
+  })();
   /* استرجاع الشاشة بعد إعادة تحميل التطبيق (الحالة في الـ hash) */
   window.addEventListener('load', function () { setTimeout(function () {
     var m = /^#inst\/(\d+)\/(\d+)/.exec(location.hash); if (!m || modalOpen()) return; var g = Number(m[1]) || null, p = Number(m[2]) || null;
