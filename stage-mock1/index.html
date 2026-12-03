@@ -400,6 +400,9 @@ setTimeout(done,6500);})();</script>
           <button type="button" onclick="switchTab('malls')" id="tab-malls" data-section-key="malls" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية
           </button>
+          <button type="button" onclick="wsOpen()" id="tab-wholesale" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-store text-gold-400"></i> سوق الجملة
+          </button>
           <button type="button" onclick="switchTab('factories')" id="tab-factories" data-section-key="factories" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن
           </button>
@@ -3557,6 +3560,8 @@ setTimeout(done,6500);})();</script>
       handleSearchFilter();
     }
 
+    /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
+    function stageCat(p){ if(p && p.category==='apartments' && (p.subcategory==='الإسكان الاجتماعي' || p.subcategory==='وحدات الإسكان المتوسط بالمجاورات')) return 'houses'; return p && p.category; }
     function handleSearchFilter() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const subFilter = document.getElementById('filterSubcat')?.value || '';
@@ -3572,7 +3577,7 @@ setTimeout(done,6500);})();</script>
       if (currentTab === 'opportunity') {
         list = list.filter(p => oppActive(p));
       } else if (currentTab !== 'latest' && currentTab !== 'news' && currentTab !== 'citymap' && currentTab !== 'landmarks' && currentTab !== 'pending' && currentTab !== 'calculator') {
-        list = list.filter(p => p.category === currentTab);
+        list = list.filter(p => stageCat(p) === currentTab);
       }
 
       if (subFilter) list = list.filter(p => p.subcategory === subFilter);
@@ -6001,7 +6006,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var lbl=((H().__labels)||{})[k] || (cs&&cs.label) || (m&&m.label) || k;
     return {key:k,label:lbl,icon:(cs&&cs.icon)||(m&&m.icon)||'fa-folder',custom:!!cs};
   }
-  function listingsIn(cat, sub){ return (typeof properties!=='undefined'?properties:[]).filter(function(p){return p.category===cat && (sub==null || p.subcategory===sub);}).length; }
+  function listingsIn(cat, sub){ return (typeof properties!=='undefined'?properties:[]).filter(function(p){return stageCat(p)===cat && (sub==null || p.subcategory===sub);}).length; }
   function isDeleted(k){ return !!(CR().deleted||{})[k]; }
 
   // ---- catalog / labels wrappers
@@ -6286,7 +6291,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var s=JSON.stringify([all.map(function(p){return [p.id,p._ts||'',p.category,p.subcategory,(p.images||[])[0]&&1,p.sold]}),keys,hiddenSections.__labels||null,hiddenSections.__custom||null,keys.map(isOpen),!!window.__homeAll]);
     if(s===sig && box.children.length) return; sig=s;
     var h=block('latest','أحدث العروض','fa-fire',all,'<button type="button" class="text-[11px] font-black text-navy-900 bg-gold-500 hover:bg-gold-400 px-3 py-1.5 rounded-full cursor-pointer" onclick="window.__home.all()">'+(window.__homeAll?'إخفاء القائمة':'عرض الكل')+'</button>');
-    keys.forEach(function(k){ var l=all.filter(function(p){return p.category===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
+    keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
     box.innerHTML=h; wire(box);
   }
   function apply(){
@@ -6421,7 +6426,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=7"></script><script src="stage-voice.js?v=3"></script>
+<script src="stage-sync.js?v=8"></script><script src="stage-voice.js?v=4"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
