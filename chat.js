@@ -344,6 +344,15 @@
       return out;
     }
 
+    /* لو العروض لسه ما اتحملتش من السيرفر (أول زيارة أو نت ضعيف) منقولش "مفيش عروض" — نعيد التحميل ونطلب لحظة (إصلاح بلاغ ٣ ديسمبر: الشات قال لزائر "مفيش أراضي" والعروض موجودة — طلب المالك نشره فورًا) */
+    if ((typeof properties === 'undefined' || !Array.isArray(properties) || properties.length === 0)) {
+      if (typeof cloudPullAll === 'function') { try { cloudPullAll(); } catch (_) { } }
+      if (typeof initCloudSync === 'function' && !window.__cloudInitKick) { window.__cloudInitKick = 1; try { initCloudSync(); } catch (_) { } }
+      setUnclear(0);
+      out.text = 'لحظة واحدة يا فندم ⏳ بحدّث العروض من السيرفر دلوقتي — ابعتلي طلبك تاني بعد ثواني وهعرضلك المتاح عندنا فوراً.';
+      return out;
+    }
+
     if (/(كل العروض|المتاح|ايه المتاح|عندكم ايه|عندك ايه|ايه اللي عندكم|الاقسام)/.test(t)) {
       var counts = {}; listings().filter(function (p) { return !p.sold; }).forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
       var lines = CATS.filter(function (c) { return counts[c[0]]; }).map(function (c) { return '• ' + c[1] + ': ' + counts[c[0]] + ' عرض'; });
