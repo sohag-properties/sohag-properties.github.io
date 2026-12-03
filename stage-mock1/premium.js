@@ -1017,10 +1017,9 @@
     var AMEN = ['كلوب هاوس', 'ميني جولف', 'ممشى ومسار جري', 'مسارات دراجات وتزلج', 'منطقة رياضات خارجية', 'يوجا وتأمل', 'حديقة زن', 'منطقة قراءة', 'مناطق عائلية وبيك نيك وشوي', 'مناطق أطفال', 'بروميناد', 'مسطحات مائية (غير مخصصة للسباحة)', 'مول تجاري'];
     var NEAR = ['طريق سوهاج / القاهرة الغربي', 'الحزام الأخضر', 'ميدان ابني', 'منطقة الخدمات', 'جامعة سوهاج', 'جامعة الأزهر', 'مستشفى مبرة', 'مجمع البنوك', 'مدارس دولية', 'مطار سوهاج الدولي', 'مجمع سكني تابع للوزارة'];
     var slides = PM_KENAN_SLIDES.map(function (g, i) {
-      var leg = (i === 1) ? '<div style="margin-top:6px">' + chip('فيلات', '#d9bd85') + chip('بارك', '#e8aebd') + chip('شرق', '#8fbf6a') + chip('جنوب', '#9c5b48') + '</div>' : '';
       return '<div data-ks="' + i + '" style="flex:0 0 100%;scroll-snap-align:start">' +
-        '<img src="' + g[0] + '" alt="' + esc(g[1]) + '"' + (i > 2 ? ' loading="lazy"' : '') + ' onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
-        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px">' + g[1] + '</div>' + leg + '</div>';
+        '<img src="' + g[0] + '" alt="' + esc(g[1]) + '"' + (i > 2 ? ' loading="lazy"' : '') + ' onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;height:232px;object-fit:contain;background:#0b1626;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;min-height:16px">' + g[1] + '</div></div>';
     }).join('');
     var dots = PM_KENAN_SLIDES.map(function (g, i) {
       return '<span onclick="pmKGo(' + i + ')" style="display:inline-block;height:7px;width:' + (i === 0 ? '18px' : '7px') + ';border-radius:999px;background:' + (i === 0 ? '#e6c36a' : '#3b4a63') + ';margin:0 3px;cursor:pointer;transition:width .25s ease,background .25s ease"></span>';
@@ -1072,6 +1071,7 @@
       '<div style="' + C + '"><div style="' + HR + '">صور المشروع</div>' +
       '<div id="pmKSl" dir="ltr" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;scrollbar-width:none;border-radius:12px">' + slides + '</div>' +
       '<div id="pmKDots" style="text-align:center;margin-top:9px;line-height:1">' + dots + '</div>' +
+      '<div style="text-align:center;margin-top:8px">' + chip('فيلات', '#d9bd85') + chip('بارك', '#e8aebd') + chip('شرق', '#8fbf6a') + chip('جنوب', '#9c5b48') + '</div>' +
       '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">اسحب لليسار أو اضغط النقط — اضغط أي صورة تشوفها بحجمها الكامل</div>' +
       '</div>' +
 
