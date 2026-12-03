@@ -50,6 +50,7 @@
     o.addEventListener('click', function (e) { if (e.target === o) { o.remove(); document.body.style.overflow = ''; } });
   }
   function strip() {
+    css();
     var s = document.createElement('div'); s.id = 'compCoStrip';
     s.innerHTML = COS.map(function (c) {
       return '<div class="cc-co" onclick="window.__compCo(\'' + c.id + '\')"><div class="ic">' + c.logo + '</div><div class="nm">' + c.name + '</div><div class="ct">' + c.projects.length + ' مشروعات — اضغط للعرض</div></div>';
