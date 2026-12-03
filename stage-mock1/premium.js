@@ -79,6 +79,12 @@
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('pmOn'); }); return; }
     var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('pmOn'); io.unobserve(x.target); } }); }, { threshold: 0.25 });
     els.forEach(function (e) { io.observe(e); });
+    /* v43: شبكة أمان — أي كارت .pmRv لسه مخفي بعد 1.2 ثانية يظهر فورًا. كان بيقفل opacity:0 والمحتوى يختفي لو الأنيميشن/المراقب اتأخر على الموبايل */
+    clearTimeout(window.__pmObsT);
+    window.__pmObsT = setTimeout(function () {
+      var rest = document.querySelectorAll('#premModal .pmRv:not(.pmOn)');
+      rest.forEach(function (e) { e.classList.add('pmOn'); });
+    }, 1200);
   }
   function pmWords(t, d0) { return t.split(' ').map(function (w, n) { return '<span class="pmW" style="animation-delay:' + (d0 + n * 0.16).toFixed(2) + 's">' + w + '</span>'; }).join(' '); }
   function premInfo() {
