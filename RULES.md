@@ -272,3 +272,6 @@
 
 ## 2026-12-04 01:08 v84 (premium.js v171) hang + counter fix (staging only)
 - cadLoad draw() coalesced into one requestAnimationFrame; CAD polylines culled by bounding box before per-vertex projection; area counter forced to final value again at 4s and 7s. Backup /tmp/premium_v170_backup.js.
+
+## 2026-12-04 01:10 stage-t4x1 redirects to stage-mock1
+- stage-t4x1/index.html now redirects to ../stage-mock1/ (old page kept as stage-t4x1/_old_index_v111.html, nothing deleted). stage-mock1 is the only staging/publish folder.
