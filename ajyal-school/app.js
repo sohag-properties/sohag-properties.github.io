@@ -238,7 +238,7 @@ function pageHome() {
     { id: 'staff', t: 'الطاقم والسواقين', s: 'قوايم وبيانات', ic: 'id' },
     { id: 'accounts', t: 'الحسابات', s: 'أدوار وصلاحيات', ic: 'lock' },
     { id: 'settings', t: 'الإعدادات', s: 'الصوت · خدمات قادمة', ic: 'gear' }
-  ].filter(t => canSee(t.id));
+  ].filter(t => t.id === 'settings' || canSee(t.id));
 
   return `<div class="page">
     <section class="hero hero-gate">
