@@ -123,7 +123,7 @@
   };
   function out(why) { clearInterval(timer); if (tok) rpc('prem_logout', { p_token: tok }).catch(function () { }); tok = null; me = null; try { sessionStorage.removeItem('prem_tok'); } catch (e) { } landing(); if (why) msg(why); }
   window.premLogout = function () { out(); };
-  function pmDashCss() { if (document.getElementById('pmDashCss')) return; var st = document.createElement('style'); st.id = 'pmDashCss'; st.textContent = '@keyframes pmDin{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}.pmDC{animation:pmDin .55s cubic-bezier(.22,1,.36,1) both}@keyframes pmShim{to{background-position:-200% 0}}.pmShimT{background:linear-gradient(90deg,#9a7b34 0%,#f7e6ad 45%,#fff3c4 50%,#f7e6ad 55%,#9a7b34 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pmShim 3.2s linear infinite}@keyframes pmSpin{to{transform:rotate(360deg)}}.pmRing{position:relative;width:54px;height:54px;flex:none;display:flex;align-items:center;justify-content:center}.pmRing::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#c9a24a00,#e6c36a,#c9a24a00 62%);animation:pmSpin 3.8s linear infinite}.pmRing::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626)}.pmRing>span{position:relative;z-index:1;display:flex}.pmHero{position:relative;overflow:hidden;border:1.5px solid transparent!important;background:linear-gradient(160deg,#1d3354,#0e1b2e) padding-box,linear-gradient(120deg,#e6c36a,#c9a24a22 40%,#e6c36a 60%,#c9a24a22) border-box!important}.pmAur{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:360px;height:180px;background:radial-gradient(closest-side,#e6c36a30,transparent);pointer-events:none}@keyframes pmPulse{0%,100%{box-shadow:0 0 0 0 #e6c36a00}50%{box-shadow:0 0 22px 2px #e6c36a22}}@keyframes pmFloatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes pmSheen{0%{background-position:220% 0}100%{background-position:-120% 0}}.pmCard{animation:pmDin .55s cubic-bezier(.22,1,.36,1) both,pmPulse 4.6s ease-in-out infinite,pmFloatY 6.5s ease-in-out infinite}.pmSheen{background-image:linear-gradient(105deg,transparent 40%,#e6c36a14 50%,transparent 60%);background-size:250% 100%;animation:pmSheen 5.5s linear infinite;border-radius:inherit;pointer-events:none;position:absolute;inset:0}.pmChip{width:34px;height:34px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a55}.pmTiles{display:flex;gap:6px;margin-top:4px;position:relative}.pmTile{flex:1;background:#0b1626cc;border:1px solid #c9a24a55;border-radius:10px;padding:7px 2px 5px;text-align:center}.pmTN{color:#f2e3ac;font-weight:900;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.15}.pmTL{color:#94a3b8;font-size:10.5px;margin-top:1px}.pmPlan{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid #c9a24a77;background:#c9a24a1a;color:#e6c36a;font-size:11px;font-weight:800}.pmHero{overflow:visible!important}@media (prefers-reduced-motion:reduce){.pmDC,.pmCard,.pmShimT,.pmRing::before,.pmSheen{animation:none!important}}'; document.head.appendChild(st); }
+  function pmDashCss() { if (document.getElementById('pmDashCss')) return; var st = document.createElement('style'); st.id = 'pmDashCss'; st.textContent = '/* v41: حركة الدخول بالحركة فقط من غير شفافية — المحتوى مايختفيش لو الأنيميشن اتأخر أو اتقطع على الموبايل */@keyframes pmDin{from{transform:translateY(16px) scale(.98)}to{transform:none}}.pmDC{animation:pmDin .55s cubic-bezier(.22,1,.36,1) both}@keyframes pmShim{to{background-position:-200% 0}}.pmShimT{background:linear-gradient(90deg,#9a7b34 0%,#f7e6ad 45%,#fff3c4 50%,#f7e6ad 55%,#9a7b34 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pmShim 3.2s linear infinite}@keyframes pmSpin{to{transform:rotate(360deg)}}.pmRing{position:relative;width:54px;height:54px;flex:none;display:flex;align-items:center;justify-content:center}.pmRing::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#c9a24a00,#e6c36a,#c9a24a00 62%);animation:pmSpin 3.8s linear infinite}.pmRing::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626)}.pmRing>span{position:relative;z-index:1;display:flex}.pmHero{position:relative;overflow:hidden;border:1.5px solid transparent!important;background:linear-gradient(160deg,#1d3354,#0e1b2e) padding-box,linear-gradient(120deg,#e6c36a,#c9a24a22 40%,#e6c36a 60%,#c9a24a22) border-box!important}.pmAur{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:360px;height:180px;background:radial-gradient(closest-side,#e6c36a30,transparent);pointer-events:none}@keyframes pmPulse{0%,100%{box-shadow:0 0 0 0 #e6c36a00}50%{box-shadow:0 0 22px 2px #e6c36a22}}@keyframes pmFloatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes pmSheen{0%{background-position:220% 0}100%{background-position:-120% 0}}.pmCard{animation:pmDin .55s cubic-bezier(.22,1,.36,1) both,pmPulse 4.6s ease-in-out infinite,pmFloatY 6.5s ease-in-out infinite}.pmSheen{background-image:linear-gradient(105deg,transparent 40%,#e6c36a14 50%,transparent 60%);background-size:250% 100%;animation:pmSheen 5.5s linear infinite;border-radius:inherit;pointer-events:none;position:absolute;inset:0}.pmChip{width:34px;height:34px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a55}.pmTiles{display:flex;gap:6px;margin-top:4px;position:relative}.pmTile{flex:1;background:#0b1626cc;border:1px solid #c9a24a55;border-radius:10px;padding:7px 2px 5px;text-align:center}.pmTN{color:#f2e3ac;font-weight:900;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.15}.pmTL{color:#94a3b8;font-size:10.5px;margin-top:1px}.pmPlan{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid #c9a24a77;background:#c9a24a1a;color:#e6c36a;font-size:11px;font-weight:800}.pmHero{overflow:visible!important}@media (prefers-reduced-motion:reduce){.pmDC,.pmCard,.pmShimT,.pmRing::before,.pmSheen{animation:none!important}}'; document.head.appendChild(st); }
   function dash() {
     pmDashCss();
     var end = new Date(me.end_at).getTime();
@@ -904,7 +904,8 @@
     { dev: 'شركة حراء', zones: ['كمبوند ريتاج فيلات - ريتاج ١', 'ريتاج ٢', 'كمبوند ريتاج تشانس', 'كمبوند ريتاج ٤'] }
   ];
   function pmCompDev(n) { var m = /شركة\s+(.+?)\s*$/.exec(n || ''); return m ? m[1] : ''; }
-  window.pmCompoundsView = function () {
+  /* المالك ٣ ديسمبر ٤:٤٧م: كارت باسم الشركة، ومن الداخل كروت مشروعاتها — الشركة المستوى الأول والمشروعات جوّاها */
+  window.pmCompoundsView = function (di) {
     pmReg(function () { window.pmCompoundsView(); });
     premCss(); pmHomeCss(); window.premSnd('chime');
     if (!window.pmZo) {
@@ -933,27 +934,37 @@
       var dev = showDev ? pmCompDev(p.n) : '';
       return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div></div>';
     }
-    function devHdr(t, cnt) { return '<div style="' + C + ';margin-top:12px;display:flex;align-items:center;justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#f2e3ac">' + esc(t) + '</div><div style="font-size:11px;font-weight:800;color:#e6c36a">' + cnt + ' كمبوند</div></div>'; }
-    var grouped = {}, body = '', ci = 0, total = 0;
+    var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
       var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
       var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
       gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
       if (!gz.length && !gp.length) return;
-      body += devHdr(g.dev, gz.length + gp.length);
-      body += '<div class="pmZGrid" style="margin-top:8px">' + gz.map(function (z) { return card(z, ci++, false); }).join('') + gp.map(function (p) { return ptCard(p, ci++, false); }).join('') + '</div>';
-      total += gz.length + gp.length;
+      groups.push({ dev: g.dev, z: gz, p: gp });
     });
     var oz = zones.filter(function (z) { return !grouped[z.n]; });
     oz.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
     var op = pts.filter(function (p) { return !grouped[p.n]; });
-    if (oz.length || op.length) {
-      body += devHdr('كمبوندات أخرى', oz.length + op.length);
-      body += '<div class="pmZGrid" style="margin-top:8px">' + oz.map(function (z) { return card(z, ci++, true); }).join('') + op.map(function (p) { return ptCard(p, ci++, true); }).join('') + '</div>';
-      total += oz.length + op.length;
+    if (oz.length || op.length) groups.push({ dev: 'كمبوندات أخرى', z: oz, p: op, others: true });
+    var total = 0; groups.forEach(function (g) { total += g.z.length + g.p.length; });
+    /* المستوى الأول: كارت لكل شركة */
+    if (typeof di !== 'number' || !groups[di]) {
+      var coCards = groups.map(function (g, i) {
+        var n = g.z.length + g.p.length;
+        return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="window.pmCompDev(' + i + ')"><div class="pmZMed">' + (g.others ? PM_CLASS.compounds.ic : PM_IC.dev || PM_CLASS.compounds.ic) + '</div><div style="font-weight:900;font-size:13.5px;color:#fff">' + esc(g.dev) + '</div><div style="color:#e6c36a;font-weight:800;font-size:11.5px;margin-top:4px">' + n + ' كمبوند</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للمشروعات</div></div>';
+      }).join('');
+      shell('<div style="' + C + '"><div style="font-weight:900">الكمبوندات</div><div style="font-size:12px;color:#cbd5e1">' + total + ' كمبوند مسجل في ' + groups.length + ' شركة — المساحات من الـ AutoCAD الرسمي</div></div>' +
+        '<div class="pmZGrid" style="margin-top:10px">' + coCards + '</div>' +
+        '<div style="' + C + ';margin-top:10px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الكمبوندات');
+      return;
     }
-    shell('<div style="' + C + '"><div style="font-weight:900">الكمبوندات</div><div style="font-size:12px;color:#cbd5e1">المجمعات السكنية المغلقة — ' + total + ' كمبوند مسجل — المساحات من الـ AutoCAD الرسمي</div></div>' + body + '<div style="' + C + ';margin-top:10px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الكمبوندات');
+    /* المستوى الثاني: مشروعات الشركة المختارة */
+    var G = groups[di];
+    shell('<div style="' + C + ';display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><div style="font-weight:900">' + esc(G.dev) + '</div><div style="font-size:12px;color:#cbd5e1">' + (G.z.length + G.p.length) + ' كمبوند — المساحات من الـ AutoCAD الرسمي</div></div><button onclick="pmBackBtn()" style="' + B2 + ';flex:none">رجوع للشركات</button></div>' +
+      '<div class="pmZGrid" style="margin-top:10px">' + G.z.map(function (z, i) { return card(z, i, !!G.others); }).join('') + G.p.map(function (p, i) { return ptCard(p, i, !!G.others); }).join('') + '</div>' +
+      '<div style="' + C + ';margin-top:10px"><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>', G.dev);
   };
+  window.pmCompDev = function (i) { window.pmCompoundsView(i); };
 
   window.premCat = function (k) {
     pmReg(function () { window.premCat(k); });
