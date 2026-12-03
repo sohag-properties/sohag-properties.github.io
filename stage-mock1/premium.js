@@ -207,13 +207,16 @@
     var all = []; areas.forEach(function (a) { a.p.forEach(function (q) { all.push(q); }); }); pts.forEach(function (q) { all.push([0, q.lat, q.lon]); });
     if (!all.length) { document.getElementById('mapWrap').innerHTML = '<div style="' + C + '">لا توجد بيانات خريطة بعد</div>'; return; }
     var lat0 = all.reduce(function (a, q) { return a + q[1]; }, 0) / all.length, lon0 = all.reduce(function (a, q) { return a + q[2]; }, 0) / all.length, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110574;
-    function px(lat, lon) { return [(lon - lon0) * kx, -(lat - lat0) * ky]; }
+    /* staging v72: تصحيح محلي CAD→قمر صناعي من نقاط ضبط على أسطح عمارات حقيقية (شريف/بندق/عثمان/138/41/50/36). IDW + تلاشي بعيد عن النقاط، الأماكن البعيدة بدون تصحيح */
+    var SPCTL = [[26.436241, 31.665497, 10.16, -2.67], [26.436744, 31.665335, 8.02, -1.6], [26.441139, 31.668947, 7.75, -2.14], [26.426038, 31.66757, 9.63, -2.67], [26.421883, 31.672131, 7.49, -2.14], [26.422622, 31.675421, 5.88, -2.14], [26.383937, 31.679698, 8.83, -3.21]];
+    function spCorr(lat, lon) { var K0 = 111320, cc = Math.cos(lat * Math.PI / 180), sw = 0, se = 0, sn = 0, dm = 1e9, i, c, dx, dy, dd; for (i = 0; i < SPCTL.length; i++) { c = SPCTL[i]; dx = (lon - c[1]) * K0 * cc; dy = (lat - c[0]) * K0; dd = Math.sqrt(dx * dx + dy * dy); if (dd < dm) dm = dd; var w = 1 / Math.pow(Math.max(dd, 1), 2); sw += w; se += w * c[2]; sn += w * c[3]; } var f = dm <= 1000 ? 1 : (dm >= 2500 ? 0 : (2500 - dm) / 1500); return [f * sn / sw / K0, f * se / sw / (K0 * cc)]; }
+    function px(lat, lon) { var cr = spCorr(lat, lon); return [(lon + cr[1] - lon0) * kx, -(lat + cr[0] - lat0) * ky]; }
     areas.forEach(function (a) { a.m = a.p.map(function (q) { return px(q[1], q[2]); }); var cx = 0, cy = 0; a.m.forEach(function (m) { cx += m[0]; cy += m[1]; }); a.cx = cx / a.m.length; a.cy = cy / a.m.length; });
     pts.forEach(function (q) { q.m = px(q.lat, q.lon); }); var bnd = (D.boundary && D.boundary.p) ? D.boundary.p.map(function (q) { return px(q[0], q[1]); }) : null;
     /* === staging v26: خريطة القمر الصناعي + خطوط الكاد + المناطق المسجلة مضيئة (طلب المالك ٣ ديسمبر ٤:٢١ص و٤:٢٥ص) === */
     var CADA = 1.002321523391541e-05, CADB = 5.268545457499593e-08, CADC = 31.585974730202853, CADD = -4.738336019496432e-08, CADE = 9.025128577432734e-06, CADF = 26.309973641631284, CADDET = CADA * CADE - CADB * CADD;
-    function cad2lon(X, Y) { return CADA * X + CADB * Y + CADC; }
-    function cad2lat(X, Y) { return CADD * X + CADE * Y + CADF; }
+    function cad2lon(X, Y) { var lo = CADA * X + CADB * Y + CADC, la = CADD * X + CADE * Y + CADF; return lo + spCorr(la, lo)[1]; }
+    function cad2lat(X, Y) { var lo = CADA * X + CADB * Y + CADC, la = CADD * X + CADE * Y + CADF; return la + spCorr(la, lo)[0]; }
     function geo2cadX(lon, lat) { return ((lon - CADC) * CADE - CADB * (lat - CADF)) / CADDET; }
     function geo2cadY(lon, lat) { return (CADA * (lat - CADF) - (lon - CADC) * CADD) / CADDET; }
     function cadM(pts2) { var g0 = cad2lon(pts2[0], pts2[1]), g1 = cad2lat(pts2[0], pts2[1]); return px(g1, g0); }
