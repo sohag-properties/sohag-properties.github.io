@@ -921,7 +921,7 @@
     { dev: 'شركة ABC العقارية', zones: ['كمبوند جاردن سيتي ١  شركة Abc العقارية', 'كمبوند جاردن سيتي ٢', 'كمبوند جاردن سيتي ٣', 'كمبوند جاردن سيتي ٤', 'مدينة بي جاردن', 'نادي بي فالي - جاردن سيتي'] }, /* نادي بي فالي: نادي رياضي تابع لجاردن سيتي — تحت ABC بطلب المالك مع بقائه في القسم */
     { dev: 'شركة ابني', zones: ['كمبوند جرين افينو - شركة ابني', 'كمبوند ازاليا'], pts: ['كمبوند كنان (شركة ابني)'] },
     { dev: 'شركة سيدرا', zones: ['كمبوند جوانا - شركة سيدرا', 'كمبوند جوانا اسكوير - شركة سيدرا'] },
-    { dev: 'شركة حراء', zones: ['كمبوند ريتاج فيلات - ريتاج ١', 'ريتاج ٢', 'كمبوند ريتاج تشانس', 'كمبوند ريتاج ٤'] }
+    { dev: 'شركة حراء', logo: 'co-hara.png', zones: ['كمبوند ريتاج فيلات - ريتاج ١', 'ريتاج ٢', 'كمبوند ريتاج تشانس', 'كمبوند ريتاج ٤'] }
   ];
   function pmCompDev(n) { var m = /شركة\s+(.+?)\s*$/.exec(n || ''); return m ? m[1] : ''; }
   /* المالك ٣ ديسمبر ٤:٤٧م: كارت باسم الشركة، ومن الداخل كروت مشروعاتها — الشركة المستوى الأول والمشروعات جوّاها */
@@ -971,7 +971,7 @@
     if (typeof di !== 'number' || !groups[di]) {
       var coCards = groups.map(function (g, i) {
         var n = g.z.length + g.p.length;
-        return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="window.pmCompDev(' + i + ')"><div class="pmZMed">' + (g.others ? PM_CLASS.compounds.ic : PM_IC.dev || PM_CLASS.compounds.ic) + '</div><div style="font-weight:900;font-size:13.5px;color:#fff">' + esc(g.dev) + '</div><div style="color:#e6c36a;font-weight:800;font-size:11.5px;margin-top:4px">' + n + ' كمبوند</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للمشروعات</div></div>';
+        return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="window.pmCompDev(' + i + ')"><div class="pmZMed" style="overflow:hidden;padding:0">' + (g.logo ? '<img src="' + esc(g.logo) + '" alt="' + esc(g.dev) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">' : (g.others ? PM_CLASS.compounds.ic : PM_IC.dev || PM_CLASS.compounds.ic)) + '</div><div style="font-weight:900;font-size:13.5px;color:#fff">' + esc(g.dev) + '</div><div style="color:#e6c36a;font-weight:800;font-size:11.5px;margin-top:4px">' + n + ' كمبوند</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للمشروعات</div></div>';
       }).join('');
       shell('<div style="' + C + '"><div style="font-weight:900">الكمبوندات</div><div style="font-size:12px;color:#cbd5e1">' + total + ' كمبوند مسجل في ' + groups.length + (groups.length === 1 ? ' شركة' : ' شركات') + ' — المساحات من الـ AutoCAD الرسمي</div></div>' +
         '<div class="pmZGrid" style="margin-top:10px">' + coCards + '</div>' +
