@@ -1,6 +1,6 @@
 /* staging only: always load the newest staging build on phones (clears stale cache once per new build) and show the build tag */
 (function(){
-  var V='stage-2026-12-04-v83';
+  var V='stage-2026-12-04-v84';
   try{
     if(localStorage.getItem('stage_build')!==V){
       localStorage.setItem('stage_build',V);
