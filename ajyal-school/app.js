@@ -322,9 +322,15 @@ function boot() {
   splash.addEventListener('pointerdown', () => enter(true));
   // محاولة تشغيل الصوت تلقائيًا (لو المتصفح سامح)
   audio.unlock().then(okay => {
-    if (okay) { audio.entrance(); $('#splashHint').textContent = 'أهلاً بيك في تطبيق المدرسة'; }
-    else $('#splashHint').textContent = 'الموسيقى هتبدأ مع أول لمسة';
+    const hint = $('#splashHint');
+    if (!hint) return;
+    if (okay) { audio.entrance(); hint.textContent = 'أهلاً بيك في تطبيق المدرسة'; }
+    else hint.textContent = 'الموسيقى هتبدأ مع أول لمسة';
   });
+  document.addEventListener('pointerdown', function once() {
+    document.removeEventListener('pointerdown', once);
+    audio.unlock();
+  }, { passive: true });
   setTimeout(() => enter(false), 4200);
 
   $('#btnBack').onclick = back;
@@ -495,6 +501,7 @@ function pageTimetable() {
         <select class="f" id="clsSel">${cls.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.name)} — ${esc(c.room)}</option>`).join('')}</select>
       </label>
       <p class="tiny" style="margin-top:8px">${AJYAL.DAYS.length} أيام · ${AJYAL.PERIODS.length} حصص في اليوم · إجمالي ${load} حصة أسبوعيًا. اضغط على أي خانة لتغيير المادة أو المدرس.</p>
+      <p class="tiny" style="margin-top:6px">اسحب الجدول يمين وشمال عشان تشوف باقي الأيام.</p>
       <div class="tt-wrap">
         <table class="tt">
           <thead><tr><th>الحصة</th>${AJYAL.DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead>
