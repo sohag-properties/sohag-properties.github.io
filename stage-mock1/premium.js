@@ -728,15 +728,19 @@
       '<div style="display:grid;grid-template-columns:1fr;gap:11px;margin-top:10px">' +
       pmCatCard(1, 'lands', 'الأراضي والإسكان', 'حسب التصنيف: فيلات، متوسط<br>عمارات، منازل، كمبوندات') +
       /* مخفي مؤقتاً لحد ما مزامنة الخريطة تخلص: المولات والخدمات والحدائق (البيانات موجودة وما اتمسحتش) */
+      /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر ٣:٤٥م) */
+      '<div class="pmCat" style="animation-delay:.26s,.8s" onclick="pmCompoundsView()"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الكمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; }); }); });
+      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; window.pmPts = []; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); });
       ['lands'].forEach(function (k) {
         var e = document.getElementById('pmCnt-' + k); if (!e) return;
         var sn = {}; zo.forEach(function (z) { if (pmCatOf(z.n) === k) sn[z.n] = 1; });
         e.textContent = Object.keys(sn).length + ' منطقة';
       });
+      var ce = document.getElementById('pmCnt-compounds');
+      if (ce) { var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); ce.textContent = Object.keys(cs).length + ' كمبوند'; }
     }).catch(function () { });
   };
   var PM_CLASS = {
@@ -876,6 +880,55 @@
     var zo = window.pmZo || []; var e = document.getElementById('pmZList'); if (!e) return;
     e.innerHTML = pmZoneRows(k, zo, zo.filter(function (z) { return pmCatOf(z.n) === k && (!fn || fn(z)); }));
   };
+  /* ==== staging v31: التصنيف الداخلي للمناطق (قرارات المالك ٣ ديسمبر ٣:٤٥م) — قطع أراضي / مولات / مولات تجارية مستقبلية / خدمات / الإسكان الاجتماعي / مصانع ومخازن + الكمبوندات قسم لوحده ==== */
+  var PM_GROUPS = { lands_plots: 'قطع أراضي', malls: 'مولات', malls_future: 'مولات تجارية مستقبلية', services: 'خدمات', social: 'الإسكان الاجتماعي', factories: 'مصانع ومخازن', compounds: 'كمبوندات' };
+  function pmGroupOf(n) {
+    n = n || '';
+    if (/كمبوند|ريتاج|مدينة بي جاردن|بي فالي/.test(n)) return 'compounds';
+    if (/تجاري مستقبلي|شريط المطار التجاري|خدمات إدارية|خدمات تجارية إدارية/.test(n)) return 'malls_future'; /* «التجاري والإداري كلها تحت اسم مولات تجارية مستقبلية» — ومخفية دلوقتي */
+    if (/مول/.test(n)) return 'malls';
+    if (/منطقة المصانع|منطقة المخازن/.test(n)) return 'factories';
+    if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|استكمال عمارات البنا|إسكان عمارات|منازل اجتماعي|^مجاورة 36$/.test(n)) return 'social';
+    if (/حديقة|منتزه|مدرسة|مدارس|نادي|مستشفى|مسجد|جامعة|جامعات|معاهد|خدمات|محطة|بنك|البنوك|موقف|مقابر|المينا الجاف|جهاز|^شريط المطار$/.test(n)) return 'services';
+    return 'lands_plots';
+  }
+  window.pmGroupOf = pmGroupOf;
+
+  /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر): بطاقات بالاسم والمطور (من الاسم فقط) والمساحة الرسمية من الكاد وحالة الحدود */
+  function pmCompDev(n) { var m = /شركة\s+(.+?)\s*$/.exec(n || ''); return m ? m[1] : ''; }
+  window.pmCompoundsView = function () {
+    pmReg(function () { window.pmCompoundsView(); });
+    premCss(); pmHomeCss(); window.premSnd('chime');
+    if (!window.pmZo) {
+      shell('<div style="' + C + '">جاري تحميل الكمبوندات...</div>', 'الكمبوندات');
+      rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
+        window.pmZo = (D && D.zo) || []; window.pmBldg = {}; window.pmPts = [];
+        ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); });
+        window.pmCompoundsView();
+      }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
+      return;
+    }
+    var zo = window.pmZo;
+    var seen = {}, zones = [];
+    zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
+    zones.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
+    /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
+    var ALIAS = { 'كمبوند جاردن سيتي 3': 1, 'كمبوند بي جاردن': 1, 'كمبوند جوانا (شركة سيدرا)': 1, 'كمبوند ريتاج فيلات - ريتاج ١': 1 };
+    var pts = (window.pmPts || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
+    function card(z, i) {
+      var dev = pmCompDev(z.n), unnamed = /بدون اسم/.test(z.n);
+      var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(z.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
+      var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
+      var st = unnamed ? '<div style="color:#ffb27d;font-size:11px;margin-top:4px;font-weight:800">اسمه وبياناته مستنية تأكيد المالك</div>' : (z.u ? '<div style="color:#ff9a4d;font-size:11px;margin-top:4px">؟ الحدود غير مؤكدة</div>' : '<div style="color:#7dd3a8;font-size:11px;margin-top:4px">الحدود والمساحة من الـ AutoCAD الرسمي</div>');
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">التصنيف: كمبوند</div>' + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div>';
+    }
+    var body = zones.map(card).join('');
+    body += pts.map(function (p, i) {
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + (zones.length + i) * 0.07).toFixed(2) + 's,' + (0.1 + (zones.length + i) * 0.07).toFixed(2) + 's"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div><div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div><div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">التصنيف: كمبوند</div></div>';
+    }).join('');
+    shell('<div style="' + C + '"><div style="font-weight:900">الكمبوندات</div><div style="font-size:12px;color:#cbd5e1">المجمعات السكنية المغلقة — ' + (zones.length + pts.length) + ' كمبوند مسجل — المساحات من الـ AutoCAD الرسمي</div></div><div class="pmZGrid" style="margin-top:10px">' + body + '</div><div style="' + C + ';margin-top:10px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الكمبوندات');
+  };
+
   window.premCat = function (k) {
     pmReg(function () { window.premCat(k); });
     window.premSnd('chime');
