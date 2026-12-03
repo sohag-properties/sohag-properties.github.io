@@ -1,23 +1,98 @@
-/* staging only: compounds grouped by company — one card per company; entering a company shows its projects with their map location (zone image from the city drawing) . Photos/details still missing and marked as such. */
+/* staging v35: «وحدات الكمبوندات» بتتقرا من الوحدات المنشورة فعلًا — مش قايمة أسماء ثابتة.
+   التجميعة (شركة ← كمبوندات) بلفظ المالك ٣ ديسمبر ~٤:٠٤م. العدّادات كلها محسوبة من الوحدات المنشورة،
+   فأي وحدة جديدة (مننا أو من العميل بعد موافقته ونشرها) بتظهر وتتعدّ لوحدها من غير ما حد يلمس الكود. */
 (function () {
   'use strict';
+  var AR_D = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+  function norm(s) {
+    return String(s || '')
+      .replace(/[٠-٩]/g, function (d) { return AR_D[d]; })
+      .replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[ـ\u064B-\u0652]/g, '')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  /* كلمات المطابقة: أرقام عربية ولاتينية، وأشكال الاسم المختلفة. الأطول بيفوز (جوانا اسكوير قبل جوانا). */
   var COS = [
-    { id: 'abc', name: 'شركة ABC العقارية', logo: '🏙️', projects: [
-      { n: 'جاردن سيتي ١', img: 'co/abc-g1.svg' },
-      { n: 'جاردن سيتي ٢', img: 'co/abc-g2.svg' },
-      { n: 'جاردن سيتي ٣', img: 'co/abc-g3.svg' },
-      { n: 'جاردن سيتي ٤ (مجاورة ١)', img: 'co/abc-g4.svg' },
-      { n: 'بي جاردن', img: 'co/abc-bg.svg' } ] },
-    { id: 'hara', name: 'شركة حراء', logo: '🏘️', projects: [
-      { n: 'ريتاج ١ (ريتاج فيلات)', img: 'co/hara-r1.svg' },
-      { n: 'ريتاج ٢', img: 'co/hara-r2.svg' } ] },
-    { id: 'sidra', name: 'شركة سيدرا', logo: '🌆', projects: [
-      { n: 'جوانا', img: 'co/sidra-j.svg' },
-      { n: 'جوانا اسكوير', img: 'co/sidra-js.svg' } ] },
-    { id: 'abni', name: 'شركة ابني', logo: '🏗️', projects: [
-      { n: 'ازاليا', img: 'co/abni-az.svg' },
-      { n: 'جرين افينو', img: 'co/abni-ga.svg' } ] }
+    { id: 'abc', name: 'شركة ABC العقارية', logo: '🏙️', items: [
+      { key: 'جاردن سيتي 1', name: 'جاردن سيتي ١', k: ['جاردن سيتي 1'] },
+      { key: 'جاردن سيتي 2', name: 'جاردن سيتي ٢', k: ['جاردن سيتي 2'] },
+      { key: 'جاردن سيتي 3', name: 'جاردن سيتي ٣', k: ['جاردن سيتي 3'] },
+      { key: 'جاردن سيتي 4', name: 'جاردن سيتي ٤', k: ['جاردن سيتي 4'] },
+      { key: 'بي جاردن', name: 'مدينة بي جاردن', k: ['بي جاردن'] },
+      { key: 'بي فالي', name: 'نادي بي فالي - جاردن سيتي', k: ['بي فالي'], club: true }
+    ] },
+    { id: 'abni', name: 'شركة ابني', logo: '🏗️', items: [
+      { key: 'جرين افينو', name: 'جرين افينو', k: ['جرين افينو', 'جرين افينيو', 'جرين افنيو'] },
+      { key: 'ازاليا', name: 'ازاليا', k: ['ازاليا'] },
+      { key: 'كنان', name: 'كنان', k: ['كنان'] }
+    ] },
+    { id: 'sidra', name: 'شركة سيدرا', logo: '🌆', items: [
+      { key: 'جوانا', name: 'جوانا', k: ['جوانا'] },
+      { key: 'جوانا اسكوير', name: 'جوانا اسكوير', k: ['جوانا اسكوير', 'جوانا سكوير'] }
+    ] },
+    { id: 'hara', name: 'شركة حراء', logo: '🏘️', items: [
+      { key: 'ريتاج 1', name: 'ريتاج ١ (ريتاج فيلات)', k: ['ريتاج فيلات', 'ريتاج 1'] },
+      { key: 'ريتاج 2', name: 'ريتاج ٢', k: ['ريتاج 2'] },
+      { key: 'ريتاج تشانس', name: 'ريتاج تشانس (ريتاج ٣)', k: ['ريتاج تشانس', 'ريتاج 3'] },
+      { key: 'ريتاج 4', name: 'ريتاج ٤', k: ['ريتاج 4'] }
+    ] },
+    { id: 'other', name: 'كمبوندات أخرى', logo: '🏢', items: [
+      { key: 'روتس', name: 'روتس', k: ['روتس'] },
+      { key: 'سوكابيتال', name: 'سوكابيتال', k: ['سوكابيتال', 'سوكابيتل'] },
+      { key: 'توكاسا', name: 'توكاسا', k: ['توكاسا'] },
+      { key: 'لافيلا', name: 'لافيلا', k: ['لافيلا'] },
+      { key: 'سيليا', name: 'سيليا', k: ['سيليا'] },
+      { key: 'فينيسيا', name: 'فينيسيا', k: ['فينيسيا'] },
+      { key: 'ساوث هيلز', name: 'ساوث هيلز', k: ['ساوث هيلز', 'ساوث هيلز'] },
+      { key: 'رواسين', name: 'رواسين', k: ['رواسين'] },
+      { key: 'الري', name: 'الري', k: ['كمبوند الري', 'الري'] },
+      { key: 'دبي العقارية', name: 'شركة دبي العقارية', k: ['دبي العقاريه'] },
+      { key: 'النيابة الادارية', name: 'النيابة الادارية', k: ['النيابه الاداريه'] },
+      { key: 'مستشارين قضايا الدولة', name: 'مستشارين قضايا الدولة', k: ['مستشارين قضايا الدوله'] },
+      { key: 'التعاونيات', name: 'التعاونيات', k: ['التعاونيات', 'جميعه التعاونيه'] },
+      { key: 'فيلات جديد', name: 'كمبوند فيلات جديد', k: ['فيلات جديد'] }
+    ] }
   ];
+  var ITEMS = [];
+  COS.forEach(function (c) { c.items.forEach(function (it) { it.co = c.id; it.coName = c.name; ITEMS.push(it); }); });
+  function unitText(p) {
+    return norm([p && p.compound, p && p.location, p && p.title].filter(Boolean).join(' '));
+  }
+  /* المطابقة: لو الوحدة فيها خانة compound مطابقة لاسم كمبوند معروف نستخدمها، وإلا أطول كلمة مطابقة في النص */
+  window.__matchCompound = function (p) {
+    if (!p) return '';
+    if (p.compound) {
+      var cn = norm(p.compound), hit = null;
+      ITEMS.forEach(function (it) { if (!hit && (norm(it.name) === cn || norm(it.key) === cn)) hit = it; });
+      if (hit) return hit.key;
+    }
+    var t = unitText(p), best = null, bestLen = 0;
+    ITEMS.forEach(function (it) {
+      it.k.forEach(function (k) {
+        var nk = norm(k);
+        if (nk && t.indexOf(nk) !== -1 && nk.length > bestLen) { best = it; bestLen = nk.length; }
+      });
+    });
+    return best ? best.key : '';
+  };
+  function publishedUnits() {
+    var src = window.__props;
+    if (!src) { try { src = JSON.parse(localStorage.getItem('abuelhamd_properties') || 'null'); } catch (_) { src = null; } }
+    if (!Array.isArray(src)) src = [];
+    var hid = {};
+    try { hid = JSON.parse(localStorage.getItem('abuelhamd_hidden_sections') || 'null') || {}; } catch (_) {}
+    if (hid && hid.compounds) return [];
+    return src.filter(function (p) { return p && !p.hidden; });
+  }
+  function compute() {
+    var units = publishedUnits(), byKey = {};
+    units.forEach(function (p) {
+      var k = window.__matchCompound(p);
+      if (!k) return;
+      (byKey[k] = byKey[k] || []).push(p);
+    });
+    return byKey;
+  }
   function css() {
     if (document.getElementById('ccCss')) return;
     var st = document.createElement('style'); st.id = 'ccCss';
@@ -26,45 +101,79 @@
       + '#compCoStrip .cc-co .ic{width:56px;height:56px;margin:0 auto 8px;border-radius:16px;background:#0b1626;border:1.5px solid #c9a24a;display:flex;align-items:center;justify-content:center;font-size:27px}'
       + '#compCoStrip .cc-co .nm{font-weight:900;font-size:13px;color:#0f2557;line-height:1.6}'
       + '#compCoStrip .cc-co .ct{font-size:10.5px;font-weight:800;color:#94a3b8;margin-top:3px}'
+      + '#compCoStrip .cc-sum{flex:0 0 100%;font-size:11px;font-weight:800;color:#64748b;padding:0 2px 2px}'
       + '#compCoOv{position:fixed;inset:0;z-index:9997;background:#0b1626;overflow:auto;direction:rtl;color:#fff;font-family:inherit}'
       + '#compCoOv .hd{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;padding:14px}'
       + '#compCoOv .hd .t{font-weight:900;font-size:19px;color:#e6c36a}'
       + '#compCoOv .hd button{background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 14px;cursor:pointer}'
-      + '#compCoOv .gr{max-width:560px;margin:0 auto;padding:0 14px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}'
-      + '#compCoOv .pj{background:#13233b;border:1px solid #c9a24a55;border-radius:16px;overflow:hidden}'
-      + '#compCoOv .pj img{width:100%;height:150px;object-fit:cover;display:block;background:#0b1626}'
-      + '#compCoOv .pj .pn{font-weight:900;font-size:14px;color:#e6c36a;padding:10px 10px 2px;text-align:center}'
-      + '#compCoOv .pj .pl{font-size:11px;color:#94a3b8;padding:2px 10px 10px;text-align:center;font-weight:700}';
+      + '#compCoOv .gr{max-width:560px;margin:0 auto;padding:0 14px 24px;display:grid;grid-template-columns:1fr;gap:10px}'
+      + '#compCoOv .pj{background:#13233b;border:1px solid #c9a24a55;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}'
+      + '#compCoOv .pj .pn{font-weight:900;font-size:14px;color:#e6c36a}'
+      + '#compCoOv .pj .pc{font-size:11.5px;font-weight:800;color:#93c5fd;white-space:nowrap}'
+      + '#compCoOv .pj.zero{opacity:.55}'
+      + '#compCoOv .pj.zero .pc{color:#94a3b8}';
     document.head.appendChild(st);
   }
   function openCo(id) {
     css();
     var co = COS.filter(function (c) { return c.id === id; })[0]; if (!co) return;
+    var byKey = compute();
     var o = document.getElementById('compCoOv');
     if (!o) { o = document.createElement('div'); o.id = 'compCoOv'; document.body.appendChild(o); }
-    o.innerHTML = '<div class="hd"><div class="t">' + co.logo + ' ' + co.name + '</div><button type="button" onclick="document.getElementById(\'compCoOv\').remove()">إغلاق ✕</button></div>'
-      + '<div class="gr">' + co.projects.map(function (p) {
-        return '<div class="pj"><img src="' + p.img + '" loading="lazy" alt="موقع ' + p.n + ' على الخريطة"><div class="pn">' + p.n + '</div><div class="pl">الموقع على خريطة المدينة — الصور والتفاصيل قريبًا</div></div>';
+    o.innerHTML = '<div class="hd"><div class="t">' + co.logo + ' ' + co.name + '</div><button type="button" onclick="document.getElementById(\'compCoOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
+      + '<div class="gr">' + co.items.map(function (it) {
+        var n = (byKey[it.key] || []).length;
+        return '<div class="pj' + (n ? '' : ' zero') + '" data-ck="' + it.key + '"><div class="pn">' + it.name + '</div><div class="pc">' + (n ? n + ' وحدة منشورة ◀' : 'لا وحدات منشورة') + '</div></div>';
       }).join('') + '</div>';
+    o.querySelectorAll('.pj[data-ck]').forEach(function (row) {
+      row.addEventListener('click', function () {
+        var k = row.getAttribute('data-ck');
+        var byK = compute(); if (!(byK[k] || []).length) return;
+        o.remove(); document.body.style.overflow = '';
+        window.__compFilter = k;
+        if (typeof switchTab === 'function') switchTab('compounds');
+        if (typeof handleSearchFilter === 'function') handleSearchFilter();
+      });
+    });
     document.body.style.overflow = 'hidden';
     o.addEventListener('click', function (e) { if (e.target === o) { o.remove(); document.body.style.overflow = ''; } });
   }
   function strip() {
     css();
+    var byKey = compute();
+    var totalUnits = 0, withUnits = 0;
+    ITEMS.forEach(function (it) { var n = (byKey[it.key] || []).length; totalUnits += n; if (n) withUnits++; });
     var s = document.createElement('div'); s.id = 'compCoStrip';
-    s.innerHTML = COS.map(function (c) {
-      return '<div class="cc-co" onclick="window.__compCo(\'' + c.id + '\')"><div class="ic">' + c.logo + '</div><div class="nm">' + c.name + '</div><div class="ct">' + c.projects.length + ' مشروعات — اضغط للعرض</div></div>';
-    }).join('');
+    s.innerHTML = '<div class="cc-sum">' + totalUnits + ' وحدة منشورة في ' + withUnits + ' كمبوند من ' + ITEMS.length + ' — العدّ محسوب من الوحدات المنشورة (مننا ومن طلبات العملاء بعد الموافقة والنشر)</div>'
+      + COS.map(function (c) {
+        var cu = 0, cc = 0;
+        c.items.forEach(function (it) { var n = (byKey[it.key] || []).length; cu += n; if (n) cc++; });
+        return '<div class="cc-co" onclick="window.__compCo(\'' + c.id + '\')"><div class="ic">' + c.logo + '</div><div class="nm">' + c.name + '</div><div class="ct">' + cu + ' وحدة · ' + cc + ' من ' + c.items.length + ' كمبوند</div></div>';
+      }).join('');
     return s;
   }
   function compoundsActive() { var t = document.getElementById('tab-compounds'); return !!(t && t.classList.contains('bg-gold-500')); }
+  function sig() { var byKey = compute(); return ITEMS.map(function (it) { return (byKey[it.key] || []).length; }).join(','); }
   function sync() {
     var g = document.getElementById('propertiesGrid'); if (!g) return;
     var have = document.getElementById('compCoStrip');
-    if (compoundsActive()) { if (!have) { g.insertBefore(strip(), g.firstChild); } }
-    else if (have) have.remove();
+    if (!compoundsActive()) { if (have) have.remove(); return; }
+    var s = sig();
+    if (have && have.dataset.sig === s) return; /* من غير إعادة بناء لو العدّادات زي ما هي — يمنع أي لوب */
+    if (have) have.remove();
+    var el = strip(); el.dataset.sig = s; g.insertBefore(el, g.firstChild);
   }
   window.__compCo = openCo;
+  /* فلتر الكمبوند بيتشال أول ما المستخدم يغيّر قسم أو يكتب بحث — عشان ما يفضلش معلّق */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('.tab-btn,[data-section-key]');
+    if (!t) return;
+    var k = t.getAttribute('data-section-key') || String(t.id || '').replace(/^tab-/, '');
+    if (k && k !== 'compounds' && window.__compFilter) window.__compFilter = '';
+  }, true);
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'searchInput' && window.__compFilter) window.__compFilter = '';
+  }, true);
   var mo = new MutationObserver(function () { sync(); });
   addEventListener('DOMContentLoaded', function () {
     var g = document.getElementById('propertiesGrid'); if (g) mo.observe(g, { childList: true });

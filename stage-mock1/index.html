@@ -2716,6 +2716,7 @@ setTimeout(done,6500);})();</script>
     ];
 
     let properties = JSON.parse(localStorage.getItem('abuelhamd_properties') || 'null') || [];
+    window.__props = properties;
     window.__propsLoading = !localStorage.getItem('abuelhamd_properties');
     let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
     let newsItems = JSON.parse(localStorage.getItem('abuelhamd_news') || 'null') || DEFAULT_NEWS;
@@ -3000,6 +3001,7 @@ setTimeout(done,6500);})();</script>
           properties = value;
           try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
           handleSearchFilter(); updateStats(); refreshLiveNewsTicker();
+          window.__props = properties;
         } else if (key === 'abuelhamd_pending') {
           if (JSON.stringify(pendingSubmissions) === JSON.stringify(value)) return;
           pendingSubmissions = value;
@@ -3667,6 +3669,8 @@ setTimeout(done,6500);})();</script>
       }
 
       if (subFilter) list = list.filter(p => p.subcategory === subFilter);
+      /* staging v35: فلتر كمبوند من بطاقات «وحدات الكمبوندات» (محسوب من الوحدات المنشورة) */
+      if (window.__compFilter) { const __cf = window.__compFilter; list = list.filter(p => window.__matchCompound ? window.__matchCompound(p) === __cf : true); }
       if (statusFilter === 'available') list = list.filter(p => !p.sold);
       else if (statusFilter === 'sold') list = list.filter(p => p.sold);
 
@@ -6532,7 +6536,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=26"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=2"></script>
+<script src="stage-sync.js?v=27"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=3"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
