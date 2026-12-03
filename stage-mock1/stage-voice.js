@@ -60,7 +60,7 @@
     wrap('coOpen',function(){play('companies')});
     wrap('instOpen',function(){play('installments')});
     wrap('wsOpen',function(){play('wholesale')});
-    wrap('premOpen',function(){play('premium')});
+    wrap('premHome',function(){play('premium','intro_prime_calm',true)});
     wrap('coIntro',function(i){setTimeout(function(){
       var name='';
       try{
