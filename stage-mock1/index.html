@@ -425,8 +425,8 @@ setTimeout(done,6500);})();</script>
       <!-- القائمة المنسدلة المرنة للأقسام + خانات البحث والفلترة المتكاملة -->
       <div id="flexibleMenuDrawer" class="bg-navy-900 border-t border-gold-500/40 shadow-2xl hidden">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
-          <!-- شبكة كافة الأقسام -->
-          <div>
+          <!-- شبكة كافة الأقسام — مخفية بطلب المالك ٠٣-١٢ (v13): المربعات فوق تكفي؛ القائمة محفوظة مخفية مش محذوفة -->
+          <div style="display:none">
             <div class="text-[11px] font-black text-gold-400 mb-2 flex items-center gap-1.5">
               <i class="fa-solid fa-compass"></i> اختر القسم المطلوب:
             </div>
@@ -6421,7 +6421,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=5"></script><script src="stage-voice.js?v=3"></script>
+<script src="stage-sync.js?v=6"></script><script src="stage-voice.js?v=3"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
