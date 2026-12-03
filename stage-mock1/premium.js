@@ -952,7 +952,7 @@
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div></div>';
+      var _kn = /كنان/.test(p.n); return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + (_kn ? ' onclick="window.pmKenan()"' : '') + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div></div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
@@ -985,6 +985,69 @@
       '<div style="' + C + ';margin-top:10px"><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>', G.dev);
   };
   window.pmCompDev = function (i) { window.pmCompoundsView(i); };
+  /* كمبوند كنان — شركة ابني: صفحة المشروع من الملف الفني (٣ ديسمبر) — عرض فقط: لا أسعار ولا مساحات مخترعة */
+  var PM_KENAN_GAL = [
+    ['img/kenan/k1.jpg', 'واجهة المشروع'],
+    ['img/kenan/k2.jpg', 'المبنى من الشارع'],
+    ['img/kenan/k3.jpg', 'البلكونة — منظر على الحديقة'],
+    ['img/kenan/k4.jpg', 'منظر من البلكونة']
+  ];
+  window.pmKenan = function () {
+    pmReg(function () { window.pmKenan(); });
+    window.premSnd('chime');
+    var HR = 'font-weight:900;color:#e6c36a;font-size:13.5px;margin:0 0 9px';
+    var RW = 'display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #c9a24a33';
+    var KK = 'color:#cbd5e1';
+    var VV = 'font-weight:800;color:#fff;text-align:left';
+    function row(k, v) { return '<div style="' + RW + '"><span style="' + KK + '">' + k + '</span><span style="' + VV + '">' + v + '</span></div>'; }
+    function chip(t) { return '<span style="display:inline-block;background:#1d3354;color:#e2e8f0;border:1px solid #c9a24a44;border-radius:999px;padding:5px 10px;margin:3px 0 0 4px;font-size:12px">' + t + '</span>'; }
+    function sub(t) { return '<div style="font-weight:900;color:#e6c36a;font-size:12.5px;margin:10px 0 5px">' + t + '</div>'; }
+    function line(t) { return '<div style="font-size:12.5px;color:#e2e8f0;padding:3px 0">' + t + '</div>'; }
+    var AMEN = ['كلوب هاوس', 'ميني جولف', 'ممشى ومسار جري', 'مسارات دراجات وتزلج', 'منطقة رياضات خارجية', 'يوجا وتأمل', 'حديقة زن', 'منطقة قراءة', 'مناطق عائلية وبيك نيك وشوي', 'مناطق أطفال', 'بروميناد', 'مسطحات مائية (غير مخصصة للسباحة)', 'مول تجاري'];
+    var gal = PM_KENAN_GAL.map(function (g) {
+      return '<img src="' + g[0] + '" alt="' + esc(g[1]) + '" loading="lazy" onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;border-radius:14px;border:1.5px solid #c9a24a77;margin-bottom:8px;display:block" >' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin:-4px 0 10px">' + g[1] + '</div>';
+    }).join('');
+    shell(
+      '<img src="img/kenan/k1.jpg" alt="كمبوند كنان" onclick="pmZoom(\'img/kenan/k1.jpg\',\'كمبوند كنان\')" style="width:100%;border-radius:16px;border:1.5px solid #c9a24a77;display:block;margin:10px 0 0">' +
+      '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#fff">كمبوند كنان</div><div style="color:#e6c36a;font-weight:800;font-size:12.5px;margin-top:3px">شركة ابني</div><div style="color:#cbd5e1;font-size:11.5px;margin-top:6px">مشروع سكني متكامل على 60.25 فدان</div></div>' +
+
+      '<div style="' + C + '"><div style="' + HR + '">بيانات المشروع</div>' +
+      row('إجمالي المساحة', '253,065 م² (60.25 فدان)') +
+      row('الأرض السكنية', '233,065 م² (55.49 فدان)') +
+      row('نسبة البناء السكني', '16%') +
+      row('المساحات المفتوحة', '84% لاندسكيب وطرق وجراجات سطحية') +
+      row('أرض الخدمات', '20,000 م² — كلوب هاوس وتجاري وإداري') +
+      row('الأحياء', 'فيلات · بارك · شرق · جنوب') +
+      row('البوابات', '2') +
+      row('عرض الطرق', '23 / 27 / 30 م') +
+      row('الارتفاعات', 'شقق G+5 · تاون هاوس G+1.5 · فيلات مستقلة G+1.25') +
+      '</div>' +
+
+      '<div style="' + C + '"><div style="' + HR + '">الخدمات والمرافق</div><div>' + AMEN.map(chip).join('') + '</div></div>' +
+
+      '<div style="' + C + '"><div style="' + HR + '">الوحدات</div>' +
+      sub('فيلات مستقلة — روف 67 م²') +
+      line('SA1 — 235 م² · 4 غرف') +
+      line('SA2 — 260 م² · 5 غرف و4 حمامات') +
+      sub('تاون هاوس — أرضي وأول وروف') +
+      line('TA — 180 إلى 185 م² · 4 غرف و4 حمامات') +
+      line('TB — 220 إلى 225 م² · 4 غرف و5 حمامات') +
+      sub('شقق Type A') +
+      line('65 م² (غرفة) · 97 · 115 · 120 · 125 م² (غرفتين) — بدون وحدات 3 غرف') +
+      sub('شقق Type C') +
+      line('110 و115 م² (غرفتين) · 150 م² (3 غرف و3 حمامات)') +
+      sub('Type B') +
+      line('<span style="color:#fbbf24;font-weight:800">بانتظار ملف الوحدات — لا تُعرض مساحات قبل وصوله</span>') +
+      '</div>' +
+
+      '<div style="' + C + ';background:#1a2c1f;border-color:#4ade8055"><div style="font-size:11.5px;color:#a7f3d0;line-height:1.7">المخطط العام في الملف الفني مبدئي وقابل للتعديل أثناء التطوير التصميمي. الأحياء والخدمات معروضة كما وردت في الملف.</div></div>' +
+
+      '<div style="' + C + '"><div style="' + HR + '">صور المشروع</div>' + gal + '</div>' +
+
+      '<div style="' + C + ';margin-top:10px"><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>'
+      , 'كمبوند كنان');
+  };
 
   window.premCat = function (k) {
     pmReg(function () { window.premCat(k); });
