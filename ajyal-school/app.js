@@ -699,11 +699,11 @@ function pageStudents() {
       ${shown.map(s => {
         const clsName = (state.classes.find(c => c.id === s.classId) || {}).name || '';
         const paid = s.fee.paid >= s.fee.total;
-        return `<div class="stu" role="button" tabindex="0" data-stu="${s.id}">
+        return `<button class="stu" data-stu="${s.id}">
           <span class="avatar ${s.gender === 'بنت' ? 'b' : ''}">${esc(s.name.charAt(0))}</span>
           <span class="grow"><b>${esc(s.name)}</b><small>${esc(clsName)} · ${esc(s.code)}</small></span>
           <span class="chip ${paid ? 'ok' : 'warn'}">${paid ? 'مسدد' : 'متبقي'}</span>
-        </div>`;
+        </button>`;
       }).join('') || '<div class="empty"><span class="big">🔍</span>مفيش نتائج</div>'}
       ${list.length > 60 ? `<p class="tiny" style="text-align:center;margin-top:10px">بيظهر أول ٦٠ طالب — استخدم البحث للوصول لباقي ${list.length} طالب.</p>` : ''}
     </div>
@@ -808,10 +808,10 @@ function pageNotices() {
         <h3>المرسل</h3>
         ${sent.map(n => {
           const toName = n.to === 'all' ? 'كل المدرسين' : (teacherById(n.to) || {}).name || n.to;
-          return `<div class="row" role="button" tabindex="0" data-thread="${n.id}">
+          return `<button class="row" data-thread="${n.id}">
             <span class="grow"><b>${esc(n.title)}</b><small>${esc(toName)} · ${when(n.ts)} · ${n.replies.length} رد</small></span>
             <span class="chip ${n.replies.length ? 'ok' : ''}">${n.replies.length ? 'اترد' : 'مستني'}</span>
-          </div>`;
+          </button>`;
         }).join('') || '<div class="empty"><span class="big">🔔</span>مفيش إشعارات مرسلة</div>'}
       </div>
     </div>`;
@@ -829,10 +829,10 @@ function pageNotices() {
       <h3>صندوق الوارد ${inbox.filter(n => !(n.readBy || []).includes(tid)).length ? `<span class="chip bad">${inbox.filter(n => !(n.readBy || []).includes(tid)).length} جديد</span>` : ''}</h3>
       ${inbox.map(n => {
         const unread = !(n.readBy || []).includes(tid) && n.from !== tid;
-        return `<div class="row" role="button" tabindex="0" data-thread="${n.id}" data-as="${tid}">
+        return `<button class="row" data-thread="${n.id}" data-as="${tid}">
           <span class="grow"><b>${unread ? '● ' : ''}${esc(n.title)}</b><small>${n.to === 'all' ? 'لكل المدرسين' : 'ليك'} · ${when(n.ts)}</small></span>
           <span class="chip ${n.replies.some(r => r.by === tid) ? 'ok' : ''}">${n.replies.some(r => r.by === tid) ? 'رديت' : 'من غير رد'}</span>
-        </div>`;
+        </button>`;
       }).join('') || '<div class="empty"><span class="big">📭</span>مفيش إشعارات</div>'}
     </div>
   </div>`;
@@ -1183,9 +1183,9 @@ function pageTeacherHome() {
     </div>
     <div class="card">
       <h3>آخر الإشعارات</h3>
-      ${inbox.slice(0, 4).map(n => `<div class="row" role="button" tabindex="0" data-thread="${n.id}" data-as="${tid}">
+      ${inbox.slice(0, 4).map(n => `<button class="row" data-thread="${n.id}" data-as="${tid}">
         <span class="grow"><b>${esc(n.title)}</b><small>${when(n.ts)}</small></span>
-        <span class="chip ${n.replies.some(r => r.by === tid) ? 'ok' : ''}">${n.replies.some(r => r.by === tid) ? 'رديت' : 'من غير رد'}</span></div>`).join('') || '<p class="tiny">مفيش.</p>'}
+        <span class="chip ${n.replies.some(r => r.by === tid) ? 'ok' : ''}">${n.replies.some(r => r.by === tid) ? 'رديت' : 'من غير رد'}</span></button>`).join('') || '<p class="tiny">مفيش.</p>'}
     </div>
   </div>`;
 }

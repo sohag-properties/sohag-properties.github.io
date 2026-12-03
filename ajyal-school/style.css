@@ -155,7 +155,7 @@ main{max-width:940px;margin:0 auto;padding:14px 14px 40px}
 .card h2{margin:0 0 4px;font-size:15.5px}
 .card h3{margin:14px 0 8px;font-size:13.5px;color:var(--gold2)}
 .card p{margin:4px 0;font-size:12.5px;color:var(--mut);line-height:1.7}
-.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.07);width:100%;text-align:start;font:inherit;color:inherit;background:none}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
 .row b{font-size:13px;font-weight:600;display:block}
@@ -221,7 +221,7 @@ table.tt td.per b{display:block;color:var(--ink);font-size:11.5px}
 .break-row td{background:repeating-linear-gradient(45deg,rgba(217,180,74,.06),rgba(217,180,74,.06) 8px,transparent 8px,transparent 16px);color:var(--gold2);font-size:10.5px;padding:5px}
 
 /* ---------- قوائم الطلاب ---------- */
-.stu{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.stu{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.06);width:100%;text-align:start;font:inherit;color:inherit;background:none}
 .stu:last-child{border-bottom:0}
 .avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;background:linear-gradient(160deg,rgba(217,180,74,.24),rgba(217,180,74,.06));border:1px solid rgba(217,180,74,.25);color:var(--gold2)}
 .avatar.b{background:linear-gradient(160deg,rgba(127,209,255,.22),rgba(127,209,255,.05));border-color:rgba(127,209,255,.25);color:var(--info)}
