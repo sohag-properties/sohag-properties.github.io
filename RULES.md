@@ -164,3 +164,4 @@
 - ABC العقارية: `co-abc.png` — شارة الإطار الذهبي A B C فقط من `/downloads/image-5225cc80.jpg`، سطر DEVELOPMENTS مسقوط، أبيض→شفاف.
 - الكارت: `fit:'contain'` للشعارات الشفافة (حشو ٥px) و`cover` لحراء.
 - v51 / premium.js?v=141 / stage-sync.js?v=43. لا نشر — بانتظار «انشر».
+- v52: إصلاح تمرير الشعار — `groups.push` كان لا ينقل `logo`/`fit` فلم يظهر أي شعار (ولا حراء في v50). الآن يُمرَّر. premium.js?v=142 / stage-sync.js?v=44.

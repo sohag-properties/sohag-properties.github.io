@@ -960,7 +960,7 @@
       var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
       gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
       if (!gz.length && !gp.length) return;
-      groups.push({ dev: g.dev, z: gz, p: gp });
+      groups.push({ dev: g.dev, logo: g.logo, fit: g.fit, z: gz, p: gp });
     });
     var oz = zones.filter(function (z) { return !grouped[z.n]; });
     oz.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
