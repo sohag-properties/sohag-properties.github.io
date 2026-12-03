@@ -986,30 +986,48 @@
   };
   window.pmCompDev = function (i) { window.pmCompoundsView(i); };
   /* كمبوند كنان — شركة ابني: صفحة المشروع من الملف الفني (٣ ديسمبر) — عرض فقط: لا أسعار ولا مساحات مخترعة */
-  var PM_KENAN_GAL = [
+  /* ٥:٥٦م: المخطط العام يفتح الصفحة + قسم الموقع + معرض بشرائح بحركة خفيفة */
+  var PM_KENAN_SLIDES = [
+    ['img/kenan/p1.jpg', 'المخطط العام للمشروع'],
+    ['img/kenan/p2.jpg', 'توزيع الأحياء'],
+    ['img/kenan/p3.jpg', 'خريطة الموقع والطرق المحيطة'],
     ['img/kenan/k1.jpg', 'واجهة المشروع'],
     ['img/kenan/k2.jpg', 'المبنى من الشارع'],
     ['img/kenan/k3.jpg', 'البلكونة — منظر على الحديقة'],
     ['img/kenan/k4.jpg', 'منظر من البلكونة']
   ];
+  window.pmKDots = function (i) {
+    var d = document.querySelectorAll('#pmKDots span');
+    for (var k = 0; k < d.length; k++) { d[k].style.background = (k === i) ? '#e6c36a' : '#3b4a63'; d[k].style.width = (k === i) ? '18px' : '7px'; }
+  };
+  window.pmKGo = function (i) {
+    var s = document.getElementById('pmKSl'); if (!s) return;
+    var sl = s.querySelectorAll('[data-ks]'); if (!sl[i]) return;
+    s.scrollTo({ left: sl[i].offsetLeft - s.offsetLeft, behavior: 'smooth' });
+    window.pmKDots(i);
+  };
   window.pmKenan = function () {
     pmReg(function () { window.pmKenan(); });
     window.premSnd('chime');
     var HR = 'font-weight:900;color:#e6c36a;font-size:13.5px;margin:0 0 9px';
     var RW = 'display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #c9a24a33';
-    var KK = 'color:#cbd5e1';
-    var VV = 'font-weight:800;color:#fff;text-align:left';
-    function row(k, v) { return '<div style="' + RW + '"><span style="' + KK + '">' + k + '</span><span style="' + VV + '">' + v + '</span></div>'; }
-    function chip(t) { return '<span style="display:inline-block;background:#1d3354;color:#e2e8f0;border:1px solid #c9a24a44;border-radius:999px;padding:5px 10px;margin:3px 0 0 4px;font-size:12px">' + t + '</span>'; }
+    function row(k, v) { return '<div style="' + RW + '"><span style="color:#cbd5e1">' + k + '</span><span style="font-weight:800;color:#fff;text-align:left">' + v + '</span></div>'; }
+    function chip(t, c) { return '<span style="display:inline-block;background:' + (c || '#1d3354') + ';color:' + (c ? '#12233a' : '#e2e8f0') + ';border:1px solid ' + (c ? 'transparent' : '#c9a24a44') + ';border-radius:999px;padding:5px 10px;margin:3px 0 0 4px;font-size:12px;font-weight:800">' + t + '</span>'; }
     function sub(t) { return '<div style="font-weight:900;color:#e6c36a;font-size:12.5px;margin:10px 0 5px">' + t + '</div>'; }
-    function line(t) { return '<div style="font-size:12.5px;color:#e2e8f0;padding:3px 0">' + t + '</div>'; }
     var AMEN = ['كلوب هاوس', 'ميني جولف', 'ممشى ومسار جري', 'مسارات دراجات وتزلج', 'منطقة رياضات خارجية', 'يوجا وتأمل', 'حديقة زن', 'منطقة قراءة', 'مناطق عائلية وبيك نيك وشوي', 'مناطق أطفال', 'بروميناد', 'مسطحات مائية (غير مخصصة للسباحة)', 'مول تجاري'];
-    var gal = PM_KENAN_GAL.map(function (g) {
-      return '<img src="' + g[0] + '" alt="' + esc(g[1]) + '" loading="lazy" onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;border-radius:14px;border:1.5px solid #c9a24a77;margin-bottom:8px;display:block" >' +
-        '<div style="font-size:11.5px;color:#cbd5e1;margin:-4px 0 10px">' + g[1] + '</div>';
+    var NEAR = ['طريق سوهاج / القاهرة الغربي', 'الحزام الأخضر', 'ميدان ابني', 'منطقة الخدمات', 'جامعة سوهاج', 'جامعة الأزهر', 'مستشفى مبرة', 'مجمع البنوك', 'مدارس دولية', 'مطار سوهاج الدولي', 'مجمع سكني تابع للوزارة'];
+    var slides = PM_KENAN_SLIDES.map(function (g, i) {
+      var leg = (i === 1) ? '<div style="margin-top:6px">' + chip('فيلات', '#d9bd85') + chip('بارك', '#e8aebd') + chip('شرق', '#8fbf6a') + chip('جنوب', '#9c5b48') + '</div>' : '';
+      return '<div data-ks="' + i + '" style="flex:0 0 100%;scroll-snap-align:start">' +
+        '<img src="' + g[0] + '" alt="' + esc(g[1]) + '"' + (i > 2 ? ' loading="lazy"' : '') + ' onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px">' + g[1] + '</div>' + leg + '</div>';
+    }).join('');
+    var dots = PM_KENAN_SLIDES.map(function (g, i) {
+      return '<span onclick="pmKGo(' + i + ')" style="display:inline-block;height:7px;width:' + (i === 0 ? '18px' : '7px') + ';border-radius:999px;background:' + (i === 0 ? '#e6c36a' : '#3b4a63') + ';margin:0 3px;cursor:pointer;transition:width .25s ease,background .25s ease"></span>';
     }).join('');
     shell(
-      '<img src="img/kenan/k1.jpg" alt="كمبوند كنان" onclick="pmZoom(\'img/kenan/k1.jpg\',\'كمبوند كنان\')" style="width:100%;border-radius:16px;border:1.5px solid #c9a24a77;display:block;margin:10px 0 0">' +
+      '<img src="img/kenan/p1.jpg" alt="المخطط العام لكمبوند كنان" onclick="pmZoom(\'img/kenan/p1.jpg\',\'المخطط العام\')" style="width:100%;border-radius:16px;border:1.5px solid #c9a24a77;display:block;margin:10px 0 0">' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:5px;text-align:center">المخطط العام — مبدئي وقابل للتعديل</div>' +
       '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#fff">كمبوند كنان</div><div style="color:#e6c36a;font-weight:800;font-size:12.5px;margin-top:3px">شركة ابني</div><div style="color:#cbd5e1;font-size:11.5px;margin-top:6px">مشروع سكني متكامل على 60.25 فدان</div></div>' +
 
       '<div style="' + C + '"><div style="' + HR + '">بيانات المشروع</div>' +
@@ -1024,7 +1042,13 @@
       row('الارتفاعات', 'شقق G+5 · تاون هاوس G+1.5 · فيلات مستقلة G+1.25') +
       '</div>' +
 
-      '<div style="' + C + '"><div style="' + HR + '">الخدمات والمرافق</div><div>' + AMEN.map(chip).join('') + '</div></div>' +
+      '<div style="' + C + '"><div style="' + HR + '">الموقع</div>' +
+      '<img src="img/kenan/p3.jpg" alt="خريطة موقع كمبوند كنان" loading="lazy" onclick="pmZoom(\'img/kenan/p3.jpg\',\'خريطة الموقع\')" style="width:100%;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
+      '<div style="font-size:12px;color:#cbd5e1;margin:9px 0 3px">على طريق سوهاج / القاهرة الغربي، وقريب من:</div>' +
+      '<div>' + NEAR.map(function (x) { return chip(x); }).join('') + '</div>' +
+      '</div>' +
+
+      '<div style="' + C + '"><div style="' + HR + '">الخدمات والمرافق</div><div>' + AMEN.map(function (x) { return chip(x); }).join('') + '</div></div>' +
 
       '<div style="' + C + '"><div style="' + HR + '">الوحدات</div>' +
       sub('فيلات مستقلة — روف 67 م²') +
@@ -1045,10 +1069,22 @@
 
       '<div style="' + C + ';background:#1a2c1f;border-color:#4ade8055"><div style="font-size:11.5px;color:#a7f3d0;line-height:1.7">المخطط العام في الملف الفني مبدئي وقابل للتعديل أثناء التطوير التصميمي. الأحياء والخدمات معروضة كما وردت في الملف.</div></div>' +
 
-      '<div style="' + C + '"><div style="' + HR + '">صور المشروع</div>' + gal + '</div>' +
+      '<div style="' + C + '"><div style="' + HR + '">صور المشروع</div>' +
+      '<div id="pmKSl" dir="ltr" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;scrollbar-width:none;border-radius:12px">' + slides + '</div>' +
+      '<div id="pmKDots" style="text-align:center;margin-top:9px;line-height:1">' + dots + '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">اسحب لليسار أو اضغط النقط — اضغط أي صورة تشوفها بحجمها الكامل</div>' +
+      '</div>' +
 
       '<div style="' + C + ';margin-top:10px"><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>'
       , 'كمبوند كنان');
+    setTimeout(function () {
+      var s = document.getElementById('pmKSl'); if (!s) return;
+      var t = null;
+      s.addEventListener('scroll', function () {
+        if (t) return;
+        t = requestAnimationFrame(function () { t = null; window.pmKDots(Math.round(s.scrollLeft / Math.max(1, s.clientWidth))); });
+      }, { passive: true });
+    }, 60);
   };
 
   window.premCat = function (k) {
