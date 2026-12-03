@@ -952,12 +952,13 @@
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n); return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + (_kn ? ' onclick="window.pmKenan()"' : '') + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div></div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + (_kn ? ' onclick="window.pmKenan()"' : _lu ? ' onclick="window.pmLuna()"' : '') + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + (p._luna ? '<div style="color:#fbbf24;font-size:11px;margin-top:4px;font-weight:800">بانتظار البيانات من المطور</div>' : '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div>') + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
       var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
       var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
+      if (/سيدرا/.test(g.dev)) gp.push({ n: 'لونا دي جوانا', _luna: 1 });
       gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
       if (!gz.length && !gp.length) return;
       groups.push({ dev: g.dev, logo: g.logo, fit: g.fit, z: gz, p: gp });
@@ -1084,6 +1085,51 @@
         if (t) return;
         t = requestAnimationFrame(function () { t = null; window.pmKDots(Math.round(s.scrollLeft / Math.max(1, s.clientWidth))); });
       }, { passive: true });
+    }, 60);
+  };
+
+
+  /* لونا دي جوانا — شركة سيدرا: صفحة من ملفات المطور (٣ ديسمبر) — بدون أي رقم: لا مساحات ولا أسعار ولا مواقع */
+  var PM_LUNA_SLIDES = [
+    ['img/luna/l1.jpg', 'المخطط العام'],
+    ['img/luna/l2.jpg', 'ليك فيو جيت — الدور الأرضي'],
+    ['img/luna/l3.jpg', 'ليك فيو مول — الدور الأرضي'],
+    ['img/luna/l4.jpg', 'ستاند ألون — الدور الأرضي'],
+    ['img/luna/l5.jpg', 'توين — الدور الأرضي'],
+    ['img/luna/l6.jpg', 'بدروم الستاند ألون — حمام سباحة، جيم داخلي وخارجي، منطقة شواء، منطقة ألعاب، غرفة ألعاب وسينما']
+  ];
+  window.pmLuna = function () {
+    pmReg(function () { window.pmLuna(); });
+    window.premSnd('chime');
+    var HR = 'font-weight:900;color:#e6c36a;font-size:13.5px;margin:0 0 9px';
+    function chip(t) { return '<span style="display:inline-block;background:#1d3354;color:#e2e8f0;border:1px solid #c9a24a44;border-radius:999px;padding:5px 10px;margin:3px 0 0 4px;font-size:12px;font-weight:800">' + t + '</span>'; }
+    var MODELS = ['ليك فيو جيت', 'ليك فيو مول', 'ستاند ألون', 'توين'];
+    var BSMT = ['حمام سباحة', 'جيم', 'جيم مفتوح', 'منطقة شواء', 'منطقة ألعاب', 'غرفة ألعاب فيديو وسينما', 'غرفة تغيير ملابس'];
+    var slides = PM_LUNA_SLIDES.map(function (g, i) {
+      return '<div data-ks="' + i + '" style="flex:0 0 100%;scroll-snap-align:start">' +
+        '<img src="' + g[0] + '" alt="' + esc(g[1]) + '"' + (i > 0 ? ' loading="lazy"' : '') + ' onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;height:260px;object-fit:contain;background:#f7f5f2;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;min-height:16px;line-height:1.6">' + g[1] + '</div></div>';
+    }).join('');
+    var dots = PM_LUNA_SLIDES.map(function (g, i) {
+      return '<span onclick="pmKGo(' + i + ')" style="display:inline-block;height:7px;width:' + (i === 0 ? '18px' : '7px') + ';border-radius:999px;background:' + (i === 0 ? '#e6c36a' : '#3b4a63') + ';margin:0 3px;cursor:pointer;transition:width .25s ease,background .25s ease"></span>';
+    }).join('');
+    shell(
+      '<img src="img/luna/l1.jpg" alt="المخطط العام للونا دي جوانا" onclick="pmZoom(\'img/luna/l1.jpg\',\'المخطط العام\')" style="width:100%;border-radius:16px;border:1.5px solid #c9a24a77;display:block;margin:10px 0 0">' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:5px;text-align:center">المخطط العام</div>' +
+      '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#fff">لونا دي جوانا</div><div style="color:#e6c36a;font-weight:800;font-size:12.5px;margin-top:3px">شركة سيدرا</div><div style="color:#cbd5e1;font-size:11.5px;margin-top:6px;line-height:1.7">مشروع فلل ضمن كمبوند جوانا من سيدرا، بأربعة نماذج</div></div>' +
+      '<div style="' + C + '"><div style="' + HR + '">النماذج</div><div>' + MODELS.map(chip).join('') + '</div>' +
+      '<div style="font-size:12px;color:#cbd5e1;margin-top:10px;line-height:1.8">المخططات تشمل البدروم والأرضي والأول والثاني، وليك فيو كمان الثالث والسطح.</div></div>' +
+      '<div style="' + C + '"><div style="' + HR + '">بدروم الستاند ألون</div><div>' + BSMT.map(chip).join('') + '</div></div>' +
+      '<div style="' + C + ';background:#2a2412;border-color:#fbbf2466"><div style="font-size:12.5px;color:#fbbf24;font-weight:800;line-height:1.8">البيانات التفصيلية (المساحات والأسعار وخطة السداد) بانتظارها من المطور</div></div>' +
+      '<div style="' + C + '"><div style="' + HR + '">المخططات</div>' +
+      '<div id="pmKSl" dir="ltr" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;scrollbar-width:none;border-radius:12px">' + slides + '</div>' +
+      '<div id="pmKDots" style="text-align:center;margin-top:9px;line-height:1">' + dots + '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">اسحب أو اضغط النقط — اضغط أي صورة تشوفها بحجمها الكامل</div></div>' +
+      '<div style="' + C + ';margin-top:10px"><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>'
+      , 'لونا دي جوانا');
+    setTimeout(function () {
+      var s = document.getElementById('pmKSl'); if (!s) return; var t = null;
+      s.addEventListener('scroll', function () { if (t) return; t = requestAnimationFrame(function () { t = null; window.pmKDots(Math.round(s.scrollLeft / Math.max(1, s.clientWidth))); }); }, { passive: true });
     }, 60);
   };
 
