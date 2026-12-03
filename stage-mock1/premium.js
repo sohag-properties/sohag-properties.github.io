@@ -894,7 +894,13 @@
   }
   window.pmGroupOf = pmGroupOf;
 
-  /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر): بطاقات بالاسم والمطور (من الاسم فقط) والمساحة الرسمية من الكاد وحالة الحدود */
+  /* قسم الكمبوندات — قسم مستقل مجمّع بالمطور (تجميعة المالك بلفظه ٣ ديسمبر ~٤:٠٤م) — بطاقات بالاسم والمساحة الرسمية من الكاد وحالة الحدود */
+  var PM_DEV_GROUPS = [
+    { dev: 'شركة ABC العقارية', zones: ['كمبوند جاردن سيتي ١  شركة Abc العقارية', 'كمبوند جاردن سيتي ٢', 'كمبوند جاردن سيتي ٣', 'كمبوند جاردن سيتي ٤', 'مدينة بي جاردن'] },
+    { dev: 'شركة ابني', zones: ['كمبوند جرين افينو - شركة ابني', 'كمبوند ازاليا'], pts: ['كمبوند كنان (شركة ابني)'] },
+    { dev: 'شركة سيدرا', zones: ['كمبوند جوانا - شركة سيدرا', 'كمبوند جوانا اسكوير - شركة سيدرا'] },
+    { dev: 'شركة حراء', zones: ['كمبوند ريتاج فيلات - ريتاج ١', 'ريتاج ٢', 'كمبوند ريتاج تشانس', 'كمبوند ريتاج ٤'] }
+  ];
   function pmCompDev(n) { var m = /شركة\s+(.+?)\s*$/.exec(n || ''); return m ? m[1] : ''; }
   window.pmCompoundsView = function () {
     pmReg(function () { window.pmCompoundsView(); });
@@ -911,22 +917,40 @@
     var zo = window.pmZo;
     var seen = {}, zones = [];
     zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
-    zones.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
     /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
     var ALIAS = { 'كمبوند جاردن سيتي 3': 1, 'كمبوند بي جاردن': 1, 'كمبوند جوانا (شركة سيدرا)': 1, 'كمبوند ريتاج فيلات - ريتاج ١': 1 };
     var pts = (window.pmPts || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
-    function card(z, i) {
-      var dev = pmCompDev(z.n), unnamed = /بدون اسم/.test(z.n);
+    function card(z, i, showDev) {
+      var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(z.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
       var st = unnamed ? '<div style="color:#ffb27d;font-size:11px;margin-top:4px;font-weight:800">اسمه وبياناته مستنية تأكيد المالك</div>' : (z.u ? '<div style="color:#ff9a4d;font-size:11px;margin-top:4px">؟ الحدود غير مؤكدة</div>' : '');
       return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div>';
     }
-    var body = zones.map(card).join('');
-    body += pts.map(function (p, i) {
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + (zones.length + i) * 0.07).toFixed(2) + 's,' + (0.1 + (zones.length + i) * 0.07).toFixed(2) + 's"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div><div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div></div>';
-    }).join('');
-    shell('<div style="' + C + '"><div style="font-weight:900">الكمبوندات</div><div style="font-size:12px;color:#cbd5e1">المجمعات السكنية المغلقة — ' + (zones.length + pts.length) + ' كمبوند مسجل — المساحات من الـ AutoCAD الرسمي</div></div><div class="pmZGrid" style="margin-top:10px">' + body + '</div><div style="' + C + ';margin-top:10px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الكمبوندات');
+    function ptCard(p, i, showDev) {
+      var dev = showDev ? pmCompDev(p.n) : '';
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div></div>';
+    }
+    function devHdr(t, cnt) { return '<div style="' + C + ';margin-top:12px;display:flex;align-items:center;justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#f2e3ac">' + esc(t) + '</div><div style="font-size:11px;font-weight:800;color:#e6c36a">' + cnt + ' كمبوند</div></div>'; }
+    var grouped = {}, body = '', ci = 0, total = 0;
+    PM_DEV_GROUPS.forEach(function (g) {
+      var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
+      var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
+      gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
+      if (!gz.length && !gp.length) return;
+      body += devHdr(g.dev, gz.length + gp.length);
+      body += '<div class="pmZGrid" style="margin-top:8px">' + gz.map(function (z) { return card(z, ci++, false); }).join('') + gp.map(function (p) { return ptCard(p, ci++, false); }).join('') + '</div>';
+      total += gz.length + gp.length;
+    });
+    var oz = zones.filter(function (z) { return !grouped[z.n]; });
+    oz.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
+    var op = pts.filter(function (p) { return !grouped[p.n]; });
+    if (oz.length || op.length) {
+      body += devHdr('كمبوندات أخرى', oz.length + op.length);
+      body += '<div class="pmZGrid" style="margin-top:8px">' + oz.map(function (z) { return card(z, ci++, true); }).join('') + op.map(function (p) { return ptCard(p, ci++, true); }).join('') + '</div>';
+      total += oz.length + op.length;
+    }
+    shell('<div style="' + C + '"><div style="font-weight:900">الكمبوندات</div><div style="font-size:12px;color:#cbd5e1">المجمعات السكنية المغلقة — ' + total + ' كمبوند مسجل — المساحات من الـ AutoCAD الرسمي</div></div>' + body + '<div style="' + C + ';margin-top:10px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الكمبوندات');
   };
 
   window.premCat = function (k) {
