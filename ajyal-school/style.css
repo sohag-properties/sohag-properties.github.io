@@ -359,3 +359,82 @@ body{background:
   background:rgba(240,169,76,.1);border:1px solid rgba(240,169,76,.3);color:var(--peach);
   border-radius:13px;padding:9px 11px;font-size:11.5px;line-height:1.6
 }
+/* ============================================================
+   البوابة: كروت المراحل + كارت الأتوبيس + أدوات المدرسة
+   ============================================================ */
+.hero-gate{padding-bottom:16px}
+.gate-head{margin:20px 2px 10px}
+.gate-head h2{margin:0;font-size:15px}
+.gate-head p{margin:4px 0 0;font-size:11.5px;color:var(--mut);line-height:1.65}
+.gate-head.sm{margin-top:22px}
+
+.stage-list{display:grid;gap:11px}
+.stage-card{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:start;
+  font:inherit;color:inherit;cursor:pointer;overflow:hidden;
+  background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:14px;
+  animation:tileIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .25s ease;
+}
+.stage-card::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--c);opacity:.9}
+.stage-card:hover{transform:translateY(-2px);border-color:rgba(217,180,74,.42);box-shadow:0 22px 36px -26px rgba(217,180,74,.8)}
+.stage-card:active{transform:scale(.98)}
+.sc-ic{
+  width:46px;height:46px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:23px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+}
+.sc-body{flex:1;min-width:0}
+.sc-body b{display:block;font-size:15px}
+.sc-body small{display:block;color:var(--mut);font-size:11.5px;margin-top:3px}
+.sc-mgr{display:block;font-size:10.5px;color:var(--gold2);margin-top:5px}
+.sc-go{font-size:11.5px;color:var(--gold2);white-space:nowrap;flex:none}
+
+.bus-card{
+  position:relative;display:block;width:100%;margin-top:14px;cursor:pointer;overflow:hidden;
+  background:radial-gradient(130% 120% at 100% 0%,rgba(217,180,74,.24),transparent 62%),linear-gradient(150deg,#18263f,#101a2f);
+  border:1px solid rgba(217,180,74,.34);border-radius:22px;padding:16px;
+  box-shadow:0 26px 44px -32px rgba(217,180,74,.9);
+  animation:tileIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:.24s;
+  transition:transform .2s ease,border-color .2s ease;
+}
+.bus-card:active{transform:scale(.985)}
+.bus-card:hover{border-color:rgba(217,180,74,.55)}
+.bus-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bus-ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(217,180,74,.16);border:1px solid rgba(217,180,74,.34)}
+.bus-ic svg{width:22px;height:22px;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bus-live{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ok);background:rgba(76,214,160,.12);border:1px solid rgba(76,214,160,.3);border-radius:999px;padding:4px 9px}
+.bus-live i{width:6px;height:6px;border-radius:99px;background:var(--ok);animation:pulseBtn 1.8s ease-in-out infinite}
+.bus-card b{display:block;font-size:16px;margin-top:12px}
+.bus-card small{display:block;color:var(--mut);font-size:11.5px;line-height:1.7;margin-top:5px}
+.bus-actions{display:flex;gap:8px;margin-top:13px}
+
+.tools-row{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.tool{
+  position:relative;display:grid;gap:2px;text-align:start;font:inherit;color:inherit;cursor:pointer;
+  padding:12px;border-radius:16px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.08);transition:transform .18s ease,border-color .18s ease;
+}
+.tool:hover{border-color:rgba(217,180,74,.4)}
+.tool:active{transform:scale(.97)}
+.tool-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(217,180,74,.13);margin-bottom:6px}
+.tool-ic svg{width:17px;height:17px;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool-t{font-size:12.5px;font-weight:700}
+.tool-s{font-size:10.5px;color:var(--mut)}
+.tool .badge{
+  position:absolute;top:9px;inset-inline-end:9px;min-width:19px;height:19px;border-radius:999px;
+  background:linear-gradient(180deg,#ff9a9a,#e35d5d);color:#fff;font-size:10.5px;font-weight:700;
+  display:grid;place-items:center;padding:0 5px;
+}
+
+.stage-hero{
+  position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;
+  padding:16px;border-radius:20px;
+  background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.09);
+  animation:pageIn .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.stage-hero::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--c)}
+.sh-ic{width:50px;height:50px;border-radius:17px;flex:none;display:grid;place-items:center;font-size:25px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
+.stage-hero h2{margin:0;font-size:16px}
+.stage-hero p{margin:4px 0 0;font-size:11.5px;color:var(--gold2)}

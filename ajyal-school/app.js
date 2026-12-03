@@ -174,7 +174,8 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   send: '<path d="M20 4L3.5 10.5l6 2.2L11.8 20 20 4z"/><path d="M9.5 12.7L20 4"/>',
   id: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16.5c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"/><path d="M15 10h4M15 13.5h3"/>',
-  lock: '<rect x="4.5" y="10" width="15" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 018 0V10"/>'
+  lock: '<rect x="4.5" y="10" width="15" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 018 0V10"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.4M12 18.4v2.4M4.6 7.6l2.1 1.2M17.3 15.2l2.1 1.2M4.6 16.4l2.1-1.2M17.3 8.8l2.1-1.2"/>'
 };
 const icon = (n) => `<svg viewBox="0 0 24 24">${ICONS[n] || ICONS.sparkle}</svg>`;
 
@@ -206,7 +207,7 @@ const unreadFor = (tid) => state.notices.filter(n => (n.to === tid || n.to === '
 /* ------------------------- الهيدر ------------------------- */
 function renderHeader() {
   const sub = $('#hdrSub');
-  const names = { home: 'لوحة الإدارة', stages: 'المراحل والفصول', timetable: 'جدول الحصص', teachers: 'المدرسون', notices: 'الإشعارات', students: 'الطلاب', attendance: 'الحضور والغياب', grades: 'الدرجات', finance: 'المصروفات', more: 'خدمات قادمة', settings: 'الإعدادات', teacher: 'حساب المدرس' };
+  const names = { home: 'الرئيسية', stages: 'المراحل والفصول', timetable: 'جدول الحصص', teachers: 'المدرسون', notices: 'الإشعارات', students: 'الطلاب', attendance: 'الحضور والغياب', grades: 'الدرجات', finance: 'المصروفات', more: 'خدمات قادمة', settings: 'الإعدادات', teacher: 'حساب المدرس', stage: 'المرحلة', activities: 'الأنشطة' };
   sub.textContent = 'البواريك · ' + (names[route.page] || 'لوحة الإدارة');
   $('#btnBack').style.display = route.page === 'home' ? 'none' : 'grid';
   $('#btnSound').innerHTML = state.settings.sound === false
@@ -215,89 +216,106 @@ function renderHeader() {
 }
 
 /* ------------------------- الصفحة الرئيسية ------------------------- */
-function pageHome() {
-  const unread = state.notices.filter(n => !(n.readBy || []).includes('admin') && n.replies && n.replies.length && n.from !== 'admin').length;
-  const pending = state.notices.filter(n => n.from === 'admin' && !(n.readBy || []).includes('all')).length;
-  const totalFees = state.students.reduce((a, s) => a + s.fee.total, 0);
-  const paidFees = state.students.reduce((a, s) => a + s.fee.paid, 0);
-  const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+/* ------------------------- البوابة (الرئيسية) ------------------------- */
+function roleNow() {
+  return (typeof ROLE_DEFS !== 'undefined' ? ROLE_DEFS.find(r => r.id === (state.demoRole || 'admin')) : null) || { perms: 'all', name: 'مدير المدرسة' };
+}
+function canSee(id) { const r = roleNow(); return r.perms === 'all' || r.perms.includes(id); }
 
-  const tiles = [
-    { id: 'parent', t: 'إشعارات ولي الأمر', s: 'كارت الإشعار · صندوق ولي الأمر', ic: 'bell' },
-    { id: 'bus', t: 'الأتوبيس', s: 'الخطوط · المشرف · الركوب والنزول', ic: 'bus' },
-    { id: 'log', t: 'سجل الحضور', s: 'دخول وخروج بأوقات · سجل دائم', ic: 'clock' },
-    { id: 'notices', t: 'الإشعارات', s: 'الإدارة ↔ المدرس · إرسال ورد', ic: 'send', badge: unread + pending },
-    { id: 'students', t: 'الطلاب', s: `${state.students.length} طالب · أكواد أولياء الأمور`, ic: 'cap' },
-    { id: 'stages', t: 'المراحل والفصول', s: `${state.stages.length} مراحل · ${state.classes.length} فصل`, ic: 'layers' },
-    { id: 'timetable', t: 'جدول الحصص', s: '٧ حصص يوميًا · الأحد–الخميس', ic: 'calendar' },
-    { id: 'teachers', t: 'المدرسون', s: `${state.teachers.length} مدرس · قاعاتهم وفصولهم`, ic: 'users' },
-    { id: 'staff', t: 'الطاقم والسواقين', s: `${state.drivers.length} سائق · ${state.supervisors.length} مشرف · ${state.admins.length} إداري`, ic: 'id' },
-    { id: 'grades', t: 'الدرجات', s: 'شهري + امتحان + المتوسط', ic: 'chart' },
-    { id: 'finance', t: 'المصروفات', s: `${Math.round(paidFees / 1000)} ألف من ${Math.round(totalFees / 1000)} ألف محصّل`, ic: 'wallet' },
-    { id: 'accounts', t: 'الحسابات والصلاحيات', s: 'أدوار مقفولة على شاشاتها', ic: 'lock' }
-  ];
-  const roleDef = (typeof ROLE_DEFS !== 'undefined' ? ROLE_DEFS.find(r => r.id === (state.demoRole || 'admin')) : null) || { perms: 'all', name: 'مدير المدرسة' };
-  const canSec = (id) => roleDef.perms === 'all' || roleDef.perms.includes(id);
-  const shown = tiles.filter(t => canSec(t.id));
+function pageHome() {
+  const roleDef = roleNow();
+  const managers = state.stageManagers || {};
+  const routes = state.routes || [];
+  const running = routes.filter(r => r.status === 'running').length;
+  const onBus = routes.reduce((a, r) => a + r.students.length, 0);
+  const unreadN = state.notices.filter(n => !(n.readBy || []).includes('admin') && n.replies && n.replies.length && n.from !== 'admin').length;
+  const pendingN = state.notices.filter(n => n.from === 'admin' && !(n.readBy || []).includes('all')).length;
+  const badgeN = unreadN + pendingN;
+
+  const tools = [
+    { id: 'parent', t: 'إشعارات ولي الأمر', s: 'كارت · صندوق', ic: 'bell' },
+    { id: 'notices', t: 'الإشعارات', s: 'الإدارة ↔ المدرس', ic: 'send', badge: badgeN },
+    { id: 'staff', t: 'الطاقم والسواقين', s: 'قوايم وبيانات', ic: 'id' },
+    { id: 'accounts', t: 'الحسابات', s: 'أدوار وصلاحيات', ic: 'lock' },
+    { id: 'settings', t: 'الإعدادات', s: 'الصوت · خدمات قادمة', ic: 'gear' }
+  ].filter(t => canSee(t.id));
 
   return `<div class="page">
-    <section class="hero">
+    <section class="hero hero-gate">
       <div class="hero-top">
         <div class="hero-logo"><img src="logo.jpg" alt=""></div>
         <div>
           <h1>مدارس أجيال المستقبل الخاصة</h1>
-          <p>البواريك · العام الدراسي ${state.school.year} · ${today}</p>
+          <p>البواريك · العام الدراسي ${state.school.year} · ${state.students.length} طالب · ${state.classes.length} فصل</p>
         </div>
-      </div>
-      <div class="hero-stats">
-        <div class="hstat"><b>${state.students.length}</b><span>طالب</span></div>
-        <div class="hstat"><b>${state.teachers.length}</b><span>مدرس</span></div>
-        <div class="hstat"><b>${state.classes.length}</b><span>فصل</span></div>
-        <div class="hstat"><b>${state.stages.length}</b><span>مراحل</span></div>
       </div>
     </section>
 
     ${roleDef.perms === 'all' ? '' : `<div class="role-banner">بتشوف التطبيق بدور: <b>${roleDef.name}</b> — الشاشات المقفولة عليه مخفية. <button class="link" data-go="accounts">غيّر الدور</button></div>`}
-    <div class="grid">
-      ${shown.map((t, i) => `
-        <button class="tile" data-tile="${t.id}" data-href="${t.href || ''}" style="--i:${i}">
-          <span class="tile-ic">${icon(t.ic)}</span>
-          <span class="tile-t">${t.t}</span>
-          <span class="tile-s">${t.s}</span>
-          ${t.badge ? `<span class="badge">${t.badge}</span>` : ''}
-        </button>`).join('')}
+
+    <div class="gate-head">
+      <h2>اختار المرحلة</h2>
+      <p>كل مرحلة لوحدها: فصولها، جدولها، مدرسيها، أنشطتها وبياناتها.</p>
     </div>
+
+    <div class="stage-list">
+      ${state.stages.map((s, i) => {
+        const cs = classesOf(s.id);
+        const n = cs.reduce((a, c) => a + studentsOf(c.id).length, 0);
+        return `<button class="stage-card" data-go="stage" data-p='{"stage":"${s.id}"}' style="--i:${i};--c:${s.color}">
+          <span class="sc-ic">${s.icon}</span>
+          <span class="sc-body">
+            <b>${s.name}</b>
+            <small>${cs.length} فصل · ${n} طالب · ${teachersOf(s.id).length} مدرس</small>
+            <span class="sc-mgr">مدير المرحلة: ${esc(managers[s.id] || '—')}</span>
+          </span>
+          <span class="sc-go">ادخل ‹</span>
+        </button>`;
+      }).join('')}
+    </div>
+
+    <div class="bus-card" data-go="bus">
+      <span class="bus-top">
+        <span class="bus-ic">${icon('bus')}</span>
+        <span class="bus-live"><i></i>${running} خط شغال الآن</span>
+      </span>
+      <b>حركة الأتوبيسات وتتبع الطالب</b>
+      <small>${routes.length} خطوط · ${onBus} طالب على الخطوط · ${(state.supervisors || []).length} مشرف — مكان الأتوبيس على الخريطة، ومين ركب ومين نزل.</small>
+      <span class="bus-actions">
+        <span class="btn sm">حركة الباصات</span>
+        <button class="btn sm ghost" data-track>تتبع طالب</button>
+      </span>
+    </div>
+
+    ${tools.length ? `<div class="gate-head sm">
+      <h2>أدوات المدرسة</h2>
+      <p>شغّالة على كل المراحل.</p>
+    </div>
+    <div class="tools-row">
+      ${tools.map(t => `<button class="tool" data-go="${t.id}">
+        <span class="tool-ic">${icon(t.ic)}</span>
+        <span class="tool-t">${t.t}</span>
+        <span class="tool-s">${t.s}</span>
+        ${t.badge ? `<span class="badge">${t.badge}</span>` : ''}
+      </button>`).join('')}
+    </div>` : ''}
 
     ${state.settings.showSoon !== false ? `<div class="section-title">خدمات لسه مش مبنية — منفصلة عشان تتشال قبل العرض</div>
     <div class="card"><div class="row" style="border:0"><span class="grow"><b>خدمات قادمة</b><small>مكتبة · تعليم إلكتروني · كافيتيريا · تصاريح خروج · كارت QR · تعدد مدارس</small></span><button class="btn sm ghost" data-go="more">افتح</button></div></div>` : ''}
-
-    <div class="card" style="margin-top:14px">
-      <h2>من إيه اللي في النسخة دي؟</h2>
-      <p>نسخة تجريبية كاملة للعرض على إدارة المدرسة: دخلة المدرسة بالصوت والموسيقى، المراحل والفصول بعدّاد الطلاب، جدول حصص لكل مرحلة، قايمة المدرسين والقاعات، والإشعارات بين الإدارة والمدرسين بالردود. كل التعديلات بتتحفظ على الجهاز نفسه.</p>
-      <div class="pill-row">
-        <span class="chip gold">نسخة تجريبية</span>
-        <span class="chip">بيانات تجريبية</span>
-        <span class="chip info">تشتغل على الموبايل</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row"><span class="grow"><b>حساب المدرس</b><small>جرّب الإشعارات من ناحية المدرس</small></span>
-        <button class="btn sm ghost" data-go="teacher">افتح</button></div>
-      <div class="row"><span class="grow"><b>إعدادات النسخة التجريبية</b><small>الصوت · إعادة البيانات</small></span>
-        <button class="btn sm ghost" data-go="settings">افتح</button></div>
-    </div>
   </div>`;
 }
+PAGE_BIND.home = (app) => {
+  $$('[data-track]', app).forEach(b => b.onclick = (e) => { e.stopPropagation(); audio.sfx.tap(); go('parent'); });
+};
 
-/* ------------------------- التشغيل ------------------------- */
 function render() {
   renderHeader();
   const pages = {
     home: pageHome, stages: pageStages, timetable: pageTimetable, teachers: pageTeachers,
     notices: pageNotices, students: pageStudents, attendance: pageAttendance, grades: pageGrades,
     finance: pageFinance, more: pageMore, settings: pageSettings, teacher: pageTeacherHome,
-    parent: pageParent, bus: pageBus, log: pageLog, staff: pageStaff, accounts: pageAccounts
+    parent: pageParent, bus: pageBus, log: pageLog, staff: pageStaff, accounts: pageAccounts,
+    stage: pageStage, activities: pageActivities
   };
   const fn = pages[route.page] || pageHome;
   const app = $('#app');
@@ -358,6 +376,122 @@ function boot() {
     toast(state.settings.sound === false ? 'الصوت اتقفل' : 'الصوت اتفتح');
   };
 }
+/* ------------------------- داخل المرحلة ------------------------- */
+function pageStage() {
+  const st = stageById(route.p.stage || 'kg');
+  const cls = classesOf(st.id);
+  const n = cls.reduce((a, c) => a + studentsOf(c.id).length, 0);
+  const acts = (state.activities || []).filter(a => a.stage === st.id);
+  const mgr = (state.stageManagers || {})[st.id] || '—';
+  const secs = [
+    { id: 'stages', t: 'الفصول والطلاب', s: `${cls.length} فصل · ${n} طالب`, ic: 'layers' },
+    { id: 'timetable', t: 'جدول الحصص', s: '٧ حصص · الأحد–الخميس', ic: 'calendar' },
+    { id: 'teachers', t: 'المدرسون', s: `${teachersOf(st.id).length} مدرس · قاعاتهم`, ic: 'users' },
+    { id: 'students', t: 'الطلاب', s: 'بحث · كارت طالب', ic: 'cap' },
+    { id: 'attendance', t: 'الحضور والغياب', s: 'تسجيل اليوم', ic: 'check' },
+    { id: 'log', t: 'سجل الحضور', s: 'دخول وخروج بأوقات', ic: 'clock' },
+    { id: 'grades', t: 'الدرجات', s: 'شهري + امتحان', ic: 'chart' },
+    { id: 'activities', t: 'الأنشطة', s: `${acts.length} نشاط`, ic: 'sparkle' },
+    { id: 'finance', t: 'المصروفات', s: 'تحصيل ومتبقي', ic: 'wallet' }
+  ].filter(x => canSee(x.id));
+
+  return `<div class="page">
+    <div class="tabs">
+      ${state.stages.map(s => `<button class="tab ${s.id === st.id ? 'on' : ''}" data-stage="${s.id}">${s.icon} ${s.name}</button>`).join('')}
+    </div>
+
+    <div class="stage-hero" style="--c:${st.color}">
+      <span class="sh-ic">${st.icon}</span>
+      <div>
+        <h2>${st.name}</h2>
+        <p>مدير المرحلة: ${esc(mgr)}</p>
+      </div>
+    </div>
+
+    <div class="kpi" style="margin-top:12px">
+      <div class="k"><b>${cls.length}</b><span>فصل</span></div>
+      <div class="k"><b>${n}</b><span>طالب</span></div>
+      <div class="k"><b>${teachersOf(st.id).length}</b><span>مدرس</span></div>
+    </div>
+
+    <div class="gate-head sm">
+      <h2>أقسام ${st.name}</h2>
+      <p>كل قسم بيفتح على بيانات المرحلة دي بس.</p>
+    </div>
+    <div class="grid">
+      ${secs.map((x, i) => `<button class="tile" data-go="${x.id}" data-p='{"stage":"${st.id}"}' style="--i:${i}">
+        <span class="tile-ic">${icon(x.ic)}</span>
+        <span class="tile-t">${x.t}</span>
+        <span class="tile-s">${x.s}</span>
+      </button>`).join('')}
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>أنشطة ${st.name}</h3>
+      ${acts.slice(0, 3).map(a => `<div class="row"><span class="grow"><b>${esc(a.title)}</b><small>${esc(a.day)} · ${esc(a.place)} · ${esc(a.by)}</small></span></div>`).join('') || '<p class="tiny">مفيش أنشطة مسجلة للمرحلة دي.</p>'}
+      <button class="btn block ghost" style="margin-top:10px" data-go="activities" data-p='{"stage":"${st.id}"}'>إدارة الأنشطة</button>
+    </div>
+  </div>`;
+}
+PAGE_BIND.stage = (app) => {
+  $$('[data-stage]', app).forEach(b => b.onclick = () => { audio.sfx.tap(); go('stage', { stage: b.dataset.stage }); });
+};
+
+/* ------------------------- الأنشطة ------------------------- */
+function pageActivities() {
+  const st = stageById(route.p.stage || 'kg');
+  const list = (state.activities || []).filter(a => a.stage === st.id);
+  return `<div class="page">
+    <div class="tabs">${state.stages.map(s => `<button class="tab ${s.id === st.id ? 'on' : ''}" data-stage="${s.id}">${s.icon} ${s.name}</button>`).join('')}</div>
+    <div class="card">
+      <h2>أنشطة ${st.name}</h2>
+      <p>نماذج قابلة للإضافة والتعديل والحذف — جرّب تعدّل أو تحذف أي نشاط.</p>
+      ${list.map(a => `<div class="row">
+        <span class="grow"><b>${esc(a.title)}</b><small>${esc(a.day)} · ${esc(a.place)} · المشرف: ${esc(a.by)}</small></span>
+        <button class="icon-btn" data-aedit="${a.id}" title="تعديل">✎</button>
+        <button class="icon-btn" data-adel="${a.id}" title="حذف">✕</button>
+      </div>`).join('') || '<div class="empty"><span class="big">🎈</span>مفيش أنشطة للمرحلة دي — ضيف أول نشاط</div>'}
+      <button class="btn block" id="addAct" style="margin-top:12px">+ إضافة نشاط</button>
+    </div>
+  </div>`;
+}
+PAGE_BIND.activities = (app) => {
+  $$('[data-stage]', app).forEach(b => b.onclick = () => { audio.sfx.tap(); go('activities', { stage: b.dataset.stage }); });
+  $$('[data-aedit]', app).forEach(b => b.onclick = () => activityForm(b.dataset.aedit));
+  $$('[data-adel]', app).forEach(b => b.onclick = () => {
+    state.activities = (state.activities || []).filter(a => a.id !== b.dataset.adel);
+    save(); audio.sfx.tap(); render(); toast('النشاط اتحذف');
+  });
+  $('#addAct', app).onclick = () => activityForm();
+};
+
+function activityForm(id) {
+  const st = stageById(route.p.stage || 'kg');
+  const a = (state.activities || []).find(x => x.id === id) || { title: '', day: AJYAL.DAYS[0], place: '', by: '', stage: st.id };
+  sheet(id ? 'تعديل نشاط' : 'إضافة نشاط', `
+    <label class="f">اسم النشاط<input class="f" id="at" value="${esc(a.title)}" placeholder="مثال: رحلة إلى المتحف"></label>
+    <label class="f">اليوم<select class="f" id="ad">${AJYAL.DAYS.map(d => `<option ${d === a.day ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    <label class="f">المكان<input class="f" id="ap" value="${esc(a.place)}" placeholder="مثال: مسرح المدرسة"></label>
+    <label class="f">المشرف<input class="f" id="ab" value="${esc(a.by)}" placeholder="اسم المشرف"></label>
+    <button class="btn block" id="sv" style="margin-top:14px">حفظ</button>
+    ${id ? '<button class="btn block danger" id="del" style="margin-top:8px">حذف النشاط</button>' : ''}
+  `, (b) => {
+    b.querySelector('#sv').onclick = () => {
+      const t = b.querySelector('#at').value.trim();
+      if (!t) { audio.sfx.err(); return toast('اكتب اسم النشاط'); }
+      const data = { title: t, day: b.querySelector('#ad').value, place: b.querySelector('#ap').value.trim() || '—', by: b.querySelector('#ab').value.trim() || '—' };
+      if (id) { const it = state.activities.find(x => x.id === id); Object.assign(it, data); }
+      else state.activities.push(Object.assign({ id: 'A' + Date.now().toString(36), stage: st.id }, data));
+      save(); closeSheet(); audio.sfx.ok(); render(); toast(id ? 'اتعدّل' : 'النشاط اتضاف');
+    };
+    const del = b.querySelector('#del');
+    if (del) del.onclick = () => {
+      state.activities = state.activities.filter(x => x.id !== id);
+      save(); closeSheet(); audio.sfx.tap(); render(); toast('النشاط اتحذف');
+    };
+  });
+}
+
 /* ------------------------- المراحل والفصول ------------------------- */
 function pageStages() {
   const st = stageById(route.p.stage || 'kg');
@@ -443,12 +577,21 @@ function renameClass(classId) {
     <label class="f">اسم الفصل<input class="f" id="cn" value="${esc(cls.name)}"></label>
     <label class="f">القاعة<input class="f" id="cr" value="${esc(cls.room)}"></label>
     <button class="btn block" id="sv" style="margin-top:14px">حفظ</button>
+    <button class="btn block danger" id="delc" style="margin-top:8px">حذف الفصل</button>
   `, (b) => {
     b.querySelector('#sv').onclick = () => {
       const n = b.querySelector('#cn').value.trim();
       if (!n) { audio.sfx.err(); return toast('اكتب اسم الفصل'); }
       cls.name = n; cls.room = b.querySelector('#cr').value.trim() || cls.room;
       save(); closeSheet(); audio.sfx.ok(); render(); toast('اتحفظ');
+    };
+    const del = b.querySelector('#delc');
+    if (del) del.onclick = () => {
+      const n = studentsOf(cls.id).length;
+      if (!confirm('حذف الفصل «' + cls.name + '» و' + n + ' طالب معاه؟')) return;
+      state.students = state.students.filter(s => s.classId !== cls.id);
+      state.classes = state.classes.filter(c => c.id !== cls.id);
+      save(); closeSheet(); audio.sfx.tap(); render(); toast('الفصل اتحذف');
     };
   });
 }
@@ -1263,6 +1406,17 @@ const SECTION_NAMES = {
 };
 
 function ensureExtras() {
+  state.stageManagers = state.stageManagers || {
+    kg: 'أ. منى عبد الرحمن', pri: 'أ. أحمد صابر', prep: 'أ. محمد علي أبو الحمد', sec: 'أ. هدى مصطفى'
+  };
+  state.activities = state.activities || [
+    { id: 'AC1', stage: 'kg', title: 'يوم الألوان', day: 'الأحد', place: 'ساحة الروضة', by: 'أ. منى عبد الرحمن' },
+    { id: 'AC2', stage: 'kg', title: 'حكاية ومسرح', day: 'الثلاثاء', place: 'مسرح المدرسة', by: 'أ. سارة النمر' },
+    { id: 'AC3', stage: 'pri', title: 'رحلة إلى متحف سوهاج', day: 'الخميس', place: 'متحف سوهاج', by: 'أ. أحمد صابر' },
+    { id: 'AC4', stage: 'pri', title: 'مسابقة القراءة', day: 'الاثنين', place: 'المكتبة', by: 'أ. مريم السيد' },
+    { id: 'AC5', stage: 'prep', title: 'معرض العلوم', day: 'الأربعاء', place: 'معمل العلوم', by: 'أ. حسن مبارك' },
+    { id: 'AC6', stage: 'sec', title: 'يوم المهنة', day: 'الثلاثاء', place: 'قاعة الاجتماعات', by: 'أ. هدى مصطفى' }
+  ];
   if (state.drivers && state.routes) return;
   const st0 = state.classes.filter(c => c.stage === 'kg').slice(0, 2).map(c => c.id);
   const kids = state.students.filter(s => st0.includes(s.classId)).slice(0, 12);
