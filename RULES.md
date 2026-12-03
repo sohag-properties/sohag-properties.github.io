@@ -275,3 +275,6 @@
 
 ## 2026-12-04 01:10 stage-t4x1 redirects to stage-mock1
 - stage-t4x1/index.html now redirects to ../stage-mock1/ (old page kept as stage-t4x1/_old_index_v111.html, nothing deleted). stage-mock1 is the only staging/publish folder.
+
+## 2026-12-04 01:13 v85 (premium.js v172) area counter removed (owner/parent order)
+- Plot card area count-up animation removed; the final CAD area shows from the first frame (the count-up produced wrong numbers like 429/350 in captures). Backup /tmp/premium_v171_backup.js.
