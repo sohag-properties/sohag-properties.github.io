@@ -25,7 +25,7 @@
   function img(b, w, r) { if (!b) return ''; var t = b.charAt(0) === 'i' ? 'image/png' : 'image/jpeg'; return '<img src="data:' + t + ';base64,' + b + '" style="width:' + w + 'px;height:' + w + 'px;object-fit:contain;border-radius:' + r + 'px;background:#fff">'; }
   window.coOpen = function () {
     shell('<div style="' + C + '">...</div>');
-    fetch(URL_ + '/rest/v1/rpc/companies_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (l) { D = l; coNP = true; try { list(); } finally { coNP = false; } }).catch(function () { coNP = true; shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); coNP = false; });
+    fetch(URL_ + '/rest/v1/rpc/companies_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (l) { D = (Array.isArray(l) ? l : []).concat(window.STAGE_CO || []); coNP = true; try { list(); } finally { coNP = false; } }).catch(function () { coNP = true; shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); coNP = false; });
   };
   function list() {
     shell(D.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:30px">' + D.map(function (c, i) { return '<div style="display:flex;flex-direction:column;align-items:center">' +
@@ -79,8 +79,29 @@
   window.coGo = function (d) { var t = document.getElementById('coTrack'); if (!t) return; var k = Math.max(0, Math.min(t.children.length - 1, coCur() + d)); t.children[k].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); };
   var TAB = 'shop';
   window.coTab = function (i, j, t) { TAB = t; coNP = true; try { coProj(i, j, true); } finally { coNP = false; } };
+  /* staging: plain project (no plan images, no installment row). Used by Diyar / Iconic Mall. */
+  function coProjPlain(i, j, keep, c, p, e, us) {
+    var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nP = us.length - nS, gone = e.gone || [];
+    var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
+      var nm = (u.type === 'shop' ? 'محل رقم ' : 'صيدلية رقم ') + u.no;
+      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + nm + '</div>' +
+        row('المساحة الداخلية', u.inner + ' م') + (u.open ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + row('المقدم 5%', fm(u.down) + ' ج') + row('التقسيط', 'حتى 5 سنوات') + row('إجمالي السعر', fm(u.total) + ' ج', 1) +
+        '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أحجز ' + nm + ' في ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
+    }).join('');
+    var n = TAB === 'shop' ? nS : nP;
+    var tb = function (t, k, l) { return '<button onclick="coTab(' + i + ',' + j + ',\'' + t + '\')" style="' + (TAB === t ? B : B2) + ';flex:1">' + l + ' (' + k + ')</button>'; };
+    shell('<button onclick="coShow(' + i + ')" style="' + B2 + ';margin-top:8px">◀ ' + esc(c.name) + '</button>' +
+      '<div style="' + C + '"><div style="font-weight:900;font-size:19px">' + esc(p.name) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + esc(p.kind) + '</div>' +
+      (e.offer ? '<div style="margin-top:8px;background:#c9a24a22;border:1px solid #c9a24a66;border-radius:10px;padding:8px;font-size:13px;font-weight:800">' + esc(e.offer) + '</div>' : '') +
+      '<div style="font-size:13px;margin-top:8px;color:#cbd5e1">' + esc(p.status) + '</div></div>' +
+      sec('الوحدات') + '<div style="display:flex;gap:8px">' + tb('shop', nS, 'المحلات') + tb('pharm', nP, 'الصيدليات') + '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin:10px 2px 6px"><button onclick="coGo(-1)" style="' + B2 + '">السابق ▶</button><span id="coCnt" style="font-weight:900;color:#e6c36a;font-size:13px">1 / ' + n + '</span><button onclick="coGo(1)" style="' + B2 + '">◀ التالي</button></div><div id="coTrack" onscroll="coSync()" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:2px 6% 10px;margin:0 -14px;scrollbar-width:none;overscroll-behavior-x:contain">' + cards + '</div><div style="text-align:center;font-size:11px;color:#94a3b8">اسحب يمين وشمال للتنقل بين الوحدات</div>' +
+      (gone.length ? sec('وحدات غير متاحة') + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + gone.map(function (g) { return '<span style="background:#1d3354;border:1px solid #c9a24a66;border-radius:10px;padding:7px 10px;font-size:12px">محل رقم ' + g + ' — تم الحجز أو تم البيع</span>'; }).join('') + '</div>' : '') +
+      '<div style="position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,#0b1626 40%)"><a target="_blank" rel="noopener" href="https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أستفسر عن ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box;font-size:17px;padding:14px">احجز الان</a></div>');
+  }
   window.coProj = function (i, j, keep) {
     var c = D[i], p = c.projects[j], e = p.extra || {}, us = e.units || []; cur = i; if (!keep) TAB = 'shop';
+    if (e.plain) return coProjPlain(i, j, keep, c, p, e, us);
     var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nO = us.length - nS;
     var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
       var area = u.inner + ' م داخلي' + (u.open ? ' + ' + u.open + ' م أوبن إيريا' : '');
