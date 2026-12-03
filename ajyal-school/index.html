@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مدارس أجيال المستقبل الخاصة</title>
+<meta name="theme-color" content="#070f20">
+<meta name="description" content="نسخة تجريبية لتطبيق مدارس أجيال المستقبل الخاصة — البواريك">
+<link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- شاشة الدخلة -->
+<div id="splash">
+  <div class="splash-inner">
+    <div class="logo-pulse">
+      <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
+      <img src="logo.jpg" alt="شعار مدارس أجيال المستقبل">
+    </div>
+    <h1 class="splash-name">مدارس أجيال المستقبل الخاصة</h1>
+    <div class="splash-sub">البواريك · العام الدراسي ٢٠٢٦ / ٢٠٢٧</div>
+    <button class="enter-btn" id="enterBtn">ابدأ</button>
+    <div class="splash-hint" id="splashHint">دخلة المدرسة بموسيقى ونبضة الشعار</div>
+    <div class="splash-bars"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<!-- الهيدر -->
+<header class="hdr">
+  <button class="icon-btn" id="btnBack" title="رجوع" style="display:none">
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <div class="hdr-logo"><img src="logo.jpg" alt=""></div>
+  <div class="hdr-txt">
+    <b>مدارس أجيال المستقبل</b>
+    <small id="hdrSub">البواريك · لوحة الإدارة</small>
+  </div>
+  <div class="hdr-actions">
+    <button class="icon-btn" id="btnSound" title="الصوت">
+      <svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>
+    </button>
+    <button class="icon-btn" id="btnHome" title="الرئيسية">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div id="sheet"><div class="sheet-bg"></div><div class="sheet-body" id="sheetBody"></div></div>
+<div id="toast"><span id="toastTxt"></span></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
