@@ -316,7 +316,7 @@ body{background:
 
 /* كارت الإشعار الطاير */
 .push-overlay{
-  position:fixed;top:12px;inset-inline:10px;z-index:400;max-width:430px;margin-inline:auto;
+  position:fixed;top:66px;inset-inline:10px;z-index:400;max-width:430px;margin-inline:auto;
   opacity:0;transform:translateY(-18px) scale(.98);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1);
 }
 .push-overlay.in{opacity:1;transform:none}

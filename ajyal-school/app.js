@@ -1320,7 +1320,9 @@ function seedParentNotices(kid) {
 }
 
 function nowTime() {
-  return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const d = new Date();
+  const ar = (n) => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+  return ar(d.getHours()) + ':' + ar(String(d.getMinutes()).padStart(2, '0'));
 }
 
 /* ------------------------- كارت الإشعار ------------------------- */
@@ -1369,7 +1371,7 @@ function pageParent() {
 
   return `<div class="page">
     <div class="card">
-      <h2>تطبيق ولي الأمر</h2>
+      <h2>تطبيق ولي الأمر <span class="chip ok" style="font-size:10px;vertical-align:middle"><i style="display:inline-block;width:6px;height:6px;border-radius:99px;background:var(--ok);margin-inline-end:4px"></i>الإشعارات شغالة</span></h2>
       <p>ده اللي بيوصل لولي الأمر على موبايله — إشعار في وقته، بكارت واضح فيه اسم ابنه وفصله والحدث، وزرار يوصله للتفاصيل.</p>
       <label class="f">الطالب
         <select class="f" id="pKid">${kids.map(k => `<option value="${k.id}" ${k.id === kidId ? 'selected' : ''}>${esc(k.name)} — ${esc((state.classes.find(c => c.id === k.classId) || {}).name || '')}</option>`).join('')}</select>
