@@ -599,7 +599,7 @@
         else { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(cx), Y(cy), 16, 0, 7); ctx.stroke(); }
 
       });
-    }).catch(function () { });
+    }).catch(function () { try { var x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#e9ecef'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#334155'; x.font = '700 ' + Math.round(cv.width / 20) + 'px Cairo, sans-serif'; x.textAlign = 'center'; x.fillText(window.__mapLimited ? 'ضغط على بيانات الخريطة، جرّب كمان شوية' : 'تعذر تحميل بيانات الخريطة، جرّب تاني', cv.width / 2, cv.height / 2); } catch (e) { } });
   }
   window.__premRedraw = function () { var c = document.getElementById('mPlot'), it = window.__premSel; if (c && it) plotDraw(it, c); };
   window.premBar = function () { var wrap = document.getElementById('mWrap'); if (!wrap || document.getElementById('mBar')) return; var bar = document.createElement('div'); bar.id = 'mBar'; bar.style.cssText = 'display:none;flex-wrap:wrap;gap:6px;margin:0 0 8px 0;justify-content:flex-start'; bar.innerHTML = '<button type="button" onclick="premOv(1,\'map\')" style="' + B2 + ';padding:6px 10px">على الخريطة</button><button type="button" onclick="premOv(1,\'plan\')" style="' + B2 + ';padding:6px 10px">رسم المخطط</button><button type="button" onclick="premOv(0)" style="' + B2 + ';padding:6px 10px">✕ الخريطة العامة</button>'; wrap.parentNode.insertBefore(bar, wrap); };
