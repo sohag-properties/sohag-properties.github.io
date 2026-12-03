@@ -96,12 +96,13 @@
   function css() {
     if (document.getElementById('ccCss')) return;
     var st = document.createElement('style'); st.id = 'ccCss';
-    st.textContent = '#compCoStrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;grid-column:1/-1}'
+    st.textContent = '#compCoStrip{grid-column:1/-1}'
+      + '#compCoStrip .cc-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px}'
       + '#compCoStrip .cc-co{flex:0 0 150px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:14px 10px;text-align:center;cursor:pointer;box-shadow:0 1px 4px #0f172a12}'
       + '#compCoStrip .cc-co .ic{width:56px;height:56px;margin:0 auto 8px;border-radius:16px;background:#0b1626;border:1.5px solid #c9a24a;display:flex;align-items:center;justify-content:center;font-size:27px}'
       + '#compCoStrip .cc-co .nm{font-weight:900;font-size:13px;color:#0f2557;line-height:1.6}'
       + '#compCoStrip .cc-co .ct{font-size:10.5px;font-weight:800;color:#94a3b8;margin-top:3px}'
-      + '#compCoStrip .cc-sum{flex:0 0 100%;font-size:11px;font-weight:800;color:#64748b;padding:0 2px 2px}'
+      + '#compCoStrip .cc-sum{font-size:11px;font-weight:800;color:#64748b;padding:0 2px 6px}'
       + '#compCoOv{position:fixed;inset:0;z-index:9997;background:#0b1626;overflow:auto;direction:rtl;color:#fff;font-family:inherit}'
       + '#compCoOv .hd{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;padding:14px}'
       + '#compCoOv .hd .t{font-weight:900;font-size:19px;color:#e6c36a}'
@@ -144,12 +145,12 @@
     var totalUnits = 0, withUnits = 0;
     ITEMS.forEach(function (it) { var n = (byKey[it.key] || []).length; totalUnits += n; if (n) withUnits++; });
     var s = document.createElement('div'); s.id = 'compCoStrip';
-    s.innerHTML = '<div class="cc-sum">' + totalUnits + ' وحدة منشورة في ' + withUnits + ' كمبوند من ' + ITEMS.length + ' — العدّ محسوب من الوحدات المنشورة (مننا ومن طلبات العملاء بعد الموافقة والنشر)</div>'
+    s.innerHTML = '<div class="cc-sum">' + totalUnits + ' وحدة منشورة في ' + withUnits + ' كمبوند من ' + ITEMS.length + ' — العدّ محسوب من الوحدات المنشورة (مننا ومن طلبات العملاء بعد الموافقة والنشر)</div><div class="cc-row">'
       + COS.map(function (c) {
         var cu = 0, cc = 0;
         c.items.forEach(function (it) { var n = (byKey[it.key] || []).length; cu += n; if (n) cc++; });
         return '<div class="cc-co" onclick="window.__compCo(\'' + c.id + '\')"><div class="ic">' + c.logo + '</div><div class="nm">' + c.name + '</div><div class="ct">' + cu + ' وحدة · ' + cc + ' من ' + c.items.length + ' كمبوند</div></div>';
-      }).join('');
+      }).join('') + '</div>';
     return s;
   }
   function compoundsActive() { var t = document.getElementById('tab-compounds'); return !!(t && t.classList.contains('bg-gold-500')); }
