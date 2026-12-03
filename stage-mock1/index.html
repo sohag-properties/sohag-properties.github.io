@@ -200,7 +200,7 @@ var d=new Date(),t='سوهاج الجديدة • '+(id||'زائر')+' • '+d.g
 var box=ge('protectMark');if(!box)return;var h='';for(var r=0;r<14;r++){for(var c=0;c<4;c++){h+='<span style="position:absolute;left:'+(c*30-8+(r%2)*15)+'%;top:'+(r*9)+'%;transform:rotate(-24deg);white-space:nowrap;font:800 12px sans-serif;color:rgba(128,128,128,.17)">'+t+'</span>'}}box.innerHTML=h}
 var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set true to restore */ if(SHOW_TILE_MARK)mark();})();</script>
 <div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">مرحباً بكم في بوابة مصر للعقارات</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
-<script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);return;}localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}
+<script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);return;}}catch(e){}
 var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
 var started=false,closed=false,justStarted=false,va=null;
 var hint=document.createElement('div');hint.textContent='المس الشاشة لتشغيل الصوت';hint.style.cssText='color:#94a3b8;font-size:12px;font-weight:700;display:none';el.appendChild(hint);
@@ -208,7 +208,7 @@ function tts(){try{var u=new SpeechSynthesisUtterance(G_TXT);u.lang='ar-EG';u.ra
 function voice(){try{va=new Audio('audio/intro_app_calm.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){tts();});}catch(e){tts();}}
 function start(){if(started)return;started=true;hint.style.display='none';voice();setTimeout(done,SPLASH_MS);}
 window.__stageSplashStop=function(){try{if(va)va.pause();}catch(e){}};
-function done(){if(closed)return;closed=true;window.__stageSplashStop();try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
+function done(){if(closed)return;closed=true;try{localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}window.__stageSplashStop();try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
 setTimeout(function(){if(started)return;try{var a=new Audio('audio/intro_app_calm.mp3');var p=a.play();if(p&&p.then){p.then(function(){if(started)return;started=true;va=a;setTimeout(done,SPLASH_MS);}).catch(function(){hint.style.display='block';});}else{started=true;va=a;setTimeout(done,SPLASH_MS);}}catch(e){hint.style.display='block';}},300);
 el.addEventListener('pointerdown',function(){if(!started){start();justStarted=true;setTimeout(function(){justStarted=false;},500);}});
 el.addEventListener('click',function(){if(started&&!justStarted)done();});
@@ -6421,7 +6421,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=6"></script><script src="stage-voice.js?v=3"></script>
+<script src="stage-sync.js?v=7"></script><script src="stage-voice.js?v=3"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
