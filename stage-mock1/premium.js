@@ -568,6 +568,7 @@
       '@keyframes pcShine{from{transform:translateX(-160%) skewX(-20deg)}to{transform:translateX(320%) skewX(-20deg)}}' +
       '@keyframes pcGlow{0%,100%{box-shadow:0 0 10px 0 #c9a24a44}50%{box-shadow:0 0 26px 4px #e6c36a99}}' +
       '#mCard{position:relative;overflow:hidden;align-items:center;gap:12px;padding:10px 14px;margin:0 0 8px 0;border-radius:14px;background:linear-gradient(135deg,#1d3354,#0e1b2e);border:1px solid #c9a24a;color:#fff;animation:pcIn 1.1s cubic-bezier(.2,.8,.2,1) both,pcGlow 2.4s .9s 2}' +
+      '#pcAr{display:inline-block;animation:pcArIn .9s cubic-bezier(.2,.8,.2,1) both}@keyframes pcArIn{0%{transform:scale(1.35);text-shadow:0 0 18px #e6c36acc}100%{transform:scale(1);text-shadow:0 0 0 #e6c36a00}}' +
       '#mCard::after{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,#e6c36a44,transparent);animation:pcShine 1.8s .7s 2 both;pointer-events:none}' +
       '#mCard .pcN{font-size:34px;font-weight:900;color:#e6c36a;line-height:1;min-width:56px;text-align:center;animation:pcPop 1.1s .25s both}' +
       '#mCard .pcT{flex:1;min-width:0}#mCard .pcA{font-size:12px;color:#cbd5e1;animation:pcSlide .9s .5s both}#mCard .pcR{font-size:20px;font-weight:900;margin-top:2px;animation:pcSlide .9s .75s both}' +

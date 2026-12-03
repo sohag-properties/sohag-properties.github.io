@@ -278,3 +278,6 @@
 
 ## 2026-12-04 01:13 v85 (premium.js v172) area counter removed (owner/parent order)
 - Plot card area count-up animation removed; the final CAD area shows from the first frame (the count-up produced wrong numbers like 429/350 in captures). Backup /tmp/premium_v171_backup.js.
+
+## 2026-12-04 01:16 v86 (premium.js v173) area shows final value with a scale/glow-in effect (owner: "خليها تظهر بمؤثر حركي")
+- Final area text is in the DOM from frame 0; only a 0.9 s scale+glow animation on #pcAr (no count-up, no opacity change). Backup /tmp/premium_v172_backup.js.
