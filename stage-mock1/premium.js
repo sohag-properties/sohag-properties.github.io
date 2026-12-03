@@ -41,7 +41,7 @@
   window.pmBackBtn = function () { if (pmStack.length > 0) { try { history.back(); } catch (e) { } } else window.premClose(); };
   window.addEventListener('popstate', function (e) { pmBack(e); });
   function fmt(s) { s = Math.max(0, s); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return d + ' يوم ' + h + ' ساعة ' + mi + ' دقيقة ' + se + ' ثانية'; }
-  window.premOpen = function () { window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; pmReset(); if (tok && me) return dash(); landing(); };
+  window.premOpen = function () { window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; pmReset(); if (tok && me) { dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},400); return; } landing(); };
 
   /* Premium landing: animated entrance + animated example under each upcoming service. CSS only, no network. Examples show masked (blurred) placeholders, no real plot id or area. */
   function premCss() { if (document.getElementById('premAnimCss')) return; var st = document.createElement('style'); st.id = 'premAnimCss'; st.textContent =
@@ -125,7 +125,7 @@
   }
   window.premLogin = function () {
     var u = document.getElementById('pu').value, p = document.getElementById('pp').value; msg('...', true);
-    rpc('prem_login_v2', { p_username: u, p_password: p, p_device: dev() }).then(function (r) { if (r.error) { var e = new Error(ERR[r.error] || 'حصل خطأ'); e.code = r.error; throw e; } tok = r.token; offset = new Date(r.server_now).getTime() - Date.now(); try { sessionStorage.setItem('prem_tok', tok); } catch (e) { } return rpc('prem_me', { p_token: tok }); }).then(function (m) { me = m; dash(); }).catch(function (e) { msg(e.message); });
+    rpc('prem_login_v2', { p_username: u, p_password: p, p_device: dev() }).then(function (r) { if (r.error) { var e = new Error(ERR[r.error] || 'حصل خطأ'); e.code = r.error; throw e; } tok = r.token; offset = new Date(r.server_now).getTime() - Date.now(); try { sessionStorage.setItem('prem_tok', tok); } catch (e) { } return rpc('prem_me', { p_token: tok }); }).then(function (m) { me = m; dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},500); }).catch(function (e) { msg(e.message); });
   };
   function out(why) { clearInterval(timer); if (tok) rpc('prem_logout', { p_token: tok }).catch(function () { }); tok = null; me = null; try { sessionStorage.removeItem('prem_tok'); } catch (e) { } landing(); if (why) msg(why); }
   window.premLogout = function () { out(); };
@@ -1182,3 +1182,5 @@
 
 ;window.premEye=function(){var i=document.getElementById('pp'),b=document.getElementById('ppEye');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';b.style.color=show?'#fff':'#c9a24a';b.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');};
 ;window.premPlotMode=function(m){window.__premMode=m;var c=document.getElementById('mPlot');if(c&&window.__premSel){c.getContext('2d').clearRect(0,0,c.width,c.height);window.__premRedraw&&window.__premRedraw();}var a=document.getElementById('mvPlan'),b=document.getElementById('mvMap');if(a&&b){a.style.outline=m==='plan'?'2px solid #e6c36a':'none';b.style.outline=m==='map'?'2px solid #e6c36a':'none';}};
+;window.premDeepLink=function(){var h=(location.hash||'').replace(/^#/,'');var m=/^h8([a-d])(?:\/(\d{1,3}))?$/i.exec(h);if(!m)return false;var z='بيت الوطن الحي الثامن - بلوك '+m[1].toUpperCase(),n=m[2]||'';window.premGoZone(0,z);if(n){setTimeout(function(){var i=document.getElementById('mN');if(i){i.value=n;try{window.premMapFind();}catch(e){}}},2600);}return true;};
+;setTimeout(function(){try{if(/^h8[a-d]/i.test(location.hash||'')&&window.premOpen){window.premOpen();}}catch(e){}},1200);
