@@ -296,7 +296,8 @@ function render() {
   const pages = {
     home: pageHome, stages: pageStages, timetable: pageTimetable, teachers: pageTeachers,
     notices: pageNotices, students: pageStudents, attendance: pageAttendance, grades: pageGrades,
-    finance: pageFinance, more: pageMore, settings: pageSettings, teacher: pageTeacherHome
+    finance: pageFinance, more: pageMore, settings: pageSettings, teacher: pageTeacherHome,
+    parent: pageParent, bus: pageBus, log: pageLog, staff: pageStaff, accounts: pageAccounts
   };
   const fn = pages[route.page] || pageHome;
   const app = $('#app');
