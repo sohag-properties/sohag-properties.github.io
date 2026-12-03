@@ -990,7 +990,6 @@
   var PM_KENAN_SLIDES = [
     ['img/kenan/p1.jpg', 'المخطط العام للمشروع'],
     ['img/kenan/p2.jpg', 'توزيع الأحياء'],
-    ['img/kenan/p3.jpg', 'خريطة الموقع والطرق المحيطة'],
     ['img/kenan/k1.jpg', 'واجهة المشروع'],
     ['img/kenan/k2.jpg', 'المبنى من الشارع'],
     ['img/kenan/k3.jpg', 'البلكونة — منظر على الحديقة'],
@@ -1018,7 +1017,7 @@
     var NEAR = ['طريق سوهاج / القاهرة الغربي', 'الحزام الأخضر', 'ميدان ابني', 'منطقة الخدمات', 'جامعة سوهاج', 'جامعة الأزهر', 'مستشفى مبرة', 'مجمع البنوك', 'مدارس دولية', 'مطار سوهاج الدولي', 'مجمع سكني تابع للوزارة'];
     var slides = PM_KENAN_SLIDES.map(function (g, i) {
       return '<div data-ks="' + i + '" style="flex:0 0 100%;scroll-snap-align:start">' +
-        '<img src="' + g[0] + '" alt="' + esc(g[1]) + '"' + (i > 2 ? ' loading="lazy"' : '') + ' onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;height:232px;object-fit:contain;background:#0b1626;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
+        '<img src="' + g[0] + '" alt="' + esc(g[1]) + '"' + (i > 2 ? ' loading="lazy"' : '') + ' onclick="pmZoom(\'' + g[0] + '\',\'' + esc(g[1]) + '\')" style="width:100%;height:200px;object-fit:cover;background:#0b1626;border-radius:12px;border:1px solid #c9a24a66;display:block">' +
         '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;min-height:16px">' + g[1] + '</div></div>';
     }).join('');
     var dots = PM_KENAN_SLIDES.map(function (g, i) {
