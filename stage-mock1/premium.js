@@ -996,6 +996,7 @@
     ['img/kenan/k4.jpg', 'منظر من البلكونة']
   ];
   window.pmKDots = function (i) {
+    var lg = document.getElementById('pmKLeg'); if (lg) lg.style.display = (i === 1) ? 'block' : 'none';
     var d = document.querySelectorAll('#pmKDots span');
     for (var k = 0; k < d.length; k++) { d[k].style.background = (k === i) ? '#e6c36a' : '#3b4a63'; d[k].style.width = (k === i) ? '18px' : '7px'; }
   };
@@ -1070,7 +1071,7 @@
       '<div style="' + C + '"><div style="' + HR + '">صور المشروع</div>' +
       '<div id="pmKSl" dir="ltr" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;scrollbar-width:none;border-radius:12px">' + slides + '</div>' +
       '<div id="pmKDots" style="text-align:center;margin-top:9px;line-height:1">' + dots + '</div>' +
-      '<div style="text-align:center;margin-top:8px">' + chip('فيلات', '#d9bd85') + chip('بارك', '#e8aebd') + chip('شرق', '#8fbf6a') + chip('جنوب', '#9c5b48') + '</div>' +
+      '<div id="pmKLeg" style="text-align:center;margin-top:8px;display:none">' + chip('فيلات', '#d9bd85') + chip('بارك', '#e8aebd') + chip('شرق', '#8fbf6a') + chip('جنوب', '#9c5b48') + '</div>' +
       '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">اسحب لليسار أو اضغط النقط — اضغط أي صورة تشوفها بحجمها الكامل</div>' +
       '</div>' +
 
