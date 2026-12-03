@@ -220,8 +220,59 @@ function mark(){var id='';try{id=(localStorage.getItem('sohag_vid')||'').slice(-
 var d=new Date(),t='سوهاج الجديدة • '+(id||'زائر')+' • '+d.getDate()+'/'+(d.getMonth()+1);
 var box=ge('protectMark');if(!box)return;var h='';for(var r=0;r<14;r++){for(var c=0;c<4;c++){h+='<span style="position:absolute;left:'+(c*30-8+(r%2)*15)+'%;top:'+(r*9)+'%;transform:rotate(-24deg);white-space:nowrap;font:800 12px sans-serif;color:rgba(128,128,128,.17)">'+t+'</span>'}}box.innerHTML=h}
 var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set true to restore */ if(SHOW_TILE_MARK)mark();})();</script>
+<style id="gateCss">
+#stageGate{position:fixed;inset:0;z-index:99998;background:radial-gradient(120% 90% at 50% 0%,#14284a 0%,#0b1626 65%);direction:rtl;overflow:auto;display:none}
+#stageGate .wrap{max-width:520px;margin:0 auto;padding:26px 16px 48px}
+#stageGate h1{margin:14px 0 6px;text-align:center;font-size:21px;font-weight:900;color:#e6c36a}
+#stageGate .sub{text-align:center;font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:18px}
+#stageGate .sgRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.sgCard{background:linear-gradient(160deg,#162b4d,#0f1f38);border:1.5px solid #c9a24a88;border-radius:22px;padding:18px 12px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;box-shadow:0 8px 28px #0006;animation:sgUp .8s both}
+.sgCard.w{grid-column:1/-1}
+.sgCard .ic{font-size:34px}
+.sgCard b{font-size:17px;font-weight:900;color:#fff}
+.sgCard span{font-size:12px;color:#94a3b8;font-weight:700;min-height:18px}
+.sgGo{margin-top:6px;width:100%;border:0;border-radius:14px;padding:11px;font:900 14px Cairo,sans-serif;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;cursor:pointer}
+.sgGo.off{background:#1d3354;color:#e6c36a;border:1px solid #c9a24a66}
+#sgSoon{position:fixed;inset:0;z-index:99999;background:#0b1626ee;display:none;align-items:center;justify-content:center;padding:24px;direction:rtl}
+#sgSoon.on{display:flex}
+#sgSoon .box{background:#13233b;border:1.5px solid #c9a24a;border-radius:22px;padding:24px 20px;max-width:340px;text-align:center}
+#sgSoon h2{margin:0 0 8px;color:#e6c36a;font-size:18px}
+#sgSoon p{margin:0 0 14px;color:#cbd5e1;font-size:13px;line-height:1.9}
+#stageEnter{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(120% 100% at 50% 30%,#13263f 0%,#0b1626 70%);direction:rtl;text-align:center;padding:24px}
+#stageEnter .lg{width:132px;height:132px;border-radius:30px;box-shadow:0 0 0 3px #e6c36a,0 0 50px #e6c36a88;animation:sgFly 2.4s cubic-bezier(.6,.0,.3,1) both}
+#stageEnter .tt{color:#e6c36a;font-weight:900;font-size:21px;line-height:1.7;animation:sgUp 1s .4s both}
+@keyframes sgFly{0%{transform:scale(.6) translateY(10px) rotate(-8deg);opacity:0}15%{opacity:1}35%{transform:scale(1.25) translateY(-20px) rotate(-6deg)}70%{transform:scale(.9) translateY(10px) rotate(6deg)}100%{transform:scale(1.5) translateY(-4px) rotate(0)}}
+@keyframes sgUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+</style>
+<div id="stageGate">
+  <div class="wrap">
+    <h1>تطبيق مصر للعقارات</h1>
+    <div class="sub">اختار القسم اللي عايز تدخله</div>
+    <div class="sgRow">
+      <div class="sgCard"><div class="ic">🏛️</div><b>سوهاج المدينة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('سوهاج المدينة')">دخول</button></div>
+      <div class="sgCard"><div class="ic">🏙️</div><b>سوهاج الجديدة</b><span>المدينة</span><button class="sgGo" onclick="sgEnterNew()">دخول</button></div>
+    </div>
+    <div class="sgRow"><div class="sgCard w"><div class="ic">🌆</div><b>المدن الجديدة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('المدن الجديدة')">دخول</button></div></div>
+  </div>
+</div>
+<div id="sgSoon"><div class="box"><h2 id="sgSoonT"></h2><p>الواجهة الخارجية جاهزة. الأقسام الداخلية بتتضاف في مرحلة جاية.</p><button class="sgGo" onclick="document.getElementById('sgSoon').classList.remove('on')">رجوع</button></div></div>
+<div id="stageEnter"><img class="lg" src="icon-192.png" alt="شعار التطبيق"><div class="tt">مرحباً بكم في قسم سوهاج الجديدة</div></div>
+<script>
+var N_TXT='مرحباً بكم في قسم سوهاج الجديدة';
+function sgSoonFn(n){document.getElementById('sgSoonT').textContent=n;document.getElementById('sgSoon').classList.add('on');}
+function sgTts(){try{var u=new SpeechSynthesisUtterance(N_TXT);u.lang='ar-EG';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function sgEnterNew(){
+  var e=document.getElementById('stageEnter');e.style.display='flex';
+  try{window.__stageSplashStop();}catch(e){}
+  try{var a=new Audio('audio/newsohag_intro.mp3');e._a=a;a.onerror=sgTts;var p=a.play();if(p&&p.catch)p.catch(sgTts);}catch(e2){sgTts();}
+  var hide=function(){if(e._h)return;e._h=1;try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}e.style.display='none';var g=document.getElementById('stageGate');if(g)g.remove();try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}};
+  e.addEventListener('click',hide,{once:true});
+  setTimeout(hide,4400);
+}
+window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(g)g.style.display='block';};
+</script>
 <div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">مرحباً بكم في بوابة مصر للعقارات</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
-<script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);return;}}catch(e){}
+<script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);try{var g=Number(localStorage.getItem('sohag_gate_ts')||0);if(Date.now()-g>=30*60*1000&&window.__stageGateShow)window.__stageGateShow();}catch(e2){}return;}}catch(e){}
 var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
 var started=false,closed=false,justStarted=false,va=null;
 var hint=document.createElement('div');hint.textContent='المس الشاشة لتشغيل الصوت';hint.style.cssText='color:#94a3b8;font-size:12px;font-weight:700;display:none';el.appendChild(hint);
@@ -229,7 +280,7 @@ function tts(){try{var u=new SpeechSynthesisUtterance(G_TXT);u.lang='ar-EG';u.ra
 function voice(){try{va=new Audio('audio/intro_app_calm.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){tts();});}catch(e){tts();}}
 function start(){if(started)return;started=true;hint.style.display='none';voice();setTimeout(done,SPLASH_MS);}
 window.__stageSplashStop=function(){try{if(va)va.pause();}catch(e){}};
-function done(){if(closed)return;closed=true;try{localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}window.__stageSplashStop();try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
+function done(){if(closed)return;closed=true;try{localStorage.setItem('sohag_splash_ts',String(Date.now()));}catch(e){}window.__stageSplashStop();try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);try{if(window.__stageGateShow)window.__stageGateShow();}catch(e){}},500);}
 setTimeout(function(){if(started)return;try{var a=new Audio('audio/intro_app_calm.mp3');var p=a.play();if(p&&p.then){p.then(function(){if(started)return;started=true;va=a;setTimeout(done,SPLASH_MS);}).catch(function(){hint.style.display='block';});}else{started=true;va=a;setTimeout(done,SPLASH_MS);}}catch(e){hint.style.display='block';}},300);
 el.addEventListener('pointerdown',function(){if(!started){start();justStarted=true;setTimeout(function(){justStarted=false;},500);}});
 el.addEventListener('click',function(){if(started&&!justStarted)done();});
@@ -6447,11 +6498,11 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=14"></script><script src="stage-voice.js?v=4"></script><script src="compco.js?v=2"></script>
+<script src="stage-sync.js?v=14"></script><script src="stage-voice.js?v=5"></script><script src="compco.js?v=2"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
-<script src="companies.js?v=10"></script>
+<script src="companies.js?v=11"></script>
 <script src="installments.js?v=10"></script><script src="imgreview.js?v=2"></script>
 <script src="adminar.js?v=2"></script>
 <script src="numhint.js?v=1"></script>

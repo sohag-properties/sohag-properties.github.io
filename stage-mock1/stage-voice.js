@@ -1,11 +1,11 @@
-/* staging only: unified entrance for every section — same entrance sound (intro_app_calm) and same animated motion as the app entrance, with a logo per section. Falls back to browser Arabic voice; never blocks the section. One intro audio at a time. */
+/* staging only: spoken welcome per section with its own recorded voice (audio/sec_<section>.mp3), same entrance motion and a logo per section. Falls back to the browser Arabic voice reading the section name; never blocks the section. One intro audio at a time: any previous audio (splash or another section) is stopped first. */
 (function(){
   var A=null,last=0;
-  var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
   var T={latest:'أحدث العروض',lands:'الأراضي',apartments:'الوحدات السكنية',compounds:'وحدات الكمبوندات',houses:'المنازل والفيلات',malls:'المولات التجارية',factories:'المصانع والمخازن',citymap:'خريطة مدينة سوهاج الجديدة',news:'أخبار الجهاز',opportunity:'الفرص',companies:'الشركات داخل المدينة',installments:'الوحدات السكنية بالتقسيط',wholesale:'سوق الجملة',premium:'الخدمات الذهبية'};
   var LOGO={latest:'🔥',lands:'🗺️',apartments:'🏢',compounds:'🏘️',houses:'🏠',malls:'🏬',factories:'🏭',citymap:'🗺️',news:'📰',opportunity:'⚡',companies:'🏢',installments:'🏢',wholesale:'🏪',premium:'👑'};
   function sentence(k){
     if(k==='citymap')return 'مرحباً بكم في خريطة مدينة سوهاج الجديدة';
+    if(k==='wholesale')return 'مرحباً بكم في سوق الجملة';
     if(k==='premium')return 'مرحباً بكم في الخدمات الذهبية';
     return 'مرحباً بكم في قسم '+T[k];
   }
@@ -28,25 +28,47 @@
     try{if(window.__stageSplashStop)window.__stageSplashStop();}catch(e){}
   }
   function tts(text){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';s.speak(u);}catch(e){}}
-  /* same entrance sound everywhere; overlay text/logo change per section */
-  function play(k){
+  /* every section has its own recorded welcome: audio/sec_<key>.mp3 (الخدمات الذهبية: intro_prime_calm، شركة أمان: co_3) */
+  function play(k,file,ov){
     var n=Date.now();if(n-last<800)return;last=n;
     stopOthers();
-    showOv(sentence(k),LOGO[k]);
+    var text=sentence(k);
+    if(ov)showOv(text,LOGO[k]);
     try{
-      var a=new Audio('audio/intro_app_calm.mp3');A=a;
-      a.onerror=function(){tts(G_TXT)};
-      var p=a.play();if(p&&p.catch)p.catch(function(){tts(G_TXT)});
-    }catch(e){tts(G_TXT)}
+      var a=new Audio('audio/'+(file||('sec_'+k))+'.mp3');A=a;
+      a.onerror=function(){tts(text)};
+      var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
+    }catch(e){tts(text)}
+  }
+  function playCo(name){
+    var n=Date.now();if(n-last<800)return;last=n;
+    stopOthers();
+    var isAman=name==='شركة أمان للتطوير العقاري';
+    var text='مرحباً بكم في '+(name||'الشركة');
+    if(isAman){
+      try{
+        var a=new Audio('audio/co_3.mp3');A=a;
+        a.onerror=function(){tts(text)};
+        var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
+      }catch(e){tts(text)}
+    }else{tts(text);}
   }
   function gesture(){try{return navigator.userActivation?navigator.userActivation.isActive:true}catch(e){return true}}
-  function wrap(name,fn){var o=window[name];if(typeof o!=='function'||o.__sv)return;var w=function(){var r=o.apply(this,arguments);try{if(gesture())fn.apply(null,arguments)}catch(e){}return r};w.__sv=1;window[name]=w;}
+  function wrap(name,fn){var o=window[name];if(typeof o!=='function'||o.__sv)return;var w=function(){var r=o.apply(this,arguments);try{if(gesture())fn.apply(null,arguments)}catch(e){}return r};w.__sv=1;window[name]=w;try{var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){if(bs[i].onclick===o)bs[i].onclick=w;}}catch(e){}}
   function init(){
     wrap('switchTab',function(tab){if(T[tab]&&tab!==undefined)play(tab)});
     wrap('coOpen',function(){play('companies')});
     wrap('instOpen',function(){play('installments')});
     wrap('wsOpen',function(){play('wholesale')});
     wrap('premOpen',function(){play('premium')});
+    wrap('coIntro',function(i){setTimeout(function(){
+      var name='';
+      try{
+        var o=document.getElementById('coIntro'),d=o&&o.querySelectorAll('div');
+        if(d)for(var j=0;j<d.length;j++){if(d[j].children.length===0&&d[j].textContent.trim().length>4){name=d[j].textContent.trim();break}}
+      }catch(e){}
+      playCo(name);
+    },0)});
   }
   addEventListener('load',function(){setTimeout(init,3000)});
 })();
