@@ -201,7 +201,7 @@
     function prepCad(dd) { var ff = (dd.f || []).map(function (r) { var p2 = [], x = 0, y = 0; for (var i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p2.push(x / 10, y / 10); } return p2; }); var tt = (dd.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10 }; }); return { f: ff, t: tt }; }
     function cadLoad(k) { if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return; cadLoading[k] = 1; window.SPMapGet('c/' + k + '.json').then(function (dd) { cadChunks[k] = prepCad(dd); cadLoading[k] = 0; draw(); }).catch(function () { cadChunks[k] = { f: [], t: [] }; cadLoading[k] = 0; }); }
     var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; draw(); }).catch(function () {}); }
-    var ZN_SHOW = { 'كمبوند جاردن سيتي ٤': 1, 'سوق الجملة': 1 }; /* طلب المالك ٣ ديسمبر ٨:٤٦ص: إظهار المنطقتين دول بس على الخريطة الذهبية — جاردن سيتي ٤ بحدود الكاد المؤكدة وسوق الجملة بحدود نقطتيه على شكل الكاد */
+    var ZN_SHOW = {}; /* طلب المالك ٣ ديسمبر ٣:٣٩م: إخفاء كل المناطق (منها جاردن سيتي ٤ وسوق الجملة) لحد ما يخلص معايرة المناطق الناقصة والتصنيف الداخلي — إخفاء مش مسح، البيانات موجودة */
     var ZZ = ((D && D.zo) || []).filter(function (z) { return ZN_SHOW[z.n] && z.P && z.P.length > 2; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
     var haveN = {}; areas.forEach(function (a) { haveN[a.name] = 1; });
