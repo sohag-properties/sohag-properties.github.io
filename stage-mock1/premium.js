@@ -379,7 +379,7 @@
     var cv = box.querySelector('#mSatC'), dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth || 340, H = 320; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     var ctx = cv.getContext('2d'), K = 111320, c0 = Math.cos(26.4 * Math.PI / 180);
     /* per-area satellite placement fixes, measured against Esri imagery (owner-approved areas only): CAD block offset in ground meters (du=east, dv=north). مجاورة 34 measured 2026-12-02 across 4 built plots: drawn ~3m W and ~8m N of reality; per-plot residual up to ~3m from duplicated/shifted CAD polys in this block. */
-    var SATFIX = { 'مجاورة 34': { du: 3, dv: -8 }, 'منطقة الـ 127 فدان': { du: 6, dv: -6 } };
+    var SATFIX = { 'مجاورة 34': { du: 3, dv: -8 } };
     function c2ll(x, y) { var xx = x - F.mx, yy = y - F.my, u = F.A * xx - F.B * yy + F.mu, v = F.B * xx + F.A * yy + F.mv, fx = SATFIX[it.area]; if (fx) { u += fx.du; v += fx.dv; } return [31.66 + u / (K * c0), 26.4 + v / K]; }
     function mx(lon, z) { return (lon + 180) / 360 * Math.pow(2, z) * 256; } function my(lat, z) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z) * 256; }
     function inside(x, y, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; }
