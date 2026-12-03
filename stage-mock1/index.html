@@ -415,7 +415,8 @@ setTimeout(done,6500);})();</script>
           <button type="button" onclick="switchTab('houses')" id="tab-houses" data-section-key="houses" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-house-chimney text-gold-400"></i> المنازل والفيلات
           </button>
-          <button type="button" onclick="switchTab('malls')" id="tab-malls" data-section-key="malls" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+          <!-- v19: المولات مخفية مؤقتًا بطلب المالك 2026-12-03 ("المولات مش هيبقى لها مكان في الأبليكيشن دلوقتي") — مخفية مش محذوفة -->
+          <button type="button" style="display:none" onclick="switchTab('malls')" id="tab-malls" data-section-key="malls" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية
           </button>
           <button type="button" onclick="wsOpen()" id="tab-wholesale" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
@@ -457,7 +458,7 @@ setTimeout(done,6500);})();</script>
               <button type="button" data-section-key="apartments" onclick="selectSectionFromDrawer('apartments')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-building text-gold-400"></i> الوحدات السكنية</button>
               <button type="button" data-section-key="compounds" onclick="selectSectionFromDrawer('compounds')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-city text-gold-400"></i> وحدات الكمبوندات</button>
               <button type="button" data-section-key="houses" onclick="selectSectionFromDrawer('houses')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-house-chimney text-gold-400"></i> المنازل والفيلات</button>
-              <button type="button" data-section-key="malls" onclick="selectSectionFromDrawer('malls')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية</button>
+              <button type="button" style="display:none" data-section-key="malls" onclick="selectSectionFromDrawer('malls')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية</button>
               <button type="button" data-section-key="factories" onclick="selectSectionFromDrawer('factories')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن</button>
               <button type="button" data-section-key="citymap" onclick="selectSectionFromDrawer('citymap')" class="section-managed-el bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-map"></i> خريطة المدينة</button>
               <button type="button" data-section-key="landmarks" onclick="selectSectionFromDrawer('landmarks')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-landmark text-gold-400"></i> المعالم</button>
@@ -6444,7 +6445,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=11"></script><script src="stage-voice.js?v=4"></script><script src="compco.js?v=2"></script>
+<script src="stage-sync.js?v=12"></script><script src="stage-voice.js?v=4"></script><script src="compco.js?v=2"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
