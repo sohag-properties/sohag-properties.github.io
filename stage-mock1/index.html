@@ -6388,12 +6388,16 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=117"></script>
+<script src="premium.js?v=118"></script>
 <style id="stage-topicons">
+/* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
+#hdrTrio{box-sizing:border-box}
+#hdrTrio #coBtn,#hdrTrio #instTopBtn{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;height:56px!important;border-radius:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:13px!important;font-weight:900!important;padding:6px 8px!important;white-space:normal!important;overflow:hidden!important}
+#hdrTrio #tab-opportunity{flex:0 0 auto!important;width:64px!important;height:46px!important;align-self:center!important;border-radius:12px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:11px!important;font-weight:900!important;padding:4px!important;white-space:normal!important}
 /* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
-#premBtn,#coBtn,#tab-opportunity,button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
+button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:11px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
 button[onclick="toggleThemePaletteDropdown()"] span.hidden,button[onclick="openDemandAlertModal()"] span{display:inline!important}
-#tab-opportunity i,button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDropdown()"] i,nav .tab-btn i,nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:18px!important;margin:0!important}
+button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDropdown()"] i,nav .tab-btn i,nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:18px!important;margin:0!important}
 nav button[onclick="toggleFlexibleMenuDrawer()"] #flexMenuChevron{display:none!important}
 nav .no-scrollbar{display:contents!important}
 nav>div:not(#flexibleMenuDrawer){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;padding-top:8px!important;padding-bottom:8px!important}
@@ -6414,14 +6418,15 @@ header button[onclick="openDemandAlertModal()"],header button[onclick="toggleThe
 nav.ic-closed button[onclick="toggleFlexibleMenuDrawer()"]{width:auto!important;min-width:0!important;max-width:none!important;aspect-ratio:auto!important;height:44px!important;flex-direction:row!important;padding:6px 14px!important;font-size:12px!important;gap:8px!important;overflow:visible!important}
 header button[onclick="openDemandAlertModal()"] span,header button[onclick="toggleThemePaletteDropdown()"] span.hidden{display:none!important}
 header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-height:48px!important;font-size:13px!important;justify-content:center!important}
-header .relative{display:flex!important}
+header div.relative{display:flex!important}
+header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=4"></script><script src="stage-voice.js?v=3"></script>
+<script src="stage-sync.js?v=5"></script><script src="stage-voice.js?v=3"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
 <script src="companies.js?v=10"></script>
-<script src="installments.js?v=9"></script><script src="imgreview.js?v=2"></script>
+<script src="installments.js?v=10"></script><script src="imgreview.js?v=2"></script>
 <script src="adminar.js?v=2"></script>
 <script src="numhint.js?v=1"></script>
 <script src="wholesale.js?v=19"></script>

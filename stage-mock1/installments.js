@@ -419,10 +419,17 @@
     function add() {
       if (document.getElementById('instTopBtn')) return true;
       var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return false;
+      var co = document.getElementById('coBtn'); if (!co) return false;
+      var trio = document.getElementById('hdrTrio');
+      if (!trio) { trio = document.createElement('div'); trio.id = 'hdrTrio'; trio.style.cssText = 'display:flex;align-items:stretch;gap:8px;width:100%;box-sizing:border-box'; h.insertBefore(trio, h.firstChild); }
+      co.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;cursor:pointer';
+      trio.appendChild(co);
+      var opp = document.getElementById('tab-opportunity');
+      if (opp) { opp.className = 'opp-blink'; opp.style.cssText = 'background:#dc2626;color:#fff;border:0;cursor:pointer'; trio.appendChild(opp); }
       var b = document.createElement('button'); b.id = 'instTopBtn'; b.type = 'button'; b.onclick = function () { window.instOpen(); };
-      b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer';
+      b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;cursor:pointer';
       b.textContent = '🏢 وحدات سكنية بالتقسيط';
-      var co = document.getElementById('coBtn'); if (co && co.parentNode === h) co.insertAdjacentElement('afterend', b); else h.insertBefore(b, h.firstChild); return true;
+      trio.appendChild(b); return true;
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 300);
   })();
