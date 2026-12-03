@@ -188,6 +188,19 @@
     function px(lat, lon) { return [(lon - lon0) * kx, -(lat - lat0) * ky]; }
     areas.forEach(function (a) { a.m = a.p.map(function (q) { return px(q[1], q[2]); }); var cx = 0, cy = 0; a.m.forEach(function (m) { cx += m[0]; cy += m[1]; }); a.cx = cx / a.m.length; a.cy = cy / a.m.length; });
     pts.forEach(function (q) { q.m = px(q.lat, q.lon); }); var bnd = (D.boundary && D.boundary.p) ? D.boundary.p.map(function (q) { return px(q[0], q[1]); }) : null;
+    /* === staging v26: خريطة القمر الصناعي + خطوط الكاد + المناطق المسجلة مضيئة (طلب المالك ٣ ديسمبر ٤:٢١ص و٤:٢٥ص) === */
+    var CADA = 1.002321523391541e-05, CADB = 5.268545457499593e-08, CADC = 31.585974730202853, CADD = -4.738336019496432e-08, CADE = 9.025128577432734e-06, CADF = 26.309973641631284, CADDET = CADA * CADE - CADB * CADD;
+    function cad2lon(X, Y) { return CADA * X + CADB * Y + CADC; }
+    function cad2lat(X, Y) { return CADD * X + CADE * Y + CADF; }
+    function geo2cadX(lon, lat) { return ((lon - CADC) * CADE - CADB * (lat - CADF)) / CADDET; }
+    function geo2cadY(lon, lat) { return (CADA * (lat - CADF) - (lon - CADC) * CADD) / CADDET; }
+    function cadM(pts2) { var g0 = cad2lon(pts2[0], pts2[1]), g1 = cad2lat(pts2[0], pts2[1]); return px(g1, g0); }
+    var SAT = {};
+    function satGet(Z, tx, ty) { var k = Z + '/' + tx + '/' + ty; if (SAT[k]) return SAT[k].ok ? SAT[k].im : null; var im = new Image(); im.crossOrigin = 'anonymous'; SAT[k] = { im: im, ok: false }; im.onload = function () { SAT[k].ok = 1; draw(); }; im.onerror = function () { SAT[k] = { im: null, ok: true }; }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + ty + '/' + tx; return null; }
+    var cadChunks = {}, cadLoading = {}, litCells = {}, litLoading = {};
+    function prepCad(dd) { var ff = (dd.f || []).map(function (r) { var p2 = [], x = 0, y = 0; for (var i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p2.push(x / 10, y / 10); } return p2; }); var tt = (dd.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10 }; }); return { f: ff, t: tt }; }
+    function cadLoad(k) { if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return; cadLoading[k] = 1; window.SPMapGet('c/' + k + '.json').then(function (dd) { cadChunks[k] = prepCad(dd); cadLoading[k] = 0; draw(); }).catch(function () { cadChunks[k] = { f: [], t: [] }; cadLoading[k] = 0; }); }
+    var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; draw(); }).catch(function () {}); }
     var ZZ = ((D && D.zo) || []).filter(function () { return false; }).filter(function (z) { return z.P && z.P.length > 2 && !/^حديقة - النخيل$/.test(z.n) && pmCatOf(z.n) === 'lands'; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
     var haveN = {}; areas.forEach(function (a) { haveN[a.name] = 1; });
@@ -216,21 +229,61 @@
     function toS(m) { var z = size(); return [(m[0] - v.x) * v.s + z[0] / 2, (m[1] - v.y) * v.s + z[1] / 2]; }
     function draw() {
       var z = size(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, z[0], z[1]);
+      /* v26 satellite base */
+      (function () {
+        var x0 = v.x - z[0] / 2 / v.s, x1 = v.x + z[0] / 2 / v.s, y0 = v.y - z[1] / 2 / v.s, y1 = v.y + z[1] / 2 / v.s;
+        var lonA = x0 / kx + lon0, lonB = x1 / kx + lon0, latA = lat0 - y1 / ky, latB = lat0 - y0 / ky, latC = (latA + latB) / 2;
+        var Z = Math.round(Math.log2(156543.03392 * Math.cos(latC * Math.PI / 180) * v.s));
+        Z = Math.max(12, Math.min(19, Z));
+        var n = Math.pow(2, Z);
+        var TX0 = Math.max(0, Math.floor((lonA + 180) / 360 * n)), TX1 = Math.min(n - 1, Math.floor((lonB + 180) / 360 * n));
+        var mcy = function (la) { var r = la * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
+        var TY0 = Math.max(0, Math.floor(mcy(latB))), TY1 = Math.min(n - 1, Math.floor(mcy(latA)));
+        for (var ix = TX0; ix <= TX1; ix++) for (var iy = TY0; iy <= TY1; iy++) {
+          var im = satGet(Z, ix, iy); if (!im) continue;
+          var lonw = ix / n * 360 - 180, lone = (ix + 1) / n * 360 - 180;
+          var latN = Math.atan(Math.sinh(Math.PI * (1 - 2 * iy / n))) * 180 / Math.PI, latS = Math.atan(Math.sinh(Math.PI * (1 - 2 * (iy + 1) / n))) * 180 / Math.PI;
+          var p0 = toS([(lonw - lon0) * kx, -(latN - lat0) * ky]), p1 = toS([(lone - lon0) * kx, -(latS - lat0) * ky]);
+          ctx.drawImage(im, p0[0], p0[1], p1[0] - p0[0] + 0.5, p1[1] - p0[1] + 0.5);
+        }
+      })();
       var r = Math.max(1.5, Math.min(5, v.s * 6)); if (bnd) { ctx.save(); if (spotZ) ctx.globalAlpha = 0.1; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.beginPath(); bnd.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
       var plotMode = !!sel, areaMode = !!(spotZ && !sel);
       ZZ.forEach(function (zz) { if (areaMode && zz.n === spotZ) return; var lit = plotMode && zz.n === spotZ; ctx.save(); if (spotZ && !lit) ctx.globalAlpha = plotMode ? 0.07 : 0.22; ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); if (lit) { ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 18; ctx.fillStyle = zz.u ? 'rgba(255,122,26,0.30)' : 'rgba(230,195,106,0.28)'; } else { ctx.fillStyle = zz.u ? 'rgba(255,122,26,0.22)' : 'rgba(230,195,106,0.16)'; } ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = lit ? '#ffe9a8' : (zz.u ? '#ff7a1a' : '#e6c36a'); ctx.lineWidth = lit ? 3 : 1.5; if (zz.u) ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); });
-      areas.forEach(function (a) { ctx.fillStyle = a.c; ctx.globalAlpha = spotZ ? (a.name === spotZ ? 0.95 : (plotMode ? 0.07 : 0.22)) : 0.9; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }); });
+      if (v.s > 0.5 || areaMode) areas.forEach(function (a) { if (litAreas[a.name]) return; /* v26: الكاد هو المرجع — النقط القديمة (معايرة أقدم بانحراف ~٦م) تختفي حيث توجد خطوط الكاد */ ctx.fillStyle = a.c; ctx.globalAlpha = spotZ ? (a.name === spotZ ? 0.95 : (plotMode ? 0.07 : 0.22)) : 0.9; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }); }); /* v26: النقط تظهر فقط عند التقريب — خطوط الكاد هي الأساس */
       ctx.globalAlpha = 1;
       pts.forEach(function (q) { var p = toS(q.m); if (spotZ) ctx.globalAlpha = plotMode ? 0.1 : 0.22; ctx.fillStyle = '#fff'; ctx.strokeStyle = q.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); ctx.stroke(); });
       ctx.globalAlpha = 1;
-      if (areaMode) { ctx.save(); ctx.fillStyle = 'rgba(3,8,17,0.70)'; ctx.fillRect(0, 0, z[0], z[1]); ctx.restore(); ZZ.forEach(function (zz) { if (zz.n.indexOf(spotZ + ' - قطعة ') !== 0) return; ctx.save(); ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }); areas.forEach(function (a) { if (a.name !== spotZ) return; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.5, Math.min(6, v.s * 6)), 0, 7); ctx.fillStyle = a.c; ctx.globalAlpha = 1; ctx.fill(); }); }); ctx.globalAlpha = 1; }
+      if (areaMode) { ctx.save(); ctx.fillStyle = 'rgba(3,8,17,0.70)'; ctx.fillRect(0, 0, z[0], z[1]); ctx.restore(); ZZ.forEach(function (zz) { if (zz.n.indexOf(spotZ + ' - قطعة ') !== 0) return; ctx.save(); ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }); areas.forEach(function (a) { if (a.name !== spotZ || litAreas[a.name]) return; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.5, Math.min(6, v.s * 6)), 0, 7); ctx.fillStyle = a.c; ctx.globalAlpha = 1; ctx.fill(); }); }); ctx.globalAlpha = 1; }
+      /* v26 CAD linework (dim) + plot numbers + lit registered polygons */
+      (function () {
+        if (!window.SPMapGet) return;
+        var x0 = v.x - z[0] / 2 / v.s, x1 = v.x + z[0] / 2 / v.s, y0 = v.y - z[1] / 2 / v.s, y1 = v.y + z[1] / 2 / v.s;
+        var cAX = geo2cadX(x0 / kx + lon0, lat0 - y0 / ky), cAY = geo2cadY(x0 / kx + lon0, lat0 - y0 / ky);
+        var cBX = geo2cadX(x1 / kx + lon0, lat0 - y1 / ky), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
+        var CX0 = Math.min(cAX, cBX), CX1 = Math.max(cAX, cBX), CY0 = Math.min(cAY, cBY), CY1 = Math.max(cAY, cBY);
+        for (var gx = Math.floor(CX0 / 1000); gx <= Math.floor(CX1 / 1000); gx++) for (var gy = Math.floor(CY0 / 1000); gy <= Math.floor(CY1 / 1000); gy++) { cadLoad(gx + '_' + gy); }
+        var k, ch;
+        if (v.s > 0.10) {
+          ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.38)'; ctx.lineWidth = Math.max(0.6, v.s * 0.5); ctx.lineJoin = 'round';
+          for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { ctx.beginPath(); var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) ctx.stroke(); }); }
+          ctx.restore();
+        }
+        if (v.s > 0.5) {
+          ctx.font = '700 10px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          for (k in cadChunks) { ch = cadChunks[k]; ch.t.forEach(function (t) { if (typeof t.s !== 'string' || !/^\d{1,4}$/.test(t.s)) return; var p = toS([(cad2lon(t.x, t.y) - lon0) * kx, -(cad2lat(t.x, t.y) - lat0) * ky]); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.85)'; ctx.strokeText(t.s, p[0], p[1]); ctx.fillStyle = '#fff'; ctx.fillText(t.s, p[0], p[1]); }); }
+        }
+        ctx.save();
+        if (litAll) for (var nm in litAll) { litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lon(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lat(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
+        ctx.restore();
+      })();
       if (plotMode) { var hasZ = false; ZZ.forEach(function (zz) { if (zz.n === spotZ) hasZ = true; }); if (!hasZ) { var _sa = areas.find(function (a) { return a.name === spotZ; }); if (_sa) { var hp = pmHull(_sa.m); ctx.save(); ctx.beginPath(); hp.forEach(function (m, i) { var pp = toS(m); if (i) ctx.lineTo(pp[0], pp[1]); else ctx.moveTo(pp[0], pp[1]); }); ctx.closePath(); ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 16; ctx.fillStyle = 'rgba(230,195,106,0.10)'; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); } } }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; var boxes = [];
       function label(txt, p, fs, col) { ctx.font = '800 ' + fs + 'px sans-serif'; var w = ctx.measureText(txt).width + 6, bx = [p[0] - w / 2, p[1] - fs / 2, p[0] + w / 2, p[1] + fs / 2]; if (bx[2] < 0 || bx[0] > z[0] || bx[3] < 0 || bx[1] > z[1]) return; for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) return; } boxes.push(bx); ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(txt, p[0], p[1]); ctx.fillStyle = col; ctx.fillText(txt, p[0], p[1]); }
       if (!spotZ) pts.forEach(function (q) { var p = toS(q.m); label(q.name, [p[0], p[1] - 14], 12, '#fff'); });
       ZZ.forEach(function (zz) { if (spotZ && zz.n !== spotZ) return; label((zz.u ? '؟ ' : '') + zz.n, toS([zz.cx, zz.cy]), 11, '#e6c36a'); });
       sorted.forEach(function (a) { if (spotZ) { if (a.name !== spotZ) return; var dup = false; ZZ.forEach(function (zz) { if (zz.n === a.name) dup = true; }); if (dup) return; } label(a.name, toS([a.cx, a.cy]), 13, a.c); });
-      if (v.s > 0.9 || (areaMode && v.s > 0.5)) { areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
+      if ((!window.SPMapGet && v.s > 0.9) || (areaMode && v.s > 0.5)) { areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; if (litAreas[a.name]) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
       
       if (sel) { var p = toS(sel.m); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); }
     }
