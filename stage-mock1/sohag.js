@@ -116,6 +116,7 @@
     }
     show(
       '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 6px">' + chips + '</div>' +
+      sohagPushCard() +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
       '</div>' +
@@ -535,4 +536,94 @@
     rpc('sohag_admin_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdmin(); })
       .catch(function (e) { alert(e.message); });
   };
+  /* ================= إشعارات Web Push (VAPID) ================= */
+  /* المفتاح العام بس اللي في الكود. المفتاح الخاص برة الريبو. */
+  var VAPID_PUB = 'BH6EyKCaIfcnnmdFUBVHH2Jd75eNIkhyLFlRH1iTUHvWc8ff55K63zHgvMo_RPQyA3g7VJXHb4Ck3TuVNqLGs40';
+  function pushState_() { try { return localStorage.getItem('sohag_push') || ''; } catch (_) { return ''; } }
+  function pushSet_(v) { try { localStorage.setItem('sohag_push', v); } catch (_) {} }
+  function b64u(s) {
+    var p = '='.repeat((4 - s.length % 4) % 4);
+    var b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+    var a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function pushSupported() { return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+  function swReg() {
+    return navigator.serviceWorker.register('sw.js', { scope: './' })
+      .then(function () { return navigator.serviceWorker.ready; });
+  }
+  function pushSave(sub) {
+    var j = sub.toJSON ? sub.toJSON() : sub;
+    var body = {
+      endpoint: j.endpoint,
+      p256dh: (j.keys && j.keys.p256dh) || '',
+      auth: (j.keys && j.keys.auth) || '',
+      area: (st.type || ''),
+      ua: String(navigator.userAgent || '').slice(0, 180)
+    };
+    return fetch(URL_ + '/rest/v1/sohag_push_subs?on_conflict=endpoint', {
+      method: 'POST',
+      headers: {
+        apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(body)
+    }).then(function (r) { if (!r.ok) throw new Error('SUB'); return true; });
+  }
+  /* بيتنادى من زرار — الإذن بيطلب بضغطة من المستخدم بس، مش أول ما التطبيق يفتح */
+  window.sohagPushEnable = function () {
+    if (!pushSupported()) { alert('المتصفح أو الجهاز ده مش بيدعم الإشعارات.'); return; }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { pushSet_('denied'); alert('الإشعارات مقفولة. لو عايز تشغّلها، اسمح بالإشعارات للموقع من إعدادات المتصفح.'); return; }
+      return swReg().then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (old) { return old; })
+          .then(function (old) {
+            return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
+          }).then(function (sub) { return pushSave(sub).then(function () { pushSet_('on'); }); });
+      }).then(function () { alert('تم تفعيل إشعارات سوهاج ✔'); loadAds(); })
+        .catch(function () { alert('معرفناش نفعّل الإشعارات، جرب تاني.'); });
+    });
+  };
+  window.sohagPushOff = function () {
+    swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (sub) return sub.unsubscribe();
+    }).then(function () { pushSet_(''); loadAds(); }).catch(function () {});
+  };
+  function sohagPushCard() {
+    if (!pushSupported()) return '';
+    if (pushState_() === 'on') {
+      return '<div style="' + C + ';display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px">' +
+        '<span style="color:#86efac;font-weight:900;font-size:12.5px">إشعارات سوهاج مفعّلة ✔</span>' +
+        '<button type="button" onclick="sohagPushOff()" style="background:none;border:0;color:#93a7c2;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit">إيقاف</button></div>';
+    }
+    return '<div style="' + C + ';padding:12px">' +
+      '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.6">عايز يوصلك أول ما ينزل إعلان جديد في القسم؟ فعّل الإشعارات.</div>' +
+      '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 شغّل إشعارات سوهاج</button></div>';
+  }
+
+  /* فتح الإعلان نفسه من الإشعار: ?sh_ad=<id> */
+  window.sohagDeepAd = function (id) {
+    window.sohagOpen();
+    var t = setInterval(function () {
+      if (st.ads && st.ads.length) {
+        clearInterval(t);
+        var hit = st.ads.filter(function (x) { return x.id === id; });
+        if (hit.length) window.sohagOpenAd(id);
+      }
+    }, 400);
+    setTimeout(function () { clearInterval(t); }, 15000);
+  };
+  function shDeepFromUrl(u) {
+    var m = /[?&]sh_ad=(\d+)/.exec(String(u || ''));
+    if (m) window.sohagDeepAd(parseInt(m[1], 10));
+  }
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.sh_open_url) shDeepFromUrl(e.data.sh_open_url);
+      });
+    }
+  } catch (_) {}
+  window.addEventListener('load', function () { shDeepFromUrl(location.href); });
 })();
