@@ -998,11 +998,75 @@
     if (lp && lp.pt) return { pt: lp.pt, name: raw };
     return null;
   };
+
+  /* ===== حدود القطعة من الكاد: مفتاح مطابقة + مركز المضلع + رسم SVG ===== */
+  function pmCmpKey(t) {
+    var a = pmCmpNorm(t).replace(/^كمبوند /, '').replace(/^مدينه /, '').replace(/^نادي /, '').replace(/\(.*?\)/g, '').replace(/\s*-\s*.*$/, '').replace(/^شركه /, '').replace(/\s+/g, '');
+    var V = { '\u0633\u0648\u0643\u0627\u0628\u064a\u062a\u0644': '\u0633\u0648\u0643\u0627\u0628\u064a\u062a\u0627\u0644', '\u0631\u064a\u062a\u0627\u062c\u0641\u064a\u0644\u0627\u062a': '\u0631\u064a\u062a\u0627\u062c1', '\u0631\u064a\u062a\u0627\u062c\u062a\u0634\u0627\u0646\u0633': '\u0631\u064a\u062a\u0627\u062c3' };
+    return V[a] || a;
+  }
+  window.pmCmpPoly = function (raw) {
+    var K = pmCmpKey(raw), zo = window.pmZo || [], best = null, bl = 0;
+    for (var i = 0; i < zo.length; i++) {
+      var z = zo[i];
+      if (!z || !z.P || z.P.length < 3) continue;
+      var k = pmCmpKey(z.n);
+      if (k === K) return z;
+      if (K && (K.indexOf(k) > -1 || k.indexOf(K) > -1) && k.length > bl) { best = z; bl = k.length; }
+    }
+    return best;
+  };
+  function pmPolyCentroid(P) {
+    var la0 = 0, i; for (i = 0; i < P.length; i++) la0 += P[i][1]; la0 = la0 / P.length;
+    var kx = 111320 * Math.cos(la0 * Math.PI / 180), ky = 110574, A = 0, cx = 0, cy = 0;
+    for (i = 0; i < P.length; i++) {
+      var a = P[i], b = P[(i + 1) % P.length];
+      var x1 = a[0] * kx, y1 = a[1] * ky, x2 = b[0] * kx, y2 = b[1] * ky;
+      var cr = x1 * y2 - x2 * y1; A += cr; cx += (x1 + x2) * cr; cy += (y1 + y2) * cr;
+    }
+    A = A / 2;
+    if (Math.abs(A) < 1e-9) return [la0, P[0][0]];
+    return [(cy / (6 * A)) / ky, (cx / (6 * A)) / kx];
+  }
+  window.pmCmpSvg = function (z) {
+    var P = z.P, i, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (i = 0; i < P.length; i++) { var p = P[i]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    var dx = x1 - x0, dy = y1 - y0, pad = Math.max(dx, dy) * 0.45 + 1e-5;
+    var vx0 = x0 - pad, vx1 = x1 + pad, vy0 = y0 - pad, vy1 = y1 + pad;
+    var zb = z._bb || null;
+    var near = [];
+    var zo = window.pmZo || [];
+    for (i = 0; i < zo.length; i++) {
+      var q = zo[i];
+      if (!q || q === z || !q.P || q.P.length < 3) continue;
+      var b = q._bb;
+      if (!b) {
+        var bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+        for (var j = 0; j < q.P.length; j++) { var w = q.P[j]; if (w[0] < bx0) bx0 = w[0]; if (w[0] > bx1) bx1 = w[0]; if (w[1] < by0) by0 = w[1]; if (w[1] > by1) by1 = w[1]; }
+        b = q._bb = [bx0, bx1, by0, by1];
+      }
+      if (b[1] < vx0 || b[0] > vx1 || b[3] < vy0 || b[2] > vy1) continue;
+      near.push(q);
+      if (near.length > 220) break;
+    }
+    function pathOf(PP) {
+      var s = '';
+      for (var k = 0; k < PP.length; k++) s += (k ? 'L' : 'M') + PP[k][0].toFixed(7) + ' ' + (-PP[k][1]).toFixed(7);
+      return s + 'Z';
+    }
+    var bg = near.map(function (q) { return '<path d="' + pathOf(q.P) + '" fill="#1b2f4a" stroke="#35507a" stroke-width="0.8" vector-effect="non-scaling-stroke"/>'; }).join('');
+    var main = '<path d="' + pathOf(P) + '" fill="rgba(232,198,88,0.28)" stroke="#e8c658" stroke-width="2.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+    return '<svg viewBox="' + vx0.toFixed(7) + ' ' + (-vy1).toFixed(7) + ' ' + (vx1 - vx0).toFixed(7) + ' ' + (vy1 - vy0).toFixed(7) + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:260px;display:block;background:#0b1626" role="img" aria-label="حدود القطعة">' + bg + main + '</svg>';
+  };
+
   window.pmCmpOpen = function (raw) {
     var r = window.pmCmpPoint(raw);
     var nm = String(raw || '').replace(/^كمبوند\s+/, '');
     if (!r) { shell('<div style="' + C + '">مفيش نقطة مسجلة للكمبوند ده.</div>', 'كمبوند ' + esc(nm)); return; }
-    var la = r.pt[0], lo = r.pt[1], rec = r.rec || {};
+    var rec = r.rec || {};
+    var POLY = window.pmCmpPoly(raw);
+    var CEN = POLY ? pmPolyCentroid(POLY.P) : null;
+    var la = CEN ? CEN[0] : r.pt[0], lo = CEN ? CEN[1] : r.pt[1];
     var mapUrl = 'https://maps.google.com/maps?q=' + la + ',' + lo + '&z=16&hl=ar&output=embed';
     var navUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
     var openUrl = 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + lo;
@@ -1031,10 +1095,11 @@
     shell(
       '<div style="' + C + ';display:flex;align-items:center;gap:12px">' + logoH +
       '<div><div style="font-weight:900;font-size:17px;color:#fff">كمبوند ' + esc(nm) + '</div>' +
-      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">موقع الكمبوند على الخريطة</div></div></div>' +
+      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">' + (POLY ? 'حدود القطعة من الكاد' : 'موقع الكمبوند على الخريطة') + '</div></div></div>' +
       '<div style="' + C + ';padding:8px"><div style="border-radius:14px;overflow:hidden;border:1px solid #c9a24a66;background:#0b1626">' +
-      '<iframe src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>' +
+      (POLY ? window.pmCmpSvg(POLY) : '<iframe src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>') +
       '</div>' +
+      (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود القطعة من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
       '</div>' + galH, 'كمبوند ' + nm);
