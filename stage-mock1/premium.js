@@ -838,7 +838,7 @@
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
     if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
     if (z && z >= 18 && z <= 20) return 'prime_plus';
-    if (z === 36) return 'soc_build';
+    if (z === 36) return 'homes'; /* المالك ٤ ديسمبر: مجاورة ٣٦ = إسكان اجتماعي عمارات، مكانها كارت المنازل والبيوت بأرقام العمارات بس */
     if (z && (z === 21 || z === 22 || z === 23 || z === 24 || z === 25 || (z >= 45 && z <= 49))) return 'mid_unsrv';
     if (z && z >= 26 && z <= 35) return 'mid_srv';
     if (z) return 'other';
