@@ -302,13 +302,15 @@
       var el = document.getElementById('sh_map');
       if (!el || !window.L) return;
       el.innerHTML = '';
+      if (st.map) { try { st.map.remove(); } catch (_) {} st.map = null; }
       var map = L.map(el, { center: SOHAG, zoom: 13, zoomControl: true });
+      st.map = map;
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '&copy; OpenStreetMap'
       }).addTo(map);
       var mk = L.marker(SOHAG, { draggable: true }).addTo(map);
       function set(lat, lng, moved) {
-        st.pin = { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+        st.pin = { lat: +lat.toFixed(6), lng: +lng.toFixed(6), moved: !!moved };
         var h = document.getElementById('sh_pinhint');
         if (h) h.innerHTML = moved ? 'الدبوس اتحدد ✔' : 'اضغط على الخريطة أو اسحب الدبوس على مكان الإعلان بالظبط';
         if (h) h.style.color = moved ? '#86efac' : '#93a7c2';
@@ -391,7 +393,7 @@
     if (p.whatsapp && !/^01[0-9]{9}$/.test(p.whatsapp.replace(/\D/g, ''))) return err(ERRMSG.WHATSAPP);
     if (!p.area_size) return err(ERRMSG.SIZE);
     if (!p.location) return err(ERRMSG.LOCATION);
-    if (!st.pin || typeof st.pin.lat !== 'number' || typeof st.pin.lng !== 'number') return err(ERRMSG.PIN);
+    if (!st.pin || !st.pin.moved || typeof st.pin.lat !== 'number' || typeof st.pin.lng !== 'number') return err(ERRMSG.PIN);
     if (!p.asking_price) return err(ERRMSG.PRICE);
     if (p.pay_mode === 'installment') {
       if (!p.total_price) return err(ERRMSG.TOTAL);
