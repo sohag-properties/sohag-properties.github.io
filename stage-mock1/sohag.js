@@ -115,7 +115,7 @@
       body += '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
     }
     show(
-      '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0 6px;scrollbar-width:none">' + chips + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 6px">' + chips + '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
       '</div>' +
@@ -164,6 +164,7 @@
 
   window.sohagHome = function () { loadAds(); };
   window.sohagAreaView = function (area) {
+    shPush('inner');
     st.area = area || '';
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', area || 'سوهاج');
     rpc('sohag_ads_list', { p_type: st.type, p_area: st.area }).then(function (r) {
@@ -193,14 +194,24 @@
   function loadAreas() {
     return rpc('sohag_areas_list', { p_dev: devId() }).then(function (r) { st.areas = r || []; });
   }
+  /* زرار الرجوع: كل طبقة بتتفتح بتعمل pushState، و__shBack بيرجع خطوة خطوة */
+  function shPush(tag) { try { history.pushState({ nav: 'sohag', sh: tag || '' }, ''); } catch (_) {} }
+  function shOpen_() { var m = document.getElementById('sohagModal'); return !!(m && m.style.display !== 'none'); }
+  window.__shBack = function () {
+    if (!shOpen_()) return false;
+    if (st.view !== 'home') { loadAds(); return true; }
+    window.sohagClose(); return true;
+  };
   window.sohagOpen = function () {
     document.body.style.overflow = 'hidden';
+    if (!shOpen_()) shPush('open');
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'سوهاج');
     loadAreas().then(loadAds).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
   };
 
   /* ================= إضافة مكان جديد ================= */
   window.sohagNewArea = function () {
+    shPush('inner');
     var v = prompt('اسم المكان الجديد:');
     if (v == null) return;
     var nm = String(v).trim();
@@ -213,6 +224,7 @@
 
   /* ================= الفورم ================= */
   window.sohagForm = function () {
+    shPush('inner');
     st.view = 'form';
     var areaOpts = st.areas.map(function (a) { return '<option value="' + esc(a.name) + '"' + (st.area === a.name ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('');
     var typeOpts = TYPES.map(function (t) { return '<option value="' + t + '"' + (st.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('');
@@ -360,6 +372,7 @@
 
   /* ================= كارت الإعلان ================= */
   window.sohagOpenAd = function (id) {
+    shPush('inner');
     var a = (st.ads || []).filter(function (x) { return x.id === id; })[0];
     if (!a) return;
     var imgs = (a.images || []).map(function (u, i) { return '<img src="' + esc(u) + '" alt="صورة ' + (i + 1) + '" style="width:100%;height:150px;object-fit:cover;border-radius:12px">'; }).join('');
@@ -399,6 +412,7 @@
       .then(function (d) { var a = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; admSave(a); return a.access_token; });
   }
   window.sohagAdmin = function () {
+    shPush('inner');
     var a = admSession();
     if (!a) { admAskPass(); return; }
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'إدارة سوهاج');

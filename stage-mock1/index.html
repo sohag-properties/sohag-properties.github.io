@@ -5861,9 +5861,24 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       m.querySelector('#exitConfirmYes').addEventListener('click', function(){
         m.classList.add('hidden');
         navSkipPop = true;
-        try { window.close(); } catch (_) {}
-        try { history.back(); } catch (_) {}
-        setTimeout(function(){ navSkipPop = false; if (!document.hidden && typeof showToast === 'function') showToast('اضغط رجوع مرة كمان للخروج'); }, 700);
+        var closed = false;
+        try {
+          if (window.Android && typeof window.Android.exitApp === 'function') { window.Android.exitApp(); closed = true; }
+          else if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.exitApp(); closed = true; }
+          else if (window.InstinctApp && typeof window.InstinctApp.exit === 'function') { window.InstinctApp.exit(); closed = true; }
+        } catch (_) {}
+        if (!closed) { try { window.close(); } catch (_) {} }
+        var depth = (typeof navStack !== 'undefined' && navStack.length) ? navStack.length : 0;
+        try { navStack.length = 0; } catch (_) {}
+        if (!closed) {
+          try { history.go(-(depth + 2)); } catch (_) {}
+          setTimeout(function(){
+            navSkipPop = false;
+            if (!document.hidden) { try { location.replace('about:blank'); } catch (_) {} }
+          }, 400);
+        } else {
+          setTimeout(function(){ navSkipPop = false; }, 400);
+        }
       });
       m.querySelector('#exitConfirmNo').addEventListener('click', function(){
         m.classList.add('hidden');
@@ -6546,7 +6561,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=11"></script>
+<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=12"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
