@@ -91,7 +91,8 @@
   };
   function drawBrowse() {
     var gs = kids(null, 'group'), ps = gid ? kids(gid, 'project') : N.filter(function (x) { return x.kind === 'project';
-    if (!admin) gs = gs.filter(function (x) { return kids(x.id, 'project').length > 0; }); }), g = gid ? byId(gid) : null, h = '';
+    }), g = gid ? byId(gid) : null, h = '';
+    if (!admin) gs = gs.filter(function (x) { return kids(x.id, 'project').length > 0 || kids(x.id, 'group').some(function (g) { return kids(g.id, 'project').length > 0; }); });
     h += '<div style="display:flex;flex-direction:column;align-items:center;margin:6px 0 14px"><div class="iap" style="--i:0;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#f3d98a,#a8801f);box-shadow:0 0 0 4px #0b1626,0 0 0 7px #c9a24a,0 10px 30px #c9a24a55;display:flex;align-items:center;justify-content:center;font-size:50px">🏢</div><div style="font-weight:900;font-size:21px;color:#e6c36a;margin-top:14px;text-align:center">وحدات سكنية بالتقسيط</div><div style="color:#cbd5e1;font-size:12px;margin-top:4px;text-align:center">اختار المشروع وشوف الوحدات والأقساط. الحجز بيتم عن طريق الإدارة.</div></div>';
     h += '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px"><button onclick="instGo(0)" style="' + (gid ? B2 : B) + ';flex:none">الكل</button>' + gs.map(function (x) { return '<button onclick="instGo(' + x.id + ')" style="' + (x.id === gid ? B : B2) + ';flex:none;' + (x.active === false ? 'opacity:.55' : '') + '">📍 ' + esc(x.name) + '</button>'; }).join('') + '</div>';
     if (admin) {
