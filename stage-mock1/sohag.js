@@ -63,32 +63,67 @@
     return esc(t);
   }
 
-  /* ================= الرئيسية ================= */
+  /* ================= الرئيسية — صفوف بالأحياء (Netflix rows) ================= */
+  function rowCards(list) {
+    return '<div style="display:flex;gap:10px;overflow-x:auto;padding:0 2px 4px;scrollbar-width:none">' + list.map(function (a) {
+      var img = (a.images && a.images[0])
+        ? '<img src="' + esc(a.images[0]) + '" alt="" loading="lazy" style="width:100%;height:118px;object-fit:cover;display:block;background:#0b1626">'
+        : '<div style="height:118px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
+      return '<div style="width:208px;flex:none;cursor:pointer" onclick="sohagOpenAd(' + a.id + ')">'
+        + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
+        + '<div style="font-weight:900;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.name) + '</div>'
+        + '<div style="color:#93a7c2;font-size:11px">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
+        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13.5px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
+  function rowBlock(title, list, areaKey) {
+    return '<div style="margin:0 0 16px">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
+      + '<span style="font-weight:900;font-size:15.5px;color:' + GOLD + '">' + esc(title) + '</span>'
+      + '<button type="button" onclick="sohagAreaView(\'' + String(areaKey).replace(/'/g, '') + '\')" style="background:none;border:0;color:#93a7c2;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit">شوف الكل ←</button>'
+      + '</div>' + rowCards(list) + '</div>';
+  }
   function home() {
     st.view = 'home';
     var chips = TYPES.map(function (t) {
       var on = st.type === t;
       return '<button type="button" onclick="sohagSetType(\'' + t + '\')" style="padding:9px 14px;border-radius:12px;border:1px solid ' + (on ? GOLD : '#c9a24a55') + ';background:' + (on ? GOLD : '#16273f') + ';color:' + (on ? '#0b1626' : '#e6c36a') + ';font-weight:900;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit">' + t + '</button>';
     }).join('');
-    var areas = ['<button type="button" onclick="sohagSetArea(\'\')" style="padding:8px 12px;border-radius:11px;border:1px solid ' + (st.area === '' ? GOLD : '#c9a24a55') + ';background:' + (st.area === '' ? GOLD : '#16273f') + ';color:' + (st.area === '' ? '#0b1626' : '#e6c36a') + ';font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit">كل المناطق</button>'];
-    areas.push('<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed #e8c658;background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>');
-    st.areas.forEach(function (a) {
-      var on = st.area === a.name;
-      var pend = a.status === 'pending' ? ' <span style="font-size:10px;opacity:.8">(مراجعة)</span>' : '';
-      areas.push('<button type="button" onclick="sohagSetArea(\'' + esc(a.name).replace(/'/g, '') + '\')" style="padding:8px 12px;border-radius:11px;border:1px solid ' + (on ? GOLD : '#c9a24a55') + ';background:' + (on ? GOLD : '#16273f') + ';color:' + (on ? '#0b1626' : '#e6c36a') + ';font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit">' + esc(a.name) + pend + '</button>');
-    });
-
-    var list = st.ads.length ? st.ads.map(adCard).join('') :
-      '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
-
+    var ads = st.ads || [];
+    var body;
+    if (!ads.length) {
+      body = '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
+    } else {
+      body = rowBlock('أحدث الإعلانات', ads.slice(0, 10), '');
+      var order = [], by = {};
+      ads.forEach(function (a) { var k = a.area_name || ''; if (!k) return; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(a); });
+      order.forEach(function (k) { body += rowBlock(k, by[k].slice(0, 10), k); });
+    }
     show(
-      '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none">' + chips + '</div>' +
-      '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none">' + areas.join('') + '</div>' +
-      '<button type="button" onclick="sohagForm()" style="' + B1 + ';margin:6px 0 4px">+ أضف إعلانك</button>' +
-      '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
-      '<button type="button" onclick="sohagAdmin()" style="width:100%;padding:10px;border-radius:12px;border:1px dashed #c9a24a66;background:transparent;color:#93a7c2;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;margin:2px 0 6px">إدارة سوهاج</button>' +
-      '<div id="shList">' + list + '</div>', 'سوهاج');
+      '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0 6px;scrollbar-width:none">' + chips + '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
+      '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
+      '<button type="button" onclick="sohagAdmin()" style="padding:8px 12px;border-radius:11px;border:1px solid #c9a24a55;background:transparent;color:#93a7c2;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit">إدارة سوهاج</button>' +
+      '</div>' +
+      body +
+      '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px 96px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
+      '<div style="position:fixed;bottom:0;left:0;right:0;padding:10px 12px 14px;background:linear-gradient(to top,#0b1626 55%,rgba(11,22,38,0));z-index:5">' +
+      '<button type="button" onclick="sohagForm()" style="' + B1 + '">+ أضف إعلانك</button></div>',
+      'سوهاج');
   }
+  window.sohagHome = function () { loadAds(); };
+  window.sohagAreaView = function (area) {
+    st.area = area || '';
+    show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', area || 'سوهاج');
+    rpc('sohag_ads_list', { p_type: st.type, p_area: st.area }).then(function (r) {
+      var list = r || [];
+      show('<button type="button" onclick="sohagHome()" style="' + B2 + ';margin:0 0 10px">← رجوع للرئيسية</button>' +
+        (list.length ? list.map(adCard).join('') : '<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات في المكان ده.</div>'),
+        area || 'كل الأماكن');
+    }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
+  };
+
   function adCard(a) {
     var img = (a.images && a.images[0]) ? '<img src="' + esc(a.images[0]) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#0b1626">' : '<div style="height:110px;border-radius:12px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
     return '<div style="' + C + ';cursor:pointer" onclick="sohagOpenAd(' + a.id + ')">' + img +
@@ -103,7 +138,7 @@
   window.sohagSetArea = function (a) { st.area = a; loadAds(); };
 
   function loadAds() {
-    return rpc('sohag_ads_list', { p_type: st.type, p_area: st.area }).then(function (r) { st.ads = r || []; home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
+    return rpc('sohag_ads_list', { p_type: st.type, p_area: '' }).then(function (r) { st.ads = r || []; home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
   }
   function loadAreas() {
     return rpc('sohag_areas_list', { p_dev: devId() }).then(function (r) { st.areas = r || []; });
