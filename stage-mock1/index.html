@@ -291,9 +291,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
      وراه ٣ حلقات إيكو بتتوسّع، وبعدها الاسم بيتكتب. CSS transforms/opacity بس، من غير أي مكتبة. */
   var SPLASH_MS=3000;              /* <<< مدة الدخلة بالمللي ثانية */
   var el=document.getElementById('splashScreen');
-  try{ if(sessionStorage.getItem('sohag_intro')==='1'){ el.parentNode.removeChild(el); try{if(window.__stageGateShow)window.__stageGateShow();}catch(e2){} return; } }catch(e){}
   /* أداة تصوير: ?it=<ms> بيثبّت الأنيميشن عند لحظة معينة (للاستخدام في التسجيل بس) */
-  try{var mm=/[?&]it=(\d+)/.exec(location.search);if(mm){var tt=(+mm[1])/1000;el.querySelectorAll('*').forEach(function(n){n.style.animationDelay=(-tt)+'s';n.style.animationPlayState='paused';});}}catch(e){}
+  var IT=null;
+  try{var mm=/[?&]it=(\d+)/.exec(location.search);if(mm){IT=(+mm[1])/1000;el.querySelectorAll('*').forEach(function(n){n.style.animationDelay=(-IT)+'s';n.style.animationPlayState='paused';});}}catch(e){}
+  try{ if(IT===null && sessionStorage.getItem('sohag_intro')==='1'){ el.parentNode.removeChild(el); try{if(window.__stageGateShow)window.__stageGateShow();}catch(e2){} return; } }catch(e){}
+  if(IT!==null){ window.__stageSplashStop=function(){}; return; }
   var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
   var closed=false,va=null;
   function tts(){try{var u=new SpeechSynthesisUtterance(G_TXT);u.lang='ar-EG';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
