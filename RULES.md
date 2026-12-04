@@ -645,3 +645,8 @@ pmCmpOpen: if window.__premCMP is empty it loads prem_cmp_stage (67KB, 2 tries, 
 Before this, with the v223 light loader the compounds list could be reached but opening any compound said «مفيش نقطة مسجلة للكمبوند ده»
 because the compound points only came from the 2.4MB map payload.
 Verified on staging with a real premium session: social-housing screen opens in 953ms with 10 cards (v214).
+
+## v226 (2026-12-04 23:01) — staging, map screen error state
+premMap data load: rpcR with 25s timeout and 2 tries; on failure an error card «تعذّر تحميل بيانات المناطق» + «حاول تاني» (premMap()) is inserted at the top of the map screen instead of leaving the «...» placeholder with a vanishing toast.
+Measured payload composition of premium_map_stage (2.44MB): t=1,473,149 · fp=563,049 · zo=404,659 · cmp=2,111 · boundary=967 · xf=154 · hid=66.
+The map only needs zo+boundary+xf+hid+cmp (~410KB); t and fp are plot/building detail. Splitting those out is the next step if the map stays slow.

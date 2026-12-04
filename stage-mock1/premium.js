@@ -238,7 +238,12 @@
   window.premMap = function (flt) {
     pmReg(window.premMap);
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
-    rpc('prem_map_get_stage', { p_token: tok }).then(function (D) { mapInit(D, flt); }).catch(function (e) { if (e.code === 'SUB_EXPIRED') out(e.message); else msg(e.message); });
+    rpcR('prem_map_get_stage', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
+      if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
+      var host = document.getElementById('premBody');
+      if (host && !document.getElementById('pmMapFail')) { var box = document.createElement('div'); box.id = 'pmMapFail'; box.innerHTML = pmFail(e, 'premMap()'); host.insertBefore(box, host.firstChild); }
+      msg(e.message);
+    });
   };
   function mapInit(D, FLT) {
     var areas = [], pts = [], si = 0;
