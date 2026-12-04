@@ -1284,9 +1284,10 @@
         window.pmCompoundsView();
         return null;
       }).catch(function () {
-        rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-        window.pmZo = (D && D.zo) || []; window.pmBldg = {}; window.pmPts = [];
-        ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); }); window.pmCmpMerge(D);
+        /* v230: المسار الاحتياطي بقى يجيب ٧٠ كيلو بدل ملف الخريطة الكامل ٢٫٤ ميجا (نفس اللي كان بيتبني منه: أسماء المناطق، عدد نقط كل اسم، دبابيس الكمبوندات، وسجلات الكمبوندات) */
+        rpc('prem_cmp_pts_stage', { p_token: tok }).then(function (D) {
+        window.pmZo = (D && D.zo) || []; window.pmBldg = (D && D.bldg) || {}; window.pmPts = (D && D.pts) || [];
+        window.pmCmpMerge(D);
         window.pmCompoundsView();
         }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
       });

@@ -691,3 +691,9 @@ New rule going forward: every staging write reports row counts before and after;
 - Payload: 2,444,218 B = plot polygons 1,473,149 (88 leaves, 1,468,887 of it polygons) + fp 563,049 + zo 404,659 + cmp 2,111.
 - Only two consumers: the map screen (needs plots) and a fallback in the compounds view that pulls 2.4 MB to build compound pins that are 48-60 B each.
 - Proposed, not approved: 6-decimal coordinates + short keys; a per-zone polygon function; a small compound-point function for the fallback.
+
+## v230 (parent 2026-12-04 23:19, item ١) — compound-points function for the compounds fallback
+- دالة جديدة `public.prem_cmp_pts_stage(p_token)` ترجّع zo (أسماء بس) + cmp + hid + pts (اسم+نقطة) + bldg (عدد نقط كل اسم).
+- المسار الاحتياطي في شاشة الكمبوندات بقى يستخدمها: 70,139 بايت بدل 2,444,218 (٣٥× أصغر)، تنفيذ ٧٣ مللي.
+- مفيش أي كتابة داتا: premium_map_stage=1 صف، premium_subs=5، الباك أب=1 قبل وبعد. الدوال 129→130.
+- نسخة الدوال محفوظة في /tmp/db_backup_v230.sql (بره الريبو).
