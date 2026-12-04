@@ -351,6 +351,11 @@ setTimeout(done,6500);})();</script>
           <span>أضف عقارك للبيع</span>
         </button>
 
+        <button type="button" onclick="sohagOpen()" id="hdrSohagBtn" title="قسم سوهاج — مدينة سوهاج" class="bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-landmark-dome"></i>
+          <span>سوهاج</span>
+        </button>
+
         <button type="button" onclick="openDemandAlertModal()" title="فعّل تنبيه عند نزول عرض مطابق لطلبك" class="bg-navy-800 hover:bg-navy-700 border border-gold-500/50 text-gold-400 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
           <i class="fa-solid fa-bell"></i>
           <span>نبّهني</span>
@@ -462,9 +467,6 @@ setTimeout(done,6500);})();</script>
 
         <!-- شريط التبويبات السريعة -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
-          <button type="button" onclick="sohagOpen()" id="tab-sohag" title="قسم سوهاج (مدينة سوهاج)" class="tab-btn bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
-            <i class="fa-solid fa-landmark-dome"></i> سوهاج
-          </button>
           <button type="button" onclick="switchTab('opportunity')" id="tab-opportunity" class="tab-btn opp-blink bg-red-600 text-white px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition font-black">
             <i class="fa-solid fa-bolt"></i> فرصة
           </button>
@@ -6539,7 +6541,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=5"></script>
+<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=6"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
