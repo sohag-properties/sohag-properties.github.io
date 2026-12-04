@@ -849,14 +849,28 @@
     if (/عمارات|عماير|عمارة|اسكان|إسكان|وحدات سكنية|المستثمر الصغير|مسكن|الاقتصادي|منازل اجتماعي/.test(n)) return 'housing';
     return 'other';
   }
+  /* v211: أي شاشة تصنيف بتحتاج بيانات الخريطة — بتحمّلها بنفسها من نفس المصدر (prem_map_get_stage) بدل ما تعتمد على إن حد فتح الخريطة قبلها */
+  window.pmEnsureMap = function () {
+    if (window.pmZo && window.pmZo.length) return Promise.resolve(window.pmZo);
+    return rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
+      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; window.pmPts = [];
+      ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; }); }); });
+      return zo;
+    });
+  };
   window.pmLandClassView = function (c) {
+    if (!window.pmZo || !window.pmZo.length) {
+      shell('<div style="' + C + '">جاري تحميل بيانات المناطق...</div>', 'الأراضي والإسكان');
+      window.pmEnsureMap().then(function () { window.pmLandClassView(c); }).catch(function (e) { shell('<div style="' + C + '">' + esc(e.message) + '</div>', 'الأراضي والإسكان'); });
+      return;
+    }
     pmReg(function () { window.pmLandClassView(c); });
     window.premSnd('chime');
     var zo = window.pmZo || [];
     var M = PM_CLASS[c];
     var zones = zo.filter(function (z) { return pmCatOf(z.n) === 'lands' && pmLandClass(z.n) === c; });
     if (c === 'soc_build') {
-      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عماير البندق', 'عمارات عثمان - الحي الأول', 'عماير عثمان', 'عماير عثمان (إسكان اجتماعي)', 'منطقة 138 عمارة', 'منطقة 41 عمارة', 'منطقة الـ 50 عمارة', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'مجاورة 36', 'عماير الشريف'];
+      var ORD = ['عمارات الإسكان القومي - الحي الأول', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عمارات الشرطة', 'عماير الشريف', 'عماير البندق', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'مجاورة 36', 'عماير عثمان', 'عماير عثمان (إسكان اجتماعي)', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر'];
       zones.sort(function (a, b) { var ia = ORD.indexOf(a.n), ib = ORD.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     }
     var body = '';
