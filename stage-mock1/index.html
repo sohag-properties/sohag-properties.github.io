@@ -316,7 +316,7 @@ function sgEnterNew(){
     try{var a=new Audio('audio/newsohag_intro.mp3');e._a=a;a.onerror=sgTts;var p=a.play();if(p&&p.catch)p.catch(sgTts);}catch(e2){sgTts();}}
   var hide=function(){if(e._h)return;e._h=1;try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}e.classList.add('out');var g=document.getElementById('stageGate');if(g)g.classList.add('out');setTimeout(function(){e.style.display='none';e.classList.remove('out');e._h=0;if(g){g.style.display='none';g.classList.remove('out');}},600);try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}};
   e.addEventListener('click',hide,{once:true});
-  setTimeout(hide,4400);
+  setTimeout(hide,1300); /* v231: الغطاء كان ماسك اللمس ٤٫٤ ثانية بعد «دخول» — اتقصّر */
 }
 window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(!g)return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
@@ -6619,7 +6619,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=230"></script>
+<script src="premium.js?v=231"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
