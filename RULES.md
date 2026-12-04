@@ -663,3 +663,12 @@ Changes (visual output unchanged):
  - drawSoon(): coalesces the full redraws that each satellite tile's onload used to trigger (one draw per animation frame instead of one per tile).
  - cl_all.json load uses drawSoon().
  - CAD linework chunks are only requested when v.s > 0.10, the same gate that paints them (they were being fetched at far zoom where they are never drawn).
+
+## v228 (2026-12-04 23:11) — staging, compound cards restored + average plot area
+Root cause of the «5 missing compounds» (فينيسيا، كنان، روتس، توكاسا، ساوث هيلز): NOT a data regression.
+DB counts checked against the pre-write backup premium_map_stage_bak_20261204:
+  cmp records 29 = 29, zo rows 815 = 815, tree leaves 88 = 88, no name missing from cmp (EXCEPT query empty).
+The cards vanished client-side because pmPts (compound points) was empty after the v223 light loader, and those five compounds have a point but no drawn zone.
+Fix: pmZonesLight now also loads prem_cmp_stage (67KB) and fills __premCMP + pmPts.
+Also: zone page (showZone info panel) now shows «متوسط المساحة» = zone area / plot count, next to «عدد القطع». Four directions still absent from the data, no empty field added.
+New rule going forward: every staging write reports row counts before and after; never restore a whole table from a backup.

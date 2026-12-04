@@ -45,6 +45,15 @@
   /* نسخة خفيفة: أسماء المناطق وأعداد المباني بس — من غير مضلعات (104 كيلو بدل 2.4 ميجا) */
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
+    /* v228: الكمبوندات اللي ليها نقطة بس (من غير منطقة مرسومة) كانت بتختفي من القايمة — بنحمّل سجل الكمبوندات مع المناطق */
+    if (!(window.__premCMP && window.__premCMP.length)) {
+      rpcR('prem_cmp_stage', { p_token: tok }, 12000, 2).then(function (L) {
+        window.__premCMP = (L && L.cmp) || [];
+        window.pmPts = window.pmPts || [];
+        var have = {}; window.pmPts.forEach(function (q) { have[String(q.n)] = 1; });
+        (window.__premCMP || []).forEach(function (c) { var nn = 'كمبوند ' + c.n; if (have[nn]) return; have[nn] = 1; window.pmPts.push({ n: nn, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
+      }).catch(function () { });
+    }
     window.__pmZL = rpcR('prem_zones_stage', { p_token: tok }, 12000, 2).then(function (D) {
       var HN = (D && D.hid) || {};
       var zo = ((D && D.zo) || []).filter(function (z) { return !HN[z.n]; });
@@ -423,6 +432,8 @@
       if (ct && ct !== '—') h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(ct) + '</div>';
       if (_ba && pmBldg(hit.n, cls)) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>';
       else if (_ba) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>';
+      /* v228: متوسط المساحة في صفحة المجاورة (مساحة المنطقة ÷ عدد القطع) — الجهات الأربع لسه مش في الداتا */
+      if (_ba && !pmBldg(hit.n, cls) && hit.a && _ba.p.length) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(hit.a / _ba.p.length).toLocaleString('ar-EG') + ' م²</div>';
       if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع'; if (ars.length > 6 && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; else if (ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 0 }); }).join(' — ') + ' م²</div>'; }
       if (hit.a && !pmBldg(hit.n, cls)) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(hit.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>';
       if (hit.s) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s) + '</div>';
