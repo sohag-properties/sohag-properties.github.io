@@ -673,7 +673,7 @@ function bindMapCard(it){
 
 /* ====== صورة الخريطة على كارت الإعلان ====== */
 var CADMAP=null;
-fetch('cadmap.json').then(function(r){return r.json();}).then(function(j){CADMAP=j;if(S.unlocked)renderAds();}).catch(function(){});
+/* cadmap اتشال من المسار المنشور — بيتجاب من الداتابيز بتوكن وقت الحاجة */
 function cadKey(u){u=String(u||'');return u.indexOf('data:')===0?('D:'+u.length+':'+u.slice(0,200)):u;}
 function cadSwapP(u){var k=cadKey(u);return (CADMAP&&CADMAP[k])?('../stage-t4x1/cad/'+CADMAP[k].replace(/^cad\//,'')):u;}
 function mapInfo(it){
