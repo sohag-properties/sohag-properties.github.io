@@ -2230,7 +2230,18 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       "مجاورة 2 - منطقة خدمات"
     ];
 
-    let mallsList = JSON.parse(localStorage.getItem('abuelhamd_malls') || 'null') || [...DEFAULT_MALLS];
+    /* مراجعة 4 ديسمبر: تصحيح «شانص»→«تشانس» ودمج «العوامي مول/مول العوامي» في واحد (عرض فقط) */
+    function mallClean(arr) {
+      const seen = new Set(); const out = [];
+      (arr || []).forEach(function (m) {
+        m = String(m).replace(/شانص/g, 'تشانس');
+        const k = m.replace(/[\s]/g, '').replace(/مول/g, '');
+        if (/العوامي/.test(m)) { if (seen.has('العوامي')) return; seen.add('العوامي'); out.push('مول العوامي'); return; }
+        if (seen.has(k)) return; seen.add(k); out.push(m);
+      });
+      return out;
+    }
+    let mallsList = mallClean(JSON.parse(localStorage.getItem('abuelhamd_malls') || 'null') || [...DEFAULT_MALLS]);
 
     const LOCATION_META = {
       "مجاورة 3": { area: 500, hint: "متميز مرفق وخالص الأقساط — المساحة: 500م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
@@ -3069,6 +3080,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
           applySectionVisibilityUI(); handleSearchFilter();
         } else if (key === 'abuelhamd_malls') {
+          value = mallClean(value);
           if (JSON.stringify(mallsList) === JSON.stringify(value)) return;
           mallsList = value;
           try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}

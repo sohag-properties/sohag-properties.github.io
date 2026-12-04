@@ -423,3 +423,4 @@
 - إصلاح: `.spDoor` كان ظاهر دايمًا (position:fixed + z-index:3) فكان بيغطي اللوجو في أ و ج. دلوقتي `display:none` إلا في `.sp-b`.
 - أداة التصوير `?it=<ms>` بتثبّت الأنيميشن عند لحظة معينة.
 - 2026-12-04: sohag.js v16 uploadImg uses signed upload URL (POST /object/upload/sign then PUT) so policy sohag_sel can be dropped (bucket listing closed). Only stage-mock1 uses bucket sohag.
+- 2026-12-04: review item 4: copied 5 cad/*.jpg from root cad/ to stage-mock1/cad/ (files existing on live, identical).
