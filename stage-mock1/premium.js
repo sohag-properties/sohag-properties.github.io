@@ -1005,8 +1005,12 @@
     var V = { '\u0633\u0648\u0643\u0627\u0628\u064a\u062a\u0644': '\u0633\u0648\u0643\u0627\u0628\u064a\u062a\u0627\u0644', '\u0631\u064a\u062a\u0627\u062c\u0641\u064a\u0644\u0627\u062a': '\u0631\u064a\u062a\u0627\u062c1', '\u0631\u064a\u062a\u0627\u062c\u062a\u0634\u0627\u0646\u0633': '\u0631\u064a\u062a\u0627\u062c3' };
     return V[a] || a;
   }
+  /* المالك 4 ديسمبر: روتس = مجاورة ٤، كنان = مجاورة ٥ — المضلع المطابق في الكاد باسم المجاورة */
+  var PM_CMP_ALIAS = { '\u0631\u0648\u062a\u0633': '\u0645\u062c\u0627\u0648\u0631\u0629 4', '\u0643\u0646\u0627\u0646': '\u0645\u062c\u0627\u0648\u0631\u0629 5' };
   window.pmCmpPoly = function (raw) {
-    var K = pmCmpKey(raw), zo = window.pmZo || [], best = null, bl = 0;
+    var K = pmCmpKey(raw), zo = window.pmZo || [], best = null, bl = 0, i0;
+    var AN = PM_CMP_ALIAS[K];
+    if (AN) { for (i0 = 0; i0 < zo.length; i0++) { var za = zo[i0]; if (za && za.P && za.P.length > 2 && String(za.n).trim() === AN) return za; } }
     for (var i = 0; i < zo.length; i++) {
       var z = zo[i];
       if (!z || !z.P || z.P.length < 3) continue;
