@@ -260,7 +260,7 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
     <h1>تطبيق مصر للعقارات</h1>
     <div class="sub">اختار القسم اللي عايز تدخله</div>
     <div class="sgRow">
-      <div class="sgCard d1"><div class="ic">🏛️</div><b>سوهاج</b><span>مدينة سوهاج</span><button class="sgGo" onclick="sohagOpen()">دخول</button></div>
+      <div class="sgCard d1"><div class="ic">🏛️</div><b>سوهاج المدينة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('سوهاج المدينة')">دخول</button></div>
       <div class="sgCard d2"><div class="ic">🏙️</div><b>سوهاج الجديدة</b><span>المدينة</span><button class="sgGo" onclick="sgEnterNew()">دخول</button></div>
     </div>
     <div class="sgRow"><div class="sgCard w d3"><div class="ic">🌆</div><b>المدن الجديدة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('المدن الجديدة')">دخول</button></div></div>
@@ -462,6 +462,9 @@ setTimeout(done,6500);})();</script>
 
         <!-- شريط التبويبات السريعة -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
+          <button type="button" onclick="sohagOpen()" id="tab-sohag" title="قسم سوهاج (مدينة سوهاج)" class="tab-btn bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-landmark-dome"></i> سوهاج
+          </button>
           <button type="button" onclick="switchTab('opportunity')" id="tab-opportunity" class="tab-btn opp-blink bg-red-600 text-white px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition font-black">
             <i class="fa-solid fa-bolt"></i> فرصة
           </button>
@@ -6536,7 +6539,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=4"></script>
+<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=5"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
