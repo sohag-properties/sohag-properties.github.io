@@ -483,3 +483,10 @@
 - splash-logo-gold.png: الرسمة كانت مزحلقة يمين ٧٨ بكسل في الصورة نفسها (960×928، مركز الحبر 558.5 مقابل 480) — أعيد تمركزها على مركز الكانفس (الحبر بقى 480.5/463.5). الرابط بقى ?v=3.
 - صوت قسم سوهاج (newsohag_intro.mp3) بقى مرة واحدة في الجلسة بعلامة sessionStorage اسمها sohag_sec_intro؛ Overlay والحركة زي ما هما.
 - premium.js out()/premLogout بيمسح sohag_intro و sohag_sec_intro مع الخروج. premium.js?v=198.
+
+## v200 (2026-12-04) — حساب مراجعة مشترك على ستيدجنج
+- premium_subs: صف qa.shared (id 7f8dc2c0-5a30-4c7e-a01e-10af4850d963)، نشط حتى 2027-12-04، note = 'reviewers staging multi-device' (مش STAGING عشان prem_login_v2 مايرفضهوش)، bound_device = null.
+- pass_hash للصف ده = sha256 للباسورد اللي في الخزنة (اسم الدخول: Sohag shared premium reviewers (staging)). الباسورد نفسه مش موجود في أي ملف ولا رسالة.
+- دالة جديدة public.prem_login_stage على ستيدجنج: تتحقق بـsha256، بدون قفل جهاز، وبتسمح بأكتر من جلسة (prem_login_v2 بتقفل الجلسات التانية). اللايف لسه على prem_login_v2 زي ما هو.
+- stage-mock1/premium.js بقى ينادي prem_login_stage. premium.js?v=199.
+- رجوع (rollback): delete from premium_subs where username='qa.shared'; drop function prem_login_stage(text,text,text);
