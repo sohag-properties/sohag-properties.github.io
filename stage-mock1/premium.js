@@ -270,11 +270,14 @@
     function geo2cadY(lon, lat) { return (CADA * (lat - CADF) - (lon - CADC) * CADD) / CADDET; }
     function cadM(pts2) { var g0 = cad2lon(pts2[0], pts2[1]), g1 = cad2lat(pts2[0], pts2[1]); return px(g1, g0); }
     var SAT = {};
-    function satGet(Z, tx, ty) { var k = Z + '/' + tx + '/' + ty; if (SAT[k]) return SAT[k].ok ? SAT[k].im : null; var im = new Image(); im.crossOrigin = 'anonymous'; SAT[k] = { im: im, ok: false }; im.onload = function () { SAT[k].ok = 1; draw(); }; im.onerror = function () { SAT[k] = { im: null, ok: true }; }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + ty + '/' + tx; return null; }
+    /* v227: كل صورة قمر صناعي كانت بتنادي draw() كامل لوحدها — عشرات الرسمات الكاملة ورا بعض = بطء أول فتح */
+    var _dswPending = false;
+    function drawSoon() { if (_dswPending) return; _dswPending = true; (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(function () { _dswPending = false; draw(); }); }
+    function satGet(Z, tx, ty) { var k = Z + '/' + tx + '/' + ty; if (SAT[k]) return SAT[k].ok ? SAT[k].im : null; var im = new Image(); im.crossOrigin = 'anonymous'; SAT[k] = { im: im, ok: false }; im.onload = function () { SAT[k].ok = 1; drawSoon(); }; im.onerror = function () { SAT[k] = { im: null, ok: true }; }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + ty + '/' + tx; return null; }
     var cadChunks = {}, cadLoading = {}, litCells = {}, litLoading = {};
     function prepCad(dd) { var ff = (dd.f || []).map(function (r) { var p2 = [], x = 0, y = 0; for (var i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p2.push(x / 10, y / 10); } var x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (var j = 0; j < p2.length; j += 2) { if (p2[j] < x0) x0 = p2[j]; if (p2[j] > x1) x1 = p2[j]; if (p2[j + 1] < y0) y0 = p2[j + 1]; if (p2[j + 1] > y1) y1 = p2[j + 1]; } p2.bb = [x0, y0, x1, y1]; return p2; }); var tt = (dd.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10 }; }); return { f: ff, t: tt }; }
     function cadLoad(k) { if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return; cadLoading[k] = 1; window.SPMapGet('c/' + k + '.json').then(function (dd) { cadChunks[k] = prepCad(dd); cadLoading[k] = 0; if (!window.__cdq) { window.__cdq = requestAnimationFrame(function () { window.__cdq = 0; draw(); }); } }).catch(function () { cadChunks[k] = { f: [], t: [] }; cadLoading[k] = 0; }); }
-    var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; draw(); }).catch(function () {}); }
+    var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; drawSoon(); }).catch(function () {}); }
     var ZN_SHOW = {}; /* طلب المالك ٣ ديسمبر ٣:٣٩م: إخفاء كل المناطق (منها جاردن سيتي ٤ وسوق الجملة) لحد ما يخلص معايرة المناطق الناقصة والتصنيف الداخلي — إخفاء مش مسح، البيانات موجودة */
     var ZZ = ((D && D.zo) || []).filter(function (z) { return ZN_SHOW[z.n] && z.P && z.P.length > 2; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
@@ -372,7 +375,8 @@
         var cAX = geo2cadX(x0 / kx + lon0, lat0 - y0 / ky), cAY = geo2cadY(x0 / kx + lon0, lat0 - y0 / ky);
         var cBX = geo2cadX(x1 / kx + lon0, lat0 - y1 / ky), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
         var CX0 = Math.min(cAX, cBX), CX1 = Math.max(cAX, cBX), CY0 = Math.min(cAY, cBY), CY1 = Math.max(cAY, cBY);
-        for (var gx = Math.floor(CX0 / 1000); gx <= Math.floor(CX1 / 1000); gx++) for (var gy = Math.floor(CY0 / 1000); gy <= Math.floor(CY1 / 1000); gy++) { cadLoad(gx + '_' + gy); }
+        /* v227: تحميل شرائح الكاد بس لما تكون هتترسم فعلاً (نفس شرط الرسم) — كان بيحمّل شرائح كتير على زوم بعيد من غير ما ترسم */
+        if (v.s > 0.10) for (var gx = Math.floor(CX0 / 1000); gx <= Math.floor(CX1 / 1000); gx++) for (var gy = Math.floor(CY0 / 1000); gy <= Math.floor(CY1 / 1000); gy++) { cadLoad(gx + '_' + gy); }
         var k, ch;
         if (v.s > 0.10) {
           ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.38)'; ctx.lineWidth = Math.max(0.6, v.s * 0.5); ctx.lineJoin = 'round';

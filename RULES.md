@@ -656,3 +656,10 @@ The map only needs zo+boundary+xf+hid+cmp (~410KB); t and fp are plot/building d
 - فينيسيا confirmed present under «الكمبوندات الأخرى» in the compounds view.
 - Map screen: works but takes ~50s (2.44MB payload). Proposal sent to main: open with zone outlines (zo 405KB) and load per-zone plot polygons on demand. Waiting for approval (touches map + plot search).
 - «عماير القاهرة» zone screenshot delivered (326-point polygon on the satellite map).
+
+## v227 (2026-12-04 23:08) — staging, map first-paint cost
+Measured BEFORE: prem_map_get_stage RPC 2,184ms; map first paint 50,209ms -> the delay was client rendering, not transfer.
+Changes (visual output unchanged):
+ - drawSoon(): coalesces the full redraws that each satellite tile's onload used to trigger (one draw per animation frame instead of one per tile).
+ - cl_all.json load uses drawSoon().
+ - CAD linework chunks are only requested when v.s > 0.10, the same gate that paints them (they were being fetched at far zoom where they are never drawn).
