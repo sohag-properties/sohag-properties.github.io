@@ -893,6 +893,7 @@
     var body = '';
     if (c === 'soc_homes') {
       var SH = [{ t: 'اجتماعي أول', ar: '209 م²', zn: 'منازل اجتماعي ١' }, { t: 'اجتماعي ثاني', ar: '276 م²', zn: 'منازل اجتماعي ٢' }, { t: 'اجتماعي ثالث', ar: '209 م²', zn: 'منازل اجتماعي ٣' }];
+      SH = SH.filter(function (h) { return zo.some(function (z) { return z.n === h.zn; }); }); /* v220: كارت «اجتماعي أول» ملهوش منطقة في الداتا فمش بيتعرض */
       body += SH.map(function (h, i) {
         var zz = zo.filter(function (z) { return z.n === h.zn; })[0];
         var cnt = (window.pmBldg && window.pmBldg[h.zn]) ? '<div style="margin-top:6px;font-size:11px;font-weight:800;color:#e6c36a">' + window.pmBldg[h.zn].toLocaleString('ar-EG') + ' منزل</div>' : '';
