@@ -181,6 +181,30 @@
 @keyframes spJump{0%{transform:scale(.28) rotate(-10deg);opacity:0}45%{transform:scale(1.14) rotate(2deg);opacity:1}62%{transform:scale(.96)}78%{transform:scale(1.05)}100%{transform:scale(1) rotate(0)}}
 @keyframes spEcho{0%{transform:scale(.55);opacity:.85}70%{opacity:.25}100%{transform:scale(2.5);opacity:0}}
 @keyframes spWrite{from{opacity:0;transform:translateY(10px);letter-spacing:10px;filter:blur(6px)}to{opacity:1;transform:none;letter-spacing:2px;filter:blur(0)}}
+/* ===== دخلة ٢: نسخ أ/ب/ج — الاسم بيتحرك بنفس حركة اللوجو + ١٢٠ مللي ===== */
+#splashScreen .spDoor{position:fixed;top:0;bottom:0;width:51%;background:#0d1a2d;z-index:3;pointer-events:none}
+#splashScreen .spDoorL{left:0}
+#splashScreen .spDoorR{right:0}
+#splashScreen .spShine{position:absolute;inset:-30% -80%;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent 42%,rgba(255,238,190,.9) 50%,transparent 58%)}
+#splashScreen.sp-a .spRing.r2,#splashScreen.sp-a .spRing.r3{display:none}
+#splashScreen.sp-a .spRing{animation:spEcho 1.5s cubic-bezier(.2,.7,.3,1) both}
+#splashScreen.sp-a .spLogo{animation:spJumpA .92s cubic-bezier(.22,1.45,.36,1) both}
+#splashScreen.sp-a .spName{animation:spJumpA .92s cubic-bezier(.22,1.45,.36,1) .12s both}
+@keyframes spJumpA{0%{transform:scale(.22) rotate(-12deg);opacity:0}46%{transform:scale(1.21) rotate(3deg);opacity:1}62%{transform:scale(.93) rotate(-1deg)}79%{transform:scale(1.07)}100%{transform:scale(1) rotate(0);opacity:1}}
+#splashScreen.sp-b .spRing{display:none}
+#splashScreen.sp-b .spLogo{animation:spJumpA .92s cubic-bezier(.22,1.45,.36,1) .55s both}
+#splashScreen.sp-b .spName{animation:spJumpA .92s cubic-bezier(.22,1.45,.36,1) .67s both}
+#splashScreen.sp-b .spDoorL{animation:spDoorL .72s cubic-bezier(.72,0,.18,1) .22s both}
+#splashScreen.sp-b .spDoorR{animation:spDoorR .72s cubic-bezier(.72,0,.18,1) .22s both}
+@keyframes spDoorL{from{transform:translateX(0)}to{transform:translateX(-102%)}}
+@keyframes spDoorR{from{transform:translateX(0)}to{transform:translateX(102%)}}
+#splashScreen.sp-c .spRing{display:none}
+#splashScreen.sp-c .spLogo{animation:spRise .95s cubic-bezier(.22,1.4,.36,1) both}
+#splashScreen.sp-c .spName{animation:spRise .95s cubic-bezier(.22,1.4,.36,1) .12s both}
+#splashScreen.sp-c .spShine{animation:spShine .85s ease-in-out .5s both}
+@keyframes spRise{0%{transform:translateY(78px) scale(.86);opacity:0}55%{transform:translateY(-10px) scale(1.05);opacity:1}74%{transform:translateY(4px) scale(.98)}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes spShine{0%{opacity:0;transform:translateX(-70%) rotate(0)}25%{opacity:.9}100%{opacity:0;transform:translateX(70%) rotate(0)}}
+
 @media (prefers-reduced-motion:reduce){#splashScreen .spLogo,#splashScreen .spName{animation:none;opacity:1}#splashScreen .spRing{display:none}}
 </style><style id="logoGoldCss">/* ذهبي اللوجو — مسحوب من بيكسلات الشكل نفسه (وسيط #d39844، واللون المسطح المستخدم في الأيقونة #e9a73e). مقتصر على كلمة «سوهاج» زي طلب المالك، مش توحيد شامل. */
 h1.text-gold-400{color:#e9a73e!important}
@@ -288,10 +312,11 @@ function sgEnterNew(){
 }
 window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(!g)return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
-<div id="splashScreen"><div class="spWrap"><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=2" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
+<div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=2" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
 <script>(function(){
   /* دخلة اللوجو — نفس عيلة أنيميشن الدخول في التطبيق (pmIntro/pcPop): اللوجو بينط ويستقر،
      وراه ٣ حلقات إيكو بتتوسّع، وبعدها الاسم بيتكتب. CSS transforms/opacity بس، من غير أي مكتبة. */
+  var INTRO_V=((new URLSearchParams(location.search)).get("intro")||"").toLowerCase();if(["a","b","c"].indexOf(INTRO_V)>=0){document.getElementById("splashScreen").classList.add("sp-"+INTRO_V);}
   var SPLASH_MS=3000;              /* <<< مدة الدخلة بالمللي ثانية */
   var el=document.getElementById('splashScreen');
   /* أداة تصوير: ?it=<ms> بيثبّت الأنيميشن عند لحظة معينة (للاستخدام في التسجيل بس) */
@@ -6622,7 +6647,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=82"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=15"></script>
+<script src="stage-sync.js?v=83"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=15"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
