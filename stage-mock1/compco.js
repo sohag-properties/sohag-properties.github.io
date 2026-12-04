@@ -121,7 +121,6 @@
   var MEDIA = {
     'فينيسيا': {
       area: '80 فدان (المساحة من رسم الكاد: 80.46 فدان)',
-      loc: { lat: 26.394787, lon: 31.664221 },
       plan: 'img/venezia/site_plan.jpg',
       aerial: 'img/venezia/aerial.jpg',
       imgs: ['img/venezia/v01.jpg','img/venezia/v02.jpg','img/venezia/v03.jpg','img/venezia/v04.jpg',
@@ -136,35 +135,7 @@
     'روتس': { dev: 'شركة الرائد', kind: 'عمراني متكامل', area: '٢٠.٧ فدان' },
     'فيلات جديد': { kind: 'عمراني مختلط', area: '٦.٤ فدان' }
   };
-  var LOC = {
-    'جاردن سيتي 1': [26.441218, 31.674492],
-    'جاردن سيتي 2': [26.43986, 31.677065],
-    'جاردن سيتي 3': [26.43119, 31.68428],
-    'جاردن سيتي 4': [26.417852, 31.680308],
-    'بي جاردن': [26.40196, 31.68268],
-    'بي فالي': [26.427324, 31.657797],
-    'جرين افينو': [26.442357, 31.675218],
-    'ازاليا': [26.455973, 31.677122],
-    'كنان': [26.41587, 31.66064],
-    'جوانا': [26.42844, 31.67931],
-    'جوانا اسكوير': [26.431713, 31.671466],
-    'ريتاج 1': [26.437169, 31.677409],
-    'ريتاج 2': [26.453351, 31.676996],
-    'ريتاج تشانس': [26.443521, 31.665279],
-    'ريتاج 4': [26.434116, 31.657344],
-    'روتس': [26.41812, 31.66573],
-    'سوكابيتال': [26.442651, 31.677583],
-    'لافيلا': [26.4197, 31.6675],
-    'سيليا': [26.44365, 31.678473],
-    'فينيسيا': [26.394787, 31.664221],
-    'رواسين': [26.395014, 31.680407],
-    'الري': [26.4257, 31.6641],
-    'دبي العقارية': [26.4176, 31.6665],
-    'النيابة الادارية': [26.4283, 31.6676],
-    'مستشارين قضايا الدولة': [26.4273, 31.6652],
-    'التعاونيات': [26.4272, 31.664],
-    'فيلات جديد': [26.445941, 31.675422]
-  };
+
 
   function cardCss() {
     if (document.getElementById('ccCardCss')) return;
@@ -188,14 +159,13 @@
   }
   function openCard(k) {
     var m = MEDIA[k] || {};
-    var pt = m.loc ? [m.loc.lat, m.loc.lon] : LOC[k];
+    var pt = null;
     if (!m.area && !pt && !m.imgs && !INFO[k]) return;
     var inf = INFO[k] || {};
-    m = { area: m.area || inf.area, dev: inf.dev, kind: inf.kind, plan: m.plan, aerial: m.aerial, imgs: m.imgs, loc: pt ? { lat: pt[0], lon: pt[1] } : null };
+    m = { area: m.area || inf.area, dev: inf.dev, kind: inf.kind, plan: m.plan, aerial: m.aerial, imgs: m.imgs, loc: null };
     cardCss();
     var o = document.getElementById('compCdOv');
     if (!o) { o = document.createElement('div'); o.id = 'compCdOv'; document.body.appendChild(o); }
-    var navUrl = 'https://www.google.com/maps/search/?api=1&query=' + m.loc.lat + ',' + m.loc.lon;
     var html = '<div class="hd"><div class="t">كمبوند ' + k + '</div>'
       + '<button type="button" onclick="document.getElementById(\'compCdOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
       + '<div class="body">'
@@ -203,7 +173,7 @@
       + (m.dev ? '<div class="row"><span>المطور</span><b>' + m.dev + '</b></div>' : '')
       + (m.kind ? '<div class="row"><span>النوع</span><b>' + m.kind + '</b></div>' : '')
       + '<div class="row"><span>المساحة</span><b>' + (m.area || 'مستني المساحة من المالك') + '</b></div>'
-      + (m.loc ? '<div class="row"><span>الموقع</span><b>محدد على الخريطة</b></div><a class="nav" href="' + navUrl + '" target="_blank" rel="noopener">الملاحة إلى الكمبوند 📍</a>' : '<div class="row"><span>الموقع</span><b>مستني إحداثيات من المالك</b></div>')
+      + (m.loc ? '' : '')
       + '</div>';
     if (m.aerial) html += '<div class="sec">صورة جوية بحدود الكمبوند</div><div class="gal"><img class="wide" loading="lazy" src="' + m.aerial + '" alt="صورة جوية — كمبوند ' + k + '"></div>';
     if (m.plan) html += '<div class="sec">مخطط الموقع</div><div class="gal"><img loading="lazy" src="' + m.plan + '" alt="مخطط موقع — كمبوند ' + k + '"></div>';
@@ -232,14 +202,14 @@
     o.innerHTML = '<div class="hd"><div class="t">' + co.logo + ' ' + co.name + '</div><button type="button" onclick="document.getElementById(\'compCoOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
       + '<div class="gr">' + co.items.map(function (it) {
         var n = (byKey[it.key] || []).length;
-        var hasM = !!MEDIA[it.key], hasL = !!LOC[it.key] || !!INFO[it.key];
-        var pc = n ? (n + ' وحدة منشورة ◀') : (hasM ? 'صور وموقع ◀' : (hasL ? 'الموقع والملاحة ◀' : 'لا وحدات منشورة — مستني لوكيشن'));
+        var hasM = !!MEDIA[it.key], hasL = !!INFO[it.key];
+        var pc = n ? (n + ' وحدة منشورة ◀') : (hasM ? 'صور وموقع ◀' : (hasL ? 'بيانات الكمبوند ◀' : 'لا وحدات منشورة'));
         return '<div class="pj' + (n ? '' : ' zero') + '" data-ck="' + it.key + '"><div class="pn">' + it.name + '</div><div class="pc">' + pc + '</div></div>';
       }).join('') + '</div>';
     o.querySelectorAll('.pj[data-ck]').forEach(function (row) {
       row.addEventListener('click', function () {
         var k = row.getAttribute('data-ck');
-        if (MEDIA[k] || LOC[k] || INFO[k]) { openCard(k); return; }
+        if (MEDIA[k] || INFO[k]) { openCard(k); return; }
         var byK = compute(); if (!(byK[k] || []).length) return;
         o.remove(); document.body.style.overflow = '';
         window.__compFilter = k;
