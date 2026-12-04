@@ -343,3 +343,12 @@
 - كل إعلان يدخل pending؛ مفيش ظهور قبل موافقة الإدارة. إخفاء بس، مفيش حذف.
 - جداول: sohag_ads، sohag_areas. RPCs: sohag_ads_list (المعتمد بس)، sohag_ad_create، sohag_areas_list، sohag_area_add، sohag_admin_* (بحماية _admin_ok).
 - الصور: bucket «sohag» عام، أنون يقدر يرفع، حد أقصى 6 صور مضغوطة 1000px/JPEG 0.7.
+
+## 2026-12-04 (staging only — قسم «سوهاج» مدينة سوهاج)
+- قسم مستقل `stage-mock1/sohag.js` (نسخة `?v=8`)، بياناته في Supabase: `sohag_ads` / `sohag_areas` + RPCs (`sohag_ads_list`, `sohag_ad_create`, `sohag_areas_list`, `sohag_area_add`, `sohag_admin_*`).
+- 5 أنواع: شقق / محلات / عيادات / أراضي / صيدليات. فورم 13 حقل، صور مضغوطة (6 كحد أقصى) على storage bucket `sohag`.
+- كل إعلان جديد = pending، ومبيظهرش غير بعد موافقة الإدارة. إخفاء بس، مفيش حذف.
+- شاشة الدخول (`#stageGate`) 3 كروت، بتظهر كل مرة يفتح اللينك (اتشال شرط الـ30 دقيقة)، وكارت «سوهاج» بيفتح `sohagOpen()`. `sohagModal` z-index = 999999.
+- مسار «سوهاج الجديدة» (`sgEnterNew`) ما اتغيرش خالص.
+- لوحة إدارة سوهاج منفصلة: شاشة كلمة سر جوه القسم، نفس كلمة سر الإدارة (`admin@sohag-new.app`)، توكن `agent_secrets.admin_read_token` أو JWT الإدارة عبر `_admin_ok`. scoped على جداول سوهاج بس.
+- اللايف (`/`) ما اتلمسش — كل ده على `/stage-mock1/` بس.
