@@ -1256,13 +1256,15 @@
       '<div style="' + C + ';display:flex;align-items:center;gap:12px">' + logoH +
       '<div><div style="font-weight:900;font-size:17px;color:#fff">كمبوند ' + esc(nm) + '</div>' +
       '<div style="color:#93a7c2;font-size:12px;margin-top:4px">' + (POLY ? 'حدود المشروع من الكاد' : 'موقع الكمبوند على الخريطة') + '</div></div></div>' +
-      '<div style="' + C + ';padding:8px"><div style="border-radius:14px;overflow:hidden;border:1px solid #c9a24a66;background:#0b1626">' +
-      (POLY ? window.pmCmpSvg(POLY) : '<iframe src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>') +
+      '<div style="' + C + ';padding:8px"><div id="pmCmpMapBox" style="border-radius:14px;overflow:hidden;border:1px solid #c9a24a66;background:#0b1626">' +
+      (POLY ? window.pmCmpSvg(POLY) : '<iframe id="pmCmpMapF" onload="try{this.setAttribute(\'data-ok\',\'1\')}catch(e){}" src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>') +
       '</div>' +
       (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود المشروع من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
       '</div>' + descH + galH, 'كمبوند ' + nm);
+    /* v234: لو خريطة جوجل ما حمّلتش خلال ٥ ثواني، الصندوق يتشال خالص (كان بيظهر مستطيل غامق فاضي) — أزرار الملاحة وفتح الخرائط بتفضل زي ما هي */
+    if (!POLY) setTimeout(function () { try { var f = document.getElementById('pmCmpMapF'); if (!f) return; if (f.getAttribute('data-ok') !== '1') { var b = document.getElementById('pmCmpMapBox'); if (b) b.parentNode.removeChild(b); } } catch (e) { } }, 5000);
   };
 
   /* سكيليتون تحميل — v206 */
