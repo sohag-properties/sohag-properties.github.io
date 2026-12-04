@@ -115,6 +115,69 @@
       + '#compCoOv .pj.zero .pc{color:#94a3b8}';
     document.head.appendChild(st);
   }
+
+  /* ===== مواد الكمبوندات (صور المالك) — فينسيا أولاً ===== */
+  var MEDIA = {
+    'فينيسيا': {
+      area: '80 فدان (المساحة من رسم الكاد: 80.46 فدان)',
+      loc: { lat: 26.394787, lon: 31.664221 },
+      plan: 'img/venezia/site_plan.jpg',
+      aerial: 'img/venezia/aerial.jpg',
+      imgs: ['img/venezia/v01.jpg','img/venezia/v02.jpg','img/venezia/v03.jpg','img/venezia/v04.jpg',
+             'img/venezia/v05.jpg','img/venezia/v06.jpg','img/venezia/v07.jpg','img/venezia/v08.jpg',
+             'img/venezia/v09.jpg','img/venezia/v10.jpg','img/venezia/v11.jpg']
+    }
+  };
+  function cardCss() {
+    if (document.getElementById('ccCardCss')) return;
+    var st = document.createElement('style'); st.id = 'ccCardCss';
+    st.textContent = '#compCdOv{position:fixed;inset:0;z-index:9998;background:#0b1626;overflow:auto;direction:rtl;color:#fff;font-family:inherit}'
+      + '#compCdOv .hd{position:sticky;top:0;background:#0b1626ee;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #c9a24a44;z-index:2}'
+      + '#compCdOv .hd .t{font-weight:900;font-size:18px;color:#e6c36a}'
+      + '#compCdOv .hd button{background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 14px;cursor:pointer}'
+      + '#compCdOv .body{max-width:620px;margin:0 auto;padding:12px 14px 34px}'
+      + '#compCdOv .meta{background:#13233b;border:1px solid #c9a24a55;border-radius:14px;padding:12px 14px;margin-bottom:12px}'
+      + '#compCdOv .meta .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;font-weight:800;color:#cbd5e1}'
+      + '#compCdOv .meta .row b{color:#e6c36a}'
+      + '#compCdOv .nav{display:block;text-align:center;background:#c9a24a;color:#0b1626;font-weight:900;border-radius:12px;padding:11px;text-decoration:none;margin-top:8px;font-size:13.5px}'
+      + '#compCdOv .sec{font-size:12px;font-weight:900;color:#93c5fd;margin:16px 2px 8px}'
+      + '#compCdOv .gal{display:grid;grid-template-columns:1fr;gap:10px}'
+      + '#compCdOv .gal img{width:100%;height:auto;border-radius:14px;display:block;background:#13233b;cursor:zoom-in}'
+      + '#compCdOv .gal img.wide{grid-column:1/-1}'
+      + '#compZoom{position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center;cursor:zoom-out}'
+      + '#compZoom img{max-width:100%;max-height:100%}';
+    document.head.appendChild(st);
+  }
+  function openCard(k) {
+    var m = MEDIA[k]; if (!m) return;
+    cardCss();
+    var o = document.getElementById('compCdOv');
+    if (!o) { o = document.createElement('div'); o.id = 'compCdOv'; document.body.appendChild(o); }
+    var navUrl = 'https://www.google.com/maps/search/?api=1&query=' + m.loc.lat + ',' + m.loc.lon;
+    var html = '<div class="hd"><div class="t">كمبوند ' + k + '</div>'
+      + '<button type="button" onclick="document.getElementById(\'compCdOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
+      + '<div class="body">'
+      + '<div class="meta"><div class="row"><span>المساحة</span><b>' + m.area + '</b></div>'
+      + '<div class="row"><span>الموقع</span><b>محدد على الخريطة</b></div>'
+      + '<a class="nav" href="' + navUrl + '" target="_blank" rel="noopener">الملاحة إلى الكمبوند 📍</a></div>';
+    if (m.aerial) html += '<div class="sec">صورة جوية بحدود الكمبوند</div><div class="gal"><img class="wide" loading="lazy" src="' + m.aerial + '" alt="صورة جوية — كمبوند ' + k + '"></div>';
+    if (m.plan) html += '<div class="sec">مخطط الموقع</div><div class="gal"><img loading="lazy" src="' + m.plan + '" alt="مخطط موقع — كمبوند ' + k + '"></div>';
+    if (m.imgs && m.imgs.length) html += '<div class="sec">صور المشروع (' + m.imgs.length + ')</div><div class="gal">'
+      + m.imgs.map(function (src, i) { return '<img loading="lazy" src="' + src + '" alt="رندر ' + (i + 1) + ' — كمبوند ' + k + '">'; }).join('') + '</div>';
+    html += '</div>';
+    o.innerHTML = html;
+    o.querySelectorAll('.gal img').forEach(function (im) {
+      im.addEventListener('click', function () {
+        var z = document.createElement('div'); z.id = 'compZoom';
+        z.innerHTML = '<img src="' + im.getAttribute('src') + '">';
+        z.addEventListener('click', function () { z.remove(); });
+        document.body.appendChild(z);
+      });
+    });
+    document.body.style.overflow = 'hidden';
+    o.addEventListener('click', function (e) { if (e.target === o) { o.remove(); document.body.style.overflow = ''; } });
+  }
+
   function openCo(id) {
     css();
     var co = COS.filter(function (c) { return c.id === id; })[0]; if (!co) return;
@@ -124,11 +187,14 @@
     o.innerHTML = '<div class="hd"><div class="t">' + co.logo + ' ' + co.name + '</div><button type="button" onclick="document.getElementById(\'compCoOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
       + '<div class="gr">' + co.items.map(function (it) {
         var n = (byKey[it.key] || []).length;
-        return '<div class="pj' + (n ? '' : ' zero') + '" data-ck="' + it.key + '"><div class="pn">' + it.name + '</div><div class="pc">' + (n ? n + ' وحدة منشورة ◀' : 'لا وحدات منشورة') + '</div></div>';
+        var hasM = !!MEDIA[it.key];
+        var pc = n ? (n + ' وحدة منشورة ◀') : (hasM ? 'صور وموقع ◀' : 'لا وحدات منشورة');
+        return '<div class="pj' + (n ? '' : ' zero') + '" data-ck="' + it.key + '"><div class="pn">' + it.name + '</div><div class="pc">' + pc + '</div></div>';
       }).join('') + '</div>';
     o.querySelectorAll('.pj[data-ck]').forEach(function (row) {
       row.addEventListener('click', function () {
         var k = row.getAttribute('data-ck');
+        if (MEDIA[k]) { openCard(k); return; }
         var byK = compute(); if (!(byK[k] || []).length) return;
         o.remove(); document.body.style.overflow = '';
         window.__compFilter = k;
