@@ -929,7 +929,7 @@
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
       var bc = (window.pmBldg && window.pmBldg[z.n] && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + window.pmBldg[z.n].toLocaleString('ar-EG') + ' ' + _un + '</div>' : '';
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(z.a).toLocaleString('ar-EG') + ' م²</div>' : '';
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="window.pmCmpOpen(\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
@@ -974,6 +974,50 @@
     window.open('https://www.google.com/maps/search/?api=1&query=' + c.pt[0] + ',' + c.pt[1], '_blank');
   };
   /* المالك ٣ ديسمبر ٤:٤٧م: كارت باسم الشركة، ومن الداخل كروت مشروعاتها — الشركة المستوى الأول والمشروعات جوّاها */
+
+  /* ===== كارت كمبوند موحّد: خريطة الموقع + زر الملاحة — لكل الكمبوندات ===== */
+  function pmCmpNorm(t) {
+    t = String(t || '').replace(/[\u064b-\u0652\u0640]/g, '');
+    t = t.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  window.pmCmpPoint = function (raw) {
+    var N = pmCmpNorm(raw), cmp = window.__premCMP || [], best = null, bl = 0;
+    cmp.forEach(function (c) {
+      var n = pmCmpNorm(c.n);
+      if (n === N) { best = c; bl = 1e9; return; }
+      if (!bl && (N.indexOf(n) > -1 || n.indexOf(N) > -1) && n.length > bl) { best = c; bl = n.length; }
+    });
+    if (best) return { pt: best.pt, name: best.n };
+    var z = (window.pmZo || []).filter(function (q) { return q.n === raw; })[0];
+    if (z && z.P && z.P.length) {
+      var la = 0, lo = 0; z.P.forEach(function (q) { lo += q[0]; la += q[1]; });
+      return { pt: [la / z.P.length, lo / z.P.length], name: raw };
+    }
+    var lp = (window.pmPts || []).filter(function (q) { return q.n === raw; })[0];
+    if (lp && lp.pt) return { pt: lp.pt, name: raw };
+    return null;
+  };
+  window.pmCmpOpen = function (raw) {
+    var r = window.pmCmpPoint(raw);
+    var nm = String(raw || '').replace(/^كمبوند\s+/, '');
+    if (!r) { shell('<div style="' + C + '">مفيش نقطة مسجلة للكمبوند ده.</div>', 'كمبوند ' + esc(nm)); return; }
+    var la = r.pt[0], lo = r.pt[1];
+    var mapUrl = 'https://maps.google.com/maps?q=' + la + ',' + lo + '&z=16&hl=ar&output=embed';
+    var navUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
+    var openUrl = 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + lo;
+    window.premSnd && window.premSnd('chime');
+    shell(
+      '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#fff">كمبوند ' + esc(nm) + '</div>' +
+      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">موقع الكمبوند على الخريطة</div></div>' +
+      '<div style="' + C + ';padding:8px"><div style="border-radius:14px;overflow:hidden;border:1px solid #c9a24a66;background:#0b1626">' +
+      '<iframe src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>' +
+      '</div>' +
+      '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
+      '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
+      '</div>', 'كمبوند ' + nm);
+  };
+
   window.pmCompoundsView = function (di) {
     pmReg(function () { window.pmCompoundsView(); });
     premCss(); pmHomeCss(); window.premSnd('chime');
@@ -992,6 +1036,14 @@
     /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
     var ALIAS = { 'كمبوند جاردن سيتي 3': 1, 'كمبوند بي جاردن': 1, 'كمبوند جوانا (شركة سيدرا)': 1, 'كمبوند ريتاج فيلات - ريتاج ١': 1 };
     var pts = (window.pmPts || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
+    /* دمج التكرار: أي نقطة اسمها بيطابق منطقة موجودة أو نقطة تانية تتشال — كارت واحد لكل كمبوند */
+    var _pn = function (t) {
+      var a = pmCmpNorm(t).replace(/^كمبوند /, '').replace(/^مدينه /, '').replace(/^نادي /, '').replace(/\(.*?\)/g, '').replace(/\s*-\s*.*$/, '').replace(/^شركه /, '').replace(/\s+/g, '');
+      var V = { 'سوكابيتل': 'سوكابيتال', 'ريتاجفيلات': 'ريتاج1', 'ريتاجتشانس': 'ريتاج3' };
+      return V[a] || a;
+    };
+    pts = pts.filter(function (p) { var a = _pn(p.n); return !zones.some(function (z) { var b = _pn(z.n); return b.indexOf(a) > -1 || a.indexOf(b) > -1; }); });
+    var _ps = {}; pts = pts.filter(function (p) { var a = _pn(p.n); if (_ps[a]) return false; _ps[a] = 1; return true; });
     function card(z, i, showDev) {
       var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(z.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
@@ -1001,7 +1053,7 @@
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + (p._cmp ? ' onclick="window.pmCmpNav(\'' + String(p._raw).replace(/'/g, '') + '\')"' : _kn ? ' onclick="window.pmKenan()"' : _lu ? ' onclick="window.pmLuna()"' : '') + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + (p._luna ? '<div style="color:#fbbf24;font-size:11px;margin-top:4px;font-weight:800">بانتظار البيانات من المطور</div>' : p._cmp ? '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الملاحة إلى الكمبوند</div>' : '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div>') + '</div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
