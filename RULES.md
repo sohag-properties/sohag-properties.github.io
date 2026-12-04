@@ -478,3 +478,8 @@
 - citymap.js: resize بيضبط عرض/ارتفاع الكانفس بالبكسل من الحاوية + ResizeObserver على #cityMapCanvasHost (كان في مستمع window.resize ونداء واحد بعد 300ms من fullscreenchange بس، فالفول سكرين كان بيسيب نص الشاشة أسود). الستايل بقى 100% مش بكسل ثابت.
 - stage-mock1/index.html: قاعدة :fullscreen تخلي الحاوية flex بارتفاع 100vh والكانفس ياخد الباقي. citymap.js?v=2.
 - نقل مجلد citymap (5.5MB: meta + overview + 92 chunk) جوه stage-mock1/citymap — كان 404 على ستيدجنج فمفيش بلوكات ولا أرقام قطع على «تفصيلي».
+
+## v199 (2026-12-04) — لوجو الدخول + صوت الافتتاح
+- splash-logo-gold.png: الرسمة كانت مزحلقة يمين ٧٨ بكسل في الصورة نفسها (960×928، مركز الحبر 558.5 مقابل 480) — أعيد تمركزها على مركز الكانفس (الحبر بقى 480.5/463.5). الرابط بقى ?v=3.
+- صوت قسم سوهاج (newsohag_intro.mp3) بقى مرة واحدة في الجلسة بعلامة sessionStorage اسمها sohag_sec_intro؛ Overlay والحركة زي ما هما.
+- premium.js out()/premLogout بيمسح sohag_intro و sohag_sec_intro مع الخروج. premium.js?v=198.
