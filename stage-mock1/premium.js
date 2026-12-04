@@ -711,6 +711,17 @@
     d.onclick = function () { d.remove(); window.premSnd('whoosh'); };
     document.body.appendChild(d); window.premSnd('chime');
   };
+  window.pmGalList = function (imgs, title) {
+    imgs = (imgs || []).filter(Boolean); if (!imgs.length) return;
+    var o = document.getElementById('pmZoomOv'); if (o) o.remove();
+    var d = document.createElement('div'); d.id = 'pmZoomOv';
+    d.style.cssText = 'position:fixed;inset:0;background:#050b16ee;z-index:9999;overflow-y:auto;padding:16px 12px';
+    d.innerHTML = '<div style="color:#f2e3ac;font-weight:900;font-size:15px;text-align:center;margin-bottom:12px">' + esc(title || 'صور المشروع') + ' <span dir="ltr" style="color:#93a7c2;font-size:12px">(' + imgs.length + ')</span></div>' +
+      imgs.map(function (s) { return '<img src="' + esc(s) + '" style="width:100%;border-radius:14px;border:1.5px solid #c9a24a77;margin-bottom:12px;display:block" loading="lazy" alt="">'; }).join('') +
+      '<div style="color:#93a7c2;font-size:11.5px;text-align:center;margin-bottom:20px">اضغط في أي مكان للرجوع</div>';
+    d.onclick = function () { d.remove(); window.premSnd('whoosh'); };
+    document.body.appendChild(d); window.premSnd('chime');
+  };
   var PM_MODEL_ZONES = {};
   (function () { var a = []; for (var z = 21; z <= 36; z++) a.push(z); for (var z2 = 45; z2 <= 49; z2++) a.push(z2); a.forEach(function (z) { PM_MODEL_ZONES[z] = 1; }); })();
   function pmModelArea(n) { var m = /^مجاورة (\d+)$/.exec(n || ''); return m && PM_MODEL_ZONES[+m[1]]; }
@@ -1123,6 +1134,7 @@
     var DESC = String(rec.desc || rec.description || rec.about || '').trim();
     var descH = DESC ? '<div style="' + C + '"><div style="font-weight:900;color:#e6c36a;font-size:13px;margin-bottom:6px">عن المشروع</div><div style="color:#dbe6f5;font-size:13px;line-height:1.9;white-space:pre-line">' + esc(DESC) + '</div></div>' : '';
     var imgs = (rec.images || []).filter(Boolean);
+    window.__pmCmpImgs = imgs;
     var galH = '';
     if (imgs.length) {
       var show = imgs.slice(0, 4);
@@ -1130,7 +1142,7 @@
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
         show.map(function (u, i) { return '<img src="' + esc(u) + '" alt="صورة ' + (i + 1) + ' — ' + esc(nm) + '" loading="lazy" onclick="window.pmZoom?window.pmZoom(\'' + esc(u) + '\',\'' + esc(nm) + '\'):window.open(\'' + esc(u) + '\')" style="width:100%;height:104px;object-fit:cover;border-radius:12px;border:1px solid #c9a24a55;display:block;cursor:zoom-in">'; }).join('') +
         '</div>' +
-        (imgs.length > 4 ? '<button type="button" onclick="window.pmZoom?window.pmZoom(\'' + esc(imgs[4]) + '\',\'' + esc(nm) + '\'):null" style="' + B2 + ';width:100%;margin-top:8px">شوف كل الصور (' + imgs.length + ')</button>' : '') +
+        (imgs.length > 4 ? '<button type="button" onclick="window.pmGalList(window.__pmCmpImgs,\'صور كمبوند ' + esc(nm) + '\')" style="' + B2 + ';width:100%;margin-top:8px">شوف كل الصور (' + imgs.length + ')</button>' : '') +
         '</div>';
     } else {
       galH = '<div style="' + C + '"><div style="font-weight:900;color:#e6c36a;font-size:13px;margin-bottom:8px">صور المشروع</div>' +

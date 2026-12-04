@@ -611,3 +611,9 @@ Watermark strip over the 8 land cards whose photo has none. index.html card rend
 1795698838751 م214، 1795648662350 شريط المطار الثاني، 1795649512927 م25) -> wmStrip overlay at the image bottom
 (z-index 16, pointer-events none, gold text: «بوابة سوهاج العقارية — إدارة أ. محمد علي أبو الحمد» + 01112303616),
 gallery button and slide dots moved to bottom-9 on those cards only. No kv write. Verified live: exactly 8 of 20 articles carry the strip.
+
+## v222 (2026-12-04 22:37) — staging, compound pages
+premium.js: added window.pmGalList(imgs,title) — full-screen scrollable album for an arbitrary image list.
+Compound page (pmCmpOpen) kept its «شوف كل الصور (N)» button but it now opens the whole album; before it opened only image #5.
+Compound record already drives logo / «عن المشروع» / gallery from data.cmp (no code change needed when data arrives):
+29 cmp records, all logo:'' and no desc; only فينيسيا has images (13, img/venezia/v01..v13.jpg present in stage-mock1/img).
