@@ -234,6 +234,11 @@ img{-webkit-user-drag:none;user-drag:none}
 #hdrLogoImg{pointer-events:none}
 button[onclick="handleAppLogoAdminTrigger()"]{background:transparent!important;padding:0!important;overflow:visible!important;box-shadow:0 1px 5px rgba(0,0,0,.45);width:46px!important;height:46px!important}
 </style>
+<style>
+#autoCadViewerContainer:fullscreen{display:flex;flex-direction:column;height:100vh!important;width:100vw!important;border-radius:0!important;border:0!important}
+#autoCadViewerContainer:fullscreen #cityMapCanvasHost{flex:1 1 auto;height:auto!important;min-height:0}
+#autoCadViewerContainer:fullscreen #cityMapCanvasHost canvas{width:100%!important;height:100%!important}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -5833,7 +5838,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     });
   </script>
 
-<script src="maprpc.js?v=5"></script><script src="adminin.js?v=4"></script><script src="citymap.js?v=1"></script>
+<script src="maprpc.js?v=5"></script><script src="adminin.js?v=4"></script><script src="citymap.js?v=2"></script>
 <script src="chat.js?v=12"></script>
 <script src="admin-chats.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
