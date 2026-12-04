@@ -500,3 +500,7 @@
 - اتنسخ صف شركة أمان زي ما هو، واتضاف ٤ شركات بلوجوهات المالك (512 بكسل، jpg base64): حراء، ابني (EBNY Developments)، سيدرا، ABC Developments. التليفون/النبذة/المشاريع فاضية لحد ما المالك يبعتها.
 - stage-mock1/companies.js بقى ينادي companies_public_stage. companies.js?v=15.
 - للنشر لاحقًا: نقل الصفوف من city_companies_stage لـcity_companies بعد «انشر».
+
+## v203 (2026-12-04) — كروت الشركات
+- عدد المشاريع مابيتكتبش لو صفر (شركة أمان كانت بتظهر «٠ مشروع»). companies.js?v=16.
+- مشاريع الشركات القديمة (زي مشروع أمان) بتتنسخ من city_company_projects لـcity_company_projects_stage.
