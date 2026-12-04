@@ -988,7 +988,7 @@
       if (n === N) { best = c; bl = 1e9; return; }
       if (!bl && (N.indexOf(n) > -1 || n.indexOf(N) > -1) && n.length > bl) { best = c; bl = n.length; }
     });
-    if (best) return { pt: best.pt, name: best.n };
+    if (best) return { pt: best.pt, name: best.n, rec: best };
     var z = (window.pmZo || []).filter(function (q) { return q.n === raw; })[0];
     if (z && z.P && z.P.length) {
       var la = 0, lo = 0; z.P.forEach(function (q) { lo += q[0]; la += q[1]; });
@@ -1002,20 +1002,42 @@
     var r = window.pmCmpPoint(raw);
     var nm = String(raw || '').replace(/^كمبوند\s+/, '');
     if (!r) { shell('<div style="' + C + '">مفيش نقطة مسجلة للكمبوند ده.</div>', 'كمبوند ' + esc(nm)); return; }
-    var la = r.pt[0], lo = r.pt[1];
+    var la = r.pt[0], lo = r.pt[1], rec = r.rec || {};
     var mapUrl = 'https://maps.google.com/maps?q=' + la + ',' + lo + '&z=16&hl=ar&output=embed';
     var navUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
     var openUrl = 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + lo;
     window.premSnd && window.premSnd('chime');
+    /* اللوجو والصور من نفس سجل الكمبوند في data.cmp — مفيش تعديل كود لما تيجي */
+    var logo = rec.logo || '';
+    var logoH = logo
+      ? '<img src="' + esc(logo) + '" alt="لوجو ' + esc(nm) + '" style="width:56px;height:56px;border-radius:14px;object-fit:cover;border:1.5px solid #c9a24a88;background:#0b1626;flex:none">'
+      : '<div style="width:56px;height:56px;border-radius:14px;border:1.5px solid #c9a24a88;background:#16273f;color:#e6c36a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex:none">' + esc(String(nm).trim().charAt(0)) + '</div>';
+    var imgs = (rec.images || []).filter(Boolean);
+    var galH = '';
+    if (imgs.length) {
+      var show = imgs.slice(0, 4);
+      galH = '<div style="' + C + '"><div style="font-weight:900;color:#e6c36a;font-size:13px;margin-bottom:8px">صور المشروع (' + imgs.length + ')</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        show.map(function (u, i) { return '<img src="' + esc(u) + '" alt="صورة ' + (i + 1) + ' — ' + esc(nm) + '" loading="lazy" onclick="window.pmZoom?window.pmZoom(\'' + esc(u) + '\',\'' + esc(nm) + '\'):window.open(\'' + esc(u) + '\')" style="width:100%;height:104px;object-fit:cover;border-radius:12px;border:1px solid #c9a24a55;display:block;cursor:zoom-in">'; }).join('') +
+        '</div>' +
+        (imgs.length > 4 ? '<button type="button" onclick="window.pmZoom?window.pmZoom(\'' + esc(imgs[4]) + '\',\'' + esc(nm) + '\'):null" style="' + B2 + ';width:100%;margin-top:8px">شوف كل الصور (' + imgs.length + ')</button>' : '') +
+        '</div>';
+    } else {
+      galH = '<div style="' + C + '"><div style="font-weight:900;color:#e6c36a;font-size:13px;margin-bottom:8px">صور المشروع</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        [0, 1].map(function () { return '<div style="height:104px;border-radius:12px;border:1px dashed #c9a24a55;background:#101f35;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:11.5px;font-weight:800">الصور قريباً</div>'; }).join('') +
+        '</div></div>';
+    }
     shell(
-      '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#fff">كمبوند ' + esc(nm) + '</div>' +
-      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">موقع الكمبوند على الخريطة</div></div>' +
+      '<div style="' + C + ';display:flex;align-items:center;gap:12px">' + logoH +
+      '<div><div style="font-weight:900;font-size:17px;color:#fff">كمبوند ' + esc(nm) + '</div>' +
+      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">موقع الكمبوند على الخريطة</div></div></div>' +
       '<div style="' + C + ';padding:8px"><div style="border-radius:14px;overflow:hidden;border:1px solid #c9a24a66;background:#0b1626">' +
       '<iframe src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>' +
       '</div>' +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
-      '</div>', 'كمبوند ' + nm);
+      '</div>' + galH, 'كمبوند ' + nm);
   };
 
   window.pmCompoundsView = function (di) {
