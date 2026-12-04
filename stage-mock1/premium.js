@@ -1080,6 +1080,8 @@
     var logoH = logo
       ? '<img src="' + esc(logo) + '" alt="لوجو ' + esc(nm) + '" style="width:56px;height:56px;border-radius:14px;object-fit:cover;border:1.5px solid #c9a24a88;background:#0b1626;flex:none">'
       : '<div style="width:56px;height:56px;border-radius:14px;border:1.5px solid #c9a24a88;background:#16273f;color:#e6c36a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex:none">' + esc(String(nm).trim().charAt(0)) + '</div>';
+    var DESC = String(rec.desc || rec.description || rec.about || '').trim();
+    var descH = DESC ? '<div style="' + C + '"><div style="font-weight:900;color:#e6c36a;font-size:13px;margin-bottom:6px">عن المشروع</div><div style="color:#dbe6f5;font-size:13px;line-height:1.9;white-space:pre-line">' + esc(DESC) + '</div></div>' : '';
     var imgs = (rec.images || []).filter(Boolean);
     var galH = '';
     if (imgs.length) {
@@ -1106,7 +1108,7 @@
       (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود المشروع من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
-      '</div>' + galH, 'كمبوند ' + nm);
+      '</div>' + descH + galH, 'كمبوند ' + nm);
   };
 
   window.pmCompoundsView = function (di) {
