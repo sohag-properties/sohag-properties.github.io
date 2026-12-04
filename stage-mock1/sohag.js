@@ -7,6 +7,7 @@
   var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var TYPES = ['شقق', 'محلات', 'عيادات', 'أراضي', 'صيدليات'];
   var BG = '#0b1626', CARD = '#13233b', GOLD = '#e8c658', LINE = '#c9a24a55';
+  var LOGO_GOLD = '#e9a73e'; /* ذهبي اللوجو المسحوب من بيكسلات الشكل — لكلمة «سوهاج» بس */
   var C = 'background:' + CARD + ';border:1px solid ' + LINE + ';border-radius:16px;padding:14px;margin:10px 0';
   var IN = 'width:100%;padding:11px;border-radius:12px;border:1px solid #c9a24a66;background:#0b1626;color:#fff;margin:4px 0 10px;font-size:14px;box-sizing:border-box;font-family:inherit';
   var LB = 'display:block;font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:8px';
@@ -51,7 +52,7 @@
     m.style.display = 'block'; m.scrollTop = 0;
     m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:12px 12px 90px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
-      '<div id="shHead" style="font-weight:900;font-size:19px;color:' + GOLD + '">' + esc(title || 'سوهاج') + '</div>' +
+      '<div id="shHead" style="font-weight:900;font-size:19px;color:' + LOGO_GOLD + '">' + esc(title || 'سوهاج') + '</div>' +
       '<button type="button" onclick="sohagClose()" style="padding:8px 12px;border-radius:12px;border:1px solid #c9a24a66;background:#16273f;color:#e6c36a;font-weight:900;cursor:pointer;font-family:inherit">إغلاق ✕</button>' +
       '</div>' + html + '</div>';
   }
