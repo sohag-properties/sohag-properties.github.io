@@ -1016,7 +1016,6 @@
       if (!z || !z.P || z.P.length < 3) continue;
       var k = pmCmpKey(z.n);
       if (k === K) return z;
-      if (K && (K.indexOf(k) > -1 || k.indexOf(K) > -1) && k.length > bl) { best = z; bl = k.length; }
     }
     return best;
   };
@@ -1060,7 +1059,7 @@
     }
     var bg = near.map(function (q) { return '<path d="' + pathOf(q.P) + '" fill="#1b2f4a" stroke="#35507a" stroke-width="0.8" vector-effect="non-scaling-stroke"/>'; }).join('');
     var main = '<path d="' + pathOf(P) + '" fill="rgba(232,198,88,0.28)" stroke="#e8c658" stroke-width="2.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
-    return '<svg viewBox="' + vx0.toFixed(7) + ' ' + (-vy1).toFixed(7) + ' ' + (vx1 - vx0).toFixed(7) + ' ' + (vy1 - vy0).toFixed(7) + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:260px;display:block;background:#0b1626" role="img" aria-label="حدود القطعة">' + bg + main + '</svg>';
+    return '<svg viewBox="' + vx0.toFixed(7) + ' ' + (-vy1).toFixed(7) + ' ' + (vx1 - vx0).toFixed(7) + ' ' + (vy1 - vy0).toFixed(7) + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:260px;display:block;background:#0b1626" role="img" aria-label="حدود المشروع">' + bg + main + '</svg>';
   };
 
   window.pmCmpOpen = function (raw) {
@@ -1099,11 +1098,11 @@
     shell(
       '<div style="' + C + ';display:flex;align-items:center;gap:12px">' + logoH +
       '<div><div style="font-weight:900;font-size:17px;color:#fff">كمبوند ' + esc(nm) + '</div>' +
-      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">' + (POLY ? 'حدود القطعة من الكاد' : 'موقع الكمبوند على الخريطة') + '</div></div></div>' +
+      '<div style="color:#93a7c2;font-size:12px;margin-top:4px">' + (POLY ? 'حدود المشروع من الكاد' : 'موقع الكمبوند على الخريطة') + '</div></div></div>' +
       '<div style="' + C + ';padding:8px"><div style="border-radius:14px;overflow:hidden;border:1px solid #c9a24a66;background:#0b1626">' +
       (POLY ? window.pmCmpSvg(POLY) : '<iframe src="' + mapUrl + '" style="width:100%;height:260px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="موقع كمبوند ' + esc(nm) + '"></iframe>') +
       '</div>' +
-      (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود القطعة من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
+      (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود المشروع من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
       '</div>' + galH, 'كمبوند ' + nm);
