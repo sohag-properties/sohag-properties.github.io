@@ -90,7 +90,9 @@
     if (a === 'del') { if (!confirm('حذف المشروع "' + p.name + '" بكل وحداته نهائياً؟')) return; rpc('admin_inst_delete', { p_id: p.id }, tok).then(refresh).then(draw).catch(function () { alert('تعذر الحذف'); }); }
   };
   function drawBrowse() {
-    var gs = kids(null, 'group'), ps = gid ? kids(gid, 'project') : N.filter(function (x) { return x.kind === 'project'; }), g = gid ? byId(gid) : null, h = '';
+    var gs = kids(null, 'group'), ps = gid ? kids(gid, 'project') : N.filter(function (x) { return x.kind === 'project';
+    }), g = gid ? byId(gid) : null, h = '';
+    if (!admin) gs = gs.filter(function (x) { return kids(x.id, 'project').length > 0 || kids(x.id, 'group').some(function (g) { return kids(g.id, 'project').length > 0; }); });
     h += '<div style="display:flex;flex-direction:column;align-items:center;margin:6px 0 14px"><div class="iap" style="--i:0;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#f3d98a,#a8801f);box-shadow:0 0 0 4px #0b1626,0 0 0 7px #c9a24a,0 10px 30px #c9a24a55;display:flex;align-items:center;justify-content:center;font-size:50px">🏢</div><div style="font-weight:900;font-size:21px;color:#e6c36a;margin-top:14px;text-align:center">وحدات سكنية بالتقسيط</div><div style="color:#cbd5e1;font-size:12px;margin-top:4px;text-align:center">اختار المشروع وشوف الوحدات والأقساط. الحجز بيتم عن طريق الإدارة.</div></div>';
     h += '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px"><button onclick="instGo(0)" style="' + (gid ? B2 : B) + ';flex:none">الكل</button>' + gs.map(function (x) { return '<button onclick="instGo(' + x.id + ')" style="' + (x.id === gid ? B : B2) + ';flex:none;' + (x.active === false ? 'opacity:.55' : '') + '">📍 ' + esc(x.name) + '</button>'; }).join('') + '</div>';
     if (admin) {
@@ -411,6 +413,25 @@
       var b = document.createElement('button'); b.id = 'instBtn'; b.type = 'button'; b.className = 'bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer';
       b.onclick = function () { try { if (typeof toggleFlexibleMenuDrawer === 'function') toggleFlexibleMenuDrawer(); } catch (e) { } window.instOpen(); };
       b.innerHTML = '<span>🏢</span> وحدات سكنية بالتقسيط'; anchor.insertAdjacentElement('afterend', b); return true;
+    }
+    var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 300);
+  })();
+  /* زر في الصف العلوي للصفحة الرئيسية (جنب الشركات) */
+  (function topBtn() {
+    function add() {
+      if (document.getElementById('instTopBtn')) return true;
+      var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return false;
+      var co = document.getElementById('coBtn'); if (!co) return false;
+      var trio = document.getElementById('hdrTrio');
+      if (!trio) { trio = document.createElement('div'); trio.id = 'hdrTrio'; trio.style.cssText = 'display:flex;align-items:stretch;gap:8px;width:100%;box-sizing:border-box'; h.insertBefore(trio, h.firstChild); }
+      co.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;cursor:pointer';
+      trio.appendChild(co);
+      var opp = document.getElementById('tab-opportunity');
+      if (opp) { opp.className = 'opp-blink'; opp.style.cssText = 'background:#dc2626;color:#fff;border:0;cursor:pointer'; trio.appendChild(opp); }
+      var b = document.createElement('button'); b.id = 'instTopBtn'; b.type = 'button'; b.onclick = function () { window.instOpen(); };
+      b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;cursor:pointer';
+      b.textContent = '🏢 وحدات سكنية بالتقسيط';
+      trio.appendChild(b); return true;
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 300);
   })();

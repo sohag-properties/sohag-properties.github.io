@@ -226,10 +226,21 @@
         '<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5"><span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">سوق الجملة - سوهاج الجديدة</span><span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">' + Number(it.area) + ' م²</span></div>' +
         '<div class="hb-t text-sm font-black text-navy-900 leading-snug">' + t + '</div><div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">' + money(it.price) + '</span></div></div><div class="hb-sh" style="padding:0 14px 12px;display:flex;gap:6px"><a href="https://wa.me/2' + PHONE + '?text=' + encodeURIComponent('أنا مهتم بـ ' + t + ' - سوق الجملة') + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-emerald-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-whatsapp"></i> تواصل</a><button type="button" onclick="event.stopPropagation();wsFb(' + it.id + ')" class="bg-blue-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-facebook"></i> فيسبوك</button><button type="button" onclick="event.stopPropagation();wsWa(' + it.id + ')" class="bg-teal-700 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button></div></div>';
     }
+    var __pos = {};
+    function placeWs(box, list, mk) {
+      /* بدون تثبيت: كل إعلان سوق جملة بيتحط في مكان مختلف بين الإعلانات، ويتغير مع كل فتح للتطبيق */
+      var base = Array.prototype.filter.call(box.children, function (e) { return !e.hasAttribute('data-wshb') && !e.hasAttribute('data-wshome'); });
+      list.forEach(function (it, i) {
+        var k = 'k' + it.id; if (__pos[k] == null) __pos[k] = 1 + Math.floor(Math.random() * Math.max(2, Math.min(base.length, 12)));
+        var ref = base[Math.min(__pos[k], base.length)] || null;
+        var t = document.createElement('div'); t.innerHTML = mk(it); var el = t.firstElementChild;
+        if (ref) box.insertBefore(el, ref); else box.appendChild(el);
+      });
+    }
     function injectHome() {
       var row = document.querySelector('#homeBlocks .hb-row[data-k="latest"]'); if (!row || !items) return;
       if (row.querySelector('[data-wshb]')) return;
-      items.slice().reverse().forEach(function (it) { row.insertAdjacentHTML('afterbegin', hbCard(it)); });
+      placeWs(row, items, hbCard);
       var dots = document.querySelector('#homeBlocks .hb-dots[data-k="latest"]'); if (dots) items.forEach(function () { dots.insertAdjacentHTML('beforeend', '<b class="w-1.5 h-1.5 rounded-full bg-slate-300"></b>'); });
     }
     function inject() {
@@ -239,7 +250,7 @@
       if (!show) { have.forEach(function (e) { e.remove(); }); return; }
       if (have.length === items.length) return;
       have.forEach(function (e) { e.remove(); });
-      items.slice().reverse().forEach(function (it) { g.insertAdjacentHTML('afterbegin', cardHtml(it)); });
+      placeWs(g, items, cardHtml);
     }
     function start() {
       fetch(URL_ + '/rest/v1/rpc/wholesale_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {

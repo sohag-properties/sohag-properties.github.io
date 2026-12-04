@@ -23,8 +23,9 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    cv.style.width = '100%'; cv.style.height = '100%';
     draw();
   }
   function w2sx(x) { return (x - view.x) * view.s + host.clientWidth / 2; }
@@ -72,8 +73,12 @@
     for (var i = 0; i < list.length; i++) {
       var t = list[i], px = t.h * view.s;
       if (px < 5 || t.x < r[0] - 20 || t.x > r[2] + 20 || t.y < r[1] - 20 || t.y > r[3] + 20) continue;
-      if (px > 90) px = 90;
-      ctx.save(); ctx.translate(w2sx(t.x), w2sy(t.y)); if (t.r) ctx.rotate(-t.r * Math.PI / 180);
+      /* v207: التسميات ممنوع تغطي أرقام القطع — سقف صغير + تصغير وتخفيت مع التقريب */
+      var fade = 1;
+      if (view.s >= 2.2) { px = Math.min(px, 15); fade = 0.55; }
+      else if (px > 26) px = 26;
+      if (px > 26) px = 26;
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(w2sx(t.x), w2sy(t.y)); if (t.r) ctx.rotate(-t.r * Math.PI / 180);
       ctx.font = '600 ' + px + 'px Cairo, Tahoma, sans-serif'; ctx.fillStyle = fixColor(t.c);
       if (!t.al) ctx.textAlign = 'left'; else ctx.textAlign = 'center';
       ctx.fillText(t.s, 0, -px * 0.4 * (t.al ? 0 : -1));
@@ -139,6 +144,7 @@
     cv.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e); zoomAt(p.x, p.y, e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
     cv.addEventListener('dblclick', function (e) { var p = pos(e); zoomAt(p.x, p.y, 2); });
     window.addEventListener('resize', resize);
+    if (window.ResizeObserver) { try { new ResizeObserver(function () { resize(); }).observe(host); } catch (e) { } }
   }
 
   window.cityMapInit = function () {

@@ -142,7 +142,7 @@
     + '#sc-input{flex:1;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;font:600 13.5px Cairo,sans-serif;outline:none;direction:rtl}#sc-input:focus{border-color:#0f766e}'
     + '#sc-send{background:#eab308;color:#0f1f35;border:0;border-radius:12px;padding:0 14px;font:800 13px Cairo,sans-serif;cursor:pointer}';
 
-  var state = { msgs: [], lastAgentId: Number(lget('sohag_chat_last_agent', '0')), started: false, asked: false, pendingReqId: null, unread: 0, reqSent: false };
+  var state = { msgs: [], lastAgentId: Number(lget('sohag_chat_last_agent', '0')), started: false, asked: false, pendingReqId: null, unread: 0, reqSent: false, awaitName: false };
   try { state.msgs = JSON.parse(lget('sohag_chat_msgs', '[]')) || []; } catch (_) { state.msgs = []; }
   state.reqSent = lget('sohag_chat_reqsent', '') === '1';
   state.haveContact = lget('sohag_chat_contact', '') === '1';
@@ -215,7 +215,7 @@
     rpc('chat_start', { p_session: sessionId, p_visitor: visitorId, p_name: null, p_phone: null });
   }
 
-  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. قولي إنت محتاج إيه (أرض، شقة، كمبوند، محل...) وميزانيتك تقريباً، وأنا أعرضلك المتاح عندنا.';
+  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. قولي إنت محتاج إيه (أرض، شقة، كمبوند، محل...) وميزانيتك تقريباً، وأنا أعرضلك المتاح عندنا.\nوعلشان نسجل بياناتك من الأول: ابعتلي اسمك ورقم موبايلك مع طلبك ✍️';
 
   function openChat() {
     el.panel.classList.add('open'); el.tease.style.display = 'none';
@@ -232,9 +232,11 @@
     addMsg({ s: 'visitor', b: text });
     el.chips.style.display = 'none';
     var phone = parsePhone(text);
+    var prevName = known.name;
     var reply = respond(text, phone, forceAgent);
     rpc('chat_send', { p_session: sessionId, p_sender: 'visitor', p_body: text, p_needs_agent: !!reply.needsAgent });
     if (phone) { state.haveContact = true; lset('sohag_chat_contact', '1'); rpc('request_contact', { p_session: sessionId, p_name: reply.name || known.name || null, p_phone: phone }); }
+    else if (known.name && known.name !== prevName) { rpc('request_contact', { p_session: sessionId, p_name: known.name, p_phone: known.phone || null }); }
     setTimeout(function () {
       (reply.cards || []).forEach(function (c) { addMsg({ t: 'card', d: c }); });
       if (reply.text) botSay(reply.text);
@@ -283,7 +285,24 @@
         ? 'تمام يا فندم، وصلني الرقم (' + phone + ') للمطابقة مع اللي مسجل عندنا' + (known.name ? ' باسم ' + known.name : '') + ' ✅ فريق الأستاذ محمد هيتواصل معاك في أقرب وقت.'
         : 'تمام، سجلت رقمك (' + phone + '). هيتواصل معاك حد من فريق الأستاذ محمد في أقرب وقت.';
       known.claimed = false; saveKnown();
+      if (!known.name) { state.awaitName = true; out.text += '\nوقولي اسمك علشان نسجل بياناتك كاملة ✍️'; }
       return out;
+    }
+
+    /* العميل بيرد باسمه بعد ما سألنا عليه */
+    if (state.awaitName) {
+      state.awaitName = false;
+      var nmA = detectName(raw);
+      if (!nmA) {
+        var cand = String(raw).trim();
+        if (/^[^\d،,.!?؟]{2,40}$/.test(cand) && !detectCat(t) && !/(مش|لأ|لا|انسى|مسجل|متسجل|موجود)/.test(t)) nmA = cand;
+      }
+      if (nmA) {
+        known.name = nmA; saveKnown(); setUnclear(0);
+        out.needsAgent = true;
+        out.text = 'تشرفنا يا فندم ' + nmA + ' ✅ سجلت اسمك مع رقمك (' + (known.phone || '') + ') وفريق الأستاذ محمد هيتواصل معاك في أقرب وقت.';
+        return out;
+      }
     }
 
     /* اهتمام بعرض معين: الاهتمام نفسه هو السياق، ممنوع نسأل عن نوع العقار تاني */
@@ -344,7 +363,7 @@
       return out;
     }
 
-    /* لو العروض لسه ما اتحملتش من السيرفر (أول زيارة أو نت ضعيف) منقولش "مفيش عروض" — نعيد التحميل ونطلب لحظة (إصلاح بلاغ ٣ ديسمبر: الشات قال لزائر "مفيش أراضي" والعروض موجودة — طلب المالك نشره فورًا) */
+    /* لو العروض لسه ما اتحملتش من السيرفر (أول زيارة أو نت ضعيف) منقولش "مفيش عروض" — نعيد التحميل ونطلب لحظة (إصلاح بلاغ ٣ ديسمبر: الشات قال لزائر "مفيش أراضي" والعروض موجودة) */
     if ((typeof properties === 'undefined' || !Array.isArray(properties) || properties.length === 0)) {
       if (typeof cloudPullAll === 'function') { try { cloudPullAll(); } catch (_) { } }
       if (typeof initCloudSync === 'function' && !window.__cloudInitKick) { window.__cloudInitKick = 1; try { initCloudSync(); } catch (_) { } }
@@ -473,8 +492,8 @@
     setTimeout(function () {
       if (typeof isAdminMode !== 'undefined' && isAdminMode) return;
       if (el.panel.classList.contains('open')) return;
-      if (!state.msgs.length) openChat();      /* أول زيارة: يفتح ويرحب */
-      else { el.tease.style.display = 'block'; setTimeout(function () { el.tease.style.display = 'none'; }, 9000); }
+      /* أول زيارة: بابل ترحيب صغيرة بس جنب الزر — من غير فتح (طلب المالك 2026-12-03) */
+      el.tease.style.display = 'block'; setTimeout(function () { el.tease.style.display = 'none'; }, 9000);
     }, 2500);
   }
 
