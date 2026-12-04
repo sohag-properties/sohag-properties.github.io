@@ -18,7 +18,7 @@
     WHATSAPP: 'رقم الواتساب مش صح (11 رقم ويبدأ بـ 01)', AREA: 'اختار المنطقة', PRICE: 'اكتب السعر المطلوب',
     TOTAL: 'اكتب السعر الإجمالي بالتقسيط', DOWN: 'اكتب المقدم', YEARS: 'اكتب على كام سنة',
     QUARTER: 'اكتب قيمة القسط ربع السنوي', AREA_NAME: 'اكتب اسم المكان', AREA_LONG: 'اسم المكان طويل',
-    IMG: 'في مشكلة في الصور، جرب تاني', NET: 'مفيش اتصال بالنت، جرب تاني', VIDEO: 'رابط الفيديو لازم يكون فيسبوك أو تيك توك أو يوتيوب'
+    IMG: 'في مشكلة في الصور، جرب تاني', PIN: 'حرّك الدبوس على مكان الإعلان على الخريطة', NET: 'مفيش اتصال بالنت، جرب تاني', VIDEO: 'رابط الفيديو لازم يكون فيسبوك أو تيك توك أو يوتيوب'
   };
   var st = { type: '', area: '', ads: [], areas: [], view: 'home', ad: null, busy: false };
 
@@ -256,6 +256,9 @@
       '</div>' +
       '<label style="' + LB + '">٧) السعر المطلوب *</label><input id="sh_price" style="' + IN + '" placeholder="الرقم اللي البايع عايزه كاش">' +
       '<label style="' + LB + '">٨) لوكيشن المكان *</label><input id="sh_loc" style="' + IN + '" placeholder="علامة مميزة أو وصف المكان">' +
+      '<label style="' + LB + '">دبوس المكان على الخريطة *</label>' +
+      '<div id="sh_map" style="height:240px;border-radius:14px;border:1px solid #c9a24a66;margin:4px 0 6px;background:#0f1d31"></div>' +
+      '<div id="sh_pinhint" style="color:#93a7c2;font-size:12px;margin:0 0 10px">اضغط على الخريطة أو اسحب الدبوس على مكان الإعلان بالظبط</div>' +
       '<label style="' + LB + '">٩) التفاصيل كاملة</label><textarea id="sh_det" rows="3" style="' + IN + ';resize:vertical" placeholder="تفاصيل العقار"></textarea>' +
       '<label style="' + LB + '">١٠) العنوان</label><input id="sh_addr" style="' + IN + '" placeholder="العنوان بالتفصيل">' +
       '<label style="' + LB + '">١١) السعر قابل للتفاوض؟ *</label>' +
@@ -272,7 +275,53 @@
       '<button type="button" onclick="sohagSubmit()" style="' + B1 + ';margin-top:6px">إرسال للمراجعة</button>' +
       '<button type="button" onclick="sohagBack()" style="' + B2 + '">رجوع</button>' +
       '</div>', 'إضافة إعلان — سوهاج');
+    shInitMap();
   };
+  /* خريطة اللوكيشن: Leaflet + OpenStreetMap (مجاني، مفيش مفتاح) */
+  var SOHAG = [26.5591, 31.6957];
+  function loadLeaflet() {
+    return new Promise(function (res, rej) {
+      if (window.L && window.L.map) { res(); return; }
+      if (!document.getElementById('leaflet_css')) {
+        var l = document.createElement('link'); l.id = 'leaflet_css'; l.rel = 'stylesheet';
+        l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+      }
+      var sc = document.getElementById('leaflet_js');
+      if (sc) { sc.addEventListener('load', function () { res(); }); sc.addEventListener('error', function () { rej(new Error('MAP')); }); return; }
+      sc = document.createElement('script'); sc.id = 'leaflet_js'; sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      sc.onload = function () { res(); }; sc.onerror = function () { rej(new Error('MAP')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function shInitMap() {
+    st.pin = null;
+    var box = document.getElementById('sh_map');
+    if (!box) return;
+    box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#93a7c2;font-size:12.5px">جاري تحميل الخريطة…</div>';
+    loadLeaflet().then(function () {
+      var el = document.getElementById('sh_map');
+      if (!el || !window.L) return;
+      el.innerHTML = '';
+      var map = L.map(el, { center: SOHAG, zoom: 13, zoomControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      var mk = L.marker(SOHAG, { draggable: true }).addTo(map);
+      function set(lat, lng, moved) {
+        st.pin = { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+        var h = document.getElementById('sh_pinhint');
+        if (h) h.innerHTML = moved ? 'الدبوس اتحدد ✔' : 'اضغط على الخريطة أو اسحب الدبوس على مكان الإعلان بالظبط';
+        if (h) h.style.color = moved ? '#86efac' : '#93a7c2';
+      }
+      mk.on('dragend', function () { var ll = mk.getLatLng(); set(ll.lat, ll.lng, true); });
+      map.on('click', function (e) { mk.setLatLng(e.latlng); set(e.latlng.lat, e.latlng.lng, true); });
+      set(SOHAG[0], SOHAG[1], false);
+      setTimeout(function () { try { map.invalidateSize(); } catch (_) {} }, 250);
+    }).catch(function () {
+      var el = document.getElementById('sh_map');
+      if (el) el.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fca5a5;font-size:12.5px;text-align:center;padding:10px">الخريطة مش بتحمّل، اتأكد من النت وجرب تاني</div>';
+    });
+  }
   window.sohagBack = function () { home(); };
   window.sohagWa = function () {
     var c = document.getElementById('sh_wasame'), i = document.getElementById('sh_wa');
@@ -332,7 +381,8 @@
       total_price: val('sh_total'), asking_price: val('sh_price'), location: val('sh_loc'),
       details: val('sh_det'), address: val('sh_addr'),
       negotiable: ((document.querySelector('input[name=sh_neg]:checked') || {}).value) === '1',
-      video_url: val('sh_vid'), images: []
+      video_url: val('sh_vid'), images: [],
+      lat: (st.pin ? st.pin.lat : null), lng: (st.pin ? st.pin.lng : null)
     };
     if (!p.type) return err(ERRMSG.TYPE);
     if (!p.area_name) return err(ERRMSG.AREA);
@@ -341,6 +391,7 @@
     if (p.whatsapp && !/^01[0-9]{9}$/.test(p.whatsapp.replace(/\D/g, ''))) return err(ERRMSG.WHATSAPP);
     if (!p.area_size) return err(ERRMSG.SIZE);
     if (!p.location) return err(ERRMSG.LOCATION);
+    if (!st.pin || typeof st.pin.lat !== 'number' || typeof st.pin.lng !== 'number') return err(ERRMSG.PIN);
     if (!p.asking_price) return err(ERRMSG.PRICE);
     if (p.pay_mode === 'installment') {
       if (!p.total_price) return err(ERRMSG.TOTAL);
