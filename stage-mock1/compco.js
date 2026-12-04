@@ -130,6 +130,10 @@
   };
 
   /* نقاط الكمبوندات من بيانات الخريطة (طبقات «كمبوند ...» في premium_map_stage) */
+  /* بيانات الكمبوندات من المالك — المساحة سطر واحد بس، وتتكتب لما تتأكد */
+  var INFO = {
+    'روتس': { dev: 'شركة الرائد', kind: 'عمراني متكامل', area: '' }
+  };
   var LOC = {
     'جاردن سيتي 3': [26.43119, 31.68428],
     'بي جاردن': [26.40196, 31.68268],
@@ -162,8 +166,9 @@
   function openCard(k) {
     var m = MEDIA[k] || {};
     var pt = m.loc ? [m.loc.lat, m.loc.lon] : LOC[k];
-    if (!m.area && !pt && !m.imgs) return;
-    m = { area: m.area, plan: m.plan, aerial: m.aerial, imgs: m.imgs, loc: pt ? { lat: pt[0], lon: pt[1] } : null };
+    if (!m.area && !pt && !m.imgs && !INFO[k]) return;
+    var inf = INFO[k] || {};
+    m = { area: m.area || inf.area, dev: inf.dev, kind: inf.kind, plan: m.plan, aerial: m.aerial, imgs: m.imgs, loc: pt ? { lat: pt[0], lon: pt[1] } : null };
     cardCss();
     var o = document.getElementById('compCdOv');
     if (!o) { o = document.createElement('div'); o.id = 'compCdOv'; document.body.appendChild(o); }
@@ -172,7 +177,9 @@
       + '<button type="button" onclick="document.getElementById(\'compCdOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
       + '<div class="body">'
       + '<div class="meta">'
-      + (m.area ? '<div class="row"><span>المساحة</span><b>' + m.area + '</b></div>' : '')
+      + (m.dev ? '<div class="row"><span>المطور</span><b>' + m.dev + '</b></div>' : '')
+      + (m.kind ? '<div class="row"><span>النوع</span><b>' + m.kind + '</b></div>' : '')
+      + '<div class="row"><span>المساحة</span><b>' + (m.area || 'مستني المساحة من المالك') + '</b></div>'
       + (m.loc ? '<div class="row"><span>الموقع</span><b>محدد على الخريطة</b></div><a class="nav" href="' + navUrl + '" target="_blank" rel="noopener">الملاحة إلى الكمبوند 📍</a>' : '<div class="row"><span>الموقع</span><b>مستني إحداثيات من المالك</b></div>')
       + '</div>';
     if (m.aerial) html += '<div class="sec">صورة جوية بحدود الكمبوند</div><div class="gal"><img class="wide" loading="lazy" src="' + m.aerial + '" alt="صورة جوية — كمبوند ' + k + '"></div>';
@@ -202,14 +209,14 @@
     o.innerHTML = '<div class="hd"><div class="t">' + co.logo + ' ' + co.name + '</div><button type="button" onclick="document.getElementById(\'compCoOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
       + '<div class="gr">' + co.items.map(function (it) {
         var n = (byKey[it.key] || []).length;
-        var hasM = !!MEDIA[it.key], hasL = !!LOC[it.key];
+        var hasM = !!MEDIA[it.key], hasL = !!LOC[it.key] || !!INFO[it.key];
         var pc = n ? (n + ' وحدة منشورة ◀') : (hasM ? 'صور وموقع ◀' : (hasL ? 'الموقع والملاحة ◀' : 'لا وحدات منشورة — مستني لوكيشن'));
         return '<div class="pj' + (n ? '' : ' zero') + '" data-ck="' + it.key + '"><div class="pn">' + it.name + '</div><div class="pc">' + pc + '</div></div>';
       }).join('') + '</div>';
     o.querySelectorAll('.pj[data-ck]').forEach(function (row) {
       row.addEventListener('click', function () {
         var k = row.getAttribute('data-ck');
-        if (MEDIA[k] || LOC[k]) { openCard(k); return; }
+        if (MEDIA[k] || LOC[k] || INFO[k]) { openCard(k); return; }
         var byK = compute(); if (!(byK[k] || []).length) return;
         o.remove(); document.body.style.overflow = '';
         window.__compFilter = k;
