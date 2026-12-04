@@ -41,7 +41,7 @@
     if (!m) {
       m = document.createElement('div');
       m.id = 'sohagModal';
-      m.style.cssText = 'position:fixed;inset:0;z-index:9998;background:' + BG + ';overflow:auto;direction:rtl;color:#fff;font-family:inherit;display:none;-webkit-overflow-scrolling:touch';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:' + BG + ';overflow:auto;direction:rtl;color:#fff;font-family:inherit;display:none;-webkit-overflow-scrolling:touch';
       document.body.appendChild(m);
     }
     return m;
@@ -55,7 +55,7 @@
       '<button type="button" onclick="sohagClose()" style="padding:8px 12px;border-radius:12px;border:1px solid #c9a24a66;background:#16273f;color:#e6c36a;font-weight:900;cursor:pointer;font-family:inherit">إغلاق ✕</button>' +
       '</div>' + html + '</div>';
   }
-  window.sohagClose = function () { var m = root(); m.style.display = 'none'; document.body.style.overflow = ''; };
+  window.sohagClose = function () { var m = root(); m.style.display = 'none'; document.body.style.overflow = ''; gateShow(); };
   function money(v) {
     if (v == null || v === '') return '—';
     var t = String(v).trim(), n = t.replace(/[^0-9]/g, '');
@@ -107,7 +107,18 @@
   function loadAreas() {
     return rpc('sohag_areas_list', { p_dev: devId() }).then(function (r) { st.areas = r || []; });
   }
+  /* البوابة (stageGate) فوق المودال بـ z-index 99998 — لازم تتشال وهي مفتوحة وترجع عند الإغلاق */
+  function gateHide() {
+    var g = document.getElementById('stageGate'); if (!g) return;
+    g.classList.add('out');
+    setTimeout(function () { g.style.display = 'none'; g.classList.remove('out'); }, 520);
+  }
+  function gateShow() {
+    var g = document.getElementById('stageGate'); if (!g) return;
+    g.style.display = 'block'; g.classList.remove('out');
+  }
   window.sohagOpen = function () {
+    gateHide();
     document.body.style.overflow = 'hidden';
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'سوهاج');
     loadAreas().then(loadAds).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
