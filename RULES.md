@@ -683,3 +683,11 @@ New rule going forward: every staging write reports row counts before and after;
 - الخريطة المتقدمة بقت بترسم حدود المناطق فورًا من المصدر الخفيف (pmZonesLight) على خلفية لون + شبكة، والقطع بتتحمّل بعدها. لو الملف الكبير اتأخر أو فشل، الخريطة بتفضل شغالة بالمعاينة.
 - خلفية canvas بقت لون + شبكة بدل شفاف لما صور القمر الصناعي لسه ما وصلتش. الصور بتتغطى فوق الرسم لما توصل، والفشل مش بيوقف حاجة.
 - مفيش تغيير في الداتا ولا في الأرقام.
+
+## findings (2026-12-04 23:19) — why the big map call times out in the browser
+- DB is fast: pg_stat_statements for prem_map_get_stage = 1163 calls, mean 156 ms; the function's own SQL 18-44 ms.
+- Transport from a normal network: 2.87 MB JSON from the supabase host = 2.4 s (1.2 MB/s); gzip saves only ~30%.
+- The cloud browser's link is the bottleneck: its own small requests take 3.3-4.0 s each, so 2.4 MB lands right on the 25 s abort.
+- Payload: 2,444,218 B = plot polygons 1,473,149 (88 leaves, 1,468,887 of it polygons) + fp 563,049 + zo 404,659 + cmp 2,111.
+- Only two consumers: the map screen (needs plots) and a fallback in the compounds view that pulls 2.4 MB to build compound pins that are 48-60 B each.
+- Proposed, not approved: 6-decimal coordinates + short keys; a per-zone polygon function; a small compound-point function for the fallback.
