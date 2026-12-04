@@ -9,7 +9,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow">
-  <title>سوهاج الجديدة | إدارة أ / محمد علي أبوالحمد</title>
+  <title>بوابة سوهاج العقارية | إدارة أ / محمد علي أبوالحمد</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,7 +257,7 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 </style>
 <div id="stageGate">
   <div class="wrap">
-    <h1>تطبيق مصر للعقارات</h1>
+    <h1>بوابة سوهاج العقارية</h1>
     <div class="sub">اختار القسم اللي عايز تدخله</div>
     <div class="sgRow">
       <div class="sgCard d1"><div class="ic">🏛️</div><b>سوهاج</b><span>مدينة سوهاج</span><button class="sgGo" onclick="sohagOpen()">دخول</button></div>
@@ -334,7 +334,7 @@ setTimeout(done,6500);})();</script>
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- الشعار والاسم (5 ضغطات متتالية لفتح لوحة الإدارة) -->
       <div class="flex items-center gap-2.5">
-        <button type="button" onclick="handleAppLogoAdminTrigger()" title="سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg shrink-0 cursor-pointer relative active:scale-95 transition">
+        <button type="button" onclick="handleAppLogoAdminTrigger()" title="بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg shrink-0 cursor-pointer relative active:scale-95 transition">
           <img src="./icon-192.png" alt="سوهاج الجديدة" id="hdrLogoImg" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" draggable="false">
           <span id="headerPendingDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-navy-900 animate-ping"></span>
         </button>
@@ -815,7 +815,7 @@ setTimeout(done,6500);})();</script>
   <footer class="bg-navy-950 text-slate-300 border-t border-slate-800 mt-10">
     <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div class="text-center sm:text-right space-y-1">
-        <div class="text-gold-400 font-black text-sm">سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد</div>
+        <div class="text-gold-400 font-black text-sm">بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد</div>
         <div class="text-slate-400">للتسويق والاستثمار العقاري — أراضي • وحدات سكنية • كمبوندات • منازل وفيلات • مولات • مصانع ومخازن</div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -5467,7 +5467,7 @@ setTimeout(done,6500);})();</script>
 
     function adShareText(item) {
       item = pubItem(item);
-      return `🏢 *${item.title}*\n📍 الموقع: ${item.location}\n${item.area ? '📐 المساحة: ' + item.area + ' م²\n' : ''}💰 السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n📞 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد: 01112303616`;
+      return `🏢 *${item.title}*\n📍 الموقع: ${item.location}\n${item.area ? '📐 المساحة: ' + item.area + ' م²\n' : ''}💰 السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n📞 بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
     }
     async function shareAdCore(text, imgs, via) {
       const link = location.href.split('#')[0].split('?')[0];
@@ -5510,7 +5510,7 @@ setTimeout(done,6500);})();</script>
     function shareNewsToFacebook(newsId) {
       const n = newsItems.find(item => item.id === newsId);
       if (!n) return;
-      const shareText = `📰 *${n.title}*\n${n.body}\n\n📍 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد (01112303616)`;
+      const shareText = `📰 *${n.title}*\n${n.body}\n\n📍 بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد (01112303616)`;
       copyTextFallback(shareText);
       showToast("تم نسخ الخبر للمشاركة!");
       const shareUrl = window.location.href.startsWith('http') ? window.location.href : 'https://web.facebook.com/Newsohagc';
@@ -5532,7 +5532,7 @@ setTimeout(done,6500);})();</script>
       const grid = document.getElementById('newsGrid');
       if (!grid) return;
       grid.innerHTML = newsItems.map(n => {
-        const shareMsg = encodeURIComponent(`📰 *${n.title}*\n${n.body}\n\n📍 سوهاج الجديدة — إدارة أ / محمد علي أبوالحمد (01112303616)`);
+        const shareMsg = encodeURIComponent(`📰 *${n.title}*\n${n.body}\n\n📍 بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد (01112303616)`);
         return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between space-y-3">
             <div class="space-y-2">
@@ -5767,6 +5767,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 // التنقل بزر الرجوع: يرجع خطوة جوه التطبيق، وما يخرجش فجأة — وعند أول شاشة يسأل قبل الخروج
 (function(){
   var NAV_DEFAULT_TAB = 'latest';
+  var IS_APP = /[?&]app=2(?:&|$)/.test(location.search) || (document.referrer || '').indexOf('android-app://') === 0;
   var navStack = [];
   var navApplying = false, navSkipPop = false;
   var MODAL_CLOSERS = {
@@ -5808,7 +5809,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var m = document.getElementById(id);
       if (m) obs.observe(m, { attributes: true, attributeFilter: ['class'] });
     });
-    try { if (!(history.state && (history.state.nav === 'armed' || history.state.co))) { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'armed' }, ''); } } catch (_) {}
+    try { if (IS_APP) { history.replaceState({ navRoot: true }, ''); } else if (!(history.state && (history.state.nav === 'armed' || history.state.co))) { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'armed' }, ''); } } catch (_) {}
   });
   if (typeof window.switchTab === 'function' && !window.switchTab.__navWrapped) {
     var origSwitchTab = window.switchTab;
@@ -5841,6 +5842,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
           if (m && modalVisible(m)) { if (typeof fn === 'function') fn(); else { m.classList.add('hidden'); m.classList.remove('flex'); } }
         }
       } else {
+        if (IS_APP) return;
         showExitConfirmModal();
       }
     } finally { navApplying = false; }
@@ -5862,6 +5864,12 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       m.querySelector('#exitConfirmYes').addEventListener('click', function(){
         m.classList.add('hidden');
         navSkipPop = true;
+        if (IS_APP) {
+          var d0 = (typeof navStack !== 'undefined') ? navStack.length : 0;
+          try { navStack.length = 0; } catch (_) {}
+          try { history.go(-(d0 + 1)); } catch (_) {}
+          return;
+        }
         var closed = false;
         try {
           if (window.Android && typeof window.Android.exitApp === 'function') { window.Android.exitApp(); closed = true; }
