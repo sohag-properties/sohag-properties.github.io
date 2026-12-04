@@ -260,7 +260,7 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
     <h1>تطبيق مصر للعقارات</h1>
     <div class="sub">اختار القسم اللي عايز تدخله</div>
     <div class="sgRow">
-      <div class="sgCard d1"><div class="ic">🏛️</div><b>سوهاج المدينة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('سوهاج المدينة')">دخول</button></div>
+      <div class="sgCard d1"><div class="ic">🏛️</div><b>سوهاج</b><span>مدينة سوهاج</span><button class="sgGo" onclick="sohagOpen()">دخول</button></div>
       <div class="sgCard d2"><div class="ic">🏙️</div><b>سوهاج الجديدة</b><span>المدينة</span><button class="sgGo" onclick="sgEnterNew()">دخول</button></div>
     </div>
     <div class="sgRow"><div class="sgCard w d3"><div class="ic">🌆</div><b>المدن الجديدة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('المدن الجديدة')">دخول</button></div></div>
@@ -283,7 +283,7 @@ function sgEnterNew(){
 window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(!g)return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
 <div id="splashScreen"><img src="icon-192.png" alt=""><div class="t1">مرحباً بكم في بوابة مصر للعقارات</div><div class="t2">إدارة أ / محمد علي أبوالحمد<br>للتسويق والاستثمار العقاري</div><div class="bar"><i></i></div></div>
-<script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ /* الصوت (gate_intro «مرحبا بكم في بوابة مصر للعقارات»، 4ث) لا يُقطع عند قفل السبلاش — يكمّل لآخره فوق شاشة البوابة. ممنوع صوت الخدمات الذهبية هنا (طلب المالك ٣ ديسمبر ٨:٤٦ص) — صوتها intro_prime_calm يشتغل فقط جوه القسم */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);try{var g=Number(localStorage.getItem('sohag_gate_ts')||0);if(Date.now()-g>=30*60*1000&&window.__stageGateShow)window.__stageGateShow();}catch(e2){}return;}}catch(e){}
+<script>(function(){var SPLASH_MS=5000; /* <<< مدة شاشة البداية بالمللي ثانية (5000 = 5 ثواني). غيّر الرقم ده بس */ /* الصوت (gate_intro «مرحبا بكم في بوابة مصر للعقارات»، 4ث) لا يُقطع عند قفل السبلاش — يكمّل لآخره فوق شاشة البوابة. ممنوع صوت الخدمات الذهبية هنا (طلب المالك ٣ ديسمبر ٨:٤٦ص) — صوتها intro_prime_calm يشتغل فقط جوه القسم */ var el=document.getElementById('splashScreen');try{var bi=el.querySelector('.bar i');if(bi)bi.style.animationDuration=(SPLASH_MS/1000)+'s';}catch(e){}try{var l=Number(localStorage.getItem('sohag_splash_ts')||0);if(Date.now()-l<30*60*1000){el.parentNode.removeChild(el);try{if(window.__stageGateShow)window.__stageGateShow();}catch(e2){}return;}}catch(e){}
 var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
 var started=false,closed=false,justStarted=false,va=null;
 var hint=document.createElement('div');hint.textContent='المس الشاشة لتشغيل الصوت';hint.style.cssText='color:#94a3b8;font-size:12px;font-weight:700;display:none';el.appendChild(hint);
@@ -354,6 +354,16 @@ setTimeout(done,6500);})();</script>
         <button type="button" onclick="sohagOpen()" id="hdrSohagBtn" title="قسم سوهاج — مدينة سوهاج" class="bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer">
           <i class="fa-solid fa-landmark-dome"></i>
           <span>سوهاج</span>
+        </button>
+
+        <button type="button" onclick="sohagOpen()" id="hdrSohagBtn" title="قسم سوهاج — مدينة سوهاج" class="bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-landmark-dome"></i>
+          <span>سوهاج</span>
+        </button>
+
+        <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow()" id="hdrGateBtn" title="رجوع لشاشة اختيار القسم" class="bg-navy-800 hover:bg-navy-700 border border-gold-500/50 text-gold-400 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
+          <i class="fa-solid fa-city"></i>
+          <span>الأقسام</span>
         </button>
 
         <button type="button" onclick="openDemandAlertModal()" title="فعّل تنبيه عند نزول عرض مطابق لطلبك" class="bg-navy-800 hover:bg-navy-700 border border-gold-500/50 text-gold-400 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
@@ -6541,7 +6551,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=6"></script>
+<script src="stage-sync.js?v=81"></script><script src="stage-voice.js?v=6"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=7"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=1"></script>
