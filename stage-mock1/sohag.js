@@ -51,7 +51,7 @@
     m.style.display = 'block'; m.scrollTop = 0;
     m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:12px 12px 90px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
-      '<div style="font-weight:900;font-size:19px;color:' + GOLD + '">' + esc(title || 'سوهاج') + '</div>' +
+      '<div id="shHead" style="font-weight:900;font-size:19px;color:' + GOLD + '">' + esc(title || 'سوهاج') + '</div>' +
       '<button type="button" onclick="sohagClose()" style="padding:8px 12px;border-radius:12px;border:1px solid #c9a24a66;background:#16273f;color:#e6c36a;font-weight:900;cursor:pointer;font-family:inherit">إغلاق ✕</button>' +
       '</div>' + html + '</div>';
   }
@@ -118,14 +118,50 @@
       '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0 6px;scrollbar-width:none">' + chips + '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
-      '<button type="button" onclick="sohagAdmin()" style="padding:8px 12px;border-radius:11px;border:1px solid #c9a24a55;background:transparent;color:#93a7c2;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit">إدارة سوهاج</button>' +
       '</div>' +
       body +
       '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px 96px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
       '<div style="position:fixed;bottom:0;left:0;right:0;padding:10px 12px 14px;background:linear-gradient(to top,#0b1626 55%,rgba(11,22,38,0));z-index:5">' +
       '<button type="button" onclick="sohagForm()" style="' + B1 + '">+ أضف إعلانك</button></div>',
       'سوهاج');
+    shHomeHead();
   }
+  /* مدخل الإدارة: ضغط مستمر 5 ثواني على اسم القسم — مفيش زرار ظاهر */
+  function shHomeHead() {
+    var h = document.getElementById('shHead');
+    if (!h) return;
+    h.innerHTML = '<span id="shPress" style="position:relative;display:inline-flex;align-items:center;padding:3px 6px;border-radius:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">'
+      + '<span style="font-weight:900;font-size:19px;color:' + GOLD + '">سوهاج</span>'
+      + '<span id="shRing" style="position:absolute;inset:-4px;border-radius:14px;pointer-events:none"></span>'
+      + '</span>';
+    var el = document.getElementById('shPress'), ring = document.getElementById('shRing');
+    var timer = null, raf = null, t0 = 0, fired = false;
+    function clearRing() {
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+      ring.style.background = 'none'; ring.style.border = '0';
+      el.style.transform = '';
+    }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } clearRing(); }
+    function start() {
+      if (timer || fired) return;
+      t0 = Date.now();
+      (function tick() {
+        var p = Math.min(1, (Date.now() - t0) / 5000);
+        ring.style.background = 'conic-gradient(' + GOLD + ' ' + (p * 360) + 'deg, rgba(232,198,88,0.18) 0)';
+        ring.style.webkitMask = 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))';
+        ring.style.mask = ring.style.webkitMask;
+        el.style.transform = 'scale(' + (1 + 0.025 * p) + ')';
+        if (p < 1) raf = requestAnimationFrame(tick);
+      })();
+      timer = setTimeout(function () { timer = null; clearRing(); fired = true; sohagAdmin(); }, 5000);
+    }
+    el.addEventListener('pointerdown', start);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+      el.addEventListener(ev, function () { if (!fired) stop(); });
+    });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
   window.sohagHome = function () { loadAds(); };
   window.sohagAreaView = function (area) {
     st.area = area || '';
