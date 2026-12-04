@@ -425,3 +425,4 @@
 - 2026-12-04: sohag.js v16 uploadImg uses signed upload URL (POST /object/upload/sign then PUT) so policy sohag_sel can be dropped (bucket listing closed). Only stage-mock1 uses bucket sohag.
 - 2026-12-04: review item 4: copied 5 cad/*.jpg from root cad/ to stage-mock1/cad/ (files existing on live, identical).
 - 2026-12-04 review: mall list display cleanup (mallClean), item6 area label «غير محدد» (premium.js v184), cad jpgs.
+- 2026-12-04 logo recentered on staging (bbox equal margins) in icon-512/192/maskable/192-simple/apple-180/48/32/16/header-gold; backups /tmp/icon_bak. Cause: glyph offset inside the asset (left margin 186 vs right 66 on 512).
