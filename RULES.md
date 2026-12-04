@@ -672,3 +672,9 @@ The cards vanished client-side because pmPts (compound points) was empty after t
 Fix: pmZonesLight now also loads prem_cmp_stage (67KB) and fills __premCMP + pmPts.
 Also: zone page (showZone info panel) now shows «متوسط المساحة» = zone area / plot count, next to «عدد القطع». Four directions still absent from the data, no empty field added.
 New rule going forward: every staging write reports row counts before and after; never restore a whole table from a backup.
+
+## pending (2026-12-04 23:13)
+1. Verify v228 with a fresh premium session: «كمبوندات أخرى» back to 18 cards with فينيسيا/كنان/روتس/توكاسا/ساوث هيلز, and the zone page shows «متوسط المساحة».
+2. Map timing: split the measurement (our payload vs ArcGIS satellite tiles) before doing the payload split (item 4). v227 (coalesced draws + CAD chunks only when painted) is deployed but not yet proven faster.
+3. Owner data still missing: plot numbers for 22/25/48/214/32/النخيل; negotiable flag for 22/25/48/شريط المطار الثاني; four directions per zone; the 3 land note text edits.
+4. Rule: every staging write reports row counts before/after; never restore a whole table from a backup.
