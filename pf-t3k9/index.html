@@ -39,7 +39,7 @@ var SB='https://ddjdejmzuucdbsprigbz.supabase.co',SBK='sb_publishable_cAUPNPGXZy
 var TOK=(new URLSearchParams(location.search)).get('t')||'';
 fetch(SB+'/rest/v1/rpc/cad_get',{method:'POST',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify({p_key:'pf_t3k9',p_token:TOK})})
  .then(function(r){return r.json();})
- .then(function(j){ if(!j||!j.t){ document.getElementById('app').innerHTML='<div style="color:#93a7c2;font-size:13px;padding:12px;line-height:1.8">بيانات القطع مش متاحة على الصفحة دي. لازم توكن الإدارة (?t=...).</div>'; return;} T=j;draw();})
+ .then(function(j){ if(!j||!j.t){ document.getElementById('app').innerHTML='<div style="color:#93a7c2;font-size:13px;padding:12px;line-height:1.8">الصفحة دي للإدارة فقط.</div>'; return;} T=j;draw();})
  .catch(function(){ document.getElementById('app').innerHTML='<div style="color:#fca5a5;font-size:13px;padding:12px">تعذر تحميل البيانات.</div>'; });
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function go(i){st.push(i);draw();}
