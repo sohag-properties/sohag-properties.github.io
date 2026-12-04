@@ -655,7 +655,8 @@
     '.pmZCard{position:relative;margin:46px 0 10px;padding:38px 12px 13px;border:1px solid #c9a24a55;border-radius:16px;background:linear-gradient(160deg,#16294a,#0f1d33);cursor:pointer;animation:pmIn .5s ease both,pmFloat 6.5s ease-in-out infinite;text-align:center;overflow:visible}' +
     '.pmZMed{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;border:2px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -6px #000,0 0 14px #c9a24a40}' +
     '.pmZMed svg{width:26px;height:26px}' +
-    '.pmZGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:36px}' +
+    '.pmZGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:36px;width:100%}' +
+    '@media (max-width:430px){.pmZGrid{gap:14px 10px}.pmZGrid .pmZCard{padding:26px 5px 8px}.pmZGrid .pmZMed{width:40px;height:40px;top:-20px}}' +
     '.pmZGrid .pmZCard{margin:0;padding:31px 7px 10px}' +
     '.pmZGrid .pmZMed{width:46px;height:46px;top:-23px}' +
     '.pmZGrid .pmZMed svg{width:20px;height:20px}' +
@@ -874,6 +875,8 @@
     if (c === 'soc_build') {
       var ORD = ['عمارات الإسكان القومي - الحي الأول', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عماير عثمان', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عمارات الشرطة', 'عماير الشريف', 'عماير البندق', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'مجاورة 36', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر'];
       zones.sort(function (a, b) { var ia = ORD.indexOf(a.n), ib = ORD.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+      /* v218: المالك حدد عشر مناطق بالاسم — «استكمال عمارات البنا» بتفضل في الداتا ومش بتظهر هنا لحد ما يقرر */
+      zones = zones.filter(function (z) { return !/استكمال عمارات البنا/.test(z.n); });
       /* v212: العرض بأسماء المالك المختصرة زي القسم المجاني — أسماء الداتا نفسها ماتلمستش */
       window.PM_VIEW_LABEL = { 'عمارات الإسكان القومي - الحي الأول': 'إسكان قومي', 'عمارات القاهرة إسكان اجتماعي - الحي الأول': 'عماير القاهرة', 'عمارات عثمان - الحي الأول': 'عثمان', 'عماير عثمان': 'عثمان', 'عمارات الشرطة': 'الشرطة', 'عماير الشريف': 'الشريف', 'عماير البندق': 'البندق', 'منطقة 138 عمارة': '138 عمارة', 'منطقة الـ 50 عمارة': 'الـ50 عمارة', 'منطقة 41 عمارة': '41 عمارة', 'مجاورة 36': 'مجاورة 36' };
     } else {
