@@ -912,7 +912,7 @@
         if (f214.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pm214View()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏡 منطقة 214 فدان</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + f214.length.toLocaleString('ar-EG') + ' مناطق: الشمالية، الوسطى، الجنوبية</div></div>';
         body += pmZoneRows('lands', zo, zones.filter(function (z) { return !/^214 فدان - /.test(z.n); }), false);
       } else {
-        body += pmZoneRows('lands', zo, zones, false);
+        body += pmZoneRows('lands', zo, zones, false, c === 'soc_build');
       }
       if (c === 'investor' && window.pmBldg && window.pmBldg['المستثمر الصغير الجديد'] && !zones.some(function (z) { return z.n === 'المستثمر الصغير الجديد'; })) {
         /* staging: كارت المستثمر الصغير الجديد — القطع مسجلة (من بيانات الخريطة) ولكن حدود المنطقة لسه مش مرسومة في zo فمكانش ليها كارت */
@@ -939,9 +939,9 @@
     zs.sort(function (a, b) { var ia = ORD214.indexOf(a.n), ib = ORD214.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     shell('<div style="' + C + '"><div style="font-weight:900">منطقة 214 فدان</div><div style="font-size:12px;color:#cbd5e1">اختار المنطقة لموقعها على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, zs, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'villas_srv\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'منطقة 214 فدان');
   };
-  function pmZoneRows(k, zo, rows, hdr) {
+  function pmZoneRows(k, zo, rows, hdr, noSort) {
     var seen = {}; rows = rows.filter(function (z) { if (/بدون اسم/.test(z.n)) return false; if (pmLandClass(z.n) === 'hidden') return false; if (seen[z.n]) return false; seen[z.n] = 1; return true; });
-    rows = rows.slice().sort(function (a, b) { var ma = /^مجاورة (\d+)$/.exec(a.n || ''), mb = /^مجاورة (\d+)$/.exec(b.n || ''); var na = ma ? +ma[1] : 1e9, nb = mb ? +mb[1] : 1e9; if (na !== nb) return na - nb; return String(a.n).localeCompare(String(b.n), 'ar'); });
+    if (!noSort) rows = rows.slice().sort(function (a, b) { var ma = /^مجاورة (\d+)$/.exec(a.n || ''), mb = /^مجاورة (\d+)$/.exec(b.n || ''); var na = ma ? +ma[1] : 1e9, nb = mb ? +mb[1] : 1e9; if (na !== nb) return na - nb; return String(a.n).localeCompare(String(b.n), 'ar'); });
     var H = (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>');
     return H + '<div class="pmZGrid">' + rows.map(function (z, i) {
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
