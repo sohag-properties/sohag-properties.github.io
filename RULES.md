@@ -650,3 +650,9 @@ Verified on staging with a real premium session: social-housing screen opens in 
 premMap data load: rpcR with 25s timeout and 2 tries; on failure an error card «تعذّر تحميل بيانات المناطق» + «حاول تاني» (premMap()) is inserted at the top of the map screen instead of leaving the «...» placeholder with a vanishing toast.
 Measured payload composition of premium_map_stage (2.44MB): t=1,473,149 · fp=563,049 · zo=404,659 · cmp=2,111 · boundary=967 · xf=154 · hid=66.
 The map only needs zo+boundary+xf+hid+cmp (~410KB); t and fp are plot/building detail. Splitting those out is the next step if the map stays slow.
+
+## pending update (2026-12-04 23:05)
+- Owner decision (via main): compound photos stay as-is, location only, until companies send units. No new images. Luna gets no record. Kenan link reverted; stage row is back to venezia-only (13).
+- فينيسيا confirmed present under «الكمبوندات الأخرى» in the compounds view.
+- Map screen: works but takes ~50s (2.44MB payload). Proposal sent to main: open with zone outlines (zo 405KB) and load per-zone plot polygons on demand. Waiting for approval (touches map + plot search).
+- «عماير القاهرة» zone screenshot delivered (326-point polygon on the satellite map).
