@@ -634,3 +634,8 @@ premium.js:
 2. «عماير القاهرة» card screenshot still owed.
 3. 13 land cards: waiting on owner data — plot numbers for 22/25/48/214/32/النخيل, negotiable flag for 22/25/48/شريط المطار الثاني, and approval of the 3 text edits (notes live in the shared kv, no writes made).
 4. Note: localStorage prem_tok in a non-saving browser can be expired -> SESSION_LOST is the normal failure path, not a bug.
+
+## v224 (2026-12-04 22:53) — staging, client-facing placeholder removed
+premium.js premGoZone map-info fallback: removed the unconditional line «أرقام القطع في المنطقة دي لسه ما اتسجلتش».
+The «عدد العمارات: N» line already only renders when the zone has building polygons (showZone: `_ba && pmBldg(...)`), so a zone with no building numbers shows neither line.
+Staging data: linked the 7 existing repo photos to the كنان compound record (data.cmp[].images = img/kenan/k1..k4,p1..p3). Backup of the whole stage row taken first: table premium_map_stage_bak_20261204.
