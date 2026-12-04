@@ -182,7 +182,7 @@
 @keyframes spEcho{0%{transform:scale(.55);opacity:.85}70%{opacity:.25}100%{transform:scale(2.5);opacity:0}}
 @keyframes spWrite{from{opacity:0;transform:translateY(10px);letter-spacing:10px;filter:blur(6px)}to{opacity:1;transform:none;letter-spacing:2px;filter:blur(0)}}
 /* ===== دخلة ٢: نسخ أ/ب/ج — الاسم بيتحرك بنفس حركة اللوجو + ١٢٠ مللي ===== */
-#splashScreen .spDoor{position:fixed;top:0;bottom:0;width:51%;background:#0d1a2d;z-index:3;pointer-events:none}
+#splashScreen .spDoor{display:none;position:fixed;top:0;bottom:0;width:51%;background:#0d1a2d;z-index:3;pointer-events:none}
 #splashScreen .spDoorL{left:0}
 #splashScreen .spDoorR{right:0}
 #splashScreen .spShine{position:absolute;inset:-30% -80%;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent 42%,rgba(255,238,190,.9) 50%,transparent 58%)}
@@ -194,6 +194,7 @@
 #splashScreen.sp-b .spRing{display:none}
 #splashScreen.sp-b .spLogo{animation:spJumpA .92s cubic-bezier(.22,1.45,.36,1) .55s both}
 #splashScreen.sp-b .spName{animation:spJumpA .92s cubic-bezier(.22,1.45,.36,1) .67s both}
+#splashScreen.sp-b .spDoor{display:block}
 #splashScreen.sp-b .spDoorL{animation:spDoorL .72s cubic-bezier(.72,0,.18,1) .22s both}
 #splashScreen.sp-b .spDoorR{animation:spDoorR .72s cubic-bezier(.72,0,.18,1) .22s both}
 @keyframes spDoorL{from{transform:translateX(0)}to{transform:translateX(-102%)}}
