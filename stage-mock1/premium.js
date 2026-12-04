@@ -1111,16 +1111,31 @@
       '</div>' + descH + galH, 'كمبوند ' + nm);
   };
 
+  /* سكيليتون تحميل — v206 */
+  function pmSkel(n) {
+    if (!document.getElementById('pmSkelCss')) { var st = document.createElement('style'); st.id = 'pmSkelCss'; st.textContent = '@keyframes pmShim{0%{background-position:-320px 0}100%{background-position:320px 0}}.pmSk{background:linear-gradient(90deg,#13233b 0%,#1d3354 50%,#13233b 100%);background-size:640px 100%;animation:pmShim 1.1s linear infinite;border-radius:14px;border:1px solid #c9a24a33}'; document.head.appendChild(st); }
+    var h = '';
+    for (var i = 0; i < (n || 4); i++) h += '<div class="pmSk" style="height:74px;margin:10px 0"></div>';
+    return '<div style="' + C + ';padding:6px 10px"><div class="pmSk" style="height:16px;width:45%;margin:6px 0 12px"></div>' + h + '</div>';
+  }
+  window.pmSkel = pmSkel;
   window.pmCompoundsView = function (di) {
     pmReg(function () { window.pmCompoundsView(); });
     premCss(); pmHomeCss(); window.premSnd('chime');
     if (!window.pmZo) {
-      shell('<div style="' + C + '">جاري تحميل الكمبوندات...</div>', 'الكمبوندات');
-      rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
+      shell(pmSkel(6), 'الكمبوندات');
+      rpc('prem_cmp_stage', { p_token: tok }).then(function (L) {
+        window.pmZo = (L && L.zo) || []; window.pmBldg = {}; window.pmPts = [];
+        ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + c.n, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
+        window.pmCompoundsView();
+        return null;
+      }).catch(function () {
+        rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
         window.pmZo = (D && D.zo) || []; window.pmBldg = {}; window.pmPts = [];
         ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); }); window.pmCmpMerge(D);
         window.pmCompoundsView();
-      }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
+        }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
+      });
       return;
     }
     var zo = window.pmZo;
