@@ -14,6 +14,7 @@
   var B2 = 'display:block;width:100%;padding:11px;border-radius:12px;border:1px solid #c9a24a66;background:#16273f;color:#e6c36a;font-weight:900;font-size:13.5px;cursor:pointer;font-family:inherit;margin-top:8px';
   var ERRMSG = {
     TYPE: 'اختار نوع العقار', NAME: 'اكتب الاسم', PHONE: 'اكتب رقم تليفون مصري صح (11 رقم ويبدأ بـ 01)',
+    SIZE: 'اكتب المساحة', LOCATION: 'اكتب لوكيشن المكان',
     WHATSAPP: 'رقم الواتساب مش صح (11 رقم ويبدأ بـ 01)', AREA: 'اختار المنطقة', PRICE: 'اكتب السعر المطلوب',
     TOTAL: 'اكتب السعر الإجمالي بالتقسيط', DOWN: 'اكتب المقدم', YEARS: 'اكتب على كام سنة',
     QUARTER: 'اكتب قيمة القسط ربع السنوي', AREA_NAME: 'اكتب اسم المكان', AREA_LONG: 'اسم المكان طويل',
@@ -94,7 +95,7 @@
       '<span style="color:#93a7c2;font-size:11.5px">' + esc(a.area_name) + '</span></div>' +
       '<div style="font-weight:900;font-size:15px;margin-top:5px">' + esc(a.name) + '</div>' +
       '<div style="color:' + GOLD + ';font-weight:900;font-size:14px;margin-top:3px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:11px;font-weight:800">— تقسيط</span>' : '') + '</div>' +
-      (a.area_size ? '<div style="color:#93a7c2;font-size:12px;margin-top:2px">' + esc(a.area_size) + ' م²</div>' : '') +
+      (a.area_size ? '<div style="color:#93a7c2;font-size:12px;margin-top:2px">' + esc(a.area_size) + ' ' + esc(a.area_unit || 'متر مربع') + '</div>' : '') +
       '</div>';
   }
   window.sohagSetType = function (t) { st.type = (st.type === t ? '' : t); loadAds(); };
@@ -135,10 +136,16 @@
       '<label style="' + LB + '">المنطقة *</label><select id="sh_area" style="' + IN + '">' + areaOpts + '</select>' +
       '<label style="' + LB + '">١) الاسم *</label><input id="sh_name" style="' + IN + '" placeholder="اسم صاحب الإعلان">' +
       '<label style="' + LB + '">٢) رقم التليفون *</label><input id="sh_phone" type="tel" inputmode="numeric" style="' + IN + '" placeholder="01xxxxxxxxx">' +
-      '<label style="' + LB + '">٣) الواتساب</label><input id="sh_wa" type="tel" inputmode="numeric" style="' + IN + '" placeholder="لو نفس الرقم سيبها فاضية">' +
+      '<label style="' + LB + '">٣) الواتساب</label>' +
+      '<label style="display:flex;align-items:center;gap:8px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;margin:2px 0 6px;font-size:13px;font-weight:800"><input type="checkbox" id="sh_wasame" checked onchange="sohagWa()"> نفس رقم التليفون</label>' +
+      '<input id="sh_wa" type="tel" inputmode="numeric" style="' + IN + ';display:none" placeholder="01xxxxxxxxx">' +
       '<label style="' + LB + '">٤) القطعة أو الوحدة</label><input id="sh_unit" style="' + IN + '" placeholder="رقم القطعة أو الوحدة">' +
-      '<label style="' + LB + '">٥) المساحة</label><input id="sh_size" style="' + IN + '" placeholder="مثال: 120">' +
-      '<label style="' + LB + '">٦) كاش ولا تقسيط *</label>' +
+      '<label style="' + LB + '">٥) المساحة *</label>' +
+      '<div style="display:flex;gap:8px">' +
+      '<input id="sh_size" style="' + IN + ';flex:2" inputmode="decimal" placeholder="مثال: 120">' +
+      '<select id="sh_unit2" style="' + IN + ';flex:1"><option value="متر مربع">متر مربع</option><option value="قيراط">قيراط</option><option value="فدان">فدان</option></select>' +
+      '</div>' +
+      '<label style="' + LB + '">٦) طريقة الدفع *</label>' +
       '<div style="display:flex;gap:8px;margin:4px 0 10px">' +
       '<label style="flex:1;display:flex;align-items:center;gap:6px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font-size:13.5px;font-weight:800"><input type="radio" name="sh_pay" value="cash" checked onchange="sohagPay()"> كاش</label>' +
       '<label style="flex:1;display:flex;align-items:center;gap:6px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font-size:13.5px;font-weight:800"><input type="radio" name="sh_pay" value="installment" onchange="sohagPay()"> تقسيط</label>' +
@@ -150,7 +157,7 @@
       '<label style="' + LB + '">السعر الإجمالي بالتقسيط *</label><input id="sh_total" style="' + IN + '" placeholder="إجمالي المبلغ بالتقسيط">' +
       '</div>' +
       '<label style="' + LB + '">٧) السعر المطلوب *</label><input id="sh_price" style="' + IN + '" placeholder="الرقم اللي البايع عايزه كاش">' +
-      '<label style="' + LB + '">٨) لوكيشن المكان</label><input id="sh_loc" style="' + IN + '" placeholder="علامة مميزة أو وصف المكان">' +
+      '<label style="' + LB + '">٨) لوكيشن المكان *</label><input id="sh_loc" style="' + IN + '" placeholder="علامة مميزة أو وصف المكان">' +
       '<label style="' + LB + '">٩) التفاصيل كاملة</label><textarea id="sh_det" rows="3" style="' + IN + ';resize:vertical" placeholder="تفاصيل العقار"></textarea>' +
       '<label style="' + LB + '">١٠) العنوان</label><input id="sh_addr" style="' + IN + '" placeholder="العنوان بالتفصيل">' +
       '<label style="' + LB + '">١١) السعر قابل للتفاوض؟ *</label>' +
@@ -160,7 +167,7 @@
       '</div>' +
       '<label style="' + LB + '">١٢) صور (٦ صور كتير)</label>' +
       '<input id="sh_imgs" type="file" accept="image/*" multiple onchange="sohagPickImgs(this)" style="display:none">' +
-      '<button type="button" onclick="document.getElementById(\'sh_imgs\').click()" style="' + B2 + ';margin:4px 0 6px">اختار الصور من الموبايل</button>' +
+      '<button type="button" id="sh_pickBtn" onclick="document.getElementById(\'sh_imgs\').click()" style="' + B2 + ';margin:4px 0 6px">اختار صور (لحد 6)</button>' +
       '<div id="sh_thumbs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>' +
       '<label style="' + LB + '">١٣) رابط فيديو (فيسبوك / تيك توك / يوتيوب)</label><input id="sh_vid" style="' + IN + '" placeholder="https://...">' +
       '<div id="sh_err" style="color:#fca5a5;font-size:13px;font-weight:800;margin:6px 0"></div>' +
@@ -169,6 +176,10 @@
       '</div>', 'إضافة إعلان — سوهاج');
   };
   window.sohagBack = function () { home(); };
+  window.sohagWa = function () {
+    var c = document.getElementById('sh_wasame'), i = document.getElementById('sh_wa');
+    if (i) i.style.display = (c && c.checked) ? 'none' : 'block';
+  };
   window.sohagPay = function () {
     var v = (document.querySelector('input[name=sh_pay]:checked') || {}).value;
     var box = document.getElementById('sh_inst');
@@ -192,6 +203,8 @@
           var data = cv.toDataURL('image/jpeg', 0.7);
           picked.push(data);
           if (box) box.innerHTML = picked.map(function (u, i) { return '<img src="' + u + '" style="width:100%;height:70px;object-fit:cover;border-radius:8px" alt="صورة ' + (i + 1) + '">'; }).join('');
+          var pb = document.getElementById('sh_pickBtn');
+          if (pb) pb.textContent = picked.length === 1 ? 'صورة واحدة مختارة — تغيير' : (picked.length + ' صور مختارة — تغيير');
         };
         im.src = rd.result;
       };
@@ -214,7 +227,8 @@
     if (st.busy) return;
     var p = {
       type: val('sh_type'), area_name: val('sh_area'), name: val('sh_name'),
-      phone: val('sh_phone'), whatsapp: val('sh_wa'), unit_no: val('sh_unit'), area_size: val('sh_size'),
+      phone: val('sh_phone'), whatsapp: ((document.getElementById('sh_wasame') || {}).checked ? val('sh_phone') : val('sh_wa')),
+      unit_no: val('sh_unit'), area_size: val('sh_size'), area_unit: val('sh_unit2'),
       pay_mode: ((document.querySelector('input[name=sh_pay]:checked') || {}).value) || 'cash',
       down_payment: val('sh_down'), years: val('sh_years'), quarterly_installment: val('sh_q'),
       total_price: val('sh_total'), asking_price: val('sh_price'), location: val('sh_loc'),
@@ -227,6 +241,8 @@
     if (!p.name) return err(ERRMSG.NAME);
     if (!/^01[0-9]{9}$/.test(p.phone.replace(/\D/g, ''))) return err(ERRMSG.PHONE);
     if (p.whatsapp && !/^01[0-9]{9}$/.test(p.whatsapp.replace(/\D/g, ''))) return err(ERRMSG.WHATSAPP);
+    if (!p.area_size) return err(ERRMSG.SIZE);
+    if (!p.location) return err(ERRMSG.LOCATION);
     if (!p.asking_price) return err(ERRMSG.PRICE);
     if (p.pay_mode === 'installment') {
       if (!p.total_price) return err(ERRMSG.TOTAL);
@@ -263,10 +279,10 @@
     var imgs = (a.images || []).map(function (u, i) { return '<img src="' + esc(u) + '" alt="صورة ' + (i + 1) + '" style="width:100%;height:150px;object-fit:cover;border-radius:12px">'; }).join('');
     var wa = (a.whatsapp || a.phone || '').replace(/\D/g, '').replace(/^0/, '');
     var rows = [
-      ['النوع', a.type], ['المنطقة', a.area_name], ['القطعة/الوحدة', a.unit_no], ['المساحة', a.area_size ? a.area_size + ' م²' : ''],
+      ['النوع', a.type], ['المنطقة', a.area_name], ['القطعة/الوحدة', a.unit_no], ['المساحة', a.area_size ? a.area_size + ' ' + (a.area_unit || 'متر مربع') : ''],
       ['طريقة الدفع', a.pay_mode === 'installment' ? 'تقسيط' : 'كاش'],
-      ['المقدم', a.down_payment], ['عدد السنين', a.years], ['القسط ربع السنوي', a.quarterly_installment],
-      ['السعر الإجمالي بالتقسيط', a.total_price], ['السعر المطلوب', a.asking_price],
+      ['المقدم', a.down_payment ? money(a.down_payment) : ''], ['عدد السنين', a.years], ['القسط ربع السنوي', a.quarterly_installment ? money(a.quarterly_installment) : ''],
+      ['السعر الإجمالي بالتقسيط', a.total_price ? money(a.total_price) : ''], ['السعر المطلوب', a.asking_price ? money(a.asking_price) : ''],
       ['قابل للتفاوض', a.negotiable ? 'قابل للتفاوض' : 'غير قابل للتفاوض'],
       ['لوكيشن المكان', a.location], ['العنوان', a.address], ['التفاصيل', a.details]
     ].filter(function (r) { return r[1]; }).map(function (r) {
