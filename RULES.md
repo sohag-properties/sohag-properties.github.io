@@ -604,3 +604,10 @@ Text defects live in `notes` of the shared kv (live data, needs explicit publish
 - م22 notes: «تميز ١.١٢ _ واجهة قبلية في ضهرها الخدمات ...» -> drop «تميز ١.١٢ _»
 Watermark defect (8 of 13) = fix in code with an overlay on every card image, not by editing images.
 Card renderer for these listing cards is NOT premium.js (that file renders zones) — locate it in index.html / views.js next run.
+
+## v221 (2026-12-04 22:33, commit 5c367dd) — staging
+Watermark strip over the 8 land cards whose photo has none. index.html card renderer: WM_IDS list (8 pids:
+1796248668074 م11 الأحدث، 1796248601991 النخيل، 1795964793555 م32، 1795818871721 م22، 1795777549849 م48،
+1795698838751 م214، 1795648662350 شريط المطار الثاني، 1795649512927 م25) -> wmStrip overlay at the image bottom
+(z-index 16, pointer-events none, gold text: «بوابة سوهاج العقارية — إدارة أ. محمد علي أبو الحمد» + 01112303616),
+gallery button and slide dots moved to bottom-9 on those cards only. No kv write. Verified live: exactly 8 of 20 articles carry the strip.
