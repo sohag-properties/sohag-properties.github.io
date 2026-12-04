@@ -789,7 +789,7 @@
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
     rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; window.pmPts = []; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); });
+      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; window.pmPts = []; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); }); window.pmCmpMerge(D);
       ['lands'].forEach(function (k) {
         var e = document.getElementById('pmCnt-' + k); if (!e) return;
         var sn = {}; zo.forEach(function (z) { if (pmCatOf(z.n) === k) sn[z.n] = 1; });
@@ -958,6 +958,21 @@
     { dev: 'شركة حراء', logo: 'co-hara.png', zones: ['كمبوند ريتاج فيلات - ريتاج ١', 'ريتاج ٢', 'كمبوند ريتاج تشانس', 'كمبوند ريتاج ٤'] }
   ];
   function pmCompDev(n) { var m = /شركة\s+(.+?)\s*$/.exec(n || ''); return m ? m[1] : ''; }
+  /* كمبوندات: نقاط القسم المدفوع (data.cmp) — اللوكيشن والملاحة هنا بس، مش في القسم العام */
+  window.pmCmpMerge = function (D) {
+    var cmp = (D && D.cmp) || []; window.__premCMP = cmp;
+    var have = {}; (window.pmPts || []).forEach(function (p) { have[String(p.n).replace(/\s+/g, ' ')] = 1; });
+    cmp.forEach(function (c) {
+      var nm = 'كمبوند ' + c.n;
+      if (have[nm] || have[c.n]) return;
+      window.pmPts.push({ n: nm, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n });
+    });
+  };
+  window.pmCmpNav = function (raw) {
+    var c = (window.__premCMP || []).filter(function (x) { return x.n === raw; })[0];
+    if (!c) return;
+    window.open('https://www.google.com/maps/search/?api=1&query=' + c.pt[0] + ',' + c.pt[1], '_blank');
+  };
   /* المالك ٣ ديسمبر ٤:٤٧م: كارت باسم الشركة، ومن الداخل كروت مشروعاتها — الشركة المستوى الأول والمشروعات جوّاها */
   window.pmCompoundsView = function (di) {
     pmReg(function () { window.pmCompoundsView(); });
@@ -966,7 +981,7 @@
       shell('<div style="' + C + '">جاري تحميل الكمبوندات...</div>', 'الكمبوندات');
       rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
         window.pmZo = (D && D.zo) || []; window.pmBldg = {}; window.pmPts = [];
-        ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); });
+        ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); }); window.pmCmpMerge(D);
         window.pmCompoundsView();
       }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
       return;
@@ -986,7 +1001,7 @@
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + (_kn ? ' onclick="window.pmKenan()"' : _lu ? ' onclick="window.pmLuna()"' : '') + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + (p._luna ? '<div style="color:#fbbf24;font-size:11px;margin-top:4px;font-weight:800">بانتظار البيانات من المطور</div>' : '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div>') + '</div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + (p._cmp ? ' onclick="window.pmCmpNav(\'' + String(p._raw).replace(/'/g, '') + '\')"' : _kn ? ' onclick="window.pmKenan()"' : _lu ? ' onclick="window.pmLuna()"' : '') + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + (p._luna ? '<div style="color:#fbbf24;font-size:11px;margin-top:4px;font-weight:800">بانتظار البيانات من المطور</div>' : p._cmp ? '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الملاحة إلى الكمبوند</div>' : '<div style="color:#93a7c2;font-size:11px;margin-top:4px">نقطة مسجلة على الخريطة — الحدود لسه</div>') + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
