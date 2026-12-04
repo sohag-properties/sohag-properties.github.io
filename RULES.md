@@ -639,3 +639,9 @@ premium.js:
 premium.js premGoZone map-info fallback: removed the unconditional line «أرقام القطع في المنطقة دي لسه ما اتسجلتش».
 The «عدد العمارات: N» line already only renders when the zone has building polygons (showZone: `_ba && pmBldg(...)`), so a zone with no building numbers shows neither line.
 Staging data: linked the 7 existing repo photos to the كنان compound record (data.cmp[].images = img/kenan/k1..k4,p1..p3). Backup of the whole stage row taken first: table premium_map_stage_bak_20261204.
+
+## v225 (2026-12-04 22:55) — staging, compound page without the heavy map payload
+pmCmpOpen: if window.__premCMP is empty it loads prem_cmp_stage (67KB, 2 tries, 12s) and fills pmPts, then renders.
+Before this, with the v223 light loader the compounds list could be reached but opening any compound said «مفيش نقطة مسجلة للكمبوند ده»
+because the compound points only came from the 2.4MB map payload.
+Verified on staging with a real premium session: social-housing screen opens in 953ms with 10 cards (v214).

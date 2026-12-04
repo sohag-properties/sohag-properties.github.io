@@ -1153,6 +1153,17 @@
   };
 
   window.pmCmpOpen = function (raw) {
+    /* v225: صفحة الكمبوند بتحتاج سجل الكمبوند بس — من غير تحميل بيانات الخريطة الثقيلة */
+    if (!(window.__premCMP && window.__premCMP.length)) {
+      shell('<div style="' + C + '">جاري تحميل بيانات الكمبوند...</div>', 'كمبوند');
+      rpcR('prem_cmp_stage', { p_token: tok }, 12000, 2).then(function (L) {
+        window.__premCMP = (L && L.cmp) || [];
+        window.pmPts = window.pmPts || [];
+        (window.__premCMP || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + c.n, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
+        window.pmCmpOpen(raw);
+      }).catch(function (e) { shell(pmFail(e, "pmCmpOpen('" + raw + "')"), 'كمبوند'); });
+      return;
+    }
     var r = window.pmCmpPoint(raw);
     var nm = String(raw || '').replace(/^كمبوند\s+/, '');
     if (!r) { shell('<div style="' + C + '">مفيش نقطة مسجلة للكمبوند ده.</div>', 'كمبوند ' + esc(nm)); return; }
