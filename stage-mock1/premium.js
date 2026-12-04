@@ -45,20 +45,16 @@
   /* نسخة خفيفة: أسماء المناطق وأعداد المباني بس — من غير مضلعات (104 كيلو بدل 2.4 ميجا) */
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
-    /* v228: الكمبوندات اللي ليها نقطة بس (من غير منطقة مرسومة) كانت بتختفي من القايمة — بنحمّل سجل الكمبوندات مع المناطق */
-    if (!(window.__premCMP && window.__premCMP.length)) {
-      rpcR('prem_cmp_stage', { p_token: tok }, 12000, 2).then(function (L) {
-        window.__premCMP = (L && L.cmp) || [];
-        window.pmPts = window.pmPts || [];
-        var have = {}; window.pmPts.forEach(function (q) { have[String(q.n)] = 1; });
-        (window.__premCMP || []).forEach(function (c) { var nn = 'كمبوند ' + c.n; if (have[nn]) return; have[nn] = 1; window.pmPts.push({ n: nn, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
-      }).catch(function () { });
-    }
-    window.__pmZL = rpcR('prem_zones_stage', { p_token: tok }, 12000, 2).then(function (D) {
-      var HN = (D && D.hid) || {};
-      var zo = ((D && D.zo) || []).filter(function (z) { return !HN[z.n]; });
-      var bldg = (D && D.bldg) || {};
-      window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg; window.pmPts = window.pmPts || [];
+    /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
+    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 10000, 2).then(function (D) {
+      var HN = (D && D.h) || {};
+      var zo = ((D && D.z) || []).map(function (r) { return { n: r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
+      var bldg = (D && D.b) || {};
+      window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg;
+      window.__premCMP = (D && D.c) || [];
+      window.pmPts = window.pmPts || [];
+      var have = {}; window.pmPts.forEach(function (q) { have[String(q.n)] = 1; });
+      window.__premCMP.forEach(function (c) { var nn = 'كمبوند ' + c.n; if (have[nn]) return; have[nn] = 1; window.pmPts.push({ n: nn, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
       window.__pmZL = null;
       return { zo: zo, bldg: bldg, hid: HN };
     }).catch(function (e) { window.__pmZL = null; throw e; });
