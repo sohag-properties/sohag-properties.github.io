@@ -427,3 +427,15 @@
 - 2026-12-04 review: mall list display cleanup (mallClean), item6 area label «غير محدد» (premium.js v184), cad jpgs.
 - 2026-12-04 logo recentered on staging (bbox equal margins) in icon-512/192/maskable/192-simple/apple-180/48/32/16/header-gold; backups /tmp/icon_bak. Cause: glyph offset inside the asset (left margin 186 vs right 66 on 512).
 - 2026-12-04 v10 APK re-signed with the 16:E7 key (signing2.p12), launchUrl set to live index.html?app=2&apk=2; previous EA:C5-signed build replaced on staging only. Not published as an update.
+- 2026-12-04 qa.reviewer (my own QA account) device binding cleared so the cloud browser can sign in; no other premium_subs row touched
+
+## 2026-12-04 8:41م — مواصفة صفحة المجاورة (المرجع، من المالك، حرفيًا، دايمة)
+صفحة المجاورة جوه القسم الذهبي (مثال: الإسكان > قطع أراضي المتميز > مجاورة ٦):
+١) فوق: تقسيم المجاورة + نقط القطع مضيئة. مش مضلع واحد كبير يغطي المجاورة.
+٢) خانة البحث: مقفولة على اسم المجاورة. البحث جوه المجاورة بس، ويكتب رقم القطعة فقط. ما يدورش على مجاورات تانية.
+٣) تحتها بيانات المجاورة: متوسط المساحة (مثلاً ٦٣٠ م²)، واللي جنبها من الاتجاهات الأربعة من الداتا، وعدد القطع.
+٤) لما يبحث: تظهر القطعة بشكلها ومواصفاتها والدخلات اللي عملناها.
+٥) نفس النمط بالظبط على كل كارت قطعة في أي مجاورة — أي قطعة، نفس القالب.
+٦) الكومبوند الحقيقي بس هو اللي يفتح صفحة كومبوند.
+- السبب اللي كسرها: commit 3063434 بدّل onclick كارت المنطقة (pmZoneRows) من premGoZone إلى pmCmpOpen لكل المناطق.
+- الإصلاح (premium.js v185، ستيجنج بس): كارت المنطقة رجع premGoZone. كروت نقاط الكمبوندات الحقيقية لسه pmCmpOpen. اللايف ما اتلمسش.
