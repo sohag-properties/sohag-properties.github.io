@@ -678,3 +678,8 @@ New rule going forward: every staging write reports row counts before and after;
 2. Map timing: split the measurement (our payload vs ArcGIS satellite tiles) before doing the payload split (item 4). v227 (coalesced draws + CAD chunks only when painted) is deployed but not yet proven faster.
 3. Owner data still missing: plot numbers for 22/25/48/214/32/النخيل; negotiable flag for 22/25/48/شريط المطار الثاني; four directions per zone; the 3 land note text edits.
 4. Rule: every staging write reports row counts before/after; never restore a whole table from a backup.
+
+## v229 (map: first paint never waits for satellite imagery — parent 2026-12-04 23:13)
+- الخريطة المتقدمة بقت بترسم حدود المناطق فورًا من المصدر الخفيف (pmZonesLight) على خلفية لون + شبكة، والقطع بتتحمّل بعدها. لو الملف الكبير اتأخر أو فشل، الخريطة بتفضل شغالة بالمعاينة.
+- خلفية canvas بقت لون + شبكة بدل شفاف لما صور القمر الصناعي لسه ما وصلتش. الصور بتتغطى فوق الرسم لما توصل، والفشل مش بيوقف حاجة.
+- مفيش تغيير في الداتا ولا في الأرقام.

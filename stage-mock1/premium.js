@@ -244,9 +244,39 @@
   function zcol(n, sec, sub, d) { n = n || ''; sub = sub || ''; var m = /مجاورة (\d+)/.exec(n), z = m ? +m[1] : 0; if (/المستثمر الصغير/.test(n + sub)) return '#10b981'; if (/^فيلات/.test(n) || /الحي الثالث/.test(n)) return '#d4a93c'; if (/مول/.test(n)) return '#c2703d'; if (z >= 22 && z <= 35 || z >= 45 && z <= 49) return '#86efac'; if (/النخيل|شريط المطار|214 فدان|127 فدان/.test(n) || (z >= 3 && z <= 21) || (z >= 37 && z <= 44)) return '#4f8fe0'; return '#94a3b8'; }
     var PAL = ['#f59e0b', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb7185', '#facc15', '#22d3ee'];
   var MP = null;
+  /* v229: معاينة سريعة للخريطة من المصدر الخفيف (حدود المناطق) — ترسم فورًا على خلفية بسيطة قبل ما يوصل ملف القطع الكبير، ولو الملف الكبير اتأخر أو فشل الخريطة بتفضل شغالة */
+  window.pmMapPreview = function (ZO) {
+    var host = document.getElementById('mapWrap'); if (!host || !ZO || !ZO.length || document.getElementById('mC')) return;
+    var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); }); if (!P.length) return;
+    var box = document.createElement('div'); box.id = 'mPrev';
+    box.style.cssText = 'position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e';
+    box.innerHTML = '<canvas style="width:100%;height:100%;display:block"></canvas><div style="position:absolute;right:10px;top:10px;background:#0e1b2eee;border:1px solid #c9a24a66;border-radius:10px;padding:6px 10px;font-size:12px;color:#f2e3ac;font-weight:800">حدود المناطق ظاهرة — بنجهّز القطع…</div>';
+    host.appendChild(box);
+    var cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    var b = [1e9, 1e9, -1e9, -1e9]; P.forEach(function (o) { o.P.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); });
+    var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, SATP = {};
+    function sat(zz, tx, ty, redraw) { var k = zz + '/' + tx + '/' + ty; if (SATP[k]) return SATP[k].ok ? SATP[k].i : null; var im = new Image(); im.crossOrigin = 'anonymous'; SATP[k] = { i: im, ok: false }; im.onload = function () { SATP[k].ok = true; redraw(); }; im.onerror = function () { SATP[k].ok = true; }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + zz + '/' + ty + '/' + tx; return null; }
+    function mxc(lon, zz) { return (lon + 180) / 360 * Math.pow(2, zz) * 256; } function myc(lat, zz) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, zz) * 256; }
+    function draw() {
+      var W = cv.clientWidth, H = cv.clientHeight, w2 = Math.round(W * dpr), h2 = Math.round(H * dpr); if (cv.width !== w2 || cv.height !== h2) { cv.width = w2; cv.height = h2; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0e1b2e'; ctx.fillRect(0, 0, W, H);
+      var kx = Math.cos(cy * Math.PI / 180) * 111320, ky = 110574, s = Math.min(W / ((b[2] - b[0]) * kx + 60), H / ((b[1] - b[3]) * ky + 60));
+      function sx(lon) { return W / 2 + (lon - cx) * kx * s; } function sy(lat) { return H / 2 - (lat - cy) * ky * s; }
+      var zz = Math.max(12, Math.min(17, Math.round(Math.log2(156543.03392 * Math.cos(cy * Math.PI / 180) * s)))), tcx = mxc(cx, zz), tcy = myc(cy, zz), x0 = Math.floor((tcx - W / 2) / 256), x1 = Math.floor((tcx + W / 2) / 256), y0 = Math.floor((tcy - H / 2) / 256), y1 = Math.floor((tcy + H / 2) / 256), tiles = 0, x, y;
+      for (x = x0; x <= x1; x++) for (y = y0; y <= y1; y++) { var im = sat(zz, x, y, draw); if (!im) continue; tiles++; ctx.drawImage(im, W / 2 + (x * 256 - tcx), H / 2 + (y * 256 - tcy), 256.5, 256.5); }
+      if (!tiles) { ctx.strokeStyle = 'rgba(148,163,184,.12)'; ctx.lineWidth = 1; for (var gx = 0; gx < W; gx += 64) { ctx.beginPath(); ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, H); ctx.stroke(); } for (var gy = 0; gy < H; gy += 64) { ctx.beginPath(); ctx.moveTo(0, gy + .5); ctx.lineTo(W, gy + .5); ctx.stroke(); } }
+      ctx.fillStyle = 'rgba(8,14,26,.42)'; ctx.fillRect(0, 0, W, H);
+      ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      P.forEach(function (o) { ctx.beginPath(); o.P.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.fillStyle = o.u ? 'rgba(255,122,26,.28)' : 'rgba(230,195,106,.26)'; ctx.fill(); ctx.strokeStyle = o.u ? '#ff7a1a' : '#f3d77a'; ctx.lineWidth = 1.6; ctx.stroke(); });
+      P.slice().sort(function (p, q) { return q.P.length - p.P.length; }).slice(0, 26).forEach(function (o) { var qx = 0, qy = 0; o.P.forEach(function (q) { qx += sx(q[0]); qy += sy(q[1]); }); qx /= o.P.length; qy /= o.P.length; var tx = o.n.replace('مجاورة ', 'مج '); ctx.font = '800 11px Cairo, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(tx, qx, qy); ctx.fillStyle = '#fff3c4'; ctx.fillText(tx, qx, qy); });
+    }
+    draw();
+    var iv = setInterval(function () { if (!document.getElementById('mPrev')) { clearInterval(iv); return; } if (document.getElementById('mC')) { clearInterval(iv); var p = document.getElementById('mPrev'); if (p) p.remove(); } }, 500);
+  };
   window.premMap = function (flt) {
     pmReg(window.premMap);
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
+    pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
     rpcR('prem_map_get_stage', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
       if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
       var host = document.getElementById('premBody');
@@ -351,6 +381,8 @@
     function toS(m) { var z = size(); return [(m[0] - v.x) * v.s + z[0] / 2, (m[1] - v.y) * v.s + z[1] / 2]; }
     function draw() {
       var z = size(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, z[0], z[1]);
+      /* v229: خلفية بسيطة (لون + شبكة) بتترسم فورًا — صور القمر الصناعي بتتغطى فوقها لما توصل، والرسم مش مستنيها */
+      ctx.fillStyle = '#0e1b2e'; ctx.fillRect(0, 0, z[0], z[1]); var _satDrawn = 0;
       /* v26 satellite base */
       (function () {
         var x0 = v.x - z[0] / 2 / v.s, x1 = v.x + z[0] / 2 / v.s, y0 = v.y - z[1] / 2 / v.s, y1 = v.y + z[1] / 2 / v.s;
@@ -362,13 +394,14 @@
         var mcy = function (la) { var r = la * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
         var TY0 = Math.max(0, Math.floor(mcy(latB))), TY1 = Math.min(n - 1, Math.floor(mcy(latA)));
         for (var ix = TX0; ix <= TX1; ix++) for (var iy = TY0; iy <= TY1; iy++) {
-          var im = satGet(Z, ix, iy); if (!im) continue;
+          var im = satGet(Z, ix, iy); if (!im) continue; _satDrawn++;
           var lonw = ix / n * 360 - 180, lone = (ix + 1) / n * 360 - 180;
           var latN = Math.atan(Math.sinh(Math.PI * (1 - 2 * iy / n))) * 180 / Math.PI, latS = Math.atan(Math.sinh(Math.PI * (1 - 2 * (iy + 1) / n))) * 180 / Math.PI;
           var p0 = toS([(lonw - lon0) * kx, -(latN - lat0) * ky]), p1 = toS([(lone - lon0) * kx, -(latS - lat0) * ky]);
           ctx.drawImage(im, p0[0], p0[1], p1[0] - p0[0] + 0.5, p1[1] - p0[1] + 0.5);
         }
       })();
+      if (!_satDrawn) { ctx.strokeStyle = 'rgba(148,163,184,.12)'; ctx.lineWidth = 1; for (var gx = 0; gx < z[0]; gx += 64) { ctx.beginPath(); ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, z[1]); ctx.stroke(); } for (var gy = 0; gy < z[1]; gy += 64) { ctx.beginPath(); ctx.moveTo(0, gy + .5); ctx.lineTo(z[0], gy + .5); ctx.stroke(); } }
       var r = Math.max(1.5, Math.min(5, v.s * 6)); if (bnd) { ctx.save(); if (spotZ) ctx.globalAlpha = 0.1; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.beginPath(); bnd.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
       var plotMode = !!sel, areaMode = !!(spotZ && !sel);
       ZZ.forEach(function (zz) { if (!divOK(zz.n)) return; if (areaMode && zz.n === spotZ) return; var lit = plotMode && zz.n === spotZ; ctx.save(); if (spotZ && !lit) ctx.globalAlpha = plotMode ? 0.07 : 0.22; ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); if (lit) { ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 18; ctx.fillStyle = zz.u ? 'rgba(255,122,26,0.30)' : 'rgba(230,195,106,0.28)'; } else { ctx.fillStyle = zz.u ? 'rgba(255,122,26,0.22)' : 'rgba(230,195,106,0.16)'; } ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = lit ? '#ffe9a8' : (zz.u ? '#ff7a1a' : '#e6c36a'); ctx.lineWidth = lit ? 3 : 1.5; if (zz.u) ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); });
