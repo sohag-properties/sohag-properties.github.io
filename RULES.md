@@ -628,3 +628,9 @@ premium.js:
  - pmZonesLight(): light loader (12s timeout, 2 tries) filling pmZo/pmBldg/pmCnt; pmEnsureZones/pmEnsureMap use it.
  - Screens switched from prem_map_get_stage to pmZonesLight: premCats (category counters), premCat('lands'), pmLandClassView.
    The map keeps the full call (polygons only load when the map opens).
+
+## pending (2026-12-04 22:42)
+1. Visual check with a VALID premium session (saving browser config-c): social-housing screen opens <3s on v223, and compound فينيسيا «شوف كل الصور» opens the full 13-image album (v222).
+2. «عماير القاهرة» card screenshot still owed.
+3. 13 land cards: waiting on owner data — plot numbers for 22/25/48/214/32/النخيل, negotiable flag for 22/25/48/شريط المطار الثاني, and approval of the 3 text edits (notes live in the shared kv, no writes made).
+4. Note: localStorage prem_tok in a non-saving browser can be expired -> SESSION_LOST is the normal failure path, not a bug.
