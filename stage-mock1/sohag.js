@@ -1,0 +1,318 @@
+/* قسم «سوهاج» — قسم مستقل تماماً عن سوهاج الجديدة (المدينة).
+   المالك 4 ديسمبر 2026: 5 أنواع، فورم 13 حقل، تصنيف بالمناطق، إضافة مكان جديد،
+   وكل إعلان يدخل بانل المراجعة pending لحد موافقته. إخفاء بس، مفيش حذف. */
+(function () {
+  'use strict';
+  var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var TYPES = ['شقق', 'محلات', 'عيادات', 'أراضي', 'صيدليات'];
+  var BG = '#0b1626', CARD = '#13233b', GOLD = '#e8c658', LINE = '#c9a24a55';
+  var C = 'background:' + CARD + ';border:1px solid ' + LINE + ';border-radius:16px;padding:14px;margin:10px 0';
+  var IN = 'width:100%;padding:11px;border-radius:12px;border:1px solid #c9a24a66;background:#0b1626;color:#fff;margin:4px 0 10px;font-size:14px;box-sizing:border-box;font-family:inherit';
+  var LB = 'display:block;font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:8px';
+  var B1 = 'display:block;width:100%;padding:13px;border-radius:14px;border:0;background:' + GOLD + ';color:#0b1626;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit';
+  var B2 = 'display:block;width:100%;padding:11px;border-radius:12px;border:1px solid #c9a24a66;background:#16273f;color:#e6c36a;font-weight:900;font-size:13.5px;cursor:pointer;font-family:inherit;margin-top:8px';
+  var ERRMSG = {
+    TYPE: 'اختار نوع العقار', NAME: 'اكتب الاسم', PHONE: 'اكتب رقم تليفون مصري صح (11 رقم ويبدأ بـ 01)',
+    WHATSAPP: 'رقم الواتساب مش صح (11 رقم ويبدأ بـ 01)', AREA: 'اختار المنطقة', PRICE: 'اكتب السعر المطلوب',
+    TOTAL: 'اكتب السعر الإجمالي بالتقسيط', DOWN: 'اكتب المقدم', YEARS: 'اكتب على كام سنة',
+    QUARTER: 'اكتب قيمة القسط ربع السنوي', AREA_NAME: 'اكتب اسم المكان', AREA_LONG: 'اسم المكان طويل',
+    IMG: 'في مشكلة في الصور، جرب تاني', NET: 'مفيش اتصال بالنت، جرب تاني', VIDEO: 'رابط الفيديو لازم يكون فيسبوك أو تيك توك أو يوتيوب'
+  };
+  var st = { type: '', area: '', ads: [], areas: [], view: 'home', ad: null, busy: false };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rpc(fn, args) {
+    return fetch(URL_ + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; throw new Error(ERRMSG[m] || 'حصل خطأ، جرب تاني'); } return d; }); },
+      function () { throw new Error(ERRMSG.NET); });
+  }
+  function devId() {
+    var d = localStorage.getItem('sohag_dev');
+    if (!d || d.length < 12) { d = 's' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sohag_dev', d); }
+    return d;
+  }
+  function root() {
+    var m = document.getElementById('sohagModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'sohagModal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:9998;background:' + BG + ';overflow:auto;direction:rtl;color:#fff;font-family:inherit;display:none;-webkit-overflow-scrolling:touch';
+      document.body.appendChild(m);
+    }
+    return m;
+  }
+  function show(html, title) {
+    var m = root();
+    m.style.display = 'block'; m.scrollTop = 0;
+    m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:12px 12px 90px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
+      '<div style="font-weight:900;font-size:19px;color:' + GOLD + '">' + esc(title || 'سوهاج') + '</div>' +
+      '<button type="button" onclick="sohagClose()" style="padding:8px 12px;border-radius:12px;border:1px solid #c9a24a66;background:#16273f;color:#e6c36a;font-weight:900;cursor:pointer;font-family:inherit">إغلاق ✕</button>' +
+      '</div>' + html + '</div>';
+  }
+  window.sohagClose = function () { var m = root(); m.style.display = 'none'; document.body.style.overflow = ''; };
+  function money(v) {
+    if (v == null || v === '') return '—';
+    var t = String(v).trim(), n = t.replace(/[^0-9]/g, '');
+    if (n && /^[0-9,.\s]+$/.test(t)) return Number(n).toLocaleString('en-US') + ' ج';
+    return esc(t);
+  }
+
+  /* ================= الرئيسية ================= */
+  function home() {
+    st.view = 'home';
+    var chips = TYPES.map(function (t) {
+      var on = st.type === t;
+      return '<button type="button" onclick="sohagSetType(\'' + t + '\')" style="padding:9px 14px;border-radius:12px;border:1px solid ' + (on ? GOLD : '#c9a24a55') + ';background:' + (on ? GOLD : '#16273f') + ';color:' + (on ? '#0b1626' : '#e6c36a') + ';font-weight:900;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit">' + t + '</button>';
+    }).join('');
+    var areas = ['<button type="button" onclick="sohagSetArea(\'\')" style="padding:8px 12px;border-radius:11px;border:1px solid ' + (st.area === '' ? GOLD : '#c9a24a55') + ';background:' + (st.area === '' ? GOLD : '#16273f') + ';color:' + (st.area === '' ? '#0b1626' : '#e6c36a') + ';font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit">كل المناطق</button>'];
+    areas.push('<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed #e8c658;background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>');
+    st.areas.forEach(function (a) {
+      var on = st.area === a.name;
+      var pend = a.status === 'pending' ? ' <span style="font-size:10px;opacity:.8">(مراجعة)</span>' : '';
+      areas.push('<button type="button" onclick="sohagSetArea(\'' + esc(a.name).replace(/'/g, '') + '\')" style="padding:8px 12px;border-radius:11px;border:1px solid ' + (on ? GOLD : '#c9a24a55') + ';background:' + (on ? GOLD : '#16273f') + ';color:' + (on ? '#0b1626' : '#e6c36a') + ';font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit">' + esc(a.name) + pend + '</button>');
+    });
+
+    var list = st.ads.length ? st.ads.map(adCard).join('') :
+      '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
+
+    show(
+      '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none">' + chips + '</div>' +
+      '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none">' + areas.join('') + '</div>' +
+      '<button type="button" onclick="sohagForm()" style="' + B1 + ';margin:6px 0 4px">+ أضف إعلانك</button>' +
+      '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
+      '<div id="shList">' + list + '</div>', 'سوهاج');
+  }
+  function adCard(a) {
+    var img = (a.images && a.images[0]) ? '<img src="' + esc(a.images[0]) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#0b1626">' : '<div style="height:110px;border-radius:12px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
+    return '<div style="' + C + ';cursor:pointer" onclick="sohagOpenAd(' + a.id + ')">' + img +
+      '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="background:#1f3a5c;color:#9fd0ff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:900">' + esc(a.type) + '</span>' +
+      '<span style="color:#93a7c2;font-size:11.5px">' + esc(a.area_name) + '</span></div>' +
+      '<div style="font-weight:900;font-size:15px;margin-top:5px">' + esc(a.name) + '</div>' +
+      '<div style="color:' + GOLD + ';font-weight:900;font-size:14px;margin-top:3px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:11px;font-weight:800">— تقسيط</span>' : '') + '</div>' +
+      (a.area_size ? '<div style="color:#93a7c2;font-size:12px;margin-top:2px">' + esc(a.area_size) + ' م²</div>' : '') +
+      '</div>';
+  }
+  window.sohagSetType = function (t) { st.type = (st.type === t ? '' : t); loadAds(); };
+  window.sohagSetArea = function (a) { st.area = a; loadAds(); };
+
+  function loadAds() {
+    return rpc('sohag_ads_list', { p_type: st.type, p_area: st.area }).then(function (r) { st.ads = r || []; home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
+  }
+  function loadAreas() {
+    return rpc('sohag_areas_list', { p_dev: devId() }).then(function (r) { st.areas = r || []; });
+  }
+  window.sohagOpen = function () {
+    document.body.style.overflow = 'hidden';
+    show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'سوهاج');
+    loadAreas().then(loadAds).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
+  };
+
+  /* ================= إضافة مكان جديد ================= */
+  window.sohagNewArea = function () {
+    var v = prompt('اسم المكان الجديد:');
+    if (v == null) return;
+    var nm = String(v).trim();
+    if (nm.length < 2) { alert(ERRMSG.AREA_NAME); return; }
+    rpc('sohag_area_add', { p_name: nm, p_dev: devId() }).then(function (r) {
+      st.area = r.name;
+      return loadAreas();
+    }).then(loadAds).catch(function (e) { alert(e.message); });
+  };
+
+  /* ================= الفورم ================= */
+  window.sohagForm = function () {
+    st.view = 'form';
+    var areaOpts = st.areas.map(function (a) { return '<option value="' + esc(a.name) + '"' + (st.area === a.name ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('');
+    var typeOpts = TYPES.map(function (t) { return '<option value="' + t + '"' + (st.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('');
+    show(
+      '<div style="' + C + '">' +
+      '<label style="' + LB + '">نوع العقار *</label><select id="sh_type" style="' + IN + '">' + typeOpts + '</select>' +
+      '<label style="' + LB + '">المنطقة *</label><select id="sh_area" style="' + IN + '">' + areaOpts + '</select>' +
+      '<label style="' + LB + '">١) الاسم *</label><input id="sh_name" style="' + IN + '" placeholder="اسم صاحب الإعلان">' +
+      '<label style="' + LB + '">٢) رقم التليفون *</label><input id="sh_phone" type="tel" inputmode="numeric" style="' + IN + '" placeholder="01xxxxxxxxx">' +
+      '<label style="' + LB + '">٣) الواتساب</label><input id="sh_wa" type="tel" inputmode="numeric" style="' + IN + '" placeholder="لو نفس الرقم سيبها فاضية">' +
+      '<label style="' + LB + '">٤) القطعة أو الوحدة</label><input id="sh_unit" style="' + IN + '" placeholder="رقم القطعة أو الوحدة">' +
+      '<label style="' + LB + '">٥) المساحة</label><input id="sh_size" style="' + IN + '" placeholder="مثال: 120">' +
+      '<label style="' + LB + '">٦) كاش ولا تقسيط *</label>' +
+      '<div style="display:flex;gap:8px;margin:4px 0 10px">' +
+      '<label style="flex:1;display:flex;align-items:center;gap:6px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font-size:13.5px;font-weight:800"><input type="radio" name="sh_pay" value="cash" checked onchange="sohagPay()"> كاش</label>' +
+      '<label style="flex:1;display:flex;align-items:center;gap:6px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font-size:13.5px;font-weight:800"><input type="radio" name="sh_pay" value="installment" onchange="sohagPay()"> تقسيط</label>' +
+      '</div>' +
+      '<div id="sh_inst" style="display:none;background:#0f1d31;border:1px dashed #c9a24a55;border-radius:12px;padding:10px;margin-bottom:8px">' +
+      '<label style="' + LB + '">المقدم *</label><input id="sh_down" style="' + IN + '" placeholder="مثال: 200000">' +
+      '<label style="' + LB + '">على كام سنة *</label><input id="sh_years" style="' + IN + '" placeholder="مثال: 5">' +
+      '<label style="' + LB + '">قيمة القسط ربع السنوي *</label><input id="sh_q" style="' + IN + '" placeholder="مثال: 50000">' +
+      '<label style="' + LB + '">السعر الإجمالي بالتقسيط *</label><input id="sh_total" style="' + IN + '" placeholder="إجمالي المبلغ بالتقسيط">' +
+      '</div>' +
+      '<label style="' + LB + '">٧) السعر المطلوب *</label><input id="sh_price" style="' + IN + '" placeholder="الرقم اللي البايع عايزه كاش">' +
+      '<label style="' + LB + '">٨) لوكيشن المكان</label><input id="sh_loc" style="' + IN + '" placeholder="علامة مميزة أو وصف المكان">' +
+      '<label style="' + LB + '">٩) التفاصيل كاملة</label><textarea id="sh_det" rows="3" style="' + IN + ';resize:vertical" placeholder="تفاصيل العقار"></textarea>' +
+      '<label style="' + LB + '">١٠) العنوان</label><input id="sh_addr" style="' + IN + '" placeholder="العنوان بالتفصيل">' +
+      '<label style="' + LB + '">١١) السعر قابل للتفاوض؟ *</label>' +
+      '<div style="display:flex;gap:8px;margin:4px 0 10px">' +
+      '<label style="flex:1;display:flex;align-items:center;gap:6px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font-size:13px;font-weight:800"><input type="radio" name="sh_neg" value="1" checked> قابل للتفاوض</label>' +
+      '<label style="flex:1;display:flex;align-items:center;gap:6px;background:#0b1626;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font-size:13px;font-weight:800"><input type="radio" name="sh_neg" value="0"> غير قابل</label>' +
+      '</div>' +
+      '<label style="' + LB + '">١٢) صور (٦ صور كتير)</label>' +
+      '<input id="sh_imgs" type="file" accept="image/*" multiple onchange="sohagPickImgs(this)" style="display:none">' +
+      '<button type="button" onclick="document.getElementById(\'sh_imgs\').click()" style="' + B2 + ';margin:4px 0 6px">اختار الصور من الموبايل</button>' +
+      '<div id="sh_thumbs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>' +
+      '<label style="' + LB + '">١٣) رابط فيديو (فيسبوك / تيك توك / يوتيوب)</label><input id="sh_vid" style="' + IN + '" placeholder="https://...">' +
+      '<div id="sh_err" style="color:#fca5a5;font-size:13px;font-weight:800;margin:6px 0"></div>' +
+      '<button type="button" onclick="sohagSubmit()" style="' + B1 + ';margin-top:6px">إرسال للمراجعة</button>' +
+      '<button type="button" onclick="sohagBack()" style="' + B2 + '">رجوع</button>' +
+      '</div>', 'إضافة إعلان — سوهاج');
+  };
+  window.sohagBack = function () { home(); };
+  window.sohagPay = function () {
+    var v = (document.querySelector('input[name=sh_pay]:checked') || {}).value;
+    var box = document.getElementById('sh_inst');
+    if (box) box.style.display = (v === 'installment') ? 'block' : 'none';
+  };
+  var picked = [];
+  window.sohagPickImgs = function (inp) {
+    var files = Array.prototype.slice.call(inp.files || []);
+    if (!files.length) return;
+    if (files.length + picked.length > 6) { alert('٦ صور كتير'); files = files.slice(0, 6 - picked.length); }
+    var box = document.getElementById('sh_thumbs');
+    files.forEach(function (f) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var mx = 1000, w = im.width, h = im.height;
+          if (w > mx || h > mx) { var s = Math.min(mx / w, mx / h); w = Math.round(w * s); h = Math.round(h * s); }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          var data = cv.toDataURL('image/jpeg', 0.7);
+          picked.push(data);
+          if (box) box.innerHTML = picked.map(function (u, i) { return '<img src="' + u + '" style="width:100%;height:70px;object-fit:cover;border-radius:8px" alt="صورة ' + (i + 1) + '">'; }).join('');
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    inp.value = '';
+  };
+  function uploadImg(dataUrl) {
+    var bin = atob(dataUrl.split(',')[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var name = 'a/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.jpg';
+    return fetch(URL_ + '/storage/v1/object/sohag/' + name, {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: arr
+    }).then(function (r) { if (!r.ok) throw new Error(ERRMSG.IMG); return URL_ + '/storage/v1/object/public/sohag/' + name; });
+  }
+  function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
+  function err(t) { var e = document.getElementById('sh_err'); if (e) e.textContent = t; }
+  window.sohagSubmit = function () {
+    if (st.busy) return;
+    var p = {
+      type: val('sh_type'), area_name: val('sh_area'), name: val('sh_name'),
+      phone: val('sh_phone'), whatsapp: val('sh_wa'), unit_no: val('sh_unit'), area_size: val('sh_size'),
+      pay_mode: ((document.querySelector('input[name=sh_pay]:checked') || {}).value) || 'cash',
+      down_payment: val('sh_down'), years: val('sh_years'), quarterly_installment: val('sh_q'),
+      total_price: val('sh_total'), asking_price: val('sh_price'), location: val('sh_loc'),
+      details: val('sh_det'), address: val('sh_addr'),
+      negotiable: ((document.querySelector('input[name=sh_neg]:checked') || {}).value) === '1',
+      video_url: val('sh_vid'), images: []
+    };
+    if (!p.type) return err(ERRMSG.TYPE);
+    if (!p.area_name) return err(ERRMSG.AREA);
+    if (!p.name) return err(ERRMSG.NAME);
+    if (!/^01[0-9]{9}$/.test(p.phone.replace(/\D/g, ''))) return err(ERRMSG.PHONE);
+    if (p.whatsapp && !/^01[0-9]{9}$/.test(p.whatsapp.replace(/\D/g, ''))) return err(ERRMSG.WHATSAPP);
+    if (!p.asking_price) return err(ERRMSG.PRICE);
+    if (p.pay_mode === 'installment') {
+      if (!p.total_price) return err(ERRMSG.TOTAL);
+      if (!p.down_payment) return err(ERRMSG.DOWN);
+      if (!p.years) return err(ERRMSG.YEARS);
+      if (!p.quarterly_installment) return err(ERRMSG.QUARTER);
+    }
+    if (p.video_url && !/(facebook\.com|fb\.watch|tiktok\.com|youtube\.com|youtu\.be)/i.test(p.video_url)) return err(ERRMSG.VIDEO);
+    st.busy = true;
+    err('');
+    var btn = document.querySelector('#sohagModal button[onclick="sohagSubmit()"]');
+    if (btn) { btn.textContent = 'جاري الإرسال…'; btn.disabled = true; }
+    Promise.all(picked.map(uploadImg)).then(function (urls) {
+      p.images = urls;
+      return rpc('sohag_ad_create', { p: p, p_dev: devId() });
+    }).then(function (r) {
+      st.busy = false; picked = [];
+      show('<div style="' + C + ';text-align:center">' +
+        '<div style="font-size:40px">✅</div>' +
+        '<div style="font-weight:900;font-size:16px;margin:8px 0">إعلانك اتبعت للمراجعة</div>' +
+        '<div style="color:#93a7c2;font-size:13px;line-height:1.7">مش هيظهر في القسم غير بعد موافقة الإدارة.<br>رقم الإعلان: ' + (r && r.id ? r.id : '') + '</div>' +
+        '<button type="button" onclick="sohagOpen()" style="' + B1 + ';margin-top:12px">رجوع للقسم</button></div>', 'تم الإرسال');
+    }).catch(function (e) {
+      st.busy = false;
+      if (btn) { btn.textContent = 'إرسال للمراجعة'; btn.disabled = false; }
+      err(e.message || 'حصل خطأ');
+    });
+  };
+
+  /* ================= كارت الإعلان ================= */
+  window.sohagOpenAd = function (id) {
+    var a = (st.ads || []).filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    var imgs = (a.images || []).map(function (u, i) { return '<img src="' + esc(u) + '" alt="صورة ' + (i + 1) + '" style="width:100%;height:150px;object-fit:cover;border-radius:12px">'; }).join('');
+    var wa = (a.whatsapp || a.phone || '').replace(/\D/g, '').replace(/^0/, '');
+    var rows = [
+      ['النوع', a.type], ['المنطقة', a.area_name], ['القطعة/الوحدة', a.unit_no], ['المساحة', a.area_size ? a.area_size + ' م²' : ''],
+      ['طريقة الدفع', a.pay_mode === 'installment' ? 'تقسيط' : 'كاش'],
+      ['المقدم', a.down_payment], ['عدد السنين', a.years], ['القسط ربع السنوي', a.quarterly_installment],
+      ['السعر الإجمالي بالتقسيط', a.total_price], ['السعر المطلوب', a.asking_price],
+      ['قابل للتفاوض', a.negotiable ? 'قابل للتفاوض' : 'غير قابل للتفاوض'],
+      ['لوكيشن المكان', a.location], ['العنوان', a.address], ['التفاصيل', a.details]
+    ].filter(function (r) { return r[1]; }).map(function (r) {
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12"><span style="color:#93a7c2;font-size:12.5px">' + esc(r[0]) + '</span><span style="font-weight:800;font-size:13px;text-align:left">' + esc(r[1]) + '</span></div>';
+    }).join('');
+    show(
+      '<div style="' + C + '"><div style="font-weight:900;font-size:17px">' + esc(a.name) + '</div>' +
+      '<div style="color:' + GOLD + ';font-weight:900;margin-top:4px">' + money(a.asking_price) + '</div></div>' +
+      (imgs ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + imgs + '</div>' : '') +
+      '<div style="' + C + '">' + rows + '</div>' +
+      '<a href="tel:' + esc(a.phone) + '" style="' + B1 + ';text-decoration:none;text-align:center">اتصل: ' + esc(a.phone) + '</a>' +
+      (wa ? '<a href="https://wa.me/20' + esc(wa) + '" target="_blank" rel="noopener" style="' + B2 + ';text-decoration:none;text-align:center">واتساب</a>' : '') +
+      (a.video_url ? '<a href="' + esc(a.video_url) + '" target="_blank" rel="noopener" style="' + B2 + ';text-decoration:none;text-align:center">فيديو العقار</a>' : '') +
+      '<button type="button" onclick="sohagBack()" style="' + B2 + '">رجوع</button>', a.type + ' — ' + a.area_name);
+  };
+
+  /* ================= بانل المراجعة ================= */
+  window.sohagAdmin = function () {
+    show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'مراجعة إعلانات سوهاج');
+    Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).then(function (t) {
+      if (!t) throw new Error('لازم تسجل دخول الإدارة الأول');
+      return rpc('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
+    }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'مراجعة إعلانات سوهاج'); });
+  };
+  function drawAdmin(rows, t) {
+    window.__sohagAdminRows = rows; window.__sohagAdminTok = t;
+    if (!rows.length) { show('<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات.</div>', 'مراجعة إعلانات سوهاج'); return; }
+    var html = rows.map(function (a) {
+      var col = a.status === 'approved' ? '#16a34a' : a.status === 'rejected' ? '#dc2626' : a.status === 'hidden' ? '#64748b' : '#d97706';
+      var lbl = { approved: 'معتمد', rejected: 'مرفوض', hidden: 'مخفي', pending: 'منتظر المراجعة' }[a.status] || a.status;
+      var img = (a.images && a.images[0]) ? '<img src="' + esc(a.images[0]) + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none">' : '<div style="width:64px;height:64px;border-radius:10px;background:#0f1d31;flex:none"></div>';
+      return '<div style="' + C + '"><div style="display:flex;gap:10px">' + img +
+        '<div style="flex:1"><div style="font-weight:900;font-size:14px">' + esc(a.name) + ' <span style="background:' + col + ';color:#fff;border-radius:8px;padding:1px 7px;font-size:10.5px">' + lbl + '</span></div>' +
+        '<div style="color:#93a7c2;font-size:12px;margin-top:3px">' + esc(a.type) + ' — ' + esc(a.area_name) + ' — ' + money(a.asking_price) + '</div>' +
+        '<div style="color:#93a7c2;font-size:11.5px;margin-top:2px">' + esc(a.phone) + '</div></div></div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' +
+        '<button type="button" onclick="sohagAdminSet(' + a.id + ',\'approved\')" style="' + B2 + ';width:auto;flex:1;margin:0;padding:9px">موافقة</button>' +
+        '<button type="button" onclick="sohagAdminSet(' + a.id + ',\'rejected\')" style="' + B2 + ';width:auto;flex:1;margin:0;padding:9px">رفض</button>' +
+        '<button type="button" onclick="sohagAdminSet(' + a.id + ',\'hidden\')" style="' + B2 + ';width:auto;flex:1;margin:0;padding:9px">إخفاء</button>' +
+        '</div></div>';
+    }).join('');
+    show(html, 'مراجعة إعلانات سوهاج');
+  }
+  window.sohagAdminSet = function (id, status) {
+    var t = window.__sohagAdminTok;
+    rpc('sohag_admin_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdmin(); })
+      .catch(function (e) { alert(e.message); });
+  };
+})();
