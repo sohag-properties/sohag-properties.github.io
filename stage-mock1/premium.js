@@ -8,10 +8,54 @@
   var tok = null, me = null, offset = 0, timer = null;
   window.premSpecHtml = function (c, area) { var zl = ''; if (c === undefined || c === null) return '<div style="font-size:12px;color:#94a3b8;margin:6px 0">مواصفات القطعة: غير متاحة من الرسم لهذه القطعة</div>' + zl; var N = { 'ب': 'بحرية', 'ق': 'قبلية', 'ش': 'شرقية', 'غ': 'غربية' }, ORD = { 'ب': 0, 'ق': 0, 'ش': 1, 'غ': 1 }, o = c.split('|').filter(Boolean).map(function (t) { var xx = /x$/.test(t); if (xx) t = t.slice(0, -1); var mn = /M$/.test(t); if (mn) t = t.slice(0, -1); return { d: t[0], g: parseInt(t.slice(1), 10), p: /g$/.test(t), v: /v$/.test(t), h: /h$/.test(t), st: /s$/.test(t), k: /k$/.test(t), x: xx, mn: mn }; }), hasP = o.some(function (e) { return e.p; }), ds = o.map(function (e) { return e.d; }), adj = (ds.indexOf('ب') > -1 || ds.indexOf('ق') > -1) && (ds.indexOf('ش') > -1 || ds.indexOf('غ') > -1), sides = o.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), h = '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات القطعة <span style="font-size:10px;color:#94a3b8;font-weight:400">(من الرسم)</span></div>'; /* قاعدة المالك 2026-12-02: الناصية = جانبان أو أكثر على شوارع حقيقية (s) فقط؛ المساحة المفتوحة والشريط الأخضر بلا مبانٍ خلفه (v) لا يحسبان ناصية؛ ناصية ممر فقط بقاعدة الشريط الأخضر الذي خلفه قطع (g) */ if (!o.length || o.length > 4) h += '<div style="font-size:12px">لا توجد واجهة مفتوحة واضحة في الرسم</div>'; else { var STS = o.filter(function (e) { return e.st; }), stAdj = STS.some(function (e) { return e.d === 'ب' || e.d === 'ق'; }) && STS.some(function (e) { return e.d === 'ش' || e.d === 'غ'; }), stSides = STS.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), hasK = o.some(function (e) { return e.k; }), anyX = o.some(function (e) { return e.x; }); h += '<div style="font-size:14px;font-weight:800">' + (STS.length >= 3 ? 'ثلاث نواصي ' + stSides : STS.length >= 2 && stAdj ? 'ناصية صريحة ' + stSides : hasK && o.length > 1 ? 'ناصية باركينج ' + sides : hasP && o.length > 1 ? 'ناصية ممر ' + o.slice().sort(function (x, y) { return (x.p ? 1 : 0) - (y.p ? 1 : 0) || ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' ') : o.length === 1 ? 'واجهة ' + sides + (hasP ? ' على ممر' : hasK ? ' على باركينج' : o[0].h ? ' تطل على حديقة' : '') : STS.length >= 2 && stAdj ? 'ناصية صريحة ' + stSides : o.length === 2 ? 'دابل فيس ' + sides : o.length === 3 ? 'ثلاث واجهات ' + sides : o.length + ' واجهات ' + sides) + (o.some(function (e) { return e.mn; }) ? ' تطل على الشارع الرئيسي ' + o.filter(function (e) { return e.mn; }).map(function (e) { return ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d]; }).join(' و') : '') + (anyX ? ' تطل على الخدمات' : '') + '</div>'; o.forEach(function (e) { h += '<div style="font-size:12px;color:#cbd5e1">• واجهة ' + N[e.d] + (e.p ? ' على ممر' : e.k ? ' على باركينج سيارات' : e.h ? ' تطل على حديقة' : e.v ? '' : e.st ? (e.mn ? ' تطل على الشارع الرئيسي ' + ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d] : ' تطل على شارع') : ' على مساحة مفتوحة') + (!e.p && !e.v && !e.k && e.g > 0 && e.g < 70 ? ' عرضها حوالي ' + e.g + ' م' : '') + (e.x ? ' — تطل على الخدمات' : '') + '</div>'; }); } return h + zl + '<div style="font-size:10px;color:#94a3b8;margin-top:4px">الأسعار لا يحددها الرسم. راجع ' + _u + ' على الطبيعة.</div></div>'; };
   function dev() { var d = localStorage.getItem('prem_dev'); if (!d || d.length < 16) { d = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); localStorage.setItem('prem_dev', d); } return d; }
-  function rpc(fn, args) { if (/^prem_(templates_list|template_get|request_create|requests_mine|pay_request)$/.test(fn)) return Promise.reject(new Error('غير متاح في نسخة التجربة'));
-    return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get_stage' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); });
+  function rpc(fn, args, ms) {
+    if (/^prem_(templates_list|template_get|request_create|requests_mine|pay_request)$/.test(fn)) return Promise.reject(new Error('غير متاح في نسخة التجربة'));
+    var _ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var _tm = _ctl ? setTimeout(function () { try { _ctl.abort(); } catch (e) { } }, (ms || 20000)) : null;
+    function _clr() { if (_tm) { clearTimeout(_tm); _tm = null; } }
+    return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), signal: _ctl ? _ctl.signal : undefined })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get_stage' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
+      .then(function (v) { _clr(); return v; }, function (e) {
+        _clr();
+        if (e && (e.code || e.code === 'SESSION_LOST')) throw e;
+        if (e && e.name === 'AbortError') { var t1 = new Error('السيرفر اتأخر في الرد'); t1.code = 'TIMEOUT'; throw t1; }
+        var t2 = new Error('تعذّر الاتصال بالسيرفر'); t2.code = 'NETWORK'; throw t2;
+      });
   }
+  /* محاولتين كحد أقصى بمهلة معروفة — مفيش انتظار لانهائي */
+  function rpcR(fn, args, ms, tries) {
+    tries = tries || 2;
+    var n = 0;
+    function go() {
+      n++;
+      return rpc(fn, args, ms).catch(function (e) {
+        if (e && (e.code === 'SESSION_LOST' || e.code === 'SUB_EXPIRED' || e.code === 'BAD_LOGIN')) throw e;
+        if (n < tries) return new Promise(function (res) { setTimeout(res, 600); }).then(go);
+        throw e;
+      });
+    }
+    return go();
+  }
+  function pmFail(e, retryJs) {
+    var m = (e && e.message) ? e.message : 'تعذّر تحميل البيانات';
+    return '<div style="' + C + '"><div style="font-weight:900;color:#ffb27d;font-size:13.5px;margin-bottom:6px">تعذّر تحميل بيانات المناطق</div>' +
+      '<div style="color:#cbd5e1;font-size:12.5px;line-height:1.8">' + esc(m) + '</div>' +
+      '<button type="button" onclick="' + (retryJs || 'premCats()') + '" style="' + B + ';width:100%;margin-top:10px">حاول تاني</button></div>';
+  }
+  /* نسخة خفيفة: أسماء المناطق وأعداد المباني بس — من غير مضلعات (104 كيلو بدل 2.4 ميجا) */
+  function pmZonesLight() {
+    if (window.__pmZL) return window.__pmZL;
+    window.__pmZL = rpcR('prem_zones_stage', { p_token: tok }, 12000, 2).then(function (D) {
+      var HN = (D && D.hid) || {};
+      var zo = ((D && D.zo) || []).filter(function (z) { return !HN[z.n]; });
+      var bldg = (D && D.bldg) || {};
+      window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg; window.pmPts = window.pmPts || [];
+      window.__pmZL = null;
+      return { zo: zo, bldg: bldg, hid: HN };
+    }).catch(function (e) { window.__pmZL = null; throw e; });
+    return window.__pmZL;
+  }
+
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function root() { var m = document.getElementById('premModal'); if (!m) { m = document.createElement('div'); m.id = 'premModal'; m.className = 'hidden'; m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b1626;overflow:auto;direction:rtl;color:#fff;font-family:inherit'; document.body.appendChild(m); } return m; }
   var C = 'background:#13233b;border:1px solid #c9a24a55;border-radius:16px;padding:14px;margin:10px 0';
@@ -810,8 +854,8 @@
       '<div class="pmCat" style="animation-delay:.26s,.8s" onclick="pmCompoundsView()"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الكمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
-    rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; window.pmPts = []; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) { window.pmBldg[l.n] = l.p.length; window.pmCnt = window.pmCnt || {}; window.pmCnt[l.n] = l.p.length; } window.pmCnt = window.pmCnt || {}; window.pmCnt[l.n] = l.p.length; if (l.pt) window.pmPts.push({ n: l.n, pt: l.pt, sec: sec.n }); }); }); }); window.pmCmpMerge(D);
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [];
       ['lands'].forEach(function (k) {
         var e = document.getElementById('pmCnt-' + k); if (!e) return;
         var sn = {}; zo.forEach(function (z) { if (pmCatOf(z.n) === k) sn[z.n] = 1; });
@@ -819,7 +863,7 @@
       });
       var ce = document.getElementById('pmCnt-compounds');
       if (ce) { var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); ce.textContent = Object.keys(cs).length + ' كمبوند'; }
-    }).catch(function () { });
+    }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
   };
   var PM_CLASS = {
     hidden: { t: '', d: '', ic: '', rt: '' },
@@ -872,18 +916,12 @@
     return 'other';
   }
   /* v211: أي شاشة تصنيف بتحتاج بيانات الخريطة — بتحمّلها بنفسها من نفس المصدر (prem_map_get_stage) بدل ما تعتمد على إن حد فتح الخريطة قبلها */
-  window.pmEnsureMap = function () {
-    if (window.pmZo && window.pmZo.length) return Promise.resolve(window.pmZo);
-    return rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; window.pmPts = [];
-      ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; }); }); });
-      return zo;
-    });
-  };
+  window.pmEnsureZones = function () { return pmZonesLight().then(function (D) { return D.zo; }); };
+  window.pmEnsureMap = window.pmEnsureZones;
   window.pmLandClassView = function (c) {
     if (!window.pmZo || !window.pmZo.length) {
       shell('<div style="' + C + '">جاري تحميل بيانات المناطق...</div>', 'الأراضي والإسكان');
-      window.pmEnsureMap().then(function () { window.pmLandClassView(c); }).catch(function (e) { shell('<div style="' + C + '">' + esc(e.message) + '</div>', 'الأراضي والإسكان'); });
+      window.pmEnsureZones().then(function () { window.pmLandClassView(c); }).catch(function (e) { shell(pmFail(e, "pmLandClassView('" + c + "')"), 'الأراضي والإسكان'); });
       return;
     }
     pmReg(function () { window.pmLandClassView(c); });
@@ -1404,8 +1442,8 @@
     shell('<div style="' + C + '"><div style="font-weight:900">' + T[k] + '</div><div style="font-size:12px;color:#cbd5e1">' + SUB[k] + '</div></div>' +
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', T[k]);
-    rpc('prem_map_get_stage', { p_token: tok }).then(function (D) {
-      var zo = (D && D.zo) || []; window.pmZo = zo; window.pmBldg = {}; ((D && D.t) || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { (sub.l || []).forEach(function (l) { if (l.p && l.p.length) window.pmBldg[l.n] = l.p.length; }); }); });
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [];
       var e = document.getElementById('pmZList'); if (!e) return;
       if (k === 'lands') {
         var byC = {};
@@ -1418,7 +1456,7 @@
           }).join('') + '</div>';
         return;
       }
-    }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = '<div style="' + C + '">' + esc(e.message) + '</div>'; });
+    }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, "premCat('" + k + "')"); });
   };
   window.premGoZone = function (zi, nm) {
     /* v88: قسم «اراضي بيت الوطن الحي الثامن» كان بيفتح منطقة المظلة اللي ملهاش قطع؛ القطع تحت بلوكات A-D، فنفتح البلوكات مع اختيار «الكل» */

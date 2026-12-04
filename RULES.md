@@ -617,3 +617,14 @@ premium.js: added window.pmGalList(imgs,title) — full-screen scrollable album 
 Compound page (pmCmpOpen) kept its «شوف كل الصور (N)» button but it now opens the whole album; before it opened only image #5.
 Compound record already drives logo / «عن المشروع» / gallery from data.cmp (no code change needed when data arrives):
 29 cmp records, all logo:'' and no desc; only فينيسيا has images (13, img/venezia/v01..v13.jpg present in stage-mock1/img).
+
+## v223 (2026-12-04 22:40) — staging, fix infinite loading spinner (blocker)
+DB (staging, additive): new function public.prem_zones_stage(p_token) — auth via _prem_sub, returns {zo:[{n,ap,s,a,u}], bldg:{name:count}, hid, ver} with NO polygons. Payload 104,572 bytes vs 2,444,218 for prem_map_get_stage; server-side 37ms.
+  Backup of the existing prem_map functions before the change: /tmp/db_backup_v223.sql (kept out of the repo on purpose).
+premium.js:
+ - rpc(fn,args,ms): AbortController timeout (default 20s) -> TIMEOUT/NETWORK errors instead of hanging forever. Applies to every rpc call in the app.
+ - rpcR(fn,args,ms,tries): max 2 attempts, 600ms apart, no retry on SESSION_LOST/SUB_EXPIRED/BAD_LOGIN.
+ - pmFail(e, retryJs): error card «تعذّر تحميل بيانات المناطق» + «حاول تاني» button.
+ - pmZonesLight(): light loader (12s timeout, 2 tries) filling pmZo/pmBldg/pmCnt; pmEnsureZones/pmEnsureMap use it.
+ - Screens switched from prem_map_get_stage to pmZonesLight: premCats (category counters), premCat('lands'), pmLandClassView.
+   The map keeps the full call (polygons only load when the map opens).
