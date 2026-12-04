@@ -422,3 +422,4 @@
 - `?intro=a|b|c` على الستيجنج بس: أ) نطة أقوى + حلقة واحدة، ب) بوابة بابين، ج) صعود بلمعة. الاسم بيستخدم نفس الـkeyframes بنفس الـeasing والـovershoot ومتأخر ١٢٠ مللي، من غير fade ولا letter-spacing لوحده.
 - إصلاح: `.spDoor` كان ظاهر دايمًا (position:fixed + z-index:3) فكان بيغطي اللوجو في أ و ج. دلوقتي `display:none` إلا في `.sp-b`.
 - أداة التصوير `?it=<ms>` بتثبّت الأنيميشن عند لحظة معينة.
+- 2026-12-04: sohag.js v16 uploadImg uses signed upload URL (POST /object/upload/sign then PUT) so policy sohag_sel can be dropped (bucket listing closed). Only stage-mock1 uses bucket sohag.

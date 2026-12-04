@@ -368,8 +368,12 @@
     var arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     var name = 'a/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.jpg';
-    return fetch(URL_ + '/storage/v1/object/sohag/' + name, {
-      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: arr
+    var H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+    return fetch(URL_ + '/storage/v1/object/upload/sign/sohag/' + name, {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}'
+    }).then(function (r) { if (!r.ok) throw new Error(ERRMSG.IMG); return r.json(); })
+    .then(function (j) {
+      return fetch(URL_ + '/storage/v1' + j.url, { method: 'PUT', headers: { apikey: KEY, 'Content-Type': 'image/jpeg' }, body: arr });
     }).then(function (r) { if (!r.ok) throw new Error(ERRMSG.IMG); return URL_ + '/storage/v1/object/public/sohag/' + name; });
   }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
