@@ -98,6 +98,7 @@
     var st = document.createElement('style'); st.id = 'ccCss';
     st.textContent = '#compCoStrip{grid-column:1/-1}'
       + '#compCoStrip .cc-row{display:flex;gap:12px;overflow-x:auto;padding:34px 4px 10px}'
+      + '@media(max-width:520px){#compCoStrip .cc-row{display:grid;grid-template-columns:1fr 1fr;gap:26px 10px;overflow:visible;padding:36px 2px 12px}#compCoStrip .cc-co{flex:none;padding:32px 8px 10px}#compCoStrip .cc-co .nm{font-size:12.5px}}'
       + '#compCoStrip .cc-co{position:relative;flex:0 0 150px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:34px 10px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #0f172a12}'
       + '#compCoStrip .cc-co .ic{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);border:2px solid #c9a24a;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 14px -6px #00000066,0 0 12px #c9a24a40}'
       + '#compCoStrip .cc-co .nm{font-weight:900;font-size:13px;color:#0f2557;line-height:1.6}'
