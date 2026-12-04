@@ -589,3 +589,18 @@
 ## v220 (2026-12-04) — بطاقة منازل الإسكان الاجتماعي
 - كارت «اجتماعي أول» مابيتعرضش لأنه ملهوش منطقة في الداتا («منازل اجتماعي ١» مش في zo). الفلترة على وجود المنطقة نفسها، فأي كارت ترجع له داتا هيرجع لوحده.
 - premium.js?v=211.
+
+## land-cards-audit (2026-12-04 22:33, no code change)
+13 land listings = category='lands' in shared kv public_kv.abuelhamd_properties (13 rows, 1 image each).
+ids: 1796248668074 (م11 500), 1796248601991 (النخيل 1027), 1795964793555 (م32 276), 1795818871721 (م22 225),
+1795777549849 (م48 276), 1795701664259 (شريط المطار 600), 1795698838751 (214 فدان 875), 1795660076525 (م12 500),
+1795654029265 (م11 شرقية 500), 1795653463527 (م11 غربية 500), 1795652618245 (م13 500), 1795649512927 (م25 293 ناصية غربية قبلية),
+1795648662350 (شريط المطار الثاني 600).
+negotiable is NULL (not false) on: 22, 48, 25, شريط المطار الثاني -> no «قابل للتفاوض» shown. Needs owner confirm before setting true.
+plotClass is NULL on all 13; no plot number / coords in any record -> cannot tie a CAD map image to the described plot without owner-supplied plot ids.
+Text defects live in `notes` of the shared kv (live data, needs explicit publish order):
+- النخيل notes: «... وحديقة النخيل والمنطقة التجارية ...» -> remove «وحديقة النخيل و»
+- 214 notes: «... خالصة أقساط. مالك أول ومدفوع نص ثمن الغاز.» -> remove last sentence
+- م22 notes: «تميز ١.١٢ _ واجهة قبلية في ضهرها الخدمات ...» -> drop «تميز ١.١٢ _»
+Watermark defect (8 of 13) = fix in code with an overlay on every card image, not by editing images.
+Card renderer for these listing cards is NOT premium.js (that file renders zones) — locate it in index.html / views.js next run.

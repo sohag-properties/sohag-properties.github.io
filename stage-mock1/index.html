@@ -3897,6 +3897,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         </div>
       ` : '';
 
+      const WM_IDS = ['prop-1796248668074','prop-1796248601991','prop-1795964793555','prop-1795818871721','prop-1795777549849','prop-1795698838751','prop-1795648662350','prop-1795649512927'];
+      const wmOn = WM_IDS.indexOf(String(item.id)) >= 0;
+      const wmStrip = wmOn ? `<div style="position:absolute;left:0;right:0;bottom:0;z-index:16;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 8px;background:linear-gradient(180deg,rgba(6,15,30,0) 0%,rgba(6,15,30,.72) 45%,rgba(6,15,30,.88) 100%);color:#f5d77a;font-size:9px;font-weight:900;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.9)"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">بوابة سوهاج العقارية — إدارة أ. محمد علي أبو الحمد</span><span style="white-space:nowrap;direction:ltr;letter-spacing:.3px">01112303616</span></div>` : '';
       return `
         <article data-pid="${item.id}" class="bg-white rounded-3xl border ${item.hidden ? 'border-purple-400 opacity-75' : 'border-slate-200'} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between relative">
           ${item.sold ? `<div class="sold-stamp">تم البيع</div>` : ''}
@@ -3909,6 +3912,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
                  ontouchend="handleCardTouchEnd(event, '${item.id}')">
               ${(item.images && item.images.length > 0)
                 ? `
+                  ${wmStrip}
                   <div class="w-full h-full relative">
                     ${item.images.map((rawSrc, sIdx) => {
                       const imgSrc = normalizeExternalImageUrl(rawSrc);
@@ -3927,14 +3931,14 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
                     <button type="button" onclick="event.stopPropagation();stepCardSlide('${item.id}', 1)" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/65 hover:bg-navy-900 text-gold-400 flex items-center justify-center text-xs cursor-pointer shadow">
                       <i class="fa-solid fa-chevron-left"></i>
                     </button>
-                    <div class="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 bg-black/60 px-2 py-1 rounded-full">
+                    <div class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} right-2.5 z-20 flex items-center gap-1 bg-black/60 px-2 py-1 rounded-full">
                       ${item.images.map((_, dIdx) => `
                         <button type="button" onclick="event.stopPropagation();goToCardSlide('${item.id}', ${dIdx})"
                                 data-card-dot="${item.id}-${dIdx}"
                                 class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer ${dIdx === 0 ? 'bg-gold-400 w-3.5' : 'bg-white/50'}"></button>
                       `).join('')}
                     </div>
-                    <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute bottom-2.5 left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
+                    <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
                       <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${item.images.length}</span>
                     </button>
                   ` : ''}
