@@ -91,14 +91,28 @@
       return '<button type="button" onclick="sohagSetType(\'' + t + '\')" style="padding:9px 14px;border-radius:12px;border:1px solid ' + (on ? GOLD : '#c9a24a55') + ';background:' + (on ? GOLD : '#16273f') + ';color:' + (on ? '#0b1626' : '#e6c36a') + ';font-weight:900;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit">' + t + '</button>';
     }).join('');
     var ads = st.ads || [];
-    var body;
-    if (!ads.length) {
-      body = '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
-    } else {
-      body = rowBlock('أحدث الإعلانات', ads.slice(0, 10), '');
-      var order = [], by = {};
-      ads.forEach(function (a) { var k = a.area_name || ''; if (!k) return; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(a); });
-      order.forEach(function (k) { body += rowBlock(k, by[k].slice(0, 10), k); });
+    var body = '';
+    if (ads.length) body += rowBlock('أحدث الإعلانات', ads.slice(0, 10), '');
+    var by = {};
+    ads.forEach(function (a) { var k = a.area_name || ''; if (!k) return; (by[k] = by[k] || []).push(a); });
+    /* كل الأماكن بتظهر — المكان الفاضي صفه بيظهر مكتوب عليه مفيش إعلانات */
+    var seen = {};
+    var order = (st.areas || []).map(function (a) { return a.name; });
+    order.forEach(function (k) { seen[k] = 1; });
+    Object.keys(by).forEach(function (k) { if (!seen[k]) { seen[k] = 1; order.push(k); } });
+    order.forEach(function (k) {
+      var list = by[k] || [];
+      body += '<div style="margin:0 0 16px">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
+        + '<span style="font-weight:900;font-size:15.5px;color:' + GOLD + '">' + esc(k) + '</span>'
+        + (list.length ? '<button type="button" onclick="sohagAreaView(\'' + String(k).replace(/'/g, '') + '\')" style="background:none;border:0;color:#93a7c2;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit">شوف الكل ←</button>' : '')
+        + '</div>'
+        + (list.length ? rowCards(list.slice(0, 10))
+          : '<div style="' + C + ';color:#93a7c2;font-size:12.5px;text-align:center;padding:16px">مفيش إعلانات لحد الآن</div>')
+        + '</div>';
+    });
+    if (!ads.length && !order.length) {
+      body += '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
     }
     show(
       '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0 6px;scrollbar-width:none">' + chips + '</div>' +
