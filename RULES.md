@@ -296,3 +296,4 @@
 - قسم «اراضي بيت الوطن الحي الثامن» بقى يفتح بلوكات A-D مع اختيار «الكل» بدل منطقة المظلة اللي ملهاش قطع. باكب /tmp/premium_v174_backup.js.
 
 ## 2026-12-04 02:12 v89 (premium.js v176): قرار المالك — «ناصية ممر» و«على ممر» تفضل، «شريط أخضر» بس هو اللي اتشال. رجّعت «• واجهة بحرية على ممر» (كنت شيلتها مع «شريط أخضر»).
+- v90 (4 Dec 02:27): owner decision: removed the suggestion list (datalist) from the «رقم القطعة» field of the premium map (all sections use the same field); typing only. «الكل» in Hay-8 umbrella section now waits for the map to render before premDiv('all').
