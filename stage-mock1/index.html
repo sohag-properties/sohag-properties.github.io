@@ -177,7 +177,7 @@
 #splashScreen .spRing.r2{animation-delay:.22s}
 #splashScreen .spRing.r3{animation-delay:.44s}
 #splashScreen .spLogo{position:relative;width:112px;height:112px;filter:drop-shadow(0 8px 20px rgba(230,195,106,.32));animation:spJump .95s cubic-bezier(.22,1.35,.36,1) both}
-#splashScreen .spName{color:#e8c658;font-weight:900;font-size:23px;letter-spacing:2px;opacity:0;animation:spWrite .75s cubic-bezier(.2,.8,.2,1) .85s both}
+#splashScreen .spName{color:#e9a73e;font-weight:900;font-size:23px;letter-spacing:2px;opacity:0;animation:spWrite .75s cubic-bezier(.2,.8,.2,1) .85s both}
 @keyframes spJump{0%{transform:scale(.28) rotate(-10deg);opacity:0}45%{transform:scale(1.14) rotate(2deg);opacity:1}62%{transform:scale(.96)}78%{transform:scale(1.05)}100%{transform:scale(1) rotate(0)}}
 @keyframes spEcho{0%{transform:scale(.55);opacity:.85}70%{opacity:.25}100%{transform:scale(2.5);opacity:0}}
 @keyframes spWrite{from{opacity:0;transform:translateY(10px);letter-spacing:10px;filter:blur(6px)}to{opacity:1;transform:none;letter-spacing:2px;filter:blur(0)}}
@@ -313,11 +313,11 @@ function sgEnterNew(){
 }
 window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(!g)return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
-<div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=2" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
+<div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=2" alt="بوابة سوهاج العقارية"></div><div class="spName">سوهاج</div></div>
 <script>(function(){
   /* دخلة اللوجو — نفس عيلة أنيميشن الدخول في التطبيق (pmIntro/pcPop): اللوجو بينط ويستقر،
      وراه ٣ حلقات إيكو بتتوسّع، وبعدها الاسم بيتكتب. CSS transforms/opacity بس، من غير أي مكتبة. */
-  var INTRO_V=((new URLSearchParams(location.search)).get("intro")||"").toLowerCase();if(["a","b","c"].indexOf(INTRO_V)>=0){document.getElementById("splashScreen").classList.add("sp-"+INTRO_V);}
+  var INTRO_V=((new URLSearchParams(location.search)).get("intro")||"a").toLowerCase();if(["a","b","c"].indexOf(INTRO_V)>=0){document.getElementById("splashScreen").classList.add("sp-"+INTRO_V);}
   var SPLASH_MS=3000;              /* <<< مدة الدخلة بالمللي ثانية */
   var el=document.getElementById('splashScreen');
   /* أداة تصوير: ?it=<ms> بيثبّت الأنيميشن عند لحظة معينة (للاستخدام في التسجيل بس) */
@@ -331,7 +331,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
   function voice(){try{va=new Audio('audio/gate_intro.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
   function done(){if(closed)return;closed=true;try{sessionStorage.setItem('sohag_intro','1');}catch(e){}try{speechSynthesis.cancel();}catch(e){}el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);try{if(window.__stageGateShow)window.__stageGateShow();}catch(e){}},320);}
   window.__stageSplashStop=function(){try{if(va)va.pause();}catch(e){}};
-  voice();
+  var SND=((new URLSearchParams(location.search)).get('snd')||'1')!=='0';
+  if(SND) voice();
   setTimeout(done,SPLASH_MS);
 })();</script>
 
