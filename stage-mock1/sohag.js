@@ -86,6 +86,7 @@
       '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none">' + areas.join('') + '</div>' +
       '<button type="button" onclick="sohagForm()" style="' + B1 + ';margin:6px 0 4px">+ أضف إعلانك</button>' +
       '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
+      '<button type="button" onclick="sohagAdmin()" style="width:100%;padding:10px;border-radius:12px;border:1px dashed #c9a24a66;background:transparent;color:#93a7c2;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;margin:2px 0 6px">إدارة سوهاج</button>' +
       '<div id="shList">' + list + '</div>', 'سوهاج');
   }
   function adCard(a) {
@@ -300,12 +301,63 @@
   };
 
   /* ================= بانل المراجعة ================= */
+  /* لوحة إدارة سوهاج — مستقلة، بنفس كلمة سر الإدارة (نفس إيميل الإدارة ونفس جلسة التطبيق) */
+  var ADM_EMAIL = 'admin@sohag-new.app';
+  var ADM_KEY = 'abuelhamd_cloud_auth';
+  function admSession() { try { return JSON.parse(sessionStorage.getItem(ADM_KEY) || 'null'); } catch (e) { return null; } }
+  function admSave(a) { try { sessionStorage.setItem(ADM_KEY, JSON.stringify(a)); } catch (e) {} }
+  function admLogin(pw) {
+    return fetch(URL_ + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: ADM_EMAIL, password: pw })
+    }).then(function (r) { if (!r.ok) throw new Error('كلمة السر غلط'); return r.json(); })
+      .then(function (d) { var a = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; admSave(a); return a.access_token; });
+  }
   window.sohagAdmin = function () {
-    show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'مراجعة إعلانات سوهاج');
+    var a = admSession();
+    if (!a) { admAskPass(); return; }
+    show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'إدارة سوهاج');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).then(function (t) {
-      if (!t) throw new Error('لازم تسجل دخول الإدارة الأول');
+      if (!t) { admAskPass(); return; }
       return rpc('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
-    }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'مراجعة إعلانات سوهاج'); });
+    }).catch(function (e) { admAskPass(); });
+  };
+  function admAskPass(msg) {
+    show('<div style="' + C + '">' +
+      '<div style="font-weight:900;font-size:15px;margin-bottom:6px">دخول إدارة سوهاج</div>' +
+      '<div style="color:#93a7c2;font-size:12px;margin-bottom:10px">بنفس كلمة سر الإدارة بتاعتك.</div>' +
+      '<input id="shAdmPass" type="password" inputmode="text" autocomplete="current-password" placeholder="كلمة السر" style="' + IN + '">' +
+      (msg ? '<div style="color:#fca5a5;font-size:12.5px;font-weight:800;margin-bottom:8px">' + esc(msg) + '</div>' : '') +
+      '<button type="button" onclick="sohagAdminLogin()" style="' + B1 + '">دخول</button></div>', 'إدارة سوهاج');
+    var i = document.getElementById('shAdmPass'); if (i) setTimeout(function () { i.focus(); }, 150);
+  }
+  window.sohagAdminLogin = function () {
+    var i = document.getElementById('shAdmPass'); var pw = i ? i.value : '';
+    if (!pw) { admAskPass('اكتب كلمة السر'); return; }
+    admLogin(pw).then(function () { window.sohagAdmin(); }).catch(function (e) { admAskPass(e.message); });
+  };
+  window.sohagAdminAreas = function () {
+    var t = window.__sohagAdminTok;
+    rpc('sohag_admin_areas', { p_token: t }).then(function (rows) { drawAdminAreas(rows || [], t); }).catch(function (e) { alert(e.message); });
+  };
+  function drawAdminAreas(rows, t) {
+    window.__sohagAdminTok = t;
+    var html = '<button type="button" onclick="sohagAdmin()" style="' + B2 + ';margin:0 0 10px">← إعلانات سوهاج</button>' +
+      (rows.length ? rows.map(function (a) {
+        var col = a.status === 'approved' ? '#16a34a' : a.status === 'rejected' ? '#dc2626' : a.status === 'hidden' ? '#64748b' : '#d97706';
+        var lbl = { approved: 'معتمد', rejected: 'مرفوض', hidden: 'مخفي', pending: 'منتظر المراجعة' }[a.status] || a.status;
+        return '<div style="' + C + '"><div style="font-weight:900;font-size:14px">' + esc(a.name) +
+          ' <span style="background:' + col + ';color:#fff;border-radius:8px;padding:1px 7px;font-size:10.5px">' + lbl + '</span></div>' +
+          '<div style="display:flex;gap:6px;margin-top:8px">' +
+          '<button type="button" onclick="sohagAdminAreaSet(' + a.id + ',\'approved\')" style="' + B2 + ';width:auto;flex:1;margin:0;padding:9px">موافقة</button>' +
+          '<button type="button" onclick="sohagAdminAreaSet(' + a.id + ',\'rejected\')" style="' + B2 + ';width:auto;flex:1;margin:0;padding:9px">رفض</button>' +
+          '</div></div>';
+      }).join('') : '<div style="' + C + ';text-align:center;color:#93a7c2">مفيش مناطق.</div>');
+    show(html, 'مناطق سوهاج');
+  }
+  window.sohagAdminAreaSet = function (id, status) {
+    var t = window.__sohagAdminTok;
+    rpc('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
   };
   function drawAdmin(rows, t) {
     window.__sohagAdminRows = rows; window.__sohagAdminTok = t;
@@ -324,7 +376,7 @@
         '<button type="button" onclick="sohagAdminSet(' + a.id + ',\'hidden\')" style="' + B2 + ';width:auto;flex:1;margin:0;padding:9px">إخفاء</button>' +
         '</div></div>';
     }).join('');
-    show(html, 'مراجعة إعلانات سوهاج');
+    show('<button type="button" onclick="sohagAdminAreas()" style="' + B2 + ';margin:0 0 10px">الموافقة على المناطق ←</button>' + html, 'إعلانات سوهاج');
   }
   window.sohagAdminSet = function (id, status) {
     var t = window.__sohagAdminTok;
