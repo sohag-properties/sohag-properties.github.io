@@ -1272,6 +1272,7 @@
       (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود المشروع من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
+      (POLY ? '<button type="button" onclick="premGoZone(0,\'' + String(raw).replace(/'/g, '') + '\')" style="' + B2 + ';width:100%;margin-top:8px">اعرضه على خريطة المدينة</button>' : '') +
       '</div>' + descH + galH, 'كمبوند ' + nm);
     /* v234: لو خريطة جوجل ما حمّلتش خلال ٥ ثواني، الصندوق يتشال خالص (كان بيظهر مستطيل غامق فاضي) — أزرار الملاحة وفتح الخرائط بتفضل زي ما هي */
     if (!POLY) setTimeout(function () { try { var f = document.getElementById('pmCmpMapF'); if (!f) return; if (f.getAttribute('data-ok') !== '1') { var b = document.getElementById('pmCmpMapBox'); if (b) b.parentNode.removeChild(b); } } catch (e) { } }, 5000);
@@ -1324,17 +1325,20 @@
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(z.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
       var st = unnamed ? '<div style="color:#ffb27d;font-size:11px;margin-top:4px;font-weight:800">اسمه وبياناته مستنية تأكيد المالك</div>' : (z.u ? '<div style="color:#ff9a4d;font-size:11px;margin-top:4px">؟ الحدود غير مؤكدة</div>' : '');
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div>';
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="window.pmCmpOpen(\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>') + '</div>';
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
       var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + '</div>';
     }
+    /* 5 ديسمبر: أي كمبوند بلا لوكيشن خالص يتشال من العرض بالإخفاء مش الحذف — الصفحة والبيانات زي ما هي، والإظهار سطر واحد */
+    var PM_CMP_HIDE = { 'لونا دي جوانا': 1 };
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
       var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
       var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
       if (/سيدرا/.test(g.dev)) gp.push({ n: 'لونا دي جوانا', _luna: 1 });
+      gp = gp.filter(function (p) { return !PM_CMP_HIDE[p.n]; });
       gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
       if (!gz.length && !gp.length) return;
       groups.push({ dev: g.dev, logo: g.logo, fit: g.fit, z: gz, p: gp });
