@@ -3211,6 +3211,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     // بانر ثابت يفضل ظاهر طول ما فيه تعديلات ما اترفعتش — الفشل مستحيل يتفوت
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
+      /* v238: البانر للأدمن فقط — العميل العادي مش مسؤول عن رفع السحابة */
+      if (!isAdminMode) { if (b) b.classList.add('hidden'); return; }
       const dirty = cloudDirtyGet();
       if (!dirty.length) { if (b) b.classList.add('hidden'); return; }
       if (!b) {
@@ -5193,7 +5195,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           return;
         }
         pendingSubmissions.unshift(subObj);
-        safeSaveStorage('abuelhamd_pending', pendingSubmissions);
+        /* v238: طلب العميل بيتحفظ محلي مباشرة بدون تعليم مفتاح pending كـ dirty (الرفع للسحابة مش شغل العميل) */
+        try { localStorage.setItem('abuelhamd_pending', JSON.stringify(pendingSubmissions)); } catch (_) {}
         updatePendingBadges();
         clientSubmitStatus('clear');
         closeClientSubmitModal();
