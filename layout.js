@@ -33,3 +33,16 @@
   }
   var n = 0, t = setInterval(function () { if (run() || ++n > 60) clearInterval(t); }, 250);
 })();
+
+/* v3: بديل موحّد لأي صورة مكسورة في أي مكان في التطبيق — بلوك «الصور قريباً» بدون تكرار المحاولة */
+(function () {
+  'use strict';
+  window.coImgFall = window.coImgFall || function (el) {
+    if (!el || el.__fb) return; el.__fb = 1; try { el.onerror = null; } catch (e) {}
+    var d = document.createElement('div');
+    d.style.cssText = 'margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px';
+    d.textContent = '🖼️ الصور قريباً';
+    if (el.parentNode) el.parentNode.replaceChild(d, el);
+  };
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG') window.coImgFall(t); }, true);
+})();
