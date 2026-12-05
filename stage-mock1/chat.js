@@ -161,7 +161,7 @@
   function askName() { return 'اتشرف بالاسم 🌹 ممكن أعرف اسم حضرتك؟'; }
   function askPhone() { return 'لو حابب أرد عليك على واتساب، ممكن تسجل رقم تليفونك.'; }
   function askContact() {
-    if (!known.name) return askName();
+    if (!known.name) { state.awaitName = true; return askName(); }
     if (!known.phone && !state.haveContact) return askPhone();
     return '';
   }
@@ -328,7 +328,7 @@
       var nmA = detectName(raw);
       if (!nmA) {
         var cand = String(raw).trim();
-        if (/^[^\d،,.!?؟]{2,40}$/.test(cand) && !detectCat(t) && !/(مش|لأ|لا|انسى|مسجل|متسجل|موجود)/.test(t)) nmA = cand;
+        if (/^[\u0600-\u06FF\s]{2,25}$/.test(cand) && cand.split(/\s+/).length <= 3 && !detectCat(t) && !/(ازاي|ازاى|فين|كام|عايز|عاوز|محتاج|ممكن|ليه|امتي|ايه|مش|لأ|لا|انسى|مسجل|متسجل|موجود|خريطه|شركات|تقسيط|تطبيق|خدمات|جمله)/.test(t)) nmA = cand;
       }
       if (nmA) {
         known.name = nmA; saveKnown(); setUnclear(0);
