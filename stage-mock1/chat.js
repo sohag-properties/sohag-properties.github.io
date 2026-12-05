@@ -105,7 +105,7 @@
 
   /* ===== بيانات العروض (للعرض العام فقط، بدون الرقم السري ولا رقم المالك) ===== */
   function listings() {
-    var arr = (typeof properties !== 'undefined' && Array.isArray(properties)) ? properties : [];
+    var arr = (typeof properties !== 'undefined' && Array.isArray(properties) && properties.length) ? properties : (Array.isArray(window.__props) ? window.__props : []);
     return arr.filter(function (p) { return p && !p.hidden; });
   }
   function pubText(p) { return norm([p.title, p.location, p.subcategory, p.notes, p.paymentStatus].join(' ')); }
@@ -120,6 +120,12 @@
       if (loc && pubText(p).indexOf(loc) < 0) return false;
       return true;
     });
+    if (area && !res.length) {
+      var pool2 = cat ? all.filter(function (p) { return p.category === cat[0]; }) : all;
+      res = pool2.filter(function (p) { return Number(p.area) > 0; })
+        .sort(function (a, b) { return Math.abs(Number(a.area) - area) - Math.abs(Number(b.area) - area); }).slice(0, 3);
+      return { cat: cat, budget: budget, area: area, loc: loc, results: res, pool: all, nearArea: true };
+    }
     return { cat: cat, budget: budget, area: area, loc: loc, results: res, pool: all };
   }
   function cardData(p) {
@@ -127,6 +133,9 @@
     if (p.paymentStatus) bits.push(p.paymentStatus);
     var c = p.compoundDetails || p.apartmentDetails;
     if (c && c.delivery) bits.push('الاستلام: ' + c.delivery);
+    var rm = /(\d+)\s*(?:غرف|غرفة)/.exec(String(p.title || '') + ' ' + String(p.notes || ''));
+    if (rm) bits.push('غرف: ' + rm[1]);
+    if (p.installments4Info && typeof p.installments4Info === 'object' && p.installments4Info.years) bits.push('تقسيط ' + p.installments4Info.years + ' سنة');
     return { id: p.id, title: p.title, line: [p.location, p.area ? p.area + ' م²' : ''].filter(Boolean).join(' • '), price: p.totalPrice ? money(p.totalPrice) : '', extra: bits.join(' • '), notes: (p.notes || '').slice(0, 110) };
   }
 
@@ -443,7 +452,16 @@
       if (typeof cloudPullAll === 'function') { try { cloudPullAll(); } catch (_) { } }
       if (typeof initCloudSync === 'function' && !window.__cloudInitKick) { window.__cloudInitKick = 1; try { initCloudSync(); } catch (_) { } }
       setUnclear(0);
-      out.text = 'لحظة واحدة يا فندم ⏳ بحدّث العروض من السيرفر دلوقتي — ابعتلي طلبك تاني بعد ثواني وهعرضلك المتاح عندنا فوراً.';
+      out.needsAgent = false;
+      out.text = 'ثانية واحدة يا فندم ⏳ بجيب العروض من السيرفر…';
+      var _r0 = raw, _p0 = phone, _fa0 = forceAgent, _tries0 = 0;
+      var _retry0 = function () {
+        _tries0++;
+        if (listings().length) { var r2 = respond(_r0, _p0, _fa0); addMsg({ s: 'agent', b: r2.text }, true); scroll(); return; }
+        if (_tries0 < 5) { setTimeout(_retry0, 700); return; }
+        addMsg({ s: 'agent', b: 'العروض لسه بتتحمل عندي — ابعتلي طلبك تاني بعد لحظات وأنا هعرضلك المتاح فوراً 🙏' }, true); scroll();
+      };
+      setTimeout(_retry0, 700);
       return out;
     }
 
