@@ -162,7 +162,14 @@
 
   var state = { msgs: [], lastAgentId: Number(lget('sohag_chat_last_agent', '0')), started: false, asked: false, pendingReqId: null, unread: 0, reqSent: false, awaitName: false };
   try { state.msgs = JSON.parse(lget('sohag_chat_msgs', '[]')) || []; } catch (_) { state.msgs = []; }
-  state.reqSent = lget('sohag_chat_reqsent', '') === '1';
+  state.reqSent = (function () {
+    /* علامة "الطلب اتسجل" تنتهي: تتصفّر مع أي جلسة جديدة أو بعد 24 ساعة، أيهما أقرب */
+    var _raw = String(lget('sohag_chat_reqsent', '') || '');
+    var _p = _raw.split('|');
+    if (_p.length !== 2 || _p[0] !== String(sessionId)) return false;
+    var _ts = Number(_p[1]) || 0;
+    return _ts > 0 && (Date.now() - _ts) < 86400000;
+  })();
   state.haveContact = lget('sohag_chat_contact', '') === '1';
 
   /* ===== ذاكرة الجلسة: اللي البوت عرفه عن الزائر وميسألش فيه تاني ===== */
@@ -539,7 +546,7 @@
       + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ' + (askContact() || 'ابعتلي طلبك وأنا أبلغك أول ما نلاقي.'));
     if (!state.reqSent) {
       rpc('request_create', { p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
-      state.reqSent = true; lset('sohag_chat_reqsent', '1');
+      state.reqSent = true; lset('sohag_chat_reqsent', sessionId + '|' + Date.now());
     }
     return out;
   }
