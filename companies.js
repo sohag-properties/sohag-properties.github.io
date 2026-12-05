@@ -42,15 +42,16 @@
   /* v22: حالة الوحدة (مباع/محجوز) بتيجي من لوحة الإدارة وتظهر شارة على كارت الوحدة */
   function ustat(u) { return u && u.status === 'sold' ? ' <span style="background:#b91c1c;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px">مباع</span>' : u && u.status === 'reserved' ? ' <span style="background:#b45309;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px">محجوز</span>' : ''; }
   window.coImgFall = function (el) { if (!el || el.__fb) return; el.__fb = 1; el.onerror = null; var d = document.createElement('div'); d.style.cssText = 'margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px'; d.textContent = '🖼️ الصور قريباً'; if (el.parentNode) el.parentNode.replaceChild(d, el); };
-  /* v23: خطة التقسيط بقت بيانات لكل مشروع على حدة (extra.installment)، مش قيمة ثابتة في الكود */
-  function coPlan(e) { var q = e && e.installment; if (!q || q.months == null || q.down_pct == null) return null; var m = Number(q.months), pc = Number(q.down_pct); if (!(m > 0) || isNaN(pc)) return null; return { pc: pc, m: m, note: q.note || '' }; }
+  /* v25: خطة التقسيط بيانات لكل مشروع (extra.installment): نسبة المقدم + عدد السنوات + دورية القسط */
+  var COFREQ = { monthly: { per: 12, lbl: 'القسط الشهري', short: 'شهري', one: 'شهر' }, quarterly: { per: 4, lbl: 'القسط الربع سنوي', short: 'ربع سنوي', one: 'قسط' }, semi: { per: 2, lbl: 'القسط النصف سنوي', short: 'نصف سنوي', one: 'قسط' }, annual: { per: 1, lbl: 'القسط السنوي', short: 'سنوي', one: 'قسط' } };
+  function coPlan(e) { var q = e && e.installment; if (!q || q.years == null || q.down_pct == null || !COFREQ[q.freq]) return null; var y = Number(q.years), pc = Number(q.down_pct); if (!(y > 0) || isNaN(pc)) return null; var f = COFREQ[q.freq], n = Math.round(y * f.per); if (!(n > 0)) return null; return { pc: pc, years: y, f: f, n: n, note: q.note || '' }; }
   function coInst(u, e) {
     var pl = coPlan(e);
     if (!pl) return row('التقسيط', 'التقسيط عند الاستفسار');
-    var head = row('نظام التقسيط', pl.pc + '% مقدم — ' + pl.m + ' شهر') + (pl.note ? row('ملاحظة الخطة', esc(pl.note)) : '');
+    var head = row('نظام التقسيط', pl.pc + '% مقدم — ' + pl.years + ' سنة — ' + pl.f.short + ' (' + pl.n + ' ' + pl.f.one + ')') + (pl.note ? row('ملاحظة الخطة', esc(pl.note)) : '');
     if (u.review || !has(u.total)) return head;
-    var dn = Math.round(Number(u.total) * pl.pc / 100), mo = Math.round((Number(u.total) - dn) / pl.m);
-    return row('المقدم (' + pl.pc + '%)', fm(dn) + ' ج') + row('القسط الشهري (' + pl.m + ' شهر)', fm(mo) + ' ج') + head;
+    var dn = Math.ceil(Number(u.total) * pl.pc / 100 / 1000) * 1000, inst = Math.round((Number(u.total) - dn) / pl.n);
+    return row('المقدم (' + pl.pc + '%)', fm(dn) + ' ج') + row(pl.f.lbl + ' (' + pl.n + ' ' + pl.f.one + ')', fm(inst) + ' ج') + head;
   }
   function sec(t) { return '<div style="font-weight:900;margin:16px 0 6px;color:#e6c36a;font-size:15px">' + t + '</div>'; }
   function pimg(p, r) { if (!p) return soon(); return '<img loading="lazy" onerror="coImgFall(this)" src="' + esc(p) + '" style="width:100%;border-radius:' + (r || 12) + 'px;display:block">'; }

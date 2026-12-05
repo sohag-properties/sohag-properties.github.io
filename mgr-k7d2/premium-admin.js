@@ -69,31 +69,36 @@
   function ulab(t) { return t === 'shop' ? 'محل ' : t === 'pharm' ? 'صيدلية ' : 'مكتب '; }
   var PL = {};
   /* v11: خطة التقسيط بيانات لكل مشروع (extra.installment) — المالك بيعدّلها من هنا */
+  var AFREQ = [['monthly', 'شهري'], ['quarterly', 'ربع سنوي'], ['semi', 'نصف سنوي'], ['annual', 'سنوي']];
+  function afreqLbl(k) { var f = AFREQ.filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : k; }
+  function aPerYear(k) { return k === 'monthly' ? 12 : k === 'quarterly' ? 4 : k === 'semi' ? 2 : k === 'annual' ? 1 : 0; }
   function planBox(pid, pl) {
     var v = function (k) { return pl && pl[k] != null ? esc(pl[k]) : ''; };
+    var fr = (pl && pl.freq) || 'quarterly';
     return '<div style="background:#f1f5f9;border:1px dashed #94a3b8;border-radius:10px;padding:8px;margin:6px 0">'
       + '<div style="font-weight:800;font-size:12px">خطة التقسيط' + (pl ? '' : ' — مفيش خطة مسجلة (بيتعرض «التقسيط عند الاستفسار»)') + '</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="ppc' + pid + '" inputmode="decimal" placeholder="نسبة المقدم %" value="' + v('down_pct') + '" style="' + I + ';flex:1;min-width:90px">'
-      + '<input id="ppm' + pid + '" inputmode="numeric" placeholder="عدد الشهور" value="' + v('months') + '" style="' + I + ';flex:1;min-width:90px"></div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="ppc' + pid + '" inputmode="decimal" placeholder="نسبة المقدم %" value="' + v('down_pct') + '" style="' + I + ';flex:1;min-width:80px">'
+      + '<input id="ppy' + pid + '" inputmode="decimal" placeholder="عدد السنوات" value="' + v('years') + '" style="' + I + ';flex:1;min-width:80px">'
+      + '<select id="ppf' + pid + '" style="' + I + ';flex:1;min-width:90px">' + AFREQ.map(function (x) { return '<option value="' + x[0] + '"' + (fr === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>'
       + '<input id="ppn' + pid + '" placeholder="ملاحظة على الخطة (اختياري)" value="' + v('note') + '" style="' + I + '">'
       + '<button onclick="planSave(' + pid + ')" style="' + B + '">حفظ خطة التقسيط</button>'
       + (pl ? '<button onclick="planDel(' + pid + ')" style="' + BR + '">مسح الخطة</button>' : '') + '</div>';
   }
   window.planSave = function (pid) {
     var g = function (i) { var e = document.getElementById(i + pid); return e ? String(e.value).trim() : ''; };
-    var pc = g('ppc'), m = g('ppm'), nt = g('ppn');
-    if (m === '' || pc === '') { toast('اكتب نسبة المقدم وعدد الشهور'); return; }
-    rpc('admin_project_plan_set', { p_project: pid, p_plan: { down_pct: pc, months: m, note: nt } }).then(function () { toast('تم حفظ خطة التقسيط'); vUnits(); }).catch(fail);
+    var pc = g('ppc'), y = g('ppy'), fr = g('ppf'), nt = g('ppn');
+    if (y === '' || pc === '') { toast('اكتب نسبة المقدم وعدد السنوات'); return; }
+    rpc('admin_project_plan_set', { p_project: pid, p_plan: { down_pct: pc, years: y, freq: fr, note: nt } }).then(function () { toast('تم حفظ خطة التقسيط'); vUnits(); }).catch(fail);
   };
   window.planDel = function (pid) { if (!confirm('مسح خطة التقسيط للمشروع ده؟ (هيتعرض «التقسيط عند الاستفسار»)')) return; rpc('admin_project_plan_set', { p_project: pid, p_plan: {} }).then(function () { toast('اتمسحت'); vUnits(); }).catch(fail); };
   function uPlanTxt(plan, u) {
     if (!plan) return ' • مفيش خطة تقسيط';
     if (u.unit && u.unit.review) return ' • تحت المراجعة';
     if (u.total == null) return ' • السعر عند الاستفسار';
-    var pc = Number(plan.down_pct), m = Number(plan.months);
-    if (!(m > 0) || isNaN(pc)) return ' • خطة غير مكتملة';
-    var dn = Math.round(Number(u.total) * pc / 100), mo = Math.round((Number(u.total) - dn) / m);
-    return ' • مقدم ' + pc + '%: ' + dn.toLocaleString('en-US') + ' ج • قسط شهري ' + mo.toLocaleString('en-US') + ' ج';
+    var pc = Number(plan.down_pct), y = Number(plan.years), n = Math.round(y * aPerYear(plan.freq));
+    if (!(n > 0) || isNaN(pc)) return ' • خطة غير مكتملة';
+    var dn = Math.ceil(Number(u.total) * pc / 100 / 1000) * 1000, inst = Math.round((Number(u.total) - dn) / n);
+    return ' • مقدم ' + pc + '%: ' + dn.toLocaleString('en-US') + ' ج • ' + afreqLbl(plan.freq) + ' (' + n + '): ' + inst.toLocaleString('en-US') + ' ج';
   }
   function vUnits() {
     Promise.all([rpc('admin_units_list'), rpc('admin_project_plans')]).then(function (rr) {
