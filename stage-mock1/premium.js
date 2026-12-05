@@ -969,9 +969,10 @@
     if (/ديارنا/.test(n)) return 'prem_housing';
     if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا/.test(n)) return 'soc_build';
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
-    if (z && ((z >= 11 && z <= 17) || (z >= 36 && z <= 44))) return 'villas_unsrv';
+    if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
     if (z && z >= 18 && z <= 21) return 'prime_plus';
-    /* 5 Dec 7:24pm owner rule: majawara 36 = premium non-serviced (villas_unsrv) */
+    /* 5 Dec 7:29pm owner correction: majawara 36 = social housing (serviced), not premium non-serviced */
+    if (z === 36) return 'soc_build';
     if (z && (z === 22 || z === 23 || z === 24 || z === 25 || (z >= 45 && z <= 49))) return 'mid_unsrv';
     if (z && z >= 26 && z <= 35) return 'mid_srv';
     if (z) return 'other';
