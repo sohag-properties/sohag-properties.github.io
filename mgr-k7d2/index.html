@@ -1161,7 +1161,14 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
               <label class="block text-[11px] font-black text-slate-700 mb-1">الدور</label>
               <input type="text" id="adminMallFloor" placeholder="الأرضي / الأول..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
             </div>
-            <div>
+                        <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">العملة *</label>
+              <select id="adminMallCurrency" class="w-full px-2.5 py-2 bg-white border-2 border-emerald-500 rounded-xl text-xs font-black text-navy-900">
+                <option value="EGP">جنيه مصري</option>
+                <option value="USD">دولار أمريكي</option>
+              </select>
+            </div>
+<div>
               <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (ج.م/م²)</label>
               <input type="number" id="adminMallPricePerMeter" oninput="mallSync('admin','ppm')" placeholder="سعر المتر" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
             </div>
@@ -1668,7 +1675,14 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
               <label class="block text-[11px] font-black text-slate-700 mb-1">الدور</label>
               <input type="text" id="clientMallFloor" placeholder="الأرضي / الأول..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
             </div>
-            <div>
+                        <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">العملة *</label>
+              <select id="clientMallCurrency" class="w-full px-2.5 py-2 bg-white border-2 border-emerald-500 rounded-xl text-xs font-black text-navy-900">
+                <option value="EGP">جنيه مصري</option>
+                <option value="USD">دولار أمريكي</option>
+              </select>
+            </div>
+<div>
               <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (ج.م/م²)</label>
               <input type="number" id="clientMallPricePerMeter" oninput="mallSync('client','ppm')" placeholder="سعر المتر" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
             </div>
@@ -4267,7 +4281,9 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
         floor: document.getElementById(p + 'MallFloor').value.trim(),
         pricePerMeter: mallNum(p + 'MallPricePerMeter') || (area > 0 ? Math.round(totalPrice / area) : 0),
         deliveryTime: document.getElementById(p + 'MallDelivery').value,
-        payMode: r.mode
+        payMode: r.mode,
+        currency: ((document.getElementById(p + 'MallCurrency') || {}).value) || 'EGP',
+        paidPercent: (totalPrice > 0 && r.paidAmt) ? Math.round(r.paidAmt / totalPrice * 100) : 0
       };
       if (r.mode === 'installments') {
         Object.assign(d, {
@@ -4279,7 +4295,10 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
       return d;
     }
     function mallPaymentText(d) {
-      return d.payMode === 'installments' ? `بالتقسيط (${d.freq} — ${d.deliveryTime})` : `كاش بالكامل (${d.deliveryTime})`;
+      const cur = d.currency === 'USD' ? 'دولار أمريكي' : 'جنيه مصري';
+      const base = d.payMode === 'installments' ? `بالتقسيط (${d.freq} — ${d.deliveryTime})` : `كاش بالكامل (${d.deliveryTime})`;
+      const pct = d.paidPercent > 0 ? ` — مدفوع ${d.paidPercent}٪` : '';
+      return `${base}${pct} — ${cur}`;
     }
 
     function recalcAdminFinancials() {
