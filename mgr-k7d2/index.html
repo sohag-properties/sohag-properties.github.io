@@ -4008,7 +4008,10 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('propSubcategory');
-      subSelect.innerHTML = Object.keys(catalog[cat]).map(s => `<option value="${s}">${s}</option>`).join('');
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : [];
+      const _keys = Object.keys(catalog[cat] || {});
+      _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
+      subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
 
       document.getElementById('adminCompoundFields').classList.toggle('hidden', cat !== 'compounds');
       try { compSyncInst('admin'); } catch (_) {}
@@ -4645,7 +4648,10 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('clientSubcategory');
-      subSelect.innerHTML = Object.keys(catalog[cat]).map(s => `<option value="${s}">${s}</option>`).join('');
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : [];
+      const _keys = Object.keys(catalog[cat] || {});
+      _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
+      subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
 
       document.getElementById('clientCompoundFields').classList.toggle('hidden', cat !== 'compounds');
       try { compSyncInst('client'); } catch (_) {}
