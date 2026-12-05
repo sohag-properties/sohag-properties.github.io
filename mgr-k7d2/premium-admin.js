@@ -97,7 +97,8 @@
     if (u.total == null) return ' • السعر عند الاستفسار';
     var pc = Number(plan.down_pct), y = Number(plan.years), n = Math.round(y * aPerYear(plan.freq));
     if (!(n > 0) || isNaN(pc)) return ' • خطة غير مكتملة';
-    var dn = Math.ceil(Number(u.total) * pc / 100 / 1000) * 1000, inst = Math.round((Number(u.total) - dn) / n);
+    var tot = Number(u.total), dn = Math.ceil(tot * pc / 100 / 1000) * 1000, inst = Math.round((tot - dn) / n);
+    if (!isFinite(tot) || !isFinite(inst) || inst <= 0) return ' • التقسيط عند الاستفسار';
     return ' • مقدم ' + pc + '%: ' + dn.toLocaleString('en-US') + ' ج • ' + afreqLbl(plan.freq) + ' (' + n + '): ' + inst.toLocaleString('en-US') + ' ج';
   }
   function vUnits() {

@@ -51,7 +51,8 @@
     if (!pl) return row('التقسيط', 'التقسيط عند الاستفسار');
     var head = row('نظام التقسيط', pl.pc + '% مقدم — ' + coYears(pl.years) + ' — ' + pl.f.short + ' (' + pl.n + ' ' + pl.f.one + ')') + (pl.note ? row('ملاحظة الخطة', esc(pl.note)) : '');
     if (u.review || !has(u.total)) return head;
-    var dn = Math.ceil(Number(u.total) * pl.pc / 100 / 1000) * 1000, inst = Math.round((Number(u.total) - dn) / pl.n);
+    var tot = Number(u.total), dn = Math.ceil(tot * pl.pc / 100 / 1000) * 1000, inst = Math.round((tot - dn) / pl.n);
+    if (!isFinite(tot) || tot <= 0 || !isFinite(dn) || !isFinite(inst) || inst <= 0) return row('التقسيط', 'التقسط عند الاستفسار') + head;
     return row('المقدم (' + pl.pc + '%)', fm(dn) + ' ج') + row(pl.f.lbl + ' (' + pl.n + ' ' + pl.f.one + ')', fm(inst) + ' ج') + head;
   }
   function sec(t) { return '<div style="font-weight:900;margin:16px 0 6px;color:#e6c36a;font-size:15px">' + t + '</div>'; }
@@ -103,8 +104,8 @@
     var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nP = us.length - nS, gone = e.gone || [];
     var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
       var nm = (u.type === 'shop' ? 'محل رقم ' : 'صيدلية رقم ') + u.no;
-      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + nm + ustat(u) + '</div>' +
-        (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط المول كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : soon()) +
+      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + nm + '<span style="background:#0b1626;color:#e6c36a;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;margin-inline-start:10px;vertical-align:middle">الدور الأرضي</span>' + ustat(u) + '</div>' +
+        (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '?v=2" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط الدور الأرضي كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : soon()) +
         (has(u.net) ? row('المساحة الصافية', u.net + ' م') : '') + (has(u.inner) ? row('المساحة الإجمالية (بتحميل 20%)', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (u.review ? row('الحالة', 'تحت المراجعة — البيانات بانتظار تأكيد المطور') : '') + (u.review || !has(u.total) ? row('إجمالي السعر', 'السعر عند الاستفسار', 1) : row('إجمالي السعر', fm(u.total) + ' ج', 1)) + coInst(u, e) +
         '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أحجز ' + nm + ' في ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
     }).join('');
@@ -112,7 +113,7 @@
     var tb = function (t, k, l) { return '<button onclick="coTab(' + i + ',' + j + ',\'' + t + '\')" style="' + (TAB === t ? B : B2) + ';flex:1">' + l + ' (' + k + ')</button>'; };
     shell('<button onclick="coShow(' + i + ')" style="' + B2 + ';margin-top:8px">◀ ' + esc(c.name) + '</button>' +
       (e.hero ? '<div style="margin-top:10px">' + pimg(e.hero, 16) + '</div>' : '') +
-      '<div style="' + C + '"><div style="font-weight:900;font-size:19px">' + esc(p.name) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + esc(p.kind) + '</div>' +
+      '<div style="' + C + '"><div style="font-weight:900;font-size:19px">' + esc(p.name) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + esc(p.kind) + '</div><div style="margin-top:12px"><span style="display:inline-block;background:#0f1f35;border:1px solid #c9a24a;color:#e6c36a;font-weight:900;font-size:13px;border-radius:8px;padding:6px 12px">الدور الأرضي</span></div><div style="font-size:11px;color:#94a3b8;margin-top:6px">المخطط والوحدات المعروضة في هذه الصفحة للدور الأرضي</div>' +
       (e.offer ? '<div style="margin-top:8px;background:#c9a24a22;border:1px solid #c9a24a66;border-radius:10px;padding:8px;font-size:13px;font-weight:800">' + esc(e.offer) + '</div>' : '') +
       '<div style="font-size:13px;margin-top:8px;color:#cbd5e1">' + esc(p.status) + '</div></div>' +
       sec('الوحدات') + '<div style="display:flex;gap:8px">' + tb('shop', nS, 'المحلات') + tb('pharm', nP, 'الصيدليات') + '</div>' +
