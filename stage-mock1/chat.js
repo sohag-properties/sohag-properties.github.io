@@ -303,7 +303,7 @@
     for (var _hi = 0; _hi < APP_HELP.length; _hi++) {
       if (APP_HELP[_hi].re.test(t)) {
         if (_hasBuySignal) break;
-        setUnclear(0); out.needsAgent = false; out.text = APP_HELP[_hi].a; return out;
+        setUnclear(0); out.needsAgent = false; out.text = APP_HELP[_hi].a + (askContact() ? '\n' + askContact() : ''); return out;
       }
     }
 
