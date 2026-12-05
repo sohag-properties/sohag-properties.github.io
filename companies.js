@@ -99,21 +99,39 @@
   window.coGo = function (d) { var t = document.getElementById('coTrack'); if (!t) return; var k = Math.max(0, Math.min(t.children.length - 1, coCur() + d)); t.children[k].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); };
   var TAB = 'shop';
   window.coTab = function (i, j, t) { TAB = t; coNP = true; try { coProj(i, j, true); } finally { coNP = false; } };
+  /* جدول أقساط ربع سنوي: 20 قسط على 5 سنين، الباقي بعد المقدم ÷ 20، مبالغ بدون تواريخ */
+  function instTable(u) {
+    if (!has(u.total) || !has(u.down)) return '';
+    var rest = Number(u.total) - Number(u.down), n = 20;
+    if (!(rest > 0)) return '';
+    var per = Math.round(rest / n), rows = '', left = rest;
+    for (var i = 1; i <= n; i++) { var amt = (i === n) ? left : per; left -= amt; rows += '<tr style="border-top:1px solid #ffffff14"><td style="padding:5px">' + i + '</td><td>' + fm(amt) + '</td><td>' + fm(left) + '</td></tr>'; }
+    return '<div style="margin:0 10px 10px;background:#0f1f35;border:1px solid #c9a24a55;border-radius:12px;padding:8px">' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:6px">' +
+      '<div style="flex:1;min-width:100px;background:#1d3354;border-radius:10px;padding:8px">المقدم<br><b style="color:#e6c36a;font-size:14px">' + fm(u.down) + ' ج</b></div>' +
+      '<div style="flex:1;min-width:100px;background:#1d3354;border-radius:10px;padding:8px">القسط الربع سنوي<br><b style="color:#e6c36a;font-size:14px">' + fm(per) + ' ج</b></div>' +
+      '<div style="flex:1;min-width:100px;background:#1d3354;border-radius:10px;padding:8px">عدد الأقساط<br><b style="color:#e6c36a;font-size:14px">' + n + ' (5 سنين)</b></div></div>' +
+      '<details style="background:#0b1626;border:1px solid #c9a24a33;border-radius:10px;padding:6px"><summary style="cursor:pointer;font-weight:900;color:#e6c36a;font-size:13px">📋 جدول الأقساط (20 قسط ربع سنوي)</summary>' +
+      '<div style="max-height:240px;overflow:auto;border-radius:8px;margin-top:6px"><table style="width:100%;font-size:12px;text-align:center;border-collapse:collapse"><tr style="background:#1d3354;color:#e6c36a;position:sticky;top:0"><td style="padding:6px">القسط</td><td>المبلغ</td><td>المتبقي</td></tr>' + rows + '</table></div>' +
+      '<div style="font-size:10px;color:#94a3b8;margin-top:6px">جدول استرشادي للمبالغ فقط بدون تواريخ. الباقي بعد المقدم مقسوم على 20 قسط ربع سنوي (5 سنين).</div></details></div>';
+  }
   /* staging: plain project (no plan images, no installment row). Used by Diyar / Iconic Mall. */
   function coProjPlain(i, j, keep, c, p, e, us) {
     var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nP = us.length - nS, gone = e.gone || [];
     var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
       var nm = (u.type === 'shop' ? 'محل رقم ' : 'صيدلية رقم ') + u.no;
-      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + nm + '<span style="background:#0b1626;color:#e6c36a;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;margin-inline-start:10px;vertical-align:middle">الدور الأرضي</span>' + ustat(u) + '</div>' +
-        (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '?v=2" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط الدور الأرضي كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : '<div style="margin:8px;padding:16px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:12px">مخطط الدور الأرضي للوحدة دي مش متاح — اطلبه من الإدارة</div>') +
-        (has(u.net) ? row('المساحة الصافية', u.net + ' م') : '') + (has(u.inner) ? row('المساحة الإجمالية (بتحميل 20%)', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (u.review ? row('الحالة', 'تحت المراجعة — البيانات بانتظار تأكيد المطور') : '') + (u.review || !has(u.total) ? row('إجمالي السعر', 'السعر عند الاستفسار', 1) : row('إجمالي السعر', fm(u.total) + ' ج', 1)) + coInst(u, e) +
+      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start">' +
+        '<div class="cocard" id="card-' + u.no + '" style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onload="coCardOk(this)" onerror="coCardFall(this)" src="cards/icon-' + u.no + '.jpg?v=7" alt="كرت الوحدة ' + u.no + '" style="width:100%;display:block;border-radius:8px;cursor:zoom-in"><div class="cardcap" style="display:none;font-size:11px;color:#475569;text-align:center;margin-top:4px">كرت الوحدة — اضغط للتكبير</div></div>' +
+        (u.img ? '<div class="coplan" style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط المول كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : '') +
+        (has(u.inner) ? row('المساحة الداخلية', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (has(u.down) ? row('المقدم 5%', fm(u.down) + ' ج') : '') + row('التقسيط', 'حتى 5 سنوات') + (has(u.total) ? row('إجمالي السعر', fm(u.total) + ' ج', 1) : '') +
+        instTable(u) +
         '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أحجز ' + nm + ' في ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
     }).join('');
     var n = TAB === 'shop' ? nS : nP;
     var tb = function (t, k, l) { return '<button onclick="coTab(' + i + ',' + j + ',\'' + t + '\')" style="' + (TAB === t ? B : B2) + ';flex:1">' + l + ' (' + k + ')</button>'; };
     shell('<button onclick="coShow(' + i + ')" style="' + B2 + ';margin-top:8px">◀ ' + esc(c.name) + '</button>' +
       (e.hero ? '<div style="margin-top:10px">' + pimg(e.hero, 16) + '</div>' : '') +
-      '<div style="' + C + '"><div style="font-weight:900;font-size:19px">' + esc(p.name) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + esc(p.kind) + '</div><div style="margin-top:12px"><span style="display:inline-block;background:#0f1f35;border:1px solid #c9a24a;color:#e6c36a;font-weight:900;font-size:13px;border-radius:8px;padding:6px 12px">الدور الأرضي</span></div><div style="font-size:11px;color:#94a3b8;margin-top:6px">المخطط والوحدات المعروضة في هذه الصفحة للدور الأرضي</div>' +
+      '<div style="' + C + '"><div style="font-weight:900;font-size:19px">' + esc(p.name) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + esc(p.kind) + '</div>' +
       (e.offer ? '<div style="margin-top:8px;background:#c9a24a22;border:1px solid #c9a24a66;border-radius:10px;padding:8px;font-size:13px;font-weight:800">' + esc(e.offer) + '</div>' : '') +
       '<div style="font-size:13px;margin-top:8px;color:#cbd5e1">' + esc(p.status) + '</div></div>' +
       sec('الوحدات') + '<div style="display:flex;gap:8px">' + tb('shop', nS, 'المحلات') + tb('pharm', nP, 'الصيدليات') + '</div>' +
@@ -140,6 +158,9 @@
       (us.length ? sec('الوحدات المتاحة') + '<div style="display:flex;gap:8px">' + tb('shop', nS, 'المحلات') + tb('office', nO, 'المكاتب (الدور الأول)') + '</div>' + '<div style="display:flex;align-items:center;justify-content:space-between;margin:10px 2px 6px"><button onclick="coGo(-1)" style="' + B2 + '">السابق ▶</button><span id="coCnt" style="font-weight:900;color:#e6c36a;font-size:13px">1 / ' + (TAB === 'shop' ? nS : nO) + '</span><button onclick="coGo(1)" style="' + B2 + '">◀ التالي</button></div><div id="coTrack" onscroll="coSync()" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:2px 6% 10px;margin:0 -14px;scrollbar-width:none;overscroll-behavior-x:contain">' + cards + '</div><div style="text-align:center;font-size:11px;color:#94a3b8">اسحب يمين وشمال للتنقل بين الوحدات</div>' : '') +
       '<div style="position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,#0b1626 40%)"><a target="_blank" rel="noopener" href="' + bookUrl(p) + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box;font-size:17px;padding:14px">احجز الان</a></div>');
   };
+  /* card slot: cards/icon-<n>.jpg — لو الصورة موجودة نخفي المخطط القديم، ولو مش موجودة نشيل البلوك */
+  window.coCardOk = function (im) { try { var w = im.closest('.cocard'), cp = w && w.querySelector('.cardcap'); if (cp) cp.style.display = 'block'; var s = im.closest('.co-slide'), p = s && s.querySelector('.coplan'); if (p) p.style.display = 'none'; } catch (e) {} };
+  window.coCardFall = function (im) { try { var w = im.closest('.cocard'); if (w && w.parentNode) w.parentNode.removeChild(w); } catch (e) {} };
   window.coZoom = function (src) { var z = document.createElement('div'); z.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center;padding:8px'; z.onclick = function () { z.remove(); }; z.innerHTML = '<img src="' + src + '" style="max-width:100%;max-height:100%;background:#fff">'; document.body.appendChild(z); };
   window.coIntro = function (i) {
     var c = D[i]; coShow(i);
