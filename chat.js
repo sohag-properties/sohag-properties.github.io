@@ -537,7 +537,7 @@
     out.text = 'الطلب ده (' + (desc || raw.slice(0, 60)) + ') مش متوفر في عروضنا حالياً بالمواصفات دي بالظبط.' + (near.length ? ' دي أقرب عروض عندنا للمقارنة.' : '')
       + '\nسجلت طلبك وهندور لك عليه من برّه ونرجعلك بالمتاح.'
       + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ' + (askContact() || 'ابعتلي طلبك وأنا أبلغك أول ما نلاقي.'));
-    if (!state.reqSent || true) {
+    if (!state.reqSent) {
       rpc('request_create', { p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
       state.reqSent = true; lset('sohag_chat_reqsent', '1');
     }
