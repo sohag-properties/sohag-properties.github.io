@@ -299,6 +299,8 @@
 
   function respond(raw, phone, forceAgent) {
     var t = norm(raw), out = { text: '', cards: [], needsAgent: !!forceAgent };
+    /* رسالة زرار الاهتمام: تتعامل كاهتمام حتى لو العميل كتبها بنفسه */
+    if (/^\s*(انا|أنا)\s+مهتم\s+بالعرض/.test(String(raw))) forceAgent = true;
 
     /* v13: أسئلة استخدام التطبيق — بتتجاوب الأول وقبل أي فلترة بيع، ومن غير ما نطلب بيانات */
     var APP_HELP = [
