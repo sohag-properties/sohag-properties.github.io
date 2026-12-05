@@ -84,6 +84,22 @@
   window.coGo = function (d) { var t = document.getElementById('coTrack'); if (!t) return; var k = Math.max(0, Math.min(t.children.length - 1, coCur() + d)); t.children[k].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); };
   var TAB = 'shop';
   window.coTab = function (i, j, t) { TAB = t; coNP = true; try { coProj(i, j, true); } finally { coNP = false; } };
+  /* جدول أقساط ربع سنوي: 20 قسط على 5 سنين، الباقي بعد المقدم ÷ 20، مبالغ بدون تواريخ */
+  function instTable(u) {
+    if (!has(u.total) || !has(u.down)) return '';
+    var rest = Number(u.total) - Number(u.down), n = 20;
+    if (!(rest > 0)) return '';
+    var per = Math.round(rest / n), rows = '', left = rest;
+    for (var i = 1; i <= n; i++) { var amt = (i === n) ? left : per; left -= amt; rows += '<tr style="border-top:1px solid #ffffff14"><td style="padding:5px">' + i + '</td><td>' + fm(amt) + '</td><td>' + fm(left) + '</td></tr>'; }
+    return '<div style="margin:0 10px 10px;background:#0f1f35;border:1px solid #c9a24a55;border-radius:12px;padding:8px">' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:6px">' +
+      '<div style="flex:1;min-width:100px;background:#1d3354;border-radius:10px;padding:8px">المقدم<br><b style="color:#e6c36a;font-size:14px">' + fm(u.down) + ' ج</b></div>' +
+      '<div style="flex:1;min-width:100px;background:#1d3354;border-radius:10px;padding:8px">القسط الربع سنوي<br><b style="color:#e6c36a;font-size:14px">' + fm(per) + ' ج</b></div>' +
+      '<div style="flex:1;min-width:100px;background:#1d3354;border-radius:10px;padding:8px">عدد الأقساط<br><b style="color:#e6c36a;font-size:14px">' + n + ' (5 سنين)</b></div></div>' +
+      '<details style="background:#0b1626;border:1px solid #c9a24a33;border-radius:10px;padding:6px"><summary style="cursor:pointer;font-weight:900;color:#e6c36a;font-size:13px">📋 جدول الأقساط (20 قسط ربع سنوي)</summary>' +
+      '<div style="max-height:240px;overflow:auto;border-radius:8px;margin-top:6px"><table style="width:100%;font-size:12px;text-align:center;border-collapse:collapse"><tr style="background:#1d3354;color:#e6c36a;position:sticky;top:0"><td style="padding:6px">القسط</td><td>المبلغ</td><td>المتبقي</td></tr>' + rows + '</table></div>' +
+      '<div style="font-size:10px;color:#94a3b8;margin-top:6px">جدول استرشادي للمبالغ فقط بدون تواريخ. الباقي بعد المقدم مقسوم على 20 قسط ربع سنوي (5 سنين).</div></details></div>';
+  }
   /* staging: plain project (no plan images, no installment row). Used by Diyar / Iconic Mall. */
   function coProjPlain(i, j, keep, c, p, e, us) {
     var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nP = us.length - nS, gone = e.gone || [];
@@ -93,6 +109,7 @@
         '<div class="cocard" id="card-' + u.no + '" style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onload="coCardOk(this)" onerror="coCardFall(this)" src="cards/icon-' + u.no + '.jpg?v=6" alt="كرت الوحدة ' + u.no + '" style="width:100%;display:block;border-radius:8px;cursor:zoom-in"><div class="cardcap" style="display:none;font-size:11px;color:#475569;text-align:center;margin-top:4px">كرت الوحدة — اضغط للتكبير</div></div>' +
         (u.img ? '<div class="coplan" style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط المول كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : '') +
         (has(u.inner) ? row('المساحة الداخلية', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (has(u.down) ? row('المقدم 5%', fm(u.down) + ' ج') : '') + row('التقسيط', 'حتى 5 سنوات') + (has(u.total) ? row('إجمالي السعر', fm(u.total) + ' ج', 1) : '') +
+        instTable(u) +
         '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أحجز ' + nm + ' في ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
     }).join('');
     var n = TAB === 'shop' ? nS : nP;
