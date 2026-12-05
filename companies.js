@@ -42,6 +42,16 @@
   /* v22: حالة الوحدة (مباع/محجوز) بتيجي من لوحة الإدارة وتظهر شارة على كارت الوحدة */
   function ustat(u) { return u && u.status === 'sold' ? ' <span style="background:#b91c1c;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px">مباع</span>' : u && u.status === 'reserved' ? ' <span style="background:#b45309;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px">محجوز</span>' : ''; }
   window.coImgFall = function (el) { if (!el || el.__fb) return; el.__fb = 1; el.onerror = null; var d = document.createElement('div'); d.style.cssText = 'margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px'; d.textContent = '🖼️ الصور قريباً'; if (el.parentNode) el.parentNode.replaceChild(d, el); };
+  /* v23: خطة التقسيط بقت بيانات لكل مشروع على حدة (extra.installment)، مش قيمة ثابتة في الكود */
+  function coPlan(e) { var q = e && e.installment; if (!q || q.months == null || q.down_pct == null) return null; var m = Number(q.months), pc = Number(q.down_pct); if (!(m > 0) || isNaN(pc)) return null; return { pc: pc, m: m, note: q.note || '' }; }
+  function coInst(u, e) {
+    var pl = coPlan(e);
+    if (!pl) return row('التقسيط', 'التقسيط عند الاستفسار');
+    var head = row('نظام التقسيط', pl.pc + '% مقدم — ' + pl.m + ' شهر') + (pl.note ? row('ملاحظة الخطة', esc(pl.note)) : '');
+    if (u.review || !has(u.total)) return head;
+    var dn = Math.round(Number(u.total) * pl.pc / 100), mo = Math.round((Number(u.total) - dn) / pl.m);
+    return row('المقدم (' + pl.pc + '%)', fm(dn) + ' ج') + row('القسط الشهري (' + pl.m + ' شهر)', fm(mo) + ' ج') + head;
+  }
   function sec(t) { return '<div style="font-weight:900;margin:16px 0 6px;color:#e6c36a;font-size:15px">' + t + '</div>'; }
   function pimg(p, r) { if (!p) return soon(); return '<img loading="lazy" onerror="coImgFall(this)" src="' + esc(p) + '" style="width:100%;border-radius:' + (r || 12) + 'px;display:block">'; }
   window.coShow = function (i) {
@@ -93,7 +103,7 @@
       var nm = (u.type === 'shop' ? 'محل رقم ' : 'صيدلية رقم ') + u.no;
       return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + nm + ustat(u) + '</div>' +
         (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط المول كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : soon()) +
-        (has(u.net) ? row('المساحة الصافية', u.net + ' م') : '') + (has(u.inner) ? row('المساحة الإجمالية (بتحميل 20%)', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (u.review ? row('الحالة', 'تحت المراجعة — البيانات بانتظار تأكيد المطور') : '') + (u.review || !has(u.total) ? row('إجمالي السعر', 'السعر عند الاستفسار', 1) : row('إجمالي السعر', fm(u.total) + ' ج', 1)) + (!u.review && has(u.down) ? row('المقدم 5%', fm(u.down) + ' ج') : '') + (!u.review && has(u.total) && has(u.down) ? row('القسط الشهري (٦٠ شهر)', fm(Math.round((Number(u.total) - Number(u.down)) / 60)) + ' ج') : '') + row('نظام التقسيط', '٥ سنوات — مقدم ٥٪') +
+        (has(u.net) ? row('المساحة الصافية', u.net + ' م') : '') + (has(u.inner) ? row('المساحة الإجمالية (بتحميل 20%)', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (u.review ? row('الحالة', 'تحت المراجعة — البيانات بانتظار تأكيد المطور') : '') + (u.review || !has(u.total) ? row('إجمالي السعر', 'السعر عند الاستفسار', 1) : row('إجمالي السعر', fm(u.total) + ' ج', 1)) + coInst(u, e) +
         '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أحجز ' + nm + ' في ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
     }).join('');
     var n = TAB === 'shop' ? nS : nP;

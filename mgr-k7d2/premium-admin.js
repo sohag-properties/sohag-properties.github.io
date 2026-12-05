@@ -67,13 +67,43 @@
   function shrinkImg(file, max, type) { return new Promise(function (res) { if (!file) return res(null); var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL(type, 0.8).split(',')[1]); }; im.onerror = function () { res(null); }; im.src = r.result; }; r.readAsDataURL(file); }); }
   var UL = {};
   function ulab(t) { return t === 'shop' ? 'محل ' : t === 'pharm' ? 'صيدلية ' : 'مكتب '; }
+  var PL = {};
+  /* v11: خطة التقسيط بيانات لكل مشروع (extra.installment) — المالك بيعدّلها من هنا */
+  function planBox(pid, pl) {
+    var v = function (k) { return pl && pl[k] != null ? esc(pl[k]) : ''; };
+    return '<div style="background:#f1f5f9;border:1px dashed #94a3b8;border-radius:10px;padding:8px;margin:6px 0">'
+      + '<div style="font-weight:800;font-size:12px">خطة التقسيط' + (pl ? '' : ' — مفيش خطة مسجلة (بيتعرض «التقسيط عند الاستفسار»)') + '</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="ppc' + pid + '" inputmode="decimal" placeholder="نسبة المقدم %" value="' + v('down_pct') + '" style="' + I + ';flex:1;min-width:90px">'
+      + '<input id="ppm' + pid + '" inputmode="numeric" placeholder="عدد الشهور" value="' + v('months') + '" style="' + I + ';flex:1;min-width:90px"></div>'
+      + '<input id="ppn' + pid + '" placeholder="ملاحظة على الخطة (اختياري)" value="' + v('note') + '" style="' + I + '">'
+      + '<button onclick="planSave(' + pid + ')" style="' + B + '">حفظ خطة التقسيط</button>'
+      + (pl ? '<button onclick="planDel(' + pid + ')" style="' + BR + '">مسح الخطة</button>' : '') + '</div>';
+  }
+  window.planSave = function (pid) {
+    var g = function (i) { var e = document.getElementById(i + pid); return e ? String(e.value).trim() : ''; };
+    var pc = g('ppc'), m = g('ppm'), nt = g('ppn');
+    if (m === '' || pc === '') { toast('اكتب نسبة المقدم وعدد الشهور'); return; }
+    rpc('admin_project_plan_set', { p_project: pid, p_plan: { down_pct: pc, months: m, note: nt } }).then(function () { toast('تم حفظ خطة التقسيط'); vUnits(); }).catch(fail);
+  };
+  window.planDel = function (pid) { if (!confirm('مسح خطة التقسيط للمشروع ده؟ (هيتعرض «التقسيط عند الاستفسار»)')) return; rpc('admin_project_plan_set', { p_project: pid, p_plan: {} }).then(function () { toast('اتمسحت'); vUnits(); }).catch(fail); };
+  function uPlanTxt(plan, u) {
+    if (!plan) return ' • مفيش خطة تقسيط';
+    if (u.unit && u.unit.review) return ' • تحت المراجعة';
+    if (u.total == null) return ' • السعر عند الاستفسار';
+    var pc = Number(plan.down_pct), m = Number(plan.months);
+    if (!(m > 0) || isNaN(pc)) return ' • خطة غير مكتملة';
+    var dn = Math.round(Number(u.total) * pc / 100), mo = Math.round((Number(u.total) - dn) / m);
+    return ' • مقدم ' + pc + '%: ' + dn.toLocaleString('en-US') + ' ج • قسط شهري ' + mo.toLocaleString('en-US') + ' ج';
+  }
   function vUnits() {
-    rpc('admin_units_list').then(function (l) {
+    Promise.all([rpc('admin_units_list'), rpc('admin_project_plans')]).then(function (rr) {
+      var l = rr[0], pls = rr[1] || []; PL = {}; pls.forEach(function (x) { PL[x.project] = x.plan; });
       body(box('<b>الوحدات: إضافة وتعديل وحذف وحالة الحجز</b><div style="font-size:11px;color:#64748b">أي تغيير هنا بينزل على التطبيق فوراً. الحالة (مباع/محجوز) بتظهر شارة على كارت الوحدة للزوار، وزر «احجز الان» بيفضل شغال.</div>') + l.map(function (p) {
         var c = { reserved: 0, sold: 0 }; p.units.forEach(function (u) { if (u.status) c[u.status]++; }); UL[p.project] = p.units;
-        return box('<b>' + esc(p.company) + ' - ' + esc(p.name) + '</b><div style="margin:4px 0;font-size:12px">إجمالي: ' + p.units.length + ' • متاح: ' + (p.units.length - c.reserved - c.sold) + ' • محجوز: ' + c.reserved + ' • مباع: ' + c.sold + '</div><button onclick="unitForm(' + p.project + ')" style="' + B + '">＋ إضافة وحدة</button><div id="uf' + p.project + '"></div>' + p.units.map(function (u) {
+        var plan = PL[p.project];
+        return box('<b>' + esc(p.company) + ' - ' + esc(p.name) + '</b>' + planBox(p.project, plan) + '<div style="margin:4px 0;font-size:12px">إجمالي: ' + p.units.length + ' • متاح: ' + (p.units.length - c.reserved - c.sold) + ' • محجوز: ' + c.reserved + ' • مباع: ' + c.sold + '</div><button onclick="unitForm(' + p.project + ')" style="' + B + '">＋ إضافة وحدة</button><div id="uf' + p.project + '"></div>' + p.units.map(function (u) {
           var bg = u.status === 'sold' ? '#fee2e2' : u.status === 'reserved' ? '#fef3c7' : '#fff';
-          return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #e2e8f0;padding:5px;background:' + bg + '"><span>' + ulab(u.type) + u.no + ' <span style="color:#64748b;font-size:11px">(' + (u.unit && u.unit.review ? 'تحت المراجعة' : (u.total == null ? '-' : Number(u.total).toLocaleString('en-US')) + ' ج') + (u.unit && u.unit.net != null ? ' • صافي ' + u.unit.net + ' م' : '') + (u.unit && u.unit.inner != null ? ' • إجمالي ' + u.unit.inner + ' م' : '') + (u.unit && u.unit.front ? ' • ' + esc(u.unit.front) : '') + (!u.unit || !u.unit.review ? ' • قسط شهري ' + Math.round(((Number(u.total) || 0) - (Number(u.unit && u.unit.down) || 0)) / 60).toLocaleString('en-US') + ' ج' : '') + ')</span></span><span><select onchange="unitSet(' + p.project + ',\'' + u.key + '\',this.value)" style="padding:5px;border:1px solid #cbd5e1;border-radius:8px"><option value=""' + (u.status === '' ? ' selected' : '') + '>متاح</option><option value="reserved"' + (u.status === 'reserved' ? ' selected' : '') + '>محجوز</option><option value="sold"' + (u.status === 'sold' ? ' selected' : '') + '>مباع</option></select><button onclick="unitEdit(' + p.project + ',' + u.no + ',\'' + u.type + '\')" style="' + B2 + '">تعديل</button><button onclick="unitDel(' + p.project + ',\'' + u.type + '\',' + u.no + ')" style="' + BR + '">حذف</button></span></div>';
+          return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #e2e8f0;padding:5px;background:' + bg + '"><span>' + ulab(u.type) + u.no + ' <span style="color:#64748b;font-size:11px">(' + (u.unit && u.unit.review ? 'تحت المراجعة' : (u.total == null ? '-' : Number(u.total).toLocaleString('en-US')) + ' ج') + (u.unit && u.unit.net != null ? ' • صافي ' + u.unit.net + ' م' : '') + (u.unit && u.unit.inner != null ? ' • إجمالي ' + u.unit.inner + ' م' : '') + (u.unit && u.unit.front ? ' • ' + esc(u.unit.front) : '') + uPlanTxt(plan, u) + ')</span></span><span><select onchange="unitSet(' + p.project + ',\'' + u.key + '\',this.value)" style="padding:5px;border:1px solid #cbd5e1;border-radius:8px"><option value=""' + (u.status === '' ? ' selected' : '') + '>متاح</option><option value="reserved"' + (u.status === 'reserved' ? ' selected' : '') + '>محجوز</option><option value="sold"' + (u.status === 'sold' ? ' selected' : '') + '>مباع</option></select><button onclick="unitEdit(' + p.project + ',' + u.no + ',\'' + u.type + '\')" style="' + B2 + '">تعديل</button><button onclick="unitDel(' + p.project + ',\'' + u.type + '\',' + u.no + ')" style="' + BR + '">حذف</button></span></div>';
         }).join(''));
       }).join('')); }).catch(fail);
   }
@@ -88,7 +118,7 @@
       + '<input id="uin' + pid + '" inputmode="decimal" placeholder="المساحة الداخلية (م)" value="' + val('inner') + '" style="' + I + '">'
       + '<input id="uop' + pid + '" inputmode="decimal" placeholder="أوبن إيريا (م)" value="' + val('open') + '" style="' + I + '">'
       + '<input id="ufr' + pid + '" placeholder="الواجهة (مثال: رئيسي قبلي)" value="' + val('front') + '" style="' + I + '">'
-      + '<input id="udn' + pid + '" inputmode="decimal" placeholder="المقدم 5%" value="' + val('down') + '" style="' + I + '">'
+      + '<input id="udn' + pid + '" inputmode="decimal" placeholder="المقدم الرسمي (اختياري — العرض بيحسب من خطة المشروع)" value="' + val('down') + '" style="' + I + '">'
       + '<input id="utt' + pid + '" inputmode="decimal" placeholder="إجمالي السعر" value="' + val('total') + '" style="' + I + '">'
       + '<input id="uim' + pid + '" placeholder="مسار صورة المخطط (مثال: co/diyar/s12.jpg)" value="' + val('img') + '" style="' + I + '">'
       + '<button onclick="unitSave(' + pid + ',' + (x.no ? x.no : 'null') + ',\'' + (x.type || '') + '\')" style="' + B + '">حفظ</button><button onclick="document.getElementById(\'uf' + pid + '\').innerHTML=\'\'" style="' + B2 + '">إلغاء</button></div>';
