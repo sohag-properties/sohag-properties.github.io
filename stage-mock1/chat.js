@@ -332,8 +332,8 @@
       }
       if (nmA) {
         known.name = nmA; saveKnown(); setUnclear(0);
-        out.needsAgent = true;
-        out.text = 'تشرفنا يا فندم ' + nmA + ' 🌹' + (known.phone ? ' سجلت اسمك مع رقمك (' + known.phone + ') وفريق الأستاذ محمد هيتواصل معاك في أقرب وقت.' : ' سجلت اسمك ✅ ' + askPhone());
+        out.needsAgent = false;
+        out.text = 'تشرفنا يا فندم ' + nmA + ' 🌹 ' + (known.need ? 'أقدر أساعدك في حاجة تانية؟' : 'إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، محل)؟') + (known.phone ? '' : '\n' + askPhone());
         return out;
       }
     }
@@ -450,10 +450,13 @@
     if (!intent) {
       out.needsAgent = true;
       /* أي رسالة مش واضحة والجلسة ليها سياق: تحويل للفريق من غير ما نرجع نسأل من الأول */
-      if (hasContext()) { out.text = HOLD; return out; }
+      out.needsAgent = false;
+      var cc = askContact();
+      out.text = 'تحت أمرك 🙂 ' + (known.need ? 'تحب أدورلك على ' + known.need + ' ولا في حاجة تانية في التطبيق؟' : 'قولي إنت عايز إيه بالظبط: عقار معين (أرض، شقة، كمبوند، محل) ولا حاجة في التطبيق (الخريطة، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية)؟') + (cc ? '\n' + cc : '');
+      return out;
       var n = getUnclear() + 1; setUnclear(n);
       if (n === 1) { out.needsAgent = false; out.text = 'تحت أمرك 🙂 قولي إنت عايز تعرف إيه بالظبط: عقار معين، ولا حاجة في التطبيق (الخريطة، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية)؟' + (askContact() ? '\n' + askContact() : ''); }
-      else if (n === 2) out.text = HOLD;
+      else if (n === 2) out.text = 'أنا معاك 🙂 قولي بالظبط عايز تعرف إيه وأنا أجاوبك على طول.';
       else out.text = 'رسالتك وصلت لفريق الأستاذ محمد وهيرد عليك هنا قريب 🙏';
       return out;
     }
