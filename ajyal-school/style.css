@@ -368,27 +368,37 @@ body{background:
 .gate-head p{margin:4px 0 0;font-size:11.5px;color:var(--mut);line-height:1.65}
 .gate-head.sm{margin-top:22px}
 
-.stage-list{display:grid;gap:11px}
-.stage-card{
-  position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:start;
-  font:inherit;color:inherit;cursor:pointer;overflow:hidden;
-  background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
-  border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:14px;
-  animation:tileIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms);
-  transition:transform .2s ease,border-color .2s ease,box-shadow .25s ease;
+/* كروت بنظام تطبيق مصر العقاري: دايرة فوق ومستطيل تحتها */
+.stage-list,.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 11px;margin-top:6px}
+.disc-card,.stage-card{
+  position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  width:100%;font:inherit;color:inherit;cursor:pointer;padding:0;background:none;border:0;
+  animation:tileIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms);
 }
-.stage-card::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--c);opacity:.9}
-.stage-card:hover{transform:translateY(-2px);border-color:rgba(217,180,74,.42);box-shadow:0 22px 36px -26px rgba(217,180,74,.8)}
-.stage-card:active{transform:scale(.98)}
-.sc-ic{
-  width:46px;height:46px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:23px;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+.disc,.sc-ic{
+  position:relative;z-index:2;width:70px;height:70px;border-radius:50%;flex:none;
+  display:grid;place-items:center;font-size:30px;margin-bottom:-30px;
+  background:radial-gradient(circle at 35% 28%,#223c66,#0b1626);
+  border:2.5px solid var(--c,var(--gold));
+  box-shadow:0 14px 26px -14px #000,0 0 0 5px rgba(7,15,32,.94),0 0 26px rgba(217,180,74,.16);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;
 }
-.sc-body{flex:1;min-width:0}
-.sc-body b{display:block;font-size:15px}
-.sc-body small{display:block;color:var(--mut);font-size:11.5px;margin-top:3px}
-.sc-mgr{display:block;font-size:10.5px;color:var(--gold2);margin-top:5px}
-.sc-go{font-size:11.5px;color:var(--gold2);white-space:nowrap;flex:none}
+.disc::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(246,227,161,.26);pointer-events:none}
+.disc-card:hover .disc,.stage-card:hover .sc-ic{transform:translateY(-3px) scale(1.05);box-shadow:0 18px 30px -14px #000,0 0 0 5px rgba(7,15,32,.94),0 0 30px rgba(217,180,74,.4)}
+.disc-body,.sc-body{
+  width:100%;padding:36px 10px 12px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(26,41,70,.96),rgba(13,24,45,.97));
+  border:1px solid rgba(217,180,74,.24);box-shadow:0 20px 34px -26px #000;
+  transition:border-color .2s ease,box-shadow .25s ease,transform .18s ease;
+}
+.disc-card:hover .disc-body,.stage-card:hover .sc-body{border-color:rgba(217,180,74,.52);box-shadow:0 24px 40px -26px rgba(217,180,74,.5)}
+.disc-card:active .disc-body,.stage-card:active .sc-body{transform:scale(.975)}
+.disc-body b,.sc-body b{display:block;font-size:14px;line-height:1.4}
+.disc-body small,.sc-body small{display:block;color:var(--mut);font-size:11px;margin-top:4px;line-height:1.5}
+.sc-mgr,.disc-mgr{display:block;font-size:10.5px;color:var(--gold2);margin-top:5px;line-height:1.4}
+.disc-go,.sc-go{display:inline-block;margin-top:9px;font-size:11px;color:var(--gold2);border:1px solid rgba(217,180,74,.34);background:rgba(217,180,74,.1);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.disc-card.on .disc{border-color:var(--gold2);box-shadow:0 0 0 5px rgba(7,15,32,.94),0 0 0 9px rgba(217,180,74,.42),0 14px 26px -14px #000}
+.disc-card.on .disc-body{border-color:rgba(217,180,74,.72);background:linear-gradient(160deg,rgba(40,58,92,.98),rgba(18,31,56,.98))}
 
 .bus-card{
   position:relative;display:block;width:100%;margin-top:14px;cursor:pointer;overflow:hidden;
@@ -438,3 +448,31 @@ body{background:
 .sh-ic{width:50px;height:50px;border-radius:17px;flex:none;display:grid;place-items:center;font-size:25px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
 .stage-hero h2{margin:0;font-size:16px}
 .stage-hero p{margin:4px 0 0;font-size:11.5px;color:var(--gold2)}
+
+/* ---------- تسجيل الدخول ---------- */
+.login{display:grid;gap:12px;padding:18px 0 28px;align-content:center;min-height:calc(100vh - 90px);animation:pageIn .45s cubic-bezier(.2,.8,.2,1) both}
+.login-top{display:grid;justify-items:center;gap:9px;text-align:center}
+.login-logo{width:86px;height:86px;border-radius:50%;overflow:hidden;border:2.5px solid rgba(246,227,161,.75);box-shadow:0 0 0 7px rgba(217,180,74,.08),0 0 34px rgba(217,180,74,.32);animation:logoBeat 4.2s ease-in-out infinite}
+.login-logo img{width:100%;height:100%;object-fit:cover}
+.login-top h1{margin:0;font-size:16.5px;line-height:1.45}
+.login-top p{margin:0;color:var(--mut);font-size:11.5px}
+.login-h{margin:14px 0 0;font-size:16px;text-align:center}
+.login-sub{margin:0;text-align:center;color:var(--mut);font-size:11.5px}
+.role-grid .role-card:first-child{grid-column:1 / -1}
+.role-grid .role-card:first-child .disc-body{padding-top:38px}
+.login-form{margin-top:14px;padding:14px;border-radius:18px;display:grid;gap:2px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);box-shadow:0 22px 40px -30px #000;animation:tileIn .35s cubic-bezier(.2,.8,.2,1) both}
+.login-form .btn.block{margin-top:14px}
+.login-note{text-align:center;font-size:10.5px;color:var(--mut);margin:2px 0 0}
+.login-err{color:var(--bad);font-size:11.5px;text-align:center;margin:8px 0 0}
+.login-hint{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(217,180,74,.07);border:1px dashed rgba(217,180,74,.28);font-size:11px;color:var(--gold2);line-height:1.7}
+.role-card{--i:0}
+
+/* أيقونات دائرية صغيرة لتوحيد شكل التطبيقين */
+.tool-ic{border-radius:50%}
+.tile-ic{border-radius:50%}
+.soon-card{border-radius:16px}
+
+/* ---------- لوحة الحسابات ---------- */
+.acc-item{border-bottom:1px dashed rgba(255,255,255,.07);padding-bottom:4px}
+.acc-item:last-child{border-bottom:0}
+.acc-item .pill-row{flex-wrap:wrap;gap:6px}
