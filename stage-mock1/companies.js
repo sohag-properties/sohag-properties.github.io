@@ -35,9 +35,13 @@
       '</div></div>'; }).join('') + '</div>' : '<div style="' + C + ';text-align:center;color:#cbd5e1">قريبًا: الشركات العاملة داخل مدينة سوهاج الجديدة ومشروعاتها</div>');
   }
   var WA = '201112303616'; function waNum() { var w = D && D[cur] && D[cur].whatsapp; return w ? String(w).replace(/\D/g, '') : WA; }
-  function fm(n) { return Number(n).toLocaleString('en-US'); }
+  function fm(n) { var _x = Number(n); return isFinite(_x) ? _x.toLocaleString('en-US') : '—'; }
+  function has(n) { return n !== null && n !== undefined && n !== '' && isFinite(Number(n)); }
+  function rowIf(k, v, hl) { return (v === '' || v === null || v === undefined) ? '' : row(k, v, hl); }
+  function soon() { return '<div style="margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px">🖼️ الصور قريباً</div>'; }
+  window.coImgFall = function (el) { if (!el || el.__fb) return; el.__fb = 1; el.onerror = null; var d = document.createElement('div'); d.style.cssText = 'margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px'; d.textContent = '🖼️ الصور قريباً'; if (el.parentNode) el.parentNode.replaceChild(d, el); };
   function sec(t) { return '<div style="font-weight:900;margin:16px 0 6px;color:#e6c36a;font-size:15px">' + t + '</div>'; }
-  function pimg(p, r) { return '<img loading="lazy" src="' + esc(p) + '" style="width:100%;border-radius:' + (r || 12) + 'px;display:block">'; }
+  function pimg(p, r) { if (!p) return soon(); return '<img loading="lazy" onerror="coImgFall(this)" src="' + esc(p) + '" style="width:100%;border-radius:' + (r || 12) + 'px;display:block">'; }
   window.coShow = function (i) {
     var c = D[i], x = c.extra || {}; cur = i;
     var works = (x.works || []).map(function (w) { return '<div style="display:flex;gap:10px;margin:8px 0"><div style="min-width:48px;height:48px;border-radius:50%;border:2px solid #c9a24a;color:#e6c36a;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center">' + esc(w.year) + '</div><div style="flex:1;font-size:13px;line-height:1.7">' + esc(w.text) + (w.img ? '<div style="display:flex;gap:6px;margin-top:6px">' + w.img.map(function (u) { return '<div style="flex:1">' + pimg(u, 10) + '</div>'; }).join('') + '</div>' : '') + '</div></div>'; }).join('');
@@ -60,7 +64,8 @@
 
   window.coCalc = function (i, j, type, no) {
     var p = D[i].projects[j], u = (p.extra.units || []).filter(function (x) { return x.type === type && x.no === no; })[0], k = type + no;
-    var el = document.getElementById('cc-' + k), mode = document.getElementById('ccm-' + k).value;
+    var el = document.getElementById('cc-' + k), sel = document.getElementById('ccm-' + k), mode = sel ? sel.value : 'q';
+    if (!u || !has(u.total) || !has(u.qsT)) { if (el) el.innerHTML = '<div style="font-size:12px;color:#cbd5e1">حاسبة الأقساط مش متاحة للوحدة دي.</div>'; return; }
     var down = Math.round(u.total * 0.05), rest = u.total - down, n = (mode === 's') ? 10 : Math.round(rest / u.qsT), per = Math.round(rest / n);
     var rows = '', left = rest;
     for (var a = 1; a <= n; a++) { var amt = (a === n) ? left : per; left -= amt; rows += '<tr style="border-top:1px solid #ffffff14"><td style="padding:5px">' + a + '</td><td>' + fm(amt) + '</td><td>' + fm(left) + '</td></tr>'; }
@@ -85,8 +90,8 @@
     var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
       var nm = (u.type === 'shop' ? 'محل رقم ' : 'صيدلية رقم ') + u.no;
       return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + nm + '</div>' +
-        (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط المول كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : '<div style="padding:10px;font-size:12px;color:#cbd5e1;text-align:center">مخطط الموقع غير متاح لهذه الوحدة</div>') +
-        row('المساحة الداخلية', u.inner + ' م') + (u.open ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + row('المقدم 5%', fm(u.down) + ' ج') + row('التقسيط', 'حتى 5 سنوات') + row('إجمالي السعر', fm(u.total) + ' ج', 1) +
+        (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">مخطط المول كما في ملف المطور: موقع ' + (u.type === 'shop' ? 'المحل' : 'الصيدلية') + ' موضّح في المخطط (اضغط للتكبير)</div></div>' : soon()) +
+        (has(u.inner) ? row('المساحة الداخلية', u.inner + ' م') : '') + (has(u.open) ? row('الأوبن إيريا', u.open + ' م') : '') + row('الواجهة', u.front ? esc(u.front) : 'غير مذكورة') + (has(u.down) ? row('المقدم 5%', fm(u.down) + ' ج') : '') + row('التقسيط', 'حتى 5 سنوات') + (has(u.total) ? row('إجمالي السعر', fm(u.total) + ' ج', 1) : '') +
         '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent('السلام عليكم، عايز أحجز ' + nm + ' في ' + p.name + ' (' + c.name + ')') + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
     }).join('');
     var n = TAB === 'shop' ? nS : nP;
@@ -105,12 +110,12 @@
     if (e.plain) return coProjPlain(i, j, keep, c, p, e, us);
     var nS = us.filter(function (u) { return u.type === 'shop'; }).length, nO = us.length - nS;
     var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
-      var area = u.inner + ' م داخلي' + (u.open ? ' + ' + u.open + ' م أوبن إيريا' : '');
-      var down = (u.type === 'shop' && u.no === 3) ? 'يُؤكد عند الحجز' : fm(u.down) + ' ج';
+      var area = (has(u.inner) ? u.inner + ' م داخلي' : '') + (has(u.open) ? (has(u.inner) ? ' + ' : '') + u.open + ' م أوبن إيريا' : '');
+      var down = (u.type === 'shop' && u.no === 3) ? 'يُؤكد عند الحجز' : (has(u.down) ? fm(u.down) + ' ج' : '');
       return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + (u.type === 'shop' ? 'محل رقم ' : 'مكتب رقم ') + u.no + (u.desc ? ' <span style="font-size:12px;font-weight:700">(' + esc(u.desc) + ')</span>' : '') + '</div>' +
-        '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">' + (u.type === 'shop' ? 'المربع المظلل في المخطط = موقع المحل داخل المول' : 'المربع المظلل = موقع المكتب داخل الدور') + ' (اضغط للتكبير)</div></div>' +
-        row('المساحة', area) + row('المقدم 5%', down) + row('القسط ربع السنوي', fm(u.qsT) + ' ج') + (u.type === 'shop' ? row('التقسيط حتى', '5 سنوات') : row('وديعة الصيانة', fm(u.qsT) + ' ج')) + row('إجمالي السعر', fm(u.total) + ' ج', 1) +
-        calcBox(i, j, u) + '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + bookUrl(p, u) + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
+        (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">' + (u.type === 'shop' ? 'المربع المظلل في المخطط = موقع المحل داخل المول' : 'المربع المظلل = موقع المكتب داخل الدور') + ' (اضغط للتكبير)</div></div>' : soon()) +
+        rowIf('المساحة', area) + rowIf('المقدم 5%', down) + (has(u.qsT) ? row('القسط ربع السنوي', fm(u.qsT) + ' ج') : '') + (u.type === 'shop' ? row('التقسيط حتى', '5 سنوات') : (has(u.qsT) ? row('وديعة الصيانة', fm(u.qsT) + ' ج') : '')) + (has(u.total) ? row('إجمالي السعر', fm(u.total) + ' ج', 1) : '') +
+        ((has(u.qsT) && has(u.total)) ? calcBox(i, j, u) : '') + '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + bookUrl(p, u) + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
     }).join('');
     var tb = function (t, n, l) { return '<button onclick="coTab(' + i + ',' + j + ',\'' + t + '\')" style="' + (TAB === t ? B : B2) + ';flex:1">' + l + ' (' + n + ')</button>'; };
     shell('<button onclick="coShow(' + i + ')" style="' + B2 + ';margin-top:8px">◀ ' + esc(c.name) + '</button>' + (e.hero ? '<div style="margin-top:10px">' + pimg(e.hero, 16) + '</div>' : '') +
