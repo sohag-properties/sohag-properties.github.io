@@ -65,16 +65,42 @@
 
   /* companies in the city */
   function shrinkImg(file, max, type) { return new Promise(function (res) { if (!file) return res(null); var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL(type, 0.8).split(',')[1]); }; im.onerror = function () { res(null); }; im.src = r.result; }; r.readAsDataURL(file); }); }
+  var UL = {};
+  function ulab(t) { return t === 'shop' ? 'محل ' : t === 'pharm' ? 'صيدلية ' : 'مكتب '; }
   function vUnits() {
     rpc('admin_units_list').then(function (l) {
-      body(box('<b>حالة الوحدات (داخلي للإدارة فقط، لا تظهر للزوار)</b><div style="font-size:11px;color:#64748b">زر "احجز الان" يفضل شغال للزوار في كل الحالات.</div>') + l.map(function (p) {
-        var c = { reserved: 0, sold: 0 }; p.units.forEach(function (u) { if (u.status) c[u.status]++; });
-        return box('<b>' + esc(p.company) + ' - ' + esc(p.name) + '</b><div style="margin:4px 0;font-size:12px">متاح: ' + (p.units.length - c.reserved - c.sold) + ' • تم الحجز: ' + c.reserved + ' • مباع: ' + c.sold + '</div>' + p.units.map(function (u) {
+      body(box('<b>الوحدات: إضافة وتعديل وحذف وحالة الحجز</b><div style="font-size:11px;color:#64748b">أي تغيير هنا بينزل على التطبيق فوراً. الحالة (مباع/محجوز) بتظهر شارة على كارت الوحدة للزوار، وزر «احجز الان» بيفضل شغال.</div>') + l.map(function (p) {
+        var c = { reserved: 0, sold: 0 }; p.units.forEach(function (u) { if (u.status) c[u.status]++; }); UL[p.project] = p.units;
+        return box('<b>' + esc(p.company) + ' - ' + esc(p.name) + '</b><div style="margin:4px 0;font-size:12px">إجمالي: ' + p.units.length + ' • متاح: ' + (p.units.length - c.reserved - c.sold) + ' • محجوز: ' + c.reserved + ' • مباع: ' + c.sold + '</div><button onclick="unitForm(' + p.project + ')" style="' + B + '">＋ إضافة وحدة</button><div id="uf' + p.project + '"></div>' + p.units.map(function (u) {
           var bg = u.status === 'sold' ? '#fee2e2' : u.status === 'reserved' ? '#fef3c7' : '#fff';
-          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e2e8f0;padding:5px;background:' + bg + '"><span>' + (u.type === 'shop' ? 'محل ' : 'مكتب ') + u.no + ' <span style="color:#64748b;font-size:11px">(' + Number(u.total).toLocaleString('en-US') + ' ج)</span></span><select onchange="unitSet(' + p.project + ',\'' + u.key + '\',this.value)" style="padding:5px;border:1px solid #cbd5e1;border-radius:8px"><option value=""' + (u.status === '' ? ' selected' : '') + '>متاح</option><option value="reserved"' + (u.status === 'reserved' ? ' selected' : '') + '>تم الحجز</option><option value="sold"' + (u.status === 'sold' ? ' selected' : '') + '>مباع</option></select></div>';
+          return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #e2e8f0;padding:5px;background:' + bg + '"><span>' + ulab(u.type) + u.no + ' <span style="color:#64748b;font-size:11px">(' + (u.total == null ? '-' : Number(u.total).toLocaleString('en-US')) + ' ج' + (u.unit && u.unit.front ? ' • ' + esc(u.unit.front) : '') + ')</span></span><span><select onchange="unitSet(' + p.project + ',\'' + u.key + '\',this.value)" style="padding:5px;border:1px solid #cbd5e1;border-radius:8px"><option value=""' + (u.status === '' ? ' selected' : '') + '>متاح</option><option value="reserved"' + (u.status === 'reserved' ? ' selected' : '') + '>محجوز</option><option value="sold"' + (u.status === 'sold' ? ' selected' : '') + '>مباع</option></select><button onclick="unitEdit(' + p.project + ',' + u.no + ',\'' + u.type + '\')" style="' + B2 + '">تعديل</button><button onclick="unitDel(' + p.project + ',\'' + u.type + '\',' + u.no + ')" style="' + BR + '">حذف</button></span></div>';
         }).join(''));
       }).join('')); }).catch(fail);
   }
+  window.unitForm = function (pid, u) {
+    var bx = document.getElementById('uf' + pid); if (!bx) return;
+    var x = (u && u.unit) ? u.unit : (u || {});
+    var val = function (k) { return x[k] == null ? '' : esc(x[k]); };
+    bx.innerHTML = '<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:8px;margin:6px 0">'
+      + '<div style="font-weight:800;margin-bottom:4px">' + (x.no ? 'تعديل ' + ulab(x.type) + x.no : 'وحدة جديدة') + '</div>'
+      + '<select id="utyp' + pid + '" style="' + I + '"><option value="shop"' + (x.type !== 'pharm' && x.type !== 'office' ? ' selected' : '') + '>محل</option><option value="pharm"' + (x.type === 'pharm' ? ' selected' : '') + '>صيدلية</option><option value="office"' + (x.type === 'office' ? ' selected' : '') + '>مكتب</option></select>'
+      + '<input id="uno' + pid + '" inputmode="numeric" placeholder="رقم الوحدة" value="' + val('no') + '" style="' + I + '">'
+      + '<input id="uin' + pid + '" inputmode="decimal" placeholder="المساحة الداخلية (م)" value="' + val('inner') + '" style="' + I + '">'
+      + '<input id="uop' + pid + '" inputmode="decimal" placeholder="أوبن إيريا (م)" value="' + val('open') + '" style="' + I + '">'
+      + '<input id="ufr' + pid + '" placeholder="الواجهة (مثال: رئيسي قبلي)" value="' + val('front') + '" style="' + I + '">'
+      + '<input id="udn' + pid + '" inputmode="decimal" placeholder="المقدم 5%" value="' + val('down') + '" style="' + I + '">'
+      + '<input id="utt' + pid + '" inputmode="decimal" placeholder="إجمالي السعر" value="' + val('total') + '" style="' + I + '">'
+      + '<input id="uim' + pid + '" placeholder="مسار صورة المخطط (مثال: co/diyar/s12.jpg)" value="' + val('img') + '" style="' + I + '">'
+      + '<button onclick="unitSave(' + pid + ',' + (x.no ? x.no : 'null') + ',\'' + (x.type || '') + '\')" style="' + B + '">حفظ</button><button onclick="document.getElementById(\'uf' + pid + '\').innerHTML=\'\'" style="' + B2 + '">إلغاء</button></div>';
+  };
+  window.unitSave = function (pid, oldNo, oldType) {
+    var g = function (i) { var e = document.getElementById(i + pid); return e ? String(e.value).trim() : ''; };
+    var pl = { type: g('utyp'), no: g('uno'), inner: g('uin'), open: g('uop'), front: g('ufr'), down: g('udn'), total: g('utt'), img: g('uim') };
+    if (!pl.no) { toast('اكتب رقم الوحدة'); return; }
+    rpc('admin_unit_save', { p_project: pid, p_unit: pl, p_old_type: oldType || null, p_old_no: oldNo || null }).then(function (r) { toast('تم الحفظ — عدد الوحدات ' + (r && r.units)); vUnits(); }).catch(fail);
+  };
+  window.unitEdit = function (pid, no, type) { var l = UL[pid] || []; var u = l.filter(function (x) { return x.no === no && x.type === type; })[0]; if (u) unitForm(pid, u); };
+  window.unitDel = function (pid, type, no) { if (!confirm('حذف ' + ulab(type) + no + '؟ الحذف بينزل على التطبيق فوراً.')) return; rpc('admin_unit_delete', { p_project: pid, p_type: type, p_no: no }).then(function (r) { toast('اتحذفت — عدد الوحدات ' + (r && r.units)); vUnits(); }).catch(fail); };
   window.unitSet = function (pid, key, st) { rpc('admin_unit_status_set', { p_project: pid, p_key: key, p_status: st }).then(function () { toast('تم الحفظ'); vUnits(); }).catch(fail); };
   function vViews() {
     rpc('admin_views_ranking').then(function (d) {
