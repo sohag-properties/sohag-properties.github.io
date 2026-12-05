@@ -97,6 +97,7 @@
     var n = TAB === 'shop' ? nS : nP;
     var tb = function (t, k, l) { return '<button onclick="coTab(' + i + ',' + j + ',\'' + t + '\')" style="' + (TAB === t ? B : B2) + ';flex:1">' + l + ' (' + k + ')</button>'; };
     shell('<button onclick="coShow(' + i + ')" style="' + B2 + ';margin-top:8px">◀ ' + esc(c.name) + '</button>' +
+      (e.hero ? '<div style="margin-top:10px">' + pimg(e.hero, 16) + '</div>' : '') +
       '<div style="' + C + '"><div style="font-weight:900;font-size:19px">' + esc(p.name) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + esc(p.kind) + '</div>' +
       (e.offer ? '<div style="margin-top:8px;background:#c9a24a22;border:1px solid #c9a24a66;border-radius:10px;padding:8px;font-size:13px;font-weight:800">' + esc(e.offer) + '</div>' : '') +
       '<div style="font-size:13px;margin-top:8px;color:#cbd5e1">' + esc(p.status) + '</div></div>' +
