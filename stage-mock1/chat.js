@@ -162,7 +162,14 @@
 
   var state = { msgs: [], lastAgentId: Number(lget('sohag_chat_last_agent', '0')), started: false, asked: false, pendingReqId: null, unread: 0, reqSent: false, awaitName: false };
   try { state.msgs = JSON.parse(lget('sohag_chat_msgs', '[]')) || []; } catch (_) { state.msgs = []; }
-  state.reqSent = lget('sohag_chat_reqsent', '') === '1';
+  state.reqSent = (function () {
+    /* علامة "الطلب اتسجل" تنتهي: تتصفّر مع أي جلسة جديدة أو بعد 24 ساعة، أيهما أقرب */
+    var _raw = String(lget('sohag_chat_reqsent', '') || '');
+    var _p = _raw.split('|');
+    if (_p.length !== 2 || _p[0] !== String(sessionId)) return false;
+    var _ts = Number(_p[1]) || 0;
+    return _ts > 0 && (Date.now() - _ts) < 86400000;
+  })();
   state.haveContact = lget('sohag_chat_contact', '') === '1';
 
   /* ===== ذاكرة الجلسة: اللي البوت عرفه عن الزائر وميسألش فيه تاني ===== */
@@ -394,7 +401,7 @@
         + (state.haveContact || known.phone ? '' : (askContact() ? ' ' + askContact() : ''));
       /* حماية من التكرار: نفس الجلسة + نفس العرض يتسجلوا مرة واحدة بس */
       var _iKey = 'sohag_int_req_' + sessionId + '_' + (ip ? ip.id : String(known.interest || raw));
-      var _iDone = false; try { _iDone = LS.getItem(_iKey) === '1'; } catch (_) {}
+      var _iDone = false; try { var _it = Number(LS.getItem(_iKey) || 0); _iDone = _it > 0 && (Date.now() - _it) < 86400000; } catch (_) {}
       if (!_iDone) {
       rpc('request_create', {
         p_session: sessionId,
@@ -408,7 +415,7 @@
         p_details: { source: 'chat_interest', property_id: ip ? ip.id : null, interest: known.interest || null }
       }).then(function (r) {
         var ok = r && !r.error && r.data;
-        if (ok) { try { LS.setItem(_iKey, '1'); } catch (_) {} }
+        if (ok) { try { LS.setItem(_iKey, String(Date.now())); } catch (_) {} }
         addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + ' ✅ فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
         scroll();
       });
@@ -545,7 +552,7 @@
       + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ' + (askContact() || 'ابعتلي طلبك وأنا أبلغك أول ما نلاقي.'));
     if (!state.reqSent || true) {
       rpc('request_create', { p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
-      state.reqSent = true; lset('sohag_chat_reqsent', '1');
+      state.reqSent = true; lset('sohag_chat_reqsent', sessionId + '|' + Date.now());
     }
     return out;
   }
