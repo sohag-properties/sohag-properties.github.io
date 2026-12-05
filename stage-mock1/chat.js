@@ -158,12 +158,20 @@
     return !!(known.name || known.phone || known.need || known.budget || known.area || known.interest || known.claimed || state.haveContact || state.reqSent);
   }
   /* يسأل بس عن اللي لسه ناقص، مش عن حاجة يعرفها */
+  function askName() { return 'اتشرف بالاسم 🌹 ممكن أعرف اسم حضرتك؟'; }
+  function askPhone() { return 'لو حابب أرد عليك على واتساب، ممكن تسجل رقم تليفونك.'; }
+  function askContact() {
+    if (!known.name) return askName();
+    if (!known.phone && !state.haveContact) return askPhone();
+    return '';
+  }
   function askMissing() {
     var parts = [];
     if (!known.need) parts.push('إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، فيلا، محل)');
     if (!known.budget) parts.push('ميزانيتك تقريباً كام');
     if (parts.length) return 'قولي ' + parts.join(' و') + ' وأنا أدورلك.';
-    if (!state.haveContact) return 'ابعتلي اسمك ورقم موبايلك علشان فريق الأستاذ محمد يتواصل معاك.';
+    var c = askContact();
+    if (c) return c;
     return 'أقدر أساعدك في حاجة تانية؟';
   }
   function detectName(raw) {
@@ -215,7 +223,7 @@
     rpc('chat_start', { p_session: sessionId, p_visitor: visitorId, p_name: null, p_phone: null });
   }
 
-  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. اسألني عن أي حاجة في التطبيق (الخريطة التفاعلية، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية) أو قولي إنت محتاج إيه (أرض، شقة، كمبوند، محل...) وأنا أساعدك.';
+  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. تقدر تسألني عن أي حاجة في التطبيق (الخريطة التفاعلية، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية) أو عن عقار. إنت محتاج إيه؟';
 
   function openChat() {
     el.panel.classList.add('open'); el.tease.style.display = 'none';
@@ -253,7 +261,7 @@
     c = c.replace(/\s*(يا فندم|يا باشا|يا باش|يا هندسه|يا استاذ|يا معلم|يا غالي|جدا|اوي|كتير|ليك|لك|ليكم|لكم|بجد|والله|يارب|ي)(?=\s|$)/g, '').trim();
     var done = state.haveContact;
     var closing = 'العفو يا فندم 🌹 فريق الأستاذ محمد هيتواصل معاك قريب على رقمك. ولو احتجت أي حاجة تانية أنا موجود.';
-    var nocontact = 'العفو يا فندم 🌹 لو حابب فريقنا يتواصل معاك ابعتلي اسمك ورقم موبايلك، وأي وقت تحتاج عقار تاني قولي.';
+    var nocontact = 'العفو يا فندم 🌹 ' + (askContact() || 'أي وقت تحتاج عقار تاني قولي.');
     if (/^(شكرا|شكرا ليك|شكرا جزيلا|الف شكر|الف شكرا|متشكر|متشكره|مشكور|تسلم|تسلمي|تسلم ايدك|يسلمو|يسلموا|ميرسي|thanks|thank you|thx)( .*)?$/.test(c) && c.split(' ').length <= 5) return done ? closing : (state.reqSent ? nocontact : 'العفو يا فندم 🌹 أنا في خدمتك. ' + askMissing());
     if (/^(مع السلامه|باي|bye|في امان الله|الي اللقاء|تصبح علي خير|سلام|سلامو عليكو|سلام عليكم ورحمه الله|مع السلامه يا فندم)$/.test(c)) {
       if (c === 'سلام' && !done) return 'أهلاً بيك! ' + askMissing();
@@ -265,7 +273,7 @@
       if (/ازيك|عامل ايه|اخبار/.test(c)) return 'الحمد لله تمام، تسلم 🌹 ' + (done ? 'أقدر أساعدك في حاجة؟' : askMissing());
       return 'أهلاً بيك يا فندم 👋 ' + (done ? 'أقدر أساعدك في حاجة تانية؟' : askMissing());
     }
-    if (/^(تمام|تمام كده|تمام الحمد لله|ماشي|ماشي كده|اوكي|اوكيه|اوك|اوكي تمام|ok|okay|حاضر|طيب|حلو|جميل|كويس|ممتاز|الحمد لله)$/.test(c)) return done ? 'تمام يا فندم 👌 فريق الأستاذ محمد هيتواصل معاك قريب.' : (state.reqSent ? 'تمام يا فندم 👌 ابعتلي اسمك ورقم موبايلك علشان فريقنا يتواصل معاك.' : 'تمام يا فندم 👌 ' + askMissing());
+    if (/^(تمام|تمام كده|تمام الحمد لله|ماشي|ماشي كده|اوكي|اوكيه|اوك|اوكي تمام|ok|okay|حاضر|طيب|حلو|جميل|كويس|ممتاز|الحمد لله)$/.test(c)) return done ? 'تمام يا فندم 👌 فريق الأستاذ محمد هيتواصل معاك قريب.' : (state.reqSent ? 'تمام يا فندم 👌 ' + (askContact() || 'فريقنا هيتواصل معاك.') : 'تمام يا فندم 👌 ' + askMissing());
     if (/^(ايوه|ايوا|ايوه يا فندم|اه|ااه|اها|ايو|ايوة|نعم|اجل|اكيد|طبعا|يب|ايه ده|اه طبعا)$/.test(c)) return done ? 'تمام يا فندم 👌 فريق الأستاذ محمد هيتواصل معاك قريب، وأقدر أساعدك في حاجة تانية؟' : 'تمام 👌 ' + askMissing();
     if (/^(لا|لأ|لاء|لاا|لا شكرا|لا خلاص|لا تمام|مش دلوقتي|خلاص|كده تمام|لا كده تمام)$/.test(c)) return done ? 'ولا يهمك يا فندم 🌹 فريق الأستاذ محمد هيتواصل معاك على رقمك، وأي وقت تحتاج حاجة أنا موجود.' : 'ولا يهمك يا فندم 🌹 أي وقت تحتاج عقار قولي وأنا أدورلك.';
     return null;
@@ -310,7 +318,7 @@
         ? 'تمام يا فندم، وصلني الرقم (' + phone + ') للمطابقة مع اللي مسجل عندنا' + (known.name ? ' باسم ' + known.name : '') + ' ✅ فريق الأستاذ محمد هيتواصل معاك في أقرب وقت.'
         : 'تمام، سجلت رقمك (' + phone + '). هيتواصل معاك حد من فريق الأستاذ محمد في أقرب وقت.';
       known.claimed = false; saveKnown();
-      if (!known.name) { state.awaitName = true; out.text += '\nوقولي اسمك علشان نسجل بياناتك كاملة ✍️'; }
+      if (!known.name) { state.awaitName = true; out.text += '\n' + askName(); }
       return out;
     }
 
@@ -325,7 +333,7 @@
       if (nmA) {
         known.name = nmA; saveKnown(); setUnclear(0);
         out.needsAgent = true;
-        out.text = 'تشرفنا يا فندم ' + nmA + ' ✅ سجلت اسمك مع رقمك (' + (known.phone || '') + ') وفريق الأستاذ محمد هيتواصل معاك في أقرب وقت.';
+        out.text = 'تشرفنا يا فندم ' + nmA + ' 🌹' + (known.phone ? ' سجلت اسمك مع رقمك (' + known.phone + ') وفريق الأستاذ محمد هيتواصل معاك في أقرب وقت.' : ' سجلت اسمك ✅ ' + askPhone());
         return out;
       }
     }
@@ -344,7 +352,7 @@
       if (state.haveContact || known.phone) {
         out.text = 'تمام يا فندم، سجلت اهتمامك بـ"' + (known.interest || 'العرض ده') + '" وبياناتك موجودة عندنا ✅ فريق الأستاذ محمد هيكلمك على رقمك لتأكيد التفاصيل والمعاينة.';
       } else {
-        out.text = 'ممتاز! اهتمامك بـ"' + (known.interest || 'العرض ده') + '" اتسجل ✍️ باقي خطوة واحدة بس: ابعتلي اسمك ورقم موبايلك وهيتواصل معاك فريق الأستاذ محمد لترتيب المعاينة.';
+        out.text = 'ممتاز! اهتمامك بـ"' + (known.interest || 'العرض ده') + '" اتسجل ✍️' + (askContact() ? ' ' + askContact() : ' وفريق الأستاذ محمد هيتواصل معاك لترتيب المعاينة.');
       }
       return out;
     }
@@ -357,7 +365,7 @@
       var head = 'الخدمة شغالة من الموقع على المتصفح، ولسه مفيش تطبيق منفصل على متجر آيفون أو أندرويد 🙌 بس تقدر تثبته على موبايلك زي أي تطبيق وبيفتح بأيقونة.\n';
       var IOS = 'على الآيفون: افتح الرابط في Safari ← دوس زرار المشاركة (Share) ← "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).';
       var AND = 'على الأندرويد: افتح الرابط في Chrome ← قايمة المتصفح (النقط التلاتة) ← "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق" (Install).';
-      out.text = head + (ios && !andr ? IOS : andr && !ios ? AND : IOS + '\n' + AND) + '\nالرابط: ' + LINK;
+      out.text = head + (ios && !andr ? IOS : andr && !ios ? AND : IOS + '\n' + AND) + '\nالرابط: ' + LINK + (askContact() ? '\n' + askContact() : '');
       return out;
     }
 
@@ -371,7 +379,7 @@
         out.text = 'موجودين يا فندم ✅ ' + (known.name ? 'اسمك (' + known.name + ') ' : '') + (known.phone ? 'ورقمك (' + known.phone + ') ' : '') + 'مسجلين عندنا وهنكمل بيهم. فريق الأستاذ محمد هيتواصل معاك قريب.';
       } else {
         known.claimed = true; saveKnown();
-        out.text = 'تمام يا فندم. علشان نتأكد من تسجيلك، ابعتلي رقم الموبايل اللي اتسجلت بيه (ولو اسمك كمان يبقى أحسن) وهطابقه عندنا فوراً.';
+        out.text = 'تمام يا فندم. علشان نتأكد من تسجيلك، ابعتلي رقم الموبايل اللي اتسجلت بيه وهطابقه عندنا فوراً.';
       }
       return out;
     }
@@ -384,7 +392,7 @@
     if (/(اكلم|كلمني|اتصال|رقم الاستاذ|رقم المالك|تواصل|معاينه|اعاين|اشوف الوحده|حجز|اتفاق|تفاوض|خصم|اخر سعر|اقل سعر|اسيب رقمي)/.test(t)) {
       out.needsAgent = true;
       if (state.haveContact || known.phone) out.text = 'تمام يا فندم، بلغت فريق الأستاذ محمد وهيتواصلوا معاك على رقمك المسجل (' + (known.phone || '') + ') في أقرب وقت.';
-      else out.text = 'تمام، هبلغ فريق الأستاذ محمد. ابعتلي اسمك ورقم موبايلك وهيتواصلوا معاك.' + (known.interest ? ' وسجلت إن العرض اللي يهمك هو "' + known.interest + '".' : (known.need ? ' وسجلت إنك مهتم بـ' + (known.needLabel || '') + '.' : ''));
+      else out.text = 'تمام، هبلغ فريق الأستاذ محمد. ' + (askContact() || 'هيتواصلوا معاك في أقرب وقت.') + (known.interest ? ' وسجلت إن العرض اللي يهمك هو "' + known.interest + '".' : (known.need ? ' وسجلت إنك مهتم بـ' + (known.needLabel || '') + '.' : ''));
       return out;
     }
 
@@ -444,7 +452,7 @@
       /* أي رسالة مش واضحة والجلسة ليها سياق: تحويل للفريق من غير ما نرجع نسأل من الأول */
       if (hasContext()) { out.text = HOLD; return out; }
       var n = getUnclear() + 1; setUnclear(n);
-      if (n === 1) { out.needsAgent = false; out.text = 'مش متأكد إني فهمت طلبك كويس. ' + askMissing() + ' ولو حابب تكلم حد من الفريق ابعتلي رقمك.'; }
+      if (n === 1) { out.needsAgent = false; out.text = 'تحت أمرك 🙂 قولي إنت عايز تعرف إيه بالظبط: عقار معين، ولا حاجة في التطبيق (الخريطة، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية)؟' + (askContact() ? '\n' + askContact() : ''); }
       else if (n === 2) out.text = HOLD;
       else out.text = 'رسالتك وصلت لفريق الأستاذ محمد وهيرد عليك هنا قريب 🙏';
       return out;
@@ -463,7 +471,7 @@
     var desc = [q.cat ? q.cat[1] : '', q.loc || known.loc || '', q.area || known.area ? 'حوالي ' + (q.area || known.area) + ' م²' : '', q.budget || known.budget ? 'ميزانية ' + money(q.budget || known.budget) : ''].filter(Boolean).join(' - ');
     out.text = 'الطلب ده (' + (desc || raw.slice(0, 60)) + ') مش متوفر في عروضنا حالياً بالمواصفات دي بالظبط.' + (near.length ? ' دي أقرب عروض عندنا للمقارنة.' : '')
       + '\nسجلت طلبك وهندور لك عليه من برّه ونرجعلك بالمتاح.'
-      + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ابعتلي اسمك ورقم موبايلك علشان نبلغك أول ما نلاقي.');
+      + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ' + (askContact() || 'ابعتلي طلبك وأنا أبلغك أول ما نلاقي.'));
     if (!state.reqSent || true) {
       rpc('request_create', { p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
       state.reqSent = true; lset('sohag_chat_reqsent', '1');
