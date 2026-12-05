@@ -318,6 +318,11 @@
 
     /* رقم موبايل في الرسالة: تسجيل وتأكيد */
     if (phone) {
+      if (/(\d)\1{6,}/.test(phone)) {
+        out.needsAgent = false;
+        out.text = 'وصلني الرقم (' + phone + ') بس شكله غير صحيح أو فيه أرقام متكررة. ممكن تكتبهولي تاني؟ مثال: 01012345678';
+        return out;
+      }
       var nm = detectName(raw);
       if (nm) out.name = nm;
       known.phone = phone; if (out.name) known.name = out.name;
@@ -350,19 +355,47 @@
     /* اهتمام بعرض معين: الاهتمام نفسه هو السياق، ممنوع نسأل عن نوع العقار تاني */
     if (forceAgent) {
       var im = String(raw).match(/مهتم بالعرض ده[:：]?\s*(.+)$/);
-      if (im) known.interest = im[1].trim().slice(0, 90);
-      var ip = known.interest ? listings().filter(function (p) { return norm(p.title) === norm(known.interest); })[0] : null;
+      if (im) known.interest = im[1].trim().slice(0, 120);
+      var ip = null;
+      if (known.interest) {
+        ip = listings().filter(function (p) { return norm(p.title) === norm(known.interest); })[0] || null;
+        if (!ip) ip = listings().filter(function (p) { var a = norm(p.title), b = norm(known.interest); return a.indexOf(b) >= 0 || b.indexOf(a) >= 0; })[0] || null;
+      }
       if (ip) {
         if (!known.need) { known.need = ip.category; known.needLabel = catLabel(ip.category); }
         if (!known.area && ip.area) known.area = Number(ip.area);
       }
       saveKnown(); setUnclear(0);
       out.needsAgent = true;
-      if (state.haveContact || known.phone) {
-        out.text = 'تمام يا فندم، سجلت اهتمامك بـ"' + (known.interest || 'العرض ده') + '" وبياناتك موجودة عندنا ✅ فريق الأستاذ محمد هيكلمك على رقمك لتأكيد التفاصيل والمعاينة.';
-      } else {
-        out.text = 'ممتاز! اهتمامك بـ"' + (known.interest || 'العرض ده') + '" اتسجل ✍️' + (askContact() ? ' ' + askContact() : ' وفريق الأستاذ محمد هيتواصل معاك لترتيب المعاينة.');
+      var dt = [];
+      if (ip) {
+        if (ip.area) dt.push('• المساحة: ' + ip.area + ' م²');
+        if (ip.totalPrice) dt.push('• السعر الإجمالي: ' + fmt(ip.totalPrice) + ' ج.م');
+        if (ip.paymentStatus) dt.push('• طريقة الدفع: ' + ip.paymentStatus);
+        if (ip.installments4Info) dt.push('• التقسيط: ' + String(ip.installments4Info).slice(0, 120));
+        if (ip.location) dt.push('• الموقع: ' + ip.location);
+        var rm = /(\d+)\s*(?:غرف|غرفة)/.exec(String(ip.title || '') + ' ' + String(ip.notes || ''));
+        if (rm) dt.push('• عدد الغرف: ' + rm[1]);
+        out.cards = [cardData(ip)];
       }
+      out.text = (ip ? 'ده تفاصيل العرض اللي حضرتك مهتم بيه:\n' + dt.join('\n') + '\n\n' : '')
+        + 'بسجل طلبك دلوقتي، وفريق الأستاذ محمد هيتواصل معاك لتأكيد التفاصيل وترتيب المعاينة. تحب نظبط معاينة في أقرب وقت؟'
+        + (state.haveContact || known.phone ? '' : (askContact() ? ' ' + askContact() : ''));
+      rpc('request_create', {
+        p_session: sessionId,
+        p_need: ip ? ip.title : (known.interest || raw),
+        p_category: (ip && ip.category) || known.need || null,
+        p_location: (ip && ip.location) || known.loc || null,
+        p_budget_max: (ip && ip.totalPrice) || known.budget || null,
+        p_area_min: (ip && ip.area) || known.area || null,
+        p_name: known.name || null,
+        p_phone: known.phone || null,
+        p_details: { source: 'chat_interest', property_id: ip ? ip.id : null, interest: known.interest || null }
+      }).then(function (r) {
+        var ok = r && !r.error && r.data;
+        addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + ' ✅ فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
+        scroll();
+      });
       return out;
     }
 
