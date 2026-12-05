@@ -2497,7 +2497,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       LOCATION_META[`مجاورة ${m}`] = { area: 500, hint: "أراضي متميز تحت الترفيق — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true };
     }
 
-    function getCatalog() {
+    var CAT_DB = null; /* قايمة الأقسام بتتدار من لوحة الإدارة (public_kv.abuelhamd_catalog) وبتتدمج فوق الافتراضي */
+    function getCatalogStatic() {
       return {
         lands: {
           "أراضي متميز — مرفقة وخالصة الأقساط": [
@@ -2548,6 +2549,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             "المستثمر الصغير الجديد"
           ],
           "إسكان متميز فيلات": [
+            "فيلات الحي الأول",
+            "فيلات الحي الثالث",
+            "فيلات منطقة 55 فدان",
             "فيلات المجاورات",
             "فيلات شريط المطار",
             "فيلات منطقة 214 فدان",
@@ -2632,6 +2636,38 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         }
       };
     }
+    /* دمج تعديلات اللوحة فوق الافتراضي: مفتاح القسم/النوع يتستبدل لو جاله مصفوفة غير فاضية؛ المولات بتفضل ديناميكية من localStorage */
+    function catMerge(base, over) {
+      if (!over || typeof over !== 'object') return base;
+      var out = {};
+      Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+      Object.keys(over).forEach(function (cat) {
+        if (cat === 'malls' || !over[cat] || typeof over[cat] !== 'object') return;
+        out[cat] = Object.assign({}, out[cat] || {});
+        Object.keys(over[cat]).forEach(function (sub) {
+          var v = over[cat][sub];
+          if (Array.isArray(v) && v.length) out[cat][sub] = v.slice();
+        });
+      });
+      return out;
+    }
+    function getCatalog() { return catMerge(getCatalogStatic(), CAT_DB); }
+    (function loadCatDb() {
+      function go() {
+        try {
+          fetch(SUPABASE_URL + '/rest/v1/public_kv?key=eq.abuelhamd_catalog&select=value', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } })
+            .then(function (r) { return r.json(); })
+            .then(function (a) {
+              if (Array.isArray(a) && a[0] && a[0].value && typeof a[0].value === 'object') {
+                CAT_DB = a[0].value;
+                try { var c = document.getElementById('clientCategory'); if (c && c.value) onClientCategoryChange(); } catch (e) {}
+              }
+            })
+            .catch(function () {});
+        } catch (e) {}
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); }); else setTimeout(go, 0);
+    })();
 
     function compInstFields(p) {
       const n = id => parseFloat(document.getElementById(p + id)?.value) || 0;

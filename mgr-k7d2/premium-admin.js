@@ -22,9 +22,9 @@
   window.premAdmOpen = function () { root().style.display = 'block'; document.body.style.overflow = 'hidden'; draw(); };
   window.premAdmTab = function (t) { tab = t; draw(); };
   function draw() {
-    var T = [['pay', 'طلبات الدفع'], ['stmt', 'كشف المشتركين'], ['subs', 'إدارة الحسابات'], ['plans', 'الباقات والأسعار'], ['tpl', 'العقود'], ['req', 'استشارات ومعاينات'], ['co', 'الشركات'], ['views', 'المشاهدات'], ['units', 'حالة الوحدات']];
+    var T = [['pay', 'طلبات الدفع'], ['stmt', 'كشف المشتركين'], ['subs', 'إدارة الحسابات'], ['plans', 'الباقات والأسعار'], ['tpl', 'العقود'], ['req', 'استشارات ومعاينات'], ['co', 'الشركات'], ['views', 'المشاهدات'], ['units', 'الوحدات'], ['cat', 'إدارة الأقسام']];
     root().innerHTML = '<div style="max-width:760px;margin:0 auto;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👑 الخدمات المدفوعة (تجريبي)</b><button onclick="premAdmClose()" style="' + B2 + '">إغلاق ✕</button></div><div style="margin:8px 0">' + T.map(function (x) { return '<button onclick="premAdmTab(\'' + x[0] + '\')" style="' + (tab === x[0] ? B : B2) + '">' + x[1] + '</button>'; }).join('') + '</div><div id="pab">...</div></div>';
-    ({ pay: vPay, stmt: vStmt, subs: vSubs, plans: vPlans, tpl: vTpl, req: vReq, co: vCo, views: vViews, units: vUnits })[tab]();
+    ({ pay: vPay, stmt: vStmt, subs: vSubs, plans: vPlans, tpl: vTpl, req: vReq, co: vCo, views: vViews, units: vUnits, cat: vCat })[tab]();
   }
   function body(h) { var e = document.getElementById('pab'); if (e) e.innerHTML = h; }
   function box(h) { return '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:8px 0;font-size:13px">' + h + '</div>'; }
@@ -102,6 +102,46 @@
   window.unitEdit = function (pid, no, type) { var l = UL[pid] || []; var u = l.filter(function (x) { return x.no === no && x.type === type; })[0]; if (u) unitForm(pid, u); };
   window.unitDel = function (pid, type, no) { if (!confirm('حذف ' + ulab(type) + no + '؟ الحذف بينزل على التطبيق فوراً.')) return; rpc('admin_unit_delete', { p_project: pid, p_type: type, p_no: no }).then(function (r) { toast('اتحذفت — عدد الوحدات ' + (r && r.units)); vUnits(); }).catch(fail); };
   window.unitSet = function (pid, key, st) { rpc('admin_unit_status_set', { p_project: pid, p_key: key, p_status: st }).then(function () { toast('تم الحفظ'); vUnits(); }).catch(fail); };
+  /* ===== إدارة الأقسام (أنواع فورم أضف عقارك) ===== */
+  var CATL = { lands: 'أراضي', apartments: 'وحدات سكنية', compounds: 'كمبوندات', houses: 'منازل وبيوت', factories: 'مصانع ومخازن' };
+  var CAT = null;
+  function catSave(next) { CAT = next; rpc('admin_catalog_save', { p_tree: next }).then(function () { toast('تم الحفظ'); vCat(); }).catch(fail); }
+  function vCat() {
+    rpc('admin_catalog_get').then(function (t) {
+      CAT = (t && typeof t === 'object') ? t : {};
+      body(box('<b>إدارة الأقسام — الأنواع اللي بتظهر في فورم «أضف عقارك»</b><div style="font-size:11px;color:#64748b">أي تعديل هنا بينزل على التطبيق فوراً. المولات بتتدار من قسمها لوحده. القسم الجديد بيظهر بعد ما تضيف فيه نوع واحد على الأقل.</div>')
+        + Object.keys(CATL).map(function (cat) {
+            var subs = CAT[cat] || {}, names = Object.keys(subs);
+            return box('<b>' + CATL[cat] + '</b>'
+              + names.map(function (sub, si) {
+                  var items = subs[sub] || [];
+                  return '<div style="border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:4px"><b style="font-size:12px">' + esc(sub) + ' <span style="color:#64748b;font-weight:400">(' + items.length + ')</span></b>'
+                    + items.map(function (it, ix) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0;font-size:12px"><span>' + esc(it) + '</span><button onclick="catDel(\'' + cat + '\',' + si + ',' + ix + ')" style="' + BR + '">حذف</button></div>'; }).join('')
+                    + '<input id="ci_' + cat + '_' + si + '" placeholder="أضف نوع جديد هنا" style="' + I + '"><button onclick="catAdd(\'' + cat + '\',' + si + ')" style="' + B + '">إضافة</button></div>';
+                }).join('')
+              + '<div style="margin-top:6px"><input id="cs_' + cat + '" placeholder="اسم قسم (نوع) جديد" style="' + I + '"><button onclick="catAddSub(\'' + cat + '\')" style="' + B2 + '">إضافة قسم جديد</button></div>');
+          }).join(''));
+    }).catch(fail);
+  }
+  window.catAdd = function (cat, si) {
+    var sub = Object.keys(CAT[cat] || {})[si]; if (!sub) return;
+    var el = document.getElementById('ci_' + cat + '_' + si), v = el ? el.value.trim() : '';
+    if (!v) return;
+    if ((CAT[cat][sub] || []).indexOf(v) >= 0) { toast('موجود بالفعل'); return; }
+    CAT[cat][sub] = (CAT[cat][sub] || []).concat([v]); catSave(CAT);
+  };
+  window.catDel = function (cat, si, ix) {
+    var sub = Object.keys(CAT[cat] || {})[si]; if (!sub) return;
+    var arr = (CAT[cat][sub] || []).slice();
+    if (!confirm('حذف «' + arr[ix] + '» من «' + sub + '»؟')) return;
+    arr.splice(ix, 1); CAT[cat][sub] = arr; catSave(CAT);
+  };
+  window.catAddSub = function (cat) {
+    var el = document.getElementById('cs_' + cat), v = el ? el.value.trim() : '';
+    if (!v) return; CAT[cat] = CAT[cat] || {};
+    if (CAT[cat][v]) { toast('موجود بالفعل'); return; }
+    CAT[cat][v] = []; catSave(CAT);
+  };
   function vViews() {
     rpc('admin_views_ranking').then(function (d) {
       var P = (typeof properties !== 'undefined' ? properties : []), by = {}; P.forEach(function (p) { by[String(p.id)] = p; });
