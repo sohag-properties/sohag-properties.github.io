@@ -5115,7 +5115,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           id: 'sub-' + Date.now(),
           videoUrl: (document.getElementById('clientVideoUrl')?.value || '').trim(),
           ownerName: document.getElementById('clientOwnerName').value.trim(),
-          ownerPhone: `${document.getElementById('clientOwnerName').value.trim()} - ${document.getElementById('clientOwnerPhone').value.trim()}`,
+          ownerPhone: document.getElementById('clientOwnerPhone').value.trim(),
           category: cat,
           subcategory: sub,
           location: loc,
