@@ -392,6 +392,10 @@
       out.text = (ip ? 'ده تفاصيل العرض اللي حضرتك مهتم بيه:\n' + dt.join('\n') + '\n\n' : '')
         + 'بسجل طلبك دلوقتي، وفريق الأستاذ محمد هيتواصل معاك لتأكيد التفاصيل وترتيب المعاينة. تحب نظبط معاينة في أقرب وقت؟'
         + (state.haveContact || known.phone ? '' : (askContact() ? ' ' + askContact() : ''));
+      /* حماية من التكرار: نفس الجلسة + نفس العرض يتسجلوا مرة واحدة بس */
+      var _iKey = 'sohag_int_req_' + sessionId + '_' + (ip ? ip.id : String(known.interest || raw));
+      var _iDone = false; try { _iDone = LS.getItem(_iKey) === '1'; } catch (_) {}
+      if (!_iDone) {
       rpc('request_create', {
         p_session: sessionId,
         p_need: ip ? ip.title : (known.interest || raw),
@@ -404,9 +408,11 @@
         p_details: { source: 'chat_interest', property_id: ip ? ip.id : null, interest: known.interest || null }
       }).then(function (r) {
         var ok = r && !r.error && r.data;
+        if (ok) { try { LS.setItem(_iKey, '1'); } catch (_) {} }
         addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + ' ✅ فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
         scroll();
       });
+      }
       return out;
     }
 
