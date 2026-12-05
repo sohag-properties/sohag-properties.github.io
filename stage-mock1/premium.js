@@ -476,6 +476,8 @@
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
       h += '<div style="font-size:11.5px;color:#93a7c2;margin-top:6px">اضغط على أي ' + (pmBldg(hit.n, cls) ? 'عمارة' : 'قطعة') + ' جوه المنطقة لتفاصيلها</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>';
+      var _zd0 = ((D && D.zo) || []).filter(function (q) { return q.n === hit.n; })[0];
+      if (_zd0) h += pmCmpNavH(_zd0);
       document.getElementById('mInfo').innerHTML = h;
     }
     window.premSpotOff = function () { spotZ = null; sel = null; setLock(null); fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
@@ -1184,6 +1186,13 @@
     if (Math.abs(A) < 1e-9) return [la0, P[0][0]];
     return [(cy / (6 * A)) / ky, (cx / (6 * A)) / kx];
   }
+  /* 5 ديسمبر: زر ملاحة على كارت الكمبوند — الإحداثيات = centroid المضلع المسجل في الكاد، مفيش رقم مخترع */
+  function pmCmpNavH(z) {
+    if (!SHOW_NAV || !z || !z.P || z.P.length < 3 || pmGroupOf(z.n) !== 'compounds') return '';
+    var c = pmPolyCentroid(z.P);
+    return '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + c[0] + ',' + c[1] + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:8px">الملاحة إلى الكمبوند 📍</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + c[0] + ',' + c[1] + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a>';
+  }
   window.pmCmpSvg = function (z) {
     var P = z.P, i, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
@@ -1272,7 +1281,6 @@
       (POLY ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:8px;line-height:1.7">المضلع الملون = حدود المشروع من الكاد</div>' + ((POLY.a && POLY.a > 0) ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المساحة الرسمية: <span dir="ltr" style="display:inline-block;font-weight:800;color:#e8c658">' + Number(POLY.a).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</span> م² — من ملف الكاد</div>' : '') : '') +
       '<a target="_blank" rel="noopener" href="' + navUrl + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:10px">الملاحة إلى الكمبوند 📍</a>' +
       '<a target="_blank" rel="noopener" href="' + openUrl + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:8px">فتح في خرائط جوجل</a>' +
-      (POLY ? '<button type="button" onclick="premGoZone(0,\'' + String(raw).replace(/'/g, '') + '\')" style="' + B2 + ';width:100%;margin-top:8px">اعرضه على خريطة المدينة</button>' : '') +
       '</div>' + descH + galH, 'كمبوند ' + nm);
     /* v234: لو خريطة جوجل ما حمّلتش خلال ٥ ثواني، الصندوق يتشال خالص (كان بيظهر مستطيل غامق فاضي) — أزرار الملاحة وفتح الخرائط بتفضل زي ما هي */
     if (!POLY) setTimeout(function () { try { var f = document.getElementById('pmCmpMapF'); if (!f) return; if (f.getAttribute('data-ok') !== '1') { var b = document.getElementById('pmCmpMapBox'); if (b) b.parentNode.removeChild(b); } } catch (e) { } }, 5000);
@@ -1325,7 +1333,7 @@
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(z.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
       var st = unnamed ? '<div style="color:#ffb27d;font-size:11px;margin-top:4px;font-weight:800">اسمه وبياناته مستنية تأكيد المالك</div>' : (z.u ? '<div style="color:#ff9a4d;font-size:11px;margin-top:4px">؟ الحدود غير مؤكدة</div>' : '');
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="window.pmCmpOpen(\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>') + '</div>';
+      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div>';
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
@@ -1549,7 +1557,7 @@
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(zd.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(zd.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; _h += pmCmpNavH(zd); mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
