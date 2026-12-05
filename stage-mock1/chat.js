@@ -61,7 +61,7 @@
   /* ===== أدوات اللغة العربية ===== */
   function norm(s) {
     s = String(s || '').toLowerCase();
-    s = s.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
     s = s.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); });
     return s;
   }
@@ -91,7 +91,16 @@
     var m = t.match(/مجاور[هة]?\s*(\d+)/); if (m) return 'مجاوره ' + m[1];
     return null;
   }
-  function parsePhone(t) { var m = norm(t).match(/(?:\+?20|0)?1[0125]\d{8}/); return m ? ('0' + m[0].replace(/^\+?20/, '').replace(/^0/, '')) : null; }
+  function parsePhone(t) {
+    var s = String(t || '')
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+      .replace(/[^\d+]/g, '');
+    var m = s.match(/(?:\+?20|0020|0)?1[0125]\d{8}/);
+    if (!m) return null;
+    var d = m[0].replace(/^\+?20/, '').replace(/^0020/, '').replace(/^0/, '');
+    return d.length === 10 ? '0' + d : null;
+  }
   function money(n) { return fmt(n) + ' ج.م'; }
 
   /* ===== بيانات العروض (للعرض العام فقط، بدون الرقم السري ولا رقم المالك) ===== */

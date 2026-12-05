@@ -61,7 +61,7 @@
   /* ===== أدوات اللغة العربية ===== */
   function norm(s) {
     s = String(s || '').toLowerCase();
-    s = s.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
     s = s.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); });
     return s;
   }
@@ -91,7 +91,16 @@
     var m = t.match(/مجاور[هة]?\s*(\d+)/); if (m) return 'مجاوره ' + m[1];
     return null;
   }
-  function parsePhone(t) { var m = norm(t).match(/(?:\+?20|0)?1[0125]\d{8}/); return m ? ('0' + m[0].replace(/^\+?20/, '').replace(/^0/, '')) : null; }
+  function parsePhone(t) {
+    var s = String(t || '')
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+      .replace(/[^\d+]/g, '');
+    var m = s.match(/(?:\+?20|0020|0)?1[0125]\d{8}/);
+    if (!m) return null;
+    var d = m[0].replace(/^\+?20/, '').replace(/^0020/, '').replace(/^0/, '');
+    return d.length === 10 ? '0' + d : null;
+  }
   function money(n) { return fmt(n) + ' ج.م'; }
 
   /* ===== بيانات العروض (للعرض العام فقط، بدون الرقم السري ولا رقم المالك) ===== */
@@ -158,12 +167,20 @@
     return !!(known.name || known.phone || known.need || known.budget || known.area || known.interest || known.claimed || state.haveContact || state.reqSent);
   }
   /* يسأل بس عن اللي لسه ناقص، مش عن حاجة يعرفها */
+  function askName() { return 'اتشرف بالاسم 🌹 ممكن أعرف اسم حضرتك؟'; }
+  function askPhone() { return 'لو حابب أرد عليك على واتساب، ممكن تسجل رقم تليفونك.'; }
+  function askContact() {
+    if (!known.name) { state.awaitName = true; return askName(); }
+    if (!known.phone && !state.haveContact) return askPhone();
+    return '';
+  }
   function askMissing() {
     var parts = [];
     if (!known.need) parts.push('إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، فيلا، محل)');
     if (!known.budget) parts.push('ميزانيتك تقريباً كام');
     if (parts.length) return 'قولي ' + parts.join(' و') + ' وأنا أدورلك.';
-    if (!state.haveContact) return 'ابعتلي اسمك ورقم موبايلك علشان فريق الأستاذ محمد يتواصل معاك.';
+    var c = askContact();
+    if (c) return c;
     return 'أقدر أساعدك في حاجة تانية؟';
   }
   function detectName(raw) {
@@ -215,7 +232,7 @@
     rpc('chat_start', { p_session: sessionId, p_visitor: visitorId, p_name: null, p_phone: null });
   }
 
-  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. قولي إنت محتاج إيه (أرض، شقة، كمبوند، محل...) وميزانيتك تقريباً، وأنا أعرضلك المتاح عندنا.\nوعلشان نسجل بياناتك من الأول: ابعتلي اسمك ورقم موبايلك مع طلبك ✍️';
+  var GREET = 'أهلاً بيك في عروض سوهاج الجديدة 👋\nأنا المساعد الذكي بتاع الأستاذ محمد علي أبوالحمد. تقدر تسألني عن أي حاجة في التطبيق (الخريطة التفاعلية، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية) أو عن عقار. إنت محتاج إيه؟';
 
   function openChat() {
     el.panel.classList.add('open'); el.tease.style.display = 'none';
@@ -253,7 +270,7 @@
     c = c.replace(/\s*(يا فندم|يا باشا|يا باش|يا هندسه|يا استاذ|يا معلم|يا غالي|جدا|اوي|كتير|ليك|لك|ليكم|لكم|بجد|والله|يارب|ي)(?=\s|$)/g, '').trim();
     var done = state.haveContact;
     var closing = 'العفو يا فندم 🌹 فريق الأستاذ محمد هيتواصل معاك قريب على رقمك. ولو احتجت أي حاجة تانية أنا موجود.';
-    var nocontact = 'العفو يا فندم 🌹 لو حابب فريقنا يتواصل معاك ابعتلي اسمك ورقم موبايلك، وأي وقت تحتاج عقار تاني قولي.';
+    var nocontact = 'العفو يا فندم 🌹 ' + (askContact() || 'أي وقت تحتاج عقار تاني قولي.');
     if (/^(شكرا|شكرا ليك|شكرا جزيلا|الف شكر|الف شكرا|متشكر|متشكره|مشكور|تسلم|تسلمي|تسلم ايدك|يسلمو|يسلموا|ميرسي|thanks|thank you|thx)( .*)?$/.test(c) && c.split(' ').length <= 5) return done ? closing : (state.reqSent ? nocontact : 'العفو يا فندم 🌹 أنا في خدمتك. ' + askMissing());
     if (/^(مع السلامه|باي|bye|في امان الله|الي اللقاء|تصبح علي خير|سلام|سلامو عليكو|سلام عليكم ورحمه الله|مع السلامه يا فندم)$/.test(c)) {
       if (c === 'سلام' && !done) return 'أهلاً بيك! ' + askMissing();
@@ -265,7 +282,7 @@
       if (/ازيك|عامل ايه|اخبار/.test(c)) return 'الحمد لله تمام، تسلم 🌹 ' + (done ? 'أقدر أساعدك في حاجة؟' : askMissing());
       return 'أهلاً بيك يا فندم 👋 ' + (done ? 'أقدر أساعدك في حاجة تانية؟' : askMissing());
     }
-    if (/^(تمام|تمام كده|تمام الحمد لله|ماشي|ماشي كده|اوكي|اوكيه|اوك|اوكي تمام|ok|okay|حاضر|طيب|حلو|جميل|كويس|ممتاز|الحمد لله)$/.test(c)) return done ? 'تمام يا فندم 👌 فريق الأستاذ محمد هيتواصل معاك قريب.' : (state.reqSent ? 'تمام يا فندم 👌 ابعتلي اسمك ورقم موبايلك علشان فريقنا يتواصل معاك.' : 'تمام يا فندم 👌 ' + askMissing());
+    if (/^(تمام|تمام كده|تمام الحمد لله|ماشي|ماشي كده|اوكي|اوكيه|اوك|اوكي تمام|ok|okay|حاضر|طيب|حلو|جميل|كويس|ممتاز|الحمد لله)$/.test(c)) return done ? 'تمام يا فندم 👌 فريق الأستاذ محمد هيتواصل معاك قريب.' : (state.reqSent ? 'تمام يا فندم 👌 ' + (askContact() || 'فريقنا هيتواصل معاك.') : 'تمام يا فندم 👌 ' + askMissing());
     if (/^(ايوه|ايوا|ايوه يا فندم|اه|ااه|اها|ايو|ايوة|نعم|اجل|اكيد|طبعا|يب|ايه ده|اه طبعا)$/.test(c)) return done ? 'تمام يا فندم 👌 فريق الأستاذ محمد هيتواصل معاك قريب، وأقدر أساعدك في حاجة تانية؟' : 'تمام 👌 ' + askMissing();
     if (/^(لا|لأ|لاء|لاا|لا شكرا|لا خلاص|لا تمام|مش دلوقتي|خلاص|كده تمام|لا كده تمام)$/.test(c)) return done ? 'ولا يهمك يا فندم 🌹 فريق الأستاذ محمد هيتواصل معاك على رقمك، وأي وقت تحتاج حاجة أنا موجود.' : 'ولا يهمك يا فندم 🌹 أي وقت تحتاج عقار قولي وأنا أدورلك.';
     return null;
@@ -273,6 +290,31 @@
 
   function respond(raw, phone, forceAgent) {
     var t = norm(raw), out = { text: '', cards: [], needsAgent: !!forceAgent };
+
+    /* v13: أسئلة استخدام التطبيق — بتتجاوب الأول وقبل أي فلترة بيع، ومن غير ما نطلب بيانات */
+    var APP_HELP = [
+      { re: /(الخريطه التفاعليه|خريطه المدينه|الخريطه|خريطه|map)/,
+        a: 'في التطبيق خريطتين مختلفتين: (١) تاب «خريطة المدينة» فوق في الشاشة الرئيسية — دي الخريطة العادية لكل المدينة بمناطقها وقطعها، ومفتوحة للكل. (٢) خريطة القطع والموقع بالرقم موجودة جوه قسم «الخدمات الذهبية» («الخريطة المتطورة» و«تحديد موقع أي قطعة بالرقم والمنطقة») ودي للمشتركين. لو قصدك الخريطة العادية: دوس تاب «خريطة المدينة» فوق.' },
+      { re: /(الشركات داخل المدينه|الشركات|شركات|شركه)/,
+        a: 'من زر «🏢 الشركات داخل المدينة» فوق، هتلاقي الشركات ومشروعاتها.' },
+      { re: /(تقسيط|اقساط|بالاقساط|مقدم)/,
+        a: 'قسم «الوحدات السكنية بالتقسيط» فيه الوحدات بمقدم وأقساط.' },
+      { re: /(سوق الجمله|الجمله)/,
+        a: 'قسم «سوق الجملة».' },
+      { re: /(الخدمات الذهبيه|خدمات ذهبيه)/,
+        a: 'قسم «الخدمات الذهبية» للوحدات والقطع المميزة.' },
+      { re: /(اضف عقار|اضيف عقار|اعرض عقاري|عرض عقاري|ارفع عقار|اعرض وحدتي|اعرض ارضي)/,
+        a: 'من زر «أضف عقارك» تقدر ترفع عقارك بالصور والسعر، وفريقنا بيراجعه قبل النشر.' },
+      { re: /(ازاي استخدم|ازاى استخدم|ازاي اتعامل|مش عارف استخدم|مش فاهم التطبيق|طريقه الاستخدام|فين الاقي|فين اجيب|ازاي اجيب|ازاي اوصل|فين)/,
+        a: 'تحت أمرك 🙂 التطبيق فيه: «خريطة المدينة» للخريطة التفاعلية، «الشركات داخل المدينة» للشركات ومشروعاتها، «الوحدات السكنية بالتقسيط»، «سوق الجملة»، «الخدمات الذهبية»، وزر «أضف عقارك» لو عايز تعرض عقارك. قولي إنت عايز توصل لإيه بالظبط وأنا أدلك.' }
+    ];
+    var _hasBuySignal = !!(detectCat(t) || parseBudget(t) || parseArea(t));
+    for (var _hi = 0; _hi < APP_HELP.length; _hi++) {
+      if (APP_HELP[_hi].re.test(t)) {
+        if (_hasBuySignal) break;
+        setUnclear(0); out.needsAgent = false; out.text = APP_HELP[_hi].a + (askContact() ? '\n' + askContact() : ''); return out;
+      }
+    }
 
     /* رقم موبايل في الرسالة: تسجيل وتأكيد */
     if (phone) {
@@ -285,7 +327,7 @@
         ? 'تمام يا فندم، وصلني الرقم (' + phone + ') للمطابقة مع اللي مسجل عندنا' + (known.name ? ' باسم ' + known.name : '') + ' ✅ فريق الأستاذ محمد هيتواصل معاك في أقرب وقت.'
         : 'تمام، سجلت رقمك (' + phone + '). هيتواصل معاك حد من فريق الأستاذ محمد في أقرب وقت.';
       known.claimed = false; saveKnown();
-      if (!known.name) { state.awaitName = true; out.text += '\nوقولي اسمك علشان نسجل بياناتك كاملة ✍️'; }
+      if (!known.name) { state.awaitName = true; out.text += '\n' + askName(); }
       return out;
     }
 
@@ -295,12 +337,12 @@
       var nmA = detectName(raw);
       if (!nmA) {
         var cand = String(raw).trim();
-        if (/^[^\d،,.!?؟]{2,40}$/.test(cand) && !detectCat(t) && !/(مش|لأ|لا|انسى|مسجل|متسجل|موجود)/.test(t)) nmA = cand;
+        if (/^[\u0600-\u06FF\s]{2,25}$/.test(cand) && cand.split(/\s+/).length <= 3 && !detectCat(t) && !/(ازاي|ازاى|فين|كام|عايز|عاوز|محتاج|ممكن|ليه|امتي|ايه|مش|لأ|لا|انسى|مسجل|متسجل|موجود|خريطه|شركات|تقسيط|تطبيق|خدمات|جمله)/.test(t)) nmA = cand;
       }
       if (nmA) {
         known.name = nmA; saveKnown(); setUnclear(0);
-        out.needsAgent = true;
-        out.text = 'تشرفنا يا فندم ' + nmA + ' ✅ سجلت اسمك مع رقمك (' + (known.phone || '') + ') وفريق الأستاذ محمد هيتواصل معاك في أقرب وقت.';
+        out.needsAgent = false;
+        out.text = 'تشرفنا يا فندم ' + nmA + ' 🌹 ' + (known.need ? 'أقدر أساعدك في حاجة تانية؟' : 'إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، محل)؟') + (known.phone ? '' : '\n' + askPhone());
         return out;
       }
     }
@@ -319,7 +361,7 @@
       if (state.haveContact || known.phone) {
         out.text = 'تمام يا فندم، سجلت اهتمامك بـ"' + (known.interest || 'العرض ده') + '" وبياناتك موجودة عندنا ✅ فريق الأستاذ محمد هيكلمك على رقمك لتأكيد التفاصيل والمعاينة.';
       } else {
-        out.text = 'ممتاز! اهتمامك بـ"' + (known.interest || 'العرض ده') + '" اتسجل ✍️ باقي خطوة واحدة بس: ابعتلي اسمك ورقم موبايلك وهيتواصل معاك فريق الأستاذ محمد لترتيب المعاينة.';
+        out.text = 'ممتاز! اهتمامك بـ"' + (known.interest || 'العرض ده') + '" اتسجل ✍️' + (askContact() ? ' ' + askContact() : ' وفريق الأستاذ محمد هيتواصل معاك لترتيب المعاينة.');
       }
       return out;
     }
@@ -328,11 +370,11 @@
     if (/(حمل|تحميل|نزل|تنزيل|انزل|ثبت|تثبيت|download|install|اب ستور|بلاي ستور|play store|app store|appstore)/.test(t) && /(تطبيق|ابلكيش|برنامج|app|ستور|store|ايفون|iphone|اندرويد|android|ابل)/.test(t) || /(تطبيق|ابلكيش)/.test(t)) {
       setUnclear(0); out.needsAgent = false;
       var ios = /(ايفون|iphone|ابل|ios|ايباد|ipad)/.test(t), andr = /(اندرويد|android|سامسونج|اوبو|شاومي)/.test(t);
-      var LINK = 'https://sohag-properties.github.io/go/';
+      var LINK = 'https://sohag-properties.github.io/download/';
       var head = 'الخدمة شغالة من الموقع على المتصفح، ولسه مفيش تطبيق منفصل على متجر آيفون أو أندرويد 🙌 بس تقدر تثبته على موبايلك زي أي تطبيق وبيفتح بأيقونة.\n';
       var IOS = 'على الآيفون: افتح الرابط في Safari ← دوس زرار المشاركة (Share) ← "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).';
       var AND = 'على الأندرويد: افتح الرابط في Chrome ← قايمة المتصفح (النقط التلاتة) ← "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق" (Install).';
-      out.text = head + (ios && !andr ? IOS : andr && !ios ? AND : IOS + '\n' + AND) + '\nالرابط: ' + LINK;
+      out.text = head + (ios && !andr ? IOS : andr && !ios ? AND : IOS + '\n' + AND) + '\nالرابط: ' + LINK + (askContact() ? '\n' + askContact() : '');
       return out;
     }
 
@@ -346,7 +388,7 @@
         out.text = 'موجودين يا فندم ✅ ' + (known.name ? 'اسمك (' + known.name + ') ' : '') + (known.phone ? 'ورقمك (' + known.phone + ') ' : '') + 'مسجلين عندنا وهنكمل بيهم. فريق الأستاذ محمد هيتواصل معاك قريب.';
       } else {
         known.claimed = true; saveKnown();
-        out.text = 'تمام يا فندم. علشان نتأكد من تسجيلك، ابعتلي رقم الموبايل اللي اتسجلت بيه (ولو اسمك كمان يبقى أحسن) وهطابقه عندنا فوراً.';
+        out.text = 'تمام يا فندم. علشان نتأكد من تسجيلك، ابعتلي رقم الموبايل اللي اتسجلت بيه وهطابقه عندنا فوراً.';
       }
       return out;
     }
@@ -359,7 +401,7 @@
     if (/(اكلم|كلمني|اتصال|رقم الاستاذ|رقم المالك|تواصل|معاينه|اعاين|اشوف الوحده|حجز|اتفاق|تفاوض|خصم|اخر سعر|اقل سعر|اسيب رقمي)/.test(t)) {
       out.needsAgent = true;
       if (state.haveContact || known.phone) out.text = 'تمام يا فندم، بلغت فريق الأستاذ محمد وهيتواصلوا معاك على رقمك المسجل (' + (known.phone || '') + ') في أقرب وقت.';
-      else out.text = 'تمام، هبلغ فريق الأستاذ محمد. ابعتلي اسمك ورقم موبايلك وهيتواصلوا معاك.' + (known.interest ? ' وسجلت إن العرض اللي يهمك هو "' + known.interest + '".' : (known.need ? ' وسجلت إنك مهتم بـ' + (known.needLabel || '') + '.' : ''));
+      else out.text = 'تمام، هبلغ فريق الأستاذ محمد. ' + (askContact() || 'هيتواصلوا معاك في أقرب وقت.') + (known.interest ? ' وسجلت إن العرض اللي يهمك هو "' + known.interest + '".' : (known.need ? ' وسجلت إنك مهتم بـ' + (known.needLabel || '') + '.' : ''));
       return out;
     }
 
@@ -417,10 +459,13 @@
     if (!intent) {
       out.needsAgent = true;
       /* أي رسالة مش واضحة والجلسة ليها سياق: تحويل للفريق من غير ما نرجع نسأل من الأول */
-      if (hasContext()) { out.text = HOLD; return out; }
+      out.needsAgent = false;
+      var cc = askContact();
+      out.text = 'تحت أمرك 🙂 ' + (known.need ? 'تحب أدورلك على ' + known.need + ' ولا في حاجة تانية في التطبيق؟' : 'قولي إنت عايز إيه بالظبط: عقار معين (أرض، شقة، كمبوند، محل) ولا حاجة في التطبيق (الخريطة، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية)؟') + (cc ? '\n' + cc : '');
+      return out;
       var n = getUnclear() + 1; setUnclear(n);
-      if (n === 1) { out.needsAgent = false; out.text = 'مش متأكد إني فهمت طلبك كويس. ' + askMissing() + ' ولو حابب تكلم حد من الفريق ابعتلي رقمك.'; }
-      else if (n === 2) out.text = HOLD;
+      if (n === 1) { out.needsAgent = false; out.text = 'تحت أمرك 🙂 قولي إنت عايز تعرف إيه بالظبط: عقار معين، ولا حاجة في التطبيق (الخريطة، الشركات، التقسيط، سوق الجملة، الخدمات الذهبية)؟' + (askContact() ? '\n' + askContact() : ''); }
+      else if (n === 2) out.text = 'أنا معاك 🙂 قولي بالظبط عايز تعرف إيه وأنا أجاوبك على طول.';
       else out.text = 'رسالتك وصلت لفريق الأستاذ محمد وهيرد عليك هنا قريب 🙏';
       return out;
     }
@@ -438,7 +483,7 @@
     var desc = [q.cat ? q.cat[1] : '', q.loc || known.loc || '', q.area || known.area ? 'حوالي ' + (q.area || known.area) + ' م²' : '', q.budget || known.budget ? 'ميزانية ' + money(q.budget || known.budget) : ''].filter(Boolean).join(' - ');
     out.text = 'الطلب ده (' + (desc || raw.slice(0, 60)) + ') مش متوفر في عروضنا حالياً بالمواصفات دي بالظبط.' + (near.length ? ' دي أقرب عروض عندنا للمقارنة.' : '')
       + '\nسجلت طلبك وهندور لك عليه من برّه ونرجعلك بالمتاح.'
-      + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ابعتلي اسمك ورقم موبايلك علشان نبلغك أول ما نلاقي.');
+      + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ' + (askContact() || 'ابعتلي طلبك وأنا أبلغك أول ما نلاقي.'));
     if (!state.reqSent || true) {
       rpc('request_create', { p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
       state.reqSent = true; lset('sohag_chat_reqsent', '1');
