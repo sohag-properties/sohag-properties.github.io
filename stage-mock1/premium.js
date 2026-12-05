@@ -900,7 +900,21 @@
   window.premGateIn = function () {
     window.premSnd('gateopen');
     window.premSnd('vip');
-    premCats();
+    /* v240: البوابة مش بتفتح من غير جلسة سارية — التوكن بيتأكد من السيرفر قبل أي محتوى */
+    var _g = null;
+    try { _g = localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok'); } catch (e) { }
+    if (!_g) { landing(); return; }
+    tok = _g;
+    rpc('prem_me', { p_token: tok }).then(function (m) {
+      me = m;
+      try { offset = new Date((m && m.server_now) || Date.now()).getTime() - Date.now(); } catch (e) { }
+      try { localStorage.setItem('prem_tok', tok); } catch (e) { }
+      dash();
+    }).catch(function () {
+      tok = null; me = null;
+      try { localStorage.removeItem('prem_tok'); sessionStorage.removeItem('prem_tok'); } catch (e) { }
+      landing(); msg('سجّل دخول الأول');
+    });
     var d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:10002;pointer-events:none;display:flex';
     d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorL 1s .05s cubic-bezier(.7,0,.3,1) forwards"></div>' +
