@@ -1047,6 +1047,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
                 <option value="مجاورة 15">مجاورة 15 — متميز تحت الترفيق (600م)</option>
                 <option value="مجاورة 16">مجاورة 16 — متميز تحت الترفيق (600م)</option>
                 <option value="مجاورة 17">مجاورة 17 — متميز تحت الترفيق (600م)</option>
+                <option value="مجاورة 36">مجاورة 36 — متميز تحت الترفيق (500م)</option>
                 <option value="مجاورة 37">مجاورة 37 — متميز تحت الترفيق (500م)</option>
                 <option value="مجاورة 38">مجاورة 38 — متميز تحت الترفيق (500م)</option>
                 <option value="مجاورة 39">مجاورة 39 — متميز تحت الترفيق (500م)</option>
@@ -1579,6 +1580,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
                 <option value="مجاورة 15">مجاورة 15 (600م)</option>
                 <option value="مجاورة 16">مجاورة 16 (600م)</option>
                 <option value="مجاورة 17">مجاورة 17 (600م)</option>
+                <option value="مجاورة 36">مجاورة 36 (500م)</option>
                 <option value="مجاورة 37">مجاورة 37 (500م)</option>
                 <option value="مجاورة 38">مجاورة 38 (500م)</option>
                 <option value="مجاورة 39">مجاورة 39 (500م)</option>
@@ -2269,10 +2271,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       "مجاورة 15": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
       "مجاورة 16": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
       "مجاورة 17": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
-      "مجاورة 18": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
-      "مجاورة 19": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
-      "مجاورة 20": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
-      "مجاورة 21": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
+      "مجاورة 18": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
+      "مجاورة 19": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
+      "مجاورة 20": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
+      "مجاورة 21": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
       "الحي الثامن - منطقة A": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
       "الحي الثامن - منطقة B": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
       "الحي الثامن - منطقة C": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
@@ -2302,7 +2304,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     for (let m = 26; m <= 35; m++) {
       LOCATION_META[`مجاورة ${m}`] = { area: 276, hint: "إسكان اجتماعي ومتوسط — مساحة 276م | مرفقة | خالصة الأقساط", nonServiced4Inst: false };
     }
-    for (let m = 37; m <= 44; m++) {
+    for (let m = 36; m <= 44; m++) {
       LOCATION_META[`مجاورة ${m}`] = { area: 500, hint: "أراضي متميز تحت الترفيق — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true };
     }
 
@@ -2493,7 +2495,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const savedTheme = localStorage.getItem('abuelhamd_app_theme') || (localStorage.getItem('abuelhamd_dark_mode') === 'true' ? 'dark' : 'light');
       applyAppTheme(savedTheme);
     }
-    for (let m = 37; m <= 44; m++) {
+    for (let m = 36; m <= 44; m++) {
       LOCATION_META[`مجاورة ${m}`] = { area: 500, hint: "أراضي متميز تحت الترفيق — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true };
     }
 
@@ -2507,7 +2509,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           ],
           "أراضي متميز — غير مرفقة / تحت الترفيق": [
             "مجاورة 11", "مجاورة 12", "مجاورة 13", "مجاورة 14", "مجاورة 15", "مجاورة 16", "مجاورة 17",
-            "مجاورة 37", "مجاورة 38", "مجاورة 39", "مجاورة 40", "مجاورة 41", "مجاورة 42", "مجاورة 43", "مجاورة 44"
+            "مجاورة 36", "مجاورة 37", "مجاورة 38", "مجاورة 39", "مجاورة 40", "مجاورة 41", "مجاورة 42", "مجاورة 43", "مجاورة 44"
           ],
           "أراضي بيت الوطن — أكثر تميزاً": [
             "مجاورة 18", "مجاورة 19", "مجاورة 20", "مجاورة 21"
@@ -6622,7 +6624,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=242"></script>
+<script src="premium.js?v=243"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}

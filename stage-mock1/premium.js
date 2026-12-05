@@ -937,8 +937,8 @@
     prime_plus: { t: 'أراضي أكثر تميزا', d: 'النخيل وبيت الوطن وأمثالها', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزا' },
     villas_srv: { t: 'فيلات متميز — مرفق', d: 'مجاورات الفيلات المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'فيلات متميز مرفق' },
     villas_unsrv: { t: 'فيلات متميز — غير مرفق', d: 'تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'تحت الترفيق' },
-    mid_srv: { t: 'إسكان اجتماعي ومتوسط — مرفق', d: 'مجاورات المتوسط والاجتماعي المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l7-6 7 6"/><path d="M5 11v8h10v-8"/><path d="M15 19h6v-7l-4-3"/><path d="M8 19v-4h4v4"/></svg>', rt: 'اجتماعي ومتوسط مرفق' },
-    mid_unsrv: { t: 'إسكان اجتماعي ومتوسط — غير مرفق', d: 'مجاورات المتوسط والاجتماعي', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l6-5 6 5"/><path d="M4 12v7h8v-7"/><path d="M12 19h10v-8l-5-4-5 4"/><path d="M17 7V4" stroke-dasharray="2 2"/></svg>', rt: 'متوسط غير مرفق' },
+    mid_srv: { t: 'متوسط واجتماعي — مرفق', d: 'مجاورات المتوسط والاجتماعي المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l7-6 7 6"/><path d="M5 11v8h10v-8"/><path d="M15 19h6v-7l-4-3"/><path d="M8 19v-4h4v4"/></svg>', rt: 'اجتماعي ومتوسط مرفق' },
+    mid_unsrv: { t: 'إسكان متوسط — غير مرفق', d: 'مجاورات الإسكان المتوسط تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l6-5 6 5"/><path d="M4 12v7h8v-7"/><path d="M12 19h10v-8l-5-4-5 4"/><path d="M17 7V4" stroke-dasharray="2 2"/></svg>', rt: 'متوسط غير مرفق' },
     soc_build: { t: 'وحدات الإسكان الاجتماعي', d: 'عمارات الإسكان الاجتماعي مرتبة من مدخل المدينة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="17" rx="1"/><path d="M14 9h6v12M14 21h-2"/><path d="M7 8h2M11 8h0M7 12h2M7 16h2M17 13h1.5M17 17h1.5"/></svg>', rt: 'إسكان اجتماعي' },
     soc_homes: { t: 'منازل الإسكان الاجتماعي', d: 'اجتماعي أول وثاني وثالث', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l5-4 5 4"/><path d="M5 11v8h6v-8"/><path d="M13 12l4-3.2L21 12"/><path d="M15 11v8h5v-8"/></svg>', rt: 'منازل اجتماعي' },
     family: { t: 'منازل إسكان عائلي', d: 'العائلي الأول والعائلي الثاني', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M9 19v-4h6v4"/></svg>', rt: 'منازل عائلي' },
@@ -969,10 +969,10 @@
     if (/ديارنا/.test(n)) return 'prem_housing';
     if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا/.test(n)) return 'soc_build';
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
-    if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
-    if (z && z >= 18 && z <= 20) return 'prime_plus';
-    if (z === 36) return 'soc_build'; /* المالك ٤ ديسمبر: مجاورة ٣٦ = إسكان اجتماعي عمارات، مكانها كارت المنازل والبيوت بأرقام العمارات بس */
-    if (z && (z === 21 || z === 22 || z === 23 || z === 24 || z === 25 || (z >= 45 && z <= 49))) return 'mid_unsrv';
+    if (z && ((z >= 11 && z <= 17) || (z >= 36 && z <= 44))) return 'villas_unsrv';
+    if (z && z >= 18 && z <= 21) return 'prime_plus';
+    /* 5 Dec 7:24pm owner rule: majawara 36 = premium non-serviced (villas_unsrv) */
+    if (z && (z === 22 || z === 23 || z === 24 || z === 25 || (z >= 45 && z <= 49))) return 'mid_unsrv';
     if (z && z >= 26 && z <= 35) return 'mid_srv';
     if (z) return 'other';
     if (/كمبوند|ريتاج|مدينة بي جاردن/.test(n)) return 'compounds';
