@@ -102,7 +102,7 @@
     return ' • مقدم ' + pc + '%: ' + dn.toLocaleString('en-US') + ' ج • ' + afreqLbl(plan.freq) + ' (' + n + '): ' + inst.toLocaleString('en-US') + ' ج';
   }
   function vUnits() {
-    Promise.all([rpc('admin_units_list'), rpc('admin_project_plans')]).then(function (rr) {
+    Promise.all([rpc('admin_units_list'), rpc('admin_project_plans').catch(function () { return []; })]).then(function (rr) {
       var l = rr[0], pls = rr[1] || []; PL = {}; pls.forEach(function (x) { PL[x.project] = x.plan; });
       body(box('<b>الوحدات: إضافة وتعديل وحذف وحالة الحجز</b><div style="font-size:11px;color:#64748b">أي تغيير هنا بينزل على التطبيق فوراً. الحالة (مباع/محجوز) بتظهر شارة على كارت الوحدة للزوار، وزر «احجز الان» بيفضل شغال.</div>') + l.map(function (p) {
         var c = { reserved: 0, sold: 0 }; p.units.forEach(function (u) { if (u.status) c[u.status]++; }); UL[p.project] = p.units;
