@@ -1551,6 +1551,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="commercial">الوحدات التجارية والإدارية</option>
               <option value="malls">المولات التجارية</option>
               <option value="factories">المصانع والمخازن</option>
+              <option value="wholesale">سوق الجملة</option>
             </select>
           </div>
           <div>
@@ -1564,6 +1565,52 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           </div>
         </div>
 
+        <!-- سوق الجملة: إضافة من العميل — بتروح wholesale_submit وقيد المراجعة (قرار المالك ٦ ديسمبر) -->
+        <div id="clientWholesaleSection" class="hidden bg-amber-50/80 border-2 border-amber-400 p-3.5 rounded-2xl space-y-3">
+          <div class="text-xs font-black text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-store"></i> بيانات سوق الجملة</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">النوع *</label>
+              <select id="clientWsKind" onchange="clientWsKindChange()" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+                <option value="shop">محل</option>
+                <option value="fridge">تلاجة</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">المول (لو جوه مول)</label>
+              <input type="text" id="clientWsMall" placeholder="اسم المول — اختياري" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">رقم الوحدة / المحل *</label>
+              <input type="text" id="clientWsNum" inputmode="numeric" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">المساحة (م²) *</label>
+              <input type="text" id="clientWsArea" inputmode="decimal" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">النشاط</label>
+              <input type="text" id="clientWsAct" placeholder="فاكهة / كافيه / هايبر ماركت" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">السعر المطلوب (ج.م) *</label>
+              <input type="text" id="clientWsPrice" inputmode="numeric" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div id="clientWsFinWrap">
+              <label class="block text-xs font-black text-slate-700 mb-1">التشطيب</label>
+              <select id="clientWsFin" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+                <option value="1">متشطب</option>
+                <option value="0">غير متشطب</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">وصف الإعلان</label>
+            <textarea id="clientWsDesc" rows="2" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold"></textarea>
+          </div>
+          <div id="clientWsErr" class="hidden text-[11px] font-black text-red-700"></div>
+          <div class="text-[11px] font-black text-amber-900">الإعلان هيتراجع من الإدارة قبل النشر.</div>
+        </div>
         <div id="clientLocationHint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl"></div>
         <div id="clientPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
           <label class="block text-[11px] font-black text-amber-900">نوع القطعة (مجاورات ٢٦ إلى ٣٥) *</label>
@@ -4842,12 +4889,53 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
+    /* سوق الجملة — إضافة العميل: بتروح wholesale_submit وقيد المراجعة (قرار المالك ٦ ديسمبر) */
+    function clientWsKindChange() {
+      const k = (document.getElementById('clientWsKind') || {}).value;
+      const fin = document.getElementById('clientWsFinWrap');
+      if (fin) fin.classList.toggle('hidden', k === 'shop');
+      const act = document.getElementById('clientWsAct');
+      if (act) act.placeholder = k === 'shop' ? 'فاكهة / كافيه / هايبر ماركت' : 'نوع النشاط داخل التلاجة';
+    }
+    function clientWsNumVal(id) {
+      const el = document.getElementById(id);
+      const v = String((el && el.value) || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[^0-9.]/g, '');
+      return v ? Number(v) : null;
+    }
+    async function submitClientWholesale() {
+      const kind = (document.getElementById('clientWsKind') || {}).value || 'shop';
+      const num = String((document.getElementById('clientWsNum') || {}).value || '').trim();
+      const area = clientWsNumVal('clientWsArea');
+      const price = clientWsNumVal('clientWsPrice');
+      const mallName = String((document.getElementById('clientWsMall') || {}).value || '').trim();
+      const act = String((document.getElementById('clientWsAct') || {}).value || '').trim();
+      const desc = String((document.getElementById('clientWsDesc') || {}).value || '').trim();
+      const fin = (document.getElementById('clientWsFin') || {}).value === '1';
+      const er = document.getElementById('clientWsErr');
+      const bad = function (m, id) { if (er) { er.textContent = m; er.classList.remove('hidden'); } const el = document.getElementById(id || 'clientWsNum'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      if (!num) return bad('اكتب رقم الوحدة / المحل', 'clientWsNum');
+      if (!area || area <= 0) return bad('اكتب المساحة', 'clientWsArea');
+      if (!price || price <= 0) return bad('اكتب السعر المطلوب', 'clientWsPrice');
+      if (er) er.classList.add('hidden');
+      const name = String((document.getElementById('clientOwnerName') || {}).value || '').trim();
+      const phone = normEgPhone((document.getElementById('clientOwnerPhone') || {}).value || '');
+      const item = { kind: kind, section: mallName ? 'mall' : 'wholesale', mall_name: mallName || null, num: num, area: area, price: price, activity: act || null, description: desc || null, finished: kind === 'shop' ? null : fin, images: [], video: null, pay: 'cash', negotiable: false, name: name, phone: phone };
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/wholesale_submit', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_item: item }) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        showToast('تم إرسال إعلانك — هيتراجع من الإدارة قبل النشر ✓');
+        try { closeClientSubmitModal(); } catch (_) {}
+        ['clientWsNum', 'clientWsArea', 'clientWsPrice', 'clientWsAct', 'clientWsDesc', 'clientWsMall'].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ''; });
+      } catch (e) {
+        if (er) { er.textContent = 'تعذر إرسال الإعلان — جرب تاني'; er.classList.remove('hidden'); }
+      }
+    }
     function onClientCategoryChange() {
       const cat = document.getElementById('clientCategory').value;
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('clientSubcategory');
-      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : (cat === 'commercial' ? ['محلات تجارية', 'مكاتب إدارية', 'عيادات طبية'] : []);
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : (cat === 'commercial' ? ['محلات تجارية', 'مكاتب إدارية', 'عيادات طبية'] : (cat === 'wholesale' ? ['محلات سوق الجملة', 'تلاجات سوق الجملة'] : []));
       const _keys = Object.keys(catalog[cat] || {});
       _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
       subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
@@ -4859,12 +4947,15 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       document.getElementById('clientUnifiedApartmentSection').classList.toggle('hidden', !isApt);
       if (cat === 'malls') mallRecalc('client');
 
+      const isWs = (cat === 'wholesale');
+      const _wsSec = document.getElementById('clientWholesaleSection');
+      if (_wsSec) _wsSec.classList.toggle('hidden', !isWs);
       const genRow = document.getElementById('clientGeneralFieldsRow');
       const genAreaInput = document.getElementById('clientArea');
       const genPriceInput = document.getElementById('clientTotalPrice');
-      if (genRow) genRow.classList.toggle('hidden', isApt);
-      if (genAreaInput) genAreaInput.required = !isApt;
-      if (genPriceInput) genPriceInput.required = !isApt;
+      if (genRow) genRow.classList.toggle('hidden', isApt || isWs);
+      if (genAreaInput) genAreaInput.required = !isApt && !isWs;
+      if (genPriceInput) genPriceInput.required = !isApt && !isWs;
 
       if (isApt) onClientAptPayModeChange();
 
@@ -5085,6 +5176,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     async function submitClientProperty(e) {
       e.preventDefault();
       if (!validateClientContact()) return;
+      if ((document.getElementById('clientCategory') || {}).value === 'wholesale') { await submitClientWholesale(); return; }
       try {
         const cat = document.getElementById('clientCategory').value;
         const sub = document.getElementById('clientSubcategory').value;
