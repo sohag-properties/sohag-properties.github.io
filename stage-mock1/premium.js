@@ -1,6 +1,8 @@
 /* Premium section: members-only. All access checks are server-side (RPCs). */
 (function () {
   'use strict';
+  /* v253 stage: تسمية بالكود (مفيش لمس للداتا): الكمبوند اللي ملوش اسم في الرسم اسمه «كمبوند السراج» (طلب المالك ٦ ديسمبر) */
+  window.__pmRN = { 'كمبوند بدون اسم': 'كمبوند السراج', 'كمبوند فيلات جديد': 'كمبوند بالم فيو' };
   var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co', KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var ERR = { BAD_LOGIN: 'اسم المستخدم أو كلمة السر غلط', SUB_EXPIRED: 'انتهى اشتراكك أو الحساب موقوف. تواصل مع الإدارة للتجديد', TOO_MANY_ATTEMPTS: 'محاولات كتير غلط. حاول بعد 10 دقايق', DEVICE_LOCKED: 'الحساب ده مربوط بجهاز تاني. تواصل مع الإدارة لفك الربط', DEVICE_REQUIRED: 'المتصفح مش مدعوم', DUPLICATE_TXN: 'رقم العملية ده مستخدم قبل كده', BAD_INPUT: 'راجع البيانات (الاسم، الموبايل، رقم العملية)', IMAGE_TOO_BIG: 'الصورة كبيرة', BUSY: 'الخدمة مشغولة. حاول بعد شوية', BAD_MESSAGE: 'اكتب تفاصيل الطلب (5 حروف على الأقل)', TOO_MANY_REQUESTS: 'وصلت للحد اليومي للطلبات' };
   var SHOW_NAV = true; /* owner 2026-11-29 01:28: navigation stays; set false to hide the Google Maps + navigation buttons */ var SHOW_PLANS = true; function stagePlans(p) { /* المالك ٣ ديسمبر ٥:٠٤م: خطتين بس — 15 يوم = 150 جنيه و30 يوم = 250 جنيه. تعديل عرض على staging فقط، وجدول premium_plans المشترك زي ما هو لحد ما يقول «انشر» */ var PR = { 15: 150, 30: 250 }; return (p || []).filter(function (x) { return PR[x.days] != null; }).sort(function (a, b) { return a.days - b.days; }).map(function (x) { return Object.assign({}, x, { price_egp: PR[x.days], name: x.days === 15 ? 'نصف شهر' : 'شهر' }); }); }
@@ -48,7 +50,7 @@
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
     window.__pmZL = rpcR('prem_zones_light', { p_token: tok }, 10000, 2).then(function (D) {
       var HN = (D && D.h) || {};
-      var zo = ((D && D.z) || []).map(function (r) { return { n: r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
+      var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
       window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg;
       window.__premCMP = (D && D.c) || [];
@@ -361,13 +363,34 @@
     function cadLoad(k) { if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return; cadLoading[k] = 1; window.SPMapGet('c/' + k + '.json').then(function (dd) { cadChunks[k] = prepCad(dd); cadLoading[k] = 0; if (!window.__cdq) { window.__cdq = requestAnimationFrame(function () { window.__cdq = 0; draw(); }); } }).catch(function () { cadChunks[k] = { f: [], t: [] }; cadLoading[k] = 0; }); }
     var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; drawSoon(); }).catch(function () {}); }
     var ZN_SHOW = {}; /* طلب المالك ٣ ديسمبر ٣:٣٩م: إخفاء كل المناطق (منها جاردن سيتي ٤ وسوق الجملة) لحد ما يخلص معايرة المناطق الناقصة والتصنيف الداخلي — إخفاء مش مسح، البيانات موجودة */
+    ((D && D.zo) || []).forEach(function (z) { if (window.__pmRN && window.__pmRN[z.n]) z.n = window.__pmRN[z.n]; });
     var ZZ = ((D && D.zo) || []).filter(function (z) { return ZN_SHOW[z.n] && z.P && z.P.length > 2; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
     var sorted = areas.slice().sort(function (a, b) { return b.p.length - a.p.length; });
     var haveN = {}; areas.forEach(function (a) { haveN[a.name] = 1; });
     var ZL = []; ZZ.forEach(function (zz, i) { if (!ZN_SHOW[zz.n] && !haveN[zz.n] && !/بدون اسم/.test(zz.n) && !/طرح مسكن/.test(zz.n) && !/الحي الثامن - بلوك [A-D] - قطعة/.test(zz.n)) ZL.push({ i: i, zz: zz }); }); /* ZN_SHOW خارج القائمة: قاعدة ١٤ — مفيش مناطق غير القطع في المختار */
     function zlab(o) { return esc((o.zz.u ? '؟ ' : '') + o.zz.n); }
     var FLT2 = FLT || null;
-    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; } }
+    /* v253 stage: شريط «صور المنطقة» جوه شاشة المنطقة (مش غلاف على الكارت) */
+    function zoneGalleryBar(nm, f) {
+      try {
+        var old = document.getElementById('zGalBar'); if (old) old.remove();
+        var ph = ((window.__pmZP || {})[nm] || []).filter(Boolean); if (!ph.length || !f || !f.parentNode) return;
+        var bar = document.createElement('div'); bar.id = 'zGalBar';
+        bar.style.cssText = 'flex:1 1 100%;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 0 2px;-webkit-overflow-scrolling:touch';
+        var lab = document.createElement('button'); lab.type = 'button';
+        lab.style.cssText = 'flex:0 0 auto;background:#0b1626;border:1px solid #e6c36a99;color:#f2e3ac;font:800 11px system-ui,sans-serif;border-radius:999px;padding:6px 10px;cursor:pointer';
+        lab.textContent = 'صور المنطقة (' + ph.length + ')'; lab.onclick = function () { window.pmGalList(ph, 'صور ' + nm); };
+        bar.appendChild(lab);
+        ph.forEach(function (src) {
+          var im = document.createElement('img'); im.src = src; im.loading = 'lazy'; im.alt = '';
+          im.style.cssText = 'flex:0 0 auto;width:62px;height:46px;object-fit:cover;border-radius:8px;border:1.5px solid #c9a24a77;cursor:zoom-in';
+          im.onclick = function () { window.pmGalList(ph, 'صور ' + nm); };
+          bar.appendChild(im);
+        });
+        f.parentNode.appendChild(bar);
+      } catch (e) { }
+    }
+    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); } }
     window.premAreaChg = function () { }; window.premLockName = function (nm) { setLock(nm); }; window.premZoomPoly = function (P) { try { var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; P.forEach(function (q) { var m = px(q[1], q[0]); bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); draw(); } catch (e) { } };
     function lockArea(nm) { setLock(nm); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
     function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
@@ -1132,6 +1155,8 @@
   window.__pmZP = ZONE_PHOTO;
   function zPhotos(n) { return (ZONE_PHOTO[n] || []).filter(Boolean); }
   function zPhotoHead(n) {
+    /* v253 stage: الصورة مش غلاف على الكارت (رفض المالك ٦ ديسمبر) — وش الكارت يفضل أيقونة، والصور جوه شاشة المنطقة (zoneGalleryBar) */
+    return '';
     var p = zPhotos(n); if (!p.length) return '';
     var q = String(n).replace(/'/g, '');
     return '<div class="pmZPh"><img src="' + esc(p[0]) + '" alt="' + esc(n) + '" loading="lazy">' +
@@ -1192,7 +1217,7 @@
     var cmp = (D && D.cmp) || []; window.__premCMP = cmp;
     var have = {}; (window.pmPts || []).forEach(function (p) { have[String(p.n).replace(/\s+/g, ' ')] = 1; });
     cmp.forEach(function (c) {
-      var nm = 'كمبوند ' + c.n;
+      var nm = 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n);
       if (have[nm] || have[c.n]) return;
       window.pmPts.push({ n: nm, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n });
     });
@@ -1298,7 +1323,7 @@
       rpcR('prem_cmp', { p_token: tok }, 12000, 2).then(function (L) {
         window.__premCMP = (L && L.cmp) || [];
         window.pmPts = window.pmPts || [];
-        (window.__premCMP || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + c.n, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
+        (window.__premCMP || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
         window.pmCmpOpen(raw);
       }).catch(function (e) { shell(pmFail(e, "pmCmpOpen('" + raw + "')"), 'كمبوند'); });
       return;
@@ -1368,7 +1393,7 @@
       shell(pmSkel(6), 'الكمبوندات');
       rpc('prem_cmp', { p_token: tok }).then(function (L) {
         window.pmZo = (L && L.zo) || []; window.pmBldg = {}; window.pmPts = [];
-        ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + c.n, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
+        ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
         window.pmCompoundsView();
         return null;
       }).catch(function () {

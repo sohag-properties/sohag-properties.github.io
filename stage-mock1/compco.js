@@ -50,7 +50,7 @@
       { key: 'النيابة الادارية', name: 'النيابة الادارية', k: ['النيابه الاداريه'] },
       { key: 'مستشارين قضايا الدولة', name: 'مستشارين قضايا الدولة', k: ['مستشارين قضايا الدوله'] },
       { key: 'التعاونيات', name: 'التعاونيات', k: ['التعاونيات', 'جميعه التعاونيه'] },
-      { key: 'فيلات جديد', name: 'كمبوند فيلات جديد', k: ['فيلات جديد'] }
+      { key: 'فيلات جديد', name: 'كمبوند بالم فيو', k: ['فيلات جديد'] }
     ] }
   ];
   var ITEMS = [];
@@ -133,7 +133,7 @@
   /* بيانات الكمبوندات من المالك — المساحة سطر واحد بس، وتتكتب لما تتأكد */
   var INFO = {
     'روتس': { dev: 'شركة الرائد', kind: 'عمراني متكامل', area: '٢٠.٧ فدان' },
-    'فيلات جديد': { kind: 'عمراني مختلط', area: '٦.٤ فدان' },
+    'فيلات جديد': { kind: 'عمراني مختلط', area: '٦.٤ فدان', loc: 'جنوب نادي نقابة المحامين' },
     'توكاسا': { kind: 'عمراني متكامل', area: '٦.٧ فدان' },
     'ساوث هيلز': { kind: 'سكني متكامل', area: '١٠ فدان' }
   };
@@ -164,7 +164,7 @@
     var pt = null;
     if (!m.area && !pt && !m.imgs && !INFO[k]) return;
     var inf = INFO[k] || {};
-    m = { area: m.area || inf.area, dev: inf.dev, kind: inf.kind, plan: m.plan, aerial: m.aerial, imgs: m.imgs, loc: null };
+    m = { area: m.area || inf.area, dev: inf.dev, kind: inf.kind, plan: m.plan, aerial: m.aerial, imgs: m.imgs, loc: inf.loc || null };
     cardCss();
     var o = document.getElementById('compCdOv');
     if (!o) { o = document.createElement('div'); o.id = 'compCdOv'; document.body.appendChild(o); }
@@ -175,7 +175,7 @@
       + (m.dev ? '<div class="row"><span>المطور</span><b>' + m.dev + '</b></div>' : '')
       + (m.kind ? '<div class="row"><span>النوع</span><b>' + m.kind + '</b></div>' : '')
       + '<div class="row"><span>المساحة</span><b>' + (m.area || 'مستني المساحة من المالك') + '</b></div>'
-      + (m.loc ? '' : '')
+      + (m.loc ? '<div class="row"><span>الموقع</span><b>' + m.loc + '</b></div>' : '')
       + '</div>';
     if (m.aerial) html += '<div class="sec">صورة جوية بحدود الكمبوند</div><div class="gal"><img class="wide" loading="lazy" src="' + m.aerial + '" alt="صورة جوية — كمبوند ' + k + '"></div>';
     if (m.plan) html += '<div class="sec">مخطط الموقع</div><div class="gal"><img loading="lazy" src="' + m.plan + '" alt="مخطط موقع — كمبوند ' + k + '"></div>';
