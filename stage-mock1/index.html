@@ -3986,11 +3986,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
                 : `<div class="text-center p-4">
                     <i class="fa-solid fa-building-columns text-3xl text-gold-400/80 mb-1.5"></i>
                     <div class="text-xs font-black text-gold-300">${item.location}</div>
-                    <div class="text-[10px] text-slate-300 mt-0.5">${getCategoryLabel(item.category)}</div>
+                    <div class="text-[10px] text-slate-300 mt-0.5">${getCategoryLabel(stageCat(item))}</div>
                   </div>`
               }
               <span class="absolute top-3 right-3 z-20 bg-navy-950/90 text-gold-400 border border-gold-500/40 text-[10px] font-black px-2.5 py-1 rounded-full">
-                ${getCategoryLabel(item.category)}
+                ${getCategoryLabel(stageCat(item))}
               </span>
             </div>
 
