@@ -3630,6 +3630,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         compounds: 'وحدات الكمبوندات',
         houses: 'المنازل والفيلات',
         commercial: 'الوحدات التجارية والإدارية',
+        wholesale: 'سوق الجملة',
         malls: 'المولات التجارية',
         factories: 'المصانع والمخازن',
         opportunity: 'فرص ٤٨ ساعة'
@@ -6442,6 +6443,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var s=document.getElementById(id); if(!s) return; var cur=s.value;
       var act=keys.filter(function(k){ return !isDeleted(k) && (BUILTIN_SEL.indexOf(k)>-1 || meta(k).custom); });
       if(cur && act.indexOf(cur)<0) act.push(cur);
+      if(id==='clientCategory' && act.indexOf('wholesale')<0) act.push('wholesale');
       var html=act.map(function(k){ var lab=getCategoryLabel(k); return '<option value="'+esc(k)+'">'+esc(lab)+'</option>'; }).join('');
       if(s.__sec2html!==html){ s.innerHTML=html; s.__sec2html=html; if(cur) s.value=cur; }
     });
