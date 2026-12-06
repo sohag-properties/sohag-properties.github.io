@@ -558,7 +558,14 @@
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0]) : areas[+document.getElementById('mA').value];
       if (!a) { document.getElementById('mMsg').textContent = 'مش موجود'; return; }
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
-      var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { e.textContent = 'الرقم ده مش مسجل في ' + a.name + ' (الأرقام من ' + a.p[0][0] + ' إلى ' + a.p[a.p.length - 1][0] + ' والتسجيل لسه مستمر)'; return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = Math.max(v.s, 2.5); info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
+      var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٦ ديسمبر: البحث يدوّر في كل المناطق ويقول الرقم فين — وشيلنا جملة «والتسجيل لسه مستمر» */
+        var _pool = [], _seenN = {};
+        ((typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || []).concat(areas).forEach(function (_ar) { if (!_ar || !_ar.p || !_ar.name || _seenN[_ar.name]) return; _seenN[_ar.name] = 1; _pool.push(_ar); });
+        var _hit = null;
+        for (var _k = 0; _k < _pool.length && !_hit; _k++) { var _ar = _pool[_k]; for (var _q = 0; _q < _ar.p.length; _q++) { if (String(_ar.p[_q][0]) === n) { _hit = _ar; break; } } }
+        if (_hit) { e.textContent = 'الرقم ' + n + ' في منطقة ' + _hit.name + ' — مش في ' + a.name; return; }
+        e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية';
+        return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = Math.max(v.s, 2.5); info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
     (function () { var sel = document.getElementById('mA'), inp = document.getElementById('mN'); if (!sel || !inp) return; 
       function fill() { var a = areas[+sel.value]; inp.value = ''; document.getElementById('mMsg').textContent = ''; }
       /* v233: Enter (وزرار «تم/بحث» في كيبورد الموبايل) بيشغّل نفس البحث — كان زرار «بحث» بس */
