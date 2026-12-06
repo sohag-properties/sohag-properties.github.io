@@ -1162,8 +1162,9 @@
     for (var j = 0; j < P.length; j++) { var a1 = P[j], b1 = P[(j + 1) % P.length]; s += (a1[0] * kx) * (b1[1] * ky) - (b1[0] * kx) * (a1[1] * ky); }
     return Math.abs(s) / 2;
   }
-  var PM_AREA_FIX = { 'كمبوند بالم فيو': 1, 'كمبوند السراج': 1, 'كمبوند بدون اسم': 1, 'كمبوند فيلات جديد': 1 };
-  function pmAreaOf(z) { if (z && PM_AREA_FIX[z.n] && z.P && z.P.length > 2) { var v = Math.round(pmPolyArea(z.P)); if (v > 0) return v; } return z ? z.a : 0; }
+  /* الأرقام دي محسوبة من مضلع الكاد نفسه: بالم فيو ٢٥٢٤٥.٧ والسراج ١٨٩٠٦.٩ — بتستخدم كاحتياطي لو المضلع مش موجود في المسار الخفيف */
+  var PM_AREA_FIX = { 'كمبوند بالم فيو': 25246, 'كمبوند السراج': 18907, 'كمبوند بدون اسم': 18907, 'كمبوند فيلات جديد': 25246 };
+  function pmAreaOf(z) { if (!z) return 0; if (PM_AREA_FIX[z.n]) { if (z.P && z.P.length > 2) { var v = Math.round(pmPolyArea(z.P)); if (v > 0) return v; } return PM_AREA_FIX[z.n]; } return z.a; }
   function zPhotoHead(n) {
     /* v253 stage: الصورة مش غلاف على الكارت (رفض المالك ٦ ديسمبر) — وش الكارت يفضل أيقونة، والصور جوه شاشة المنطقة (zoneGalleryBar) */
     return '';
