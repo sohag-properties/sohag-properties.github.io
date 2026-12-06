@@ -6921,6 +6921,17 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   window.msRecalc = recalcForm;
 
   /* ---------- الصور ---------- */
+  async function msUpload(blob) {
+    try {
+      var tok = (typeof cloudToken === 'function') ? await cloudToken() : null;
+      if (!tok || !blob) return null;
+      var name = 'mall-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      var r = await fetch(SUPABASE_URL + '/storage/v1/object/listing-photos/' + name, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
+      if (!r.ok) return null;
+      return SUPABASE_URL + '/storage/v1/object/public/listing-photos/' + name;
+    } catch (e) { return null; }
+  }
+
   window.msPickImages = async function (e) {
     var files = Array.from(e.target.files || []);
     for (var i = 0; i < files.length && formImages.length < 6; i++) {
@@ -6929,8 +6940,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         var blob = f;
         if (typeof cadLookBlob === 'function') blob = await cadLookBlob(f);
         if (typeof compressImageBlob === 'function') blob = await compressImageBlob(blob);
-        var url = (typeof uploadPhotoToCloud === 'function') ? await uploadPhotoToCloud(blob) : null;
-        if (!url && typeof compressImageFile === 'function') url = await compressImageFile(f);
+        var url = await msUpload(blob);
+        if (!url) { showToast('تعذر رفع الصورة للسحابة'); }
         if (url) formImages.push(url);
       } catch (_) {}
     }
