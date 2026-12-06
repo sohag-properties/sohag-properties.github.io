@@ -168,7 +168,10 @@
     cardCss();
     var o = document.getElementById('compCdOv');
     if (!o) { o = document.createElement('div'); o.id = 'compCdOv'; document.body.appendChild(o); }
-    var html = '<div class="hd"><div class="t">كمبوند ' + k + '</div>'
+    var _it = ITEMS.filter(function (x) { return x.key === k; })[0] || {};
+    var _dn = _it.name || k;
+    var _tt = /^كمبوند/.test(_dn) ? _dn : ('كمبوند ' + _dn);
+    var html = '<div class="hd"><div class="t">' + _tt + '</div>'
       + '<button type="button" onclick="document.getElementById(\'compCdOv\').remove();document.body.style.overflow=\'\'">إغلاق ✕</button></div>'
       + '<div class="body">'
       + '<div class="meta">'
