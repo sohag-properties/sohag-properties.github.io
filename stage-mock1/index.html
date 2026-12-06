@@ -6858,7 +6858,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         </div>
         <div class="col-span-2 sm:col-span-3">
           <label class="block text-[11px] font-black text-slate-700 mb-1">صور المول (حتى 6 صور)</label>
-          <input type="file" accept="image/*" multiple onchange="msPickImages(event)" class="w-full text-[11px] font-bold">
+          <input type="file" id="msImagesInput" accept="image/*" multiple onchange="msPickImages(event)" class="hidden">
+          <button type="button" onclick="document.getElementById('msImagesInput').click()" class="bg-navy-900 text-white text-[11px] font-black px-3 py-2 rounded-xl">📷 اختيار صور من الجهاز (حتى 6)</button>
           <div id="msImagesPreview" class="flex flex-wrap gap-2 mt-2"></div>
         </div>
         <div class="col-span-2 sm:col-span-3">
