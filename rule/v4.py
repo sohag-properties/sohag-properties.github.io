@@ -47,8 +47,10 @@ def analyse(i):
             r['corner_type']=None
         if k and k[1]=='green' and ds is not None and ds<k[0]:
             r['first']='street'; r['first_d']=round(ds,1)
-        if ds is not None:
+        if ds is not None and (k is None or k[0] is None or ds < k[0]):
             a,b2,L=ST[h[0][1]]; hit=(base[0]+nx*ds,base[1]+ny*ds)
             r['bnd']=any(seg_dist(hit,BD[q][0],BD[q][1])<4.0 for q in BI.near(hit,5.0))
+        else:
+            r['bnd']=False
         out[dd]=r
     return out
