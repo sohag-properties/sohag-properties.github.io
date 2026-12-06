@@ -1162,7 +1162,7 @@
     for (var j = 0; j < P.length; j++) { var a1 = P[j], b1 = P[(j + 1) % P.length]; s += (a1[0] * kx) * (b1[1] * ky) - (b1[0] * kx) * (a1[1] * ky); }
     return Math.abs(s) / 2;
   }
-  var PM_AREA_FIX = { 'كمبوند بالم فيو': 1, 'كمبوند السراج': 1 };
+  var PM_AREA_FIX = { 'كمبوند بالم فيو': 1, 'كمبوند السراج': 1, 'كمبوند بدون اسم': 1, 'كمبوند فيلات جديد': 1 };
   function pmAreaOf(z) { if (z && PM_AREA_FIX[z.n] && z.P && z.P.length > 2) { var v = Math.round(pmPolyArea(z.P)); if (v > 0) return v; } return z ? z.a : 0; }
   function zPhotoHead(n) {
     /* v253 stage: الصورة مش غلاف على الكارت (رفض المالك ٦ ديسمبر) — وش الكارت يفضل أيقونة، والصور جوه شاشة المنطقة (zoneGalleryBar) */
@@ -1657,7 +1657,7 @@
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(zd)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(zd)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
