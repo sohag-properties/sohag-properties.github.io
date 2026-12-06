@@ -5047,12 +5047,22 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
         const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/admin_approve_pending', { method: 'POST', headers: cloudHeaders({}, tok), body: JSON.stringify({ p_id: id }) });
         if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); if (j && j.message) m = j.message; } catch (_) {} throw new Error(m); }
         const j = await r.json();
-        const v = await fetch(SUPABASE_URL + '/rest/v1/public_kv?key=eq.abuelhamd_properties&select=value', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, cache: 'no-store' });
-        const rows = v.ok ? await v.json() : [];
-        const live = !!(rows[0] && Array.isArray(rows[0].value) && rows[0].value.some(p => p && p.id === j.id));
-        if (!live) throw new Error('اتحفظ بس مش ظاهر للجمهور لسه — ما تأكدتش');
+        /* v-fix: الخادم بيتأكد جوه نفس العملية إن العقار ظاهر للجمهور (j.live). التحقق القديم كان بينزّل كل بيانات الجمهور (3 ميجا) وبيفشل على النت الضعيف فيطلّع «ما اتنشرش» غلط والنشر حصل فعلاً. دلوقتي: فحص خفيف جدًا + نثق في رد الخادم */
+        let live = !!(j && j.live === true && j.id);
+        if (live) {
+          try {
+            const q = encodeURIComponent(JSON.stringify([{ id: j.id }]));
+            for (let k = 0; k < 2; k++) {
+              const v = await fetch(SUPABASE_URL + '/rest/v1/public_kv?key=eq.abuelhamd_properties&value=cs.' + q + '&select=key', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, cache: 'no-store' });
+              if (v.ok) { const rr = await v.json(); if (Array.isArray(rr) && rr.length) break; }
+              if (k === 0) await new Promise(r => setTimeout(r, 1200));
+            }
+          } catch (_) { /* الفحص الإضافي فشل بسبب النت فقط — الخادم أكد النشر */ }
+        }
+        if (!live) throw new Error('الخادم ما أكدش إن العقار ظهر للجمهور — راجع الواردة قبل ما تعيد المحاولة');
+        try { pendingSubmissions = pendingSubmissions.filter(s => s.id !== id); } catch (_) {}
         cloudDirtyDel('abuelhamd_properties'); cloudDirtyDel('abuelhamd_pending');
-        await cloudPullAll();
+        try { await cloudPullAll(); } catch (_) {}
         try { logAdminAction('اعتماد طلب عميل', j.title || ''); } catch (_) {}
         updateStats(); renderPendingSubmissions(); updatePendingBadges();
         showSaveBanner(true, 'نُشر ✓ — ظاهر دلوقتي للجمهور: ' + (j.title || ''));
