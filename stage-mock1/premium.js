@@ -337,10 +337,24 @@
   };
   /* البحث الاحتياطي: الرقم مش في نقاط المنطقة — نشوف الكاد (نفس اللي مرسوم) */
   /* مطابقة اسم المنطقة: الشاشة ممكن تكتب الاسم مختلف عن اسم الكاد — نطابق بالكلمات المشتركة */
+  /* تطبيع اسم المنطقة: اسكان، عمارات/عماير، ا/إ، ه/ة، ي/ى، التشكيل والتطويل، والحي الأول */
+  window.pmNormZone = function (n) {
+    return String(n || '')
+      .replace(/[\u0640\u064B-\u0652]/g, '')
+      .replace(/[-\u2013_()]+/g, ' ')
+      .replace(/[\u0625\u0623\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/\u0639\u0645\u0627\u0631\u0627\u062A|\u0639\u0645\u0627\u064A\u0631/g, '\u0639\u0645\u0627\u0631')
+      .replace(/\s+/g, ' ').trim();
+  };
   var PM_GENERIC_W = { 'عمارات': 1, 'عماير': 1, 'اسكان': 1, 'إسكان': 1, 'اجتماعي': 1, 'الحي': 1, 'الاول': 1, 'الأول': 1, 'منطقة': 1, 'مجاورة': 1, 'بيتك': 1, 'ابني': 1, 'مرحلة': 1, 'ثانية': 1 };
   window.pmCadZoneKey = function (zoneName) {
     var C = window.__pmCad; if (!C) return zoneName;
     if (C.z[zoneName]) return zoneName;
+    /* ١) مطابقة بالتطبيع الكامل */
+    var nk = window.pmNormZone(zoneName);
+    var byNorm = Object.keys(C.z).filter(function (z) { return window.pmNormZone(z) === nk; })[0];
+    if (byNorm) return byNorm;
+    /* ٢) مطابقة بالكلمات المميزة */
     var toks = String(zoneName || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2 && !PM_GENERIC_W[w]; });
     if (!toks.length) return zoneName;
     var best = null, bs = 0;
