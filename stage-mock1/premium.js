@@ -707,6 +707,20 @@
     function zoneTap(sx, sy) { var z = size(), mx = (sx - z[0] / 2) / v.s + v.x, my = (sy - z[1] / 2) / v.s + v.y, hit = null; ZZ.forEach(function (zz) { var ins = false, P = zz.m; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > my) !== (P[j][1] > my) && mx < (P[j][0] - P[i][0]) * (my - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; } if (ins && (!hit || (zz.a || 1e12) < (hit.a || 1e12))) hit = zz; }); if (!hit) return; showZone(hit); }
     /* v237: تنظيف عرض القطعة (كانفس المخطط + كارت القطعة + شريط الأوضاع) قبل رسم أي عرض تاني — الاتجاهين */
     function pmClearPlotView() { try { var _ov = document.getElementById('mOv'); if (_ov) _ov.remove(); var _cd = document.getElementById('mCard'); if (_cd) _cd.style.display = 'none'; var _br = document.getElementById('mBar'); if (_br) _br.style.display = 'none'; window.__premSel = null; window.__premMode = null; } catch (e) { } }
+    /* v261: هل للمنطقة هندسة مسجّلة فعلاً؟ (كاد أو نقاط أو حدود) — بيتحسب من اسم المنطقة نفسه */
+    function pmHasGeom(nm) {
+      try {
+        var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
+        var ar = A.filter(function (x) { return x.name === nm; })[0];
+        if (!ar && typeof areas !== 'undefined' && areas) ar = areas.filter(function (x) { return x.name === nm; })[0];
+        if (ar && ar.p && ar.p.length) return true;
+        var z = (window.__premZO || []).filter(function (x) { return x.n === nm; })[0];
+        if (z && z.P && z.P.length > 2) return true;
+        var c = window.__pmCad;
+        if (c && c.poly && c.poly[nm] && c.poly[nm].length) return true;
+      } catch (e0) { }
+      return false;
+    }
     function showZone(hit) {
       pmClearPlotView();
       clearTimeout(fitT); sel = null; spotZ = hit.n; stopSat(); try { divSync(hit.n); } catch (e) { }
@@ -732,7 +746,7 @@
       if (hit.a && !pmBldg(hit.n, cls)) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(hit)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>';
       /* v260 (قرار المالك ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — مينفعش نقول «الحدود مثبتة على الأوتوكاد» وهي مش موجودة */
       var _sub = hit.s || '';
-      if (_sub && window.__pmNoGeom && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub)) _sub = '';
+      if (_sub && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub) && !pmHasGeom(hit.n)) _sub = '';
       if (_sub) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_sub) + '</div>';
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
