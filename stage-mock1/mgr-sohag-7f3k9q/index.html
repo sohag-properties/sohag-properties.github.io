@@ -178,9 +178,7 @@ function render(){
     <div class="item" style="${it.hidden?'opacity:.55':''}">
       <div class="t">${esc(it.title||'(بدون عنوان)')} ${it.hidden?'<span class="tag">مخفية</span>':''}</div>
       <div class="muted">
-        <span class="tag">${esc(it.category||'')}</span>
-        <span class="tag">${esc(it.subcategory||'')}</span>
-        <span class="tag">${esc(it.location||'')}</span>
+        ${tag(it.category)}${tag(it.subcategory)}${tag(it.location)}
         ${it.area? '<span class="tag">'+esc(String(it.area))+' م²</span>':''}
         ${it.totalPrice? '<span class="tag">'+esc(String(it.totalPrice))+'</span>':''}
       </div>
@@ -190,6 +188,8 @@ function render(){
       </div>
     </div>`).join('');
 }
+
+function tag(v){ return v ? '<span class="tag">'+esc(v)+'</span>' : ''; }
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
