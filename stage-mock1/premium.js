@@ -734,7 +734,24 @@
     window.premMapFit = fit;
     window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0]) : areas[+document.getElementById('mA').value];
-      if (!a) { document.getElementById('mMsg').textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
+      if (!a) {
+        /* v256 (٧ ديسمبر): منطقة مش موجودة في areas (زي «عمارات القاهرة إسكان اجتماعي - الحي الأول») —
+           البحث بيروح على فهرس شرائح الكاد بالاسم بدل ما يقول مفيش أرقام من غير ما يدوّر */
+        var _eA = document.getElementById('mMsg'), _nA = String(document.getElementById('mN').value || '').trim().replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+        var _zA = _lkn || (function () { try { var sl = document.getElementById('mA'); return (sl && sl.options[sl.selectedIndex]) ? sl.options[sl.selectedIndex].text : ''; } catch (e0) { return ''; } })();
+        if (!_nA) { _eA.textContent = ''; return; }
+        if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
+        if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'مخطط المنطقة فيه خلط في الداتا — الأرقام مش موثوقة'; return; }
+        function _goA(pt) { try { v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); draw(); } catch (e0) { } }
+        window.pmCadFind(_nA, _zA).then(function (r) {
+          if (!r) { _eA.textContent = 'الرقم ' + _nA + ' مش مسجل'; return; }
+          if (r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: '', x: 0, y: 0, sp: '' }); _eA.textContent = ''; return; }
+          if (r.zones.length) { _eA.textContent = 'الرقم ' + _nA + ' مش في ' + _zA + ' — موجود في ' + r.zones.slice(0, 2).join(' أو ') + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : ''); if (r.pt) _goA(r.pt); return; }
+          if (r.pt) { _eA.textContent = 'الرقم ' + _nA + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا'; _goA(r.pt); return; }
+          _eA.textContent = r.zoneInCad ? ('الرقم ' + _nA + ' مش مسجل في ' + _zA + ' ولا في أي منطقة تانية') : 'مفيش أرقام مسجّلة للمنطقة دي';
+        });
+        return;
+      }
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٦ ديسمبر: البحث يدوّر في كل المناطق ويقول الرقم فين — وشيلنا جملة «والتسجيل لسه مستمر» */
         var _pool = [], _seenN = {};
