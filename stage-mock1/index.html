@@ -6774,4 +6774,373 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   ['onAdminLocationChange','onClientLocationChange','onAdminCategoryChange','onClientCategoryChange','onAdminSubcategoryChange','onClientSubcategoryChange'].forEach(wrap);
 })();
 </script>
+  <!-- ==================== لوحة المولات التجارية (بيع المولات وأراضي المولات) ==================== -->
+  <div id="mallSaleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-navy-900 flex items-center gap-2">
+          <i class="fa-solid fa-shop text-gold-600"></i> <span id="msFormTitle">إضافة مول للبيع</span>
+        </h3>
+        <button type="button" onclick="closeMallSalePanel()" class="text-slate-400 hover:text-slate-700 text-2xl font-black cursor-pointer">×</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">رقم المول *</label>
+          <input type="text" id="msNumber" placeholder="مثال: 12" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">اسم المول *</label>
+          <input type="text" id="msName" placeholder="اسم المول التجاري" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">المنطقة / الحي المصنف</label>
+          <select id="msZone" onchange="msRecalc()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">المساحة (م²) *</label>
+          <input type="number" id="msArea" oninput="msRecalc()" placeholder="500" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">السعر الإجمالي *</label>
+          <input type="number" id="msTotal" oninput="msRecalc()" placeholder="2500000" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-black">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">العملة *</label>
+          <select id="msCurrency" onchange="msRecalc()" class="w-full px-2.5 py-2 bg-white border-2 border-emerald-500 rounded-xl text-xs font-black text-navy-900">
+            <option value="EGP">جنيه مصري</option>
+            <option value="USD">دولار أمريكي</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (تلقائي)</label>
+          <input type="text" id="msPPM" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">المدفوع</label>
+          <input type="number" id="msPaid" oninput="msRecalc()" placeholder="1000000" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">نسبة المدفوع (تلقائي)</label>
+          <input type="text" id="msPaidPct" readonly tabindex="-1" placeholder="٪" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">نظام السداد</label>
+          <select id="msPayMode" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            <option value="cash">كاش بالكامل</option>
+            <option value="installments">بالتقسيط</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">عدد الأقساط</label>
+          <input type="number" id="msCount" oninput="msRecalc()" placeholder="12" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">قيمة القسط (تلقائي)</label>
+          <input type="text" id="msInstVal" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">دورية القسط</label>
+          <select id="msFreq" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            <option value="ربع سنوي">ربع سنوي</option>
+            <option value="نصف سنوي">نصف سنوي</option>
+            <option value="سنوي">سنوي</option>
+            <option value="شهري">شهري</option>
+          </select>
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">لوكيشن المول (رابط خرائط جوجل)</label>
+          <input type="url" id="msMap" placeholder="https://maps.google.com/..." class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold" dir="ltr">
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">فيديو المول (رابط يوتيوب / تيك توك / فيسبوك أو ملف مرفوع)</label>
+          <input type="url" id="msVideo" placeholder="https://..." class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold" dir="ltr">
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">صور المول (حتى 6 صور)</label>
+          <input type="file" accept="image/*" multiple onchange="msPickImages(event)" class="w-full text-[11px] font-bold">
+          <div id="msImagesPreview" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">وصف / ملاحظات</label>
+          <textarea id="msNotes" rows="2" placeholder="تفاصيل المول والموقع والخدمات..." class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea>
+        </div>
+      </div>
+
+      <div id="msSummary" class="bg-navy-900 text-gold-300 rounded-xl px-3 py-2 text-[11px] font-black leading-6"></div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="msSave()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-black">حفظ المول</button>
+        <button type="button" onclick="msReset()" class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2.5 rounded-xl text-xs font-black">جديد</button>
+      </div>
+
+      <div class="border-t border-slate-100 pt-3 space-y-2">
+        <div class="text-xs font-black text-navy-900"><i class="fa-solid fa-list text-gold-600"></i> المولات المحفوظة</div>
+        <div id="msList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ====== قسم المولات التجارية: بيع المولات نفسها وأراضي المولات (طلب المالك 2026-12-06 1:00ص) ====== */
+(function () {
+  var KEY = 'abuelhamd_malls_sale';
+  try { if (typeof CLOUD_SYNC_KEYS !== 'undefined' && CLOUD_SYNC_KEYS.indexOf(KEY) === -1) CLOUD_SYNC_KEYS.push(KEY); } catch (e) {}
+
+  var mallsSale = [];
+  try { mallsSale = JSON.parse(localStorage.getItem(KEY) || 'null') || []; } catch (e) { mallsSale = []; }
+  var editingId = null, formImages = [];
+
+  function save(arr) { try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {} if (typeof safeSaveStorage === 'function') safeSaveStorage(KEY, arr); }
+  function num(id) { var e = document.getElementById(id); var v = e ? parseFloat(String(e.value).replace(/,/g, '')) : 0; return isFinite(v) ? v : 0; }
+  function txt(id) { var e = document.getElementById(id); return e ? String(e.value).trim() : ''; }
+  function setv(id, v) { var e = document.getElementById(id); if (e) e.value = v; }
+  function nf(v) { return Number(v || 0).toLocaleString('ar-EG'); }
+  function curLabel(c) { return c === 'USD' ? 'دولار' : 'ج.م'; }
+  function ppm(m) { return (Number(m.area) > 0 && Number(m.total) > 0) ? Math.round(Number(m.total) / Number(m.area)) : 0; }
+  function paidPct(m) { return (Number(m.total) > 0 && Number(m.paid) > 0) ? Math.round(Number(m.paid) / Number(m.total) * 100) : 0; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  var ZONES = (typeof LOCATION_META === 'object' && LOCATION_META) ? Object.keys(LOCATION_META) : [];
+
+  /* ---------- الحسابات التلقائية ---------- */
+  function recalcForm() {
+    var area = num('msArea'), total = num('msTotal'), paid = num('msPaid'), n = Math.max(0, Math.round(num('msCount')));
+    var per = (area > 0 && total > 0) ? Math.round(total / area) : 0;
+    setv('msPPM', per ? per : '');
+    var pct = (total > 0 && paid > 0) ? Math.round(paid / total * 100) : 0;
+    setv('msPaidPct', pct ? pct + '٪' : '');
+    var inst = (n > 0 && total > paid) ? Math.round((total - paid) / n) : 0;
+    setv('msInstVal', inst ? inst : '');
+    var sum = document.getElementById('msSummary');
+    if (sum) {
+      var c = document.getElementById('msCurrency') ? document.getElementById('msCurrency').value : 'EGP';
+      sum.innerHTML = 'سعر المتر: <b>' + (per ? nf(per) + ' ' + curLabel(c) : '—') + '</b> • الإجمالي: <b>' + (total ? nf(total) + ' ' + curLabel(c) : '—') + '</b> • المدفوع: <b>' + (paid ? nf(paid) + ' ' + curLabel(c) + ' (' + pct + '٪)' : '—') + '</b>' + (inst ? ' • القسط: <b>' + nf(inst) + ' ' + curLabel(c) + '</b>' : '');
+    }
+  }
+  window.msRecalc = recalcForm;
+
+  /* ---------- الصور ---------- */
+  window.msPickImages = async function (e) {
+    var files = Array.from(e.target.files || []);
+    for (var i = 0; i < files.length && formImages.length < 6; i++) {
+      var f = files[i];
+      try {
+        var blob = f;
+        if (typeof cadLookBlob === 'function') blob = await cadLookBlob(f);
+        if (typeof compressImageBlob === 'function') blob = await compressImageBlob(blob);
+        var url = (typeof uploadPhotoToCloud === 'function') ? await uploadPhotoToCloud(blob) : null;
+        if (!url && typeof compressImageFile === 'function') url = await compressImageFile(f);
+        if (url) formImages.push(url);
+      } catch (_) {}
+    }
+    e.target.value = '';
+    renderFormImages();
+  };
+  function renderFormImages() {
+    var box = document.getElementById('msImagesPreview');
+    if (!box) return;
+    box.innerHTML = formImages.map(function (u, i) {
+      return '<div class="relative"><img src="' + esc(u) + '" class="w-16 h-16 object-cover rounded-lg border border-slate-300"><button type="button" onclick="msDelImage(' + i + ')" class="absolute -top-1 -left-1 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] font-black">×</button></div>';
+    }).join('') || '<span class="text-[11px] text-slate-500 font-bold">لسه مفيش صور</span>';
+  }
+  window.msDelImage = function (i) { formImages.splice(i, 1); renderFormImages(); };
+
+  /* ---------- فتح/إغلاق اللوحة ---------- */
+  window.openMallSalePanel = function () {
+    if (typeof isAdminMode !== 'undefined' && !isAdminMode) { if (typeof handleAdminAccess === 'function') handleAdminAccess(); return; }
+    var m = document.getElementById('mallSaleModal');
+    if (!m) return;
+    m.classList.remove('hidden'); m.classList.add('flex');
+    renderMallSaleList();
+    if (!editingId) resetMallForm();
+  };
+  window.closeMallSalePanel = function () {
+    var m = document.getElementById('mallSaleModal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  };
+  function resetMallForm() {
+    editingId = null; formImages = [];
+    ['msNumber', 'msName', 'msArea', 'msTotal', 'msPaid', 'msCount', 'msVideo', 'msMap', 'msNotes', 'msPPM', 'msPaidPct', 'msInstVal'].forEach(function (id) { setv(id, ''); });
+    var z = document.getElementById('msZone'); if (z) z.value = ZONES[0] || '';
+    var c = document.getElementById('msCurrency'); if (c) c.value = 'EGP';
+    var p = document.getElementById('msPayMode'); if (p) p.value = 'cash';
+    var t = document.getElementById('msFormTitle'); if (t) t.textContent = 'إضافة مول للبيع';
+    renderFormImages(); recalcForm();
+  }
+  window.msReset = resetMallForm;
+
+  window.msEdit = function (id) {
+    var m = mallsSale.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    editingId = id; formImages = (m.images || []).slice();
+    setv('msNumber', m.number || ''); setv('msName', m.name || ''); setv('msArea', m.area || ''); setv('msTotal', m.total || '');
+    setv('msPaid', m.paid || ''); setv('msCount', m.instCount || ''); setv('msVideo', m.video || ''); setv('msMap', m.mapLink || ''); setv('msNotes', m.notes || '');
+    var z = document.getElementById('msZone'); if (z) z.value = m.zone || '';
+    var c = document.getElementById('msCurrency'); if (c) c.value = m.currency || 'EGP';
+    var p = document.getElementById('msPayMode'); if (p) p.value = m.payMode || 'cash';
+    var f = document.getElementById('msFreq'); if (f) f.value = m.freq || 'ربع سنوي';
+    var t = document.getElementById('msFormTitle'); if (t) t.textContent = 'تعديل المول رقم ' + (m.number || '');
+    renderFormImages(); recalcForm();
+  };
+
+  window.msDelete = function (id) {
+    var m = mallsSale.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    if (!confirm('حذف «' + (m.name || 'مول') + '» من قسم المولات؟')) return;
+    mallsSale = mallsSale.filter(function (x) { return x.id !== id; });
+    save(mallsSale); renderMallSaleList(); renderMallCards(); showToast('اتحذف من قسم المولات');
+  };
+
+  window.msSave = function () {
+    var number = txt('msNumber'), name = txt('msName');
+    if (!number) { showToast('اكتب رقم المول'); return; }
+    if (!name) { showToast('اكتب اسم المول'); return; }
+    var area = num('msArea'), total = num('msTotal'), paid = num('msPaid');
+    if (!(area > 0)) { showToast('اكتب مساحة المول'); return; }
+    if (!(total > 0)) { showToast('اكتب السعر الإجمالي'); return; }
+    var n = Math.max(0, Math.round(num('msCount')));
+    var rec = {
+      id: editingId || ('mall-' + Date.now()),
+      number: number, name: name, zone: txt('msZone'),
+      area: area, total: total, currency: (document.getElementById('msCurrency') || {}).value || 'EGP',
+      payMode: (document.getElementById('msPayMode') || {}).value || 'cash',
+      paid: paid, paidPercent: paidPct({ total: total, paid: paid }),
+      instCount: n, instVal: (n > 0 && total > paid) ? Math.round((total - paid) / n) : 0,
+      freq: (document.getElementById('msFreq') || {}).value || 'ربع سنوي',
+      pricePerMeter: ppm({ area: area, total: total }),
+      images: formImages.slice(), video: txt('msVideo'), mapLink: txt('msMap'), notes: txt('msNotes'),
+      createdAt: editingId ? (mallsSale.filter(function (x) { return x.id === editingId; })[0] || {}).createdAt || Date.now() : Date.now()
+    };
+    if (editingId) {
+      mallsSale = mallsSale.map(function (x) { return x.id === editingId ? rec : x; });
+    } else {
+      mallsSale.unshift(rec);
+    }
+    save(mallsSale);
+    editingId = rec.id;
+    renderMallSaleList(); renderMallCards();
+    showToast('اتحفظ المول ✓');
+    if (typeof cloudSaveVerified === 'function') {
+      cloudSaveVerified(KEY).then(function (v) {
+        if (typeof showSaveBanner === 'function') showSaveBanner(v.ok, v.ok ? 'المول اتحفظ في السحابة ✓' : '⚠ المول اتحفظ على الجهاز بس — ' + (v.msg || ''));
+      }).catch(function () {});
+    }
+  };
+
+  function renderMallSaleList() {
+    var box = document.getElementById('msList');
+    if (!box) return;
+    if (!mallsSale.length) { box.innerHTML = '<div class="text-[11px] text-slate-500 font-bold text-center py-2">مفيش مولات مضافة لسه</div>'; return; }
+    box.innerHTML = mallsSale.map(function (m) {
+      return '<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">' +
+        '<div class="text-[11px] font-bold text-navy-900 leading-5">مول رقم <b>' + esc(m.number) + '</b> — ' + esc(m.name) +
+        '<div class="text-[10px] text-slate-500">' + esc(m.zone || '') + ' • ' + nf(m.area) + ' م² • ' + nf(m.total) + ' ' + curLabel(m.currency) + ' • المدفوع ' + (m.paidPercent || 0) + '٪</div></div>' +
+        '<div class="flex gap-1"><button type="button" onclick="msEdit(\'' + m.id + '\')" class="bg-sky-600 text-white text-[10px] font-black px-2 py-1 rounded-lg">تعديل</button>' +
+        '<button type="button" onclick="msDelete(\'' + m.id + '\')" class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded-lg">حذف</button></div></div>';
+    }).join('');
+  }
+
+  /* ---------- عرض البطاقات في القسم العام ---------- */
+  function mallCardHTML(m) {
+    var c = curLabel(m.currency), per = ppm(m), pct = paidPct(m);
+    var img = (m.images && m.images[0]) ? m.images[0] : '';
+    var payLine = m.payMode === 'installments' && m.instVal
+      ? '<div class="text-emerald-800 font-black">القسط: ' + nf(m.instVal) + ' ' + c + ' × ' + nf(m.instCount) + ' (' + esc(m.freq || '') + ')</div>'
+      : '<div class="text-emerald-800 font-black">كاش بالكامل</div>';
+    var media = '';
+    if (m.mapLink) media += '<a href="' + esc(m.mapLink) + '" target="_blank" rel="noopener" class="bg-navy-900 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">📍 اللوكيشن</a>';
+    if (m.video) media += '<a href="' + esc(m.video) + '" target="_blank" rel="noopener" class="bg-purple-700 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">▶ فيديو</a>';
+    var adminBtns = (typeof isAdminMode !== 'undefined' && isAdminMode)
+      ? '<button type="button" onclick="msEdit(\'' + m.id + '\')" class="bg-sky-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">تعديل</button><button type="button" onclick="msDelete(\'' + m.id + '\')" class="bg-red-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">حذف</button>' : '';
+    var wa = 'https://wa.me/201112303616?text=' + encodeURIComponent('السلام عليكم، أستفسر عن مول رقم ' + m.number + ' — ' + m.name + (m.zone ? ' (' + m.zone + ')' : ''));
+    return '<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">' +
+      (img ? '<img src="' + esc(img) + '" class="w-full h-40 object-cover" loading="lazy">' : '<div class="w-full h-24 bg-navy-900 flex items-center justify-center text-gold-400 text-3xl"><i class="fa-solid fa-shop"></i></div>') +
+      '<div class="p-3 space-y-1.5 flex-1 flex flex-col">' +
+      '<div class="flex items-center justify-between gap-2"><span class="bg-gold-500 text-navy-950 text-[11px] font-black px-2 py-0.5 rounded-full">مول رقم ' + esc(m.number) + '</span><span class="text-[10px] font-black text-slate-500">' + esc(m.currency === 'USD' ? 'بالدولار' : 'بالجنيه') + '</span></div>' +
+      '<div class="text-sm font-black text-navy-900">' + esc(m.name) + '</div>' +
+      '<div class="text-[11px] font-bold text-slate-600">' + esc(m.zone || '') + ' • ' + nf(m.area) + ' م²</div>' +
+      '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-[11px] font-bold text-amber-950 space-y-1">' +
+      '<div>سعر المتر: <span class="font-black">' + (per ? nf(per) + ' ' + c : '—') + '</span></div>' +
+      '<div>الإجمالي: <span class="font-black">' + nf(m.total) + ' ' + c + '</span></div>' +
+      '<div>المدفوع: <span class="font-black">' + (m.paid ? nf(m.paid) + ' ' + c : '—') + '</span>' + (pct ? ' <span class="bg-emerald-600 text-white px-1.5 rounded-full text-[10px]">' + pct + '٪</span>' : '') + '</div>' +
+      (pct ? '<div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-emerald-600 h-1.5 rounded-full" style="width:' + pct + '%"></div></div>' : '') +
+      payLine + '</div>' +
+      (m.notes ? '<div class="text-[11px] text-slate-600 font-bold">' + esc(m.notes) + '</div>' : '') +
+      '<div class="flex flex-wrap gap-1.5 pt-1 mt-auto">' +
+      '<a href="' + wa + '" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">تواصل</a>' +
+      media + adminBtns + '</div></div></div>';
+  }
+
+  function renderMallCards() {
+    var host = document.getElementById('mallSaleGrid');
+    if (!host) return;
+    if (!mallsSale.length) { host.innerHTML = ''; host.classList.add('hidden'); return; }
+    host.classList.remove('hidden');
+    host.innerHTML = '<div class="col-span-full flex items-center gap-2 pt-1"><i class="fa-solid fa-shop text-gold-600"></i><span class="text-sm font-black text-navy-900">مولات وأراضي مولات معروضة للبيع</span><span class="text-[11px] font-bold text-slate-500">(' + mallsSale.length + ')</span></div>' +
+      mallsSale.map(mallCardHTML).join('');
+  }
+
+  function ensureMallHosts() {
+    var grid = document.getElementById('propertiesGrid');
+    if (!grid || !grid.parentNode) return null;
+    var host = document.getElementById('mallSaleGrid');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'mallSaleGrid';
+      host.className = 'hidden col-span-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-2';
+      grid.parentNode.insertBefore(host, grid);
+    }
+    var bar = document.getElementById('mallSaleBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'mallSaleBar';
+      bar.className = 'col-span-full';
+      grid.parentNode.insertBefore(bar, host);
+    }
+    return { host: host, bar: bar };
+  }
+
+  function renderMallBar() {
+    var el = ensureMallHosts();
+    if (!el) return;
+    var admin = (typeof isAdminMode !== 'undefined' && isAdminMode);
+    el.bar.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2">' +
+      '<div class="text-[12px] font-black text-navy-900"><i class="fa-solid fa-shop text-gold-600"></i> المولات التجارية — بيع المولات وأراضي المولات</div>' +
+      (admin ? '<button type="button" onclick="openMallSalePanel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black px-3 py-1.5 rounded-xl">➕ إضافة / تعديل مول</button>' : '') +
+      '</div>';
+  }
+
+  function fillZones() {
+    var z = document.getElementById('msZone');
+    if (!z || z.options.length) return;
+    z.innerHTML = ZONES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '<option value="خارج المجاورات">خارج المجاورات</option>';
+  }
+  document.addEventListener('DOMContentLoaded', fillZones);
+  setTimeout(fillZones, 800);
+
+  var _hsf = (typeof handleSearchFilter === 'function') ? handleSearchFilter : null;
+  if (_hsf) {
+    handleSearchFilter = function () {
+      var r = _hsf.apply(this, arguments);
+      try { if (typeof currentTab !== 'undefined' && currentTab === 'malls') { renderMallBar(); renderMallCards(); } } catch (e) {}
+      return r;
+    };
+  }
+  var _cal = (typeof cloudAssignLocal === 'function') ? cloudAssignLocal : null;
+  if (_cal) {
+    cloudAssignLocal = function (key, value) {
+      if (key === KEY) {
+        mallsSale = Array.isArray(value) ? value : [];
+        try { localStorage.setItem(KEY, JSON.stringify(mallsSale)); } catch (e) {}
+        renderMallSaleList(); renderMallCards();
+        return;
+      }
+      return _cal.apply(this, arguments);
+    };
+  }
+  window.__mallsSale = function () { return mallsSale; };
+})();
+
+</script>
 </body></html>
