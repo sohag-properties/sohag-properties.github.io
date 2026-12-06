@@ -4951,6 +4951,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const isWs = (cat === 'wholesale');
       const _wsSec = document.getElementById('clientWholesaleSection');
       if (_wsSec) _wsSec.classList.toggle('hidden', !isWs);
+      if (isWs) { try { clientWsKindChange(); } catch (_) {} }
+      const _notes = document.getElementById('clientNotes');
+      if (_notes) { _notes.required = !isWs; const _nb = _notes.closest('div'); if (_nb) _nb.classList.toggle('hidden', isWs); }
       const genRow = document.getElementById('clientGeneralFieldsRow');
       const genAreaInput = document.getElementById('clientArea');
       const genPriceInput = document.getElementById('clientTotalPrice');
@@ -6593,6 +6596,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   +'.hb-tg i{transition:transform .3s}.hb.closed .hb-tg i{transform:rotate(180deg)}'
   +'.hb-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hb-row::-webkit-scrollbar{display:none}'
   +'.hb-card{flex:0 0 82%;max-width:320px;scroll-snap-align:center;cursor:pointer;transition:box-shadow .2s,transform .2s}.hb-card:active{transform:scale(.985)}@media(min-width:640px){.hb-card{flex-basis:300px}}'
+  +'.hb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 2px 12px}@media(min-width:640px){.hb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}.hb-grid .hb-card{flex:none!important;max-width:none!important;width:100%!important;scroll-snap-align:none!important}'
   +'.hb-ph{position:relative;aspect-ratio:16/10;overflow:hidden}.hb-ph img{width:100%;height:100%;object-fit:cover;display:block;animation:hbFade .5s ease}@keyframes hbFade{from{opacity:0}to{opacity:1}}'
   +'.hb-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}'
   +'.hb-ar{position:absolute;top:30%;z-index:3;display:none}@media(hover:hover) and (min-width:640px){.hb-ar{display:flex}}.hb-ar.l{left:6px}.hb-ar.r{right:6px}'
@@ -6639,9 +6643,10 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     return (list.length?'<button type="button" class="hb-ar r w-8 h-8 rounded-full bg-black/65 text-gold-400 items-center justify-center cursor-pointer" onclick="window.__home.step(\''+esc(rk)+'\',-1)"><i class="fa-solid fa-chevron-right text-xs"></i></button><button type="button" class="hb-ar l w-8 h-8 rounded-full bg-black/65 text-gold-400 items-center justify-center cursor-pointer" onclick="window.__home.step(\''+esc(rk)+'\',1)"><i class="fa-solid fa-chevron-left text-xs"></i></button>':'')
       +'<div class="hb-row" data-k="'+esc(rk)+'">'+list.slice(0,10).map(function(p,i){return card(p,i<2&&open);}).join('')+'</div><div class="hb-dots flex justify-center gap-1.5 pt-1 pb-1" data-k="'+esc(rk)+'">'+list.slice(0,10).map(function(_,i){return '<b class="w-1.5 h-1.5 rounded-full bg-slate-300'+(i===0?' on':'')+'"></b>';}).join('')+'</div>';
   }
-  function block(key,label,ic,list,extra){
+  function block(key,label,ic,list,extra,gridMode){
     var open=isOpen(key), body='';
-    if(GROUPED[key] && list.length){ groupList(list).forEach(function(g,gi){ body+='<div class="hb-in">'+subHead(g.info,g.list.length).replace('col-span-full','px-0.5 pb-2')+rowHtml(key+'#'+gi,g.list,open)+'</div>'; }); }
+    if(gridMode){ body='<div class="hb-in"><div class="hb-grid">'+list.map(function(p,i){return card(p,i<2);}).join('')+'</div></div>'; }
+    else if(GROUPED[key] && list.length){ groupList(list).forEach(function(g,gi){ body+='<div class="hb-in">'+subHead(g.info,g.list.length).replace('col-span-full','px-0.5 pb-2')+rowHtml(key+'#'+gi,g.list,open)+'</div>'; }); }
     else body='<div class="hb-in">'+rowHtml(key,list,open)+'</div>';
     return '<section class="hb'+(COMPACT?' hb-sm':'')+(open?'':' closed')+'" data-k="'+esc(key)+'"><div class="flex items-center justify-between gap-2 mb-2.5"><button type="button" class="flex items-center gap-2 text-base sm:text-lg font-black text-navy-900 cursor-pointer" onclick="window.__home.go(\''+esc(key)+'\')"><i class="fa-solid '+esc(ic)+' text-gold-600"></i><span>'+esc(label)+'</span></button><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">'+list.length+' عرض</span>'+(extra||'')+'<button type="button" class="hb-tg w-8 h-8 rounded-full bg-white border border-slate-200 text-gold-600 cursor-pointer flex items-center justify-center" aria-label="فتح/غلق" onclick="window.__home.tg(\''+esc(key)+'\')"><i class="fa-solid fa-chevron-up text-xs"></i></button></div></div>'
       +'<div class="hb-body"><div style="min-height:0;overflow:hidden">'+body+'</div></div></section>';
@@ -6662,7 +6667,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var all=vis(), keys=sectionKeys();
     var s=JSON.stringify([all.map(function(p){return [p.id,p._ts||'',p.category,p.subcategory,(p.images||[])[0]&&1,p.sold]}),keys,hiddenSections.__labels||null,hiddenSections.__custom||null,keys.map(isOpen),!!window.__homeAll]);
     if(s===sig && box.children.length) return; sig=s;
-    var h=block('latest','أحدث العروض','fa-fire',all,'<button type="button" class="text-[11px] font-black text-navy-900 bg-gold-500 hover:bg-gold-400 px-3 py-1.5 rounded-full cursor-pointer" onclick="window.__home.all()">'+(window.__homeAll?'إخفاء القائمة':'عرض الكل')+'</button>');
+    var h=block('latest','أحدث العروض','fa-fire',all.slice(0,60),'',true);
     /* قرار الأستاذ ٦ ديسمبر: الصفحة الأولى = أحدث العروض بس. صفوف الأقسام تتشال — اللي عايز قسم يدخل من «الأقسام والبحث» */
     if(!window.HOME_LATEST_ONLY) keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
     box.innerHTML=h; wire(box);
