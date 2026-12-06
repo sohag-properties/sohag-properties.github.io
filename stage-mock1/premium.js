@@ -1218,7 +1218,8 @@
   /* قسم الكمبوندات — قسم مستقل مجمّع بالمطور (تجميعة المالك بلفظه ٣ ديسمبر ~٤:٠٤م) — بطاقات بالاسم والمساحة الرسمية من الكاد وحالة الحدود */
   var PM_DEV_GROUPS = [
     { dev: 'شركة ABC العقارية', logo: 'co-abc.png', fit: 'contain', zones: ['كمبوند جاردن سيتي ١  شركة Abc العقارية', 'كمبوند جاردن سيتي ٢', 'كمبوند جاردن سيتي ٣', 'كمبوند جاردن سيتي ٤', 'مدينة بي جاردن', 'نادي بي فالي - جاردن سيتي'] }, /* نادي بي فالي: نادي رياضي تابع لجاردن سيتي — تحت ABC بطلب المالك مع بقائه في القسم */
-    { dev: 'شركة ابني', logo: 'co-abni.png', fit: 'contain', zones: ['كمبوند جرين افينو - شركة ابني', 'كمبوند ازاليا'], pts: ['كمبوند كنان (شركة ابني)'] },
+    /* كنان: اسم المضلع في الكاد «المجاورة ٥ كمبوند كنان _ شركة ابني» — مطابقة بالاسم مش بتنجح، فبينزل «كمبوندات أخرى». بنطابقه بـ rx (طلب المالك ٦ ديسمبر) */
+    { dev: 'شركة ابني', logo: 'co-abni.png', fit: 'contain', zones: ['كمبوند جرين افينو - شركة ابني', 'كمبوند ازاليا'], pts: ['كمبوند كنان (شركة ابني)'], rx: /كنان/ },
     { dev: 'شركة سيدرا', logo: 'co-sidra.png', fit: 'contain', zones: ['كمبوند جوانا - شركة سيدرا', 'كمبوند جوانا اسكوير - شركة سيدرا'] },
     { dev: 'شركة حراء', logo: 'co-hara.png', zones: ['كمبوند ريتاج فيلات - ريتاج ١', 'ريتاج ٢', 'كمبوند ريتاج تشانس', 'كمبوند ريتاج ٤'] }
   ];
@@ -1449,7 +1450,9 @@
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
       var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
+      if (g.rx) zones.forEach(function (z) { if (g.rx.test(z.n) && g.zones.indexOf(z.n) < 0 && gz.indexOf(z) < 0) gz.push(z); });
       var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
+      if (g.rx) pts.forEach(function (p) { if (g.rx.test(p.n) && (g.pts || []).indexOf(p.n) < 0 && gp.indexOf(p) < 0) gp.push(p); });
       if (/سيدرا/.test(g.dev)) gp.push({ n: 'لونا دي جوانا', _luna: 1 });
       gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
       if (!gz.length && !gp.length) return;
