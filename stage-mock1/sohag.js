@@ -78,6 +78,20 @@
         + '</div>';
     }).join('') + '</div>';
   }
+  /* قرار الأستاذ ٦ ديسمبر: الرئيسية شبكة كروت بتنزل لتحت (مالية الصفحة) — مش صف أفقي */
+  function gridCards(list) {
+    return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 2px 4px">' + list.map(function (a) {
+      var img = (a.images && a.images[0])
+        ? '<img src="' + esc(a.images[0]) + '" alt="" loading="lazy" style="width:100%;height:104px;object-fit:cover;display:block;background:#0b1626">'
+        : '<div style="height:104px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
+      return '<div style="cursor:pointer;min-width:0" onclick="sohagOpenAd(' + a.id + ')">'
+        + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
+        + '<div style="font-weight:900;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.name) + '</div>'
+        + '<div style="color:#93a7c2;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
+        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
   function rowBlock(title, list, areaKey) {
     return '<div style="margin:0 0 16px">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
@@ -93,7 +107,13 @@
     }).join('');
     var ads = st.ads || [];
     var body = '';
-    if (ads.length) body += rowBlock('أحدث الإعلانات', ads.slice(0, 10), '');
+    if (ads.length) {
+      body += '<div style="margin:0 0 14px">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
+        + '<span style="font-weight:900;font-size:15.5px;color:' + GOLD + '">أحدث الإعلانات</span>'
+        + '<span style="color:#93a7c2;font-weight:800;font-size:11.5px">' + ads.length + ' إعلان</span>'
+        + '</div>' + gridCards(ads.slice(0, 60)) + '</div>';
+    }
     var by = {};
     ads.forEach(function (a) { var k = a.area_name || ''; if (!k) return; (by[k] = by[k] || []).push(a); });
     /* كل الأماكن بتظهر — المكان الفاضي صفه بيظهر مكتوب عليه مفيش إعلانات */
@@ -101,7 +121,7 @@
     var order = (st.areas || []).map(function (a) { return a.name; });
     order.forEach(function (k) { seen[k] = 1; });
     Object.keys(by).forEach(function (k) { if (!seen[k]) { seen[k] = 1; order.push(k); } });
-    order.forEach(function (k) {
+    if (st.secOpen) order.forEach(function (k) {
       var list = by[k] || [];
       body += '<div style="margin:0 0 16px">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
@@ -120,6 +140,7 @@
       sohagPushCard() +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
+      '<button type="button" onclick="sohagToggleSections()" style="padding:8px 14px;border-radius:11px;border:1px solid ' + GOLD + ';background:' + (st.secOpen ? GOLD : 'transparent') + ';color:' + (st.secOpen ? '#0b1626' : GOLD) + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">' + (st.secOpen ? 'إخفاء الأقسام' : 'الأقسام') + '</button>' +
       '</div>' +
       body +
       '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px 96px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
@@ -165,6 +186,7 @@
   }
 
   window.sohagHome = function () { loadAds(); };
+  window.sohagToggleSections = function () { st.secOpen = !st.secOpen; home(); };
   window.sohagAreaView = function (area) {
     shPush('inner');
     st.area = area || '';
