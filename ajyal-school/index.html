@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="أجيال المستقبل">
 <meta name="application-name" content="مدارس أجيال المستقبل">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -22,10 +22,10 @@
   <div class="splash-inner">
     <div class="logo-pulse">
       <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
-      <img src="logo.jpg" alt="شعار مدارس أجيال المستقبل">
+      <img src="logo.jpg" alt="شعار مدارس أجيال المستقبل" data-brand-logo>
     </div>
-    <h1 class="splash-name">مدارس أجيال المستقبل الخاصة</h1>
-    <div class="splash-sub">البواريك · العام الدراسي ٢٠٢٦ / ٢٠٢٧</div>
+    <h1 class="splash-name" id="splashName">مدارس أجيال المستقبل الخاصة</h1>
+    <div class="splash-sub" id="splashSub">البواريك · العام الدراسي ٢٠٢٦ / ٢٠٢٧</div>
     <button class="enter-btn" id="enterBtn">ابدأ</button>
     <div class="splash-hint" id="splashHint">دخلة المدرسة بموسيقى ونبضة الشعار</div>
     <div class="splash-bars"><i></i><i></i><i></i><i></i><i></i></div>
@@ -37,9 +37,9 @@
   <button class="icon-btn" id="btnBack" title="رجوع" style="display:none">
     <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
-  <div class="hdr-logo"><img src="logo.jpg" alt=""></div>
+  <div class="hdr-logo"><img src="logo.jpg" alt="" data-brand-logo></div>
   <div class="hdr-txt">
-    <b>مدارس أجيال المستقبل</b>
+    <b id="hdrName">مدارس أجيال المستقبل</b>
     <small id="hdrSub">البواريك · لوحة الإدارة</small>
   </div>
   <div class="hdr-actions">
@@ -60,8 +60,8 @@
 <div id="sheet"><div class="sheet-bg"></div><div class="sheet-body" id="sheetBody"></div></div>
 <div id="toast"><span id="toastTxt"></span></div>
 
-<script src="data.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="app.js?v=13"></script>
 <script>
 /* عامل خدمة خاص بالمدرسة، نطاقه /ajyal-school/ فقط — بيمنع عامل خدمة
    تطبيق العقارات (نطاق /) من التحكم في صفحات المدرسة أو الرجوع لملفه. */

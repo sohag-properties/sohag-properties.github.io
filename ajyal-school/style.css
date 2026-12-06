@@ -476,3 +476,26 @@ body{background:
 .acc-item{border-bottom:1px dashed rgba(255,255,255,.07);padding-bottom:4px}
 .acc-item:last-child{border-bottom:0}
 .acc-item .pill-row{flex-wrap:wrap;gap:6px}
+
+/* لوحة التحكم · الاسم والشعار · النبذة والتواصل */
+.chair-line{position:relative;margin-top:12px;padding-top:10px;border-top:1px solid rgba(246,227,161,.18);display:flex;flex-direction:column;gap:3px}
+.chair-t{font-size:11.5px;color:var(--gold2)}
+.chair-m{font-size:12px;color:var(--mut)}
+.chair-m b{color:var(--ink);font-weight:600}
+.brand-prev{display:flex;align-items:center;gap:12px;margin:12px 0 14px}
+.brand-prev img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid rgba(246,227,161,.5)}
+.brand-prev b{font-size:14px;display:block}
+.brand-prev small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.acc-item{border-bottom:1px dashed rgba(255,255,255,.07)}
+.acc-item:last-child{border-bottom:0}
+textarea.f{min-height:84px;resize:vertical;line-height:1.7;font-family:inherit}
+.social-row{display:flex;flex-wrap:wrap;gap:8px}
+.social{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--ink);font-size:12px;text-decoration:none}
+.social-ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(217,180,74,.16);color:var(--gold2);font-size:12px;font-weight:700}
+.news-item{padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.news-item:last-child{border-bottom:0}
+.news-item b{font-size:13.5px;display:block}
+.news-item p{margin:4px 0 0;color:var(--ink);font-size:12.5px;line-height:1.7}
+.news-item small{display:block;color:var(--mut);font-size:10.5px;margin-top:5px}
+.news-item a{color:var(--gold2)}
+.fb-wrap{margin-top:12px}
