@@ -367,7 +367,27 @@
     var ZL = []; ZZ.forEach(function (zz, i) { if (!ZN_SHOW[zz.n] && !haveN[zz.n] && !/بدون اسم/.test(zz.n) && !/طرح مسكن/.test(zz.n) && !/الحي الثامن - بلوك [A-D] - قطعة/.test(zz.n)) ZL.push({ i: i, zz: zz }); }); /* ZN_SHOW خارج القائمة: قاعدة ١٤ — مفيش مناطق غير القطع في المختار */
     function zlab(o) { return esc((o.zz.u ? '؟ ' : '') + o.zz.n); }
     var FLT2 = FLT || null;
-    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; } }
+    /* صور المنطقة تظهر جوه شاشة المنطقة (شريط صور) — مش غلاف كارت */
+    function zoneGalleryBar(nm, f) {
+      try {
+        var old = document.getElementById('zGalBar'); if (old) old.remove();
+        var ph = ((window.__pmZP || {})[nm] || []).filter(Boolean); if (!ph.length || !f || !f.parentNode) return;
+        var bar = document.createElement('div'); bar.id = 'zGalBar';
+        bar.style.cssText = 'flex:1 1 100%;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 0 2px;-webkit-overflow-scrolling:touch';
+        var lab = document.createElement('button'); lab.type = 'button';
+        lab.style.cssText = 'flex:0 0 auto;background:#0b1626;border:1px solid #e6c36a99;color:#f2e3ac;font:800 11px system-ui,sans-serif;border-radius:999px;padding:6px 10px;cursor:pointer';
+        lab.textContent = 'صور المنطقة (' + ph.length + ')'; lab.onclick = function () { window.pmGalList(ph, 'صور ' + nm); };
+        bar.appendChild(lab);
+        ph.forEach(function (src) {
+          var im = document.createElement('img'); im.src = src; im.loading = 'lazy'; im.alt = '';
+          im.style.cssText = 'flex:0 0 auto;width:62px;height:46px;object-fit:cover;border-radius:8px;border:1.5px solid #c9a24a77;cursor:zoom-in';
+          im.onclick = function () { window.pmGalList(ph, 'صور ' + nm); };
+          bar.appendChild(im);
+        });
+        f.parentNode.appendChild(bar);
+      } catch (e) { }
+    }
+    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); } }
     window.premAreaChg = function () { }; window.premLockName = function (nm) { setLock(nm); }; window.premZoomPoly = function (P) { try { var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; P.forEach(function (q) { var m = px(q[1], q[0]); bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); draw(); } catch (e) { } };
     function lockArea(nm) { setLock(nm); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
     function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
@@ -1132,6 +1152,8 @@
   window.__pmZP = ZONE_PHOTO;
   function zPhotos(n) { return (ZONE_PHOTO[n] || []).filter(Boolean); }
   function zPhotoHead(n) {
+    /* رفض المالك ٦ ديسمبر ٧م: الصورة مش غلاف على الكارت — وش الكارت أيقونة، والصور جوه شاشة المنطقة */
+    return '';
     var p = zPhotos(n); if (!p.length) return '';
     var q = String(n).replace(/'/g, '');
     return '<div class="pmZPh"><img src="' + esc(p[0]) + '" alt="' + esc(n) + '" loading="lazy">' +
