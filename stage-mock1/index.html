@@ -6369,6 +6369,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
   function btn(cls,fn,txt,title){ return '<button type="button" onclick="'+fn+'" '+(title?'title="'+esc(title)+'" ':'')+'class="'+cls+' text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+txt+'</button>'; }
+  if (typeof window.HOME_LATEST_ONLY === 'undefined') window.HOME_LATEST_ONLY = true;
   function render(){
     var box=document.getElementById('sectionsVisibilityList'); if(!box) return;
     var keys=allKeys(), html='';
@@ -6568,7 +6569,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var s=JSON.stringify([all.map(function(p){return [p.id,p._ts||'',p.category,p.subcategory,(p.images||[])[0]&&1,p.sold]}),keys,hiddenSections.__labels||null,hiddenSections.__custom||null,keys.map(isOpen),!!window.__homeAll]);
     if(s===sig && box.children.length) return; sig=s;
     var h=block('latest','أحدث العروض','fa-fire',all,'<button type="button" class="text-[11px] font-black text-navy-900 bg-gold-500 hover:bg-gold-400 px-3 py-1.5 rounded-full cursor-pointer" onclick="window.__home.all()">'+(window.__homeAll?'إخفاء القائمة':'عرض الكل')+'</button>');
-    keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
+    /* قرار الأستاذ ٦ ديسمبر: الصفحة الأولى = أحدث العروض بس. صفوف الأقسام تتشال — اللي عايز قسم يدخل من «الأقسام والبحث» */
+    if(!window.HOME_LATEST_ONLY) keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
     box.innerHTML=h; wire(box);
   }
   function apply(){
@@ -6578,6 +6580,10 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var q=((document.getElementById('searchInput')||{}).value||'').trim(), sub=(document.getElementById('filterSubcat')||{}).value||'', st=(document.getElementById('filterStatus')||{}).value||'';
     var home=(typeof currentTab!=='undefined'&&currentTab==='latest')&&!q&&!sub&&!st;
     var head=sec.children[1], grid=document.getElementById('propertiesGrid'); // children: homeBlocks, heading row, grid
+    /* مدخل قسم «المولات التجارية» الجديد (بيع المولات نفسها + أراضي المولات) — قرار الأستاذ ٦ ديسمبر */
+    var _mb=document.getElementById('mallEntryBanner');
+    if(!_mb){ _mb=document.createElement('div'); _mb.id='mallEntryBanner'; _mb.style.cssText='margin:8px 0 4px'; _mb.innerHTML='<button type="button" onclick="mallOpen()" style="width:100%;background:linear-gradient(160deg,#1d3354,#0e1b2e);border:1.5px solid #e6c36a;border-radius:16px;padding:12px 14px;color:#f2e3ac;font:900 14px system-ui,sans-serif;cursor:pointer;text-align:right">🏬 قسم المولات التجارية — بيع المولات نفسها وأراضي المولات ◀</button>'; sec.insertBefore(_mb, sec.firstChild); }
+    _mb.style.display = (typeof currentTab!=='undefined'&&currentTab==='malls')?'':'none';
     box.style.display=home?'':'none';
     if(head) head.style.display=(home&&!window.__homeAll)?'none':'';
     if(grid) grid.style.display=(home&&!window.__homeAll)?'none':'';
