@@ -56,7 +56,13 @@
       var have = {}; window.pmPts.forEach(function (q) { have[String(q.n)] = 1; });
       window.__premCMP.forEach(function (c) { var nn = 'كمبوند ' + c.n; if (have[nn]) return; have[nn] = 1; window.pmPts.push({ n: nn, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
       window.__pmZL = null;
-      return { zo: zo, bldg: bldg, hid: HN };
+      /* v247: متوسط القطعة في كارت المجاورة بييجي من data/zone-avg.json المحسوب من مساحات القطع — ولو نسخة الخريطة مختلفة الملف بيترمي */
+      window.pmMapV = (D && D.v) ? String(D.v) : '';
+      var _avgP = fetch('data/zone-avg.json?x=' + encodeURIComponent(window.pmMapV), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var _k = function (x) { return String(x || '').replace(/[^0-9]/g, '').slice(0, 14); };
+        window.pmAvgArea = (j && j.z && (!window.pmMapV || _k(j.v) === _k(window.pmMapV))) ? j.z : null;
+      }).catch(function () { window.pmAvgArea = null; });
+      return _avgP.then(function () { return { zo: zo, bldg: bldg, hid: HN }; });
     }).catch(function (e) { window.__pmZL = null; throw e; });
     return window.__pmZL;
   }
@@ -323,6 +329,8 @@
     /* مؤقتاً: المولات والخدمات وسوق الجملة مخفية من الخريطة والبحث (البيانات موجودة وما اتمسحتش) لحد ما قسم الخدمات داخل المدينة يتجهز */
     var AREAS_RAW = areas.slice(); /* v235: نسخة قبل الفلترة — صفحات العمارات (سكن اجتماعي) مش في areas فالبحث جواها كان بيقفز لمنطقة قطع */
     areas = areas.filter(function (a) { return pmCatOf(a.name) === 'lands' && !/سوق الجملة|مول|مولات/.test(a.name); }); pts = [];
+    /* v247: متوسط مساحة القطعة لكل منطقة = مجموع مساحات القطع ÷ عددها (من بيانات الخريطة نفسها) — مساحة المنطقة فيها شوارع وخدمات فمينفعش تتقسم على عدد القطع */
+    try { var _av = {}; AREAS_RAW.forEach(function (a) { if (_av[a.name] != null) return; var _s = 0, _n = 0; a.p.forEach(function (q) { if (q[3]) { _s += +q[3]; _n++; } }); if (_n) _av[a.name] = Math.round(_s / _n); }); window.pmAvgArea = _av; } catch (e) { }
     var all = []; areas.forEach(function (a) { a.p.forEach(function (q) { all.push(q); }); }); pts.forEach(function (q) { all.push([0, q.lat, q.lon]); });
     if (!all.length) { document.getElementById('mapWrap').innerHTML = '<div style="' + C + '">لا توجد بيانات خريطة بعد</div>'; return; }
     var lat0 = all.reduce(function (a, q) { return a + q[1]; }, 0) / all.length, lon0 = all.reduce(function (a, q) { return a + q[2]; }, 0) / all.length, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110574;
@@ -1112,8 +1120,9 @@
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
         if (/^مجاورة \d+$/.test(z.n)) {
-          var _pc = (window.pmCnt || {})[z.n];
-          if (_pc) ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">متوسط القطعة ' + Math.round(z.a / _pc).toLocaleString('ar-EG') + ' م²</div>';
+          /* v247: نفس معادلة كارت تفاصيل المنطقة — مجموع مساحات القطع ÷ عددها، مش مساحة المنطقة (اللي فيها شوارع وخدمات) ÷ عدد القطع */
+          var _avg = (window.pmAvgArea || {})[z.n];
+          if (_avg) ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">متوسط القطعة ' + Math.round(_avg).toLocaleString('ar-EG') + ' م²</div>';
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(z.a).toLocaleString('ar-EG') + ' م²</div>';
       }
       return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
