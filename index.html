@@ -3123,13 +3123,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         if (key === 'abuelhamd_properties') {
           if (JSON.stringify(properties) === JSON.stringify(value)) return;
           properties = value;
-          try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+          lsCache(key, value);
           handleSearchFilter(); updateStats(); refreshLiveNewsTicker();
           window.__props = properties;
         } else if (key === 'abuelhamd_pending') {
           if (JSON.stringify(pendingSubmissions) === JSON.stringify(value)) return;
           pendingSubmissions = value;
-          try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+          lsCache(key, value);
           renderPendingSubmissions(); updatePendingBadges();
         } else if (key === 'abuelhamd_news') {
           if (JSON.stringify(newsItems) === JSON.stringify(value)) return;
@@ -3243,7 +3243,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (kind === 'err') { try { b.scrollIntoView({ block: 'center' }); } catch (_) {} }
     }
     function submitQueueGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_submit_queue') || '[]'); } catch (_) { return []; } }
-    function submitQueueSet(a) { try { localStorage.setItem('abuelhamd_submit_queue', JSON.stringify(a)); } catch (_) {} }
+    function submitQueueSet(a) { try { const str = JSON.stringify(a); if (!lsSetSafe('abuelhamd_submit_queue', str)) { showToast('⚠ المساحة على جهازك ممتلئة — سيب الصفحة مفتوحة وجهّز النت، الطلب هيتبعت أول ما المساحة تفضى'); } } catch (_) {} }
     let __queueBusy = false;
     async function submitQueueRetry() {
       if (__queueBusy) return; const q = submitQueueGet(); if (!q.length) return; __queueBusy = true;
@@ -3410,17 +3410,44 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
+    /* v-quota: حفظ محلي بيحمي نفسه من امتلاء المساحة — بينضّف النسخ المؤقتة (بترجع من السحابة لوحدها) ويعيد المحاولة بدل ما يفشل بصمت */
+    function lsFreeSpace() {
+      const gone = [];
+      ['abuelhamd_image_backups', 'abuelhamd_properties'].forEach(function (k) {
+        try { if (localStorage.getItem(k) !== null) { localStorage.removeItem(k); gone.push(k); } } catch (_) {}
+      });
+      return gone;
+    }
+    function lsSetSafe(key, str) {
+      try { localStorage.setItem(key, str); return true; } catch (e) {
+        lsFreeSpace();
+        try { localStorage.setItem(key, str); return true; } catch (e2) { return false; }
+      }
+    }
+    function lsCache(key, value) {
+      try {
+        const str = JSON.stringify(value);
+        /* قايمة العقارات بقت فوق 3 ميجا (صور base64) وكانت لوحدها بتملي مساحة المتصفح — بتفضل في الذاكرة وبتترجع من السحابة كل تحميل */
+        if (key === 'abuelhamd_properties' && str.length > 1500000) { try { localStorage.removeItem(key); } catch (_) {} return; }
+        lsSetSafe(key, str);
+      } catch (_) {}
+    }
     function safeSaveStorage(key, data) {
       if (CLOUD_SYNC_KEYS.indexOf(key) !== -1) syncMetaStamp(key);
       let ok = true;
       try {
-        localStorage.setItem(key, JSON.stringify(data));
+        const str = JSON.stringify(data);
+        if (key === 'abuelhamd_properties' && str.length > 1500000) {
+          try { localStorage.removeItem(key); } catch (_) {}
+        } else {
+          ok = lsSetSafe(key, str);
+          if (!ok) { showToast("تنبيه: مساحة التخزين على جهازك ممتلئة — قلّل عدد الصور في العقار، والطلب نفسه بيتبعت للسيرفر عادي"); try { cloudOverride[key] = str; } catch (_) {} }
+        }
       } catch (e) {
         ok = false;
-        showToast("تنبيه: مساحة التخزين ممتلئة، يرجى تقليل عدد الصور");
+        showToast("تنبيه: مساحة التخزين على جهازك ممتلئة — قلّل عدد الصور في العقار، والطلب نفسه بيتبعت للسيرفر عادي");
       }
       // الرفع للسحابة بعد الحفظ المحلي (بيقرا النسخة المحفوظة ويعيد المحاولة لو فشل)
-      if (!ok) { try { cloudOverride[key] = JSON.stringify(data); } catch (_) {} }
       cloudPush(key, data);
       return ok;
     }
@@ -3432,13 +3459,19 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxW = 800;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
+            function enc(maxW, q) {
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              return canvas.toDataURL('image/jpeg', q);
+            }
+            /* v-quota: صور أصغر بكتير قبل أي تخزين محلي — 800 بكسل بجودة 0.72 كانت بتوصل 200 كيلو للصورة والمساحة على الموبايل بتتملي */
+            let out = enc(1000, 0.66);
+            if (out.length > 130000) out = enc(900, 0.55);
+            if (out.length > 130000) out = enc(760, 0.5);
+            resolve(out);
           };
           img.onerror = () => resolve(ev.target.result);
           img.src = ev.target.result;
@@ -5266,7 +5299,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         }
         pendingSubmissions.unshift(subObj);
         /* v238: طلب العميل بيتحفظ محلي مباشرة بدون تعليم مفتاح pending كـ dirty (الرفع للسحابة مش شغل العميل) */
-        try { localStorage.setItem('abuelhamd_pending', JSON.stringify(pendingSubmissions)); } catch (_) {}
+        try { lsCache('abuelhamd_pending', pendingSubmissions); } catch (_) {}
         updatePendingBadges();
         clientSubmitStatus('clear');
         closeClientSubmitModal();
