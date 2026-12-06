@@ -1417,6 +1417,8 @@
       });
       return;
     }
+    /* v257 stage: تسمية الكمبوندين بالكود على مسار القايمة الخفيف كمان — عشان مفيش مدخل مكرر ولا «بدون اسم» */
+    (window.pmZo || []).forEach(function (z) { var _n = (window.__pmRN || {})[z.n]; if (_n) z.n = _n; });
     var zo = window.pmZo;
     var seen = {}, zones = [];
     zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
