@@ -315,7 +315,7 @@ function pageLogin() {
     <div class="login-form">
       <label class="f">اسم المستخدم<input class="f" id="lgUser" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username" value="${esc(lastUser())}"></label>
       <label class="f">كلمة المرور<input class="f" id="lgPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••"></label>
-      <label class="login-remember"><input type="checkbox" id="lgRemember" checked><span>حفظ الدخول على الجهاز ده</span></label>
+      <label class="login-remember"><input type="checkbox" id="lgRemember"><span>حفظ الدخول على الجهاز ده</span></label>
       <p class="login-err" id="lgErr" style="display:none"></p>
       <button class="btn block" id="lgGo">دخول</button>
       <p class="login-note">${loginSavedFor() ? 'الدخول محفوظ على الجهاز ده — هيبقى تلقائي.' : 'مش معاك كود؟ كلم إدارة المدرسة.'}</p>
@@ -339,8 +339,8 @@ PAGE_BIND.login = (app) => {
     if (acc.frozen || acc.active === false) { showErr('الحساب مجمّد — كلم إدارة المدرسة'); audio.sfx.err(); return; }
     if (errEl) errEl.style.display = 'none';
     const remEl = $('#lgRemember', app);
-    try { localStorage.setItem(LASTUSER_KEY, acc.user); } catch (e) {}
-    if (remEl && remEl.checked) writeLogin(acc); else clearLogin();
+    if (remEl && remEl.checked) writeLogin(acc);
+    else { clearLogin(); try { localStorage.removeItem(LASTUSER_KEY); } catch (e) {} }
     session = Object.assign({}, acc);
     acc.last = 'الآن'; save();
     historyStack.length = 0; route = { page: 'home', p: {} };
@@ -547,7 +547,7 @@ function boot() {
   const outBtn = $('#btnOut');
   if (outBtn) outBtn.onclick = () => {
     session = null; historyStack.length = 0; route = { page: 'home', p: {} }; loginErr = '';
-    clearLogin(); triedRestore = true;
+    clearLogin(); try { localStorage.removeItem(LASTUSER_KEY); } catch (e) {} triedRestore = true;
     render(); toast('خرجت من الحساب — حفظ الدخول اتشال من الجهاز');
   };
   $('#btnHome').onclick = () => { historyStack.length = 0; go('home'); };
