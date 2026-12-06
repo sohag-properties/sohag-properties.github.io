@@ -661,7 +661,7 @@
     window.premMapFit = fit;
     window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0]) : areas[+document.getElementById('mA').value];
-      if (!a) { document.getElementById('mMsg').textContent = 'مش موجود'; return; }
+      if (!a) { document.getElementById('mMsg').textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٦ ديسمبر: البحث يدوّر في كل المناطق ويقول الرقم فين — وشيلنا جملة «والتسجيل لسه مستمر» */
         var _pool = [], _seenN = {};
@@ -673,7 +673,7 @@
         if (window.pmCadFind) {
           window.pmCadFind(n, a.name).then(function (r) {
             if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
-            if (!r.zoneInCad) { e.textContent = 'منطقة ' + a.name + ' مالهاش مخطط في ملف الكاد — مفيش أرقام مسجلة عليها، واللي بيظهر على الخريطة مناطق تانية'; return; }
+            if (!r.zoneInCad) { e.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
             if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             if (!r.inZone) {
               var z0 = r.zones.slice(0, 2).join(' أو ');
