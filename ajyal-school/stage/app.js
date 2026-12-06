@@ -13,16 +13,40 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&
 let state = AJYAL.load();
 const save = () => AJYAL.save(state);
 
+/* ------------------------- هوية المدرسة (الاسم والشعار) ------------------------- */
+function brand() {
+  if (!state.brand || typeof state.brand !== 'object') state.brand = {};
+  const b = state.brand;
+  if (!b.name) b.name = (state.school && state.school.name) || 'مدارس أجيال المستقبل الخاصة';
+  if (!b.short) b.short = 'أجيال المستقبل';
+  if (!b.area) b.area = (state.school && state.school.area) || 'البواريك';
+  if (!b.year) b.year = (state.school && state.school.year) || '٢٠٢٦ / ٢٠٢٧';
+  if (b.chairman == null) b.chairman = 'رئيس مجلس الإدارة السيد | رشاد عبدالغني';
+  if (!b.manager) b.manager = (state.admins && state.admins[0] && state.admins[0].name) || 'أ. محمد علي أبو الحمد';
+  if (b.logo == null) b.logo = '';
+  return b;
+}
+const logoUrl = () => brand().logo || 'logo.jpg';
+function applyBrand() {
+  const b = brand();
+  try { document.title = b.name; } catch (e) {}
+  $$('img[data-brand-logo]').forEach(i => { i.src = logoUrl(); });
+  const sn = document.getElementById('splashName'); if (sn) sn.textContent = b.name;
+  const ss = document.getElementById('splashSub'); if (ss) ss.textContent = b.area + ' · العام الدراسي ' + b.year;
+  const hn = document.getElementById('hdrName'); if (hn) hn.textContent = b.short;
+}
+
+
 /* ------------------------- الجلسة والأدوار ------------------------- */
 let session = null;
 const ROLE_LABEL = { admin: 'مدير', teacher: 'مدرس', driver: 'سائق', parent: 'ولي أمر', accountant: 'محاسب' };
 const roleOf = () => (session ? session.role : null);
 const ROLE_PAGES = {
   admin: null,
-  teacher: ['home', 'notices', 'attendance', 'grades', 'timetable', 'students', 'bus', 'settings'],
-  driver: ['home', 'bus', 'settings'],
-  parent: ['home', 'parent', 'bus', 'settings'],
-  accountant: ['home', 'finance', 'students', 'settings']
+  teacher: ['home', 'notices', 'attendance', 'grades', 'timetable', 'students', 'bus', 'settings', 'about'],
+  driver: ['home', 'bus', 'settings', 'about'],
+  parent: ['home', 'parent', 'bus', 'settings', 'about'],
+  accountant: ['home', 'finance', 'students', 'settings', 'about']
 };
 function parentKids() {
   const mine = roleOf() === 'parent' ? (session.children || []) : [];
@@ -216,7 +240,7 @@ function back() {
 }
 const stageById = (id) => state.stages.find(s => s.id === id) || state.stages[0];
 const classesOf = (stageId) => state.classes.filter(c => c.stage === stageId);
-const studentsOf = (classId) => state.students.filter(s => s.classId === classId);
+const studentsOf = (classId) => state.students.filter(s => s.classId === classId && !s.hidden);
 const teacherById = (id) => state.teachers.find(t => t.id === id);
 const teachersOf = (stageId) => state.teachers.filter(t => t.stage === stageId);
 const unreadFor = (tid) => state.notices.filter(n => (n.to === tid || n.to === 'all') && !(n.readBy || []).includes(tid) && n.from !== tid).length;
@@ -224,10 +248,10 @@ const unreadFor = (tid) => state.notices.filter(n => (n.to === tid || n.to === '
 /* ------------------------- الهيدر ------------------------- */
 function renderHeader() {
   const sub = $('#hdrSub');
-  const names = { home: 'الرئيسية', stages: 'المراحل والفصول', timetable: 'جدول الحصص', teachers: 'المدرسون', notices: 'الإشعارات', students: 'الطلاب', attendance: 'الحضور والغياب', grades: 'الدرجات', finance: 'المصروفات', more: 'خدمات قادمة', settings: 'الإعدادات', teacher: 'حساب المدرس', stage: 'المرحلة', activities: 'الأنشطة' };
+  const names = { home: 'الرئيسية', control: 'لوحة التحكم', accounts: 'الحسابات', stages: 'المراحل والفصول', timetable: 'جدول الحصص', teachers: 'المدرسون', notices: 'الإشعارات', students: 'الطلاب', attendance: 'الحضور والغياب', grades: 'الدرجات', finance: 'المصروفات', more: 'خدمات قادمة', settings: 'الإعدادات', teacher: 'حساب المدرس', stage: 'المرحلة', activities: 'الأنشطة', parent: 'إشعارات ولي الأمر', bus: 'الأتوبيس', staff: 'الطاقم', log: 'سجل الحضور', about: 'نبذة عن المدرسة' };
   const lbl = session ? (ROLE_LABEL[session.role] || '') : '';
   const who = session ? session.name.split(' ').slice(0, 2).join(' ') : '';
-  sub.textContent = 'البواريك · ' + (route.page === 'home' ? (lbl + ' · ' + who) : (names[route.page] || 'الرئيسية'));
+  sub.textContent = brand().area + ' · ' + (route.page === 'home' ? (lbl + ' · ' + who) : (names[route.page] || 'الرئيسية'));
   $('#btnBack').style.display = route.page === 'home' ? 'none' : 'grid';
   $('#btnSound').innerHTML = state.settings.sound === false
     ? '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>'
@@ -242,9 +266,9 @@ const userById = (id) => (state.accounts || []).find(a => a.id === id);
 function pageLogin() {
   return `<div class="login">
     <div class="login-top">
-      <div class="login-logo"><img src="logo.jpg" alt=""></div>
-      <h1>مدارس أجيال المستقبل الخاصة</h1>
-      <p>البواريك · العام الدراسي ${state.school.year}</p>
+      <div class="login-logo"><img src="${logoUrl()}" alt=""></div>
+      <h1>${esc(brand().name)}</h1>
+      <p>${esc(brand().area)} · العام الدراسي ${esc(brand().year)}</p>
     </div>
     <h2 class="login-h">تسجيل الدخول</h2>
     <p class="login-sub">ادخل الكود وكلمة المرور اللي الإدارة ادتهملك</p>
@@ -271,7 +295,7 @@ PAGE_BIND.login = (app) => {
       if (pEl) { pEl.value = ''; pEl.focus(); }
       return;
     }
-    if (acc.active === false) { showErr('الحساب موقوف — كلم إدارة المدرسة'); audio.sfx.err(); return; }
+    if (acc.frozen || acc.active === false) { showErr('الحساب مجمّد — كلم إدارة المدرسة'); audio.sfx.err(); return; }
     if (errEl) errEl.style.display = 'none';
     session = Object.assign({}, acc);
     acc.last = 'الآن'; save();
@@ -315,22 +339,27 @@ function pageAdminHome() {
   const badgeN = unreadN + pendingN;
 
   const tools = [
+    { id: 'control', t: 'لوحة التحكم', s: 'إضافة · تعديل · حذف', ic: 'lock' },
+    { id: 'about', t: 'نبذة عن المدرسة', s: 'تعريف · تواصل · أخبار', ic: 'cap' },
     { id: 'parent', t: 'إشعارات ولي الأمر', s: 'كارت · صندوق', ic: 'bell' },
     { id: 'notices', t: 'الإشعارات', s: 'الإدارة ↔ المدرس', ic: 'send', badge: badgeN },
     { id: 'staff', t: 'الطاقم والسواقين', s: 'قوايم وبيانات', ic: 'id' },
-    { id: 'accounts', t: 'الحسابات', s: 'أدوار وصلاحيات', ic: 'lock' },
     { id: 'settings', t: 'الإعدادات', s: 'الصوت · خدمات قادمة', ic: 'gear' }
   ].filter(t => t.id === 'settings' || canSee(t.id));
 
   return `<div class="page">
     <section class="hero hero-gate">
       <div class="hero-top">
-        <div class="hero-logo"><img src="logo.jpg" alt=""></div>
+        <div class="hero-logo"><img src="${logoUrl()}" alt=""></div>
         <div>
-          <h1>مدارس أجيال المستقبل الخاصة</h1>
-          <p>البواريك · العام الدراسي ${state.school.year} · ${state.students.length} طالب · ${state.classes.length} فصل</p>
+          <h1>${esc(brand().name)}</h1>
+          <p>${esc(brand().area)} · العام الدراسي ${esc(brand().year)} · ${state.students.length} طالب · ${state.classes.length} فصل</p>
           ${whoChip('admin')}
         </div>
+      </div>
+      <div class="chair-line">
+        <span class="chair-t">${esc(brand().chairman)}</span>
+        <span class="chair-m">مدير المدرسة: <b>${esc(brand().manager)}</b></span>
       </div>
     </section>
 
@@ -342,7 +371,7 @@ function pageAdminHome() {
     </div>
 
     <div class="stage-list">
-      ${state.stages.map((s, i) => {
+      ${state.stages.filter(s => !s.hidden).map((s, i) => {
         const cs = classesOf(s.id);
         const n = cs.reduce((a, c) => a + studentsOf(c.id).length, 0);
         return `<button class="stage-card" data-go="stage" data-p='{"stage":"${s.id}"}' style="--i:${i};--c:${s.color}">
@@ -392,6 +421,7 @@ PAGE_BIND.home = (app) => {
 };
 
 function render() {
+  applyBrand();
   const app0 = $('#app');
   if (!session) {
     const h0 = $('.hdr'); if (h0) h0.style.display = 'none';
@@ -411,7 +441,7 @@ function render() {
     notices: pageNotices, students: pageStudents, attendance: pageAttendance, grades: pageGrades,
     finance: pageFinance, more: pageMore, settings: pageSettings, teacher: pageTeacherHome,
     parent: pageParent, bus: pageBus, log: pageLog, staff: pageStaff, accounts: pageAccounts,
-    stage: pageStage, activities: pageActivities
+    stage: pageStage, activities: pageActivities, control: pageControl, about: pageAbout
   };
   const fn = pages[route.page] || pageHome;
   const app = $('#app');
@@ -930,7 +960,7 @@ function pageStudents() {
   const cls = classesOf(st.id);
   const cid = route.p.cls || 'all';
   const q = (route.p.q || '').trim();
-  let list = state.students.filter(s => s.classId.startsWith(st.id));
+  let list = state.students.filter(s => s.classId.startsWith(st.id) && !s.hidden);
   if (cid !== 'all') list = list.filter(s => s.classId === cid);
   if (q) list = list.filter(s => s.name.includes(q) || s.code.includes(q) || s.guardian.includes(q));
   const shown = list.slice(0, 60);
@@ -1228,14 +1258,31 @@ PAGE_BIND.attendance = (app) => {
   $$('[data-mark]', app).forEach(b => b.onclick = () => {
     const [sid, val] = b.dataset.mark.split(':');
     const s = state.students.find(x => x.id === sid); const { date } = cur();
+    if (!s) return;
     s.attendance = s.attendance || {};
-    s.attendance[date] = s.attendance[date] === val ? null : val;
-    save(); audio.sfx.tap(); render();
+    const next = s.attendance[date] === val ? null : val;
+    s.attendance[date] = next;
+    save(); audio.sfx.tap();
+    if (next) {
+      const t = nowTime(), cn = clsName(s.classId);
+      if (next === 'present') notifyParent(sid, 'arrive', 'حضور', s.name + ' اتسجل حاضر في ' + cn + ' الساعة ' + t, 'عرض السجل');
+      else if (next === 'late') notifyParent(sid, 'late', 'تأخير', s.name + ' وصل متأخر الساعة ' + t, 'عرض السجل');
+      else notifyParent(sid, 'absent', 'غياب', s.name + ' غايب النهاردة عن ' + cn, 'عرض السجل');
+    }
+    render();
   });
   $('#allPresent', app).onclick = () => {
     const { cid, date } = cur();
-    studentsOf(cid).forEach(s => { s.attendance = s.attendance || {}; s.attendance[date] = 'present'; });
-    save(); audio.sfx.ok(); render(); toast('اتسجل الكل حاضر');
+    const items = [];
+    const t0 = nowTime();
+    studentsOf(cid).forEach(s => {
+      s.attendance = s.attendance || {};
+      const was = s.attendance[date];
+      s.attendance[date] = 'present';
+      if (was !== 'present') items.push({ child: s.id, kind: 'arrive', title: 'حضور', body: s.name + ' اتسجل حاضر في ' + clsName(s.classId) + ' الساعة ' + t0, action: 'عرض السجل' });
+    });
+    addNotices(items, true);
+    save(); audio.sfx.ok(); render(); toast('اتسجل الكل حاضر — اتبعت ' + items.length + ' إشعار لولي الأمر');
   };
   $('#clearAll', app).onclick = () => {
     const { cid, date } = cur();
@@ -1299,9 +1346,11 @@ PAGE_BIND.grades = (app) => {
     const cls = classesOf(st.id);
     const cid = route.p.cls && cls.some(x => x.id === route.p.cls) ? route.p.cls : (cls[0] && cls[0].id);
     const subject = route.p.subject || (AJYAL.SUBJECTS[st.id] || [])[0];
+    const changed = [];
     $$('[data-g]', app).forEach(inp => {
       const [sid, kind] = inp.dataset.g.split(':');
       const stu = state.students.find(x => x.id === sid); if (!stu) return;
+      const before = stu.grades ? stu.grades[subject] : null;
       stu.gradeParts = stu.gradeParts || {};
       stu.gradeParts[subject] = stu.gradeParts[subject] || {};
       const num = inp.value === '' ? null : Math.max(0, Math.min(kind === 'm' ? 30 : 70, Number(inp.value) || 0));
@@ -1309,15 +1358,22 @@ PAGE_BIND.grades = (app) => {
       const p = stu.gradeParts[subject];
       stu.grades = stu.grades || {};
       stu.grades[subject] = (p.m != null || p.e != null) ? Math.round(((p.m || 0) + (p.e || 0))) : null;
+      const after = stu.grades[subject];
+      if (after != null && after !== before && changed.indexOf(sid) < 0) changed.push(sid);
     });
-    save(); audio.sfx.ok(); render(); toast('الدرجات اتحفظت');
+    changed.forEach((sid, i) => {
+      const stu = state.students.find(x => x.id === sid); if (!stu) return;
+      notifyParent(sid, 'grade', 'درجة جديدة', stu.name + ' — ' + subject + ': ' + stu.grades[subject] + ' من ١٠٠', 'عرض الدرجات', i < changed.length - 1);
+    });
+    save(); audio.sfx.ok(); render();
+    toast(changed.length ? 'الدرجات اتحفظت — اتبعت ' + changed.length + ' إشعار لولي الأمر' : 'الدرجات اتحفظت');
   };
 };
 
 /* ------------------------- المصروفات ------------------------- */
 function pageFinance() {
   const st = stageById(route.p.stage || 'kg');
-  const list = state.students.filter(s => s.classId.startsWith(st.id));
+  const list = state.students.filter(s => s.classId.startsWith(st.id) && !s.hidden);
   const filter = route.p.filter || 'all';
   const shown = filter === 'all' ? list : filter === 'due' ? list.filter(s => s.fee.paid < s.fee.total) : list.filter(s => s.fee.paid >= s.fee.total);
   const total = list.reduce((a, s) => a + s.fee.total, 0);
@@ -1363,8 +1419,10 @@ PAGE_BIND.finance = (app) => {
   $$('[data-remind]', app).forEach(b => b.onclick = () => {
     const s = state.students.find(x => x.id === b.dataset.remind);
     if (s.fee.paid >= s.fee.total) return toast('الطالب مسدد بالكامل');
-    s.fee.noticeAt = Date.now(); save(); audio.sfx.send();
-    toast('تنبيه الدفع اتسجل لولي أمر ' + s.name.split(' ')[0]);
+    s.fee.noticeAt = Date.now();
+    notifyParent(s.id, 'fee', 'تنبيه مصروفات', s.name + ': متبقي ' + (s.fee.total - s.fee.paid).toLocaleString('en') + ' ج من إجمالي ' + s.fee.total.toLocaleString('en') + ' ج', 'عرض المصروفات');
+    save(); audio.sfx.send(); render();
+    toast('التنبيه اتبعت لولي أمر ' + s.name.split(' ')[0]);
   });
 };
 
@@ -1435,7 +1493,7 @@ function pageTeacherHome() {
     </div>`}
     <section class="hero hero-gate">
       <div class="hero-top">
-        <div class="hero-logo"><img src="logo.jpg" alt=""></div>
+        <div class="hero-logo"><img src="${logoUrl()}" alt=""></div>
         <div>
           <h1>${esc(t.name || '')}</h1>
           <p>${esc(t.subject || '')} · ${esc(stg.name)} · ${esc(t.room || '')}</p>
@@ -1535,7 +1593,7 @@ const ROLE_DEFS = [
   { id: 'accountant', name: 'محاسب', perms: ['finance', 'students', 'log'] }
 ];
 const SECTION_NAMES = {
-  parent: 'إشعارات ولي الأمر', stages: 'المراحل والفصول', timetable: 'جدول الحصص', teachers: 'المدرسون',
+  control: 'لوحة التحكم', parent: 'إشعارات ولي الأمر', stages: 'المراحل والفصول', timetable: 'جدول الحصص', teachers: 'المدرسون',
   staff: 'الطاقم والسواقين', students: 'الطلاب', log: 'سجل الحضور', grades: 'الدرجات',
   finance: 'المصروفات', bus: 'الأتوبيس', notices: 'الإشعارات', accounts: 'الحسابات والصلاحيات'
 };
@@ -1633,6 +1691,8 @@ function nowTime() {
 /* ------------------------- كارت الإشعار ------------------------- */
 const NOTICE_STYLE = {
   arrive: { ic: '✓', cls: 'ok', label: 'حضور' },
+  late: { ic: '⏰', cls: 'warn', label: 'تأخير' },
+  absent: { ic: '✕', cls: 'bad', label: 'غياب' },
   leave: { ic: '↩', cls: 'info', label: 'انصراف' },
   bus_board: { ic: '🚌', cls: 'gold', label: 'الأتوبيس' },
   bus_drop: { ic: '🏠', cls: 'gold', label: 'الأتوبيس' },
@@ -1648,8 +1708,8 @@ function pushCard(n, opts) {
   const o = opts || {};
   return `<div class="push ${o.cls || ''}">
     <div class="push-head">
-      <img src="logo.jpg" alt="">
-      <div class="push-who"><b>مدارس أجيال المستقبل</b><small>${esc(s.name || '')} · ${esc(cls)}</small></div>
+      <img src="${logoUrl()}" alt="">
+      <div class="push-who"><b>${esc(brand().short)}</b><small>${esc(s.name || '')} · ${esc(cls)}</small></div>
       <span class="push-when">${o.now ? 'الآن' : when(n.ts)}</span>
     </div>
     <div class="push-body">
@@ -1669,14 +1729,20 @@ function pageParent() {
   const kidId = route.p.kid || (kids[0] && kids[0].id);
   const kid = state.students.find(s => s.id === kidId) || kids[0];
   const cls = (state.classes.find(c => c.id === (kid || {}).classId) || {}).name || '';
-  const list = state.parentNotices.filter(n => !kid || n.child === kid.id).sort((a, b) => b.ts - a.ts);
+  const list = state.parentNotices.filter(n => !kid || n.child === kid.id || n.child === '*').sort((a, b) => b.ts - a.ts);
   const unread = list.filter(n => !n.read).length;
   const today = new Date().toISOString().slice(0, 10);
   const log = (state.attendanceLog[today] || {})[kid ? kid.id : ''] || {};
 
   return `<div class="page">
+    ${roleOf() === 'admin' ? `<div class="card">
+      <h3>إشعار لأولياء الأمور</h3>
+      <p>ابعت إشعار لكل أولياء الأمور أو لمرحلة أو لفصل — بيظهر في صندوقهم على طول، وكارت زي إشعار الموبايل.</p>
+      <button class="btn block" id="pSend">+ إشعار جديد لأولياء الأمور</button>
+    </div>` : ''}
+    <div class="card"><div class="row" style="border:0"><span class="grow"><b>نبذة عن المدرسة</b><small>تعريف المدرسة · حسابات التواصل · آخر الأخبار</small></span><button class="btn sm ghost" data-go="about">افتح</button></div></div>
     <div class="card">
-      <h2>تطبيق ولي الأمر <span class="chip ok" style="font-size:10px;vertical-align:middle"><i style="display:inline-block;width:6px;height:6px;border-radius:99px;background:var(--ok);margin-inline-end:4px"></i>الإشعارات شغالة</span></h2>
+      <h2>تطبيق ولي الأمر <span class="chip ${unread ? 'bad' : 'ok'}" style="font-size:10px;vertical-align:middle"><i style="display:inline-block;width:6px;height:6px;border-radius:99px;background:${unread ? 'var(--bad)' : 'var(--ok)'};margin-inline-end:4px"></i>${unread ? unread + ' إشعار جديد' : 'مفيش جديد'}</span></h2>
       ${whoChip('parent')}
       <p>ده اللي بيوصل لولي الأمر على موبايله — إشعار في وقته، بكارت واضح فيه اسم ابنه وفصله والحدث، وزرار يوصله للتفاصيل.</p>
       <label class="f">الطالب
@@ -1705,7 +1771,7 @@ function pageParent() {
         <span class="grow"><b>${esc(kid ? kid.name : '')}</b><small>${esc(cls)} · كود ${esc(kid ? kid.code : '')}</small></span>
         <span class="chip ${log.out ? 'info' : log.in ? 'ok' : ''}">${log.out ? 'خرج ' + log.out : log.in ? 'في المدرسة' : 'لسه مجاش'}</span>
       </div>
-      ${list.map(n => {
+      ${list.slice(0, 30).map(n => {
         const st = NOTICE_STYLE[n.kind] || NOTICE_STYLE.notice;
         return `<button class="inbox-item ${n.read ? '' : 'unread'}" data-popen="${n.id}">
           <span class="push-ic ${st.cls}">${st.ic}</span>
@@ -1713,6 +1779,7 @@ function pageParent() {
           <span class="inbox-side"><span>${when(n.ts)}</span>${n.read ? '' : '<i class="dot"></i>'}</span>
         </button>`;
       }).join('') || '<div class="empty"><span class="big">🔔</span>مفيش إشعارات لسه</div>'}
+      ${list.length > 30 ? `<p class="tiny" style="margin-top:8px">بيظهر آخر ٣٠ إشعار من ${list.length}.</p>` : ''}
     </div>
 
     <div class="card">
@@ -1728,6 +1795,7 @@ function pageParent() {
 }
 PAGE_BIND.parent = (app) => {
   const sel = $('#pKid', app); if (sel) sel.onchange = () => go('parent', { kid: sel.value });
+  const ps = $('#pSend', app); if (ps) ps.onclick = () => { audio.sfx.tap(); openParentComposer(); };
   const fire = (kind) => {
     const kids = parentKids();
     const kid = state.students.find(s => s.id === (route.p.kid || (kids[0] && kids[0].id)));
@@ -1895,7 +1963,7 @@ function pageDriver() {
   return `<div class="page">
     <section class="hero hero-gate">
       <div class="hero-top">
-        <div class="hero-logo"><img src="logo.jpg" alt=""></div>
+        <div class="hero-logo"><img src="${logoUrl()}" alt=""></div>
         <div>
           <h1>${esc(me.name || 'السائق')} — ${esc(r.bus)}</h1>
           <p>${esc(r.name)} · ${r.stops.length} محطات · ${kids.length} طالب</p>
@@ -1947,7 +2015,7 @@ function pageAccountant() {
   return `<div class="page">
     <section class="hero hero-gate">
       <div class="hero-top">
-        <div class="hero-logo"><img src="logo.jpg" alt=""></div>
+        <div class="hero-logo"><img src="${logoUrl()}" alt=""></div>
         <div>
           <h1>${esc(session.name)}</h1>
           <p>محاسب · مصروفات ${all.length} طالب على ${state.stages.length} مراحل</p>
@@ -1995,8 +2063,10 @@ PAGE_BIND.accountant = (app) => {
   $$('[data-remind]', app).forEach(b => b.onclick = () => {
     const s = state.students.find(x => x.id === b.dataset.remind);
     if (!s || s.fee.paid >= s.fee.total) return toast('الطالب مسدد بالكامل');
-    s.fee.noticeAt = Date.now(); save(); audio.sfx.send();
-    toast('تنبيه الدفع اتسجل لولي أمر ' + s.name.split(' ')[0]);
+    s.fee.noticeAt = Date.now();
+    notifyParent(s.id, 'fee', 'تنبيه مصروفات', s.name + ': متبقي ' + (s.fee.total - s.fee.paid).toLocaleString('en') + ' ج من إجمالي ' + s.fee.total.toLocaleString('en') + ' ج', 'عرض المصروفات');
+    save(); audio.sfx.send(); render();
+    toast('التنبيه اتبعت لولي أمر ' + s.name.split(' ')[0]);
   });
   $$('[data-accstage]', app).forEach(b => b.onclick = () => { audio.sfx.tap(); go('finance', { stage: b.dataset.accstage }); });
 };
@@ -2226,20 +2296,113 @@ function addAccountSheet() {
   });
 }
 
-PAGE_BIND.accounts = (app) => {
+/* ============================================================
+   لوحة التحكم — الحسابات · الاسم والشعار · الطلاب · المدرسون
+   الطاقم · المراحل: إضافة / تعديل / تجميد / إخفاء / حذف
+   ============================================================ */
+
+const findAcc = (id) => (state.accounts || []).find(a => a.id === id);
+const isFrozen = (a) => !!(a && (a.frozen || a.active === false));
+const clsName = (cid) => (state.classes.find(c => c.id === cid) || {}).name || '';
+
+/* ---------- فورم جاهز لأي إضافة أو تعديل ---------- */
+function formSheet(title, fields, onSave, note) {
+  const html = fields.map(f => {
+    if (f.type === 'select') {
+      return `<label class="f">${f.label}<select class="f" id="${f.id}">${f.opts.map(o => `<option value="${esc(o.v)}"${String(o.v) === String(f.value) ? ' selected' : ''}>${esc(o.t)}</option>`).join('')}</select></label>`;
+    }
+    if (f.type === 'check') {
+      return `<label class="f" style="display:flex;align-items:center;gap:9px;flex-direction:row"><input type="checkbox" id="${f.id}"${f.value ? ' checked' : ''} style="width:18px;height:18px;accent-color:#d9b44a"> ${f.label}</label>`;
+    }
+    return `<label class="f">${f.label}<input class="f" id="${f.id}"${f.dir ? ` dir="${f.dir}"` : ''} value="${esc(f.value == null ? '' : f.value)}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ''}${f.type ? ` type="${f.type}"` : ''}${f.inputmode ? ` inputmode="${f.inputmode}"` : ''}></label>`;
+  }).join('') + (note ? `<p class="tiny">${note}</p>` : '') + `<button class="btn block" id="fsv" style="margin-top:14px">حفظ</button>`;
+  sheet(title, html, (b) => {
+    b.querySelector('#fsv').onclick = () => {
+      const vals = {};
+      fields.forEach(f => { const el = b.querySelector('#' + f.id); if (!el) return; vals[f.id] = f.type === 'check' ? el.checked : el.value.trim(); });
+      onSave(vals, b);
+    };
+  });
+}
+
+/* ============================ الحسابات ============================ */
+function accountsInner() {
+  const all = state.accounts || [];
+  const showHidden = !!route.p.all;
+  const accs = all.filter(a => showHidden || !a.hidden);
+  const on = all.filter(a => !isFrozen(a)).length;
+  const fr = all.filter(a => isFrozen(a)).length;
+  const hid = all.filter(a => a.hidden).length;
+  return `<div class="card">
+      <h3>حسابات الدخول</h3>
+      <p>إنت اللي بتعمل الكود والباسورد لكل واحد، وتحدد صلاحيته. اللي بيدخل بيفتح على اللي يخصه بس.</p>
+      <div class="kpi">
+        <div class="k"><b>${all.length}</b><span>حساب</span></div>
+        <div class="k"><b>${on}</b><span>شغال</span></div>
+        <div class="k"><b>${fr}</b><span>مجمّد</span></div>
+      </div>
+      <div class="pill-row" style="margin-top:10px">
+        <button class="btn sm" id="accAdd">+ حساب جديد</button>
+        ${hid ? `<button class="btn sm ghost" id="accShowHidden">${showHidden ? 'اخفي المخفي' : 'إظهار المخفي (' + hid + ')'}</button>` : ''}
+      </div>
+    </div>
+    <div class="card">
+      <h3>الحسابات</h3>
+      ${accs.map(a => {
+        const ex = accExtra(a);
+        const frozen = isFrozen(a);
+        return `<div class="acc-item">
+          <div class="row" style="border:0;padding:8px 0 4px">
+            <span class="avatar">${esc((a.name || '').replace('أ. ', '').charAt(0))}</span>
+            <span class="grow"><b>${esc(a.name || '')}</b><small dir="auto">@${esc(a.user)} · ${ROLE_LABEL[a.role] || ''}${ex ? ' · ' + esc(ex) : ''}</small></span>
+            <span class="chip ${frozen ? 'bad' : a.hidden ? '' : 'ok'}">${frozen ? 'مجمّد' : a.hidden ? 'مخفي' : 'شغال'}</span>
+          </div>
+          <div class="pill-row" style="margin:0 0 6px">
+            <button class="btn sm ghost" data-acc-edit="${a.id}">تعديل</button>
+            <button class="btn sm ghost" data-acc-freeze="${a.id}">${frozen ? 'فك التجميد' : 'تجميد'}</button>
+            <button class="btn sm ghost" data-acc-hide="${a.id}">${a.hidden ? 'إظهار' : 'إخفاء'}</button>
+            <button class="btn sm ghost" data-acc-pass="${a.id}">الباسورد</button>
+            <button class="btn sm ghost" data-acc-del="${a.id}">حذف</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="empty"><span class="big">🔑</span>مفيش حسابات ظاهرة</div>'}
+    </div>
+    <div class="card">
+      <h3>كل دور بيشوف إيه</h3>
+      ${ROLE_DEFS.map(r => `<div class="row">
+        <span class="avatar">${r.name.charAt(0)}</span>
+        <span class="grow"><b>${r.name}</b><small>${r.perms === 'all' ? 'كل الشاشات' : r.perms.map(x => SECTION_NAMES[x] || x).join(' · ')}</small></span>
+      </div>`).join('')}
+      <p class="tiny" style="margin-top:10px">اللي بيدخل بيفتح على الشاشات دي بس، ومش بيشوف ولا يعرف حاجة عن أي دور تاني.</p>
+    </div>`;
+}
+
+function pageAccounts() {
+  return `<div class="page">${accountsInner()}</div>`;
+}
+
+function bindAccounts(app) {
   const add = $('#accAdd', app);
   if (add) add.onclick = () => { audio.sfx.tap(); addAccountSheet(); };
-  $$('[data-acc-toggle]', app).forEach(b => b.onclick = () => {
-    const a = (state.accounts || []).find(x => x.id === b.dataset.accToggle);
-    if (!a) return;
-    if (session && a.id === session.id && a.active !== false) return toast('مش تقدر توقف حسابك إنت');
-    a.active = a.active === false; save(); audio.sfx.tap(); render();
-    toast(a.active === false ? 'الحساب اتوقف' : 'الحساب اتشغل');
+  const sh = $('#accShowHidden', app);
+  if (sh) sh.onclick = () => { audio.sfx.tap(); go(route.page, Object.assign({}, route.p, { all: !route.p.all })); };
+  $$('[data-acc-edit]', app).forEach(b => b.onclick = () => editAccountSheet(findAcc(b.dataset.accEdit)));
+  $$('[data-acc-freeze]', app).forEach(b => b.onclick = () => {
+    const a = findAcc(b.dataset.accFreeze); if (!a) return;
+    if (session && a.id === session.id) return toast('مش تقدر تجمّد حسابك إنت');
+    const was = isFrozen(a);
+    a.frozen = !was; a.active = was;
+    save(); audio.sfx.tap(); render();
+    toast(a.frozen ? 'الحساب اتجمّد — مش هيقدر يدخل' : 'الحساب اتفك تجميده');
+  });
+  $$('[data-acc-hide]', app).forEach(b => b.onclick = () => {
+    const a = findAcc(b.dataset.accHide); if (!a) return;
+    a.hidden = !a.hidden; save(); audio.sfx.tap(); render();
+    toast(a.hidden ? 'الحساب اتخفى من القايمة (لسه شغال)' : 'الحساب ظهر تاني');
   });
   $$('[data-acc-pass]', app).forEach(b => b.onclick = () => {
-    const a = (state.accounts || []).find(x => x.id === b.dataset.accPass);
-    if (!a) return;
-    sheet('تغيير الباسورد — ' + a.name, `
+    const a = findAcc(b.dataset.accPass); if (!a) return;
+    sheet('تغيير الباسورد — ' + esc(a.name), `
       <label class="f">الباسورد الجديد<input class="f" id="np" dir="ltr"></label>
       <button class="btn block" id="nsv" style="margin-top:14px">حفظ</button>
     `, (bb) => {
@@ -2251,13 +2414,646 @@ PAGE_BIND.accounts = (app) => {
     });
   });
   $$('[data-acc-del]', app).forEach(b => b.onclick = () => {
-    const a = (state.accounts || []).find(x => x.id === b.dataset.accDel);
-    if (!a) return;
+    const a = findAcc(b.dataset.accDel); if (!a) return;
     if (session && a.id === session.id) return toast('مش تقدر تحذف حسابك إنت');
     if (!confirm('حذف حساب ' + a.name + '؟')) return;
-    state.accounts = state.accounts.filter(x => x.id !== a.id); save(); render(); toast('الحساب اتحذف');
+    state.accounts = state.accounts.filter(x => x.id !== a.id);
+    save(); render(); toast('الحساب اتحذف');
   });
+}
+
+function accLinkFields(role, cur) {
+  const c = cur || {};
+  if (role === 'teacher') return { id: 'at', label: 'المدرس', type: 'select', value: c.teacherId || (state.teachers[0] || {}).id, opts: state.teachers.map(t => ({ v: t.id, t: t.name + ' — ' + t.subject })) };
+  if (role === 'driver') return { id: 'ad', label: 'الخط', type: 'select', value: c.routeId || (state.routes[0] || {}).id, opts: state.routes.map(x => ({ v: x.id, t: x.name + ' — ' + x.bus })) };
+  if (role === 'parent') return { id: 'ak', label: 'الطالب', type: 'select', value: (c.children || [])[0] || (state.students[0] || {}).id, opts: state.students.slice(0, 300).map(s => ({ v: s.id, t: s.name + ' — ' + clsName(s.classId) })) };
+  return null;
+}
+
+function editAccountSheet(a) {
+  if (!a) return;
+  const roles = ROLE_DEFS.map(r => ({ v: r.id, t: r.name }));
+  formSheet('تعديل الحساب — ' + esc(a.name), [
+    { id: 'enm', label: 'الاسم بالكامل', value: a.name },
+    { id: 'eus', label: 'اسم المستخدم (الكود)', value: a.user, dir: 'ltr' },
+    { id: 'eps', label: 'كلمة المرور', value: a.pass, dir: 'ltr' },
+    { id: 'erl', label: 'الصلاحية', type: 'select', value: a.role, opts: roles },
+    accLinkFields(a.role, a) || { id: 'none', label: 'ملاحظة', value: '', type: 'hidden' }
+  ].filter(f => f && f.id !== 'none'), (v) => {
+    const nm = v.enm, us = v.eus;
+    if (!nm || !us) { audio.sfx.err(); return toast('اكمل الاسم والكود'); }
+    if ((state.accounts || []).some(x => x.id !== a.id && String(x.user).toLowerCase() === us.toLowerCase())) { audio.sfx.err(); return toast('الكود ده مستخدم قبل كده'); }
+    a.name = nm; a.user = us; a.pass = v.eps || a.pass; a.role = v.erl;
+    if (a.role === 'teacher') { a.teacherId = v.at; delete a.routeId; delete a.children; }
+    else if (a.role === 'driver') { a.routeId = v.ad; delete a.teacherId; delete a.children; }
+    else if (a.role === 'parent') { a.children = [v.ak].filter(Boolean); delete a.teacherId; delete a.routeId; }
+    else { delete a.teacherId; delete a.routeId; delete a.children; }
+    if (session && session.id === a.id) session = Object.assign({}, a);
+    save(); closeSheet(); audio.sfx.ok(); render(); toast('الحساب اتعدّل');
+  }, 'لو غيّرت الصلاحية، اختار المدرس أو الخط أو الطالب المناسب في الخانة اللي تحت.');
+}
+
+/* ============================ الاسم والشعار ============================ */
+function brandInner() {
+  const b = brand();
+  return `<div class="card">
+    <h3>اسم المدرسة والشعار</h3>
+    <p>أي تغيير هنا بيظهر على طول في كل شاشات التطبيق: شاشة الدخول، الرئيسية، الإشعارات، وصندوق ولي الأمر.</p>
+    <div class="brand-prev">
+      <img src="${logoUrl()}" alt="">
+      <div class="grow"><b>${esc(b.name)}</b><small>${esc(b.area)} · ${esc(b.year)}</small></div>
+    </div>
+    <label class="f">اسم المدرسة بالكامل<input class="f" id="bName" value="${esc(b.name)}"></label>
+    <label class="f">الاسم المختصر (الهيدر والإشعارات)<input class="f" id="bShort" value="${esc(b.short)}"></label>
+    <label class="f">المنطقة<input class="f" id="bArea" value="${esc(b.area)}"></label>
+    <label class="f">العام الدراسي<input class="f" id="bYear" value="${esc(b.year)}"></label>
+    <label class="f">السطر اللي فوق اسم المدير<input class="f" id="bChair" value="${esc(b.chairman)}"></label>
+    <label class="f">اسم المدير<input class="f" id="bMgr" value="${esc(b.manager)}"></label>
+    <label class="f">الشعار (لوجو)<input class="f" id="bLogo" type="file" accept="image/*"></label>
+    <div class="pill-row" style="margin-top:8px">
+      <button class="btn sm" id="bSave">حفظ التغييرات</button>
+      <button class="btn sm ghost" id="bLogoDel">رجّع الشعار الأصلي</button>
+    </div>
+    <p class="tiny">الشعار بيتحفظ على الجهاز نفسه في النسخة التجريبية. في النسخة النهائية بيتحفظ على السيرفر لكل مدرسة لوحدها.</p>
+  </div>`;
+}
+
+function bindBrand(app) {
+  const b = brand();
+  const grab = (id) => { const el = $('#' + id, app); return el ? el.value.trim() : ''; };
+  const saveBrand = () => {
+    const nm = grab('bName'), mgr = grab('bMgr');
+    if (!nm) { audio.sfx.err(); return toast('اكتب اسم المدرسة'); }
+    b.name = nm;
+    b.short = grab('bShort') || nm;
+    b.area = grab('bArea');
+    b.year = grab('bYear');
+    b.chairman = grab('bChair');
+    b.manager = mgr;
+    if (mgr) {
+      if (state.admins && state.admins[0]) state.admins[0].name = mgr;
+      const macc = (state.accounts || []).find(a => a.role === 'admin');
+      if (macc) macc.name = mgr;
+      if (session && session.role === 'admin' && macc && session.id === macc.id) session.name = mgr;
+    }
+    save(); applyBrand(); render(); audio.sfx.ok(); toast('الاسم والشعار اتحفظوا');
+  };
+  const sv = $('#bSave', app); if (sv) sv.onclick = saveBrand;
+  const del = $('#bLogoDel', app);
+  if (del) del.onclick = () => { b.logo = ''; save(); applyBrand(); render(); toast('رجّعنا الشعار الأصلي'); };
+  const logo = $('#bLogo', app);
+  if (logo) logo.onchange = () => {
+    const f = logo.files && logo.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { audio.sfx.err(); return toast('اختار صورة'); }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 320;
+        const sc = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round((img.width || max) * sc));
+        cv.height = Math.max(1, Math.round((img.height || max) * sc));
+        const cx = cv.getContext('2d');
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        b.logo = cv.toDataURL('image/png');
+        try { save(); } catch (e) { audio.sfx.err(); return toast('الصورة كبيرة — جرّب صورة أصغر'); }
+        applyBrand(); render(); audio.sfx.ok(); toast('الشعار اتغير');
+      };
+      img.onerror = () => toast('مش عارف أقرا الصورة دي');
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  };
+}
+
+/* ============================ الطلاب ============================ */
+function studentsAdminInner() {
+  const q = (route.p.q || '').trim();
+  const all = state.students.filter(s => route.p.all || !s.hidden);
+  const found = q ? all.filter(s => (s.name + ' ' + s.code + ' ' + (s.guardian || '') + ' ' + clsName(s.classId)).indexOf(q) >= 0) : all;
+  const list = found.slice(0, 40);
+  const hid = state.students.filter(s => s.hidden).length;
+  return `<div class="card">
+    <h3>الطلاب <span class="chip">${all.length}</span></h3>
+    <div class="pill-row" style="margin-bottom:10px">
+      <input class="f" id="stQ" value="${esc(q)}" placeholder="دور بالاسم أو الكود" style="flex:1;margin:0">
+      <button class="btn sm" id="stSearch">بحث</button>
+      <button class="btn sm ghost" id="stAdd">+ طالب</button>
+      ${hid ? `<button class="btn sm ghost" id="stHidden">${route.p.all ? 'اخفي المخفي' : 'المخفي (' + hid + ')'}</button>` : ''}
+    </div>
+    ${list.map(s => `<div class="acc-item">
+      <div class="row" style="border:0;padding:8px 0 2px">
+        <span class="avatar ${s.gender === 'بنت' ? 'b' : ''}">${esc(s.name.charAt(0))}</span>
+        <span class="grow"><b>${esc(s.name)}</b><small>${esc(clsName(s.classId))} · ${esc(s.code)} · ولي الأمر: ${esc(s.guardian || '—')}</small></span>
+        ${s.hidden ? '<span class="chip">مخفي</span>' : ''}
+      </div>
+      <div class="pill-row" style="margin:0 0 6px">
+        <button class="btn sm ghost" data-sedit="${s.id}">تعديل</button>
+        <button class="btn sm ghost" data-shide="${s.id}">${s.hidden ? 'إظهار' : 'إخفاء'}</button>
+        <button class="btn sm ghost" data-sdel="${s.id}">حذف</button>
+      </div>
+    </div>`).join('') || '<div class="empty"><span class="big">🔍</span>مفيش نتائج</div>'}
+    ${found.length > 40 ? `<p class="tiny">بيظهر أول ٤٠ من ${found.length} — ضيّق البحث.</p>` : ''}
+  </div>`;
+}
+
+function studentFields(s) {
+  return [
+    { id: 'sn', label: 'اسم الطالب', value: s ? s.name : '' },
+    { id: 'sg', label: 'ولي الأمر', value: s ? s.guardian : '' },
+    { id: 'sp', label: 'موبايل ولي الأمر', value: s ? s.phone : '', dir: 'ltr', inputmode: 'tel' },
+    { id: 'sc', label: 'الفصل', type: 'select', value: s ? s.classId : (state.classes[0] || {}).id, opts: state.classes.map(c => ({ v: c.id, t: c.name })) },
+    { id: 'sx', label: 'النوع', type: 'select', value: s ? s.gender : 'ولد', opts: [{ v: 'ولد', t: 'ولد' }, { v: 'بنت', t: 'بنت' }] }
+  ];
+}
+
+function bindStudentsAdmin(app) {
+  const q = $('#stQ', app);
+  const search = () => go('control', Object.assign({}, route.p, { q: q ? q.value.trim() : '' }));
+  const sb = $('#stSearch', app); if (sb) sb.onclick = search;
+  if (q) q.onkeydown = (e) => { if (e.key === 'Enter') search(); };
+  const sh = $('#stHidden', app); if (sh) sh.onclick = () => go('control', Object.assign({}, route.p, { all: !route.p.all }));
+  const add = $('#stAdd', app);
+  if (add) add.onclick = () => formSheet('طالب جديد', studentFields(null), (v) => {
+    if (!v.sn) { audio.sfx.err(); return toast('اكتب اسم الطالب'); }
+    const id = 'S' + Date.now().toString(36);
+    state.students.push({
+      id, name: v.sn, gender: v.sx, classId: v.sc, code: 'AJY-' + String(9000 + state.students.length),
+      guardian: v.sg, phone: v.sp, fee: { total: 11000, paid: 0, due: '٢٠٢٦-١٢-١٥' }, grades: {}, attendance: {}
+    });
+    save(); closeSheet(); audio.sfx.ok(); render(); toast('الطالب اتضاف');
+  });
+  $$('[data-sedit]', app).forEach(b => b.onclick = () => {
+    const s = state.students.find(x => x.id === b.dataset.sedit); if (!s) return;
+    formSheet('تعديل — ' + esc(s.name), studentFields(s), (v) => {
+      if (!v.sn) { audio.sfx.err(); return toast('اكتب اسم الطالب'); }
+      s.name = v.sn; s.guardian = v.sg; s.phone = v.sp; s.classId = v.sc; s.gender = v.sx;
+      save(); closeSheet(); audio.sfx.ok(); render(); toast('بيانات الطالب اتعدلت');
+    });
+  });
+  $$('[data-shide]', app).forEach(b => b.onclick = () => {
+    const s = state.students.find(x => x.id === b.dataset.shide); if (!s) return;
+    s.hidden = !s.hidden; save(); audio.sfx.tap(); render();
+    toast(s.hidden ? 'الطالب اتخفى من القوايم' : 'الطالب ظهر تاني');
+  });
+  $$('[data-sdel]', app).forEach(b => b.onclick = () => {
+    const s = state.students.find(x => x.id === b.dataset.sdel); if (!s) return;
+    if (!confirm('حذف ' + s.name + ' نهائي؟')) return;
+    state.students = state.students.filter(x => x.id !== s.id);
+    save(); audio.sfx.err(); render(); toast('الطالب اتحذف');
+  });
+}
+
+/* ============================ المدرسون ============================ */
+function teachersAdminInner() {
+  const q = (route.p.q || '').trim();
+  const all = state.teachers.filter(t => route.p.all || !t.hidden);
+  const found = q ? all.filter(t => (t.name + ' ' + t.subject + ' ' + (t.phone || '')).indexOf(q) >= 0) : all;
+  return `<div class="card">
+    <h3>المدرسون <span class="chip">${all.length}</span></h3>
+    <div class="pill-row" style="margin-bottom:10px">
+      <input class="f" id="tq" value="${esc(q)}" placeholder="دور بالاسم أو المادة" style="flex:1;margin:0">
+      <button class="btn sm" id="tSearch">بحث</button>
+      <button class="btn sm ghost" id="tAdd">+ مدرس</button>
+    </div>
+    ${found.slice(0, 40).map(t => `<div class="acc-item">
+      <div class="row" style="border:0;padding:8px 0 2px">
+        <span class="avatar">${esc(t.name.replace('أ. ', '').charAt(0))}</span>
+        <span class="grow"><b>${esc(t.name)}</b><small>${esc(t.subject)} · ${esc((stageById(t.stage) || {}).name || '')} · ${esc(t.phone || '')}</small></span>
+        ${t.hidden ? '<span class="chip">مخفي</span>' : ''}
+      </div>
+      <div class="pill-row" style="margin:0 0 6px">
+        <button class="btn sm ghost" data-tedit="${t.id}">تعديل</button>
+        <button class="btn sm ghost" data-thide="${t.id}">${t.hidden ? 'إظهار' : 'إخفاء'}</button>
+        <button class="btn sm ghost" data-tdel="${t.id}">حذف</button>
+      </div>
+    </div>`).join('') || '<div class="empty"><span class="big">🔍</span>مفيش نتائج</div>'}
+  </div>`;
+}
+
+function teacherFields(t) {
+  return [
+    { id: 'tn', label: 'اسم المدرس', value: t ? t.name : '' },
+    { id: 'ts', label: 'المادة', value: t ? t.subject : '' },
+    { id: 'tg', label: 'المرحلة', type: 'select', value: t ? t.stage : state.stages[0].id, opts: state.stages.map(s => ({ v: s.id, t: s.name })) },
+    { id: 'tr', label: 'القاعة', value: t ? t.room : '' },
+    { id: 'tp', label: 'الموبايل', value: t ? t.phone : '', dir: 'ltr', inputmode: 'tel' }
+  ];
+}
+
+function bindTeachersAdmin(app) {
+  const q = $('#tq', app);
+  const search = () => go('control', Object.assign({}, route.p, { q: q ? q.value.trim() : '' }));
+  const sb = $('#tSearch', app); if (sb) sb.onclick = search;
+  if (q) q.onkeydown = (e) => { if (e.key === 'Enter') search(); };
+  const add = $('#tAdd', app);
+  if (add) add.onclick = () => formSheet('مدرس جديد', teacherFields(null), (v) => {
+    if (!v.tn) { audio.sfx.err(); return toast('اكتب اسم المدرس'); }
+    state.teachers.push({ id: 'T' + Date.now().toString(36), name: v.tn, subject: v.ts, stage: v.tg, room: v.tr, phone: v.tp, classes: [], days: 'الأحد – الخميس' });
+    save(); closeSheet(); audio.sfx.ok(); render(); toast('المدرس اتضاف');
+  });
+  $$('[data-tedit]', app).forEach(b => b.onclick = () => {
+    const t = teacherById(b.dataset.tedit); if (!t) return;
+    formSheet('تعديل — ' + esc(t.name), teacherFields(t), (v) => {
+      t.name = v.tn; t.subject = v.ts; t.stage = v.tg; t.room = v.tr; t.phone = v.tp;
+      save(); closeSheet(); audio.sfx.ok(); render(); toast('بيانات المدرس اتعدلت');
+    });
+  });
+  $$('[data-thide]', app).forEach(b => b.onclick = () => {
+    const t = teacherById(b.dataset.thide); if (!t) return;
+    t.hidden = !t.hidden; save(); audio.sfx.tap(); render();
+    toast(t.hidden ? 'المدرس اتخفى' : 'المدرس ظهر تاني');
+  });
+  $$('[data-tdel]', app).forEach(b => b.onclick = () => {
+    const t = teacherById(b.dataset.tdel); if (!t) return;
+    if (!confirm('حذف ' + t.name + '؟')) return;
+    state.teachers = state.teachers.filter(x => x.id !== t.id);
+    save(); audio.sfx.err(); render(); toast('المدرس اتحذف');
+  });
+}
+
+/* ============================ الطاقم ============================ */
+function staffAdminInner() {
+  const tab = route.p.st || 'drivers';
+  const lists = {
+    drivers: { arr: state.drivers, title: 'السواقين', main: (d) => d.name, sub: (d) => d.bus + ' · ' + d.route + ' · رخصة ' + d.license + ' · ' + (d.phone || '') },
+    supervisors: { arr: state.supervisors, title: 'مشرفو الأتوبيس', main: (m) => m.name, sub: (m) => m.bus + ' · ' + m.role + ' · ' + (m.phone || '') },
+    admins: { arr: state.admins, title: 'الإداريون', main: (a) => a.name, sub: (a) => a.job + ' · ' + (a.phone || '') }
+  };
+  const cur = lists[tab] || lists.drivers;
+  return `<div class="tabs">
+      ${[['drivers', 'السواقين'], ['supervisors', 'المشرفين'], ['admins', 'الإداريين']].map(([id, l]) => `<button class="tab ${tab === id ? 'on' : ''}" data-st="${id}">${l} (${lists[id].arr.length})</button>`).join('')}
+    </div>
+    <div class="card">
+      <h3>${cur.title}</h3>
+      <button class="btn sm ghost" id="stfAdd" style="margin-bottom:8px">+ إضافة</button>
+      ${cur.arr.map(p => `<div class="acc-item">
+        <div class="row" style="border:0;padding:8px 0 2px">
+          <span class="avatar">${esc(String(cur.main(p) || '').replace('أ. ', '').charAt(0))}</span>
+          <span class="grow"><b>${esc(cur.main(p))}</b><small>${esc(cur.sub(p))}</small></span>
+          ${p.hidden ? '<span class="chip">مخفي</span>' : ''}
+        </div>
+        <div class="pill-row" style="margin:0 0 6px">
+          <button class="btn sm ghost" data-pedit="${p.id}">تعديل</button>
+          <button class="btn sm ghost" data-phide="${p.id}">${p.hidden ? 'إظهار' : 'إخفاء'}</button>
+          <button class="btn sm ghost" data-pdel="${p.id}">حذف</button>
+        </div>
+      </div>`).join('') || '<div class="empty"><span class="big">👤</span>مفيش بيانات</div>'}
+    </div>`;
+}
+
+function bindStaffAdmin(app) {
+  const tab = route.p.st || 'drivers';
+  const arrOf = () => tab === 'supervisors' ? state.supervisors : tab === 'admins' ? state.admins : state.drivers;
+  $$('[data-st]', app).forEach(b => b.onclick = () => { audio.sfx.tap(); go('control', { tab: 'staff', st: b.dataset.st }); });
+  const fieldsFor = (p) => tab === 'drivers'
+    ? [{ id: 'pn', label: 'الاسم', value: p ? p.name : '' }, { id: 'pp', label: 'الموبايل', value: p ? p.phone : '', dir: 'ltr', inputmode: 'tel' }, { id: 'pb', label: 'الأتوبيس', value: p ? p.bus : 'أتوبيس ٤' }, { id: 'pr', label: 'الخط', value: p ? p.route : '' }, { id: 'pl', label: 'الرخصة', value: p ? p.license : '' }]
+    : tab === 'supervisors'
+      ? [{ id: 'pn', label: 'الاسم', value: p ? p.name : '' }, { id: 'pp', label: 'الموبايل', value: p ? p.phone : '', dir: 'ltr', inputmode: 'tel' }, { id: 'pb', label: 'الأتوبيس', value: p ? p.bus : 'أتوبيس ١' }, { id: 'pr', label: 'الدور', value: p ? p.role : 'مشرفة أتوبيس' }]
+      : [{ id: 'pn', label: 'الاسم', value: p ? p.name : '' }, { id: 'pp', label: 'الموبايل', value: p ? p.phone : '', dir: 'ltr', inputmode: 'tel' }, { id: 'pr', label: 'الوظيفة', value: p ? p.job : '' }];
+  const apply = (p, v) => {
+    p.name = v.pn; p.phone = v.pp;
+    if (tab === 'drivers') { p.bus = v.pb; p.route = v.pr; p.license = v.pl; p.shift = p.shift || 'صباح ومساء'; p.years = p.years || 0; }
+    else if (tab === 'supervisors') { p.bus = v.pb; p.role = v.pr || 'مشرفة أتوبيس'; }
+    else { p.job = v.pr; }
+  };
+  const add = $('#stfAdd', app);
+  if (add) add.onclick = () => formSheet('إضافة', fieldsFor(null), (v) => {
+    if (!v.pn) { audio.sfx.err(); return toast('اكتب الاسم'); }
+    const p = { id: 'P' + Date.now().toString(36) }; apply(p, v);
+    arrOf().push(p); save(); closeSheet(); audio.sfx.ok(); render(); toast('اتضاف');
+  });
+  $$('[data-pedit]', app).forEach(b => b.onclick = () => {
+    const p = arrOf().find(x => x.id === b.dataset.pedit); if (!p) return;
+    formSheet('تعديل — ' + esc(p.name), fieldsFor(p), (v) => {
+      if (!v.pn) { audio.sfx.err(); return toast('اكتب الاسم'); }
+      apply(p, v); save(); closeSheet(); audio.sfx.ok(); render(); toast('اتعدّل');
+    });
+  });
+  $$('[data-phide]', app).forEach(b => b.onclick = () => {
+    const p = arrOf().find(x => x.id === b.dataset.phide); if (!p) return;
+    p.hidden = !p.hidden; save(); audio.sfx.tap(); render();
+    toast(p.hidden ? 'اتخفى' : 'ظهر تاني');
+  });
+  $$('[data-pdel]', app).forEach(b => b.onclick = () => {
+    const p = arrOf().find(x => x.id === b.dataset.pdel); if (!p) return;
+    if (!confirm('حذف ' + p.name + '؟')) return;
+    const arr = arrOf(); const i = arr.indexOf(p); if (i >= 0) arr.splice(i, 1);
+    save(); audio.sfx.err(); render(); toast('اتحذف');
+  });
+}
+
+/* ============================ المراحل ============================ */
+function stagesAdminInner() {
+  return `<div class="card">
+    <h3>المراحل والفصول</h3>
+    <p>تقدر تخفي مرحلة كاملة من الشاشة الرئيسية من غير ما تمسح بياناتها، وتغيّر اسمها أو أيقونتها.</p>
+    ${state.stages.map(s => {
+      const cs = classesOf(s.id);
+      const n = cs.reduce((a, c) => a + studentsOf(c.id).length, 0);
+      return `<div class="acc-item">
+        <div class="row" style="border:0;padding:8px 0 2px">
+          <span class="avatar">${s.icon}</span>
+          <span class="grow"><b>${esc(s.name)}</b><small>${cs.length} فصل · ${n} طالب</small></span>
+          ${s.hidden ? '<span class="chip">مخفية</span>' : ''}
+        </div>
+        <div class="pill-row" style="margin:0 0 6px">
+          <button class="btn sm ghost" data-gedit="${s.id}">تعديل</button>
+          <button class="btn sm ghost" data-ghide="${s.id}">${s.hidden ? 'إظهار' : 'إخفاء'}</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function bindStagesAdmin(app) {
+  $$('[data-gedit]', app).forEach(b => b.onclick = () => {
+    const s = stageById(b.dataset.gedit);
+    formSheet('تعديل المرحلة', [
+      { id: 'gn', label: 'اسم المرحلة', value: s.name },
+      { id: 'gi', label: 'الأيقونة (إيموجي)', value: s.icon }
+    ], (v) => {
+      if (!v.gn) { audio.sfx.err(); return toast('اكتب اسم المرحلة'); }
+      s.name = v.gn; s.icon = v.gi || s.icon;
+      save(); closeSheet(); audio.sfx.ok(); render(); toast('المرحلة اتعدلت');
+    });
+  });
+  $$('[data-ghide]', app).forEach(b => b.onclick = () => {
+    const s = stageById(b.dataset.ghide); if (!s) return;
+    s.hidden = !s.hidden; save(); audio.sfx.tap(); render();
+    toast(s.hidden ? 'المرحلة اتخفت من الرئيسية' : 'المرحلة ظهرت تاني');
+  });
+}
+
+/* ============================ لوحة التحكم ============================ */
+function pageControl() {
+  const tab = route.p.tab || 'accounts';
+  const T = [['accounts', 'الحسابات'], ['brand', 'الاسم والشعار'], ['about', 'نبذة وتواصل'], ['students', 'الطلاب'], ['teachers', 'المدرسون'], ['staff', 'الطاقم'], ['stages', 'المراحل']];
+  let body = '';
+  if (tab === 'brand') body = brandInner();
+  else if (tab === 'students') body = studentsAdminInner();
+  else if (tab === 'teachers') body = teachersAdminInner();
+  else if (tab === 'staff') body = staffAdminInner();
+  else if (tab === 'stages') body = stagesAdminInner();
+  else if (tab === 'about') body = aboutInner();
+  else body = accountsInner();
+  return `<div class="page">
+    <div class="card">
+      <h2>لوحة التحكم</h2>
+      <p>كل حاجة في التطبيق من مكان واحد: تضيف، تعدّل، تجمّد، تخفي، أو تحذف — من غير ما تلمس الكود.</p>
+    </div>
+    <div class="tabs">
+      ${T.map(([id, l]) => `<button class="tab ${tab === id ? 'on' : ''}" data-ctab="${id}">${l}</button>`).join('')}
+    </div>
+    ${body}
+  </div>`;
+}
+
+PAGE_BIND.control = (app) => {
+  $$('[data-ctab]', app).forEach(b => b.onclick = () => { audio.sfx.tap(); go('control', { tab: b.dataset.ctab }); });
+  const tab = route.p.tab || 'accounts';
+  if (tab === 'brand') bindBrand(app);
+  else if (tab === 'students') bindStudentsAdmin(app);
+  else if (tab === 'teachers') bindTeachersAdmin(app);
+  else if (tab === 'staff') bindStaffAdmin(app);
+  else if (tab === 'stages') bindStagesAdmin(app);
+  else if (tab === 'about') bindAbout(app);
+  else bindAccounts(app);
 };
+
+/* ============================ إشعارات ولي الأمر ============================ */
+function addNotices(items, quiet) {
+  if (!items || !items.length) return 0;
+  state.parentNotices = state.parentNotices || [];
+  const now = Date.now();
+  items.forEach((n, i) => {
+    state.parentNotices.unshift(Object.assign({
+      id: 'P' + (now + i).toString(36) + Math.random().toString(36).slice(2, 4),
+      ts: now, read: false, action: 'عرض التفاصيل'
+    }, n));
+  });
+  if (state.parentNotices.length > 2000) state.parentNotices.length = 2000;
+  save();
+  if (!quiet) showPush(state.parentNotices[0]);
+  return items.length;
+}
+
+function notifyParent(childId, kind, title, body, action, quiet) {
+  if (!childId) return null;
+  addNotices([{ child: childId, kind: kind, title: title, body: body, action: action }], quiet);
+  return state.parentNotices[0];
+}
+
+function openParentComposer() {
+  const stages = state.stages.map(s => `<option value="stage:${s.id}">${esc(s.name)} — كل الفصول</option>`).join('');
+  const classes = state.classes.map(c => `<option value="class:${c.id}">${esc(c.name)}</option>`).join('');
+  sheet('إشعار لأولياء الأمور', `
+    <label class="f">يوصل لمين
+      <select class="f" id="pt">
+        <option value="all">كل أولياء الأمور (${state.students.length} طالب)</option>
+        <optgroup label="مرحلة">${stages}</optgroup>
+        <optgroup label="فصل">${classes}</optgroup>
+      </select>
+    </label>
+    <label class="f">العنوان<input class="f" id="ptt" placeholder="مثال: رحلة يوم الخميس"></label>
+    <label class="f">النص<textarea class="f" id="pbd" placeholder="اكتب الإشعار اللي هيوصل لولي الأمر..."></textarea></label>
+    <button class="btn block" id="psv" style="margin-top:14px">إرسال الإشعار</button>
+    <p class="tiny">الإشعار بيظهر في صندوق ولي الأمر على طول، وكارت زي إشعار الموبايل.</p>
+  `, (b) => {
+    b.querySelector('#psv').onclick = () => {
+      const to = b.querySelector('#pt').value;
+      const title = b.querySelector('#ptt').value.trim();
+      const body = b.querySelector('#pbd').value.trim();
+      if (!title || !body) { audio.sfx.err(); return toast('اكتب العنوان والنص'); }
+      let kids = state.students.filter(s => !s.hidden);
+      if (to.indexOf('stage:') === 0) kids = kids.filter(s => s.classId.indexOf(to.slice(6)) === 0);
+      else if (to.indexOf('class:') === 0) kids = kids.filter(s => s.classId === to.slice(6));
+      if (!kids.length) { audio.sfx.err(); return toast('مفيش طلاب في الاختيار ده'); }
+      addNotices(kids.map(s => ({ child: s.id, kind: 'notice', title: title, body: body, action: 'تفاصيل' })), true);
+      closeSheet(); audio.sfx.send(); render();
+      toast('الإشعار اتبعت لـ ' + kids.length + ' ولي أمر');
+    };
+  });
+}
+
+/* ============================ نبذة عن المدرسة والتواصل ============================ */
+const SOCIAL_DEFS = [
+  { k: 'facebook', label: 'فيسبوك', ic: 'f' },
+  { k: 'instagram', label: 'انستجرام', ic: '◎' },
+  { k: 'tiktok', label: 'تيك توك', ic: '♪' },
+  { k: 'youtube', label: 'يوتيوب', ic: '▶' },
+  { k: 'whatsapp', label: 'واتساب', ic: '✆' },
+  { k: 'phone', label: 'اتصال', ic: '☎' },
+  { k: 'email', label: 'إيميل', ic: '@' }
+];
+
+function aboutData() {
+  if (!state.about || typeof state.about !== 'object') state.about = {};
+  const a = state.about;
+  if (!a.story) a.story = 'مدارس أجيال المستقبل الخاصة — البواريك. رياض أطفال وابتدائي وإعدادي وثانوي على نفس الهوية والمتابعة. النص ده مبدئي، وتقدر تكتب نبذة المدرسة الحقيقية من لوحة التحكم.';
+  if (!a.vision) a.vision = 'تعليم قوي وأخلاق أوضح، وكل ولي أمر عارف ابنه فين لحظة بلحظة.';
+  if (!a.mission) a.mission = 'فصول صغيرة، مدرس مسؤول عن فصله، ومتابعة يومية توصل لولي الأمر على موبايله.';
+  return a;
+}
+
+function socialData() {
+  if (!state.social || typeof state.social !== 'object') state.social = {};
+  const s = state.social;
+  ['facebook', 'instagram', 'tiktok', 'youtube', 'whatsapp', 'phone', 'email', 'address', 'map'].forEach(k => { if (s[k] == null) s[k] = ''; });
+  if (!s.phone) s.phone = '01112303616';
+  return s;
+}
+
+function newsList() { state.news = state.news || []; return state.news; }
+
+function socialHref(k, v) {
+  if (!v) return '#';
+  if (k === 'whatsapp') return /^https?:/i.test(v) ? v : 'https://wa.me/' + String(v).replace(/\D/g, '').replace(/^0/, '20');
+  if (k === 'phone') return 'tel:' + String(v).replace(/\s/g, '');
+  if (k === 'email') return 'mailto:' + v;
+  if (k === 'map') return /^https?:/i.test(v) ? v : 'https://' + v;
+  return /^https?:/i.test(v) ? v : 'https://' + v;
+}
+
+function pageAbout() {
+  const a = aboutData(), s = socialData(), news = newsList();
+  const stages = state.stages.filter(x => !x.hidden);
+  const socials = SOCIAL_DEFS.filter(d => s[d.k]);
+  return `<div class="page">
+    <section class="hero hero-gate">
+      <div class="hero-top">
+        <div class="hero-logo"><img src="${logoUrl()}" alt=""></div>
+        <div>
+          <h1>${esc(brand().name)}</h1>
+          <p>${esc(brand().area)} · العام الدراسي ${esc(brand().year)}</p>
+        </div>
+      </div>
+      <div class="chair-line">
+        <span class="chair-t">${esc(brand().chairman)}</span>
+        <span class="chair-m">مدير المدرسة: <b>${esc(brand().manager)}</b></span>
+      </div>
+    </section>
+
+    <div class="card">
+      <h3>نبذة عن المدرسة</h3>
+      <p>${esc(a.story)}</p>
+    </div>
+
+    <div class="card">
+      <div class="kpi">
+        <div class="k"><b>${state.students.filter(x => !x.hidden).length}</b><span>طالب</span></div>
+        <div class="k"><b>${state.classes.length}</b><span>فصل</span></div>
+        <div class="k"><b>${state.teachers.filter(t => !t.hidden).length}</b><span>مدرس</span></div>
+      </div>
+      <div class="pill-row" style="margin-top:10px">${stages.map(x => `<span class="chip gold">${x.icon} ${esc(x.name)}</span>`).join('')}</div>
+    </div>
+
+    <div class="card"><h3>رؤيتنا</h3><p>${esc(a.vision)}</p></div>
+    <div class="card"><h3>رسالتنا</h3><p>${esc(a.mission)}</p></div>
+
+    ${socials.length ? `<div class="card">
+      <h3>تواصل معانا</h3>
+      <div class="social-row">
+        ${socials.map(d => `<a class="social" href="${esc(socialHref(d.k, s[d.k]))}" target="_blank" rel="noopener"><span class="social-ic">${d.ic}</span><span>${d.label}</span></a>`).join('')}
+      </div>
+      ${s.address ? `<p class="tiny" style="margin-top:8px">${esc(s.address)}</p>` : ''}
+    </div>` : ''}
+
+    <div class="card">
+      <h3>آخر الأخبار</h3>
+      ${news.length ? news.slice(0, 10).map(n => `<div class="news-item">
+        <b>${esc(n.title)}</b>
+        <p>${esc(n.body)}</p>
+        <small>${esc(n.date || '')}${n.link ? ` · <a href="${esc(n.link)}" target="_blank" rel="noopener">افتح الخبر</a>` : ''}</small>
+      </div>`).join('') : '<div class="empty"><span class="big">📰</span>مفيش أخبار منشورة لسه</div>'}
+      ${s.facebook ? `<div class="fb-wrap">
+        <iframe src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(s.facebook)}&tabs=timeline&width=500&height=520&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" width="100%" height="520" style="border:0;overflow:hidden;border-radius:14px" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+      <a class="btn sm ghost" href="${esc(socialHref('facebook', s.facebook))}" target="_blank" rel="noopener" style="margin-top:8px">افتح صفحة الفيسبوك</a>
+      <p class="tiny">بوكس الفيسبوك محتاج نت ومتصفح بيسمح بعرض الصفحة. الأخبار اللي فوق بتتكتب من لوحة التحكم؛ سحبها أوتوماتيك من الصفحة نفسها محتاج صلاحية على الصفحة وسيرفر.</p>`
+      : `<p class="tiny">لينك صفحة الفيسبوك بيتضاف من لوحة التحكم، وبعدها بتظهر هنا آخر الأخبار.</p>`}
+    </div>
+  </div>`;
+}
+
+PAGE_BIND.about = () => {};
+
+/* ---------- تحرير النبذة والتواصل من لوحة التحكم ---------- */
+function aboutInner() {
+  const a = aboutData(), s = socialData(), news = newsList();
+  return `<div class="card">
+    <h3>نبذة عن المدرسة</h3>
+    <label class="f">النص التعريفي<textarea class="f" id="aStory" rows="4">${esc(a.story)}</textarea></label>
+    <label class="f">الرؤية<textarea class="f" id="aVision" rows="3">${esc(a.vision)}</textarea></label>
+    <label class="f">الرسالة<textarea class="f" id="aMission" rows="3">${esc(a.mission)}</textarea></label>
+    <button class="btn block" id="aSave" style="margin-top:12px">حفظ النبذة</button>
+  </div>
+  <div class="card">
+    <h3>حسابات التواصل</h3>
+    <p>اللي تكتبه هنا بيظهر في صفحة «نبذة عن المدرسة» جوه التطبيق.</p>
+    ${[['facebook', 'لينك صفحة الفيسبوك'], ['instagram', 'لينك انستجرام'], ['tiktok', 'لينك تيك توك'], ['youtube', 'لينك يوتيوب'], ['whatsapp', 'رقم واتساب (أو لينك)'], ['phone', 'تليفون المدرسة'], ['email', 'إيميل'], ['address', 'العنوان']].map(([k, l]) => `<label class="f">${l}<input class="f" id="so-${k}" value="${esc(s[k])}"${k === 'address' ? '' : ' dir="ltr"'}></label>`).join('')}
+    <button class="btn block" id="soSave" style="margin-top:12px">حفظ حسابات التواصل</button>
+    <p class="tiny">سيب أي خانة فاضية لو الحساب مش موجود — مش هيظهر في الصفحة.</p>
+  </div>
+  <div class="card">
+    <h3>آخر الأخبار</h3>
+    <button class="btn sm ghost" id="newsAdd" style="margin-bottom:8px">+ خبر جديد</button>
+    ${news.map(n => `<div class="acc-item">
+      <div class="row" style="border:0;padding:8px 0 2px"><span class="grow"><b>${esc(n.title)}</b><small>${esc(n.body)}</small></span></div>
+      <div class="pill-row" style="margin:0 0 6px">
+        <button class="btn sm ghost" data-nedit="${n.id}">تعديل</button>
+        <button class="btn sm ghost" data-ndel="${n.id}">حذف</button>
+      </div>
+    </div>`).join('') || '<div class="empty"><span class="big">📰</span>مفيش أخبار</div>'}
+    <p class="tiny">الأخبار دي بتظهر في صفحة النبذة. سحب أخبار صفحة الفيسبوك أوتوماتيك محتاج صلاحية على الصفحة.</p>
+  </div>`;
+}
+
+function bindAbout(app) {
+  const a = aboutData(), s = socialData();
+  const sv = $('#aSave', app);
+  if (sv) sv.onclick = () => {
+    a.story = $('#aStory', app).value.trim();
+    a.vision = $('#aVision', app).value.trim();
+    a.mission = $('#aMission', app).value.trim();
+    save(); audio.sfx.ok(); render(); toast('النبذة اتحفظت');
+  };
+  const so = $('#soSave', app);
+  if (so) so.onclick = () => {
+    ['facebook', 'instagram', 'tiktok', 'youtube', 'whatsapp', 'phone', 'email', 'address'].forEach(k => {
+      const el = $('#so-' + k, app);
+      if (el) s[k] = el.value.trim();
+    });
+    save(); audio.sfx.ok(); render(); toast('حسابات التواصل اتحفظت');
+  };
+  const fields = (n) => [
+    { id: 'nt', label: 'عنوان الخبر', value: n ? n.title : '' },
+    { id: 'nb', label: 'نص الخبر', value: n ? n.body : '' },
+    { id: 'nd', label: 'التاريخ', value: n ? n.date : new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) },
+    { id: 'nl', label: 'لينك الخبر (اختياري)', value: n ? n.link : '', dir: 'ltr' }
+  ];
+  const add = $('#newsAdd', app);
+  if (add) add.onclick = () => formSheet('خبر جديد', fields(null), (v) => {
+    if (!v.nt) { audio.sfx.err(); return toast('اكتب عنوان الخبر'); }
+    newsList().unshift({ id: 'NW' + Date.now().toString(36), title: v.nt, body: v.nb, date: v.nd, link: v.nl });
+    save(); closeSheet(); audio.sfx.ok(); render(); toast('الخبر اتضاف');
+  });
+  $$('[data-nedit]', app).forEach(b => b.onclick = () => {
+    const n = newsList().find(x => x.id === b.dataset.nedit); if (!n) return;
+    formSheet('تعديل الخبر', fields(n), (v) => {
+      n.title = v.nt; n.body = v.nb; n.date = v.nd; n.link = v.nl;
+      save(); closeSheet(); audio.sfx.ok(); render(); toast('الخبر اتعدل');
+    });
+  });
+  $$('[data-ndel]', app).forEach(b => b.onclick = () => {
+    const n = newsList().find(x => x.id === b.dataset.ndel); if (!n) return;
+    if (!confirm('حذف الخبر؟')) return;
+    state.news = newsList().filter(x => x.id !== n.id);
+    save(); audio.sfx.err(); render(); toast('الخبر اتحذف');
+  });
+}
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
