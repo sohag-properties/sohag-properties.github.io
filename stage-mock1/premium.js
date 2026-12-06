@@ -434,7 +434,7 @@
   window.pmCadBadGeom = function (zoneName) {
     try {
       var t = String(zoneName || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
-      return /(^|\s)ال?(مجاور[هة]|مج)\s*36(\s|$)/.test(window.pmNormZone(t));
+      return /(^|\s)(?:ال)?(?:مجاور[هة]|مج)\s*36(?:\s|$)/.test(window.pmNormZone(t));
     } catch (e) { return false; }
   };
   window.pmCadFind = function (num, zoneName) {
