@@ -712,7 +712,6 @@
       try {
         var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
         var ar = A.filter(function (x) { return x.name === nm; })[0];
-        if (!ar && typeof areas !== 'undefined' && areas) ar = areas.filter(function (x) { return x.name === nm; })[0];
         if (ar && ar.p && ar.p.length) return true;
         /* ملاحظة: مضلع __premZO ممكن يكون هالّ لنقاط عمارات مش حدود مسجّلة — مش دليل حدود، فمش بنحسبه */
         var c = window.__pmCad;
@@ -745,7 +744,7 @@
       if (hit.a && !pmBldg(hit.n, cls)) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(hit)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>';
       /* v260 (قرار المالك ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — مينفعش نقول «الحدود مثبتة على الأوتوكاد» وهي مش موجودة */
       var _sub = hit.s || '';
-      if (_sub && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub) && !pmHasGeom(hit.n)) _sub = '';
+      if (_sub && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub) && (window.__pmNoGeom === hit.n || !pmHasGeom(hit.n))) _sub = '';
       if (_sub) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_sub) + '</div>';
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
