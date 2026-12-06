@@ -346,6 +346,14 @@
       .replace(/\u0639\u0645\u0627\u0631\u0627\u062A|\u0639\u0645\u0627\u064A\u0631/g, '\u0639\u0645\u0627\u0631')
       .replace(/\s+/g, ' ').trim();
   };
+  window.pmZoneEq = function (a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    var na = window.pmNormZone(a), nb = window.pmNormZone(b);
+    if (na === nb) return true;
+    try { if (window.pmCadZoneKey && window.pmCadZoneKey(a) === b) return true; } catch (e) { }
+    return false;
+  };
   var PM_GENERIC_W = { 'عمارات': 1, 'عماير': 1, 'اسكان': 1, 'إسكان': 1, 'اجتماعي': 1, 'الحي': 1, 'الاول': 1, 'الأول': 1, 'منطقة': 1, 'مجاورة': 1, 'بيتك': 1, 'ابني': 1, 'مرحلة': 1, 'ثانية': 1 };
   window.pmCadZoneKey = function (zoneName) {
     var C = window.__pmCad; if (!C) return zoneName;
@@ -383,7 +391,7 @@
     var host = document.getElementById('mapWrap'); if (!host || !ZO || !ZO.length || document.getElementById('mC')) return;
     var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); });
     /* قرار ٦ ديسمبر: في صفحة المنطقة نعرض مضلعات المنطقة المختارة بس */
-    if (spotZ) P = P.filter(function (o) { return o.n === spotZ; });
+    if (spotZ) P = P.filter(function (o) { return window.pmZoneEq(o.n, spotZ); });
     if (!P.length) return;
     var box = document.createElement('div'); box.id = 'mPrev';
     box.style.cssText = 'position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e';
@@ -405,7 +413,7 @@
       ctx.fillStyle = 'rgba(8,14,26,.42)'; ctx.fillRect(0, 0, W, H);
       ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       /* قرار ٦ ديسمبر: في صفحة المنطقة نرسم مضلعات المنطقة المختارة بس — مش كل مناطق المدينة فوق بعض */
-      var _PF = spotZ ? P.filter(function (o) { return o.n === spotZ; }) : P;
+      var _PF = spotZ ? P.filter(function (o) { return window.pmZoneEq(o.n, spotZ); }) : P;
       _PF.forEach(function (o) { ctx.beginPath(); o.P.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.fillStyle = o.u ? 'rgba(255,122,26,.28)' : 'rgba(230,195,106,.26)'; ctx.fill(); ctx.strokeStyle = o.u ? '#ff7a1a' : '#f3d77a'; ctx.lineWidth = 1.6; ctx.stroke(); });
       _PF.slice().sort(function (p, q) { return q.P.length - p.P.length; }).slice(0, 26).forEach(function (o) { var qx = 0, qy = 0; o.P.forEach(function (q) { qx += sx(q[0]); qy += sy(q[1]); }); qx /= o.P.length; qy /= o.P.length; var tx = o.n.replace('مجاورة ', 'مج '); ctx.font = '800 11px Cairo, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(tx, qx, qy); ctx.fillStyle = '#fff3c4'; ctx.fillText(tx, qx, qy); });
     }
@@ -668,8 +676,18 @@
             if (!r.zoneInCad) { e.textContent = 'منطقة ' + a.name + ' مالهاش مخطط في ملف الكاد — مفيش أرقام مسجلة عليها، واللي بيظهر على الخريطة مناطق تانية'; return; }
             if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             if (!r.inZone) {
-              var z0 = r.zones.slice(0, 3).join(' أو ');
-              e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + r.zones.length + ' منطقة تانية، منها: ' + z0;
+              var z0 = r.zones.slice(0, 2).join(' أو ');
+              e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + z0 + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : '');
+              /* (٣) البحث بينقل الشاشة للمنطقة الصح */
+              try {
+                var _z = r.zones[0];
+                setTimeout(function () {
+                  try { window.premGoZone(0, _z); } catch (e1) { }
+                  setTimeout(function () {
+                    try { var inp = document.getElementById('mN'); if (inp) { inp.value = n; window.premMapFind(); } } catch (e2) { }
+                  }, 2600);
+                }, 200);
+              } catch (e3) { }
               return;
             }
             var pt = window.pmCadPoint ? window.pmCadPoint(a.name, n) : null;
