@@ -3863,26 +3863,27 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (item.mallDetails) {
         const m = item.mallDetails;
         const nf = v => Number(v || 0).toLocaleString('ar-EG');
+        const mcur = (m.currency === 'USD' ? '$' : '\u062C.\u0645');
         m.pricePerMeter = (Number(item.area) > 0 && Number(item.totalPrice) > 0) ? Math.round(item.totalPrice / item.area) : (m.pricePerMeter || 0);
-        const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ج.م${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
+        const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ${mcur}${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
         if (m.payMode) {
           extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-            <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ج.م</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
+            <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ${mcur}</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
             ${totLine}
             ${m.payMode === 'installments' ? `
-              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ج.م</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ج.م</span>` : ''}</div>
+              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ${mcur}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ${mcur}</span>` : ''}</div>
               <div>الأقساط: مدفوع <span class="font-black">${nf(m.installmentsPaid)}</span> • متبقي <span class="font-black">${nf(m.installmentsRemaining)}</span> من <span class="font-black">${nf(m.installmentsTotal)}</span> (${m.freq || ''})</div>
-              <div class="text-navy-900 font-black">قيمة القسط: ${nf(m.installmentVal)} ج.م • المتبقي: ${nf(m.remaining)} ج.م</div>
-              <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${nf(m.cashNow)} ج.م</div>
+              <div class="text-navy-900 font-black">قيمة القسط: ${nf(m.installmentVal)} ${mcur} • المتبقي: ${nf(m.remaining)} ${mcur}</div>
+              <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${nf(m.cashNow)} ${mcur}</div>
             ` : `<div class="text-emerald-700 font-black">كاش بالكامل</div>`}
           </div>`;
         } else {
         extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-          <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span></div>
+          <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ${mcur}</span></div>
           ${totLine}
           <div>المدفوع: <span class="font-black">${Number(m.paid || 0).toLocaleString('ar-EG')}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${Number(m.over).toLocaleString('ar-EG')}</span>` : ''}</div>
-          <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ج.م</div>
-          <div>المتبقي: <span class="font-black">${Number(m.remaining || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(m.installmentVal || 0).toLocaleString('ar-EG')} (${m.freq || ''})</span></div>
+          <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ${mcur}</div>
+          <div>المتبقي: <span class="font-black">${Number(m.remaining || 0).toLocaleString('ar-EG')} ${mcur}</span> • القسط: <span class="font-black">${Number(m.installmentVal || 0).toLocaleString('ar-EG')} (${m.freq || ''})</span></div>
           ${m.remYears ? `<div>المدة المتبقية: <span class="font-black">${m.remYears}</span></div>` : ''}
         </div>`;
         }
@@ -3982,7 +3983,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
               <div class="flex items-baseline justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
                 <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
-                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">ج.م</small></span>
+                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small></span>
               </div>
               ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
               ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
