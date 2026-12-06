@@ -26,3 +26,12 @@ Coordinate frame: the app's xf affine + kx/ky fit maps lat/lon <-> CAD metres; t
 ## D. Rule agreement varies by area (gap-35 / perimeter-10)
 عائلي أول 86.2 / 85.9 | عائلي ثاني 81.8 / 84.3 | ابني بيتك مرحلة ثانية 67.8 / 76.9 | إسكان عمارات 72.3 / 67.8 | الاقتصادي المتميز 75.5 / 83.2 | فيلات الحي الأول 69.9 / 75.5
 => no single geometric rule holds across areas; the annotation is area-specific.
+
+## E. Fallback strings generated (not applied)
+fallback_rewrite.json: 5,231 entries {area, num, old, new}, 5,298 M flags removed. 419 KB.
+Rendered with a Python replication of premium.js premSpecHtml (v250):
+  مجاورة 16 plot 1: ناصية صريحة بحرية شرقية تطل على الشارع الرئيسي البحري والشرقي
+                 -> ناصية صريحة بحرية شرقية
+  مجاورة 17 plot 1: ناصية صريحة بحرية غربية تطل على الشارع الرئيسي البحري والغربي تطل على الخدمات
+                 -> ناصية صريحة بحرية غربية تطل على الخدمات
+  مجاورة 20 plot 1: واجهتان بحرية شرقية تطل على الشارع الرئيسي الشرقي -> واجهتان بحرية شرقية
