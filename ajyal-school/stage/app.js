@@ -263,6 +263,46 @@ function renderHeader() {
 let loginErr = '';
 const userById = (id) => (state.accounts || []).find(a => a.id === id);
 
+/* ------------------------- حفظ الدخول على الجهاز ------------------------- */
+const LOGIN_KEY = 'ajyal_login_v1';
+const LASTUSER_KEY = 'ajyal_lastuser_v1';
+const LOGIN_DAYS = 30;
+let triedRestore = false;
+
+function readLogin() {
+  try { return JSON.parse(localStorage.getItem(LOGIN_KEY) || 'null'); } catch (e) { return null; }
+}
+function writeLogin(acc) {
+  try {
+    localStorage.setItem(LOGIN_KEY, JSON.stringify({
+      id: acc.id, user: acc.user,
+      token: Math.random().toString(36).slice(2) + Date.now().toString(36),
+      exp: Date.now() + LOGIN_DAYS * 864e5, at: Date.now()
+    }));
+    localStorage.setItem(LASTUSER_KEY, acc.user);
+  } catch (e) { /* ignore */ }
+}
+function clearLogin() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} }
+function lastUser() { try { return localStorage.getItem(LASTUSER_KEY) || ''; } catch (e) { return ''; } }
+function loginSavedFor() {
+  const sv = readLogin();
+  if (!sv || !sv.exp || sv.exp < Date.now()) return '';
+  const acc = (state.accounts || []).find(a => a.id === sv.id);
+  return acc ? acc.name : '';
+}
+function restoreLogin() {
+  const sv = readLogin();
+  if (!sv || !sv.id) return false;
+  if (!sv.exp || sv.exp < Date.now()) { clearLogin(); return false; }
+  const acc = (state.accounts || []).find(a => a.id === sv.id);
+  if (!acc) { clearLogin(); return false; }
+  if (acc.frozen || acc.active === false) { clearLogin(); return false; }
+  session = Object.assign({}, acc);
+  route = { page: 'home', p: {} };
+  historyStack.length = 0;
+  return true;
+}
+
 function pageLogin() {
   return `<div class="login">
     <div class="login-top">
@@ -273,11 +313,12 @@ function pageLogin() {
     <h2 class="login-h">تسجيل الدخول</h2>
     <p class="login-sub">ادخل الكود وكلمة المرور اللي الإدارة ادتهملك</p>
     <div class="login-form">
-      <label class="f">اسم المستخدم<input class="f" id="lgUser" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username"></label>
+      <label class="f">اسم المستخدم<input class="f" id="lgUser" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username" value="${esc(lastUser())}"></label>
       <label class="f">كلمة المرور<input class="f" id="lgPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••"></label>
+      <label class="login-remember"><input type="checkbox" id="lgRemember" checked><span>حفظ الدخول على الجهاز ده</span></label>
       <p class="login-err" id="lgErr" style="display:none"></p>
       <button class="btn block" id="lgGo">دخول</button>
-      <p class="login-note">مش معاك كود؟ كلم إدارة المدرسة.</p>
+      <p class="login-note">${loginSavedFor() ? 'الدخول محفوظ على الجهاز ده — هيبقى تلقائي.' : 'مش معاك كود؟ كلم إدارة المدرسة.'}</p>
     </div>
   </div>`;
 }
@@ -297,11 +338,14 @@ PAGE_BIND.login = (app) => {
     }
     if (acc.frozen || acc.active === false) { showErr('الحساب مجمّد — كلم إدارة المدرسة'); audio.sfx.err(); return; }
     if (errEl) errEl.style.display = 'none';
+    const remEl = $('#lgRemember', app);
+    try { localStorage.setItem(LASTUSER_KEY, acc.user); } catch (e) {}
+    if (remEl && remEl.checked) writeLogin(acc); else clearLogin();
     session = Object.assign({}, acc);
     acc.last = 'الآن'; save();
     historyStack.length = 0; route = { page: 'home', p: {} };
     audio.sfx.ok(); render();
-    toast('أهلاً ' + acc.name);
+    toast('أهلاً ' + acc.name + (remEl && remEl.checked ? ' — هتفضل داخل على الجهاز ده' : ''));
   };
   const btn = $('#lgGo', app); if (btn) btn.onclick = submit;
   const pEl = $('#lgPass', app); if (pEl) pEl.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
@@ -422,6 +466,13 @@ PAGE_BIND.home = (app) => {
 
 function render() {
   applyBrand();
+  if (!session && !triedRestore) {
+    triedRestore = true;
+    if (restoreLogin()) {
+      audio.unlock().then(() => audio.sfx.ok());
+      setTimeout(() => toast('داخل تلقائي — الدخول محفوظ على الجهاز ده'), 400);
+    }
+  }
   const app0 = $('#app');
   if (!session) {
     const h0 = $('.hdr'); if (h0) h0.style.display = 'none';
@@ -496,7 +547,8 @@ function boot() {
   const outBtn = $('#btnOut');
   if (outBtn) outBtn.onclick = () => {
     session = null; historyStack.length = 0; route = { page: 'home', p: {} }; loginErr = '';
-    render(); toast('خرجت من الحساب');
+    clearLogin(); triedRestore = true;
+    render(); toast('خرجت من الحساب — حفظ الدخول اتشال من الجهاز');
   };
   $('#btnHome').onclick = () => { historyStack.length = 0; go('home'); };
   $('#btnSound').onclick = () => {
