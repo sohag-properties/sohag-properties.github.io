@@ -622,6 +622,17 @@
     function toS(m) { var z = size(); return [(m[0] - v.x) * v.s + z[0] / 2, (m[1] - v.y) * v.s + z[1] / 2]; }
     function draw() {
       var z = size(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, z[0], z[1]);
+      /* v257 (قرار ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — الخريطة تفضل فاضية تمامًا،
+         مفيش رسم مضلعات منطقة تانية تحتها (شكوى المالك: «واقف على ابني بيتك مش المنطقة») */
+      if (window.__pmNoGeom) {
+        ctx.fillStyle = '#0e1b2e'; ctx.fillRect(0, 0, z[0], z[1]);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#e6c36a'; ctx.font = '900 17px Cairo, sans-serif';
+        ctx.fillText(String(window.__pmNoGeom), z[0] / 2, z[1] / 2 - 16);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '800 13px Cairo, sans-serif';
+        ctx.fillText('مفيش مخطط مسجّل للمنطقة دي', z[0] / 2, z[1] / 2 + 14);
+        return;
+      }
       /* v229: خلفية بسيطة (لون + شبكة) بتترسم فورًا — صور القمر الصناعي بتتغطى فوقها لما توصل، والرسم مش مستنيها */
       ctx.fillStyle = '#0e1b2e'; ctx.fillRect(0, 0, z[0], z[1]); var _satDrawn = 0;
       /* v26 satellite base */
@@ -742,7 +753,8 @@
         if (!_nA) { _eA.textContent = ''; return; }
         if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
         if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'مخطط المنطقة فيه خلط في الداتا — الأرقام مش موثوقة'; return; }
-        function _goA(pt) { try { v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); draw(); } catch (e0) { } }
+        window.__pmNoGeom = _zA; try { draw(); } catch (e0) { }
+        function _goA(pt) { try { if (window.__pmNoGeom) return; v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
           if (!r) { _eA.textContent = 'الرقم ' + _nA + ' مش مسجل'; return; }
           if (r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: '', x: 0, y: 0, sp: '' }); _eA.textContent = ''; return; }
@@ -753,6 +765,7 @@
         return;
       }
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
+      window.__pmNoGeom = '';
       var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٦ ديسمبر: البحث يدوّر في كل المناطق ويقول الرقم فين — وشيلنا جملة «والتسجيل لسه مستمر» */
         var _pool = [], _seenN = {};
         ((typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || []).concat(areas).forEach(function (_ar) { if (!_ar || !_ar.p || !_ar.name || _seenN[_ar.name]) return; _seenN[_ar.name] = 1; _pool.push(_ar); });
@@ -1897,6 +1910,15 @@
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, "premCat('" + k + "')"); });
   };
   window.premGoZone = function (zi, nm) {
+      /* v257: نحسب الأول هل للمنطقة هندسة مسجّلة (كاد أو نقاط مسجلة أو حدود من pmZo) */
+      window.__pmNoGeom = '';
+      try {
+        var _hasG = false, _A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
+        if (window.__pmCad && window.__pmCad.poly && window.__pmCad.poly[nm] && window.__pmCad.poly[nm].length) _hasG = true;
+        if (!_hasG) { var _ar = _A.filter(function (x) { return x.name === nm; })[0] || (typeof areas !== 'undefined' ? (areas || []).filter(function (x) { return x.name === nm; })[0] : null); if (_ar && _ar.p && _ar.p.length) _hasG = true; }
+        if (!_hasG) { var _z0 = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (_z0 && _z0.P && _z0.P.length > 2) _hasG = true; }
+        if (!_hasG) window.__pmNoGeom = nm;
+      } catch (e0) { }
     /* v88: قسم «اراضي بيت الوطن الحي الثامن» كان بيفتح منطقة المظلة اللي ملهاش قطع؛ القطع تحت بلوكات A-D، فنفتح البلوكات مع اختيار «الكل» */
     if (/^\s*(ا|أ)راضي بيت الوطن الحي الثامن\s*$/.test(nm || '')) { window.premGoZone(zi, 'بيت الوطن الحي الثامن - بلوك A'); var tries = 0, tm = setInterval(function () { tries++; var d = document.getElementById('mDiv'), sA = document.getElementById('mA'); if (d && sA && d.style.display === 'flex' && typeof window.premDiv === 'function' && sA.options.length > 1) { clearInterval(tm); try { window.premDiv('all'); } catch (e) { } } else if (tries > 80) clearInterval(tm); }, 300); return; }
     window.premSnd('whoosh'); premMap();
