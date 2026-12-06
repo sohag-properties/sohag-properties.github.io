@@ -289,7 +289,10 @@
   /* v229: معاينة سريعة للخريطة من المصدر الخفيف (حدود المناطق) — ترسم فورًا على خلفية بسيطة قبل ما يوصل ملف القطع الكبير، ولو الملف الكبير اتأخر أو فشل الخريطة بتفضل شغالة */
   window.pmMapPreview = function (ZO) {
     var host = document.getElementById('mapWrap'); if (!host || !ZO || !ZO.length || document.getElementById('mC')) return;
-    var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); }); if (!P.length) return;
+    var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); });
+    /* قرار ٦ ديسمبر: في صفحة المنطقة نعرض مضلعات المنطقة المختارة بس */
+    if (spotZ && P.some(function (o) { return o.n === spotZ; })) P = P.filter(function (o) { return o.n === spotZ; });
+    if (!P.length) return;
     var box = document.createElement('div'); box.id = 'mPrev';
     box.style.cssText = 'position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e';
     box.innerHTML = '<canvas style="width:100%;height:100%;display:block"></canvas><div style="position:absolute;right:10px;top:10px;background:#0e1b2eee;border:1px solid #c9a24a66;border-radius:10px;padding:6px 10px;font-size:12px;color:#f2e3ac;font-weight:800">حدود المناطق ظاهرة — بنجهّز القطع…</div>';
@@ -309,8 +312,10 @@
       if (!tiles) { ctx.strokeStyle = 'rgba(148,163,184,.12)'; ctx.lineWidth = 1; for (var gx = 0; gx < W; gx += 64) { ctx.beginPath(); ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, H); ctx.stroke(); } for (var gy = 0; gy < H; gy += 64) { ctx.beginPath(); ctx.moveTo(0, gy + .5); ctx.lineTo(W, gy + .5); ctx.stroke(); } }
       ctx.fillStyle = 'rgba(8,14,26,.42)'; ctx.fillRect(0, 0, W, H);
       ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      P.forEach(function (o) { ctx.beginPath(); o.P.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.fillStyle = o.u ? 'rgba(255,122,26,.28)' : 'rgba(230,195,106,.26)'; ctx.fill(); ctx.strokeStyle = o.u ? '#ff7a1a' : '#f3d77a'; ctx.lineWidth = 1.6; ctx.stroke(); });
-      P.slice().sort(function (p, q) { return q.P.length - p.P.length; }).slice(0, 26).forEach(function (o) { var qx = 0, qy = 0; o.P.forEach(function (q) { qx += sx(q[0]); qy += sy(q[1]); }); qx /= o.P.length; qy /= o.P.length; var tx = o.n.replace('مجاورة ', 'مج '); ctx.font = '800 11px Cairo, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(tx, qx, qy); ctx.fillStyle = '#fff3c4'; ctx.fillText(tx, qx, qy); });
+      /* قرار ٦ ديسمبر: في صفحة المنطقة نرسم مضلعات المنطقة المختارة بس — مش كل مناطق المدينة فوق بعض */
+      var _PF = (spotZ && P.some(function (o) { return o.n === spotZ; })) ? P.filter(function (o) { return o.n === spotZ; }) : P;
+      _PF.forEach(function (o) { ctx.beginPath(); o.P.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.fillStyle = o.u ? 'rgba(255,122,26,.28)' : 'rgba(230,195,106,.26)'; ctx.fill(); ctx.strokeStyle = o.u ? '#ff7a1a' : '#f3d77a'; ctx.lineWidth = 1.6; ctx.stroke(); });
+      _PF.slice().sort(function (p, q) { return q.P.length - p.P.length; }).slice(0, 26).forEach(function (o) { var qx = 0, qy = 0; o.P.forEach(function (q) { qx += sx(q[0]); qy += sy(q[1]); }); qx /= o.P.length; qy /= o.P.length; var tx = o.n.replace('مجاورة ', 'مج '); ctx.font = '800 11px Cairo, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(tx, qx, qy); ctx.fillStyle = '#fff3c4'; ctx.fillText(tx, qx, qy); });
     }
     draw();
     var iv = setInterval(function () { if (!document.getElementById('mPrev')) { clearInterval(iv); return; } if (document.getElementById('mC')) { clearInterval(iv); var p = document.getElementById('mPrev'); if (p) p.remove(); } }, 500);
