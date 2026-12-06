@@ -294,7 +294,8 @@
     if (window.__pmCadP) return window.__pmCadP;
     /* v254 stage (قرار ٦ ديسمبر): فهرس الأرقام الكامل من شرائح الكاد citymap/c/*.json (nidx.json) —
        cl_all تحويل ناقص (١٠٬٨٣٢ رقم مش موجود فيه)، فالبحث بقى يقرا من الفهرس الكامل، والرسم يفضل على cl_all */
-    var pIdx = window.SPMapGet ? window.SPMapGet('nidx.json').catch(function () { return null; }) : Promise.resolve(null);
+    /* فهرس الأرقام ملف ثابت في الريبو (مش من RPC الماب) — بيوصل مع الصفحة ويتكاش في المتصفح */
+    var pIdx = (function () { try { return fetch('citymap/nidx.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
     window.__pmCadP = Promise.all([pAll, pIdx]).then(function (r) {
       var d = r[0] || {}, idx = r[1] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
