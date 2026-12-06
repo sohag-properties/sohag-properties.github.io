@@ -3825,7 +3825,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
 
             <div class="p-4 space-y-2.5">
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
-                <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${item.location}</span>
+                <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${item.location}</span>${item.mujawaraNo && String(item.location).indexOf('مجاورة ' + item.mujawaraNo) < 0 ? `<span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">مجاورة ${item.mujawaraNo}</span>` : ''}
                 ${item.area ? `<span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${item.area} م²</span>` : ''}
               </div>
 
@@ -5004,7 +5004,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
       grid.innerHTML = pendingSubmissions.map(sub => `
         <div class="bg-white rounded-2xl border border-amber-300 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between text-xs font-black">
-            <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${getCategoryLabel(sub.category)} • ${sub.location}</span>
+            <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${getCategoryLabel(sub.category)} • ${sub.location}${sub.mujawaraNo && String(sub.location).indexOf('مجاورة ' + sub.mujawaraNo) < 0 ? ' • مجاورة ' + sub.mujawaraNo : ''}</span>
             <span class="bg-red-600 text-white px-2.5 py-0.5 rounded-md">${sub.secretNumber || 'غير مسجل'}</span>
           </div>
           <div class="text-sm font-black text-navy-900">${sub.title}</div>
