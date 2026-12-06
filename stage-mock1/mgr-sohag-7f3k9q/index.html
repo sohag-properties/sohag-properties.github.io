@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة قسم سوهاج الجديدة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#0f172a;color:#e8eefc;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+.card{background:#16213c;border:1px solid #24365e;border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 12px}
+.muted{color:#8fa3c8;font-size:13px}
+input,select,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid #2c4070;background:#0d1526;color:#e8eefc;font-family:inherit;font-size:14px}
+label{display:block;font-size:13px;color:#9db0d4;margin:10px 0 4px}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 16px;font-family:inherit;font-size:14px;font-weight:600}
+.primary{background:#2f6fed;color:#fff}
+.ghost{background:#1e2c4d;color:#c9d6f0}
+.danger{background:#7a2434;color:#ffd9e0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:150px}
+.hidden{display:none!important}
+.item{border:1px solid #24365e;border-radius:12px;padding:12px;margin-bottom:10px;background:#101a30}
+.item .t{font-weight:700;margin-bottom:4px}
+.tag{display:inline-block;font-size:12px;background:#1d2b4a;color:#9fc0f0;border-radius:6px;padding:2px 8px;margin-inline-end:6px}
+.err{background:#3a1520;border:1px solid #7a2434;color:#ffc9d4;padding:10px;border-radius:9px;font-size:13px;margin-top:10px}
+.ok{background:#12301f;border:1px solid #1f6b3f;color:#b9f0cd;padding:10px;border-radius:9px;font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{background:#1b2745;color:#c9d6f0;padding:9px 16px;border-radius:9px;font-size:14px;cursor:pointer}
+.tab.on{background:#2f6fed;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login" class="card" style="max-width:420px;margin:8vh auto">
+    <h1>لوحة قسم سوهاج الجديدة</h1>
+    <p class="muted">دخول الإدارة ببريد قسم سوهاج فقط</p>
+    <label for="pw">كلمة المرور</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+    <div style="margin-top:14px"><button class="primary" id="loginBtn" style="width:100%">دخول</button></div>
+    <div id="loginErr" class="err hidden"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <h1>لوحة قسم سوهاج الجديدة</h1>
+        <div class="muted">الحساب: <span id="who"></span> — صلاحية على قسم سوهاج فقط</div>
+      </div>
+      <button class="ghost" id="outBtn">خروج</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on" data-tab="units">الوحدات</div>
+      <div class="tab" data-tab="reqs">الطلبات</div>
+    </div>
+
+    <div id="tab-units">
+      <div class="card">
+        <h2 id="formTitle">إضافة وحدة جديدة</h2>
+        <input type="hidden" id="editId">
+        <label for="title">العنوان</label>
+        <input id="title" placeholder="مثال: وحدة في سوهاج الجديدة">
+        <div class="row">
+          <div><label for="cat">القسم</label>
+            <select id="cat">
+              <option value="المنازل والبيوت">المنازل والبيوت</option>
+              <option value="الشقق">الشقق</option>
+              <option value="الأراضي">الأراضي</option>
+              <option value="الوحدات التجارية والإدارية">الوحدات التجارية والإدارية</option>
+            </select>
+          </div>
+          <div><label for="sub">النوع الفرعي</label><input id="sub" placeholder="مثال: منزل / شقة / محل"></div>
+        </div>
+        <div class="row">
+          <div><label for="loc">الموقع</label><input id="loc" value="سوهاج الجديدة"></div>
+          <div><label for="area">المساحة (م²)</label><input id="area" type="number" inputmode="numeric"></div>
+          <div><label for="price">السعر</label><input id="price" type="number" inputmode="numeric"></div>
+        </div>
+        <label for="img">رابط الصورة</label>
+        <input id="img" placeholder="https://...">
+        <label for="notes">ملاحظات</label>
+        <textarea id="notes" rows="2"></textarea>
+        <div class="row" style="margin-top:14px">
+          <button class="primary" id="saveBtn">حفظ</button>
+          <button class="ghost" id="cancelBtn">إلغاء التعديل</button>
+        </div>
+        <div id="msg" class="ok hidden"></div>
+        <div id="err" class="err hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>الوحدات في قسم سوهاج (<span id="cnt">0</span>)</h2>
+        <div id="list" class="muted">جارٍ التحميل…</div>
+      </div>
+    </div>
+
+    <div id="tab-reqs" class="hidden">
+      <div class="card">
+        <h2>طلبات قسم سوهاج</h2>
+        <div id="reqList" class="muted">جارٍ التحميل…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+const KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+const EMAIL = 'admin-sohag@sohag-new.app';
+const K_PROPS = 'sohag_new_properties';
+const K_REQS  = 'sohag_new_pending';
+let token = sessionStorage.getItem('sohag_tok') || null;
+let items = [];
+
+const $ = id => document.getElementById(id);
+function show(el, on){ el.classList.toggle('hidden', !on); }
+function note(id, text){ const e=$(id); e.textContent=text; show(e, !!text); if(text) setTimeout(()=>show(e,false), 4000); }
+
+async function login(){
+  const pw = $('pw').value;
+  show($('loginErr'), false);
+  if(!pw){ note('loginErr','اكتب كلمة المرور'); return; }
+  $('loginBtn').disabled = true;
+  try{
+    const r = await fetch(SB+'/auth/v1/token?grant_type=password',{
+      method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({email:EMAIL, password:pw})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.access_token){
+      note('loginErr', r.status===400 ? 'كلمة المرور غير صحيحة' : 'تعذّر الدخول ('+r.status+')');
+      return;
+    }
+    token = d.access_token;
+    sessionStorage.setItem('sohag_tok', token);
+    $('who').textContent = EMAIL;
+    $('pw').value = '';
+    enter();
+  } catch(e){
+    note('loginErr','تعذّر الاتصال بالسيرفر');
+  } finally { $('loginBtn').disabled = false; }
+}
+
+function hdr(extra){
+  const h = {'apikey':KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+  return Object.assign(h, extra||{});
+}
+
+async function loadProps(){
+  const r = await fetch(SB+'/rest/v1/app_kv?key=eq.'+K_PROPS+'&select=value',{headers:hdr()});
+  if(r.status===401){ signOut(); return; }
+  const d = await r.json().catch(()=>[]);
+  items = (Array.isArray(d) && d[0] && Array.isArray(d[0].value)) ? d[0].value : [];
+  render();
+}
+
+async function saveProps(next){
+  const r = await fetch(SB+'/rest/v1/app_kv?key=eq.'+K_PROPS,{
+    method:'PATCH', headers:hdr({'Prefer':'return=representation'}),
+    body: JSON.stringify({value: next})
+  });
+  if(!r.ok){ const t = await r.text(); throw new Error(r.status+' '+t.slice(0,120)); }
+  const d = await r.json().catch(()=>[]);
+  if(!Array.isArray(d) || d.length===0) throw new Error('لم يتم الحفظ (صلاحية أو صف غير موجود)');
+  items = Array.isArray(d[0].value) ? d[0].value : next;
+  render();
+}
+
+function render(){
+  $('cnt').textContent = items.filter(x=>!x.hidden).length;
+  const box = $('list');
+  if(!items.length){ box.innerHTML = '<div class="muted">لا توجد وحدات بعد. أضف أول وحدة من الفورم فوق.</div>'; return; }
+  box.innerHTML = items.map((it,i)=>`
+    <div class="item" style="${it.hidden?'opacity:.55':''}">
+      <div class="t">${esc(it.title||'(بدون عنوان)')} ${it.hidden?'<span class="tag">مخفية</span>':''}</div>
+      <div class="muted">
+        <span class="tag">${esc(it.category||'')}</span>
+        <span class="tag">${esc(it.subcategory||'')}</span>
+        <span class="tag">${esc(it.location||'')}</span>
+        ${it.area? '<span class="tag">'+esc(String(it.area))+' م²</span>':''}
+        ${it.totalPrice? '<span class="tag">'+esc(String(it.totalPrice))+'</span>':''}
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" onclick="editItem(${i})">تعديل</button>
+        <button class="ghost" onclick="toggleHide(${i})">${it.hidden?'إظهار':'إخفاء'}</button>
+      </div>
+    </div>`).join('');
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function editItem(i){
+  const it = items[i]; if(!it) return;
+  $('editId').value = i; $('formTitle').textContent = 'تعديل وحدة';
+  $('title').value = it.title||''; $('cat').value = it.category||'المنازل والبيوت';
+  $('sub').value = it.subcategory||''; $('loc').value = it.location||'سوهاج الجديدة';
+  $('area').value = it.area||''; $('price').value = it.totalPrice||'';
+  $('img').value = (Array.isArray(it.images)&&it.images[0])||''; $('notes').value = it.notes||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetForm(){
+  $('editId').value=''; $('formTitle').textContent='إضافة وحدة جديدة';
+  ['title','sub','area','price','img','notes'].forEach(k=>$(k).value='');
+  $('loc').value='سوهاج الجديدة'; $('cat').value='المنازل والبيوت';
+}
+
+async function save(){
+  show($('err'),false); show($('msg'),false);
+  const title=$('title').value.trim(), sub=$('sub').value.trim(), loc=$('loc').value.trim();
+  const area=Number($('area').value), price=Number($('price').value), img=$('img').value.trim();
+  if(!title){ note('err','اكتب العنوان'); return; }
+  if(!sub){ note('err','اكتب النوع الفرعي'); return; }
+  if(!loc){ note('err','اكتب الموقع'); return; }
+  if(!(area>0)){ note('err','اكتب مساحة أكبر من صفر'); return; }
+  if(!(price>0)){ note('err','اكتب سعر أكبر من صفر'); return; }
+  if(!img){ note('err','ضيف رابط صورة'); return; }
+  const idx = $('editId').value;
+  const base = idx==='' ? {} : Object.assign({}, items[Number(idx)]);
+  const rec = Object.assign(base, {
+    id: base.id || ('sohag-'+Date.now()),
+    title, category:$('cat').value, subcategory:sub, location:loc,
+    area, totalPrice:price, images:[img], notes:$('notes').value.trim(),
+    section:'sohag_new', updatedAt:new Date().toISOString()
+  });
+  const next = items.slice();
+  if(idx===''){ next.unshift(rec); } else { next[Number(idx)] = rec; }
+  $('saveBtn').disabled = true;
+  try{ await saveProps(next); note('msg','تم الحفظ'); resetForm(); }
+  catch(e){ note('err','تعذّر الحفظ: '+e.message); }
+  finally{ $('saveBtn').disabled = false; }
+}
+
+async function toggleHide(i){
+  const it = items[i]; if(!it) return;
+  const next = items.slice();
+  next[i] = Object.assign({}, it, {hidden: !it.hidden});
+  try{ await saveProps(next); note('msg', next[i].hidden ? 'تم إخفاء الوحدة' : 'تم إظهار الوحدة'); }
+  catch(e){ note('err','تعذّر الحفظ: '+e.message); }
+}
+
+async function loadReqs(){
+  const box=$('reqList');
+  try{
+    const r = await fetch(SB+'/rest/v1/app_kv?key=eq.'+K_REQS+'&select=value',{headers:hdr()});
+    const d = await r.json().catch(()=>[]);
+    const arr = (Array.isArray(d)&&d[0]&&Array.isArray(d[0].value)) ? d[0].value : [];
+    if(!arr.length){ box.innerHTML='<div class="muted">لا توجد طلبات.</div>'; return; }
+    box.innerHTML = arr.map(it=>`<div class="item"><div class="t">${esc(it.title||it.need||'(طلب)')}</div>
+      <div class="muted"><span class="tag">${esc(it.location||'')}</span><span class="tag">${esc(it.category||'')}</span></div></div>`).join('');
+  } catch(e){ box.innerHTML='<div class="muted">تعذّر تحميل الطلبات.</div>'; }
+}
+
+function enter(){
+  show($('login'), false); show($('app'), true);
+  loadProps().catch(()=>{});
+  loadReqs();
+}
+
+function signOut(){
+  token=null; sessionStorage.removeItem('sohag_tok');
+  show($('app'), false); show($('login'), true);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  $('loginBtn').onclick = login;
+  $('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+  $('outBtn').onclick = signOut;
+  $('saveBtn').onclick = save;
+  $('cancelBtn').onclick = resetForm;
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    const u = t.dataset.tab==='units';
+    show($('tab-units'), u); show($('tab-reqs'), !u);
+  });
+  if(token){ $('who').textContent = EMAIL; enter(); }
+});
+</script>
+</body>
+</html>
