@@ -821,6 +821,13 @@
     '.pmZGrid .pmZCard{margin:0;padding:31px 7px 10px}' +
     '.pmZGrid .pmZMed{width:46px;height:46px;top:-23px}' +
     '.pmZGrid .pmZMed svg{width:20px;height:20px}' +
+    /* v252 stage: كارت المنطقة بصورة (طلب المالك ٦ ديسمبر) */
+    '.pmZCardPh{padding:0 0 10px!important;margin-top:10px!important;overflow:hidden}' +
+    '.pmZPh{position:relative;display:block;width:100%;height:104px;background:#0b1626}' +
+    '.pmZPh img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.pmZPhN{position:absolute;left:6px;top:6px;background:#0b1626d9;border:1px solid #e6c36a99;color:#f2e3ac;font:800 10.5px system-ui,sans-serif;border-radius:999px;padding:3px 8px;cursor:zoom-in;z-index:2}' +
+    '.pmZCardPh .pmZBody{display:block;padding:8px 6px 0}' +
+    '@media (max-width:430px){.pmZPh{height:92px}.pmZGrid .pmZCard.pmZCardPh{padding:0 0 8px!important}}' +
     '.pmRow:hover{border-color:#e6c36a99}' +
     '.pmRow b{color:#e6c36a;white-space:nowrap;font-size:12.5px}' +
     '.pmKV{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1;padding:6px 2px;border-bottom:1px dashed #c9a24a33}.pmKV b{color:#e6c36a;animation:pmNumGlow 2.8s ease-in-out infinite}' +
@@ -1066,7 +1073,8 @@
         var zz = zo.filter(function (z) { return z.n === h.zn; })[0];
         var cnt = (window.pmBldg && window.pmBldg[h.zn]) ? '<div style="margin-top:6px;font-size:11px;font-weight:800;color:#e6c36a">' + window.pmBldg[h.zn].toLocaleString('ar-EG') + ' منزل</div>' : '';
         var onclick = zz ? 'premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')' : 'void(0)';
-        return '<div class="pmCat" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + onclick + '"><div class="pmRing2c">' + PM_CLASS.family.ic + '</div><div style="font-weight:900;font-size:14.5px;color:#f2e3ac">' + h.t + '</div>' + cnt + '</div>';
+        var _fph = zPhotoHead(h.zn);
+        return '<div class="pmZCard' + (_fph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + onclick + '">' + (_fph || '<div class="pmZMed">' + PM_CLASS.family.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">' + h.t + '</div>' + cnt + '</div></div>';
       }).join('') + '</div>';
     }
     if (c === 'homes') {
@@ -1086,7 +1094,8 @@
       }
       if (c === 'investor' && window.pmBldg && window.pmBldg['المستثمر الصغير الجديد'] && !zones.some(function (z) { return z.n === 'المستثمر الصغير الجديد'; })) {
         /* staging: كارت المستثمر الصغير الجديد — القطع مسجلة (من بيانات الخريطة) ولكن حدود المنطقة لسه مش مرسومة في zo فمكانش ليها كارت */
-        var _nj = '<div class="pmZCard" style="animation-delay:.17s,.17s" onclick="premGoZone(0,\'المستثمر الصغير الجديد\')">' + '<div class="pmZMed">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">المستثمر الصغير الجديد</div><div style="font-size:11px;color:#93a7c2;margin-top:2px">' + window.pmBldg['المستثمر الصغير الجديد'].toLocaleString('ar-EG') + ' قطعة</div><div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">مستثمر صغير</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
+        var _iph = zPhotoHead('المستثمر الصغير الجديد');
+        var _nj = '<div class="pmZCard' + (_iph ? ' pmZCardPh' : '') + '" style="animation-delay:.17s,.17s" onclick="premGoZone(0,\'المستثمر الصغير الجديد\')">' + (_iph || '<div class="pmZMed">' + PM_CLASS.investor.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">المستثمر الصغير الجديد</div><div style="font-size:11px;color:#93a7c2;margin-top:2px">' + window.pmBldg['المستثمر الصغير الجديد'].toLocaleString('ar-EG') + ' قطعة</div><div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">مستثمر صغير</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
         body = body.replace(/<\/div>$/, _nj + '</div>');
       }
     }
@@ -1109,6 +1118,25 @@
     zs.sort(function (a, b) { var ia = ORD214.indexOf(a.n), ib = ORD214.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     shell('<div style="' + C + '"><div style="font-weight:900">منطقة 214 فدان</div><div style="font-size:12px;color:#cbd5e1">اختار المنطقة لموقعها على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, zs, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'villas_srv\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'منطقة 214 فدان');
   };
+  /* v252 stage: صور المناطق (طلب المالك ٦ ديسمبر) — المفتاح هو اسم المنطقة المخزّن في الداتا n بالحرف، والصور في img/areas */
+  var ZONE_PHOTO = {
+    'منطقة 138 عمارة': ['img/areas/138-omara/01.jpg', 'img/areas/138-omara/02.jpg', 'img/areas/138-omara/03.jpg'],
+    'المستثمر الصغير القديم': ['img/areas/investor-old/01.jpg', 'img/areas/investor-old/02.jpg'],
+    'فيلات الحي الأول': ['img/areas/villas-h1/01.jpg', 'img/areas/villas-h1/02.jpg', 'img/areas/villas-h1/03.jpg', 'img/areas/villas-h1/04.jpg', 'img/areas/villas-h1/05.jpg', 'img/areas/villas-h1/06.jpg', 'img/areas/villas-h1/07.jpg'],
+    'المنازل العائلية - عائلي أول': ['img/areas/family-1/01.jpg', 'img/areas/family-1/02.jpg', 'img/areas/family-1/03.jpg', 'img/areas/family-1/04.jpg'],
+    'المنازل العائلية - عائلي ثاني': ['img/areas/family-2/01.jpg', 'img/areas/family-2/02.jpg', 'img/areas/family-2/03.jpg', 'img/areas/family-2/04.jpg'],
+    'منطقة الـ 50 عمارة': ['img/areas/50-omara/01.jpg'],
+    'كمبوند جاردن سيتي ٤': ['img/areas/garden-city-4/01.jpg']
+  };
+  /* مستنية تأكيد المالك (مش متركّبة): 'عمارات الإسكان القومي - الحي الأول' = national-housing، 'الاقتصادي المتميز' = economic، 'المستثمر الصغير الجديد' = investor-new */
+  window.__pmZP = ZONE_PHOTO;
+  function zPhotos(n) { return (ZONE_PHOTO[n] || []).filter(Boolean); }
+  function zPhotoHead(n) {
+    var p = zPhotos(n); if (!p.length) return '';
+    var q = String(n).replace(/'/g, '');
+    return '<div class="pmZPh"><img src="' + esc(p[0]) + '" alt="' + esc(n) + '" loading="lazy">' +
+      (p.length > 1 ? '<button type="button" class="pmZPhN" onclick="event.stopPropagation();pmGalList(window.__pmZP[\'' + q + '\'],\'صور ' + esc(q) + '\')">' + p.length + ' صور</button>' : '') + '</div>';
+  }
   function pmZoneRows(k, zo, rows, hdr, noSort) {
     var seen = {}; rows = rows.filter(function (z) { if (/بدون اسم/.test(z.n)) return false; if (pmLandClass(z.n) === 'hidden') return false; if (seen[z.n]) return false; seen[z.n] = 1; return true; });
     if (!noSort) rows = rows.slice().sort(function (a, b) { var ma = /^مجاورة (\d+)$/.exec(a.n || ''), mb = /^مجاورة (\d+)$/.exec(b.n || ''); var na = ma ? +ma[1] : 1e9, nb = mb ? +mb[1] : 1e9; if (na !== nb) return na - nb; return String(a.n).localeCompare(String(b.n), 'ar'); });
@@ -1129,7 +1157,8 @@
           if (_avg) ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">متوسط القطعة ' + Math.round(_avg).toLocaleString('ar-EG') + ' م²</div>';
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(z.a).toLocaleString('ar-EG') + ' م²</div>';
       }
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
+      var _ph = zPhotoHead(z.n);
+      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_ph || '<div class="pmZMed">' + PM_CLASS[_cl].ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
@@ -1371,7 +1400,8 @@
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(z.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
       var st = unnamed ? '<div style="color:#ffb27d;font-size:11px;margin-top:4px;font-weight:800">اسمه وبياناته مستنية تأكيد المالك</div>' : (z.u ? '<div style="color:#ff9a4d;font-size:11px;margin-top:4px">؟ الحدود غير مؤكدة</div>' : '');
-      return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div>';
+      var _cph = zPhotoHead(z.n);
+      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div></div>';
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
