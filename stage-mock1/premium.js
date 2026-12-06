@@ -650,7 +650,7 @@
             if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             if (!r.inZone) {
               var z0 = r.zones.slice(0, 3).join(' أو ');
-              e.textContent = 'الرقم ' + n + ' في منطقة ' + z0 + ' — مش في ' + a.name;
+              e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + r.zones.length + ' منطقة تانية، منها: ' + z0;
               return;
             }
             var pt = window.pmCadPoint ? window.pmCadPoint(a.name, n) : null;
