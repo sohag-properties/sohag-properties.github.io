@@ -6,16 +6,15 @@
   var SHOW_NAV = true; /* owner 2026-11-29 01:28: navigation stays; set false to hide the Google Maps + navigation buttons */ var SHOW_PLANS = true; function stagePlans(p) { /* المالك ٣ ديسمبر ٥:٠٤م: خطتين بس — 15 يوم = 150 جنيه و30 يوم = 250 جنيه. تعديل عرض على staging فقط، وجدول premium_plans المشترك زي ما هو لحد ما يقول «انشر» */ var PR = { 15: 150, 30: 250 }; return (p || []).filter(function (x) { return PR[x.days] != null; }).sort(function (a, b) { return a.days - b.days; }).map(function (x) { return Object.assign({}, x, { price_egp: PR[x.days], name: x.days === 15 ? 'نصف شهر' : 'شهر' }); }); }
   var _SPX = false; /*  /* visitors: login + «قريبا» only; set true to show plans & subscribe request again */
   var tok = null, me = null, offset = 0, timer = null;
-  window.premSpecHtml = function (c, area) { var zl = ''; var _u = (area && pmBldg(area, pmLandClass(area))) ? 'العمارة' : 'القطعة'; /* v231: _u كان مستخدم في آخر سطر من غير تعريف — كان بيرمي _u is not defined وقت فتح أي قطعة ليها مواصفات */ if (c === undefined || c === null) return '<div style="font-size:12px;color:#94a3b8;margin:6px 0">مواصفات القطعة: غير متاحة من الرسم لهذه القطعة</div>' + zl; var N = { 'ب': 'بحرية', 'ق': 'قبلية', 'ش': 'شرقية', 'غ': 'غربية' }, ORD = { 'ب': 0, 'ق': 0, 'ش': 1, 'غ': 1 }, o = c.split('|').filter(Boolean).map(function (t) { var xx = /x$/.test(t); if (xx) t = t.slice(0, -1); var mn = /M$/.test(t); if (mn) t = t.slice(0, -1); return { d: t[0], g: parseInt(t.slice(1), 10), p: /g$/.test(t), v: /v$/.test(t), h: /h$/.test(t), st: /s$/.test(t), k: /k$/.test(t), x: xx, mn: mn }; }), hasP = o.some(function (e) { return e.p; }), hdrFull = o.length >= 1 && o.length <= 4, ds = o.map(function (e) { return e.d; }), adj = (ds.indexOf('ب') > -1 || ds.indexOf('ق') > -1) && (ds.indexOf('ش') > -1 || ds.indexOf('غ') > -1), sides = o.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), h = '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات القطعة <span style="font-size:10px;color:#94a3b8;font-weight:400">(من الرسم)</span></div>'; /* قاعدة المالك 2026-12-02: الناصية = جانبان أو أكثر على شوارع حقيقية (s) فقط؛ المساحة المفتوحة والشريط الأخضر بلا مبانٍ خلفه (v) لا يحسبان ناصية؛ ناصية ممر فقط بقاعدة الشريط الأخضر الذي خلفه قطع (g) */ if (!o.length || o.length > 4) h += '<div style="font-size:12px">لا توجد واجهة مفتوحة واضحة في الرسم</div>'; else { var STS = o.filter(function (e) { return e.st; }), stAdj = STS.some(function (e) { return e.d === 'ب' || e.d === 'ق'; }) && STS.some(function (e) { return e.d === 'ش' || e.d === 'غ'; }), stSides = STS.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), hasK = o.some(function (e) { return e.k; }), anyX = o.some(function (e) { return e.x; }); h += '<div style="font-size:14px;font-weight:800">' + (STS.length >= 3 ? 'ثلاث نواصي ' + stSides : STS.length >= 2 && stAdj ? 'ناصية صريحة ' + stSides : hasK && o.length > 1 ? 'ناصية باركينج ' + sides : hasP && o.length > 1 ? 'ناصية ممر ' + o.slice().sort(function (x, y) { return (x.p ? 1 : 0) - (y.p ? 1 : 0) || ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' ') : o.length === 1 ? 'واجهة ' + sides + (hasP ? ' على ممر' : hasK ? ' على باركينج' : o[0].h ? ' تطل على حديقة' : '') : STS.length >= 2 && stAdj ? 'ناصية صريحة ' + stSides : o.length === 2 ? (STS.length === 1 ? 'ناصية ' + stSides : STS.length === 0 ? 'واجهتان ' + sides : 'دابل فيس ' + sides) : o.length === 3 ? 'ثلاث واجهات ' + sides : o.length + ' واجهات ' + sides) + (o.some(function (e) { return e.mn; }) ? ' تطل على الشارع الرئيسي ' + o.filter(function (e) { return e.mn; }).map(function (e) { return ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d]; }).join(' و') : '') + (anyX ? ' تطل على الخدمات' : '') + '</div>'; o.forEach(function (e) { h += '<div style="font-size:12px;color:#cbd5e1">• واجهة ' + N[e.d] + (e.p ? ' على ممر' : e.k ? ' على باركينج سيارات' : e.h ? ' تطل على حديقة' : e.v ? '' : e.st ? (e.mn ? (hdrFull ? '' : ' تطل على الشارع الرئيسي ' + ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d]) : ' تطل على شارع') : ' على مساحة مفتوحة') + (!e.p && !e.k && e.g > 0 && e.g < 70 ? ' عرضها حوالي ' + e.g + ' م' : '') + (e.x && !hdrFull ? ' — تطل على الخدمات' : '') + '</div>'; }); } return h + zl + '<div style="font-size:10px;color:#94a3b8;margin-top:4px">الأسعار لا يحددها الرسم. راجع ' + _u + ' على الطبيعة.</div></div>'; };
+  window.premSpecHtml = function (c, area, num) { var zl = ''; var _u = (area && pmBldg(area, pmLandClass(area))) ? 'العمارة' : 'القطعة'; /* v248: قطعة ملهاش مضلع في رسم الأوتوكاد — «حدود غير متاحة» بدل وصف مش موثّق */ try { if (num != null && window.pmNoBoundary && window.pmNoBoundary[String(area) + '|' + String(num)]) return '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات ' + _u + '</div><div style="font-size:12.5px;color:#ffb27d;font-weight:800">حدود غير متاحة</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">القطعة دي مش موجودة كمضلع في رسم الأوتوكاد، فمفيش وصف مواصفات موثّق لها. راجع ' + _u + ' على الطبيعة.</div></div>'; } catch (e) { } /* v231: _u كان مستخدم في آخر سطر من غير تعريف — كان بيرمي _u is not defined وقت فتح أي قطعة ليها مواصفات */ if (c === undefined || c === null) return '<div style="font-size:12px;color:#94a3b8;margin:6px 0">مواصفات القطعة: غير متاحة من الرسم لهذه القطعة</div>' + zl; var N = { 'ب': 'بحرية', 'ق': 'قبلية', 'ش': 'شرقية', 'غ': 'غربية' }, ORD = { 'ب': 0, 'ق': 0, 'ش': 1, 'غ': 1 }, o = c.split('|').filter(Boolean).map(function (t) { var xx = /x$/.test(t); if (xx) t = t.slice(0, -1); var mn = /M$/.test(t); if (mn) t = t.slice(0, -1); return { d: t[0], g: parseInt(t.slice(1), 10), p: /g$/.test(t), v: /v$/.test(t), h: /h$/.test(t), st: /s$/.test(t), k: /k$/.test(t), x: xx, mn: mn }; }), hasP = o.some(function (e) { return e.p; }), ds = o.map(function (e) { return e.d; }), adj = (ds.indexOf('ب') > -1 || ds.indexOf('ق') > -1) && (ds.indexOf('ش') > -1 || ds.indexOf('غ') > -1), sides = o.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), h = '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات القطعة <span style="font-size:10px;color:#94a3b8;font-weight:400">(من الرسم)</span></div>'; /* قاعدة المالك 2026-12-02: الناصية = جانبان أو أكثر على شوارع حقيقية (s) فقط؛ المساحة المفتوحة والشريط الأخضر بلا مبانٍ خلفه (v) لا يحسبان ناصية؛ ناصية ممر فقط بقاعدة الشريط الأخضر الذي خلفه قطع (g) */ /* v248: قاعدة المالك 2026-12-02 — قطعة بجانبين وأحدهم بس شارع حقيقي مش «ناصية»، تتكتب «واجهتان <الاتجاهين>» */ if (!o.length || o.length > 4) h += '<div style="font-size:12px">لا توجد واجهة مفتوحة واضحة في الرسم</div>'; else { var STS = o.filter(function (e) { return e.st; }), stAdj = STS.some(function (e) { return e.d === 'ب' || e.d === 'ق'; }) && STS.some(function (e) { return e.d === 'ش' || e.d === 'غ'; }), stSides = STS.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), hasK = o.some(function (e) { return e.k; }), anyX = o.some(function (e) { return e.x; }); h += '<div style="font-size:14px;font-weight:800">' + (STS.length >= 3 ? 'ثلاث نواصي ' + stSides : STS.length >= 2 && stAdj ? 'ناصية صريحة ' + stSides : hasK && o.length > 1 && !STS.length ? 'ناصية باركينج ' + sides : hasP && o.length > 1 && !STS.length ? 'ناصية ممر ' + o.slice().sort(function (x, y) { return (x.p ? 1 : 0) - (y.p ? 1 : 0) || ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' ') : o.length === 1 ? 'واجهة ' + sides + (hasP ? ' على ممر' : hasK ? ' على باركينج' : o[0].h ? ' تطل على حديقة' : '') : STS.length >= 2 && stAdj ? 'ناصية صريحة ' + stSides : o.length === 2 ? (STS.length < 2 ? 'واجهتان ' + sides : 'دابل فيس ' + sides) : o.length === 3 ? 'ثلاث واجهات ' + sides : (o.length === 4 ? 'أربع' : o.length) + ' واجهات ' + sides) + (o.some(function (e) { return e.mn; }) ? ' تطل على الشارع الرئيسي ' + o.filter(function (e) { return e.mn; }).map(function (e) { return ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d]; }).join(' و') : '') + (anyX ? ' تطل على الخدمات' : '') + '</div>'; o.forEach(function (e) { h += '<div style="font-size:12px;color:#cbd5e1">• واجهة ' + N[e.d] + (e.p ? ' على ممر' : e.k ? ' على باركينج سيارات' : e.h ? ' تطل على حديقة' : e.v ? ' على مساحة مفتوحة' : e.st ? (e.mn ? ' تطل على الشارع الرئيسي ' + ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d] : ' تطل على شارع') : ' على مساحة مفتوحة') + (!e.p && !e.k && e.g > 0 && e.g < 70 ? ' عرضها حوالي ' + e.g + ' م' : '') + (e.x ? ' — تطل على الخدمات' : '') + '</div>'; }); } return h + zl + '<div style="font-size:10px;color:#94a3b8;margin-top:4px">الأسعار لا يحددها الرسم. راجع ' + _u + ' على الطبيعة.</div></div>'; };
   function dev() { var d = localStorage.getItem('prem_dev'); if (!d || d.length < 16) { d = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); localStorage.setItem('prem_dev', d); } return d; }
   function rpc(fn, args, ms) {
-    /* v241: النماذج والطلبات اتفكّت — المدفوعات (prem_pay_request) لسه مقفولة لحد قرار المالك */
-    if (/^prem_pay_request$/.test(fn)) return Promise.reject(new Error('غير متاح في نسخة التجربة'));
+    if (/^prem_(templates_list|template_get|request_create|requests_mine|pay_request)$/.test(fn)) return Promise.reject(new Error('غير متاح في نسخة التجربة'));
     var _ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var _tm = _ctl ? setTimeout(function () { try { _ctl.abort(); } catch (e) { } }, (ms || 20000)) : null;
     function _clr() { if (_tm) { clearTimeout(_tm); _tm = null; } }
     return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), signal: _ctl ? _ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get_stage' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
       .then(function (v) { _clr(); return v; }, function (e) {
         _clr();
         if (e && (e.code || e.code === 'SESSION_LOST')) throw e;
@@ -47,7 +46,7 @@
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
-    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 10000, 2).then(function (D) {
+    window.__pmZL = rpcR('prem_zones_light', { p_token: tok }, 10000, 2).then(function (D) {
       var HN = (D && D.h) || {};
       var zo = ((D && D.z) || []).map(function (r) { return { n: r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
@@ -57,7 +56,17 @@
       var have = {}; window.pmPts.forEach(function (q) { have[String(q.n)] = 1; });
       window.__premCMP.forEach(function (c) { var nn = 'كمبوند ' + c.n; if (have[nn]) return; have[nn] = 1; window.pmPts.push({ n: nn, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
       window.__pmZL = null;
-      return { zo: zo, bldg: bldg, hid: HN };
+      /* v247: متوسط القطعة في كارت المجاورة بييجي من data/zone-avg.json المحسوب من مساحات القطع — ولو نسخة الخريطة مختلفة الملف بيترمي */
+      window.pmMapV = (D && D.v) ? String(D.v) : '';
+      var _avgP = fetch('data/zone-avg.json?x=' + encodeURIComponent(window.pmMapV), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var _k = function (x) { return String(x || '').replace(/[^0-9]/g, '').slice(0, 14); };
+        window.pmAvgArea = (j && j.z && (!window.pmMapV || _k(j.v) === _k(window.pmMapV))) ? j.z : null;
+      }).catch(function () { window.pmAvgArea = null; });
+      /* v248: قائمة «حدود غير متاحة» — قطع ملهاش مضلع في رسم الأوتوكاد */
+      var _nbP = fetch('data/no-boundary.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var m = {}; ((j && j.nb) || []).forEach(function (k) { m[k] = 1; }); window.pmNoBoundary = m;
+      }).catch(function () { window.pmNoBoundary = null; });
+      return Promise.all([_avgP, _nbP]).then(function () { return { zo: zo, bldg: bldg, hid: HN }; });
     }).catch(function (e) { window.__pmZL = null; throw e; });
     return window.__pmZL;
   }
@@ -174,7 +183,7 @@
     if (SHOW_PLANS) rpc('prem_plans_public').then(function (p) { p = stagePlans(p); var e = document.getElementById('plans'); if (!e) return; e.innerHTML = p.length ? p.map(function (x) { return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #ffffff22"><span>' + esc(x.name) + ' (' + x.days + ' يوم)</span><b style="color:#e6c36a">' + (x.price_egp == null ? '' : esc(x.price_egp) + ' جنيه') + '</b></div>'; }).join('') : 'الأسعار قريبًا'; window._premPlans = p; }).catch(function () { });
   }
 
-  /* v248: تنبيه الجهاز + عدّاد محاولات في المتصفح + تذكرني (من غير أي تعديل على دوال السيرفر) */
+  /* v240: تنبيه الجهاز + عدّاد محاولات في المتصفح + تذكرني (من غير أي تعديل على دوال السيرفر) */
   var PM_MAX_FAILS = 5, PM_LOCK_MS = 10 * 60 * 1000, PM_REMEMBER_DAYS = 30;
   function pmFails() { try { return JSON.parse(localStorage.getItem('prem_fails') || '{}') || {}; } catch (e) { return {}; } }
   function pmSetFails(o) { try { localStorage.setItem('prem_fails', JSON.stringify(o)); } catch (e) { } }
@@ -229,10 +238,10 @@
     clearInterval(timer);
     function tick() { var s = Math.max(0, Math.floor((end - (Date.now() + offset)) / 1000)); var e = document.getElementById('left'); if (e) { var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; e.innerHTML = '<div class="pmTiles">' + [[d, 'يوم'], [h, 'ساعة'], [mi, 'دقيقة'], [se, 'ثانية']].map(function (p) { return '<div class="pmTile"><div class="pmTN">' + p[0] + '</div><div class="pmTL">' + p[1] + '</div></div>'; }).join('') + '</div>'; } if (s <= 0) out('انتهى اشتراكك'); }
     tick(); timer = setInterval(tick, 1000);
-    rpc('prem_templates_list', { p_token: tok }).then(function (l) { var e = document.getElementById('tpls'); if (e) e.innerHTML = l.length ? l.map(function (t) { return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>' + esc(t.title) + '</span><button onclick="premTpl(' + t.id + ')" style="' + B2 + '">تحميل / طباعة</button></div>'; }).join('') : 'لا توجد نماذج بعد'; }).catch(function (e) { if (e.code === 'SUB_EXPIRED') { out(e.message); return; } var el = document.getElementById('tpls'); if (el) el.innerHTML = 'تعذر تحميل النماذج — جرب تاني'; });
+    rpc('prem_templates_list', { p_token: tok }).then(function (l) { var e = document.getElementById('tpls'); if (e) e.innerHTML = l.length ? l.map(function (t) { return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>' + esc(t.title) + '</span><button onclick="premTpl(' + t.id + ')" style="' + B2 + '">تحميل / طباعة</button></div>'; }).join('') : 'لا توجد نماذج بعد'; }).catch(function (e) { if (e.code === 'SUB_EXPIRED') out(e.message); });
     mine();
   }
-  function mine() { rpc('prem_requests_mine', { p_token: tok }).then(function (l) { var e = document.getElementById('mine'); if (!e) return; e.innerHTML = l.length ? l.map(function (r) { return '<div style="padding:8px 0;border-bottom:1px dashed #ffffff22"><b>' + (r.kind === 'inspection' ? 'معاينة' : 'استشارة') + '</b> <span style="color:#94a3b8">(' + ({ new: 'جديد', seen: 'تمت المشاهدة', replied: 'تم الرد', closed: 'مغلق' }[r.status] || r.status) + ')</span><div>' + esc(r.message) + '</div>' + (r.owner_reply ? '<div style="margin-top:4px;color:#6ee7b7">رد الإدارة: ' + esc(r.owner_reply) + '</div>' : '') + '</div>'; }).join('') : 'لا توجد طلبات'; }).catch(function () { var el = document.getElementById('mine'); if (el) el.innerHTML = 'تعذر تحميل الطلبات — جرب تاني'; }); }
+  function mine() { rpc('prem_requests_mine', { p_token: tok }).then(function (l) { var e = document.getElementById('mine'); if (!e) return; e.innerHTML = l.length ? l.map(function (r) { return '<div style="padding:8px 0;border-bottom:1px dashed #ffffff22"><b>' + (r.kind === 'inspection' ? 'معاينة' : 'استشارة') + '</b> <span style="color:#94a3b8">(' + ({ new: 'جديد', seen: 'تمت المشاهدة', replied: 'تم الرد', closed: 'مغلق' }[r.status] || r.status) + ')</span><div>' + esc(r.message) + '</div>' + (r.owner_reply ? '<div style="margin-top:4px;color:#6ee7b7">رد الإدارة: ' + esc(r.owner_reply) + '</div>' : '') + '</div>'; }).join('') : 'لا توجد طلبات'; }).catch(function () { }); }
   window.premReq = function () { rpc('prem_request_create', { p_token: tok, p_kind: document.getElementById('rk').value, p_message: document.getElementById('rm').value, p_phone: document.getElementById('rph').value }).then(function () { document.getElementById('rm').value = ''; msg('تم الإرسال للإدارة ✅', true); mine(); }).catch(function (e) { if (e.code === 'SUB_EXPIRED') out(e.message); else msg(e.message); }); };
   window.premTpl = function (id) {
     rpc('prem_template_get', { p_token: tok, p_id: id }).then(function (t) { var bin = atob(t.data_b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); var u = URL.createObjectURL(new Blob([a], { type: t.mime || 'application/pdf' })); var l = document.createElement('a'); l.href = u; l.download = t.filename; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { window.open(u, '_blank'); }, 300); }).catch(function (e) { msg(e.message); });
@@ -308,7 +317,7 @@
     pmReg(window.premMap);
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
-    rpcR('prem_map_get_stage', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
+    rpcR('prem_map_get', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
       if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
       var host = document.getElementById('premBody');
       if (host && !document.getElementById('pmMapFail')) { var box = document.createElement('div'); box.id = 'pmMapFail'; box.innerHTML = pmFail(e, 'premMap()'); host.insertBefore(box, host.firstChild); }
@@ -324,6 +333,8 @@
     /* مؤقتاً: المولات والخدمات وسوق الجملة مخفية من الخريطة والبحث (البيانات موجودة وما اتمسحتش) لحد ما قسم الخدمات داخل المدينة يتجهز */
     var AREAS_RAW = areas.slice(); /* v235: نسخة قبل الفلترة — صفحات العمارات (سكن اجتماعي) مش في areas فالبحث جواها كان بيقفز لمنطقة قطع */
     areas = areas.filter(function (a) { return pmCatOf(a.name) === 'lands' && !/سوق الجملة|مول|مولات/.test(a.name); }); pts = [];
+    /* v247: متوسط مساحة القطعة لكل منطقة = مجموع مساحات القطع ÷ عددها (من بيانات الخريطة نفسها) — مساحة المنطقة فيها شوارع وخدمات فمينفعش تتقسم على عدد القطع */
+    try { var _av = {}; AREAS_RAW.forEach(function (a) { if (_av[a.name] != null) return; var _s = 0, _n = 0; a.p.forEach(function (q) { if (q[3]) { _s += +q[3]; _n++; } }); if (_n) _av[a.name] = Math.round(_s / _n); }); window.pmAvgArea = _av; } catch (e) { }
     var all = []; areas.forEach(function (a) { a.p.forEach(function (q) { all.push(q); }); }); pts.forEach(function (q) { all.push([0, q.lat, q.lon]); });
     if (!all.length) { document.getElementById('mapWrap').innerHTML = '<div style="' + C + '">لا توجد بيانات خريطة بعد</div>'; return; }
     var lat0 = all.reduce(function (a, q) { return a + q[1]; }, 0) / all.length, lon0 = all.reduce(function (a, q) { return a + q[2]; }, 0) / all.length, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110574;
@@ -481,7 +492,7 @@
     function info(it) {
       clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; lockArea(it.area); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
-      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + (/^ابني بيتك مرحلة أولى - /.test(it.area) ? esc(it.area.replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + (it.num ? ' - ' + esc(it.num) : '') : esc(it.area) + (it.num ? (pmBldg(it.area, pmLandClass(it.area)) ? ' - عمارة ' : ' - قطعة ') + esc(it.num) : '')) + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: <span id="mAreaInf">' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + '</span> م²' : (pmBldg(it.area, pmLandClass(it.area)) ? '' : 'المساحة: غير محدد')) + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل ' + _u + ' على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع ' + _u + '" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + (it.x && window.__premXF ? '<div id="mSatBox" style="margin:8px 0"></div>' : '') + (it.area !== 'منطقة النخيل' && it.x && !pmBldg(it.area, pmLandClass(it.area)) ? premSpecHtml(it.sp, it.area) : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div>' + (SHOW_NAV ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/place/' + la + ',' + lo + '/@' + la + ',' + lo + ',19z/data=!3m1!1e3" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a>' : '') + '<div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع ' + _u + ' على الطبيعة.</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>'; if (it.area !== 'منطقة النخيل' && it.x) { window.__premSel = it; if (!window.__premMode) window.__premMode = 'map'; premShape(it); } draw(); if (window.premSat) window.premSat(it);
+      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + (/^ابني بيتك مرحلة أولى - /.test(it.area) ? esc(it.area.replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + (it.num ? ' - ' + esc(it.num) : '') : esc(it.area) + (it.num ? (pmBldg(it.area, pmLandClass(it.area)) ? ' - عمارة ' : ' - قطعة ') + esc(it.num) : '')) + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: <span id="mAreaInf">' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + '</span> م²' : (pmBldg(it.area, pmLandClass(it.area)) ? '' : 'المساحة: غير محدد')) + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل ' + _u + ' على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع ' + _u + '" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + (it.x && window.__premXF ? '<div id="mSatBox" style="margin:8px 0"></div>' : '') + (it.area !== 'منطقة النخيل' && it.x && !pmBldg(it.area, pmLandClass(it.area)) ? premSpecHtml(it.sp, it.area, it.num) : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div>' + (SHOW_NAV ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/place/' + la + ',' + lo + '/@' + la + ',' + lo + ',19z/data=!3m1!1e3" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a>' : '') + '<div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع ' + _u + ' على الطبيعة.</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>'; if (it.area !== 'منطقة النخيل' && it.x) { window.__premSel = it; if (!window.__premMode) window.__premMode = 'map'; premShape(it); } draw(); if (window.premSat) window.premSat(it);
     }
     function nearest(sx, sy) { var best = null, bd = 22; areas.forEach(function (a) { a.m.forEach(function (m, i) { var p = toS(m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: m }; } }); }); pts.forEach(function (q) { var p = toS(q.m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: q.name, sec: q.sec, lat: q.lat, lon: q.lon, m: q.m }; } }); return best; }
     function zoneTap(sx, sy) { var z = size(), mx = (sx - z[0] / 2) / v.s + v.x, my = (sy - z[1] / 2) / v.s + v.y, hit = null; ZZ.forEach(function (zz) { var ins = false, P = zz.m; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > my) !== (P[j][1] > my) && mx < (P[j][0] - P[i][0]) * (my - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; } if (ins && (!hit || (zz.a || 1e12) < (hit.a || 1e12))) hit = zz; }); if (!hit) return; showZone(hit); }
@@ -511,8 +522,6 @@
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
       h += '<div style="font-size:11.5px;color:#93a7c2;margin-top:6px">اضغط على أي ' + (pmBldg(hit.n, cls) ? 'عمارة' : 'قطعة') + ' جوه المنطقة لتفاصيلها</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>';
-      var _zd0 = ((D && D.zo) || []).filter(function (q) { return q.n === hit.n; })[0];
-      if (_zd0) h += pmCmpNavH(_zd0);
       document.getElementById('mInfo').innerHTML = h;
     }
     window.premSpotOff = function () { spotZ = null; sel = null; setLock(null); fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
@@ -559,7 +568,7 @@
     var _ub = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
     var box = document.getElementById('mSatBox'), F = window.__premXF; if (!box || !F || !it || !it.x) return;
     var tok = (window.__premSatTok = (window.__premSatTok || 0) + 1);
-    box.innerHTML = '<div style="font-size:13px;font-weight:900;color:#e6c36a;margin-bottom:4px">🛰 ' + _ub + ' على الصورة الجوية</div><div style="position:relative"><canvas id="mSatC" style="width:100%;height:320px;border-radius:12px;display:block;background:#0e1b2e;border:1px solid #c9a24a55"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button type="button" id="mSatZ" style="' + B2 + ';padding:6px 12px">+</button><button type="button" id="mSatO" style="' + B2 + ';padding:6px 12px">-</button><button type="button" id="mSatR" style="' + B2 + ';padding:6px 12px" title="رجوع لل' + _ub + '">◎</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:9px;color:#fff9;direction:ltr">Imagery © Esri</div></div><div id="mSatN" style="font-size:11px;color:#94a3b8;margin-top:4px">الخريطة تتحرك وتكبّر بالإصبع: الحدود محسوبة من رسم الأوتوكاد وموضعها تقريبي (عدة أمتار)، راجع ' + _ub + ' على الطبيعة.</div>';
+    box.innerHTML = '<div style="font-size:13px;font-weight:900;color:#e6c36a;margin-bottom:4px">🛰 ' + _ub + ' على الصورة الجوية</div><div style="position:relative"><canvas id="mSatC" style="width:100%;height:320px;border-radius:12px;display:block;background:#0e1b2e;border:1px solid #c9a24a55"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button type="button" id="mSatZ" style="' + B2 + ';padding:6px 12px">+</button><button type="button" id="mSatO" style="' + B2 + ';padding:6px 12px">-</button><button type="button" id="mSatR" style="' + B2 + ';padding:6px 12px" title="رجوع لل' + _ub + '">◎</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:9px;color:#fff9;direction:ltr">Imagery © Esri</div></div><div id="mSatN" style="font-size:11px;color:#94a3b8;margin-top:4px">الخريطة تتحرك وتكبّر بالإصبع: الشكل = حدود القطعة من رسم الأوتوكاد، وموضعه على الصورة تقريبي (عدة أمتار)، راجع ' + _ub + ' على الطبيعة.</div>';
     var cv = box.querySelector('#mSatC'), dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth || 340, H = 320; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     var ctx = cv.getContext('2d'), K = 111320, c0 = Math.cos(26.4 * Math.PI / 180);
     /* per-area satellite placement fixes, measured against Esri imagery (owner-approved areas only): CAD block offset in ground meters (du=east, dv=north). مجاورة 34 measured 2026-12-02 across 4 built plots: drawn ~3m W and ~8m N of reality; per-plot residual up to ~3m from duplicated/shifted CAD polys in this block. */
@@ -572,7 +581,7 @@
     mp.then(function (meta) { var keys = [], C = meta.cell, i, j; for (i = Math.floor((it.x - 130) / C); i <= Math.floor((it.x + 130) / C); i++) for (j = Math.floor((it.y - 130) / C); j <= Math.floor((it.y + 130) / C); j++) { var k = i + '_' + j; if (meta.cells.indexOf(k) !== -1) keys.push(k); } return Promise.all(keys.map(cmChunk)); }).then(function (cs) {
       if (tok !== window.__premSatTok || !document.body.contains(cv)) return;
       var polys = [], sel = null, selA = 1e12;
-      cs.forEach(function (d) { (d.f || []).forEach(function (r) { var x = 0, y = 0, p = [], i; for (i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.push([x / 10, y / 10]); } var n = p.length; if (n < 4 || Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) > 1.5) return; var a = parea(p); if (a < 40 || a > 20000) return; var cx = 0, cy = 0; p.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= n; cy /= n; if (Math.abs(cx - it.x) > 120 || Math.abs(cy - it.y) > 120) return; var o = { p: p.map(function (q) { return c2ll(q[0], q[1]); }), a: a }; polys.push(o); if (a < selA && inside(it.x, it.y, p)) { sel = o; selA = a; } }); });
+      cs.forEach(function (d) { (d.f || []).forEach(function (r) { var x = 0, y = 0, p = [], i; for (i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.push([x / 10, y / 10]); } var n = p.length; if (n < 4 || Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) > 1.5) return; var a = parea(p); if (a < 40 || a > 20000) return; var cx = 0, cy = 0; p.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= n; cy /= n; if (Math.abs(cx - it.x) > 120 || Math.abs(cy - it.y) > 120) return; var o = { p: p.map(function (q) { return c2ll(q[0], q[1]); }), a: a }; polys.push(o); if (a < selA && inside(it.x, it.y, p)) { sel = o; selA = a; } }); }); /* v244: مفيش رسم لشكل مش بتاع القطعة — لو مساحة المضلع اللي فيه مركز القطعة مش مطابقة لمساحة القطعة في الكاد (±25% أو 25 م²) يبقى مفيش حدود نرسمها */ if (sel && it.ar && Math.abs(sel.a - it.ar) > Math.max(25, 0.25 * it.ar)) sel = null;
       var cl = [it.lon, it.lat]; if (sel) { cl = [0, 0]; sel.p.forEach(function (q) { cl[0] += q[0]; cl[1] += q[1]; }); cl[0] /= sel.p.length; cl[1] /= sel.p.length; }
       var sz = 30; if (sel) { var b = [1e9, 1e9, -1e9, -1e9]; sel.p.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); sz = Math.max((b[2] - b[0]) * K * c0, (b[3] - b[1]) * K); }
       var zEnd = Math.max(15, Math.min(19.6, Math.log(156543.03 * c0 * 0.4 * Math.min(W, H) / Math.max(sz, 12)) / Math.LN2)), zStart = Math.max(14, zEnd - 3), t0 = 0, DUR = 1800, LIFE = 30000, P = sel ? sel.p : [], ST = { lon: cl[0], lat: cl[1], z: zStart, user: false };
@@ -968,18 +977,18 @@
   var PM_CLASS = {
     hidden: { t: '', d: '', ic: '', rt: '' },
     svc: { t: 'خدمات', d: '', ic: '', rt: '' },
-    prime_plus: { t: 'أراضي أكثر تميزا', d: 'النخيل وبيت الوطن وأمثالها', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزا' },
-    villas_srv: { t: 'فيلات متميز — مرفق', d: 'مجاورات الفيلات المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'فيلات متميز مرفق' },
-    villas_unsrv: { t: 'فيلات متميز — غير مرفق', d: 'تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'تحت الترفيق' },
-    mid_srv: { t: 'متوسط واجتماعي — مرفق', d: 'مجاورات المتوسط والاجتماعي المرفقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l7-6 7 6"/><path d="M5 11v8h10v-8"/><path d="M15 19h6v-7l-4-3"/><path d="M8 19v-4h4v4"/></svg>', rt: 'اجتماعي ومتوسط مرفق' },
-    mid_unsrv: { t: 'إسكان متوسط — غير مرفق', d: 'مجاورات الإسكان المتوسط تحت الترفيق', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l6-5 6 5"/><path d="M4 12v7h8v-7"/><path d="M12 19h10v-8l-5-4-5 4"/><path d="M17 7V4" stroke-dasharray="2 2"/></svg>', rt: 'متوسط غير مرفق' },
-    soc_build: { t: 'وحدات الإسكان الاجتماعي', d: 'عمارات الإسكان الاجتماعي مرتبة من مدخل المدينة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="17" rx="1"/><path d="M14 9h6v12M14 21h-2"/><path d="M7 8h2M11 8h0M7 12h2M7 16h2M17 13h1.5M17 17h1.5"/></svg>', rt: 'إسكان اجتماعي' },
+    prime_plus: { t: 'أراضي أكثر تميزًا — غير مرفقة', d: 'مجاورات ١٨، ١٩، ٢٠، ٢١', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزًا غير مرفقة' },
+    villas_srv: { t: 'أراضي مميزة — مرفقة', d: 'مجاورات ٣، ٦، ٧، ٨، ٩، ١٠', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'مميزة مرفقة' },
+    villas_unsrv: { t: 'أراضي مميزة — غير مرفقة', d: 'مجاورات ١١–١٧ و٣٧–٤٤', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'غير مرفقة' },
+    mid_srv: { t: 'قطع متوسط واجتماعي — مرفقة', d: 'مجاورات ٢٦–٣٥', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l7-6 7 6"/><path d="M5 11v8h10v-8"/><path d="M15 19h6v-7l-4-3"/><path d="M8 19v-4h4v4"/></svg>', rt: 'متوسط واجتماعي مرفق' },
+    mid_unsrv: { t: 'إسكان متوسط غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l6-5 6 5"/><path d="M4 12v7h8v-7"/><path d="M12 19h10v-8l-5-4-5 4"/><path d="M17 7V4" stroke-dasharray="2 2"/></svg>', rt: 'متوسط غير مرفق' },
+    soc_build: { t: 'وحدات الإسكان الاجتماعي', d: 'عمارات ووحدات إسكان اجتماعي — مجاورة ٣٦ وغيرها، مش قطع أراضي', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="17" rx="1"/><path d="M14 9h6v12M14 21h-2"/><path d="M7 8h2M11 8h0M7 12h2M7 16h2M17 13h1.5M17 17h1.5"/></svg>', rt: 'إسكان اجتماعي' },
     soc_homes: { t: 'منازل الإسكان الاجتماعي', d: 'اجتماعي أول وثاني وثالث', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l5-4 5 4"/><path d="M5 11v8h6v-8"/><path d="M13 12l4-3.2L21 12"/><path d="M15 11v8h5v-8"/></svg>', rt: 'منازل اجتماعي' },
     family: { t: 'منازل إسكان عائلي', d: 'العائلي الأول والعائلي الثاني', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M9 19v-4h6v4"/></svg>', rt: 'منازل عائلي' },
     prem_housing: { t: 'الإسكان المتميز', d: 'مشروع ديارنا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M10 7h1.5M13.5 7H15M10 11h1.5M13.5 11H15M10 15h1.5M13.5 15H15"/><path d="M3 21h18"/></svg>', rt: 'إسكان متميز' },
     investor: { t: 'المستثمر الصغير', d: 'قطع المستثمر الصغير', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>', rt: 'مستثمر صغير' },
     housing: { t: 'وحدات سكنية أخرى', d: 'عمارات الإسكان والمستثمر', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10 21v-3h4v3"/></svg>', rt: 'وحدات سكنية' },
-    homes: { t: 'منازل وبيوت', d: 'ابني بيتك والمنازل العائلية', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M12 19v-5"/><path d="M9 19h6"/></svg>', rt: 'منازل وبيوت' },
+    homes: { t: 'منازل وبيوت', d: 'ابني بيتك، إسكان عمارات، الاقتصادي المتميز', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M12 19v-5"/><path d="M9 19h6"/></svg>', rt: 'منازل وبيوت' },
     compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/><path d="M5.5 11h2M5.5 14h2M5.5 17h2M15.5 7h2M15.5 11h2M15.5 15h2"/><path d="M3 21h18"/></svg>', rt: 'كمبوند' },
     other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>', rt: '—' }
   };
@@ -1004,9 +1013,8 @@
     if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا/.test(n)) return 'soc_build';
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
     if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
-    if (z && z >= 18 && z <= 21) return 'prime_plus';
-    /* 5 Dec 7:29pm owner correction: majawara 36 = social housing (serviced), not premium non-serviced */
-    if (z === 36) return 'soc_build';
+    if (z && z >= 18 && z <= 21) return 'prime_plus'; /* المالك ٦ ديسمبر: ١٨–٢١ الأكثر تميزاً وغير مرفقة */
+    if (z === 36) return 'soc_build'; /* المالك ٤ ديسمبر: مجاورة ٣٦ = إسكان اجتماعي عمارات، مكانها كارت المنازل والبيوت بأرقام العمارات بس */
     if (z && (z === 22 || z === 23 || z === 24 || z === 25 || (z >= 45 && z <= 49))) return 'mid_unsrv';
     if (z && z >= 26 && z <= 35) return 'mid_srv';
     if (z) return 'other';
@@ -1016,7 +1024,7 @@
     if (/عمارات|عماير|عمارة|اسكان|إسكان|وحدات سكنية|المستثمر الصغير|مسكن|الاقتصادي|منازل اجتماعي/.test(n)) return 'housing';
     return 'other';
   }
-  /* v211: أي شاشة تصنيف بتحتاج بيانات الخريطة — بتحمّلها بنفسها من نفس المصدر (prem_map_get_stage) بدل ما تعتمد على إن حد فتح الخريطة قبلها */
+  /* v211: أي شاشة تصنيف بتحتاج بيانات الخريطة — بتحمّلها بنفسها من نفس المصدر (prem_map_get) بدل ما تعتمد على إن حد فتح الخريطة قبلها */
   window.pmEnsureZones = function () { return pmZonesLight().then(function (D) { return D.zo; }); };
   window.pmEnsureMap = window.pmEnsureZones;
   window.pmLandClassView = function (c) {
@@ -1042,13 +1050,13 @@
     }
     var body = '';
     if (c === 'soc_homes') {
-      var SH = [{ t: 'اجتماعي أول', ar: '209 م²', zn: 'منازل اجتماعي ١' }, { t: 'اجتماعي ثاني', ar: '276 م²', zn: 'منازل اجتماعي ٢' }, { t: 'اجتماعي ثالث', ar: '209 م²', zn: 'منازل اجتماعي ٣' }];
-      SH = SH.filter(function (h) { return zo.some(function (z) { return z.n === h.zn; }); }); /* v220: كارت «اجتماعي أول» ملهوش منطقة في الداتا فمش بيتعرض */
+      var SH = [{ t: 'اجتماعي أول', ar: '209 م²', zn: 'منازل اجتماعي ١', pt: [26.420207, 31.662955] }, { t: 'اجتماعي ثاني', ar: '276 م²', zn: 'منازل اجتماعي ٢' }, { t: 'اجتماعي ثالث', ar: '209 م²', zn: 'منازل اجتماعي ٣' }];
+      SH = SH.filter(function (h) { return h.pt || zo.some(function (z) { return z.n === h.zn; }); }); /* v249: «اجتماعي أول» ملهوش منطقة في الداتا - بيتعرض بنقطة المالك على الخريطة */
       body += SH.map(function (h, i) {
         var zz = zo.filter(function (z) { return z.n === h.zn; })[0];
         var cnt = (window.pmBldg && window.pmBldg[h.zn]) ? '<div style="margin-top:6px;font-size:11px;font-weight:800;color:#e6c36a">' + window.pmBldg[h.zn].toLocaleString('ar-EG') + ' منزل</div>' : '';
-        var onclick = zz ? 'premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')' : 'void(0)';
-        var soon = zz ? '' : '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">بيانات المنازل جاية قريب</div>';
+        var onclick = zz ? 'premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')' : (h.pt ? 'premSocPt(' + h.pt[0] + ',' + h.pt[1] + ',\'' + h.t + '\')' : 'void(0)');
+        var soon = zz ? '' : (h.pt ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">الموقع على الخريطة من نقطة المالك - المنازل لسه مش مرسومة في الأوتوكاد</div>' : '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">بيانات المنازل جاية قريب</div>');
         return '<div class="pmCat" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + onclick + '"><div class="pmRing2c">' + PM_CLASS.soc_homes.ic + '</div><div style="font-weight:900;font-size:14.5px;color:#f2e3ac">' + h.t + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">مساحة المنزل ' + h.ar + '</div>' + cnt + soon + '</div>';
       }).join('');
     }
@@ -1116,8 +1124,9 @@
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
         if (/^مجاورة \d+$/.test(z.n)) {
-          var _pc = (window.pmCnt || {})[z.n];
-          if (_pc) ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">متوسط القطعة ' + Math.round(z.a / _pc).toLocaleString('ar-EG') + ' م²</div>';
+          /* v247: نفس معادلة كارت تفاصيل المنطقة — مجموع مساحات القطع ÷ عددها، مش مساحة المنطقة (اللي فيها شوارع وخدمات) ÷ عدد القطع */
+          var _avg = (window.pmAvgArea || {})[z.n];
+          if (_avg) ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">متوسط القطعة ' + Math.round(_avg).toLocaleString('ar-EG') + ' م²</div>';
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(z.a).toLocaleString('ar-EG') + ' م²</div>';
       }
       return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS[_cl].ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
@@ -1222,13 +1231,6 @@
     if (Math.abs(A) < 1e-9) return [la0, P[0][0]];
     return [(cy / (6 * A)) / ky, (cx / (6 * A)) / kx];
   }
-  /* 5 ديسمبر: زر ملاحة على كارت الكمبوند — الإحداثيات = centroid المضلع المسجل في الكاد، مفيش رقم مخترع */
-  function pmCmpNavH(z) {
-    if (!SHOW_NAV || !z || !z.P || z.P.length < 3 || pmGroupOf(z.n) !== 'compounds') return '';
-    var c = pmPolyCentroid(z.P);
-    return '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + c[0] + ',' + c[1] + '" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:8px">الملاحة إلى الكمبوند 📍</a>' +
-      '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + c[0] + ',' + c[1] + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a>';
-  }
   window.pmCmpSvg = function (z) {
     var P = z.P, i, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
@@ -1264,7 +1266,7 @@
     /* v225: صفحة الكمبوند بتحتاج سجل الكمبوند بس — من غير تحميل بيانات الخريطة الثقيلة */
     if (!(window.__premCMP && window.__premCMP.length)) {
       shell('<div style="' + C + '">جاري تحميل بيانات الكمبوند...</div>', 'كمبوند');
-      rpcR('prem_cmp_stage', { p_token: tok }, 12000, 2).then(function (L) {
+      rpcR('prem_cmp', { p_token: tok }, 12000, 2).then(function (L) {
         window.__premCMP = (L && L.cmp) || [];
         window.pmPts = window.pmPts || [];
         (window.__premCMP || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + c.n, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
@@ -1335,14 +1337,14 @@
     premCss(); pmHomeCss(); window.premSnd('chime');
     if (!window.pmZo) {
       shell(pmSkel(6), 'الكمبوندات');
-      rpc('prem_cmp_stage', { p_token: tok }).then(function (L) {
+      rpc('prem_cmp', { p_token: tok }).then(function (L) {
         window.pmZo = (L && L.zo) || []; window.pmBldg = {}; window.pmPts = [];
         ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + c.n, pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
         window.pmCompoundsView();
         return null;
       }).catch(function () {
         /* v230: المسار الاحتياطي بقى يجيب ٧٠ كيلو بدل ملف الخريطة الكامل ٢٫٤ ميجا (نفس اللي كان بيتبني منه: أسماء المناطق، عدد نقط كل اسم، دبابيس الكمبوندات، وسجلات الكمبوندات) */
-        rpc('prem_cmp_pts_stage', { p_token: tok }).then(function (D) {
+        rpc('prem_cmp_pts', { p_token: tok }).then(function (D) {
         window.pmZo = (D && D.zo) || []; window.pmBldg = (D && D.bldg) || {}; window.pmPts = (D && D.pts) || [];
         window.pmCmpMerge(D);
         window.pmCompoundsView();
@@ -1375,14 +1377,11 @@
       var dev = showDev ? pmCompDev(p.n) : '';
       var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + '</div>';
     }
-    /* 5 ديسمبر: أي كمبوند بلا لوكيشن خالص يتشال من العرض بالإخفاء مش الحذف — الصفحة والبيانات زي ما هي، والإظهار سطر واحد */
-    var PM_CMP_HIDE = { 'لونا دي جوانا': 1 };
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
       var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
       var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
       if (/سيدرا/.test(g.dev)) gp.push({ n: 'لونا دي جوانا', _luna: 1 });
-      gp = gp.filter(function (p) { return !PM_CMP_HIDE[p.n]; });
       gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
       if (!gz.length && !gp.length) return;
       groups.push({ dev: g.dev, logo: g.logo, fit: g.fit, z: gz, p: gp });
@@ -1583,6 +1582,26 @@
       }
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, "premCat('" + k + "')"); });
   };
+  /* v249: كارت «اجتماعي أول» - مفيش له منطقة ولا قطع في الداتا، فبيفتح الخريطة على النقطة اللي بعتها المالك */
+  window.premSocPt = function (lat, lon, name) {
+    try { window.premSnd('whoosh'); } catch (e) { }
+    try { premMap(); } catch (e) { }
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var s = document.getElementById('mA');
+      if (s && s.options.length > 1) {
+        clearInterval(iv);
+        var d = 0.0012;
+        try { window.premZoomPoly([[lon - d, lat - d], [lon + d, lat + d]]); } catch (e) { }
+        var mi = document.getElementById('mInfo');
+        if (mi) mi.innerHTML = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(name) + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-top:3px">الموقع على الخريطة من نقطة المالك: ' + Number(lat).toFixed(6) + ' , ' + Number(lon).toFixed(6) + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-top:3px">أقرب مناطق مرسومة على الخريطة: حديقة الحي الخامس ومجاورة ٤ (٥٥ - ١٠٠ متر من النقطة).</div>' +
+          '<div style="font-size:11.5px;color:#93a7c2;margin-top:5px">منازل اجتماعي أول لسه مش مرسومة كمضلعات في الأوتوكاد، فمفيش قطع أو أرقام منازل تتفتح عليها.</div>';
+      } else if (tries > 40) { clearInterval(iv); }
+    }, 250);
+  };
   window.premGoZone = function (zi, nm) {
     /* v88: قسم «اراضي بيت الوطن الحي الثامن» كان بيفتح منطقة المظلة اللي ملهاش قطع؛ القطع تحت بلوكات A-D، فنفتح البلوكات مع اختيار «الكل» */
     if (/^\s*(ا|أ)راضي بيت الوطن الحي الثامن\s*$/.test(nm || '')) { window.premGoZone(zi, 'بيت الوطن الحي الثامن - بلوك A'); var tries = 0, tm = setInterval(function () { tries++; var d = document.getElementById('mDiv'), sA = document.getElementById('mA'); if (d && sA && d.style.display === 'flex' && typeof window.premDiv === 'function' && sA.options.length > 1) { clearInterval(tm); try { window.premDiv('all'); } catch (e) { } } else if (tries > 80) clearInterval(tm); }, 300); return; }
@@ -1593,7 +1612,7 @@
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(zd.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; _h += pmCmpNavH(zd); mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(zd.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
