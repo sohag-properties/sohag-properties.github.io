@@ -337,35 +337,39 @@
   };
   /* البحث الاحتياطي: الرقم مش في نقاط المنطقة — نشوف الكاد (نفس اللي مرسوم) */
   /* مطابقة اسم المنطقة: الشاشة ممكن تكتب الاسم مختلف عن اسم الكاد — نطابق بالكلمات المشتركة */
+  var PM_GENERIC_W = { 'عمارات': 1, 'عماير': 1, 'اسكان': 1, 'إسكان': 1, 'اجتماعي': 1, 'الحي': 1, 'الاول': 1, 'الأول': 1, 'منطقة': 1, 'مجاورة': 1, 'بيتك': 1, 'ابني': 1, 'مرحلة': 1, 'ثانية': 1 };
   window.pmCadZoneKey = function (zoneName) {
     var C = window.__pmCad; if (!C) return zoneName;
     if (C.z[zoneName]) return zoneName;
-    var toks = String(zoneName || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
+    var toks = String(zoneName || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2 && !PM_GENERIC_W[w]; });
+    if (!toks.length) return zoneName;
     var best = null, bs = 0;
     Object.keys(C.z).forEach(function (z) {
-      var zt = z.split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
-      var sc = 0; toks.forEach(function (w) { if (zt.indexOf(w) >= 0) sc += w.length; });
+      var hit = toks.every(function (w) { return z.indexOf(w) >= 0; });
+      if (!hit) return;
+      var sc = toks.reduce(function (a, w) { return a + w.length; }, 0);
       if (sc > bs) { bs = sc; best = z; }
     });
-    return (best && bs >= 4) ? best : zoneName;
+    return best || zoneName;
   };
   window.pmCadFind = function (num, zoneName) {
     return window.pmCadLoad().then(function (C) {
       if (!C) return null;
       var key = window.pmCadZoneKey(zoneName);
+      var zoneInCad = !!C.z[key];
       var zs = C.n[String(num)] || [];
-      if (!zs.length) return { inZone: false, zones: [], key: key };
+      if (!zs.length) return { inZone: false, zones: [], key: key, zoneInCad: zoneInCad };
       var toks = String(key || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
       function score(z) { var sc = 0; toks.forEach(function (w) { if (z.indexOf(w) >= 0) sc += 10; }); return sc - z.length / 100; }
       var sorted = zs.slice().sort(function (a, b) { return score(b) - score(a); });
-      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key };
+      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key, zoneInCad: zoneInCad };
     });
   };
   window.pmMapPreview = function (ZO) {
     var host = document.getElementById('mapWrap'); if (!host || !ZO || !ZO.length || document.getElementById('mC')) return;
     var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); });
     /* قرار ٦ ديسمبر: في صفحة المنطقة نعرض مضلعات المنطقة المختارة بس */
-    if (spotZ && P.some(function (o) { return o.n === spotZ; })) P = P.filter(function (o) { return o.n === spotZ; });
+    if (spotZ) P = P.filter(function (o) { return o.n === spotZ; });
     if (!P.length) return;
     var box = document.createElement('div'); box.id = 'mPrev';
     box.style.cssText = 'position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e';
@@ -387,7 +391,7 @@
       ctx.fillStyle = 'rgba(8,14,26,.42)'; ctx.fillRect(0, 0, W, H);
       ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       /* قرار ٦ ديسمبر: في صفحة المنطقة نرسم مضلعات المنطقة المختارة بس — مش كل مناطق المدينة فوق بعض */
-      var _PF = (spotZ && P.some(function (o) { return o.n === spotZ; })) ? P.filter(function (o) { return o.n === spotZ; }) : P;
+      var _PF = spotZ ? P.filter(function (o) { return o.n === spotZ; }) : P;
       _PF.forEach(function (o) { ctx.beginPath(); o.P.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.fillStyle = o.u ? 'rgba(255,122,26,.28)' : 'rgba(230,195,106,.26)'; ctx.fill(); ctx.strokeStyle = o.u ? '#ff7a1a' : '#f3d77a'; ctx.lineWidth = 1.6; ctx.stroke(); });
       _PF.slice().sort(function (p, q) { return q.P.length - p.P.length; }).slice(0, 26).forEach(function (o) { var qx = 0, qy = 0; o.P.forEach(function (q) { qx += sx(q[0]); qy += sy(q[1]); }); qx /= o.P.length; qy /= o.P.length; var tx = o.n.replace('مجاورة ', 'مج '); ctx.font = '800 11px Cairo, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(tx, qx, qy); ctx.fillStyle = '#fff3c4'; ctx.fillText(tx, qx, qy); });
     }
@@ -647,6 +651,7 @@
         if (window.pmCadFind) {
           window.pmCadFind(n, a.name).then(function (r) {
             if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
+            if (!r.zoneInCad) { e.textContent = 'منطقة ' + a.name + ' مالهاش مخطط في ملف الكاد — مفيش أرقام مسجلة عليها، واللي بيظهر على الخريطة مناطق تانية'; return; }
             if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             if (!r.inZone) {
               var z0 = r.zones.slice(0, 3).join(' أو ');
