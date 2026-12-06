@@ -287,6 +287,63 @@
     var PAL = ['#f59e0b', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb7185', '#facc15', '#22d3ee'];
   var MP = null;
   /* v229: معاينة سريعة للخريطة من المصدر الخفيف (حدود المناطق) — ترسم فورًا على خلفية بسيطة قبل ما يوصل ملف القطع الكبير، ولو الملف الكبير اتأخر أو فشل الخريطة بتفضل شغالة */
+  /* ===== قرار ٦ ديسمبر: البحث يقرا من نفس المصدر اللي الخريطة بترسم منه (cl_all.json) — مصدر واحد للحقيقة ===== */
+  window.__pmCad = null;
+  window.pmCadLoad = function () {
+    if (window.__pmCad) return Promise.resolve(window.__pmCad);
+    return window.SPMapGet('cl_all.json').then(function (d) {
+      var byZone = {}, byNum = {};
+      Object.keys(d || {}).forEach(function (z) {
+        var seen = {}, nums = [];
+        (d[z] || []).forEach(function (x) {
+          var n = String(x[0] == null ? '' : x[0]).trim(); if (!n || seen[n]) return; seen[n] = 1; nums.push(n);
+          (byNum[n] = byNum[n] || []); if (byNum[n].indexOf(z) < 0) byNum[n].push(z);
+        });
+        byZone[z] = nums;
+      });
+      window.__pmCad = { z: byZone, n: byNum, poly: d || {} };
+      return window.__pmCad;
+    }).catch(function () { return null; });
+  };
+  /* إحداثيات رقم موجود في الكاد بس: تحويل أفيني (x,y)→(lat,lon) بيتحسب من نقاط المنطقة نفسها */
+  window.pmCadPoint = function (zoneName, num) {
+    try {
+      var C = window.__pmCad; if (!C) return null;
+      var arr = (C.poly[zoneName] || []).filter(function (x) { return String(x[0]) === String(num); })[0];
+      if (!arr) return null;
+      var ring = arr[1] || []; if (!ring.length) return null;
+      var cx = 0, cy = 0; ring.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= ring.length; cy /= ring.length;
+      var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [], a = A.filter(function (x) { return x.name === zoneName; })[0] || (areas || []).filter(function (x) { return x.name === zoneName; })[0];
+      var pairs = (a && a.p || []).filter(function (q) { return isFinite(q[4]) && isFinite(q[5]) && isFinite(q[1]) && isFinite(q[2]); });
+      if (pairs.length < 3) return null;
+      /* حل أقل مربعات لـ lat = a1*x + a2*y + a3 و lon = b1*x + b2*y + b3 */
+      var S = [[0,0,0],[0,0,0],[0,0,0]], T1 = [0,0,0], T2 = [0,0,0];
+      pairs.forEach(function (q) { var v = [q[4], q[5], 1]; for (var i = 0; i < 3; i++) { for (var j = 0; j < 3; j++) S[i][j] += v[i] * v[j]; T1[i] += v[i] * q[1]; T2[i] += v[i] * q[2]; } });
+      function solve(M, T) {
+        var m = M.map(function (r, i) { return r.concat([T[i]]); });
+        for (var c = 0; c < 3; c++) {
+          var piv = c; for (var r = c + 1; r < 3; r++) if (Math.abs(m[r][c]) > Math.abs(m[piv][c])) piv = r;
+          if (Math.abs(m[piv][c]) < 1e-12) return null;
+          var t = m[c]; m[c] = m[piv]; m[piv] = t;
+          for (var r2 = 0; r2 < 3; r2++) { if (r2 === c) continue; var f = m[r2][c] / m[c][c]; for (var k = c; k < 4; k++) m[r2][k] -= f * m[c][k]; }
+        }
+        return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]];
+      }
+      var la = solve(S, T1), lo = solve(S, T2); if (!la || !lo) return null;
+      var lat = la[0] * cx + la[1] * cy + la[2], lon = lo[0] * cx + lo[1] * cy + lo[2];
+      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+      return { lat: lat, lon: lon };
+    } catch (e) { return null; }
+  };
+  /* البحث الاحتياطي: الرقم مش في نقاط المنطقة — نشوف الكاد (نفس اللي مرسوم) */
+  window.pmCadFind = function (num, zoneName) {
+    return window.pmCadLoad().then(function (C) {
+      if (!C) return null;
+      var zs = C.n[String(num)] || [];
+      if (!zs.length) return { inZone: false, zones: [] };
+      return { inZone: zs.indexOf(zoneName) >= 0, zones: zs };
+    });
+  };
   window.pmMapPreview = function (ZO) {
     var host = document.getElementById('mapWrap'); if (!host || !ZO || !ZO.length || document.getElementById('mC')) return;
     var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); });
@@ -569,6 +626,22 @@
         var _hit = null;
         for (var _k = 0; _k < _pool.length && !_hit; _k++) { var _ar = _pool[_k]; for (var _q = 0; _q < _ar.p.length; _q++) { if (String(_ar.p[_q][0]) === n) { _hit = _ar; break; } } }
         if (_hit) { e.textContent = 'الرقم ' + n + ' في منطقة ' + _hit.name + ' — مش في ' + a.name; return; }
+        /* مش في النقاط: ندور في نفس ملف الكاد اللي الخريطة بترسم منه */
+        if (window.pmCadFind) {
+          window.pmCadFind(n, a.name).then(function (r) {
+            if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
+            if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
+            if (!r.inZone) {
+              var z0 = r.zones[0];
+              e.textContent = 'الرقم ' + n + ' في منطقة ' + z0 + ' — مش في ' + a.name;
+              return;
+            }
+            var pt = window.pmCadPoint ? window.pmCadPoint(a.name, n) : null;
+            if (pt) { v.x = 0; v.y = 0; v.lat = pt.lat; v.lon = pt.lon; info({ area: a.name, sec: a.sub, num: n, lat: pt.lat, lon: pt.lon, ar: '', x: 0, y: 0, sp: '' }); }
+            else { e.textContent = 'الرقم ' + n + ' موجود في ' + a.name + ' على الخريطة بس إحداثياته مش متسجلة'; }
+          });
+          return;
+        }
         e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية';
         return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = Math.max(v.s, 2.5); info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
     (function () { var sel = document.getElementById('mA'), inp = document.getElementById('mN'); if (!sel || !inp) return; 
