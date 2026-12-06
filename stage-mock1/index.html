@@ -6582,7 +6582,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var head=sec.children[1], grid=document.getElementById('propertiesGrid'); // children: homeBlocks, heading row, grid
     /* مدخل قسم «المولات التجارية» الجديد (بيع المولات نفسها + أراضي المولات) — قرار الأستاذ ٦ ديسمبر */
     var _mb=document.getElementById('mallEntryBanner');
-    if(!_mb){ _mb=document.createElement('div'); _mb.id='mallEntryBanner'; _mb.style.cssText='margin:8px 0 4px'; _mb.innerHTML='<button type="button" onclick="mallOpen()" style="width:100%;background:linear-gradient(160deg,#1d3354,#0e1b2e);border:1.5px solid #e6c36a;border-radius:16px;padding:12px 14px;color:#f2e3ac;font:900 14px system-ui,sans-serif;cursor:pointer;text-align:right">🏬 قسم المولات التجارية — بيع المولات نفسها وأراضي المولات ◀</button>'; sec.insertBefore(_mb, sec.firstChild); }
+    if(!_mb){ _mb=document.createElement('div'); _mb.id='mallEntryBanner'; _mb.style.cssText='margin:8px 0 4px'; _mb.innerHTML='<button type="button" onclick="mallOpen()" style="width:100%;background:linear-gradient(160deg,#1d3354,#0e1b2e);border:1.5px solid #e6c36a;border-radius:16px;padding:12px 14px;color:#f2e3ac;font:900 14px system-ui,sans-serif;cursor:pointer;text-align:right">🏬 قسم المولات التجارية — بيع المولات نفسها وأراضي المولات ◀</button>'; sec.insertBefore(_mb, grid || sec.firstChild); }
     _mb.style.display = (typeof currentTab!=='undefined'&&currentTab==='malls')?'':'none';
     box.style.display=home?'':'none';
     if(head) head.style.display=(home&&!window.__homeAll)?'none':'';
