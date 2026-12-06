@@ -714,8 +714,7 @@
         var ar = A.filter(function (x) { return x.name === nm; })[0];
         if (!ar && typeof areas !== 'undefined' && areas) ar = areas.filter(function (x) { return x.name === nm; })[0];
         if (ar && ar.p && ar.p.length) return true;
-        var z = (window.__premZO || []).filter(function (x) { return x.n === nm; })[0];
-        if (z && z.P && z.P.length > 2) return true;
+        /* ملاحظة: مضلع __premZO ممكن يكون هالّ لنقاط عمارات مش حدود مسجّلة — مش دليل حدود، فمش بنحسبه */
         var c = window.__pmCad;
         if (c && c.poly && c.poly[nm] && c.poly[nm].length) return true;
       } catch (e0) { }
