@@ -3439,6 +3439,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         const str = JSON.stringify(data);
         if (key === 'abuelhamd_properties' && str.length > 1500000) {
           try { localStorage.removeItem(key); } catch (_) {}
+          /* حماية: القايمة الكبيرة مش بتتخزن محلياً، فلازم الرفع للسحابة يقراها من الذاكرة وإلا التعديل بيتمسح من الطابور بدون ما يترفع */
+          cloudOverride[key] = str;
         } else {
           ok = lsSetSafe(key, str);
           if (!ok) { showToast("تنبيه: مساحة التخزين على جهازك ممتلئة — قلّل عدد الصور في العقار، والطلب نفسه بيتبعت للسيرفر عادي"); try { cloudOverride[key] = str; } catch (_) {} }
