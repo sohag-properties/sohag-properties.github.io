@@ -2967,7 +2967,7 @@ function pageAbout() {
         <b>${esc(n.title)}</b>
         <p>${esc(n.body)}</p>
         <small>${esc(n.date || '')}${n.link ? ` · <a href="${esc(n.link)}" target="_blank" rel="noopener">افتح الخبر</a>` : ''}</small>
-      </div>`).join('') : '<div class="empty"><span class="big">📰</span>مفيش أخبار منشورة لسه</div>'}
+      </div>`).join('') : '<div class="empty"><span class="big">🔔</span>مفيش أخبار منشورة لسه</div>'}
       ${s.facebook ? `<div class="fb-wrap">
         <iframe src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(s.facebook)}&tabs=timeline&width=500&height=520&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" width="100%" height="520" style="border:0;overflow:hidden;border-radius:14px" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
       </div>
@@ -3006,7 +3006,7 @@ function aboutInner() {
         <button class="btn sm ghost" data-nedit="${n.id}">تعديل</button>
         <button class="btn sm ghost" data-ndel="${n.id}">حذف</button>
       </div>
-    </div>`).join('') || '<div class="empty"><span class="big">📰</span>مفيش أخبار</div>'}
+    </div>`).join('') || '<div class="empty"><span class="big">🔔</span>مفيش أخبار</div>'}
     <p class="tiny">الأخبار دي بتظهر في صفحة النبذة. سحب أخبار صفحة الفيسبوك أوتوماتيك محتاج صلاحية على الصفحة.</p>
   </div>`;
 }
