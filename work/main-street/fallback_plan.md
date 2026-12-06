@@ -35,3 +35,12 @@ Rendered with a Python replication of premium.js premSpecHtml (v250):
   مجاورة 17 plot 1: ناصية صريحة بحرية غربية تطل على الشارع الرئيسي البحري والغربي تطل على الخدمات
                  -> ناصية صريحة بحرية غربية تطل على الخدمات
   مجاورة 20 plot 1: واجهتان بحرية شرقية تطل على الشارع الرئيسي الشرقي -> واجهتان بحرية شرقية
+
+## F. CONSERVATIVE OPTION (third path) — confident cases only, nothing else touched
+Rule: side whose far side is a labelled plot of a DIFFERENT مجاورة/بلوك -> رئيسي;
+side whose far side is a labelled plot of the SAME area -> internal (no main claim);
+every other side (open space, unlabelled polygon) left exactly as today.
+REWRITE set: 13,447 plots / 20,206 tokens -> 220 plots touched, 81 main claims ADDED, 139 REMOVED,
+  11,952 labelled sides already correct (unchanged), 8,034 sides left alone.
+KEEP set:     8,957 plots / 12,367 tokens -> 214 plots touched, 105 added, 111 removed.
+Files: conservative_result.json, conservative_rewrite.json, conservative_keep.json

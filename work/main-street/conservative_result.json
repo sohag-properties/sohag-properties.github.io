@@ -1,0 +1,20 @@
+{
+ "REWRITE": {
+  "plots": 13447,
+  "tokens": 20206,
+  "touched": 220,
+  "added": 81,
+  "removed": 139,
+  "unchanged": 11952,
+  "left": 8034
+ },
+ "KEEP": {
+  "plots": 8957,
+  "tokens": 12367,
+  "touched": 214,
+  "added": 105,
+  "removed": 111,
+  "unchanged": 6151,
+  "left": 6000
+ }
+}
