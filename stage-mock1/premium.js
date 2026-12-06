@@ -1050,13 +1050,13 @@
     }
     var body = '';
     if (c === 'soc_homes') {
-      var SH = [{ t: 'اجتماعي أول', ar: '209 م²', zn: 'منازل اجتماعي ١', pt: [26.420207, 31.662955] }, { t: 'اجتماعي ثاني', ar: '276 م²', zn: 'منازل اجتماعي ٢' }, { t: 'اجتماعي ثالث', ar: '209 م²', zn: 'منازل اجتماعي ٣' }];
-      SH = SH.filter(function (h) { return h.pt || zo.some(function (z) { return z.n === h.zn; }); }); /* v249: «اجتماعي أول» ملهوش منطقة في الداتا - بيتعرض بنقطة المالك على الخريطة */
+      var SH = [{ t: 'اجتماعي أول', ar: '209 م²', zn: 'منازل اجتماعي أول' }, { t: 'اجتماعي ثاني', ar: '276 م²', zn: 'منازل اجتماعي ٢' }, { t: 'اجتماعي ثالث', ar: '209 م²', zn: 'منازل اجتماعي ٣' }];
+      SH = SH.filter(function (h) { return zo.some(function (z) { return z.n === h.zn; }); }); /* v250: «منازل اجتماعي أول» نزلت من الستيدج للداتا، فالكارت بقى بيظهر زي ثاني وتالت */
       body += SH.map(function (h, i) {
         var zz = zo.filter(function (z) { return z.n === h.zn; })[0];
         var cnt = (window.pmBldg && window.pmBldg[h.zn]) ? '<div style="margin-top:6px;font-size:11px;font-weight:800;color:#e6c36a">' + window.pmBldg[h.zn].toLocaleString('ar-EG') + ' منزل</div>' : '';
-        var onclick = zz ? 'premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')' : (h.pt ? 'premSocPt(' + h.pt[0] + ',' + h.pt[1] + ',\'' + h.t + '\')' : 'void(0)');
-        var soon = zz ? '' : (h.pt ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">الموقع على الخريطة من نقطة المالك - المنازل لسه مش مرسومة في الأوتوكاد</div>' : '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">بيانات المنازل جاية قريب</div>');
+        var onclick = zz ? 'premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')' : 'void(0)';
+        var soon = zz ? '' : '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">بيانات المنازل جاية قريب</div>';
         return '<div class="pmCat" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + onclick + '"><div class="pmRing2c">' + PM_CLASS.soc_homes.ic + '</div><div style="font-weight:900;font-size:14.5px;color:#f2e3ac">' + h.t + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">مساحة المنزل ' + h.ar + '</div>' + cnt + soon + '</div>';
       }).join('');
     }
@@ -1581,26 +1581,6 @@
         return;
       }
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, "premCat('" + k + "')"); });
-  };
-  /* v249: كارت «اجتماعي أول» - مفيش له منطقة ولا قطع في الداتا، فبيفتح الخريطة على النقطة اللي بعتها المالك */
-  window.premSocPt = function (lat, lon, name) {
-    try { window.premSnd('whoosh'); } catch (e) { }
-    try { premMap(); } catch (e) { }
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      var s = document.getElementById('mA');
-      if (s && s.options.length > 1) {
-        clearInterval(iv);
-        var d = 0.0012;
-        try { window.premZoomPoly([[lon - d, lat - d], [lon + d, lat + d]]); } catch (e) { }
-        var mi = document.getElementById('mInfo');
-        if (mi) mi.innerHTML = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(name) + '</div>' +
-          '<div style="font-size:12px;color:#cbd5e1;margin-top:3px">الموقع على الخريطة من نقطة المالك: ' + Number(lat).toFixed(6) + ' , ' + Number(lon).toFixed(6) + '</div>' +
-          '<div style="font-size:12px;color:#cbd5e1;margin-top:3px">أقرب مناطق مرسومة على الخريطة: حديقة الحي الخامس ومجاورة ٤ (٥٥ - ١٠٠ متر من النقطة).</div>' +
-          '<div style="font-size:11.5px;color:#93a7c2;margin-top:5px">منازل اجتماعي أول لسه مش مرسومة كمضلعات في الأوتوكاد، فمفيش قطع أو أرقام منازل تتفتح عليها.</div>';
-      } else if (tries > 40) { clearInterval(iv); }
-    }, 250);
   };
   window.premGoZone = function (zi, nm) {
     /* v88: قسم «اراضي بيت الوطن الحي الثامن» كان بيفتح منطقة المظلة اللي ملهاش قطع؛ القطع تحت بلوكات A-D، فنفتح البلوكات مع اختيار «الكل» */
