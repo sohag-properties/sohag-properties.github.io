@@ -536,6 +536,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <button type="button" onclick="switchTab('houses')" id="tab-houses" data-section-key="houses" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-house-chimney text-gold-400"></i> المنازل والفيلات
           </button>
+          <button type="button" onclick="switchTab('commercial')" id="tab-commercial" data-section-key="commercial" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-store text-gold-400"></i> الوحدات التجارية والإدارية
+          </button>
           <button type="button" onclick="switchTab('malls')" id="tab-malls" data-section-key="malls" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية
           </button>
@@ -581,6 +584,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <button type="button" data-section-key="apartments" onclick="selectSectionFromDrawer('apartments')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-building text-gold-400"></i> الوحدات السكنية</button>
               <button type="button" data-section-key="compounds" onclick="selectSectionFromDrawer('compounds')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-city text-gold-400"></i> وحدات الكمبوندات</button>
               <button type="button" data-section-key="houses" onclick="selectSectionFromDrawer('houses')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-house-chimney text-gold-400"></i> المنازل والفيلات</button>
+              <button type="button" data-section-key="commercial" onclick="selectSectionFromDrawer('commercial')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> الوحدات التجارية والإدارية</button>
               <button type="button" data-section-key="malls" onclick="selectSectionFromDrawer('malls')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية</button>
               <button type="button" data-section-key="factories" onclick="selectSectionFromDrawer('factories')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن</button>
               <button type="button" data-section-key="citymap" onclick="selectSectionFromDrawer('citymap')" class="section-managed-el bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-map"></i> خريطة المدينة</button>
@@ -684,6 +688,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         <div data-section-key="houses" onclick="switchTab('houses')" class="section-managed-el bg-slate-50 p-3 rounded-2xl border border-slate-200 hover:border-gold-500 cursor-pointer transition">
           <div class="text-[11px] font-bold text-slate-500">المنازل والفيلات</div>
           <div id="stat-houses" class="text-xl font-black text-navy-900 mt-0.5">0</div>
+        </div>
+        <div data-section-key="commercial" onclick="switchTab('commercial')" class="section-managed-el bg-slate-50 p-3 rounded-2xl border border-slate-200 hover:border-gold-500 cursor-pointer transition">
+          <div class="text-[11px] font-bold text-slate-500">الوحدات التجارية والإدارية</div>
+          <div id="stat-commercial" class="text-xl font-black text-navy-900 mt-0.5">1</div>
         </div>
         <div data-section-key="malls" onclick="switchTab('malls')" class="section-managed-el bg-slate-50 p-3 rounded-2xl border border-slate-200 hover:border-gold-500 cursor-pointer transition">
           <div class="text-[11px] font-bold text-slate-500">المولات التجارية</div>
@@ -949,6 +957,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="apartments">الوحدات السكنية</option>
               <option value="compounds">وحدات الكمبوندات</option>
               <option value="houses">المنازل والفيلات</option>
+              <option value="commercial">الوحدات التجارية والإدارية</option>
               <option value="malls">المولات التجارية</option>
               <option value="factories">المصانع والمخازن</option>
             </select>
@@ -1539,6 +1548,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="apartments">الوحدات السكنية</option>
               <option value="compounds">وحدات الكمبوندات</option>
               <option value="houses">المنازل والفيلات</option>
+              <option value="commercial">الوحدات التجارية والإدارية</option>
               <option value="malls">المولات التجارية</option>
               <option value="factories">المصانع والمخازن</option>
             </select>
@@ -2033,6 +2043,16 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             </button>
           </div>
         
+          <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2 text-xs font-black text-navy-900">
+              <i class="fa-solid fa-store text-gold-600"></i>
+              <span>قسم الوحدات التجارية والإدارية</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ظاهر</span>
+            </div>
+            <button type="button" onclick="toggleSectionVisibility('commercial')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-black px-3 py-1.5 rounded-lg cursor-pointer transition">
+              إخفاء القسم
+            </button>
+          </div>
           <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
             <div class="flex items-center gap-2 text-xs font-black text-navy-900">
               <i class="fa-solid fa-shop text-gold-600"></i>
@@ -2823,6 +2843,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       { key: 'apartments', label: 'قسم الوحدات السكنية', icon: 'fa-building' },
       { key: 'compounds', label: 'قسم وحدات الكمبوندات', icon: 'fa-city' },
       { key: 'houses', label: 'قسم المنازل والفيلات', icon: 'fa-house-chimney' },
+      { key: 'commercial', label: 'قسم الوحدات التجارية والإدارية', icon: 'fa-store' },
       { key: 'malls', label: 'قسم المولات التجارية', icon: 'fa-shop' },
       { key: 'factories', label: 'قسم المصانع والمخازن', icon: 'fa-industry' },
       { key: 'citymap', label: 'قسم خريطة المدينة', icon: 'fa-map' },
@@ -3561,6 +3582,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         apartments: 'الوحدات السكنية',
         compounds: 'وحدات الكمبوندات',
         houses: 'المنازل والفيلات',
+        commercial: 'الوحدات التجارية والإدارية',
         malls: 'المولات التجارية',
         factories: 'المصانع والمخازن',
         opportunity: 'فرص ٤٨ ساعة'
@@ -3736,7 +3758,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
-    function stageCat(p){ /* v197: اتشال تحويل الإسكان الاجتماعي/المتوسط لتاب المنازل والفيلات — التصنيف الجديد ٤ ديسمبر: الإسكان الاجتماعي عمود لوحده ومش مع المنازل */ return p && p.category; }
+    function stageCat(p){ /* 2026-12-06 طلب المالك: فصل «الوحدات التجارية والإدارية» عن «المولات التجارية» */ if(!p) return p; if(p.category==='malls' && ['محلات تجارية','مكاتب إدارية','عيادات طبية'].indexOf(String(p.subcategory||'').trim())>=0) return 'commercial'; if(p.category==='commercial') return 'commercial'; return p.category; }
     function handleSearchFilter() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const subFilter = document.getElementById('filterSubcat')?.value || '';
@@ -4161,14 +4183,14 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('propSubcategory');
-      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : [];
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : (cat === 'commercial' ? ['محلات تجارية', 'مكاتب إدارية', 'عيادات طبية'] : []);
       const _keys = Object.keys(catalog[cat] || {});
       _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
       subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
 
       document.getElementById('adminCompoundFields').classList.toggle('hidden', cat !== 'compounds');
       try { compSyncInst('admin'); } catch (_) {}
-      document.getElementById('adminMallFields').classList.toggle('hidden', cat !== 'malls');
+      document.getElementById('adminMallFields').classList.toggle('hidden', ['malls','commercial'].indexOf(cat) < 0);
       document.getElementById('adminFactoryFields').classList.toggle('hidden', cat !== 'factories');
       document.getElementById('adminUnifiedApartmentSection').classList.toggle('hidden', !isApt);
       { const pw = document.getElementById('adminPaymentStatusWrap'); if (pw) pw.classList.toggle('hidden', cat === 'malls'); if (cat === 'malls') mallSync('admin', 'area'); }
@@ -4407,7 +4429,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
     function pubItem(it) {
       try {
-        if (!it || it.category !== 'malls' || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
+        if (!it || ['malls','commercial'].indexOf(it.category) < 0 || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
         const c = Object.assign({}, it);
         c.title = mallHideText(it.title, it.location);
         c.notes = mallHideText(it.notes, it.location);
@@ -4425,7 +4447,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function mallNum(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
     function mallCat(p) { return document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory')?.value; }
     function mallSync(p, src) {
-      if (mallCat(p) !== 'malls') return;
+      if (['malls','commercial'].indexOf(mallCat(p)) < 0) return;
       const aId = p === 'admin' ? 'propArea' : 'clientArea';
       const tId = p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice';
       const area = mallNum(aId), total = mallNum(tId), ppm = mallNum(p + 'MallPricePerMeter');
@@ -4825,14 +4847,14 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('clientSubcategory');
-      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : [];
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : (cat === 'commercial' ? ['محلات تجارية', 'مكاتب إدارية', 'عيادات طبية'] : []);
       const _keys = Object.keys(catalog[cat] || {});
       _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
       subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
 
       document.getElementById('clientCompoundFields').classList.toggle('hidden', cat !== 'compounds');
       try { compSyncInst('client'); } catch (_) {}
-      document.getElementById('clientMallFields').classList.toggle('hidden', cat !== 'malls');
+      document.getElementById('clientMallFields').classList.toggle('hidden', ['malls','commercial'].indexOf(cat) < 0);
       document.getElementById('clientFactoryFields').classList.toggle('hidden', cat !== 'factories');
       document.getElementById('clientUnifiedApartmentSection').classList.toggle('hidden', !isApt);
       if (cat === 'malls') mallRecalc('client');
@@ -6241,7 +6263,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 /* sections-v2: custom sections + sub-sections (stored inside abuelhamd_hidden_sections.__custom) */
 (function(){
   if (window.__sec2) return; window.__sec2 = true;
-  var BUILTIN_SEL = ['lands','apartments','compounds','houses','malls','factories'];
+  var BUILTIN_SEL = ['lands','apartments','compounds','houses','commercial','malls','factories'];
   var EXPANDED = {};
   function H(){ if (typeof hiddenSections !== 'object' || !hiddenSections) hiddenSections = {}; return hiddenSections; }
   function C(){ var h=H(); if(!h.__custom) h.__custom={v:1,order:[],sections:{},cat:{},deleted:{}}; var c=h.__custom; c.order=c.order||[]; c.sections=c.sections||{}; c.cat=c.cat||{}; c.deleted=c.deleted||{}; return c; }
