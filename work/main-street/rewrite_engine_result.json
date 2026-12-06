@@ -1,0 +1,16 @@
+{
+ "KEEP": {
+  "plots": 9176,
+  "tokens": 12367,
+  "before": 3152,
+  "after": 3200,
+  "changed": 1985
+ },
+ "REWRITE": {
+  "plots": 13448,
+  "tokens": 20206,
+  "before": 5251,
+  "after": 1724,
+  "changed": 3660
+ }
+}
