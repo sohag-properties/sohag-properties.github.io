@@ -429,6 +429,14 @@
     });
     return best || zoneName;
   };
+  /* v255 stage (قرار ٧ ديسمبر): مجاورة ٣٦ في cl_all مرسومة بمضلعات مجاورة ٢٨ (١٨٩ من ٢٢٢ متطابقة)
+     — البحث برقم جواها بيدي إجابة غلط بثقة، فبنوقفه لحد ما الهندسة تتصلح */
+  window.pmCadBadGeom = function (zoneName) {
+    try {
+      var t = String(zoneName || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+      return /(^|\s)ال?(مجاور[هة]|مج)\s*36(\s|$)/.test(window.pmNormZone(t));
+    } catch (e) { return false; }
+  };
   window.pmCadFind = function (num, zoneName) {
     return window.pmCadLoad().then(function (C) {
       if (!C) return null;
@@ -736,6 +744,7 @@
         if (_hit) { e.textContent = 'الرقم ' + n + ' في منطقة ' + _hit.name + ' — مش في ' + a.name; return; }
         /* مش في النقاط: ندور في نفس ملف الكاد اللي الخريطة بترسم منه */
         if (window.pmCadFind) {
+          if (window.pmCadBadGeom && window.pmCadBadGeom(a.name)) { e.textContent = 'مخطط المنطقة فيه خلط في الداتا — الأرقام مش موثوقة'; return; }
           window.pmCadFind(n, a.name).then(function (r) {
             if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             /* v254: الرقم موجود في شرائح الكاد بس مش مسجّل باسم منطقة — نقوله مكانه وننقل الخريطة عليه */
