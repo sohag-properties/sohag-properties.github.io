@@ -336,12 +336,29 @@
     } catch (e) { return null; }
   };
   /* البحث الاحتياطي: الرقم مش في نقاط المنطقة — نشوف الكاد (نفس اللي مرسوم) */
+  /* مطابقة اسم المنطقة: الشاشة ممكن تكتب الاسم مختلف عن اسم الكاد — نطابق بالكلمات المشتركة */
+  window.pmCadZoneKey = function (zoneName) {
+    var C = window.__pmCad; if (!C) return zoneName;
+    if (C.z[zoneName]) return zoneName;
+    var toks = String(zoneName || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
+    var best = null, bs = 0;
+    Object.keys(C.z).forEach(function (z) {
+      var zt = z.split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
+      var sc = 0; toks.forEach(function (w) { if (zt.indexOf(w) >= 0) sc += w.length; });
+      if (sc > bs) { bs = sc; best = z; }
+    });
+    return (best && bs >= 4) ? best : zoneName;
+  };
   window.pmCadFind = function (num, zoneName) {
     return window.pmCadLoad().then(function (C) {
       if (!C) return null;
+      var key = window.pmCadZoneKey(zoneName);
       var zs = C.n[String(num)] || [];
-      if (!zs.length) return { inZone: false, zones: [] };
-      return { inZone: zs.indexOf(zoneName) >= 0, zones: zs };
+      if (!zs.length) return { inZone: false, zones: [], key: key };
+      var toks = String(key || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
+      function score(z) { var sc = 0; toks.forEach(function (w) { if (z.indexOf(w) >= 0) sc += 10; }); return sc - z.length / 100; }
+      var sorted = zs.slice().sort(function (a, b) { return score(b) - score(a); });
+      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key };
     });
   };
   window.pmMapPreview = function (ZO) {
@@ -632,7 +649,7 @@
             if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             if (!r.inZone) {
-              var z0 = r.zones[0];
+              var z0 = r.zones.slice(0, 3).join(' أو ');
               e.textContent = 'الرقم ' + n + ' في منطقة ' + z0 + ' — مش في ' + a.name;
               return;
             }
