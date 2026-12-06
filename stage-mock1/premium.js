@@ -291,9 +291,14 @@
   window.__pmCad = null;
   window.pmCadLoad = function () {
     if (window.__pmCad) return Promise.resolve(window.__pmCad);
-    return window.SPMapGet('cl_all.json').then(function (d) {
-      var byZone = {}, byNum = {};
-      Object.keys(d || {}).forEach(function (z) {
+    if (window.__pmCadP) return window.__pmCadP;
+    /* v254 stage (قرار ٦ ديسمبر): فهرس الأرقام الكامل من شرائح الكاد citymap/c/*.json (nidx.json) —
+       cl_all تحويل ناقص (١٠٬٨٣٢ رقم مش موجود فيه)، فالبحث بقى يقرا من الفهرس الكامل، والرسم يفضل على cl_all */
+    var pIdx = window.SPMapGet ? window.SPMapGet('nidx.json').catch(function () { return null; }) : Promise.resolve(null);
+    var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
+    window.__pmCadP = Promise.all([pAll, pIdx]).then(function (r) {
+      var d = r[0] || {}, idx = r[1] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
+      Object.keys(d).forEach(function (z) {
         var seen = {}, nums = [];
         (d[z] || []).forEach(function (x) {
           var n = String(x[0] == null ? '' : x[0]).trim(); if (!n || seen[n]) return; seen[n] = 1; nums.push(n);
@@ -301,14 +306,63 @@
         });
         byZone[z] = nums;
       });
-      window.__pmCad = { z: byZone, n: byNum, poly: d || {} };
+      if (idx && idx.z) {
+        byZone = {}; byNum = {};
+        Object.keys(idx.z).forEach(function (z) {
+          var nums = [];
+          (idx.z[z] || []).forEach(function (e) {
+            var n = String(e[0]); if (nums.indexOf(n) < 0) nums.push(n);
+            (byNum[n] = byNum[n] || []); if (byNum[n].indexOf(z) < 0) byNum[n].push(z);
+            var pk = z + '|' + n; if (!pt[pk]) pt[pk] = [e[1], e[2]];
+            (apt[n] = apt[n] || []).push([e[1], e[2], z]);
+          });
+          byZone[z] = nums;
+        });
+        var cz = idx.cz || {};
+        (idx.f || []).forEach(function (e) {
+          var n = String(e[0]), z = cz[e[3]];
+          (apt[n] = apt[n] || []).push([e[1], e[2], z || '']);
+          if (!z) return;
+          var pk2 = z + '|' + n; if (!pt[pk2]) pt[pk2] = [e[1], e[2]];
+          (byZone[z] = byZone[z] || []); if (byZone[z].indexOf(n) < 0) byZone[z].push(n);
+          (byNum[n] = byNum[n] || []); if (byNum[n].indexOf(z) < 0) byNum[n].push(z);
+        });
+      }
+      window.__pmCad = { z: byZone, n: byNum, poly: d, pt: pt, apt: apt, full: !!(idx && idx.z) };
       return window.__pmCad;
     }).catch(function () { return null; });
+    return window.__pmCadP;
   };
   /* إحداثيات رقم موجود في الكاد بس: تحويل أفيني (x,y)→(lat,lon) بيتحسب من نقاط المنطقة نفسها */
+  /* v254: الرقم الواحد ليه أكتر من موقع في المدينة — نختار الأقرب للي المستخدم شايفه على الخريطة */
+  window.pmCadNearest = function (num) {
+    try {
+      var C = window.__pmCad; if (!C || !C.apt) return null;
+      var list = C.apt[String(num)]; if (!list || !list.length) return null;
+      if (list.length === 1) return list[0];
+      var vc = null;
+      try {
+        if (typeof v !== 'undefined' && v) {
+          if (isFinite(v.lat) && isFinite(v.lon)) vc = geo2cad(v.lon, v.lat);
+          else vc = geo2cad(lon0 + v.x / kx, lat0 - v.y / ky);
+        }
+      } catch (e1) { }
+      if (!vc) return list[0];
+      var best = list[0], bd = 1e18;
+      list.forEach(function (q) { var dd = (q[0] - vc[0]) * (q[0] - vc[0]) + (q[1] - vc[1]) * (q[1] - vc[1]); if (dd < bd) { bd = dd; best = q; } });
+      return best;
+    } catch (e) { return null; }
+  };
   window.pmCadPoint = function (zoneName, num) {
     try {
       var C = window.__pmCad; if (!C) return null;
+      /* v254: الإحداثيات المضبوطة من فهرس الشرائح (x,y بالكاد) — أدق من الحساب الأفيني */
+      var _k0 = (window.pmCadZoneKey ? window.pmCadZoneKey(zoneName) : zoneName) + '|' + String(num);
+      var _pp = (C.pt && C.pt[_k0]) || window.pmCadNearest(num);
+      if (_pp && typeof cad2lat === 'function') {
+        var _la = cad2lat(_pp[0], _pp[1]), _lo = cad2lon(_pp[0], _pp[1]);
+        if (isFinite(_la) && isFinite(_lo)) return { lat: _la, lon: _lo };
+      }
       var arr = (C.poly[zoneName] || []).filter(function (x) { return String(x[0]) === String(num); })[0];
       if (!arr) return null;
       var ring = arr[1] || []; if (!ring.length) return null;
@@ -378,13 +432,20 @@
     return window.pmCadLoad().then(function (C) {
       if (!C) return null;
       var key = window.pmCadZoneKey(zoneName);
-      var zoneInCad = !!C.z[key];
+      var zoneInCad = !!(C.z[key] && C.z[key].length);
       var zs = C.n[String(num)] || [];
-      if (!zs.length) return { inZone: false, zones: [], key: key, zoneInCad: zoneInCad };
+      var _nr = window.pmCadNearest(num), _pt = (C.pt && C.pt[key + '|' + String(num)]) || null, _free = !!(_nr && !_nr[2]);
+      /* v254: الرقم موجود في كذا منطقة — نحكم بالموقع الأقرب للي المستخدم شايفه */
+      if (!_pt && _nr && _nr[2]) { _pt = _nr; if (zs.indexOf(_nr[2]) < 0) zs = [_nr[2]].concat(zs); }
+      if (!zs.length) return { inZone: false, zones: [], key: key, zoneInCad: zoneInCad, pt: window.pmCadNearest(num), free: _free };
       var toks = String(key || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
       function score(z) { var sc = 0; toks.forEach(function (w) { if (z.indexOf(w) >= 0) sc += 10; }); return sc - z.length / 100; }
-      var sorted = zs.slice().sort(function (a, b) { return score(b) - score(a); });
-      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key, zoneInCad: zoneInCad };
+      /* v254: ترتيب المناطق اللي فيها الرقم بالأقرب للي المستخدم شايفه (كان بالكلمات المشتركة بس) */
+      var _vc = null;
+      try { if (typeof v !== 'undefined' && v) { _vc = (isFinite(v.lat) && isFinite(v.lon)) ? geo2cad(v.lon, v.lat) : geo2cad(lon0 + v.x / kx, lat0 - v.y / ky); } } catch (e0) { }
+      function zdist(z) { var l = (C.apt && C.apt[String(num)]) || [], bd = 1e18; if (!_vc) return 0; for (var i = 0; i < l.length; i++) { if (l[i][2] !== z) continue; var dd = (l[i][0] - _vc[0]) * (l[i][0] - _vc[0]) + (l[i][1] - _vc[1]) * (l[i][1] - _vc[1]); if (dd < bd) bd = dd; } return bd; }
+      var sorted = zs.slice().sort(function (a, b) { var d1 = zdist(a), d2 = zdist(b); if (d1 !== d2) return d1 - d2; return score(b) - score(a); });
+      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key, zoneInCad: zoneInCad, pt: _pt || window.pmCadNearest(num), free: _free };
     });
   };
   window.pmMapPreview = function (ZO) {
@@ -466,7 +527,7 @@
     var cadChunks = {}, cadLoading = {}, litCells = {}, litLoading = {};
     function prepCad(dd) { var ff = (dd.f || []).map(function (r) { var p2 = [], x = 0, y = 0; for (var i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p2.push(x / 10, y / 10); } var x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (var j = 0; j < p2.length; j += 2) { if (p2[j] < x0) x0 = p2[j]; if (p2[j] > x1) x1 = p2[j]; if (p2[j + 1] < y0) y0 = p2[j + 1]; if (p2[j + 1] > y1) y1 = p2[j + 1]; } p2.bb = [x0, y0, x1, y1]; return p2; }); var tt = (dd.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10 }; }); return { f: ff, t: tt }; }
     function cadLoad(k) { if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return; cadLoading[k] = 1; window.SPMapGet('c/' + k + '.json').then(function (dd) { cadChunks[k] = prepCad(dd); cadLoading[k] = 0; if (!window.__cdq) { window.__cdq = requestAnimationFrame(function () { window.__cdq = 0; draw(); }); } }).catch(function () { cadChunks[k] = { f: [], t: [] }; cadLoading[k] = 0; }); }
-    var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; drawSoon(); }).catch(function () {}); }
+    var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; drawSoon(); }).catch(function () {}); } try { if (window.pmCadLoad) setTimeout(function () { try { window.pmCadLoad(); } catch (e) { } }, 1200); } catch (e) { }
     var ZN_SHOW = {}; /* طلب المالك ٣ ديسمبر ٣:٣٩م: إخفاء كل المناطق (منها جاردن سيتي ٤ وسوق الجملة) لحد ما يخلص معايرة المناطق الناقصة والتصنيف الداخلي — إخفاء مش مسح، البيانات موجودة */
     ((D && D.zo) || []).forEach(function (z) { if (window.__pmRN && window.__pmRN[z.n]) z.n = window.__pmRN[z.n]; });
     var ZZ = ((D && D.zo) || []).filter(function (z) { return ZN_SHOW[z.n] && z.P && z.P.length > 2; }).map(function (z) { var m = z.P.map(function (q) { return px(q[1], q[0]); }), cx = 0, cy = 0; m.forEach(function (t) { cx += t[0]; cy += t[1]; }); return { n: z.n, a: z.a, s: z.s, u: z.u, m: m, cx: cx / m.length, cy: cy / m.length }; });
@@ -634,6 +695,8 @@
       draw();
       var _ba = areas.find(function (a) { return a.name === hit.n; });
       lockArea(hit.n);
+      /* v254 stage: أرقام المنطقة من فهرس شرائح الكاد الكامل (nidx.json) — مصدر الأرقام الحقيقي */
+      var _zi = (function () { try { var C = window.__pmCad; if (!C || !C.z) return null; var k = window.pmCadZoneKey(hit.n), ar = C.z[k]; if (!ar || !ar.length) return null; var ns = ar.map(Number).filter(function (x) { return isFinite(x); }).sort(function (x, y) { return x - y; }); if (!ns.length) return null; return { c: ns.length, lo: ns[0], hi: ns[ns.length - 1] }; } catch (e) { return null; } })();
       var cls = pmLandClass(hit.n), ct = (PM_CLASS[cls] || {}).t || '';
       var h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(hit.n) + '</div>';
       if (ct && ct !== '—') h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(ct) + '</div>';
@@ -645,6 +708,7 @@
       /* v231: متوسط المساحة بيتحسب من مساحات القطع نفسها (مجموع ÷ عدد) — مش مستني مساحة المنطقة اللي مش موجودة في الداتا */
       if (_ba && !pmBldg(hit.n, cls) && _ba.p.length) { var _as = 0, _an = 0; _ba.p.forEach(function (q) { if (q[3]) { _as += +q[3]; _an++; } }); if (_an) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(_as / _an).toLocaleString('ar-EG') + ' م²</div>'; }
       if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع'; if (ars.length > 6 && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; else if (ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 0 }); }).join(' — ') + ' م²</div>'; }
+      if (_zi) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' رقم (من ' + _zi.lo + ' لـ ' + _zi.hi + ')</div>';
       if (hit.a && !pmBldg(hit.n, cls)) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(hit)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>';
       if (hit.s) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s) + '</div>';
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
@@ -673,11 +737,23 @@
         if (window.pmCadFind) {
           window.pmCadFind(n, a.name).then(function (r) {
             if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
-            if (!r.zoneInCad) { e.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
-            if (!r.zones.length) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
+            /* v254: الرقم موجود في شرائح الكاد بس مش مسجّل باسم منطقة — نقوله مكانه وننقل الخريطة عليه */
+            if (!r.inZone && r.free && r.pt) {
+              e.textContent = 'الرقم ' + n + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا';
+              try {
+                if (typeof cad2lat === 'function') { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); draw(); }
+              } catch (e0) { }
+              return;
+            }
+            if (!r.inZone && !r.zones.length) { e.textContent = r.zoneInCad ? ('الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية') : 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
             if (!r.inZone) {
               var z0 = r.zones.slice(0, 2).join(' أو ');
               e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + z0 + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : '');
+              /* v254: لو عندنا إحداثيات الرقم من الفهرس ننقل الخريطة عليه مباشرة */
+              if (r.pt) {
+                try { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); draw(); } catch (e0) { }
+                return;
+              }
               /* (٣) البحث بينقل الشاشة للمنطقة الصح */
               try {
                 var _z = r.zones[0];
