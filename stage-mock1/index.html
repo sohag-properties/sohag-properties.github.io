@@ -7086,10 +7086,27 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   function renderMallCards() {
     var host = document.getElementById('mallSaleGrid');
     if (!host) return;
-    if (!mallsSale.length) { host.innerHTML = ''; host.classList.add('hidden'); return; }
+    if (!mallsSale.length) { host.innerHTML = ''; host.classList.add('hidden'); syncMallsSectionChrome(); return; }
     host.classList.remove('hidden');
     host.innerHTML = '<div class="col-span-full flex items-center gap-2 pt-1"><i class="fa-solid fa-shop text-gold-600"></i><span class="text-sm font-black text-navy-900">مولات وأراضي مولات معروضة للبيع</span><span class="text-[11px] font-bold text-slate-500">(' + mallsSale.length + ')</span></div>' +
       mallsSale.map(mallCardHTML).join('');
+    syncMallsSectionChrome();
+  }
+
+  /* عدّاد القسم + إخفاء رسالة «لا توجد عروض» لما يكون فيه بطاقات مولات ظاهرة */
+  function syncMallsSectionChrome() {
+    var pg = document.getElementById('propertiesGrid');
+    if (!pg) return;
+    var onMalls = (typeof currentTab !== 'undefined' && currentTab === 'malls');
+    var cards = 0, emptyEl = null, i, el;
+    for (i = 0; i < pg.children.length; i++) {
+      el = pg.children[i];
+      if (el.textContent && el.textContent.indexOf('لا توجد عروض مطابقة') !== -1) emptyEl = el; else cards++;
+    }
+    var total = cards + mallsSale.length;
+    var counter = document.getElementById('resultsCounter');
+    if (counter && onMalls) counter.textContent = total + ' عرض';
+    if (emptyEl) emptyEl.style.display = (onMalls && total > 0) ? 'none' : '';
   }
 
   function ensureMallHosts() {
