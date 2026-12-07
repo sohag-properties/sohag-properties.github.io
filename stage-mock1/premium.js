@@ -580,9 +580,14 @@
     majs.sort(function (x, y) { return parseInt(x[1].replace(/\D+/g, ''), 10) - parseInt(y[1].replace(/\D+/g, ''), 10); });
     var opts = (majs.length ? '<optgroup label="المجاورات">' + majs.map(function (m) { return '<option value="' + m[0] + '">' + esc(m[1]) + '</option>'; }).join('') + '</optgroup>' : '') +
       order.filter(function (g) { return grp[g].length; }).map(function (g) { var gl = g.replace(/\s*[—-]\s*مسودة.*$/, '').replace(/\s*\(أرقامها من الأوتوكاد\)$/, ''); if (/مضافة من الكاد/.test(gl)) gl = 'مناطق مضافة'; return '<optgroup label="' + esc(gl) + '">' + grp[g].join('') + '</optgroup>'; }).join('');
+    opts = opts + pmxOpts;
+    /* v265: مناطق العمارات في قائمة الاختيار — كانت القائمة قطع أراضي بس فمفيش مدخل للعمارات */
+    var PMX = (typeof AREAS_RAW !== 'undefined' ? AREAS_RAW : []).filter(function (a) { try { return pmCatOf(a.name) !== 'lands'; } catch (e) { return true; } }).map(function (a) { return a.name; });
+    var pmxOpts = PMX.length ? '<optgroup label="مناطق العمارات">' + PMX.map(function (nm, k) { return '<option value="x' + k + '">' + esc(nm) + '</option>'; }).join('') + '</optgroup>' : '';
+    var allRow = '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="mAll" autocomplete="off" placeholder="ابحث برقم في كل المدينة" inputmode="numeric" style="' + I + ';flex:1 1 160px;min-width:0"><button onclick="premFindAll()" style="' + B + '">بحث في كل المدينة</button></div><div id="mAllRes" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
     var DIVB = ';flex:0 0 44px;padding:8px 0;border-radius:10px;border:1px solid #c9a24a88;font-weight:900;font-size:14px;cursor:pointer';
     var divRow = '<div id="mDiv" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span style="font-size:12px;color:#cbd5e1;font-weight:800">التقسيم:</span>' + ['A', 'B', 'C', 'D'].map(function (k) { return '<button type="button" data-d="' + k + '" onclick="premDiv(\'' + k + '\')" style="background:linear-gradient(160deg,#16294a,#0f1d33);color:#e6c36a' + DIVB + '">' + k + '</button>'; }).join('') + '<button type="button" data-d="all" onclick="premDiv(\'all\')" style="background:linear-gradient(160deg,#16294a,#0f1d33);color:#e6c36a' + DIVB + ';flex:0 0 64px">الكل</button></div>';
-    document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="mA" style="' + I + ';flex:1 1 100%">' + opts + '</select><span id="mAFixed" style="display:none;' + I + ';flex:1 1 100%;align-items:center;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><input id="mN" autocomplete="off" placeholder="رقم القطعة / العمارة" inputmode="numeric" onfocus="setTimeout(function(){var w=document.getElementById(\'mapWrap\');if(w)w.scrollIntoView({block:\'start\'})},350)" style="' + I + ';flex:1 1 120px;min-width:0"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div>' + divRow + '<div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
+    document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="mA" style="' + I + ';flex:1 1 100%">' + opts + '</select><span id="mAFixed" style="display:none;' + I + ';flex:1 1 100%;align-items:center;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><input id="mN" autocomplete="off" placeholder="رقم القطعة / العمارة" inputmode="numeric" onfocus="setTimeout(function(){var w=document.getElementById(\'mapWrap\');if(w)w.scrollIntoView({block:\'start\'})},350)" style="' + I + ';flex:1 1 120px;min-width:0"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div>' + allRow + divRow + '<div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
       '<div id="mWrap" style="position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e"><canvas id="mC" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button onclick="premMapZ(1.5)" style="' + B2 + '">+</button><button onclick="premMapZ(1/1.5)" style="' + B2 + '">-</button><button onclick="premMapFit()" style="' + B2 + '">⤢</button></div></div>' +
       '<div style="' + C + ';font-size:12px;color:#cbd5e1;line-height:1.9"><span style="color:#4f8fe0">●</span> متميز &nbsp; <span style="color:#86efac">●</span> متوسط &nbsp; <span style="color:#d4a93c">●</span> فيلات &nbsp; <span style="color:#10b981">●</span> المستثمر الصغير &nbsp; <span style="color:#94a3b8">●</span> غير مصنفة بعد &nbsp; <span style="color:#f43f5e">┅</span> حدود المدينة (تقريبية)</div>' +
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
@@ -758,7 +763,37 @@
     cv.onwheel = function (e) { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.offsetX, e.offsetY); };
     window.premMapZ = function (f) { var z = size(); zoomAt(f, z[0] / 2, z[1] / 2); };
     window.premMapFit = fit;
-    window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
+    /* v265: بحث برقم في كل المدينة — بيرجع كل المناطق اللي فيها الرقم، ومش بيختار واحدة لوحده */
+    window.premFindInZone = function (zn, num) {
+      var fx = document.getElementById('mAFixed'), n = document.getElementById('mN');
+      if (!fx || !n) return;
+      fx.style.display = ''; fx.textContent = zn; n.value = String(num);
+      try { window.premMapFind(); } catch (e) { }
+    };
+    window.premFindAll = function () {
+      var el = document.getElementById('mAll'), box = document.getElementById('mAllRes');
+      if (!el || !box) return;
+      var q = String(el.value || '').trim().replace(/[\u0660-\u0669]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d); });
+      if (!q) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div style="font-size:12px;color:#94a3b8">جاري البحث…</div>';
+      var go = function (cad) {
+        var zones = (cad && cad.n && cad.n[q]) || [], seen = {}, out = [];
+        zones.forEach(function (z) { if (!seen[z]) { seen[z] = 1; out.push(z); } });
+        if (!out.length) { box.innerHTML = '<div style="font-size:12px;color:#fca5a5">مفيش رقم ' + esc(q) + ' في أي منطقة</div>'; return; }
+        var html = out.map(function (z) {
+          var row = null, poly = (cad.poly || {})[z] || [];
+          for (var i = 0; i < poly.length; i++) { if (String(poly[i][0]) === q) { row = poly[i]; break; } }
+          var ar = (row && row[3]) ? (Math.round(+row[3]).toLocaleString('ar-EG') + ' م²') : 'المساحة غير مسجلة';
+          var fc = (row && row[6]) ? (' • واجهات ' + esc(String(row[6]))) : '';
+          return '<button type="button" onclick="premFindInZone(\'' + String(z).replace(/'/g, "\\'") + '\',\'' + q + '\')" style="text-align:right;background:linear-gradient(160deg,#16294a,#0f1d33);color:#fff;border:1px solid #c9a24a55;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:800;cursor:pointer"><span style="color:#e6c36a">' + esc(z) + ' — ' + esc(q) + '</span><br><span style="color:#cbd5e1;font-weight:700">' + ar + fc + '</span></button>';
+        }).join('');
+        box.innerHTML = '<div style="font-size:12px;color:#cbd5e1;font-weight:800">الرقم ' + esc(q) + ' موجود في ' + out.length + ' منطقة</div>' + html;
+      };
+      if (window.__pmCad) return go(window.__pmCad);
+      if (window.pmCadLoad) return window.pmCadLoad().then(go).catch(function () { box.innerHTML = '<div style="font-size:12px;color:#fca5a5">تعذر تحميل فهرس الأرقام</div>'; });
+      box.innerHTML = '<div style="font-size:12px;color:#fca5a5">فهرس الأرقام مش متاح</div>';
+    };
+    window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0]) : areas[+document.getElementById('mA').value];
       if (!a) {
         /* v256 (٧ ديسمبر): منطقة مش موجودة في areas (زي «عمارات القاهرة إسكان اجتماعي - الحي الأول») —
