@@ -1362,7 +1362,7 @@
       var z = zo.filter(function (x) { return x.n === nm; })[0] || (window.__premZO || []).filter(function (x) { return x.n === nm; })[0];
       var add = function (arr) {
         (arr || []).forEach(function (m) {
-          var v = (m && m.length) ? m[0] : m;
+          var v = (m && typeof m === 'object' && m.length) ? m[0] : m;
           var t = String(v == null ? '' : v).trim();
           if (!t) return;
           if (!seen[t]) { seen[t] = 1; out.list.push(t); out.owner[t] = nm; }
