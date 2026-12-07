@@ -297,8 +297,10 @@
     /* فهرس الأرقام ملف ثابت في الريبو (مش من RPC الماب) — بيوصل مع الصفحة ويتكاش في المتصفح */
     var pIdx = (function () { try { return fetch('citymap/nidx.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
-    window.__pmCadP = Promise.all([pAll, pIdx]).then(function (r) {
-      var d = r[0] || {}, idx = r[1] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
+    /* v268: مناطق عمارات أرقامها مش مسجّلة في الداتا — الأرقام من ليبلات الكاد اللي واقعة جوه حدود المنطقة نفسها (نقطة-داخل-مضلع) */
+    var pSoc = (function () { try { return fetch('citymap/soc-areas.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+    window.__pmCadP = Promise.all([pAll, pIdx, pSoc]).then(function (r) {
+      var d = r[0] || {}, idx = r[1] || null, soc = r[2] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
       Object.keys(d).forEach(function (z) {
         var seen = {}, nums = [];
         (d[z] || []).forEach(function (x) {
@@ -330,6 +332,20 @@
         });
       }
       window.__pmCad = { z: byZone, n: byNum, poly: d, pt: pt, apt: apt, full: !!(idx && idx.z) };
+      /* v268: الدمج للمناطق اللي ملهاش أرقام مسجّلة بس — أي منطقة عندها أرقام في الداتا بياناتها هي المرجع ومابنلمسهاش */
+      window.__pmSocCounts = {};
+      if (soc) Object.keys(soc).forEach(function (zn) {
+        if (byZone[zn] && byZone[zn].length) return;
+        var arr = soc[zn] || [], nums = [];
+        arr.forEach(function (e) {
+          var n = String(e[0]); if (!n) return;
+          var pk = zn + '|' + n; if (!pt[pk]) pt[pk] = [e[1], e[2]];
+          if (nums.indexOf(n) < 0) nums.push(n);
+          (byNum[n] = byNum[n] || []); if (byNum[n].indexOf(zn) < 0) byNum[n].push(zn);
+          (apt[n] = apt[n] || []).push([e[1], e[2], zn]);
+        });
+        if (nums.length) { byZone[zn] = nums; window.__pmSocCounts[zn] = nums.length; }
+      });
       return window.__pmCad;
     }).catch(function () { return null; });
     return window.__pmCadP;
@@ -1351,6 +1367,7 @@
       if (z && z.m) z.m.forEach(function (m) { var s = String(m[0]).trim(); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
       var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(nm) : nm);
       if (CD && CD.z && CD.z[key]) CD.z[key].forEach(function (s) { s = String(s); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
+      if (CD && CD.z && CD.z[nm]) CD.z[nm].forEach(function (s) { s = String(s); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
       nums.sort(function (a, b) { return (+a) - (+b); });
       var chips = nums.map(function (n) {
         return '<button type="button" onclick="premFindInZone(\'' + _q + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
@@ -1359,15 +1376,17 @@
         + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
         + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم مسجّل جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
         + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)premFindInZone(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
-        + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div></div>';
+        + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div>'
+        + '<button type="button" onclick="premGoZone(0,\'' + _q + '\')" style="' + B2 + ';width:100%;margin-top:8px">افتح المنطقة على الخريطة</button></div>';
       var foot = '<div style="' + C + ';margin-top:9px"><button onclick="pmLandClassView(\'soc_build\')" style="' + B2 + ';width:100%">رجوع لمناطق الإسكان الاجتماعي</button></div>';
       shell(head + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:8px">' + chips + '</div>' + foot, face);
     }
     if (!(window.pmZo && window.pmZo.length)) {
       shell('<div style="' + C + '">جاري تحميل بيانات المنطقة...</div>', face);
-      window.pmEnsureZones().then(render).catch(function (e) { shell(pmFail(e, "pmSocArea('" + nm + "')"), face); });
+      window.pmEnsureZones().then(function () { try { return window.pmCadLoad ? window.pmCadLoad() : null; } catch (e) { return null; } }).then(render).catch(function (e) { shell(pmFail(e, "pmSocArea('" + nm + "')"), face); });
       return;
     }
+    if (!window.__pmCad && window.pmCadLoad) { try { window.pmCadLoad().then(render).catch(render); return; } catch (e) { } }
     render();
   };
   window.pmLandClassView = function (c) {
@@ -1497,7 +1516,8 @@
       var BCL = { housing: 'عمارة', soc_build: 'عمارة', family: 'منزل', soc_homes: 'منزل', homes: 'منزل', prem_housing: 'وحدة', investor: 'قطعة' };
       var _cl = pmLandClass(z.n);
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
-      var bc = (window.pmBldg && window.pmBldg[z.n] && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + window.pmBldg[z.n].toLocaleString('ar-EG') + ' ' + _un + '</div>' : '';
+      var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
+      var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + '</div>' : '';
       var _isBld = (_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n);
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
