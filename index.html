@@ -5507,6 +5507,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       else handleSearchFilter();
       showToast('أهلاً بك ' + currentAdminUser.name);
       try { startAdminRealtime(); } catch (_) {}
+      /* لو الإشعارات كانت مفعّلة قبل كده، نرفع دور الجهاز لـ admin من غير أي طلب إذن جديد */
+      try { if (localStorage.getItem('abuelhamd_push_registered') === '1') syncPushSubscription(false).catch(function () {}); } catch (_) {}
     }
 
     function closeAdminLoginModal() {
