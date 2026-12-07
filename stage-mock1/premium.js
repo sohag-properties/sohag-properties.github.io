@@ -60,6 +60,10 @@
       if (list.some(function (z) { return z && z.n === window.PM_SHABAB.n; })) return list;
       list.push({ n: window.PM_SHABAB.n, s: null, a: window.PM_SHABAB.a, u: null,
                   m: window.PM_SHABAB.m.slice(), P: window.PM_SHABAB.P.map(function (q) { return q.slice(); }) });
+      window.pmBldg = window.pmBldg || {};
+      window.pmBldg[window.PM_SHABAB.n] = window.PM_SHABAB.m.length;
+      window.__pmSocCounts = window.__pmSocCounts || {};
+      window.__pmSocCounts[window.PM_SHABAB.n] = window.PM_SHABAB.m.length;
     } catch (e) { }
     return list;
   }
