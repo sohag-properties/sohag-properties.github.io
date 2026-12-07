@@ -1374,7 +1374,8 @@
       }).join('');
       var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(face) + '</div>'
         + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
-        + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم مسجّل جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
+        + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
+        + ((window.__pmSocCounts || {})[nm] ? '<div style="font-size:11px;color:#e8c658;margin-top:5px;line-height:1.6;background:#2a1f0a;border:1px solid #c9a24a55;border-radius:10px;padding:7px 9px">أرقام العمارات دي اتحددت من ليبلات الكاد اللي واقعة جوه حدود المنطقة — مش مسجّلة من المالك، ومحتاجة تأكيده.</div>' : '')
         + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)premFindInZone(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
         + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div>'
         + '<button type="button" onclick="premGoZone(0,\'' + _q + '\')" style="' + B2 + ';width:100%;margin-top:8px">افتح المنطقة على الخريطة</button></div>';
@@ -1517,8 +1518,9 @@
       var BCL = { housing: 'عمارة', soc_build: 'عمارة', family: 'منزل', soc_homes: 'منزل', homes: 'منزل', prem_housing: 'وحدة', investor: 'قطعة' };
       var _cl = pmLandClass(z.n);
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
+      var _soc = !!(window.__pmSocCounts || {})[z.n];
       var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
-      var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + '</div>' : '';
+      var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + (_soc ? ' — من الكاد، تحتاج تأكيد' : '') + '</div>' : '';
       var _isBld = (_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n);
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
