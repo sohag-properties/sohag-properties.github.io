@@ -1357,6 +1357,7 @@
   /* v267 (طلب المالك ٧ ديسمبر): كارت كل منطقة عمارات بيفتح شاشة المنطقة — أرقامها هي بس، والسبوت على قطعها، وطريق واضح للرجوع */
   window.pmSocArea = function (nm) {
     pmReg(function () { window.pmSocArea(nm); });
+    premCss(); pmHomeCss(); /* v271: استايل الكروت ماكانش بيتحمّل في الشاشة دي، فالكروت كانت بتطلع صفوف من غير إطار */
     window.premSnd('chime');
     var face = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[nm]) || nm;
     var _q = String(nm).replace(/'/g, '');
@@ -1397,6 +1398,7 @@
       return;
     }
     pmReg(function () { window.pmLandClassView(c); });
+    premCss(); pmHomeCss(); /* v271: نفس السبب — الكروت من غير استايل */
     window.premSnd('chime');
     var zo = window.pmZo || [];
     var M = PM_CLASS[c];
