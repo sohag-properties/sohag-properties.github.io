@@ -2998,11 +2998,20 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
       const j = sub.toJSON();
       try { window.__pushCode = String(j.endpoint).slice(-8); localStorage.setItem('abuelhamd_push_code', window.__pushCode); } catch (_) {}
-      const r = await fetch(SUPABASE_URL + '/rest/v1/push_subscriptions', {
+      /* v275: جهاز الإدارة يتسجل بدور admin — قبل كده كل الأجهزة كانت بتتسجل visitor والإشعار الإداري مكان بيوصل للمالك */
+      const pushRole = (typeof isAdminMode !== 'undefined' && isAdminMode) ? 'admin' : 'visitor';
+      let r = await fetch(SUPABASE_URL + '/rest/v1/rpc/register_push', {
         method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_role: pushRole })
       });
+      if (!r.ok) {
+        r = await fetch(SUPABASE_URL + '/rest/v1/push_subscriptions', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })
+        });
+      }
       const okk = (r.ok || r.status === 409); if (okk) { try { localStorage.setItem('abuelhamd_push_registered', '1'); } catch (_) {} updateMobileNotifyUI(); }
       return okk ? 'ok' : 'save-failed';
     }
@@ -3205,6 +3214,74 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         }
       } catch (_) {}
       window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {}
+    }
+    /* v275: إشعار فوري جوه اللوحة عن طريق Supabase Realtime — بيوصل حتى لو الـpush وقع أو الإشعارات مقفولة على الموبايل */
+    let adminRtClient = null, adminRtChannel = null, adminRtRetry = null, adminRtTries = 0;
+    function pendingIdList(list) { return (Array.isArray(list) ? list : []).map(function (s) { return s && s.id; }).filter(Boolean); }
+    function startAdminRealtime() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) return;
+        if (window.__adminRtStarting) return;
+        window.__adminRtStarting = true;
+        cloudToken().then(function (tok) {
+          window.__adminRtStarting = false;
+          if (!tok) return;
+          if (!adminRtClient) {
+            adminRtClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+          }
+          try { adminRtClient.realtime.setAuth(tok); } catch (_) {}
+          if (adminRtChannel) { try { adminRtClient.removeChannel(adminRtChannel); } catch (_) {} adminRtChannel = null; }
+          adminRtChannel = adminRtClient.channel('admin_pending_rt')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'app_kv', filter: 'key=eq.abuelhamd_pending' }, function (payload) { onPendingRealtime(payload); })
+            .subscribe(function (status) {
+              if (status === 'SUBSCRIBED') { adminRtTries = 0; return; }
+              if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                adminRtTries++;
+                if (adminRtTries > 12) return;
+                clearTimeout(adminRtRetry);
+                adminRtRetry = setTimeout(startAdminRealtime, Math.min(60000, 5000 * adminRtTries));
+              }
+            });
+        }).catch(function () { window.__adminRtStarting = false; });
+      } catch (_) {}
+    }
+    async function pullPendingNow() {
+      try {
+        const tok = await cloudToken(); if (!tok) return;
+        if (typeof cloudDirtyGet === 'function' && cloudDirtyGet().indexOf('abuelhamd_pending') !== -1) return;
+        const r = await fetch(SUPABASE_URL + '/rest/v1/app_kv?select=key,value,updated_at&key=eq.abuelhamd_pending', { headers: cloudHeaders(null, tok) });
+        if (!r.ok) return;
+        const rows = await r.json();
+        if (rows && rows[0]) { cloudAssignLocal('abuelhamd_pending', rows[0].value); syncMetaStamp('abuelhamd_pending', Date.parse(rows[0].updated_at) || Date.now()); }
+      } catch (_) {}
+    }
+    async function onPendingRealtime(payload) {
+      try {
+        const row = (payload && payload.new) || null;
+        if (!row || row.key !== 'abuelhamd_pending') return;
+        const incoming = Array.isArray(row.value) ? row.value : [];
+        const known = pendingIdList(pendingSubmissions);
+        const fresh = incoming.filter(function (s) { return s && s.id && known.indexOf(s.id) === -1; });
+        if (!fresh.length) return;
+        await pullPendingNow();
+        adminPendingAlert(fresh);
+      } catch (_) {}
+    }
+    function adminPendingAlert(fresh) {
+      try {
+        const n = fresh.length;
+        const first = fresh[0] || {};
+        const loc = first.location ? ' (' + first.location + ')' : '';
+        const who = first.ownerName ? ' — ' + first.ownerName : '';
+        showToast('🔔 طلب إعلان جديد وصل' + loc + who + (n > 1 ? ' (+' + (n - 1) + ')' : ''));
+        if (typeof playListingChime === 'function') playListingChime();
+        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+          try { new Notification('طلب إعلان جديد', { body: (first.title || 'طلب جديد') + loc, icon: 'icon-192.png', dir: 'rtl', tag: 'sohag-pending' }); } catch (_) {}
+        }
+        const baseTitle = document.title.replace(/^🔔 \(\d+\+?\) /, '');
+        document.title = '🔔 (' + n + ') ' + baseTitle;
+        window.addEventListener('focus', function () { document.title = baseTitle; }, { once: true });
+      } catch (_) {}
     }
     function submitReasonAr(m) {
       m = String(m || '');
@@ -5429,6 +5506,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       else if (chatsAfterAdminLogin) { chatsAfterAdminLogin = false; switchTab('chats'); }
       else handleSearchFilter();
       showToast('أهلاً بك ' + currentAdminUser.name);
+      try { startAdminRealtime(); } catch (_) {}
     }
 
     function closeAdminLoginModal() {
