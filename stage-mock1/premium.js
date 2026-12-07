@@ -1410,7 +1410,8 @@
       ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (_nm) {
         if (zones.some(function (z) { return z.n === _nm; })) return;
         var _zz = (window.__premZO || []).filter(function (z) { return z.n === _nm; })[0];
-        if (_zz) zones.push(_zz);
+        if (!_zz) _zz = { n: _nm, m: [] }; /* v272: مش في الحمولة الخفيفة — الكارت بياخد عدده من pmBldg وأرقامه من فهرس الكاد */
+        zones.push(_zz);
       });
       zones.sort(function (a, b) { var ia = ORD.indexOf(a.n), ib = ORD.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
       /* v269: «استكمال عمارات البنا» بقت تظهر — داخلة في الترتيب الرسمي اللي من المدخل */
