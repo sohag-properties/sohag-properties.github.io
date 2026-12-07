@@ -16,7 +16,7 @@
     var _tm = _ctl ? setTimeout(function () { try { _ctl.abort(); } catch (e) { } }, (ms || 20000)) : null;
     function _clr() { if (_tm) { clearTimeout(_tm); _tm = null; } }
     return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), signal: _ctl ? _ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get' && d && d.zo) { pmShababAdd(d.zo); } if (fn === 'prem_map_get' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
       .then(function (v) { _clr(); return v; }, function (e) {
         _clr();
         if (e && (e.code || e.code === 'SESSION_LOST')) throw e;
@@ -45,6 +45,24 @@
       '<button type="button" onclick="' + (retryJs || 'premCats()') + '" style="' + B + ';width:100%;margin-top:10px">حاول تاني</button></div>';
   }
   /* نسخة خفيفة: أسماء المناطق وأعداد المباني بس — من غير مضلعات (104 كيلو بدل 2.4 ميجا) */
+  /* ===== v282 (مؤقت — ٧ ديسمبر، قرار المدير ٦:٠٠م): «إسكان الشباب» =====
+     منطقة استنتاجية إحنا اللي حسبناها، مش من رسم المالك: الحدود من ليبلات الكاد ٢٦→٤٠
+     الواقعة جوه «عماير عثمان». مضافة على الستيدج عن طريق الكود ده بس (مش في premium_map)،
+     لحد ما المالك يراجعها ويوافق، وبعدها تتشال من هنا وتدخل الداتا الحقيقية.
+     المساحة 16,564.6 م² — المحيط 553.3 م — الأرقام 26→40. */
+  window.PM_SHABAB = { n: 'إسكان الشباب', s: null, a: 16564.6, u: null,
+    m: [26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],
+    P: [[31.6674901,26.4413852],[31.6676242,26.4410481],[31.6689496,26.4408697],
+        [31.6697934,26.4412174],[31.6691769,26.4418445],[31.6675784,26.4416802]] };
+  function pmShababAdd(list) {
+    try {
+      if (!list || !window.PM_SHABAB) return list;
+      if (list.some(function (z) { return z && z.n === window.PM_SHABAB.n; })) return list;
+      list.push({ n: window.PM_SHABAB.n, s: null, a: window.PM_SHABAB.a, u: null,
+                  m: window.PM_SHABAB.m.slice(), P: window.PM_SHABAB.P.map(function (q) { return q.slice(); }) });
+    } catch (e) { }
+    return list;
+  }
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
@@ -52,7 +70,7 @@
       var HN = (D && D.h) || {};
       var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
-      window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg;
+      window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg; pmShababAdd(window.pmZo); /* v282 مؤقت: إسكان الشباب */
       window.__premCMP = (D && D.c) || [];
       window.pmPts = window.pmPts || [];
       var have = {}; window.pmPts.forEach(function (q) { have[String(q.n)] = 1; });
@@ -1337,7 +1355,7 @@
     if (/منازل اجتماعي/.test(n)) return 'soc_homes';
     if (/الاقتصادي المتميز/.test(n)) return 'homes';
     if (/ديارنا/.test(n)) return 'prem_housing';
-    if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا/.test(n)) return 'soc_build';
+    if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا|إسكان الشباب/.test(n)) return 'soc_build';
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
     if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
     if (z && z >= 18 && z <= 21) return 'prime_plus'; /* المالك ٦ ديسمبر: ١٨–٢١ الأكثر تميزاً وغير مرفقة */
@@ -1464,7 +1482,7 @@
     var zones = zo.filter(function (z) { return pmCatOf(z.n) === 'lands' && pmLandClass(z.n) === c; });
     if (c === 'soc_build') {
       /* v269: ترتيب الأيقونات الرسمي من المدخل (٧ ديسمبر): الشرطة → القاهرة → القومي → عثمان → 138 → 50 → 41 → البندق → (الشباب) → البنا → مجاورة 36 آخر أيقونة */
-      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عماير عثمان', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'عماير الشريف', 'مجاورة 36'];
+      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عماير عثمان', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'إسكان الشباب', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'عماير الشريف', 'مجاورة 36'];
       /* v272: عثمان التلاتة كل واحد كارت باسمه الحقيقي — سجل ١٣٧ وسجل ٤٧ مش في قائمة مناطق التطبيق، بنجيبهم من قائمة الخريطة الكاملة */
       ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (_nm) {
         if (zones.some(function (z) { return z.n === _nm; })) return;
