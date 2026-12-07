@@ -1355,23 +1355,78 @@
   window.pmEnsureZones = function () { return pmZonesLight().then(function (D) { return D.zo; }); };
   window.pmEnsureMap = window.pmEnsureZones;
   /* v267 (طلب المالك ٧ ديسمبر): كارت كل منطقة عمارات بيفتح شاشة المنطقة — أرقامها هي بس، والسبوت على قطعها، وطريق واضح للرجوع */
-  window.pmSocArea = function (nm) {
-    pmReg(function () { window.pmSocArea(nm); });
+  /* v276: دمج مجموعات الحي الأول (ستيجنج) — أرقام المنطقة كوحدة واحدة من غير تكرار، وكل رقم بيتعرف على منطقته الأصلية */
+  window.pmSocNumbers = function (names) {
+    var zo = window.pmZo || [], CD = window.__pmCad || {}, out = { list: [], owner: {} }, seen = {};
+    (names || []).forEach(function (nm) {
+      var z = zo.filter(function (x) { return x.n === nm; })[0] || (window.__premZO || []).filter(function (x) { return x.n === nm; })[0];
+      var add = function (arr) {
+        (arr || []).forEach(function (m) {
+          var v = (m && m.length) ? m[0] : m;
+          var t = String(v == null ? '' : v).trim();
+          if (!t) return;
+          if (!seen[t]) { seen[t] = 1; out.list.push(t); out.owner[t] = nm; }
+        });
+      };
+      if (z && z.m) add(z.m);
+      var key = (window.pmCadZoneKey ? window.pmCadZoneKey(nm) : nm);
+      if (CD.z && CD.z[key]) add(CD.z[key]);
+      if (CD.z && CD.z[nm] && nm !== key) add(CD.z[nm]);
+    });
+    out.list.sort(function (a, b) { return (+a) - (+b); });
+    return out;
+  };
+  window.PM_SOC_GROUPS = {
+    'عماير الحي الأول': {
+      parts: [
+        { t: 'عماير القاهرة', zones: ['عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات عثمان - الحي الأول'] },
+        { t: 'عماير عثمان', zones: ['عماير عثمان (إسكان اجتماعي)'] }
+      ]
+    }
+  };
+  window.pmSocGroup = function (gname) {
+    pmReg(function () { window.pmSocGroup(gname); });
+    premCss(); pmHomeCss();
+    try { window.premSnd('chime'); } catch (e) { }
+    var G = (window.PM_SOC_GROUPS || {})[gname] || { parts: [] };
+    function render() {
+      var cards = (G.parts || []).map(function (p, i) {
+        var nz = (window.pmSocNumbers ? window.pmSocNumbers(p.zones).list.length : 0);
+        var multi = p.zones.length > 1;
+        var oc = 'pmSocArea(\'' + String(p.zones[0]).replace(/'/g, '') + '\',\'' + p.zones.join('|').replace(/'/g, '') + '\')';
+        return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + oc + '">'
+          + '<div class="pmZMed">' + PM_CLASS.soc_build.ic + '</div>'
+          + '<div class="pmZBody"><div style="font-weight:900;font-size:13.5px;color:#fff">' + esc(p.t) + '</div>'
+          + '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + nz.toLocaleString('ar-EG') + ' رقم عمارة</div>'
+          + (multi ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:2px;line-height:1.35">' + esc(p.zones.join(' + ')) + '</div>' : '')
+          + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اختار الجزء</div></div></div>';
+      }).join('');
+      var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(gname) + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:5px">المجموعة دي فيها جزئين — اختار الجزء الأول وبعدين رقم العمارة.</div></div>';
+      var foot = '<div style="' + C + ';margin-top:9px"><button onclick="pmLandClassView(\'soc_build\')" style="' + B2 + ';width:100%">رجوع لمناطق الإسكان الاجتماعي</button></div>';
+      shell(head + '<div class="pmZGrid" style="margin-top:8px">' + cards + '</div>' + foot, gname);
+    }
+    if (!(window.pmZo && window.pmZo.length)) {
+      shell('<div style="' + C + '">جاري تحميل بيانات المنطقة...</div>', gname);
+      window.pmEnsureZones().then(function () { try { return window.pmCadLoad ? window.pmCadLoad() : null; } catch (e) { return null; } }).then(render).catch(function (e) { shell(pmFail(e, 'pmSocGroup'), gname); });
+      return;
+    }
+    if (!window.__pmCad && window.pmCadLoad) { try { window.pmCadLoad().then(render).catch(render); return; } catch (e) { } }
+    render();
+  };
+  window.pmSocArea = function (nm, listStr) {
+    pmReg(function () { window.pmSocArea(nm, listStr); });
     premCss(); pmHomeCss(); /* v271: استايل الكروت ماكانش بيتحمّل في الشاشة دي، فالكروت كانت بتطلع صفوف من غير إطار */
     window.premSnd('chime');
     var face = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[nm]) || nm;
     var _q = String(nm).replace(/'/g, '');
     function render() {
       var zo = window.pmZo || [];
-      var z = zo.filter(function (x) { return x.n === nm; })[0] || (window.__premZO || []).filter(function (x) { return x.n === nm; })[0];
-      var nums = [], seen = {};
-      if (z && z.m) z.m.forEach(function (m) { var s = String(m[0]).trim(); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
-      var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(nm) : nm);
-      if (CD && CD.z && CD.z[key]) CD.z[key].forEach(function (s) { s = String(s); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
-      if (CD && CD.z && CD.z[nm]) CD.z[nm].forEach(function (s) { s = String(s); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
-      nums.sort(function (a, b) { return (+a) - (+b); });
+      var names = [nm].concat(listStr ? String(listStr).split('|') : []);
+      var NM = (window.pmSocNumbers ? window.pmSocNumbers(names) : { list: [], owner: {} });
+      var nums = NM.list;
       var chips = nums.map(function (n) {
-        return '<button type="button" onclick="premFindInZone(\'' + _q + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
+        var _own = String(NM.owner[n] || nm).replace(/'/g, '');
+        return '<button type="button" onclick="premFindInZone(\'' + _own + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
       }).join('');
       var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(face) + '</div>'
         + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
@@ -1406,6 +1461,11 @@
     if (c === 'soc_build') {
       /* v269: ترتيب الأيقونات الرسمي من المدخل (٧ ديسمبر): الشرطة → القاهرة → القومي → عثمان → 138 → 50 → 41 → البندق → (الشباب) → البنا → مجاورة 36 آخر أيقونة */
       var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عماير عثمان', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'عماير الشريف', 'مجاورة 36'];
+      /* v276 (ستيجنج): الحي الأول مجموعة واحدة — القاهرة + عثمان الحي الأول متداخلين (62 رقم مشترك)، والغربية عثمان لوحدها جوه نفس الكارت */
+      var _G1 = 'عماير الحي الأول', _MERGE = ['عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'];
+      ORD.splice(1, 0, _G1);
+      zones = zones.filter(function (z) { return _MERGE.indexOf(z.n) === -1; });
+      zones.push({ n: _G1, m: [], __grp: 1 });
       /* v272: عثمان التلاتة كل واحد كارت باسمه الحقيقي — سجل ١٣٧ وسجل ٤٧ مش في قائمة مناطق التطبيق، بنجيبهم من قائمة الخريطة الكاملة */
       ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (_nm) {
         if (zones.some(function (z) { return z.n === _nm; })) return;
@@ -1540,7 +1600,7 @@
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(pmAreaOf(z)).toLocaleString('ar-EG') + ' م²</div>';
       }
       var _ph = zPhotoHead(z.n);
-      var _oc = window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')');
+      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
       return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + PM_CLASS[_cl].ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
     }).join('') + '</div>';
   }
