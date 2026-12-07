@@ -1338,6 +1338,38 @@
   /* v211: أي شاشة تصنيف بتحتاج بيانات الخريطة — بتحمّلها بنفسها من نفس المصدر (prem_map_get) بدل ما تعتمد على إن حد فتح الخريطة قبلها */
   window.pmEnsureZones = function () { return pmZonesLight().then(function (D) { return D.zo; }); };
   window.pmEnsureMap = window.pmEnsureZones;
+  /* v267 (طلب المالك ٧ ديسمبر): كارت كل منطقة عمارات بيفتح شاشة المنطقة — أرقامها هي بس، والسبوت على قطعها، وطريق واضح للرجوع */
+  window.pmSocArea = function (nm) {
+    pmReg(function () { window.pmSocArea(nm); });
+    window.premSnd('chime');
+    var face = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[nm]) || nm;
+    var _q = String(nm).replace(/'/g, '');
+    function render() {
+      var zo = window.pmZo || [];
+      var z = zo.filter(function (x) { return x.n === nm; })[0] || (window.__premZO || []).filter(function (x) { return x.n === nm; })[0];
+      var nums = [], seen = {};
+      if (z && z.m) z.m.forEach(function (m) { var s = String(m[0]).trim(); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
+      var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(nm) : nm);
+      if (CD && CD.z && CD.z[key]) CD.z[key].forEach(function (s) { s = String(s); if (s && !seen[s]) { seen[s] = 1; nums.push(s); } });
+      nums.sort(function (a, b) { return (+a) - (+b); });
+      var chips = nums.map(function (n) {
+        return '<button type="button" onclick="premFindInZone(\'' + _q + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
+      }).join('');
+      var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(face) + '</div>'
+        + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
+        + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم مسجّل جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
+        + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)premFindInZone(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
+        + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div></div>';
+      var foot = '<div style="' + C + ';margin-top:9px"><button onclick="pmLandClassView(\'soc_build\')" style="' + B2 + ';width:100%">رجوع لمناطق الإسكان الاجتماعي</button></div>';
+      shell(head + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:8px">' + chips + '</div>' + foot, face);
+    }
+    if (!(window.pmZo && window.pmZo.length)) {
+      shell('<div style="' + C + '">جاري تحميل بيانات المنطقة...</div>', face);
+      window.pmEnsureZones().then(render).catch(function (e) { shell(pmFail(e, "pmSocArea('" + nm + "')"), face); });
+      return;
+    }
+    render();
+  };
   window.pmLandClassView = function (c) {
     if (!window.pmZo || !window.pmZo.length) {
       shell('<div style="' + C + '">جاري تحميل بيانات المناطق...</div>', 'الأراضي والإسكان');
@@ -1359,6 +1391,7 @@
     } else {
       window.PM_VIEW_LABEL = null;
     }
+    window.__pmSocMode = (c === 'soc_build'); /* v267: كروت مناطق العمارات تفتح شاشة المنطقة مش الخريطة على طول */
     var body = '';
     if (c === 'soc_homes') {
       var SH = [{ t: 'اجتماعي أول', ar: '209 م²', zn: 'منازل اجتماعي أول' }, { t: 'اجتماعي ثاني', ar: '276 م²', zn: 'منازل اجتماعي ٢' }, { t: 'اجتماعي ثالث', ar: '209 م²', zn: 'منازل اجتماعي ٣' }];
@@ -1475,7 +1508,8 @@
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(pmAreaOf(z)).toLocaleString('ar-EG') + ' م²</div>';
       }
       var _ph = zPhotoHead(z.n);
-      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_ph || '<div class="pmZMed">' + PM_CLASS[_cl].ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+      var _oc = window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')');
+      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + PM_CLASS[_cl].ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
