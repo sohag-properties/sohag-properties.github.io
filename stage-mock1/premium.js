@@ -2207,6 +2207,18 @@ window.PM_SHOW_ADJ = false;
   /* فلاج إظهار كارت «الخريطة المتقدمة» في شاشة الأراضي — اتخفي ٨ ديسمبر بطلب المالك، الكود والصفحة موجودين زي ما هما */
   var PM_SHOW_ADV_MAP = false;
   /* v281 (staging): شجرة الأراضي بتقسيم المالك ٨ ديسمبر — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق + أراضي بيت الوطن */
+  /* v307: أسماء zo جاية بسابقة «اراضي » بينما شجرة القطع/المناطق من غيرها (بيت الوطن الحي الثامن A-D) —
+     النتيجة كانت كارت البلوك يقول «٠ قطعة» والخريطة تطلع «مفيش مخطط مسجّل». الدالة بترجّع الاسم المطابق للمناطق. */
+  window.pmAreaName = function (n) {
+    try {
+      var s0 = String(n || ''), t = s0.replace(/^\s*(?:ا|أ|إ)راضي\s+/, '');
+      if (t === s0) return s0;
+      if ((window.pmBldg || {})[t]) return t;
+      var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
+      if (A.some(function (x) { return x.name === t; })) return t;
+    } catch (e0) { }
+    return n;
+  };
   function pmLandTable(zo) {
     var byNum = {};
     zo.forEach(function (z) { var m = /^مجاورة (\d+)$/.exec(z.n); if (m) byNum[+m[1]] = z; });
@@ -2221,7 +2233,7 @@ window.PM_SHOW_ADJ = false;
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
-      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: uniq(N(/127 فدان|الحي الثامن - بلوك/)).filter(function (z) { return !/^فيلات/.test(z.n); }) }
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: uniq(N(/127 فدان|الحي الثامن - بلوك/)).filter(function (z) { return !/^فيلات/.test(z.n) && !/الحي الثامن - بلوك [A-D] - قطعة/.test(z.n); }) }
     ];
   }
   function pmLandCardHtml(c, i) {
@@ -2242,8 +2254,10 @@ window.PM_SHOW_ADJ = false;
         '<div style="' + C + ';margin-top:9px"><button onclick="pmLandBack(\'' + id + '\')" style="' + B2 + ';width:100%">رجوع</button></div>', title);
       var e = document.getElementById('pmZList'); if (!e) return;
       var cards = C0.zs.map(function (z, i) {
-        var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[z.n]) ? window.pmBldg[z.n] : 0);
+        var _zn = window.pmAreaName ? window.pmAreaName(z.n) : z.n;
+        var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[_zn]) ? window.pmBldg[_zn] : 0);
         var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
+        if (!cnt && z.a) soon = '<div style="font-size:11px;color:#93a7c2;margin-top:3px">مساحة المنطقة: ' + Math.round(z.a).toLocaleString('en-US') + ' م²</div>' + soon;
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt + ' قطعة</div>' + soon + '</div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + cards + '</div>';
@@ -2286,6 +2300,7 @@ window.PM_SHOW_ADJ = false;
   window.premGoZone = function (zi, nm) {
       /* v257: نحسب الأول هل للمنطقة هندسة مسجّلة (كاد أو نقاط مسجلة أو حدود من pmZo) */
       window.__pmNoGeom = '';
+      var _nm0 = nm; try { if (window.pmAreaName) nm = window.pmAreaName(nm); } catch (e0) { }
       try {
         var _hasG = false, _A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
         if (window.__pmCad && window.__pmCad.poly && window.__pmCad.poly[nm] && window.__pmCad.poly[nm].length) _hasG = true;
@@ -2294,7 +2309,7 @@ window.PM_SHOW_ADJ = false;
         if (!_hasG) window.__pmNoGeom = nm;
       } catch (e0) { }
     /* v88: قسم «اراضي بيت الوطن الحي الثامن» كان بيفتح منطقة المظلة اللي ملهاش قطع؛ القطع تحت بلوكات A-D، فنفتح البلوكات مع اختيار «الكل» */
-    if (/^\s*(ا|أ)راضي بيت الوطن الحي الثامن\s*$/.test(nm || '')) { window.premGoZone(zi, 'بيت الوطن الحي الثامن - بلوك A'); var tries = 0, tm = setInterval(function () { tries++; var d = document.getElementById('mDiv'), sA = document.getElementById('mA'); if (d && sA && d.style.display === 'flex' && typeof window.premDiv === 'function' && sA.options.length > 1) { clearInterval(tm); try { window.premDiv('all'); } catch (e) { } } else if (tries > 80) clearInterval(tm); }, 300); return; }
+    if (/^\s*(ا|أ)راضي بيت الوطن الحي الثامن\s*$/.test(_nm0 || '')) { window.premGoZone(zi, 'بيت الوطن الحي الثامن - بلوك A'); var tries = 0, tm = setInterval(function () { tries++; var d = document.getElementById('mDiv'), sA = document.getElementById('mA'); if (d && sA && d.style.display === 'flex' && typeof window.premDiv === 'function' && sA.options.length > 1) { clearInterval(tm); try { window.premDiv('all'); } catch (e) { } } else if (tries > 80) clearInterval(tm); }, 300); return; }
     window.premSnd('whoosh'); premMap();
     var tries = 0; var iv = setInterval(function () {
       var s = document.getElementById('mA'); tries++;
