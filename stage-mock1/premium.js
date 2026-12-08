@@ -2104,6 +2104,7 @@ window.PM_SHOW_ADJ = false;
         var rows = T.filter(function (c) { return c.g === g; }), seen = {}, n = 0;
         rows.forEach(function (c) { c.zs.forEach(function (z) { if (seen[z.n]) return; seen[z.n] = 1; n++; }); });
         var sub = rows.length > 1 ? ('أقسامه: ' + rows.map(function (c) { return c.t; }).join(' + ')) : 'كل اسم منطقة/قطعة في كارت لوحده';
+        if (g === 'متوسّط') sub += ' — الأرض بنظامين: الاجتماعي والمتوسط';
         return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandGrade(\'' + g + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + sub + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:1fr;gap:11px;margin-top:6px">' + html + '</div>';
@@ -2190,7 +2191,7 @@ window.PM_SHOW_ADJ = false;
       { id: 't2s', g: 'متميّزة', t: 'مرفق', d: 'مجاورات ٣، ٦–١٠ + ٢١٤ فدان + شريط المطار', zs: uniq(nums([3, 6, 7, 8, 9, 10]).concat(N(/^214 فدان/)).concat(N(/^شريط المطار$/)) ) },
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
-      { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
+      { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
       { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: uniq(N(/127 فدان|الحي الثامن - بلوك/)) }
     ];
   }
@@ -2206,7 +2207,8 @@ window.PM_SHOW_ADJ = false;
       var T = pmLandTable(zo), C0 = T.filter(function (x) { return x.id === id; })[0];
       if (!C0) return;
       var title = C0.g + (C0.t ? ' — ' + C0.t : '');
-      shell('<div style="' + C + '"><div style="font-weight:900">' + title + '</div><div style="font-size:12px;color:#cbd5e1">' + C0.d + '</div></div>' +
+      var sysNote = (C0.g === 'متوسّط') ? '<div style="font-size:11.5px;color:#e6c36a;margin-top:4px">الأرض بنظامين: الاجتماعي والمتوسط</div>' : '';
+      shell('<div style="' + C + '"><div style="font-weight:900">' + title + '</div><div style="font-size:12px;color:#cbd5e1">' + C0.d + '</div>' + sysNote + '</div>' +
         '<div id="pmZList" style="margin-top:8px"></div>' +
         '<div style="' + C + ';margin-top:9px"><button onclick="pmLandBack(\'' + id + '\')" style="' + B2 + ';width:100%">رجوع</button></div>', title);
       var e = document.getElementById('pmZList'); if (!e) return;
