@@ -774,6 +774,8 @@ window.PM_SHOW_ADJ = false;
       /* v254 stage: أرقام المنطقة من فهرس شرائح الكاد الكامل (nidx.json) — مصدر الأرقام الحقيقي */
       var _zi = (function () { try { var C = window.__pmCad; if (!C || !C.z) return null; var k = window.pmCadZoneKey(hit.n), ar = C.z[k]; if (!ar || !ar.length) return null; var ns = ar.map(Number).filter(function (x) { return isFinite(x); }).sort(function (x, y) { return x - y; }); if (!ns.length) return null; return { c: ns.length, lo: ns[0], hi: ns[ns.length - 1] }; } catch (e) { return null; } })();
       var cls = pmLandClass(hit.n), ct = (PM_CLASS[cls] || {}).t || '';
+      var _sec = (window.pmZoneSection && window.pmZoneSection(hit.n)) || null;
+      if (_sec) ct = _sec.g + (_sec.t ? (' \u2014 ' + (_sec.t === '\u0645\u0631\u0641\u0642' ? '\u0645\u0631\u0641\u0642\u0629' : '\u063a\u064a\u0631 \u0645\u0631\u0641\u0642\u0629')) : '');
       var h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(hit.n) + '</div>';
       if (ct && ct !== '—') h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(ct) + '</div>';
       /* v235: عدد العمارات من عدّاد البلدج لو المنطقة مش في areas (سكن اجتماعي) — الرقم من الداتا، ولو مش موجود مفيش سطر */
@@ -2156,6 +2158,17 @@ window.PM_SHOW_ADJ = false;
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
+  };
+  /* v301: القسم الحقيقي للمنطقة من شجرة الأراضي (مرفق / غير مرفق) — عشان وصف المنطقة على الخريطة مايخالفش الكارت اللي المستخدم دخل منه */
+  window.pmZoneSection = function (n) {
+    try {
+      var zo = window.pmZo || []; if (!zo.length) return null;
+      var T = pmLandTable(zo);
+      for (var i = 0; i < T.length; i++) {
+        if (T[i].zs.some(function (z) { return z.n === n; })) return { g: T[i].g, t: T[i].t };
+      }
+    } catch (e) { }
+    return null;
   };
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
