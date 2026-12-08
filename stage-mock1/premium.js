@@ -2089,7 +2089,10 @@ window.PM_SHOW_ADJ = false;
       var zo = (D && D.zo) || [], byC = {}, seenN = {};
       zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
       var e = document.getElementById('pmZList'); if (!e) return;
-      var html = pmGroupCards(byC) + '</div>';
+      var html = PM_CLASS_ORDER.filter(function (c) { if (c === 'compounds' || c === 'other') return false; if (G.cls.indexOf(c) === -1) return false; return byC[c] && byC[c].length; }).map(function (c, i) {
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + html + '</div>';
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmGroupView'); });
   };
   window.premCat = function (k) {
@@ -2111,9 +2114,7 @@ window.PM_SHOW_ADJ = false;
         zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
         e.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">اختار التصنيف أولاً، ثم المنطقة، ثم القطعة على الخريطة</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' +
           '<div class="pmCat" style="grid-column:1/-1;animation-delay:.02s,0s;border:1.5px solid #e6c36a;background:linear-gradient(160deg,#1d3354,#0e1b2e)" onclick="premMap()"><div class="pmRing2c">' + PM_IC.map + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الخريطة المتقدمة</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">خريطة المدينة كاملة بالمناطق — البيانات الأساسية للأراضي والإسكان</div><div style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">اضغط لفتح الخريطة ←</div></div>' +
-          PM_CLASS_ORDER.filter(function (c) { if (c === 'compounds' || c === 'other') return false; /* staging: كمبوندات + مناطق أخرى مخفية مؤقتاً (طلب المالك ٣ ديسمبر ٤:١٣ص) — البيانات كما هي، الإظهار بإزالة هذا السطر */ return byC[c] && byC[c].length; }).map(function (c, i) {
-            return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
-          }).join('') + '</div>';
+          pmGroupCards(byC) + '</div>';
         return;
       }
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, "premCat('" + k + "')"); });
