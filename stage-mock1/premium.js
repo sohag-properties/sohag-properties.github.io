@@ -2104,7 +2104,7 @@ window.PM_SHOW_ADJ = false;
     { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_CLASS.prime_plus.ic },
     { k: 'g_home', t: 'المنازل', d: 'منازل وبيوت ومنازل الإسكان الاجتماعي', cls: ['homes', 'family', 'soc_homes', 'housing'], ic: PM_CLASS.homes.ic },
     { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas', 'prem_housing'], ic: PM_CLASS.villas_srv.ic },
-    { k: 'g_soc', t: 'الإسكان الاجتماعي', d: 'عمارات ووحدات الإسكان الاجتماعي', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
+    { k: 'g_soc', t: 'وحدات الإسكان', d: 'الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
   ];
   function pmGroupCards(byC) {
     return PM_GROUPS.map(function (g, i) {
