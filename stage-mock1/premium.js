@@ -1313,7 +1313,7 @@ window.PM_SHOW_ADJ = false;
       '<div class="pmCat" onclick="pmGroupView(\'g_home\')" style="animation-delay:0.27s,.8s"><div class="pmRing2c">' + PM_CLASS.homes.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">منازل</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">منازل وبيوت ومنازل الإسكان الاجتماعي</div><div id="pmCnt-home" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmGroupView(\'g_soc\')" style="animation-delay:0.36s,.8s"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">وحدات سكنية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">عمارات ووحدات الإسكان الاجتماعي — مجاورة ٣٦ وغيرها</div><div id="pmCnt-soc" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmCompoundsView()" style="animation-delay:0.44999999999999996s,.8s"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">كمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
-      '<div class="pmCat" style="animation-delay:0.54s,.8s;opacity:.7;cursor:default"><div class="pmRing2c">' + "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e8c658\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h16l-1.2 12H5.2z\"/><path d=\"M8 8V6a4 4 0 018 0v2\"/><path d=\"M9 12h6\"/></svg>" + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">مولات تجارية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قيد التجهيز — جاري التحديث</div><div id="pmCnt-malls" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmMallsView()" style="animation-delay:0.54s,.8s"><div class="pmRing2c">' + "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e8c658\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h16l-1.2 12H5.2z\"/><path d=\"M8 8V6a4 4 0 018 0v2\"/><path d=\"M9 12h6\"/></svg>" + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">مولات تجارية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قيد التجهيز — جاري التحديث</div><div id="pmCnt-malls" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       /* مخفي مؤقتاً لحد ما مزامنة الخريطة تخلص: المولات والخدمات والحدائق (البيانات موجودة وما اتمسحتش) */
       /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر ٣:٤٥م) */
       '</div>' +
@@ -1329,7 +1329,7 @@ window.PM_SHOW_ADJ = false;
       setCnt('pmCnt-home', grpCnt(['homes', 'family', 'soc_homes', 'housing']) + ' منطقة');
       setCnt('pmCnt-soc', grpCnt(['soc_build']) + ' منطقة');
       var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); setCnt('pmCnt-compounds', Object.keys(cs).length + ' كمبوند');
-      setCnt('pmCnt-malls', 'جاري التحديث');
+      var malls = {}; zo.forEach(function (z) { var gg = pmGroupOf(z.n); if ((gg === 'malls' || gg === 'malls_future') && !malls[z.n]) malls[z.n] = 1; }); setCnt('pmCnt-malls', Object.keys(malls).length + ' منطقة');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
   };
   var PM_CLASS = {
@@ -2125,6 +2125,37 @@ window.PM_SHOW_ADJ = false;
       e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrade'); });
   };
+  /* v296: مولات تجارية — شريط المطار التجاري أول عنصر (قرار المالك ٨ ديسمبر ١١:٠٦م) */
+  function pmMallZones(zo) {
+    var seen = {}, out = [];
+    zo.forEach(function (z) {
+      var g = pmGroupOf(z.n);
+      if (g !== 'malls' && g !== 'malls_future') return;
+      if (seen[z.n]) return; seen[z.n] = 1; out.push(z);
+    });
+    out.sort(function (a, b) {
+      var A = /شريط المطار التجاري/.test(a.n) ? 0 : 1, B = /شريط المطار التجاري/.test(b.n) ? 0 : 1;
+      return A - B;
+    });
+    return out;
+  }
+  window.pmMallsView = function () {
+    pmReg(function () { window.pmMallsView(); });
+    window.premSnd('chime');
+    shell('<div style="' + C + '"><div style="font-weight:900">مولات تجارية</div><div style="font-size:12px;color:#cbd5e1">المولات والشرائط التجارية — المساحات من الكاد</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'مولات تجارية');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], e = document.getElementById('pmZList'); if (!e) return;
+      var list = pmMallZones(zo);
+      var html = list.map(function (z, i) {
+        var a = z.a ? (Math.round(z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
+        var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + html + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
+  };
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
     window.premSnd('chime');
@@ -2156,7 +2187,7 @@ window.PM_SHOW_ADJ = false;
     return [
       { id: 't1s', g: 'أكثر تميّزاً', t: 'مرفق', d: 'منطقة النخيل', zs: uniq(N(/^منطقة النخيل$/) ) },
       { id: 't1u', g: 'أكثر تميّزاً', t: 'غير مرفق', d: 'مجاورات ١٨–٢١', zs: uniq(nums([18, 19, 20, 21]) ) },
-      { id: 't2s', g: 'متميّزة', t: 'مرفق', d: 'مجاورات ٣، ٦–١٠ + ٢١٤ فدان + شريط المطار', zs: uniq(nums([3, 6, 7, 8, 9, 10]).concat(N(/^214 فدان/)).concat(N(/شريط المطار/)) ) },
+      { id: 't2s', g: 'متميّزة', t: 'مرفق', d: 'مجاورات ٣، ٦–١٠ + ٢١٤ فدان + شريط المطار', zs: uniq(nums([3, 6, 7, 8, 9, 10]).concat(N(/^214 فدان/)).concat(N(/^شريط المطار$/)) ) },
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
