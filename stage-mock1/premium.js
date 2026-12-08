@@ -1587,10 +1587,14 @@ draw(); } catch (e) { } };
       }).join('') + '</div>';
     }
     if (c === 'homes') {
+      /* v316: شجرة «ابني بيتك» (قرار المالك ٩ ديسمبر ١٢:١٤ص) — الأب في كارت المنازل، تحته ٣ مراحل */
       var ph1 = zones.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
-      var rest = zones.filter(function (z) { return !/ابني بيتك مرحلة أولى - /.test(z.n); });
-      var subs = ph1.map(function (z) { return z.n.split(' - ')[1]; }).join('، ');
-      if (ph1.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmHomesPhase()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏠 ابني بيتك — مرحلة أولى</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">التقسيمات المسجلة: ' + subs + '</div></div>';
+      var ph2 = zones.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); })[0];
+      var rest = zones.filter(function (z) { return !/ابني بيتك/.test(z.n); });
+      var _bc = function (nm) { return (window.pmBldg && window.pmBldg[nm]) || 0; };
+      var _tot = ph1.reduce(function (s2, z) { return s2 + _bc(z.n); }, 0);
+      var _d = ph1.length.toLocaleString('ar-EG') + ' تقسيمات' + (_tot ? ' — ' + _tot.toLocaleString('ar-EG') + ' منزل' : '') + (ph2 ? ' + المرحلة الثانية بلوك كامل' : '');
+      if (ph1.length || ph2) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmBnyView()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏠 ابني بيتك</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + _d + '</div></div>';
       body += pmZoneRows('lands', zo, rest, false);
     } else if (c !== 'soc_homes' && c !== 'family') {
       /* staging: كارت مجمع منطقة 214 فدان يضم الشمالية/الوسطى/الجنوبية (طلب المالك ٣ ديسمبر ٤:١٨ص) */
@@ -1611,12 +1615,28 @@ draw(); } catch (e) { } };
     if (c === 'mid_unsrv' || c === 'mid_srv') body = '<div style="' + C + '">نماذج الاسكان موجودة في كارت كل مجاورة على الخريطة</div>' + body;
     shell('<div style="' + C + '"><div style="font-weight:900">' + M.t + '</div><div style="font-size:12px;color:#cbd5e1">' + M.d + ' — اضغط أي منطقة لموقعها على الخريطة</div><button onclick="premMap(\'' + c + '\')" style="' + B + ';width:100%;margin-top:8px">افتح ' + M.t + ' على الخريطة</button></div><div style="margin-top:8px">' + body + '</div><div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للتصنيفات</button></div>', M.t);
   };
+  /* v316: شاشة مراحل ابني بيتك — الأولى (٥ تقسيمات) / الثانية (بلوك كامل بدون تقسيمات) / الثالثة (قيد الاستلام) */
+  window.pmBnyView = function () {
+    pmReg(window.pmBnyView);
+    window.premSnd('chime');
+    var zo = window.pmZo || [];
+    var ph1 = zo.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
+    var ph2 = zo.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); })[0];
+    var bc = function (nm) { return (window.pmBldg && window.pmBldg[nm]) || 0; };
+    var tot = ph1.reduce(function (s2, z) { return s2 + bc(z.n); }, 0);
+    var c1 = '<div class="pmZCard" style="animation-delay:.10s,.10s" onclick="pmHomesPhase()"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الأولى</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + ph1.length.toLocaleString('ar-EG') + ' تقسيمات: ' + ph1.map(function (z) { return z.n.split(' - ')[1]; }).join('، ') + (tot ? ' — ' + tot.toLocaleString('ar-EG') + ' منزل' : '') + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+    var c2 = ph2 ? '<div class="pmZCard" style="animation-delay:.18s,.18s" onclick="premGoZone(' + zo.indexOf(ph2) + ',\'' + String(ph2.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الثانية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">بلوك كامل بدون تقسيمات' + (bc(ph2.n) ? ' — ' + bc(ph2.n).toLocaleString('ar-EG') + ' منزل' : '') + (ph2.a ? ' — ' + Number(ph2.a).toLocaleString('ar-EG') + ' م²' : '') + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' : '';
+    var c3 = '<div class="pmZCard" style="animation-delay:.26s,.26s;opacity:.5"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الثالثة</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">قيد الاستلام — البيانات لسه مجتش</div></div></div>';
+    shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك</div><div style="font-size:12px;color:#cbd5e1">اختار المرحلة</div></div><div style="margin-top:8px"><div class="pmZGrid">' + c1 + c2 + c3 + '</div></div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'homes\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك');
+  };
   window.pmHomesPhase = function () {
     pmReg(window.pmHomesPhase);
     window.premSnd('chime');
     var zo = window.pmZo || [];
     var ph1 = zo.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
-    shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك — مرحلة أولى</div><div style="font-size:12px;color:#cbd5e1">اختار التقسيمة ثم القطعة على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, ph1, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'homes\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك — مرحلة أولى');
+    /* v316: أسماء التقسيمات على الكروت بأ/ب/ج/د/هـ زي ما المالك بيسميها */
+    window.PM_VIEW_LABEL = {}; ph1.forEach(function (z) { window.PM_VIEW_LABEL[z.n] = z.n.split(' - ')[1]; });
+    shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك — المرحلة الأولى</div><div style="font-size:12px;color:#cbd5e1">اختار التقسيمة ثم القطعة على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, ph1, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmBnyView()" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك — المرحلة الأولى');
   };
   window.pm214View = function () {
     pmReg(window.pm214View);
