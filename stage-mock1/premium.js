@@ -1330,7 +1330,7 @@ window.PM_SHOW_ADJ = false;
       '<div class="pmCat" onclick="pmGroupView(\'g_land\')" style="animation-delay:0.09s,.8s"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">أراضي</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قطع أراضي — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق</div><div id="pmCnt-lands" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmGroupView(\'g_villa\')" style="animation-delay:0.18s,.8s"><div class="pmRing2c">' + PM_CLASS.villas_srv.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">فيلات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">فيلات ومشروعات الفيلات</div><div id="pmCnt-villa" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmGroupView(\'g_home\')" style="animation-delay:0.27s,.8s"><div class="pmRing2c">' + PM_CLASS.homes.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">منازل</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">منازل وبيوت ومنازل الإسكان الاجتماعي</div><div id="pmCnt-home" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
-      '<div class="pmCat" onclick="pmGroupView(\'g_soc\')" style="animation-delay:0.36s,.8s"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">وحدات سكنية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">عمارات ووحدات الإسكان الاجتماعي — مجاورة ٣٦ وغيرها</div><div id="pmCnt-soc" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmGroupView(\'g_soc\')" style="animation-delay:0.36s,.8s"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">وحدات الإسكان</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير — مجاورة ٣٦ وغيرها</div><div id="pmCnt-soc" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmCompoundsView()" style="animation-delay:0.44999999999999996s,.8s"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">كمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmMallsView()" style="animation-delay:0.54s,.8s"><div class="pmRing2c">' + "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e8c658\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h16l-1.2 12H5.2z\"/><path d=\"M8 8V6a4 4 0 018 0v2\"/><path d=\"M9 12h6\"/></svg>" + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">مولات تجارية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المولات والشرائط التجارية — مساحات من الكاد</div><div id="pmCnt-malls" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       /* مخفي مؤقتاً لحد ما مزامنة الخريطة تخلص: المولات والخدمات والحدائق (البيانات موجودة وما اتمسحتش) */
@@ -2196,6 +2196,23 @@ window.PM_SHOW_ADJ = false;
     } catch (e) { }
     return null;
   };
+  /* v311: الاسمين الجديدين — القديم بقى «المستثمر الصغير» والجديد بقى «شريط المستثمر الصغير» (أسماء العرض بس، الداتا زي ما هي) */
+  window.pmInvestorView = function () {
+    pmReg(window.pmInvestorView);
+    window.premSnd('chime');
+    var zo = window.pmZo || [];
+    var L = [{ t: 'المستثمر الصغير', zn: 'المستثمر الصغير القديم' }, { t: 'شريط المستثمر الصغير', zn: 'المستثمر الصغير الجديد' }];
+    shell('<div style="' + C + '"><div style="font-weight:900">وحدات الإسكان — المستثمر الصغير</div><div style="font-size:12px;color:#cbd5e1">كارتين: القديم والجديد (الأسماء في الداتا زي ما هي)</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"></div>' +
+      '<div style="' + C + ';margin-top:9px"><button onclick="pmGroupView(\'g_soc\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'المستثمر الصغير');
+    var e = document.getElementById('pmZList'); if (!e) return;
+    e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + L.map(function (h, i) {
+      var zz = zo.filter(function (z) { return z.n === h.zn; })[0];
+      var cnt = (window.pmBldg || {})[h.zn] || 0;
+      var oc = zz ? ('premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')') : ('premGoZone(0,\'' + h.zn + '\')');
+      return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.06).toFixed(2) + 's,.6s" onclick="' + oc + '"><div class="pmRing2c">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + h.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + (cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : 'مساحة غير محسوبة') + '</div></div>';
+    }).join('') + '</div>';
+  };
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
     window.premSnd('chime');
@@ -2207,6 +2224,16 @@ window.PM_SHOW_ADJ = false;
       var zo = (D && D.zo) || [], byC = {}, seenN = {};
       zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
       var e = document.getElementById('pmZList'); if (!e) return;
+      /* v311: قرار المالك ٨ ديسمبر ١١:٥٨م — «وحدات الإسكان» كارت أب: الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير (كارتين) */
+      if (gk === 'g_soc') {
+        var _cnt = function (cls) { var n = 0; cls.forEach(function (c) { n += (byC[c] || []).length; }); return n; };
+        var _pc = ''
+          + '<div class="pmCat" style="animation-delay:.05s,.5s" onclick="pmLandClassView(\'soc_build\')"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الإسكان الاجتماعي</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _cnt(['soc_build']) + ' منطقة</div></div>'
+          + '<div class="pmCat" style="animation-delay:.1s,.55s" onclick="pmLandClassView(\'prem_housing\')"><div class="pmRing2c">' + PM_CLASS.prem_housing.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الإسكان المتميز</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _cnt(['prem_housing']) + ' منطقة</div></div>'
+          + '<div class="pmCat" style="animation-delay:.15s,.6s" onclick="pmInvestorView()"><div class="pmRing2c">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">المستثمر الصغير</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">2 منطقة</div></div>';
+        e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + _pc + '</div>';
+        return;
+      }
       if (gk === 'g_land') { window.pmLandGrades(); return; }
       var html = PM_CLASS_ORDER.filter(function (c) { if (c === 'compounds' || c === 'other') return false; if (G.cls.indexOf(c) === -1) return false; return byC[c] && byC[c].length; }).map(function (c, i) {
         return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
