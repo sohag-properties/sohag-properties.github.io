@@ -18,7 +18,7 @@ window.PM_SHOW_ADJ = false;
     var _tm = _ctl ? setTimeout(function () { try { _ctl.abort(); } catch (e) { } }, (ms || 20000)) : null;
     function _clr() { if (_tm) { clearTimeout(_tm); _tm = null; } }
     return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), signal: _ctl ? _ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get' && d && d.zo) { pmShababAdd(d.zo); } if (fn === 'prem_map_get' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get_stage' && d && d.zo) { pmShababAdd(d.zo); } if (fn === 'prem_map_get_stage' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
       .then(function (v) { _clr(); return v; }, function (e) {
         _clr();
         if (e && (e.code || e.code === 'SESSION_LOST')) throw e;
@@ -72,7 +72,7 @@ window.PM_SHOW_ADJ = false;
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
-    window.__pmZL = rpcR('prem_zones_light', { p_token: tok }, 10000, 2).then(function (D) {
+    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 10000, 2).then(function (D) {
       var HN = (D && D.h) || {};
       var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
@@ -534,7 +534,7 @@ window.PM_SHOW_ADJ = false;
     pmReg(window.premMap);
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
-    rpcR('prem_map_get', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
+    rpcR('prem_map_get_stage', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
       if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
       var host = document.getElementById('premBody');
       if (host && !document.getElementById('pmMapFail')) { var box = document.createElement('div'); box.id = 'pmMapFail'; box.innerHTML = pmFail(e, 'premMap()'); host.insertBefore(box, host.firstChild); }
@@ -1845,7 +1845,7 @@ window.PM_SHOW_ADJ = false;
         return null;
       }).catch(function () {
         /* v230: المسار الاحتياطي بقى يجيب ٧٠ كيلو بدل ملف الخريطة الكامل ٢٫٤ ميجا (نفس اللي كان بيتبني منه: أسماء المناطق، عدد نقط كل اسم، دبابيس الكمبوندات، وسجلات الكمبوندات) */
-        rpc('prem_cmp_pts', { p_token: tok }).then(function (D) {
+        rpc('prem_cmp_pts_stage', { p_token: tok }).then(function (D) {
         window.pmZo = (D && D.zo) || []; window.pmBldg = (D && D.bldg) || {}; window.pmPts = (D && D.pts) || [];
         window.pmCmpMerge(D);
         window.pmCompoundsView();
