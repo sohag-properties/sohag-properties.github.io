@@ -1343,7 +1343,8 @@ window.PM_SHOW_ADJ = false;
     compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/><path d="M5.5 11h2M5.5 14h2M5.5 17h2M15.5 7h2M15.5 11h2M15.5 15h2"/><path d="M3 21h18"/></svg>', rt: 'كمبوند' },
     other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>', rt: '—' }
   };
-  var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'soc_build', 'soc_homes', 'family', 'prem_housing', 'investor', 'housing', 'homes', 'compounds', 'other'];
+  PM_CLASS.villas = { t: 'فيلات', d: 'فيلات ومجاورات الفيلات', ic: PM_CLASS.villas_srv.ic };
+  var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'villas', 'mid_srv', 'mid_unsrv', 'soc_build', 'soc_homes', 'family', 'prem_housing', 'investor', 'housing', 'homes', 'compounds', 'other'];
   function pmBldg(n, cls) { return cls === 'housing' || cls === 'soc_build' || /عمارة|عمارات|عماير/.test(n || ''); }
   function pmLandClass(n) {
     n = n || '';
@@ -1353,6 +1354,7 @@ window.PM_SHOW_ADJ = false;
     if (/^خدمات منطقة 127 فدان/.test(n)) return 'svc';
     if (/ - الحي الثامن( \(\d+\))?$/.test(n) && pmCatOf(n) === 'services') return 'svc';
     if (/بيت الوطن الحي الثامن - بلوك/.test(n)) return 'hidden';
+    if (/^فيلات/.test(n)) return 'villas';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
     if (/^إسكان عمارات$/.test(n)) return 'homes'; /* staging: إسكان عمارات ضمن منازل وبيوت (طلب المالك ٣ ديسمبر ٤:١٤ص) */
@@ -2063,6 +2065,33 @@ window.PM_SHOW_ADJ = false;
     }, 60);
   };
 
+  /* v280 (staging): تجميع كروت القسم الذهبي في أربع مجموعات — أراضي / منازل / فيلات / إسكان اجتماعي (طلب المالك ٨ ديسمبر) */
+  var PM_GROUPS = [
+    { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_CLASS.prime_plus.ic },
+    { k: 'g_home', t: 'المنازل', d: 'منازل وبيوت ومنازل الإسكان الاجتماعي', cls: ['homes', 'family', 'soc_homes', 'housing'], ic: PM_CLASS.homes.ic },
+    { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas', 'prem_housing'], ic: PM_CLASS.villas_srv.ic },
+    { k: 'g_soc', t: 'الإسكان الاجتماعي', d: 'عمارات ووحدات الإسكان الاجتماعي', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
+  ];
+  function pmGroupCards(byC) {
+    return PM_GROUPS.map(function (g, i) {
+      var n = 0; g.cls.forEach(function (c) { n += (byC[c] || []).length; });
+      return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmGroupView(\'' + g.k + '\')"><div class="pmRing2c">' + g.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + g.d + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+    }).join('');
+  }
+  window.pmGroupView = function (gk) {
+    pmReg(function () { window.pmGroupView(gk); });
+    window.premSnd('chime');
+    var G = PM_GROUPS.filter(function (g) { return g.k === gk; })[0]; if (!G) return;
+    shell('<div style="' + C + '"><div style="font-weight:900">' + G.t + '</div><div style="font-size:12px;color:#cbd5e1">' + G.d + '</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للمجموعات</button></div>', G.t);
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], byC = {}, seenN = {};
+      zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
+      var e = document.getElementById('pmZList'); if (!e) return;
+      var html = pmGroupCards(byC) + '</div>';
+    }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmGroupView'); });
+  };
   window.premCat = function (k) {
     pmReg(function () { window.premCat(k); });
     window.premSnd('chime');
