@@ -2233,13 +2233,34 @@ window.PM_SHOW_ADJ = false;
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
-      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: uniq(N(/127 فدان|الحي الثامن - بلوك/)).filter(function (z) { return !/^فيلات/.test(z.n) && !/الحي الثامن - بلوك [A-D] - قطعة/.test(z.n); }) }
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/)).filter(function (z) { return !/^فيلات/.test(z.n); }) }
     ];
   }
   function pmLandCardHtml(c, i) {
     var n = c.zs.length;
     return '<div class="pmCat" style="animation-delay:' + (i * 0.08) + 's,' + (i * 0.25) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
   }
+  /* v308: قرار المالك ٨ ديسمبر ١١:٥١م — «الحي الثامن كارت لوحده ومن الداخل كل تقسيم كارت». */
+  window.pmWatanHai = function () {
+    pmReg(function () { window.pmWatanHai(); });
+    window.premSnd('chime');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [];
+      shell('<div style="' + C + '"><div style="font-weight:900">أراضي بيت الوطن — الحي الثامن</div><div style="font-size:12px;color:#cbd5e1">كل تقسيم في كارت — افتح التقسيم تشوف قطعه على الخريطة</div></div>' +
+        '<div id="pmZList" style="margin-top:8px"></div>' +
+        '<div style="' + C + ';margin-top:9px"><button onclick="pmLandListView(\'watan\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'الحي الثامن');
+      var e = document.getElementById('pmZList'); if (!e) return;
+      var cards = ['A', 'B', 'C', 'D'].map(function (k, i) {
+        var nm = 'بيت الوطن الحي الثامن - بلوك ' + k;
+        var z = zo.filter(function (q) { return q.n === 'اراضي ' + nm; })[0] || zo.filter(function (q) { return q.n === nm; })[0];
+        if (!z) return '';
+        var cnt = (window.pmBldg || {})[nm] || 0;
+        var ar = z.a ? Math.round(z.a).toLocaleString('en-US') + ' م²' : '';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + nm + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">تقسيم ' + k + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt.toLocaleString('en-US') + ' قطعة' + (ar ? ' — ' + ar : '') + '</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + cards + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmWatanHai'); });
+  };
   window.pmLandListView = function (id) {
     pmReg(function () { window.pmLandListView(id); });
     window.premSnd('chime');
@@ -2253,6 +2274,12 @@ window.PM_SHOW_ADJ = false;
         '<div id="pmZList" style="margin-top:8px"></div>' +
         '<div style="' + C + ';margin-top:9px"><button onclick="pmLandBack(\'' + id + '\')" style="' + B2 + ';width:100%">رجوع</button></div>', title);
       var e = document.getElementById('pmZList'); if (!e) return;
+      var haiCard = '';
+      if (C0.hai) {
+        var _bt = ['A', 'B', 'C', 'D'], _tp = 0;
+        _bt.forEach(function (k) { _tp += ((window.pmBldg || {})['بيت الوطن الحي الثامن - بلوك ' + k] || 0); });
+        haiCard = '<div class="pmCat" style="animation-delay:.03s,.2s" onclick="pmWatanHai()"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الحي الثامن</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _bt.length + ' تقسيمات — ' + _tp.toLocaleString('en-US') + ' قطعة</div></div>';
+      }
       var cards = C0.zs.map(function (z, i) {
         var _zn = window.pmAreaName ? window.pmAreaName(z.n) : z.n;
         var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[_zn]) ? window.pmBldg[_zn] : 0);
@@ -2260,7 +2287,7 @@ window.PM_SHOW_ADJ = false;
         if (!cnt && z.a) soon = '<div style="font-size:11px;color:#93a7c2;margin-top:3px">مساحة المنطقة: ' + Math.round(z.a).toLocaleString('en-US') + ' م²</div>' + soon;
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt + ' قطعة</div>' + soon + '</div>';
       }).join('');
-      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + cards + '</div>';
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + haiCard + cards + '</div>';
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmLandListView'); });
   };
   window.premCat = function (k) {
