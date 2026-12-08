@@ -2098,7 +2098,7 @@ window.PM_SHOW_ADJ = false;
       if (gk === 'g_land') {
         var T = pmLandTable(zo), out = '', lastG = '';
         T.forEach(function (c, i) {
-          if (c.g !== lastG) { out += '<div style="font-size:13px;font-weight:900;color:#e6c36a;margin:12px 2px 6px">' + c.g + '</div>'; lastG = c.g; }
+          if (c.g !== lastG) { out += '<div style="grid-column:1/-1;font-size:13px;font-weight:900;color:#e6c36a;margin:12px 2px 6px">' + c.g + '</div>'; lastG = c.g; }
           out += pmLandCardHtml(c, i);
         });
         e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + out + '</div>';
