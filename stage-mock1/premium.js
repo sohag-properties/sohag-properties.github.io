@@ -1767,7 +1767,7 @@ window.PM_SHOW_ADJ = false;
     /* v225: صفحة الكمبوند بتحتاج سجل الكمبوند بس — من غير تحميل بيانات الخريطة الثقيلة */
     if (!(window.__premCMP && window.__premCMP.length)) {
       shell('<div style="' + C + '">جاري تحميل بيانات الكمبوند...</div>', 'كمبوند');
-      rpcR('prem_cmp', { p_token: tok }, 12000, 2).then(function (L) {
+      rpcR('prem_cmp_stage', { p_token: tok }, 12000, 2).then(function (L) {
         window.__premCMP = (L && L.cmp) || [];
         window.pmPts = window.pmPts || [];
         (window.__premCMP || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
@@ -1838,7 +1838,7 @@ window.PM_SHOW_ADJ = false;
     premCss(); pmHomeCss(); window.premSnd('chime');
     if (!window.pmZo) {
       shell(pmSkel(6), 'الكمبوندات');
-      rpc('prem_cmp', { p_token: tok }).then(function (L) {
+      rpc('prem_cmp_stage', { p_token: tok }).then(function (L) {
         window.pmZo = (L && L.zo) || []; window.pmBldg = {}; window.pmPts = [];
         ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
         window.pmCompoundsView();
