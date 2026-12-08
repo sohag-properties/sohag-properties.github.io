@@ -995,6 +995,9 @@
       pmCatCard(1, 'lands', 'الأراضي والإسكان', 'حسب التصنيف: فيلات، متوسط<br>عمارات، منازل، كمبوندات') +
       /* مخفي مؤقتاً لحد ما مزامنة الخريطة تخلص: المولات والخدمات والحدائق (البيانات موجودة وما اتمسحتش) */
       /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر ٣:٤٥م) */
+      /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر ٣:٤٥م) */
+      '<div class="pmCat" style="animation-delay:.34s,.9s" onclick="pmWatanHai()"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">بيت الوطن — الحي الثامن</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">الأحياء والتقسيمات وأعداد القطع</div></div>' +
+      '<div class="pmCat" style="animation-delay:.42s,1s" onclick="pmGroupView(\'g_soc\')"><div class="pmRing2c">' + PM_IC.dev + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">وحدات الإسكان</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">الإسكان الاجتماعي بأقسامه</div></div>' +
       '<div class="pmCat" style="animation-delay:.26s,.8s" onclick="pmCompoundsView()"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الكمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
@@ -1027,7 +1030,9 @@
     compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: PM_IC.gate, rt: 'كمبوند' },
     other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>', rt: '—' }
   };
-  var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'soc_build', 'soc_homes', 'family', 'prem_housing', 'investor', 'housing', 'homes', 'compounds', 'other'];
+  /* v319: صنف الفيلات + كروت مجاورات الفيلات الستة (من الستيدج v310) */
+  PM_CLASS.villas = { t: 'فيلات', d: 'فيلات ومجاورات الفيلات', ic: PM_CLASS.villas_srv.ic, rt: 'فيلات' };
+  var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'villas', 'mid_srv', 'mid_unsrv', 'soc_build', 'soc_homes', 'family', 'prem_housing', 'investor', 'housing', 'homes', 'compounds', 'other'];
   function pmBldg(n, cls) { return cls === 'housing' || cls === 'soc_build' || /عمارة|عمارات|عماير/.test(n || ''); }
   function pmLandClass(n) {
     n = n || '';
@@ -1036,6 +1041,7 @@
     if (/^منطقة الـ 127 فدان$/.test(n)) return 'prime_plus';
     if (/^خدمات منطقة 127 فدان/.test(n)) return 'svc';
     if (/ - الحي الثامن( \(\d+\))?$/.test(n) && pmCatOf(n) === 'services') return 'svc';
+    if (/^فيلات/.test(n)) return 'villas';
     if (/بيت الوطن الحي الثامن - بلوك/.test(n)) return 'hidden';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
@@ -1073,6 +1079,11 @@
     var zo = window.pmZo || [];
     var M = PM_CLASS[c];
     var zones = zo.filter(function (z) { return pmCatOf(z.n) === 'lands' && pmLandClass(z.n) === c; });
+    var PM_VILLA_COPIES = ['مجاورة 3', 'مجاورة 6', 'مجاورة 7', 'مجاورة 8', 'مجاورة 9', 'مجاورة 10'];
+    if (c === 'villas') {
+      var _hv = {}; zones.forEach(function (z) { _hv[z.n] = 1; });
+      PM_VILLA_COPIES.forEach(function (nm) { if (_hv[nm]) return; var zz = zo.filter(function (z) { return z.n === nm; })[0]; if (zz) { zones.push(zz); _hv[nm] = 1; } });
+    }
     if (c === 'soc_build') {
       var ORD = ['عمارات الإسكان القومي - الحي الأول', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عماير عثمان', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عمارات الشرطة', 'عماير الشريف', 'عماير البندق', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'مجاورة 36', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر'];
       zones.sort(function (a, b) { var ia = ORD.indexOf(a.n), ib = ORD.indexOf(b.n); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
@@ -1082,6 +1093,7 @@
       window.PM_VIEW_LABEL = { 'عمارات الإسكان القومي - الحي الأول': 'إسكان قومي', 'عمارات القاهرة إسكان اجتماعي - الحي الأول': 'عماير القاهرة', 'عمارات عثمان - الحي الأول': 'عثمان', 'عماير عثمان': 'عثمان', 'عمارات الشرطة': 'الشرطة', 'عماير الشريف': 'الشريف', 'عماير البندق': 'البندق', 'منطقة 138 عمارة': '138 عمارة', 'منطقة الـ 50 عمارة': 'الـ50 عمارة', 'منطقة 41 عمارة': '41 عمارة', 'مجاورة 36': 'مجاورة 36' };
     } else {
       window.PM_VIEW_LABEL = null;
+      if (c === 'villas') { window.PM_VIEW_LABEL = {}; PM_VILLA_COPIES.forEach(function (nm) { window.PM_VIEW_LABEL[nm] = 'فيلات ' + nm; }); }
     }
     var body = '';
     if (c === 'soc_homes') {
@@ -1634,6 +1646,235 @@
     }, 60);
   };
 
+  /* v319: شجرتا بيت الوطن ووحدات الإسكان — مسار منفصل، لا يمس تصنيفات اللايف */
+  var PM_GROUPS_TREE = [
+    { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_IC.land },
+    { k: 'g_home', t: 'المنازل', d: 'منازل وبيوت ومنازل الإسكان الاجتماعي', cls: ['homes', 'family', 'soc_homes', 'housing'], ic: PM_CLASS.homes.ic },
+    { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas', 'prem_housing'], ic: PM_CLASS.villas_srv.ic },
+    { k: 'g_soc', t: 'وحدات الإسكان', d: 'الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
+  ];
+  function pmGroupCards(byC) {
+    return PM_GROUPS_TREE.map(function (g, i) {
+      var n = 0; g.cls.forEach(function (c) { n += (byC[c] || []).length; });
+      return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmGroupView(\'' + g.k + '\')"><div class="pmRing2c">' + g.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + g.d + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+    }).join('');
+  }
+  /* v295: شجرة الأراضي ٣ مستويات — تصنيف ← قسم (مرفق/غير مرفق) ← مناطق ← القطعة على الخريطة (طلب المالك ٨ ديسمبر ١٠:٥٧م) */
+  var PM_LAND_GRADE_OF = { t1s: 'أكثر تميّزاً', t1u: 'أكثر تميّزاً', t2s: 'متميّزة', t2u: 'متميّزة', t3s: 'متوسّط', t3u: 'متوسّط' };
+  window.pmLandBack = function (id) {
+    var g = PM_LAND_GRADE_OF[id];
+    if (g) { window.pmLandGrade(g); return; }
+    window.pmLandGrades();
+  };
+  window.pmLandGrades = function () {
+    pmReg(function () { window.pmLandGrades(); });
+    window.premSnd('chime');
+    shell('<div style="' + C + '"><div style="font-weight:900">الأراضي</div><div style="font-size:12px;color:#cbd5e1">اختار التصنيف — جوه كل تصنيف أقسامه (مرفق / غير مرفق)</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الأراضي');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], T = pmLandTable(zo), e = document.getElementById('pmZList'); if (!e) return;
+      var grades = ['أكثر تميّزاً', 'متميّزة', 'متوسّط', 'أراضي بيت الوطن'];
+      var html = grades.map(function (g, i) {
+        var rows = T.filter(function (c) { return c.g === g; }), seen = {}, n = 0;
+        rows.forEach(function (c) { c.zs.forEach(function (z) { if (seen[z.n]) return; seen[z.n] = 1; n++; }); });
+        var sub = rows.length > 1 ? ('أقسامه: ' + rows.map(function (c) { return c.t; }).join(' + ')) : 'كل اسم منطقة/قطعة في كارت لوحده';
+        if (g === 'متوسّط') sub += ' — الأرض بنظامين: الاجتماعي والمتوسط';
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandGrade(\'' + g + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + sub + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px;align-items:stretch">' + html + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrades'); });
+  };
+  window.pmLandGrade = function (g) {
+    pmReg(function () { window.pmLandGrade(g); });
+    window.premSnd('chime');
+    if (g === 'أراضي بيت الوطن') { window.pmLandListView('watan'); return; }
+    shell('<div style="' + C + '"><div style="font-weight:900">' + g + '</div><div style="font-size:12px;color:#cbd5e1">أقسام التصنيف — مرفق وغير مرفق</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="pmLandGrades()" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', g);
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], T = pmLandTable(zo).filter(function (c) { return c.g === g; }), e = document.getElementById('pmZList'); if (!e) return;
+      var html = T.map(function (c, i) {
+        var pieces = 0; c.zs.forEach(function (z) { pieces += (window.pmBldg && window.pmBldg[z.n]) ? window.pmBldg[z.n] : 0; });
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:16px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + c.zs.length + ' منطقة — ' + pieces + ' قطعة</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrade'); });
+  };
+  /* v296: مولات تجارية — شريط المطار التجاري أول عنصر (قرار المالك ٨ ديسمبر ١١:٠٦م) */
+  function pmMallZones(zo) {
+    var seen = {}, out = [];
+    zo.forEach(function (z) {
+      var g = pmGroupOf(z.n);
+      if (g !== 'malls' && g !== 'malls_future') return;
+      if (seen[z.n]) return; seen[z.n] = 1; out.push(z);
+    });
+    out.sort(function (a, b) {
+      var A = /شريط المطار التجاري/.test(a.n) ? 0 : 1, B = /شريط المطار التجاري/.test(b.n) ? 0 : 1;
+      return A - B;
+    });
+    return out;
+  }
+  window.pmMallsView = function () {
+    pmReg(function () { window.pmMallsView(); });
+    window.premSnd('chime');
+    shell('<div style="' + C + '"><div style="font-weight:900">مولات تجارية</div><div style="font-size:12px;color:#cbd5e1">المولات والشرائط التجارية — المساحات من الكاد</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'مولات تجارية');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], e = document.getElementById('pmZList'); if (!e) return;
+      var list = pmMallZones(zo);
+      var html = list.map(function (z, i) {
+        var a = z.a ? (Math.round(z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
+        var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
+  };
+  /* v301: القسم الحقيقي للمنطقة من شجرة الأراضي (مرفق / غير مرفق) — عشان وصف المنطقة على الخريطة مايخالفش الكارت اللي المستخدم دخل منه */
+  window.pmZoneSection = function (n) {
+    try {
+      var zo = window.pmZo || []; if (!zo.length) return null;
+      var T = pmLandTable(zo);
+      for (var i = 0; i < T.length; i++) {
+        if (T[i].zs.some(function (z) { return z.n === n; })) return { g: T[i].g, t: T[i].t };
+      }
+    } catch (e) { }
+    return null;
+  };
+  /* v311: الاسمين الجديدين — القديم بقى «المستثمر الصغير» والجديد بقى «شريط المستثمر الصغير» (أسماء العرض بس، الداتا زي ما هي) */
+  window.pmInvestorView = function () {
+    pmReg(window.pmInvestorView);
+    window.premSnd('chime');
+    var zo = window.pmZo || [];
+    var L = [{ t: 'المستثمر الصغير', zn: 'المستثمر الصغير القديم' }, { t: 'شريط المستثمر الصغير', zn: 'المستثمر الصغير الجديد' }];
+    shell('<div style="' + C + '"><div style="font-weight:900">وحدات الإسكان — المستثمر الصغير</div><div style="font-size:12px;color:#cbd5e1">كارتين: القديم والجديد (الأسماء في الداتا زي ما هي)</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"></div>' +
+      '<div style="' + C + ';margin-top:9px"><button onclick="pmGroupView(\'g_soc\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'المستثمر الصغير');
+    var e = document.getElementById('pmZList'); if (!e) return;
+    e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + L.map(function (h, i) {
+      var zz = zo.filter(function (z) { return z.n === h.zn; })[0];
+      var cnt = (window.pmBldg || {})[h.zn] || 0;
+      var oc = zz ? ('premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')') : ('premGoZone(0,\'' + h.zn + '\')');
+      return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.06).toFixed(2) + 's,.6s" onclick="' + oc + '"><div class="pmRing2c">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + h.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + (cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : 'مساحة غير محسوبة') + '</div></div>';
+    }).join('') + '</div>';
+  };
+  window.pmGroupView = function (gk) {
+    pmReg(function () { window.pmGroupView(gk); });
+    window.premSnd('chime');
+    var G = PM_GROUPS_TREE.filter(function (g) { return g.k === gk; })[0]; if (!G) return;
+    shell('<div style="' + C + '"><div style="font-weight:900">' + G.t + '</div><div style="font-size:12px;color:#cbd5e1">' + G.d + '</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', G.t);
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], byC = {}, seenN = {};
+      zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
+      var e = document.getElementById('pmZList'); if (!e) return;
+      /* v311: قرار المالك ٨ ديسمبر ١١:٥٨م — «وحدات الإسكان» كارت أب: الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير (كارتين) */
+      if (gk === 'g_soc') {
+        var _cnt = function (cls) { var n = 0; cls.forEach(function (c) { n += (byC[c] || []).length; }); return n; };
+        var _pc = ''
+          + '<div class="pmCat" style="animation-delay:.05s,.5s" onclick="pmLandClassView(\'soc_build\')"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الإسكان الاجتماعي</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _cnt(['soc_build']) + ' منطقة</div></div>'
+          + '<div class="pmCat" style="animation-delay:.1s,.55s" onclick="pmLandClassView(\'prem_housing\')"><div class="pmRing2c">' + PM_CLASS.prem_housing.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الإسكان المتميز</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _cnt(['prem_housing']) + ' منطقة</div></div>'
+          + '<div class="pmCat" style="animation-delay:.15s,.6s" onclick="pmInvestorView()"><div class="pmRing2c">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">المستثمر الصغير</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">2 منطقة</div></div>';
+        e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + _pc + '</div>';
+        return;
+      }
+      if (gk === 'g_land') { window.pmLandGrades(); return; }
+      var html = PM_CLASS_ORDER.filter(function (c) { if (c === 'compounds' || c === 'other') return false; if (G.cls.indexOf(c) === -1) return false; return byC[c] && byC[c].length; }).map(function (c, i) {
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + html + '</div>';
+    }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmGroupView'); });
+  };
+  /* فلاج إظهار كارت «الخريطة المتقدمة» في شاشة الأراضي — اتخفي ٨ ديسمبر بطلب المالك، الكود والصفحة موجودين زي ما هما */
+  var PM_SHOW_ADV_MAP = false;
+  /* v281 (staging): شجرة الأراضي بتقسيم المالك ٨ ديسمبر — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق + أراضي بيت الوطن */
+  /* v307: أسماء zo جاية بسابقة «اراضي » بينما شجرة القطع/المناطق من غيرها (بيت الوطن الحي الثامن A-D) —
+     النتيجة كانت كارت البلوك يقول «٠ قطعة» والخريطة تطلع «مفيش مخطط مسجّل». الدالة بترجّع الاسم المطابق للمناطق. */
+  window.pmAreaName = function (n) {
+    try {
+      var s0 = String(n || ''), t = s0.replace(/^\s*(?:ا|أ|إ)راضي\s+/, '');
+      if (t === s0) return s0;
+      if ((window.pmBldg || {})[t]) return t;
+      var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
+      if (A.some(function (x) { return x.name === t; })) return t;
+    } catch (e0) { }
+    return n;
+  };
+  function pmLandTable(zo) {
+    var byNum = {};
+    zo.forEach(function (z) { var m = /^مجاورة (\d+)$/.exec(z.n); if (m) byNum[+m[1]] = z; });
+    function nums(a) { return a.map(function (n) { return byNum[n]; }).filter(Boolean); }
+    function N(re) { return zo.filter(function (z) { return re.test(z.n); }); }
+    /* عدّ الاسم مرة واحدة: الداتا فيها صفوف مكررة بنفس الاسم (النخيل ٥، شريط المطار ٢، شريط المطار التجاري ٣) */
+    function uniq(a) { var seenU = {}, outU = []; a.forEach(function (z) { if (!z || seenU[z.n]) return; seenU[z.n] = 1; outU.push(z); }); return outU; }
+    return [
+      { id: 't1s', g: 'أكثر تميّزاً', t: 'مرفق', d: 'منطقة النخيل', zs: uniq(N(/^منطقة النخيل$/) ) },
+      { id: 't1u', g: 'أكثر تميّزاً', t: 'غير مرفق', d: 'مجاورات ١٨–٢١', zs: uniq(nums([18, 19, 20, 21]) ) },
+      { id: 't2s', g: 'متميّزة', t: 'مرفق', d: 'مجاورات ٣، ٦–١٠ + ٢١٤ فدان + شريط المطار', zs: uniq(nums([3, 6, 7, 8, 9, 10]).concat(N(/^214 فدان/)).concat(N(/^شريط المطار$/)) ) },
+      { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
+      { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
+      { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/)).filter(function (z) { return !/^فيلات/.test(z.n); }) }
+    ];
+  }
+  function pmLandCardHtml(c, i) {
+    var n = c.zs.length;
+    return '<div class="pmCat" style="animation-delay:' + (i * 0.08) + 's,' + (i * 0.25) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+  }
+  /* v308: قرار المالك ٨ ديسمبر ١١:٥١م — «الحي الثامن كارت لوحده ومن الداخل كل تقسيم كارت». */
+  window.pmWatanHai = function () {
+    pmReg(function () { window.pmWatanHai(); });
+    window.premSnd('chime');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [];
+      shell('<div style="' + C + '"><div style="font-weight:900">أراضي بيت الوطن — الحي الثامن</div><div style="font-size:12px;color:#cbd5e1">كل تقسيم في كارت — افتح التقسيم تشوف قطعه على الخريطة</div></div>' +
+        '<div id="pmZList" style="margin-top:8px"></div>' +
+        '<div style="' + C + ';margin-top:9px"><button onclick="pmLandListView(\'watan\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'الحي الثامن');
+      var e = document.getElementById('pmZList'); if (!e) return;
+      var cards = ['A', 'B', 'C', 'D'].map(function (k, i) {
+        var nm = 'بيت الوطن الحي الثامن - بلوك ' + k;
+        var z = zo.filter(function (q) { return q.n === 'اراضي ' + nm; })[0] || zo.filter(function (q) { return q.n === nm; })[0];
+        if (!z) return '';
+        var cnt = (window.pmBldg || {})[nm] || 0;
+        var ar = z.a ? Math.round(z.a).toLocaleString('en-US') + ' م²' : '';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + nm + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">تقسيم ' + k + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt.toLocaleString('en-US') + ' قطعة' + (ar ? ' — ' + ar : '') + '</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + cards + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmWatanHai'); });
+  };
+  window.pmLandListView = function (id) {
+    pmReg(function () { window.pmLandListView(id); });
+    window.premSnd('chime');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [];
+      var T = pmLandTable(zo), C0 = T.filter(function (x) { return x.id === id; })[0];
+      if (!C0) return;
+      var title = C0.g + (C0.t ? ' — ' + C0.t : '');
+      var sysNote = (C0.g === 'متوسّط') ? '<div style="font-size:11.5px;color:#e6c36a;margin-top:4px">الأرض بنظامين: الاجتماعي والمتوسط</div>' : '';
+      shell('<div style="' + C + '"><div style="font-weight:900">' + title + '</div><div style="font-size:12px;color:#cbd5e1">' + C0.d + '</div>' + sysNote + '</div>' +
+        '<div id="pmZList" style="margin-top:8px"></div>' +
+        '<div style="' + C + ';margin-top:9px"><button onclick="pmLandBack(\'' + id + '\')" style="' + B2 + ';width:100%">رجوع</button></div>', title);
+      var e = document.getElementById('pmZList'); if (!e) return;
+      var haiCard = '';
+      if (C0.hai) {
+        var _bt = ['A', 'B', 'C', 'D'], _tp = 0;
+        _bt.forEach(function (k) { _tp += ((window.pmBldg || {})['بيت الوطن الحي الثامن - بلوك ' + k] || 0); });
+        haiCard = '<div class="pmCat" style="animation-delay:.03s,.2s" onclick="pmWatanHai()"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الحي الثامن</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _bt.length + ' تقسيمات — ' + _tp.toLocaleString('en-US') + ' قطعة</div></div>';
+      }
+      var cards = C0.zs.map(function (z, i) {
+        var _zn = window.pmAreaName ? window.pmAreaName(z.n) : z.n;
+        var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[_zn]) ? window.pmBldg[_zn] : 0);
+        var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
+        /* v309: مفيش سطر «٠ قطعة» — المنطقة اللي مالهاش قطع تتكتب بمساحتها بس */
+        var cntTxt = cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : (z.a ? ('مساحة المنطقة: ' + Math.round(z.a).toLocaleString('en-US') + ' م²') : '');
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + haiCard + cards + '</div>';
+    }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmLandListView'); });
+  };
   window.premCat = function (k) {
     pmReg(function () { window.premCat(k); });
     window.premSnd('chime');
