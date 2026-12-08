@@ -1308,21 +1308,28 @@ window.PM_SHOW_ADJ = false;
     premCss(); pmHomeCss();
     shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px">أقسام الخدمات الذهبية</div><div style="font-size:12px;color:#cbd5e1">اختار القسم — كل مكان في المدينة له بيت</div></div>' +
       '<div style="display:grid;grid-template-columns:1fr;gap:11px;margin-top:10px">' +
-      pmCatCard(1, 'lands', 'الأراضي والإسكان', 'حسب التصنيف: فيلات، متوسط<br>عمارات، منازل، كمبوندات') +
+      '<div class="pmCat" onclick="pmGroupView(\'g_land\')" style="animation-delay:0.09s,.8s"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">أراضي</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قطع أراضي — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق</div><div id="pmCnt-lands" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmGroupView(\'g_villa\')" style="animation-delay:0.18s,.8s"><div class="pmRing2c">' + PM_CLASS.villas_srv.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">فيلات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">فيلات ومشروعات الفيلات</div><div id="pmCnt-villa" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmGroupView(\'g_home\')" style="animation-delay:0.27s,.8s"><div class="pmRing2c">' + PM_CLASS.homes.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">منازل</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">منازل وبيوت ومنازل الإسكان الاجتماعي</div><div id="pmCnt-home" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmGroupView(\'g_soc\')" style="animation-delay:0.36s,.8s"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">وحدات سكنية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">عمارات ووحدات الإسكان الاجتماعي — مجاورة ٣٦ وغيرها</div><div id="pmCnt-soc" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmCompoundsView()" style="animation-delay:0.44999999999999996s,.8s"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">كمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" style="animation-delay:0.54s,.8s;opacity:.7;cursor:default"><div class="pmRing2c">' + "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e8c658\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h16l-1.2 12H5.2z\"/><path d=\"M8 8V6a4 4 0 018 0v2\"/><path d=\"M9 12h6\"/></svg>" + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">مولات تجارية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قيد التجهيز — جاري التحديث</div><div id="pmCnt-malls" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       /* مخفي مؤقتاً لحد ما مزامنة الخريطة تخلص: المولات والخدمات والحدائق (البيانات موجودة وما اتمسحتش) */
       /* قسم الكمبوندات — قسم مستقل (طلب المالك ٣ ديسمبر ٣:٤٥م) */
-      '<div class="pmCat" style="animation-delay:.26s,.8s" onclick="pmCompoundsView()"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الكمبوندات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">المجمعات السكنية المغلقة — أسماء ومساحات رسمية</div><div id="pmCnt-compounds" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '</div>' +
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
     pmZonesLight().then(function (D) {
       var zo = (D && D.zo) || [];
-      ['lands'].forEach(function (k) {
-        var e = document.getElementById('pmCnt-' + k); if (!e) return;
-        var sn = {}; zo.forEach(function (z) { if (pmCatOf(z.n) === k) sn[z.n] = 1; });
-        e.textContent = Object.keys(sn).length + ' منطقة';
-      });
-      var ce = document.getElementById('pmCnt-compounds');
-      if (ce) { var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); ce.textContent = Object.keys(cs).length + ' كمبوند'; }
+      var seenC = {}, byCC = {};
+      zo.forEach(function (z) { if (pmCatOf(z.n) !== 'lands' || seenC[z.n]) return; seenC[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byCC[c] = byCC[c] || []).push(z); });
+      var setCnt = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
+      var grpCnt = function (cls) { var n = 0; cls.forEach(function (c) { n += (byCC[c] || []).length; }); return n; };
+      setCnt('pmCnt-lands', grpCnt(['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor']) + ' منطقة');
+      setCnt('pmCnt-villa', grpCnt(['villas', 'prem_housing']) + ' منطقة');
+      setCnt('pmCnt-home', grpCnt(['homes', 'family', 'soc_homes', 'housing']) + ' منطقة');
+      setCnt('pmCnt-soc', grpCnt(['soc_build']) + ' منطقة');
+      var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); setCnt('pmCnt-compounds', Object.keys(cs).length + ' كمبوند');
+      setCnt('pmCnt-malls', 'جاري التحديث');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
   };
   var PM_CLASS = {
@@ -2083,7 +2090,7 @@ window.PM_SHOW_ADJ = false;
     var G = PM_GROUPS.filter(function (g) { return g.k === gk; })[0]; if (!G) return;
     shell('<div style="' + C + '"><div style="font-weight:900">' + G.t + '</div><div style="font-size:12px;color:#cbd5e1">' + G.d + '</div></div>' +
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
-      '<div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للمجموعات</button></div>', G.t);
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', G.t);
     pmZonesLight().then(function (D) {
       var zo = (D && D.zo) || [], byC = {}, seenN = {};
       zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
