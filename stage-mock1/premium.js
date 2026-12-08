@@ -1289,6 +1289,11 @@ window.PM_SHOW_ADJ = false;
   }
   var PM_IC = {
     lands: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>',
+    land: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="2.2"/></svg>',
+    shop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.2 11H5.2z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9"/><path d="M9 13h6"/></svg>',
+    gate: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11l3-2 3 2v10"/><path d="M15 21V11l3-2 3 2v10"/><path d="M9 21V9l3-2 3 2v12"/><path d="M2 21h20"/></svg>',
+    dev: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="1"/><path d="M8 7V3h8v4"/><path d="M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
+    svc: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16"/><path d="M6.5 17.5a5.5 5.5 0 0 1 11 0"/><path d="M12 8.5V7"/><circle cx="12" cy="5.6" r="1.1"/></svg>',
     map: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10a6.5 6.5 0 0 1 13 0c0 4.6-6.5 10-6.5 10z"/><circle cx="12" cy="10.5" r="2.4"/></svg>',
   };
   function pmCatCard(n, k, t, d) { return '<div class="pmCat" style="animation-delay:' + (n * 0.13) + 's,' + (n * 0.4) + 's" onclick="premCat(\'' + k + '\')"><div class="pmRing2c">' + PM_IC[k] + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + t + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + d + '</div><div id="pmCnt-' + k + '" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>'; }
@@ -1327,7 +1332,7 @@ window.PM_SHOW_ADJ = false;
     premCss(); pmHomeCss();
     shell('<div style="' + C + '"><div style="font-weight:900;margin-bottom:2px">أقسام الخدمات الذهبية</div><div style="font-size:12px;color:#cbd5e1">اختار القسم — كل مكان في المدينة له بيت</div></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px;align-items:stretch">' +
-      '<div class="pmCat" onclick="pmGroupView(\'g_land\')" style="animation-delay:0.09s,.8s"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">أراضي</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قطع أراضي — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق</div><div id="pmCnt-lands" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
+      '<div class="pmCat" onclick="pmGroupView(\'g_land\')" style="animation-delay:0.09s,.8s"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">أراضي</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">قطع أراضي — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق</div><div id="pmCnt-lands" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmGroupView(\'g_villa\')" style="animation-delay:0.18s,.8s"><div class="pmRing2c">' + PM_CLASS.villas_srv.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">فيلات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">فيلات ومشروعات الفيلات</div><div id="pmCnt-villa" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmGroupView(\'g_home\')" style="animation-delay:0.27s,.8s"><div class="pmRing2c">' + PM_CLASS.homes.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">منازل</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">منازل وبيوت ومنازل الإسكان الاجتماعي</div><div id="pmCnt-home" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
       '<div class="pmCat" onclick="pmGroupView(\'g_soc\')" style="animation-delay:0.36s,.8s"><div class="pmRing2c">' + PM_CLASS.soc_build.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">وحدات الإسكان</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير — مجاورة ٣٦ وغيرها</div><div id="pmCnt-soc" style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">...</div></div>' +
@@ -1353,7 +1358,7 @@ window.PM_SHOW_ADJ = false;
   };
   var PM_CLASS = {
     hidden: { t: '', d: '', ic: '', rt: '' },
-    svc: { t: 'خدمات', d: '', ic: '', rt: '' },
+    svc: { t: 'خدمات', d: '', ic: PM_IC.svc, rt: '' },
     prime_plus: { t: 'أراضي أكثر تميزًا — غير مرفقة', d: 'مجاورات ١٨، ١٩، ٢٠، ٢١', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزًا غير مرفقة' },
     villas_srv: { t: 'أراضي مميزة — مرفقة', d: 'مجاورات ٣، ٦، ٧، ٨، ٩، ١٠', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'مميزة مرفقة' },
     villas_unsrv: { t: 'أراضي مميزة — غير مرفقة', d: 'مجاورات ١١–١٧ و٣٧–٤٤', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'غير مرفقة' },
@@ -1366,7 +1371,7 @@ window.PM_SHOW_ADJ = false;
     investor: { t: 'المستثمر الصغير', d: 'قطع المستثمر الصغير', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>', rt: 'مستثمر صغير' },
     housing: { t: 'وحدات سكنية أخرى', d: 'عمارات الإسكان والمستثمر', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10 21v-3h4v3"/></svg>', rt: 'وحدات سكنية' },
     homes: { t: 'منازل وبيوت', d: 'ابني بيتك، إسكان عمارات، الاقتصادي المتميز', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M12 19v-5"/><path d="M9 19h6"/></svg>', rt: 'منازل وبيوت' },
-    compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/><path d="M5.5 11h2M5.5 14h2M5.5 17h2M15.5 7h2M15.5 11h2M15.5 15h2"/><path d="M3 21h18"/></svg>', rt: 'كمبوند' },
+    compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: PM_IC.gate, rt: 'كمبوند' },
     other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>', rt: '—' }
   };
   PM_CLASS.villas = { t: 'فيلات', d: 'فيلات ومجاورات الفيلات', ic: PM_CLASS.villas_srv.ic, rt: 'فيلات' };
@@ -1665,7 +1670,10 @@ window.PM_SHOW_ADJ = false;
       }
       var _ph = zPhotoHead(z.n);
       var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
-      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + PM_CLASS[_cl].ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+      var _ttl = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n;
+      var _ic = (/^(prime_plus|villas_srv|villas_unsrv|mid_srv|mid_unsrv|investor)$/.test(_cl)) ? PM_IC.land : PM_CLASS[_cl].ic;
+      if (/^فيلات/.test(_ttl)) _ic = PM_CLASS.villas.ic;
+      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + _ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(_ttl) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
@@ -2101,7 +2109,7 @@ window.PM_SHOW_ADJ = false;
 
   /* v280 (staging): تجميع كروت القسم الذهبي في أربع مجموعات — أراضي / منازل / فيلات / إسكان اجتماعي (طلب المالك ٨ ديسمبر) */
   var PM_GROUPS = [
-    { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_CLASS.prime_plus.ic },
+    { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_IC.land },
     { k: 'g_home', t: 'المنازل', d: 'منازل وبيوت ومنازل الإسكان الاجتماعي', cls: ['homes', 'family', 'soc_homes', 'housing'], ic: PM_CLASS.homes.ic },
     { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas', 'prem_housing'], ic: PM_CLASS.villas_srv.ic },
     { k: 'g_soc', t: 'وحدات الإسكان', d: 'الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
@@ -2133,7 +2141,7 @@ window.PM_SHOW_ADJ = false;
         rows.forEach(function (c) { c.zs.forEach(function (z) { if (seen[z.n]) return; seen[z.n] = 1; n++; }); });
         var sub = rows.length > 1 ? ('أقسامه: ' + rows.map(function (c) { return c.t; }).join(' + ')) : 'كل اسم منطقة/قطعة في كارت لوحده';
         if (g === 'متوسّط') sub += ' — الأرض بنظامين: الاجتماعي والمتوسط';
-        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandGrade(\'' + g + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + sub + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandGrade(\'' + g + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + sub + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px;align-items:stretch">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrades'); });
@@ -2149,7 +2157,7 @@ window.PM_SHOW_ADJ = false;
       var zo = (D && D.zo) || [], T = pmLandTable(zo).filter(function (c) { return c.g === g; }), e = document.getElementById('pmZList'); if (!e) return;
       var html = T.map(function (c, i) {
         var pieces = 0; c.zs.forEach(function (z) { pieces += (window.pmBldg && window.pmBldg[z.n]) ? window.pmBldg[z.n] : 0; });
-        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:16px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + c.zs.length + ' منطقة — ' + pieces + ' قطعة</div></div>';
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:16px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + c.zs.length + ' منطقة — ' + pieces + ' قطعة</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrade'); });
@@ -2180,7 +2188,7 @@ window.PM_SHOW_ADJ = false;
       var html = list.map(function (z, i) {
         var a = z.a ? (Math.round(z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
         var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
-        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div></div>';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
@@ -2275,7 +2283,7 @@ window.PM_SHOW_ADJ = false;
   }
   function pmLandCardHtml(c, i) {
     var n = c.zs.length;
-    return '<div class="pmCat" style="animation-delay:' + (i * 0.08) + 's,' + (i * 0.25) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+    return '<div class="pmCat" style="animation-delay:' + (i * 0.08) + 's,' + (i * 0.25) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
   }
   /* v308: قرار المالك ٨ ديسمبر ١١:٥١م — «الحي الثامن كارت لوحده ومن الداخل كل تقسيم كارت». */
   window.pmWatanHai = function () {
@@ -2293,7 +2301,7 @@ window.PM_SHOW_ADJ = false;
         if (!z) return '';
         var cnt = (window.pmBldg || {})[nm] || 0;
         var ar = z.a ? Math.round(z.a).toLocaleString('en-US') + ' م²' : '';
-        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + nm + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">تقسيم ' + k + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt.toLocaleString('en-US') + ' قطعة' + (ar ? ' — ' + ar : '') + '</div></div>';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + nm + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">تقسيم ' + k + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt.toLocaleString('en-US') + ' قطعة' + (ar ? ' — ' + ar : '') + '</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + cards + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmWatanHai'); });
@@ -2315,7 +2323,7 @@ window.PM_SHOW_ADJ = false;
       if (C0.hai) {
         var _bt = ['A', 'B', 'C', 'D'], _tp = 0;
         _bt.forEach(function (k) { _tp += ((window.pmBldg || {})['بيت الوطن الحي الثامن - بلوك ' + k] || 0); });
-        haiCard = '<div class="pmCat" style="animation-delay:.03s,.2s" onclick="pmWatanHai()"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الحي الثامن</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _bt.length + ' تقسيمات — ' + _tp.toLocaleString('en-US') + ' قطعة</div></div>';
+        haiCard = '<div class="pmCat" style="animation-delay:.03s,.2s" onclick="pmWatanHai()"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">الحي الثامن</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + _bt.length + ' تقسيمات — ' + _tp.toLocaleString('en-US') + ' قطعة</div></div>';
       }
       var cards = C0.zs.map(function (z, i) {
         var _zn = window.pmAreaName ? window.pmAreaName(z.n) : z.n;
@@ -2323,7 +2331,7 @@ window.PM_SHOW_ADJ = false;
         var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
         /* v309: مفيش سطر «٠ قطعة» — المنطقة اللي مالهاش قطع تتكتب بمساحتها بس */
         var cntTxt = cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : (z.a ? ('مساحة المنطقة: ' + Math.round(z.a).toLocaleString('en-US') + ' م²') : '');
-        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + haiCard + cards + '</div>';
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmLandListView'); });
