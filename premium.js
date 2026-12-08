@@ -82,6 +82,9 @@
   window.premClose = function () { var m = root(); if (m.classList.contains('hidden')) return; window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; var sq = window.__pmCloseSeq; window.premSnd('gateclose'); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:10002;pointer-events:none;display:flex;transition:opacity .3s'; d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorLIn .6s cubic-bezier(.7,0,.3,1) forwards"></div>' + '<div style="flex:1;background:linear-gradient(255deg,#0d1a30,#16294a);border-right:2px solid #e6c36a;animation:pmDoorRIn .6s cubic-bezier(.7,0,.3,1) forwards"></div>'; document.body.appendChild(d); setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 320); if (window.__pmCloseSeq === sq) { m.classList.add('hidden'); document.body.style.overflow = ''; } }, 620); };
   /* زر الرجوع في أندرويد: يرجع شاشة واحدة داخل بريميوم، وميخرجش من التطبيق غير من الجذر */
   var pmStack = [], pmNavSilent = false;
+  /* v318: أسماء العرض الجديدة للمستثمر الصغير (قرار المالك ٩ ديسمبر) — الداتا زي ما هي */
+  var PM_NAME = { 'المستثمر الصغير القديم': 'المستثمر الصغير', 'المستثمر الصغير الجديد': 'شريط المستثمر الصغير' };
+  window.PM_NAME = PM_NAME;
   function pmReg(fn) { if (pmNavSilent) return; pmStack.push(fn); try { history.pushState({ pmK: pmStack.length }, ''); } catch (e) { } }
   function pmReset() { pmStack = []; try { history.pushState({ pmR: 1 }, ''); } catch (e) { } }
   function pmBack(ev) {
@@ -945,6 +948,11 @@
     return 'lands';
   }
   var PM_IC = {
+    land: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="2.2"/></svg>',
+    shop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.2 11H5.2z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9"/><path d="M9 13h6"/></svg>',
+    gate: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11l3-2 3 2v10"/><path d="M15 21V11l3-2 3 2v10"/><path d="M9 21V9l3-2 3 2v12"/><path d="M2 21h20"/></svg>',
+    dev: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="1"/><path d="M8 7V3h8v4"/><path d="M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
+    svc: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16"/><path d="M6.5 17.5a5.5 5.5 0 0 1 11 0"/><path d="M12 8.5V7"/><circle cx="12" cy="5.6" r="1.1"/></svg>',
     lands: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>',
     map: '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10a6.5 6.5 0 0 1 13 0c0 4.6-6.5 10-6.5 10z"/><circle cx="12" cy="10.5" r="2.4"/></svg>',
   };
@@ -1003,7 +1011,7 @@
   };
   var PM_CLASS = {
     hidden: { t: '', d: '', ic: '', rt: '' },
-    svc: { t: 'خدمات', d: '', ic: '', rt: '' },
+    svc: { t: 'خدمات', d: '', ic: PM_IC.svc, rt: '' },
     prime_plus: { t: 'أراضي أكثر تميزًا — غير مرفقة', d: 'مجاورات ١٨، ١٩، ٢٠، ٢١', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>', rt: 'أكثر تميزًا غير مرفقة' },
     villas_srv: { t: 'أراضي مميزة — مرفقة', d: 'مجاورات ٣، ٦، ٧، ٨، ٩، ١٠', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M17 6V4h2v4"/></svg>', rt: 'مميزة مرفقة' },
     villas_unsrv: { t: 'أراضي مميزة — غير مرفقة', d: 'مجاورات ١١–١٧ و٣٧–٤٤', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-4 6 4v11"/><path d="M9 13h2M13 13h2M9 17h2M13 17h2"/><path d="M12 6V3h4" stroke-dasharray="2 2"/></svg>', rt: 'غير مرفقة' },
@@ -1016,7 +1024,7 @@
     investor: { t: 'المستثمر الصغير', d: 'قطع المستثمر الصغير', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>', rt: 'مستثمر صغير' },
     housing: { t: 'وحدات سكنية أخرى', d: 'عمارات الإسكان والمستثمر', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10 21v-3h4v3"/></svg>', rt: 'وحدات سكنية' },
     homes: { t: 'منازل وبيوت', d: 'ابني بيتك، إسكان عمارات، الاقتصادي المتميز', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M12 19v-5"/><path d="M9 19h6"/></svg>', rt: 'منازل وبيوت' },
-    compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/><path d="M5.5 11h2M5.5 14h2M5.5 17h2M15.5 7h2M15.5 11h2M15.5 15h2"/><path d="M3 21h18"/></svg>', rt: 'كمبوند' },
+    compounds: { t: 'كمبوندات', d: 'مجمعات سكنية مغلقة', ic: PM_IC.gate, rt: 'كمبوند' },
     other: { t: 'مناطق أخرى', d: 'تصنيفها هيتأكد قريبا', ic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>', rt: '—' }
   };
   var PM_CLASS_ORDER = ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'soc_build', 'soc_homes', 'family', 'prem_housing', 'investor', 'housing', 'homes', 'compounds', 'other'];
@@ -1098,10 +1106,14 @@
       }).join('') + '</div>';
     }
     if (c === 'homes') {
+      /* v318: شجرة ابني بيتك — الأب في كارت المنازل، تحته ٣ مراحل */
       var ph1 = zones.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
-      var rest = zones.filter(function (z) { return !/ابني بيتك مرحلة أولى - /.test(z.n); });
-      var subs = ph1.map(function (z) { return z.n.split(' - ')[1]; }).join('، ');
-      if (ph1.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmHomesPhase()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏠 ابني بيتك — مرحلة أولى</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">التقسيمات المسجلة: ' + subs + '</div></div>';
+      var ph2 = zones.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); })[0];
+      var rest = zones.filter(function (z) { return !/ابني بيتك/.test(z.n); });
+      var _bc = function (nm) { return (window.pmBldg && window.pmBldg[nm]) || 0; };
+      var _tot = ph1.reduce(function (s2, z) { return s2 + _bc(z.n); }, 0);
+      var _d = ph1.length.toLocaleString('ar-EG') + ' تقسيمات' + (_tot ? ' — ' + _tot.toLocaleString('ar-EG') + ' منزل' : '') + (ph2 ? ' + المرحلة الثانية بلوك كامل' : '');
+      if (ph1.length || ph2) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmBnyView()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏠 ابني بيتك</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + _d + '</div></div>';
       body += pmZoneRows('lands', zo, rest, false);
     } else if (c !== 'soc_homes' && c !== 'family') {
       /* staging: كارت مجمع منطقة 214 فدان يضم الشمالية/الوسطى/الجنوبية (طلب المالك ٣ ديسمبر ٤:١٨ص) */
@@ -1122,12 +1134,26 @@
     if (c === 'mid_unsrv' || c === 'mid_srv') body = '<div style="' + C + '">نماذج الاسكان موجودة في كارت كل مجاورة على الخريطة</div>' + body;
     shell('<div style="' + C + '"><div style="font-weight:900">' + M.t + '</div><div style="font-size:12px;color:#cbd5e1">' + M.d + ' — اضغط أي منطقة لموقعها على الخريطة</div><button onclick="premMap(\'' + c + '\')" style="' + B + ';width:100%;margin-top:8px">افتح ' + M.t + ' على الخريطة</button></div><div style="margin-top:8px">' + body + '</div><div style="' + C + ';margin-top:8px"><button onclick="premCat(\'lands\')" style="' + B2 + ';width:100%">رجوع للتصنيفات</button></div>', M.t);
   };
+  window.pmBnyView = function () {
+    pmReg(window.pmBnyView);
+    window.premSnd('chime');
+    var zo = window.pmZo || [];
+    var ph1 = zo.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
+    var ph2 = zo.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); })[0];
+    var bc = function (nm) { return (window.pmBldg && window.pmBldg[nm]) || 0; };
+    var tot = ph1.reduce(function (s2, z) { return s2 + bc(z.n); }, 0);
+    var c1 = '<div class="pmZCard" style="animation-delay:.10s,.10s" onclick="pmHomesPhase()"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الأولى</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + ph1.length.toLocaleString('ar-EG') + ' تقسيمات: ' + ph1.map(function (z) { return z.n.split(' - ')[1]; }).join('، ') + (tot ? ' — ' + tot.toLocaleString('ar-EG') + ' منزل' : '') + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+    var c2 = ph2 ? '<div class="pmZCard" style="animation-delay:.18s,.18s" onclick="premGoZone(' + zo.indexOf(ph2) + ',\'' + String(ph2.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الثانية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">بلوك كامل بدون تقسيمات' + (bc(ph2.n) ? ' — ' + bc(ph2.n).toLocaleString('ar-EG') + ' منزل' : '') + (ph2.a ? ' — ' + Number(ph2.a).toLocaleString('ar-EG') + ' م²' : '') + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' : '';
+    var c3 = '<div class="pmZCard" style="animation-delay:.26s,.26s;opacity:.5"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الثالثة</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">قيد الاستلام — البيانات لسه مجتش</div></div></div>';
+    shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك</div><div style="font-size:12px;color:#cbd5e1">اختار المرحلة</div></div><div style="margin-top:8px"><div class="pmZGrid">' + c1 + c2 + c3 + '</div></div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'homes\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك');
+  };
   window.pmHomesPhase = function () {
     pmReg(window.pmHomesPhase);
     window.premSnd('chime');
     var zo = window.pmZo || [];
     var ph1 = zo.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
-    shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك — مرحلة أولى</div><div style="font-size:12px;color:#cbd5e1">اختار التقسيمة ثم القطعة على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, ph1, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'homes\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك — مرحلة أولى');
+    window.PM_VIEW_LABEL = {}; ph1.forEach(function (z) { window.PM_VIEW_LABEL[z.n] = z.n.split(' - ')[1]; });
+    shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك — المرحلة الأولى</div><div style="font-size:12px;color:#cbd5e1">اختار التقسيمة ثم القطعة على الخريطة</div></div><div style="margin-top:8px">' + pmZoneRows('lands', zo, ph1, false) + '</div><div style="' + C + ';margin-top:8px"><button onclick="pmBnyView()" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك — المرحلة الأولى');
   };
   window.pm214View = function () {
     pmReg(window.pm214View);
@@ -1180,7 +1206,7 @@
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(z.a).toLocaleString('ar-EG') + ' م²</div>';
       }
       var _ph = zPhotoHead(z.n);
-      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_ph || '<div class="pmZMed">' + PM_CLASS[_cl].ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_ph || '<div class="pmZMed">' + ((/^(prime_plus|villas_srv|villas_unsrv|mid_srv|mid_unsrv|investor)$/.test(_cl)) ? PM_IC.land : PM_CLASS[_cl].ic) + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || (window.PM_NAME && window.PM_NAME[z.n]) || z.n) + chip + '</div>' + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
