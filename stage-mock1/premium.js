@@ -648,6 +648,16 @@ window.PM_SHOW_ADJ = false;
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
       '<button onclick="premClose();try{switchTab(\'citymap\')}catch(e){}" style="' + B2 + ';width:100%">فتح مخطط المدينة (الخريطة العامة)</button><button onclick="premOpen()" style="' + B2 + ';width:100%;margin-top:8px">رجوع</button>';
     window.__premAreasAll = areas; window.__premZO = (D && D.zo) || []; window.__premXF = (D && D.xf) || null;
+    /* v314: «مفيش مخطط مسجل» كانت بتطلع لأي منطقة بتتفتح قبل ما حمولة الخريطة توصل (مثال المالك: منازل اجتماعي ٢ و٣)
+       — بعد التحميل بنعيد حساب وجود الهندسة ونشيل العلم لو المضلع موجود */
+    try {
+      if (window.__pmNoGeom) {
+        var _ngN = window.__pmNoGeom;
+        var _ngZ = (window.__premZO || []).filter(function (z) { return z.n === _ngN; })[0];
+        var _ngA = (AREAS_RAW || []).filter(function (a) { return a.name === _ngN; })[0];
+        if ((_ngZ && _ngZ.P && _ngZ.P.length > 2) || (_ngA && _ngA.p && _ngA.p.length)) window.__pmNoGeom = '';
+      }
+    } catch (eNG) { }
     premBar(); var cv = document.getElementById('mC'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
     var v = { x: 0, y: 0, s: 1 }, sel = null, spotZ = null, ptr = {}, pinch = null, drag = null, moved = false;
     var b = { x0: 1e12, y0: 1e12, x1: -1e12, y1: -1e12 };
@@ -2390,7 +2400,7 @@ window.PM_SHOW_ADJ = false;
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(zd)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(zd)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
