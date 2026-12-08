@@ -2084,6 +2084,47 @@ window.PM_SHOW_ADJ = false;
       return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmGroupView(\'' + g.k + '\')"><div class="pmRing2c">' + g.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + g.d + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
     }).join('');
   }
+  /* v295: شجرة الأراضي ٣ مستويات — تصنيف ← قسم (مرفق/غير مرفق) ← مناطق ← القطعة على الخريطة (طلب المالك ٨ ديسمبر ١٠:٥٧م) */
+  var PM_LAND_GRADE_OF = { t1s: 'أكثر تميّزاً', t1u: 'أكثر تميّزاً', t2s: 'متميّزة', t2u: 'متميّزة', t3s: 'متوسّط', t3u: 'متوسّط' };
+  window.pmLandBack = function (id) {
+    var g = PM_LAND_GRADE_OF[id];
+    if (g) { window.pmLandGrade(g); return; }
+    window.pmLandGrades();
+  };
+  window.pmLandGrades = function () {
+    pmReg(function () { window.pmLandGrades(); });
+    window.premSnd('chime');
+    shell('<div style="' + C + '"><div style="font-weight:900">الأراضي</div><div style="font-size:12px;color:#cbd5e1">اختار التصنيف — جوه كل تصنيف أقسامه (مرفق / غير مرفق)</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'الأراضي');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], T = pmLandTable(zo), e = document.getElementById('pmZList'); if (!e) return;
+      var grades = ['أكثر تميّزاً', 'متميّزة', 'متوسّط', 'أراضي بيت الوطن'];
+      var html = grades.map(function (g, i) {
+        var rows = T.filter(function (c) { return c.g === g; }), seen = {}, n = 0;
+        rows.forEach(function (c) { c.zs.forEach(function (z) { if (seen[z.n]) return; seen[z.n] = 1; n++; }); });
+        var sub = rows.length > 1 ? ('أقسامه: ' + rows.map(function (c) { return c.t; }).join(' + ')) : 'كل اسم منطقة/قطعة في كارت لوحده';
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandGrade(\'' + g + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac;line-height:1.6">' + g + '</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">' + sub + '</div><div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr;gap:11px;margin-top:6px">' + html + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrades'); });
+  };
+  window.pmLandGrade = function (g) {
+    pmReg(function () { window.pmLandGrade(g); });
+    window.premSnd('chime');
+    if (g === 'أراضي بيت الوطن') { window.pmLandListView('watan'); return; }
+    shell('<div style="' + C + '"><div style="font-weight:900">' + g + '</div><div style="font-size:12px;color:#cbd5e1">أقسام التصنيف — مرفق وغير مرفق</div></div>' +
+      '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="pmLandGrades()" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', g);
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [], T = pmLandTable(zo).filter(function (c) { return c.g === g; }), e = document.getElementById('pmZList'); if (!e) return;
+      var html = T.map(function (c, i) {
+        var pieces = 0; c.zs.forEach(function (z) { pieces += (window.pmBldg && window.pmBldg[z.n]) ? window.pmBldg[z.n] : 0; });
+        return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:16px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + c.zs.length + ' منطقة — ' + pieces + ' قطعة</div></div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + html + '</div>';
+    }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmLandGrade'); });
+  };
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
     window.premSnd('chime');
@@ -2095,15 +2136,7 @@ window.PM_SHOW_ADJ = false;
       var zo = (D && D.zo) || [], byC = {}, seenN = {};
       zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
       var e = document.getElementById('pmZList'); if (!e) return;
-      if (gk === 'g_land') {
-        var T = pmLandTable(zo), out = '', lastG = '';
-        T.forEach(function (c, i) {
-          if (c.g !== lastG) { out += '<div style="grid-column:1/-1;font-size:13px;font-weight:900;color:#e6c36a;margin:12px 2px 6px">' + c.g + '</div>'; lastG = c.g; }
-          out += pmLandCardHtml(c, i);
-        });
-        e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + out + '</div>';
-        return;
-      }
+      if (gk === 'g_land') { window.pmLandGrades(); return; }
       var html = PM_CLASS_ORDER.filter(function (c) { if (c === 'compounds' || c === 'other') return false; if (G.cls.indexOf(c) === -1) return false; return byC[c] && byC[c].length; }).map(function (c, i) {
         return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
       }).join('');
@@ -2127,7 +2160,7 @@ window.PM_SHOW_ADJ = false;
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
-      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: N(/127 فدان|الحي الثامن - بلوك/) }
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: uniq(N(/127 فدان|الحي الثامن - بلوك/)) }
     ];
   }
   function pmLandCardHtml(c, i) {
@@ -2144,7 +2177,7 @@ window.PM_SHOW_ADJ = false;
       var title = C0.g + (C0.t ? ' — ' + C0.t : '');
       shell('<div style="' + C + '"><div style="font-weight:900">' + title + '</div><div style="font-size:12px;color:#cbd5e1">' + C0.d + '</div></div>' +
         '<div id="pmZList" style="margin-top:8px"></div>' +
-        '<div style="' + C + ';margin-top:9px"><button onclick="pmGroupView(\'g_land\')" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', title);
+        '<div style="' + C + ';margin-top:9px"><button onclick="pmLandBack(\'' + id + '\')" style="' + B2 + ';width:100%">رجوع</button></div>', title);
       var e = document.getElementById('pmZList'); if (!e) return;
       var cards = C0.zs.map(function (z, i) {
         var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[z.n]) ? window.pmBldg[z.n] : 0);
