@@ -2103,6 +2103,8 @@ window.PM_SHOW_ADJ = false;
       e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + html + '</div>';
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmGroupView'); });
   };
+  /* فلاج إظهار كارت «الخريطة المتقدمة» في شاشة الأراضي — اتخفي ٨ ديسمبر بطلب المالك، الكود والصفحة موجودين زي ما هما */
+  var PM_SHOW_ADV_MAP = false;
   /* v281 (staging): شجرة الأراضي بتقسيم المالك ٨ ديسمبر — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق + أراضي بيت الوطن */
   function pmLandTable(zo) {
     var byNum = {};
@@ -2136,7 +2138,7 @@ window.PM_SHOW_ADJ = false;
         '<div style="' + C + ';margin-top:9px"><button onclick="pmGroupView(\'g_land\')" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', title);
       var e = document.getElementById('pmZList'); if (!e) return;
       var cards = C0.zs.map(function (z, i) {
-        var cnt = (z.m && z.m.length) ? z.m.length : 0;
+        var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[z.n]) ? window.pmBldg[z.n] : 0);
         var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt + ' قطعة</div>' + soon + '</div>';
       }).join('');
@@ -2161,7 +2163,7 @@ window.PM_SHOW_ADJ = false;
         var seenN = {};
         zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
         e.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">اختار التصنيف أولاً، ثم المنطقة، ثم القطعة على الخريطة</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' +
-          '<div class="pmCat" style="grid-column:1/-1;animation-delay:.02s,0s;border:1.5px solid #e6c36a;background:linear-gradient(160deg,#1d3354,#0e1b2e)" onclick="premMap()"><div class="pmRing2c">' + PM_IC.map + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الخريطة المتقدمة</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">خريطة المدينة كاملة بالمناطق — البيانات الأساسية للأراضي والإسكان</div><div style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">اضغط لفتح الخريطة ←</div></div>' +
+          (PM_SHOW_ADV_MAP ? '<div class="pmCat" style="grid-column:1/-1;animation-delay:.02s,0s;border:1.5px solid #e6c36a;background:linear-gradient(160deg,#1d3354,#0e1b2e)" onclick="premMap()"><div class="pmRing2c">' + PM_IC.map + '</div><div style="font-weight:900;font-size:17px;color:#f2e3ac">الخريطة المتقدمة</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px;line-height:1.7">خريطة المدينة كاملة بالمناطق — البيانات الأساسية للأراضي والإسكان</div><div style="margin-top:8px;font-size:11px;font-weight:800;color:#e6c36a">اضغط لفتح الخريطة ←</div></div>' : '') +
           pmGroupCards(byC) + '</div>';
         return;
       }
