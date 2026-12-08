@@ -1353,7 +1353,6 @@ window.PM_SHOW_ADJ = false;
     if (/^منطقة الـ 127 فدان$/.test(n)) return 'prime_plus';
     if (/^خدمات منطقة 127 فدان/.test(n)) return 'svc';
     if (/ - الحي الثامن( \(\d+\))?$/.test(n) && pmCatOf(n) === 'services') return 'svc';
-    if (/بيت الوطن الحي الثامن - بلوك/.test(n)) return 'hidden';
     if (/^فيلات/.test(n)) return 'villas';
     var m = /^مجاورة (\d+)$/.exec(n), z = m ? +m[1] : 0;
     if (/ابني بيتك/.test(n)) return 'homes';
@@ -2089,11 +2088,60 @@ window.PM_SHOW_ADJ = false;
       var zo = (D && D.zo) || [], byC = {}, seenN = {};
       zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
       var e = document.getElementById('pmZList'); if (!e) return;
+      if (gk === 'g_land') {
+        var T = pmLandTable(zo), out = '', lastG = '';
+        T.forEach(function (c, i) {
+          if (c.g !== lastG) { out += '<div style="font-size:13px;font-weight:900;color:#e6c36a;margin:12px 2px 6px">' + c.g + '</div>'; lastG = c.g; }
+          out += pmLandCardHtml(c, i);
+        });
+        e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px">' + out + '</div>';
+        return;
+      }
       var html = PM_CLASS_ORDER.filter(function (c) { if (c === 'compounds' || c === 'other') return false; if (G.cls.indexOf(c) === -1) return false; return byC[c] && byC[c].length; }).map(function (c, i) {
         return '<div class="pmCat" style="animation-delay:' + (i * 0.1) + 's,' + (i * 0.3) + 's" onclick="pmLandClassView(\'' + c + '\')"><div class="pmRing2c">' + PM_CLASS[c].ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + PM_CLASS[c].t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + PM_CLASS[c].d + '</div><div style="margin-top:7px;font-size:11px;font-weight:800;color:#e6c36a">' + byC[c].length + ' منطقة</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + html + '</div>';
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmGroupView'); });
+  };
+  /* v281 (staging): شجرة الأراضي بتقسيم المالك ٨ ديسمبر — أكثر تميّزاً / متميّزة / متوسّط × مرفق وغير مرفق + أراضي بيت الوطن */
+  function pmLandTable(zo) {
+    var byNum = {};
+    zo.forEach(function (z) { var m = /^مجاورة (\d+)$/.exec(z.n); if (m) byNum[+m[1]] = z; });
+    function nums(a) { return a.map(function (n) { return byNum[n]; }).filter(Boolean); }
+    function N(re) { return zo.filter(function (z) { return re.test(z.n); }); }
+    return [
+      { id: 't1s', g: 'أكثر تميّزاً', t: 'مرفق', d: 'منطقة النخيل', zs: N(/^منطقة النخيل$/) },
+      { id: 't1u', g: 'أكثر تميّزاً', t: 'غير مرفق', d: 'مجاورات ١٧–٢١', zs: nums([17, 18, 19, 20, 21]) },
+      { id: 't2s', g: 'متميّزة', t: 'مرفق', d: 'مجاورات ٣، ٦–١٠ + ٢١٤ فدان', zs: nums([3, 6, 7, 8, 9, 10]).concat(N(/^214 فدان/)) },
+      { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٤٣–٤٥', zs: nums([11, 12, 13, 14, 15, 16, 17, 43, 44, 45]) },
+      { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) },
+      { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٦–٤٩', zs: nums([22, 23, 24, 25, 46, 47, 48, 49]) },
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', zs: N(/127 فدان|الحي الثامن - بلوك/) }
+    ];
+  }
+  function pmLandCardHtml(c, i) {
+    var n = c.zs.length;
+    return '<div class="pmCat" style="animation-delay:' + (i * 0.08) + 's,' + (i * 0.25) + 's" onclick="pmLandListView(\'' + c.id + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + c.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + c.d + '</div>' + (c.note ? '<div style="font-size:10.5px;color:#e6c36a;margin-top:4px">' + c.note + '</div>' : '') + '<div style="margin-top:7px;font-size:12px;font-weight:900;color:#e6c36a">' + n + ' منطقة</div></div>';
+  }
+  window.pmLandListView = function (id) {
+    pmReg(function () { window.pmLandListView(id); });
+    window.premSnd('chime');
+    pmZonesLight().then(function (D) {
+      var zo = (D && D.zo) || [];
+      var T = pmLandTable(zo), C0 = T.filter(function (x) { return x.id === id; })[0];
+      if (!C0) return;
+      var title = C0.g + (C0.t ? ' — ' + C0.t : '');
+      shell('<div style="' + C + '"><div style="font-weight:900">' + title + '</div><div style="font-size:12px;color:#cbd5e1">' + C0.d + '</div></div>' +
+        '<div id="pmZList" style="margin-top:8px"></div>' +
+        '<div style="' + C + ';margin-top:9px"><button onclick="pmGroupView(\'g_land\')" style="' + B2 + ';width:100%">رجوع للأراضي</button></div>', title);
+      var e = document.getElementById('pmZList'); if (!e) return;
+      var cards = C0.zs.map(function (z, i) {
+        var cnt = (z.m && z.m.length) ? z.m.length : 0;
+        var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_CLASS.prime_plus.ic + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt + ' قطعة</div>' + soon + '</div>';
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px">' + cards + '</div>';
+    }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmLandListView'); });
   };
   window.premCat = function (k) {
     pmReg(function () { window.premCat(k); });
