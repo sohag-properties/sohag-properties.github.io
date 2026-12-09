@@ -3439,33 +3439,14 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
-    /* v364: الحفظ المحلي بقى مايحمّلش صور base64 — الصور تفضل في نسخة السحابة، والحفظ مايفشلش */
-    function slimForStorage(o) {
-      try {
-        var s = JSON.stringify(o);
-        if (s.length < 2500000) return o;
-        var c = JSON.parse(s);
-        var strip = function (x) {
-          if (!x || typeof x !== 'object') return;
-          if (Array.isArray(x)) { for (var i = 0; i < x.length; i++) strip(x[i]); return; }
-          for (var k in x) {
-            var v = x[k];
-            if (typeof v === 'string' && v.length > 20000 && /^data:/.test(v)) x[k] = '';
-            else if (v && typeof v === 'object') strip(v);
-          }
-        };
-        strip(c);
-        return c;
-      } catch (e) { return o; }
-    }
     function safeSaveStorage(key, data) {
       if (CLOUD_SYNC_KEYS.indexOf(key) !== -1) syncMetaStamp(key);
       let ok = true;
       try {
         localStorage.setItem(key, JSON.stringify(data));
-      } catch (e0) {
-        try { localStorage.setItem(key, JSON.stringify(slimForStorage(data))); ok = true; } catch (e2) { }
-        if (!ok) showToast("تنبيه: مساحة التخزين ممتلئة، يرجى تقليل عدد الصور");
+      } catch (e) {
+        ok = false;
+        showToast("تنبيه: مساحة التخزين ممتلئة، يرجى تقليل عدد الصور");
       }
       // الرفع للسحابة بعد الحفظ المحلي (بيقرا النسخة المحفوظة ويعيد المحاولة لو فشل)
       if (!ok) { try { cloudOverride[key] = JSON.stringify(data); } catch (_) {} }
@@ -6792,7 +6773,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=364"></script>
+<script src="premium.js?v=365"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -6845,7 +6826,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=94"></script><script src="stage-voice.js?v=7"></script><script src="compco.js?v=17"></script><script src="sohag.js?v=16"></script>
+<script src="stage-sync.js?v=95"></script><script src="stage-voice.js?v=7"></script><script src="compco.js?v=17"></script><script src="sohag.js?v=16"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=2"></script>
