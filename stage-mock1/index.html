@@ -420,6 +420,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <span id="headerPendingCountBadge" class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
         </button>
 
+        <!-- v367: أيقونة الخدمات الذهبية في صف الأزرار (بدل الشريط العريض) -->
+        <button type="button" onclick="if(window.premOpen){window.premOpen();}" id="premBtn" title="الخدمات الذهبية — خرائط وأماكن المدينة كاملة للمشتركين" class="bg-gradient-to-br from-gold-500 to-gold-300 hover:from-gold-400 hover:to-gold-200 text-navy-950 text-xs font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer relative">
+          <span style="font-size:15px;line-height:1">&#128081;</span>
+          <span>الذهبية</span>
+          <span style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:9999px;background:#dc2626;box-shadow:0 0 0 2px #0b1626"></span>
+        </button>
+
         <!-- أيقونة تغيير الألوان الكلية للتطبيق -->
         <div class="relative">
           <button type="button" onclick="toggleThemePaletteDropdown()" title="تغيير ألوان التطبيق بالكامل" class="bg-navy-800 hover:bg-navy-700 border border-gold-500/50 text-gold-400 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
@@ -6773,7 +6780,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=366"></script>
+<script src="premium.js?v=367"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -6826,7 +6833,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=96"></script><script src="stage-voice.js?v=7"></script><script src="compco.js?v=17"></script><script src="sohag.js?v=16"></script>
+<script src="stage-sync.js?v=97"></script><script src="stage-voice.js?v=7"></script><script src="compco.js?v=17"></script><script src="sohag.js?v=16"></script>
 
 <script src="updategate.js?v=1"></script>
 <script src="views.js?v=2"></script>
