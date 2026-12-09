@@ -316,7 +316,9 @@ def main():
 
     # ---- طبقة وصف بديلة: للقطع اللي مالهاش وصف في desc-geom بس (بتتشال أوتوماتيك لما desc-geom يتولد) ----
     DESC_LAYER = {}
-    if FACES:
+    # v385: مصدر الوصف واحد — مولّد الديف (desc-geom من citymap/c لكل المدينة).
+    # مفيش وصف من عندي على الكروت. ملف lands-faces.json بيبقى تحليل/مراجعة بس.
+    if FACES and False:
         for k, rec in FACES.items():
             if not rec.get("desc"):
                 continue
