@@ -136,6 +136,28 @@
     };
   }
 
+  /* ٤) الاعتماد: الصور تترفع على listing-photos الأول، وبعد كده الإعلان ينشر باللينكات.
+     لو رفع صورة فشل، الصورة تفضل base64 زي ما هي — الإعلان بينشر عادي ومفيش صورة بتترمي. */
+  if (typeof approvePending === 'function') {
+    var origApprove = approvePending;
+    approvePending = async function (id) {
+      try {
+        var idx = (pendingSubmissions || []).findIndex(function (s) { return s.id === id; });
+        if (idx > -1 && pendingSubmissions[idx] && Array.isArray(pendingSubmissions[idx].images)) {
+          var imgs = pendingSubmissions[idx].images;
+          for (var i = 0; i < imgs.length; i++) {
+            var v = imgs[i];
+            if (typeof v === 'string' && v.indexOf('data:image/') === 0) {
+              var url = await uploadDataUrl(v);
+              if (url) imgs[i] = url;
+            }
+          }
+        }
+      } catch (e) { }
+      return origApprove(id);
+    };
+  }
+
   window.__photoGuard = { retryPending: retryPending, uploadDataUrl: uploadDataUrl, cleanup: cleanup };
   setTimeout(function () { try { retryPending(); } catch (e) { } }, 6000);
   setInterval(function () { try { retryPending(); } catch (e) { } }, 60000);
