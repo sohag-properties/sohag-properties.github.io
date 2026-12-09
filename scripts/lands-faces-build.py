@@ -140,7 +140,8 @@ def main():
                         if best: break
                     if best: break
                 if best: break
-            t = "مساحة_مفتوحة" if best is None else ("ممر" if best <= 6 else "شارع")
+            # قاعدة المالك: أي فتحة مش شارع = ممر (حتى الفراغ الواسع) — الشارع بس اللي بيفصل صفوف قطع
+            t = "ممر" if (best is None or best <= 10) else "شارع"
             fz, fn = (who.split("|", 1) if who else (None, None))
             sides.append({"type": t, "width_m": best, "len_m": round(L, 1), "facing": fn,
                           "facing_zone": fz, "is_main": bool(fz and fz != z), "dir": bearing(nx, ny)})
@@ -161,7 +162,7 @@ def main():
                 x = fac[0]
                 if x["is_main"]: desc = "تطل على الشارع الرئيسي " + x["dir"]
                 elif x["type"] == "ممر": desc = "واجهة ممر " + x["dir"]
-                elif x["type"] == "مساحة_مفتوحة": desc = "واجهة مساحة مفتوحة " + x["dir"]
+                elif x["type"] == "ممر": desc = "واجهة ممر " + x["dir"] + " (عرض " + str(x["width_m"] if x["width_m"] else "أكتر من ٣٠") + " م)"
                 else: desc = "واجهة شارع " + x["dir"] + " (عرض " + str(x["width_m"]) + " م)"
             else:
                 base = "دبل فيس " + dirs[0] + " " + dirs[1]
