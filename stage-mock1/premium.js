@@ -1217,7 +1217,7 @@ draw(); } catch (e) { } };
     var c = document.getElementById('mCard'); if (c) c.remove();
     c = document.createElement('div'); c.id = 'mCard'; c.style.display = 'flex';
     var ar = it.ar ? Number(it.ar) : 0, fmt = function (n) { return n.toLocaleString('ar-EG', { maximumFractionDigits: 1 }); };
-    c.innerHTML = '<div class="pcN">' + esc(it.num) + '</div><div class="pcT"><div class="pcA">' + esc(String(it.area).replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + '</div><div class="pcR">' + (ar ? 'المساحة: <span id="pcAr">' + fmt(ar) + '</span> م²' : (pmBldg(it.area, pmLandClass(it.area)) ? '' : 'المساحة مش مسجّلة في رسم الأوتوكاد')) + '</div></div>';
+    c.innerHTML = '<div class="pcN">' + esc(it.num) + '</div><div class="pcT"><div class="pcA">' + esc(String(it.area).replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + '</div><div class="pcR">' + (ar ? 'المساحة: <span id="pcAr">' + fmt(ar) + '</span> م²' : (pmBldg(it.area, pmLandClass(it.area)) ? '' : '')) + '</div></div>';
     wrap.parentNode.insertBefore(c, wrap);
     if (ar) { var e2 = c.querySelector('#pcAr'); if (e2) e2.textContent = fmt(ar); var e3 = document.getElementById('mAreaInf'); if (e3) e3.textContent = fmt(ar); }
   }
