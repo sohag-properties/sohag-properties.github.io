@@ -884,6 +884,20 @@ draw(); } catch (e) { } };
           }
         }
       } catch (e2) { }
+      /* v335: نقاط الكاد المفردة (zone|رقم) — بتغطي مناطق زي استكمال البنا اللي soc-areas عندها أرقام بس */
+      try {
+        var PT = window.__pmCad && window.__pmCad.pt;
+        if (PT) {
+          var _p = PT[zn + '|' + num] || PT[(window.pmCadZoneKey ? window.pmCadZoneKey(zn) : zn) + '|' + num];
+          if (_p && isFinite(_p[0]) && isFinite(_p[1])) {
+            var _la3 = cad2lat(_p[0], _p[1]), _lo3 = cad2lon(_p[0], _p[1]);
+            window.__pmNoGeom = '';
+            v.x = 0; v.y = 0; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 2.5); draw();
+            info({ area: zn, sec: '', num: String(num), lat: _la3, lon: _lo3, ar: '', x: 0, y: 0, sp: '' });
+            return;
+          }
+        }
+      } catch (e3) { }
       try { window.premMapFind(); } catch (e) { }
     };
     window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
