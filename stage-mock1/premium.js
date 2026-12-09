@@ -1477,6 +1477,51 @@ draw(); } catch (e) { } };
     document.body.appendChild(d);
     setTimeout(function () { d.remove(); }, 1250);
   };
+  /* v374: دالة واحدة لعدّاد كل قسم — بتعدّ نفس الكروت اللي القسم بيرسمها، عشان الرقم على الكارت يساوي اللي المستخدم بيشوفه جوه */
+  var PMV_COPIES = ['مجاورة 3', 'مجاورة 6', 'مجاورة 7', 'مجاورة 8', 'مجاورة 9', 'مجاورة 10'];
+  function pmZoneListCount(rows) {
+    var seen = {};
+    return (rows || []).filter(function (z) {
+      if (/بدون اسم/.test(z.n)) return false;
+      if (pmLandClass(z.n) === 'hidden') return false;
+      if (seen[z.n]) return false;
+      seen[z.n] = 1; return true;
+    }).length;
+  }
+  function pmSecCards(kind) {
+    var zo = window.pmZo || [];
+    var cls = function (list) { return zo.filter(function (z) { return pmCatOf(z.n) === 'lands' && list.indexOf(pmLandClass(z.n)) > -1; }); };
+    if (kind === 'lands') {
+      /* شجرة الأراضي بتعدّ المناطق نفسها — مش سطور القطع الفردية اللي جوه بلوكات بيت الوطن */
+      var T = pmLandTable(zo), seen = {}, n = 0;
+      (T || []).forEach(function (c) { (c.zs || []).forEach(function (z) { if (seen[z.n]) return; seen[z.n] = 1; n++; }); });
+      return n;
+    }
+    if (kind === 'villa') {
+      var vz = cls(['villas', 'prem_housing']);
+      var copies = PMV_COPIES.some(function (nm) { return zo.some(function (z) { return z.n === nm; }); });
+      return pmZoneListCount(vz) + (copies ? 1 : 0); /* +1 كارت «فيلات المجاورات» */
+    }
+    if (kind === 'home') {
+      var hz = cls(['homes', 'family', 'soc_homes', 'housing']);
+      var ph1 = hz.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
+      var ph2 = hz.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); });
+      var rest = hz.filter(function (z) { return !/ابني بيتك/.test(z.n); });
+      return pmZoneListCount(rest) + ((ph1.length || ph2.length) ? 1 : 0); /* +1 كارت «ابني بيتك» */
+    }
+    if (kind === 'soc') {
+      var sz = cls(['soc_build']);
+      var MERGE = ['عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات عثمان - الحي الأول'].concat(window.PM_SOC_HIDDEN_AREAS || []);
+      var kept = sz.filter(function (z) { return MERGE.indexOf(z.n) === -1; });
+      var extra = 0;
+      ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (nm) {
+        if (sz.some(function (z) { return z.n === nm; })) return;
+        if ((window.__premZO || []).some(function (z) { return z.n === nm; }) || (window.pmBldg || {})[nm]) extra++;
+      });
+      return pmZoneListCount(kept) + 1 + extra; /* +1 كارت «عماير الحي الأول» */
+    }
+    return 0;
+  }
   window.premCats = function () {
     pmReg(window.premCats);
     premCss(); pmHomeCss();
@@ -1494,14 +1539,12 @@ draw(); } catch (e) { } };
       '<div style="' + C + ';margin-top:10px"><button onclick="premOpen()" style="' + B2 + ';width:100%">رجوع للوحة</button></div>', 'الخدمات الذهبية');
     pmZonesLight().then(function (D) {
       var zo = (D && D.zo) || [];
-      var seenC = {}, byCC = {};
-      zo.forEach(function (z) { if (pmCatOf(z.n) !== 'lands' || seenC[z.n]) return; seenC[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byCC[c] = byCC[c] || []).push(z); });
       var setCnt = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
-      var grpCnt = function (cls) { var n = 0; cls.forEach(function (c) { n += (byCC[c] || []).length; }); return n; };
-      setCnt('pmCnt-lands', grpCnt(['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor']) + ' منطقة');
-      setCnt('pmCnt-villa', grpCnt(['villas', 'prem_housing']) + ' منطقة');
-      setCnt('pmCnt-home', grpCnt(['homes', 'family', 'soc_homes', 'housing']) + ' منطقة');
-      setCnt('pmCnt-soc', grpCnt(['soc_build']) + ' منطقة');
+      /* v374: عدّاد القسم = عدد الكروت اللي القسم بيعرضها فعلاً — من نفس مصدر القوائم (pmZo) وبنفس الفلاتر */
+      setCnt('pmCnt-lands', pmSecCards('lands').toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-villa', pmSecCards('villa').toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-home', pmSecCards('home').toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-soc', pmSecCards('soc').toLocaleString('ar-EG') + ' منطقة');
       var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); setCnt('pmCnt-compounds', Object.keys(cs).length + ' كمبوند');
       var malls = {}; zo.forEach(function (z) { var gg = pmGroupOf(z.n); if ((gg === 'malls' || gg === 'malls_future') && !malls[z.n]) malls[z.n] = 1; }); setCnt('pmCnt-malls', Object.keys(malls).length + ' منطقة');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
@@ -1639,6 +1682,8 @@ draw(); } catch (e) { } };
     function render() {
       var cards = (G.parts || []).map(function (p, i) {
         var nz = (window.pmSocNumbers ? window.pmSocNumbers(p.zones).list.length : 0);
+        /* v374: منطقة ليها أرقام في بيانات المباني بس مش في فهرس الكاد كانت بتطلع «٠ رقم عمارة» */
+        if (!nz) { var _bn = 0; p.zones.forEach(function (zn) { _bn += (window.pmBldg && window.pmBldg[zn]) || 0; }); nz = _bn; }
         var multi = p.zones.length > 1;
         var oc = 'pmSocArea(\'' + String(p.zones[0]).replace(/'/g, '') + '\',\'' + p.zones.join('|').replace(/'/g, '') + '\')';
         return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + oc + '">'
