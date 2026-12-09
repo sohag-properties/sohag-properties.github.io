@@ -55,7 +55,7 @@ def main():
     dg = json.load(open(DESC, encoding="utf-8")) if os.path.exists(DESC) else {}
 
     lands = [s for s in pm["t"] if s["n"] == "الأراضي"][0]
-    AREA, CONFLICT, UNVERIFIED = {}, {}, {}
+    AREA, CONFLICT, UNVERIFIED, MISSING = {}, {}, {}, {}
     stats = Counter()
 
     for sub in lands["s"]:
@@ -78,6 +78,7 @@ def main():
                 r = polys.get(num)
                 if not r:
                     stats["no_polygon"] += 1
+                    MISSING.setdefault(zone, {})[num] = "no_polygon"
                     continue
                 a = poly_area(r)
                 if a > 0 and cur > 0:
@@ -87,7 +88,11 @@ def main():
                         stats["area_fixed"] += 1
                     elif abs(rel) > 0.25:
                         CONFLICT[zone + "|" + num] = {"stored": cur, "polygon": round(a, 1)}
+                        AREA[zone + "|" + num] = ""   # مفيش رقم — محتاج تأكيد المالك
                         stats["area_conflict"] += 1
+                if not (dg.get(zone) or {}).get(num):
+                    MISSING.setdefault(zone, {})[num] = "no_desc"
+                    stats["no_desc"] += 1
                 eds = [seg_key(r[i], r[i + 1]) for i in range(len(r) - 1)]
                 if eds and all(cnt[x] > 1 for x in eds):
                     t = (dg.get(zone) or {}).get(num)
@@ -179,7 +184,18 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(js)
 
-    rep = {"stats": dict(stats), "area_fixed": len(AREA), "area_conflict": len(CONFLICT),
+    # قايمة القطع اللي بلا وصف (لمطابقة التغطية بعد توليد desc-geom من جديد)
+    json.dump(MISSING, open(os.path.join(HERE, "lands-missing-desc.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=0, sort_keys=True)
+    with open(os.path.join(HERE, "lands-missing-desc.csv"), "w", encoding="utf-8") as fh:
+        fh.write("zone,plot,has_polygon\n")
+        for z in sorted(MISSING):
+            for n in sorted(MISSING[z], key=lambda x: (len(x), x)):
+                fh.write('%s,%s,%s\n' % (z, n, "yes" if MISSING[z][n] == "no_desc" else "no"))
+
+    stats["desc_removed"] = len(UNVERIFIED)
+    rep = {"stats": dict(stats), "missing_total": sum(len(v) for v in MISSING.values()),
+           "missing_zones": len(MISSING), "area_fixed": len(AREA), "area_conflict": len(CONFLICT),
            "desc_removed": len(UNVERIFIED), "conflict_list": CONFLICT}
     json.dump(rep, open(os.path.join(HERE, "lands-fix-report.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
