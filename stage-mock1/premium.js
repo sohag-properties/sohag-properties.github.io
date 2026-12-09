@@ -865,7 +865,7 @@ draw(); } catch (e) { } };
         var _m = _bp.filter(function (q) { return String(q[0]) === String(num); })[0];
         var _la = _m ? +_m[1] : NaN, _lo = _m ? +_m[2] : NaN;
         if (isFinite(_la) && isFinite(_lo)) {
-          try { v.x = 0; v.y = 0; v.lat = _la; v.lon = _lo; draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
+          try { v.x = 0; v.y = 0; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 2.5); draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
           return;
         }
       }
@@ -1488,6 +1488,20 @@ draw(); } catch (e) { } };
       return window.pmBldgPts;
     }).catch(function () { return window.pmBldgPts; });
   };
+  /* v331: من شاشة الأرقام — بنجهّز نقاط الطبقة، بنفتح الخريطة المتقدمة، وبعد ما تبنى بندوّر على الرقم */
+  window.pmSocGo = function (zn, num) {
+    var openMap = function () {
+      var t = 0;
+      var iv = setInterval(function () {
+        t++;
+        if (document.getElementById('mAFixed') && typeof window.premFindInZone === 'function') { clearInterval(iv); try { window.premFindInZone(zn, num); } catch (e) { } }
+        else if (t > 80) clearInterval(iv);
+      }, 250);
+      try { if (window.premMap) window.premMap('soc_build'); } catch (e) { }
+    };
+    var p = (window.pmBldgPtsLoad ? window.pmBldgPtsLoad([zn]) : null);
+    if (p && p.then) { p.then(openMap).catch(openMap); } else { openMap(); }
+  };
   window.PM_SOC_HIDDEN_AREAS = ['عماير عثمان (إسكان اجتماعي)', 'عماير عثمان'];
   window.PM_SOC_GROUPS = {
     'عماير الحي الأول': {
@@ -1540,13 +1554,13 @@ draw(); } catch (e) { } };
       var nums = NM.list;
       var chips = nums.map(function (n) {
         var _own = String(NM.owner[n] || nm).replace(/'/g, '');
-        return '<button type="button" onclick="premFindInZone(\'' + _own + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
+        return '<button type="button" onclick="pmSocGo(\'' + _own + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
       }).join('');
       var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(face) + '</div>'
         + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
         + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
         
-        + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)premFindInZone(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
+        + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)pmSocGo(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
         + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div>'
         + '<button type="button" onclick="premGoZone(0,\'' + _q + '\')" style="' + B2 + ';width:100%;margin-top:8px">افتح المنطقة على الخريطة</button></div>';
       var foot = '<div style="' + C + ';margin-top:9px"><button onclick="pmLandClassView(\'soc_build\')" style="' + B2 + ';width:100%">رجوع لمناطق الإسكان الاجتماعي</button></div>';
