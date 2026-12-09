@@ -3215,6 +3215,34 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function cloudHeaders(extra, tok) {
       return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || SUPABASE_ANON_KEY), 'Content-Type': 'application/json' }, extra || {});
     }
+    /* نداء RPC إداري بتوكن جلسة الأدمن (الدوال بتقرأ بريد الأدمن من الـJWT) */
+    async function adminRpc(fn, body) {
+      const tok = await cloudToken();
+      if (!tok) throw new Error('مفيش جلسة أدمن');
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      const txt = await r.text();
+      let d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if (!r.ok) throw new Error((d && (d.message || d.hint || d.details)) || ('HTTP ' + r.status));
+      return d;
+    }
+
+    /* إعادة قراءة مفتاح من السيرفر بعد تغيير إداري */
+    async function cloudReloadKey(key) {
+      try {
+        const tok = await cloudToken();
+        const r = await fetch(SUPABASE_URL + '/rest/v1/app_kv?key=eq.' + encodeURIComponent(key) + '&select=value', { headers: cloudHeaders({}, tok || undefined) });
+        if (!r.ok) return null;
+        const rows = await r.json();
+        if (rows && rows[0]) { cloudAssignLocal(key, rows[0].value); return rows[0].value; }
+      } catch (e) { console.warn('reload failed', key, e); }
+      return null;
+    }
+
+
     function cloudReadTable(tok) { return (tok || !CLOUD_STRICT) ? 'app_kv' : 'public_kv'; }
     function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
     function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
@@ -4871,12 +4899,18 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       modal.classList.remove('flex');
     }
 
-    function confirmDeleteProperty() {
+    async function confirmDeleteProperty() {
       const id = pendingDeletePropertyId;
       if (!id) { closeDeleteConfirmModal(); return; }
       const item = properties.find(p => p.id === id);
+      try {
+        await adminRpc('admin_delete_listing', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش أحذف على السيرفر: ' + (e && e.message ? e.message : e) + ' — الإعلان لسه موجود');
+        return;
+      }
       properties = properties.filter(p => p.id !== id);
-      safeSaveStorage('abuelhamd_properties', properties);
+      try { localStorage.setItem('abuelhamd_properties', JSON.stringify(properties)); } catch (_) {}
       if (item) logAdminAction('حذف عرض', item.title);
       updateStats();
       handleSearchFilter();
@@ -5403,35 +5437,52 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       openPropertyModal(null, sub);
     }
 
-    function approvePending(id) {
+    async function approvePending(id) {
       const idx = pendingSubmissions.findIndex(s => s.id === id);
       if (idx === -1) return;
+      const title = pendingSubmissions[idx].title || '';
       if (pendingSubmissions[idx].hold) { showToast('⏸️ الطلب موقوف — بانتظار بيانات من المالك، اضغط "استئناف المراجعة" بعد استكمالها'); return; }
       { const bad = listingProblems(pendingSubmissions[idx], false); if (bad.length) { showToast('⚠ ما ينفعش الاعتماد: ' + bad.join(' • ') + ' — اضغط تعديل واستكمل البيانات'); return; } }
       { const _z = String(pendingSubmissions[idx].location || '').trim(), _n = pendingSubmissions[idx].plotNo || pendingSubmissions[idx].plot || pendingSubmissions[idx].num; if (_z && _n && window.pmDescGate) { const _g = window.pmDescGate(_z, _n); if (!_g.ok) { showToast('⛔ مرفوض النشر: القطعة ' + _n + ' في ' + _z + ' ملهاش وصف محسوب من رسم الأوتوكاد'); return; } } }
-      const approved = { ...pendingSubmissions[idx], id: 'prop-' + Date.now(), sold: false, createdAt: Date.now() };
-      properties.unshift(approved);
-      pendingSubmissions.splice(idx, 1);
-      safeSaveStorage('abuelhamd_properties', properties);
-      safeSaveStorage('abuelhamd_pending', pendingSubmissions);
-      logAdminAction('اعتماد طلب عميل', approved.title);
+      try {
+        await adminRpc('admin_approve_pending', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش أعتمد على السيرفر: ' + (e && e.message ? e.message : e) + ' — الطلب لسه في القائمة');
+        return;
+      }
+      await cloudReloadKey('abuelhamd_properties');
+      await cloudReloadKey('abuelhamd_pending');
+      logAdminAction('اعتماد طلب عميل', title);
       updateStats();
       renderPendingSubmissions();
+      updatePendingBadges();
       showToast("تم اعتماد ونشر العرض بنجاح");
     }
 
-    function unholdPending(id) {
+    async function unholdPending(id) {
       const sub = pendingSubmissions.find(s => s.id === id);
       if (!sub) return;
+      try {
+        await adminRpc('admin_unhold_pending', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش ألغي الإيقاف على السيرفر: ' + (e && e.message ? e.message : e));
+        return;
+      }
       delete sub.hold; delete sub.holdReason;
-      safeSaveStorage('abuelhamd_pending', pendingSubmissions);
+      try { localStorage.setItem('abuelhamd_pending', JSON.stringify(pendingSubmissions)); } catch (_) {}
       renderPendingSubmissions();
       showToast("تم استئناف المراجعة — يمكنك الاعتماد الآن");
     }
 
-    function rejectPending(id) {
+    async function rejectPending(id) {
+      try {
+        await adminRpc('admin_reject_pending', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش أرفض على السيرفر: ' + (e && e.message ? e.message : e) + ' — الطلب لسه في القائمة');
+        return;
+      }
       pendingSubmissions = pendingSubmissions.filter(s => s.id !== id);
-      safeSaveStorage('abuelhamd_pending', pendingSubmissions);
+      try { localStorage.setItem('abuelhamd_pending', JSON.stringify(pendingSubmissions)); } catch (_) {}
       updatePendingBadges();
       renderPendingSubmissions();
       showToast("تم حذف الطلب");
