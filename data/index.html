@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بيانات المناطق — بوابة سوهاج العقارية</title>
+<style>
+:root{
+  --bg:#faf9f6; --card:#fff; --ink:#161616; --muted:#6a6a6a; --line:#e6e2da;
+  --ok:#0d6b36; --okbg:#e6f5ec; --rev:#4a4a4a; --revbg:#ececec; --draft:#7a7a7a; --draftbg:#f4f4f4;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; padding:18px 14px 44px; background:var(--bg); color:var(--ink);
+  font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,"DejaVu Sans",system-ui,sans-serif;
+  font-size:17px; line-height:1.6;
+}
+header{max-width:760px;margin:0 auto 14px}
+h1{font-size:1.5rem;margin:0 0 2px;font-weight:700;letter-spacing:0}
+.sub{margin:0;color:var(--muted);font-size:.95rem}
+.meta{margin:10px 0 0;font-size:.95rem}
+.meta b{font-weight:700}
+.chips{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.9rem;font-weight:600}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.rev{background:var(--revbg);color:var(--rev)}
+.chip.draft{background:var(--draftbg);color:var(--draft)}
+table{
+  width:100%; max-width:760px; margin:0 auto; border-collapse:collapse;
+  background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+thead th{
+  background:#f1eee7; color:#3d3d3d; font-size:.85rem; font-weight:700; text-align:right;
+  padding:11px 10px; border-bottom:1px solid var(--line); white-space:nowrap;
+}
+tbody td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+td.name{font-weight:700;font-size:1.02rem}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+td.date{color:var(--muted);font-size:.92rem;white-space:nowrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.86rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.rev{background:var(--revbg);color:var(--rev)}
+.badge.draft{background:var(--draftbg);color:var(--draft)}
+footer{max-width:760px;margin:18px auto 0;color:var(--muted);font-size:.88rem}
+footer p{margin:6px 0}
+@media (max-width:620px){
+  body{padding:16px 12px 40px;font-size:18px}
+  h1{font-size:1.55rem}
+  table{border:0;background:transparent;box-shadow:none;border-radius:0}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin:0 0 10px;
+  }
+  tr.ok{border-inline-start:4px solid var(--ok)}
+  tbody td{border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:1rem}
+  td.name{display:block;font-size:1.12rem;padding:0 0 8px;line-height:1.35}
+  td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:.9rem;font-weight:400}
+  td.num,td.date{white-space:normal}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>بيانات المناطق</h1>
+  <p class="sub">بوابة سوهاج العقارية — سوهاج الجديدة</p>
+  <p class="meta">آخر تحديث: <b>٩ ديسمبر ٢٠٢٦</b></p>
+  <div class="chips"><span class="chip ok">مقفول ٣</span><span class="chip rev">للمراجعة ٤٩</span></div>
+</header>
+<table>
+  <thead>
+    <tr><th>المنطقة</th><th>المساحة م²</th><th>المباني/القطع</th><th>الحالة</th><th>آخر تحديث</th></tr>
+  </thead>
+  <tbody>
+    <tr class="ok"><td class="name">إسكان اجتماعي مجاورة ٣٦</td><td class="num" data-label="المساحة م²"><span dir="ltr">129,210</span></td><td data-label="المباني/القطع">91 عمارة</td><td data-label="الحالة"><span class="badge ok">مقفول ✓</span></td><td class="date" data-label="آخر تحديث">٩ ديسمبر ٢٠٢٦</td></tr>
+    <tr class="ok"><td class="name">عمارات البندق مجاورة ٣٦</td><td class="num" data-label="المساحة م²"><span dir="ltr">18,771</span></td><td data-label="المباني/القطع">12 عمارة</td><td data-label="الحالة"><span class="badge ok">مقفول ✓</span></td><td class="date" data-label="آخر تحديث">٩ ديسمبر ٢٠٢٦</td></tr>
+    <tr class="ok"><td class="name">مجاورة ٣٦ — اتحاد الجزئين (مرجع)</td><td class="num" data-label="المساحة م²"><span dir="ltr">149,723</span></td><td data-label="المباني/القطع">103 عمارة</td><td data-label="الحالة"><span class="badge ok">مقفول ✓</span></td><td class="date" data-label="آخر تحديث">٩ ديسمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ٣</td><td class="num" data-label="المساحة م²"><span dir="ltr">161,167 / 278,776</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ٦</td><td class="num" data-label="المساحة م²"><span dir="ltr">140,061</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ٧</td><td class="num" data-label="المساحة م²"><span dir="ltr">168,905</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ٨</td><td class="num" data-label="المساحة م²"><span dir="ltr">273,847</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ٩</td><td class="num" data-label="المساحة م²"><span dir="ltr">1,093,204</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ١٠</td><td class="num" data-label="المساحة م²"><span dir="ltr">139,321</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 11</td><td class="num" data-label="المساحة م²"><span dir="ltr">406,292</span></td><td data-label="المباني/القطع">488 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 12</td><td class="num" data-label="المساحة م²"><span dir="ltr">413,750</span></td><td data-label="المباني/القطع">449 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 13</td><td class="num" data-label="المساحة م²"><span dir="ltr">356,179</span></td><td data-label="المباني/القطع">406 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 14</td><td class="num" data-label="المساحة م²"><span dir="ltr">442,333</span></td><td data-label="المباني/القطع">440 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 15</td><td class="num" data-label="المساحة م²"><span dir="ltr">407,376</span></td><td data-label="المباني/القطع">382 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 16</td><td class="num" data-label="المساحة م²"><span dir="ltr">—</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 17</td><td class="num" data-label="المساحة م²"><span dir="ltr">—</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 18</td><td class="num" data-label="المساحة م²"><span dir="ltr">243,671</span></td><td data-label="المباني/القطع">210 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 19</td><td class="num" data-label="المساحة م²"><span dir="ltr">—</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة 49</td><td class="num" data-label="المساحة م²"><span dir="ltr">511,878</span></td><td data-label="المباني/القطع">957 قطعة</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">ابني بيتك مرحلة ثالثة</td><td class="num" data-label="المساحة م²"><span dir="ltr">249,591</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">ابني بيتك مرحلة ثانية</td><td class="num" data-label="المساحة م²"><span dir="ltr">255,306</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">اسكان عمارات</td><td class="num" data-label="المساحة م²"><span dir="ltr">99,217</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">الاقتصادي</td><td class="num" data-label="المساحة م²"><span dir="ltr">196,692</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">الجنوبية 214</td><td class="num" data-label="المساحة م²"><span dir="ltr">343,040</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">الحي الاول فيلات</td><td class="num" data-label="المساحة م²"><span dir="ltr">361,807</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">الحي الثالث فيلات</td><td class="num" data-label="المساحة م²"><span dir="ltr">155,926 / 168,437</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">الشمالية 214</td><td class="num" data-label="المساحة م²"><span dir="ltr">193,398</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">العائلي الاول</td><td class="num" data-label="المساحة م²"><span dir="ltr">265,636</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">العائلي الثانى</td><td class="num" data-label="المساحة م²"><span dir="ltr">169,245</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">المجاورة ٥ كمبوند كنان شركة ابني</td><td class="num" data-label="المساحة م²"><span dir="ltr">247,745</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">المخازن</td><td class="num" data-label="المساحة م²"><span dir="ltr">228,182</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">المستثمر الصغير الجديد</td><td class="num" data-label="المساحة م²"><span dir="ltr">35,956</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">المستثمر الصغير القديم</td><td class="num" data-label="المساحة م²"><span dir="ltr">28,221</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">الوسطى 214</td><td class="num" data-label="المساحة م²"><span dir="ltr">365,953</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">سوق الجملة</td><td class="num" data-label="المساحة م²"><span dir="ltr">196,835</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">شريط المطار</td><td class="num" data-label="المساحة م²"><span dir="ltr">717,183</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">كمبوند جاردن سيتي ٣ - ركن شمال شرق (بحري شرقي)</td><td class="num" data-label="المساحة م²"><span dir="ltr">52,574</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">كمبوند جاردن سيتي ٣ ABC</td><td class="num" data-label="المساحة م²"><span dir="ltr">60,072</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">كمبوند جوانا شركة سيدرا</td><td class="num" data-label="المساحة م²"><span dir="ltr">27,448</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">كمبوند ريتاج ١ فيلات</td><td class="num" data-label="المساحة م²"><span dir="ltr">59,012</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ١ - كمبوند جاردن سيتي ٤</td><td class="num" data-label="المساحة م²"><span dir="ltr">75,372</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مجاورة ٤ كمبوند روتس شركة الرائد</td><td class="num" data-label="المساحة م²"><span dir="ltr">70,619</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">مدينة بي جاردن سيتي، شركة Abc العقارية</td><td class="num" data-label="المساحة م²"><span dir="ltr">1,093,204</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">منازل اسكان اجتماعي اول</td><td class="num" data-label="المساحة م²"><span dir="ltr">139,168</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">منطقة المصانع</td><td class="num" data-label="المساحة م²"><span dir="ltr">399,277</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">منطقة ١٥٥ فدان</td><td class="num" data-label="المساحة م²"><span dir="ltr">223,408</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">موقع الميناء الجاف</td><td class="num" data-label="المساحة م²"><span dir="ltr">181,202</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">نادي B-Valley جاردن سيتي</td><td class="num" data-label="المساحة م²"><span dir="ltr">74,525</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">١٢٧ فدان بيت الوطن</td><td class="num" data-label="المساحة م²"><span dir="ltr">35,484</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">١٣٨ عمارة</td><td class="num" data-label="المساحة م²"><span dir="ltr">465,515</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">٤١ عمارة</td><td class="num" data-label="المساحة م²"><span dir="ltr">106,245</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr class="rev"><td class="name">٥٠ عمارة</td><td class="num" data-label="المساحة م²"><span dir="ltr">89,929</span></td><td data-label="المباني/القطع">—</td><td data-label="الحالة"><span class="badge rev">للمراجعة</span></td><td class="date" data-label="آخر تحديث">٢٩ نوفمبر ٢٠٢٦</td></tr>
+  </tbody>
+</table>
+<footer>
+  <p><b>مقفول ✅</b> = المنطقة خلصت والمالك وافق عليها، ومفيش تعديل عليها إلا بأمره. <b>للمراجعة</b> = مقاسة ولسه محتاجة تأكيده.</p>
+  <p>الأرقام دي من ملفات المشروع نفسها، وأي منطقة مش موجودة هنا يبقى مفيش لها بيانات معتمدة.</p>
+</footer>
+</body>
+</html>
