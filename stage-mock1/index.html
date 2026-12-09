@@ -7227,7 +7227,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   window.syncMallsSectionChrome = syncMallsSectionChrome;
   function syncMallsHosts() {
     var onMalls = (typeof currentTab !== 'undefined' && currentTab === 'malls');
-    if (onMalls) { try { renderMallBar(); renderMallCards(); } catch (e) {} return; }
+    if (onMalls && mallsSale.length) { try { renderMallBar(); renderMallCards(); } catch (e) {} return; }
     var h = document.getElementById('mallSaleGrid');
     if (h) { h.innerHTML = ''; h.classList.add('hidden'); }
     var b = document.getElementById('mallSaleBar');
