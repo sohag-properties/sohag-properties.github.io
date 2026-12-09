@@ -17,13 +17,14 @@
 
 التشغيل:  SUPABASE_MGMT_TOKEN=... python3 scripts/lands-fix-build.py
 """
-import json, os, urllib.request
+import json, os, glob, math, urllib.request
 from collections import Counter
 
 REF = "ddjdejmzuucdbsprigbz"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "stage-mock1", "sections", "land.js")
 DESC = os.path.join(HERE, "..", "stage-mock1", "desc-geom.json")
+CELLS = os.path.join(HERE, "..", "stage-mock1", "citymap", "c", "*.json")
 
 def sql(q):
     tok = os.environ["SUPABASE_MGMT_TOKEN"]
@@ -49,12 +50,87 @@ def seg_key(a, b, tol=0.5):
     f = lambda v: round(v / tol) * tol
     return tuple(sorted([(f(a[0]), f(a[1])), (f(b[0]), f(b[1]))]))
 
+
+# ---------- البحث في حزمة citymap/c عن مضلع القطع اللي مش في cl_all ----------
+CADA = 1.002321523391541e-05; CADB = 5.268545457499593e-08; CADC = 31.585974730202853
+CADD = -4.738336019496432e-08; CADE = 9.025128577432734e-06; CADF = 26.309973641631284
+CADDET = CADA * CADE - CADB * CADD
+
+def cad_inv(lon, lat):
+    dl, da = lon - CADC, lat - CADF
+    return ((CADE * dl - CADB * da) / CADDET, (-CADD * dl + CADA * da) / CADDET)
+
+def load_cells():
+    """كل نصوص أرقام القطع وكل الحلقات المغلقة من ملفات الرسم (وحدات = متر)."""
+    texts, rings = [], []
+    for fp in sorted(glob.glob(CELLS)):
+        try:
+            d = json.load(open(fp, encoding="utf-8"))
+        except Exception:
+            continue
+        for t in d.get("t") or []:
+            try:
+                texts.append((str(t[0]).strip(), t[1] / 10.0, t[2] / 10.0))
+            except Exception:
+                pass
+        for r in d.get("f") or []:
+            if not r or len(r) < 9:
+                continue
+            x = y = 0.0; pts = []
+            for i in range(1, len(r) - 1, 2):
+                x += r[i]; y += r[i + 1]; pts.append((x / 10.0, y / 10.0))
+            if len(pts) < 3:
+                continue
+            if math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) > 1.0:
+                continue
+            a = poly_area(pts)
+            if a < 20 or a > 20000:
+                continue
+            xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
+            rings.append((a, (min(xs), min(ys), max(xs), max(ys)), pts))
+    return texts, rings
+
+def pip(pt, p):
+    x, y = pt; c = False
+    for i in range(len(p) - 1):
+        x1, y1 = p[i]; x2, y2 = p[i + 1]
+        if ((y1 > y) != (y2 > y)) and (x < (x2 - x1) * (y - y1) / (y2 - y1) + x1):
+            c = not c
+    return c
+
+def cad_find(texts, rings, num, lat, lon, stored, tol=0.02, maxdist=20.0):
+    """يرجع (مساحة المضلع, الحلقة, بعد اللافتة) لو رقم القطعة اتأكد من الرسم ومساحته طابقت السجل."""
+    if stored <= 0:
+        return None
+    X, Y = cad_inv(lon, lat)
+    cands = [t for t in texts if t[0] == num and abs(t[1] - X) < 30 and abs(t[2] - Y) < 30]
+    if not cands:
+        return None
+    best = min(cands, key=lambda t: math.hypot(t[1] - X, t[2] - Y))
+    dist = math.hypot(best[1] - X, best[2] - Y)
+    if dist > maxdist:
+        return None
+    pt = (best[1], best[2]); hits = []
+    for a, bb, pts in rings:
+        if not (bb[0] - 1 <= pt[0] <= bb[2] + 1 and bb[1] - 1 <= pt[1] <= bb[3] + 1):
+            continue
+        if pip(pt, pts):
+            hits.append((a, pts))
+    if not hits:
+        return None
+    a, pts = min(hits, key=lambda h: abs(h[0] - stored))
+    if abs(a - stored) / stored > tol:
+        return None
+    return (a, pts, dist)
+
 def main():
     pm = json.loads(sql("select data::text as d from premium_map_stage where id=1")[0]["d"])
     cl = json.loads(sql("select d::text as d from map_store where k='cl_all'")[0]["d"])
     dg = json.load(open(DESC, encoding="utf-8")) if os.path.exists(DESC) else {}
 
     lands = [s for s in pm["t"] if s["n"] == "الأراضي"][0]
+    texts, rings = load_cells()
+    FOUND = {}
     AREA, CONFLICT, UNVERIFIED, MISSING = {}, {}, {}, {}
     stats = Counter()
 
@@ -77,9 +153,17 @@ def main():
                     cur = 0.0
                 r = polys.get(num)
                 if not r:
-                    stats["no_polygon"] += 1
-                    MISSING.setdefault(zone, {})[num] = "no_polygon"
-                    continue
+                    # القطعة مش في cl_all — ندوّر عليها في حزمة citymap/c بنفس الرقم والمساحة
+                    f = cad_find(texts, rings, num, float(q[1]), float(q[2]), cur)
+                    if not f:
+                        stats["no_polygon"] += 1
+                        MISSING.setdefault(zone, {})[num] = "no_polygon"
+                        continue
+                    a, pts, dist = f
+                    stats["polygon_from_cells"] += 1
+                    FOUND[zone + "|" + num] = {"area": round(a, 1), "stored": cur,
+                                               "label_dist_m": round(dist, 1), "poly": [[round(x, 2), round(y, 2)] for x, y in pts]}
+                    r = pts
                 a = poly_area(r)
                 if a > 0 and cur > 0:
                     rel = (a - cur) / cur
@@ -185,6 +269,8 @@ def main():
     open(OUT, "w", encoding="utf-8").write(js)
 
     # قايمة القطع اللي بلا وصف (لمطابقة التغطية بعد توليد desc-geom من جديد)
+    json.dump(FOUND, open(os.path.join(HERE, "lands-cad-found.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=0, sort_keys=True)
     json.dump(MISSING, open(os.path.join(HERE, "lands-missing-desc.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     with open(os.path.join(HERE, "lands-missing-desc.csv"), "w", encoding="utf-8") as fh:
@@ -195,7 +281,7 @@ def main():
 
     stats["desc_removed"] = len(UNVERIFIED)
     rep = {"stats": dict(stats), "missing_total": sum(len(v) for v in MISSING.values()),
-           "missing_zones": len(MISSING), "area_fixed": len(AREA), "area_conflict": len(CONFLICT),
+           "missing_zones": len(MISSING), "polygon_from_cells": len(FOUND), "area_fixed": len(AREA), "area_conflict": len(CONFLICT),
            "desc_removed": len(UNVERIFIED), "conflict_list": CONFLICT}
     json.dump(rep, open(os.path.join(HERE, "lands-fix-report.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
