@@ -1625,6 +1625,21 @@ draw(); } catch (e) { } };
     try { window.premSnd('chime'); } catch (e) { }
     window.pmSocOpen(nm);
   };
+  /* v353: شاشة فيلات المجاورات — اختيار المجاورة (٣/٦/٧/٨/٩/١٠)، وكل واحدة بتفتح على فللها وأرقامها زي ما هي */
+  window.pmVillaMujView = function () {
+    pmReg(window.pmVillaMujView);
+    window.premSnd('chime');
+    var zo = window.pmZo || [];
+    var L = ['مجاورة 3', 'مجاورة 6', 'مجاورة 7', 'مجاورة 8', 'مجاورة 9', 'مجاورة 10'];
+    var items = L.map(function (nm) { return zo.filter(function (z) { return z.n === nm; })[0]; }).filter(Boolean);
+    var html = items.map(function (zz, i) {
+      var cnt = (window.pmBldg && window.pmBldg[zz.n]) ? '<div style="font-size:11px;font-weight:800;color:#e6c36a;margin-top:4px">' + window.pmBldg[zz.n].toLocaleString('ar-EG') + ' رقم</div>' : '';
+      return '<div class="pmCat" style="animation-delay:' + (i * 0.06).toFixed(2) + 's,' + (i * 0.2).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(zz) + ',\'' + zz.n + '\')"><div class="pmRing2c">' + PM_CLASS.villas_srv.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac">فيلات ' + zz.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">مميزة مرفقة</div>' + cnt + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div>';
+    }).join('');
+    shell('<div style="' + C + '"><div style="font-weight:900">فيلات المجاورات</div><div style="font-size:12px;color:#cbd5e1">اختار المجاورة — كل مجاورة فيها فللها وأرقامها وموقعها</div></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:8px">' + html + '</div>' +
+      '<div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'villas\')" style="' + B2 + ';width:100%">رجوع للفيلات</button></div>', 'فيلات المجاورات');
+  };
   window.pmLandClassView = function (c) {
     if (!window.pmZo || !window.pmZo.length) {
       shell('<div style="' + C + '">جاري تحميل بيانات المناطق...</div>', 'الأراضي والإسكان');
@@ -1704,7 +1719,13 @@ draw(); } catch (e) { } };
       body += pmZoneRows('lands', zo, rest, false);
     } else if (c !== 'soc_homes' && c !== 'family') {
       /* staging: كارت مجمع منطقة 214 فدان يضم الشمالية/الوسطى/الجنوبية (طلب المالك ٣ ديسمبر ٤:١٨ص) */
-      if (c === 'villas_srv') {
+      if (c === 'villas') {
+        /* v353: قرار المالك ٩ ديسمبر ٤:٤٠ص — كروت فيلات مجاورات ٣،٦،٧،٨،٩،١٠ تتجمع في كارت واحد «فيلات المجاورات» والاختيار جواه */
+        var _six = zones.filter(function (z) { return PM_VILLA_COPIES.indexOf(z.n) > -1; });
+        var _restV = zones.filter(function (z) { return PM_VILLA_COPIES.indexOf(z.n) === -1; });
+        if (_six.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmVillaMujView()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏡 فيلات المجاورات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">مجاورات ٣، ٦، ٧، ٨، ٩، ١٠ — مميزة مرفقة — اضغط لاختيار المجاورة</div></div>';
+        body += pmZoneRows('lands', zo, _restV, false);
+      } else if (c === 'villas_srv') {
         var f214 = zones.filter(function (z) { return /^214 فدان - /.test(z.n); });
         if (f214.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pm214View()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏡 منطقة 214 فدان</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + f214.length.toLocaleString('ar-EG') + ' مناطق: الشمالية، الوسطى، الجنوبية</div></div>';
         body += pmZoneRows('lands', zo, zones.filter(function (z) { return !/^214 فدان - /.test(z.n); }), false);
