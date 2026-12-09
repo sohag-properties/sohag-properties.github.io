@@ -1516,6 +1516,7 @@ draw(); } catch (e) { } };
       zones.push({ n: 'عماير الحي الأول', m: [], __grp: 1 });
       ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (nm) {
         if (zones.some(function (z) { return z.n === nm; })) return;
+        if ((window.PM_SOC_HIDDEN_AREAS || []).indexOf(nm) > -1) return; /* المستخبية بتتفلتر في العرض */
         var zz = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0];
         zones.push(zz || { n: nm, m: [] });
       });
