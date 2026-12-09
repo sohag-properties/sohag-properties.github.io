@@ -3816,7 +3816,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
     function stageCat(p){ /* 2026-12-06 طلب المالك: فصل «الوحدات التجارية والإدارية» عن «المولات التجارية» */ if(!p) return p; if(p.category==='malls' && ['محلات تجارية','مكاتب إدارية','عيادات طبية'].indexOf(String(p.subcategory||'').trim())>=0) return 'commercial'; if(p.category==='commercial') return 'commercial'; return p.category; }
     function handleSearchFilter() {
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      /* v402: توحيد الأرقام العربية/اللاتينية في البحث (٣٤ = 34) */
+      const __dg = t => String(t == null ? '' : t).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776);
+      const q = __dg(document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const subFilter = document.getElementById('filterSubcat')?.value || '';
       const statusFilter = document.getElementById('filterStatus')?.value || '';
       const sortBy = document.getElementById('sortSelect')?.value || 'newest';
@@ -3845,9 +3847,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             ...[pubItem(p)].map(q2 => [q2.title, q2.location, q2.notes]).flat(), p.subcategory,
             String(p.area || ''),
             isAdminMode ? (p.secretNumber || '') : '',
+            /* v402: رقم العمارة/الوحدة لوحدات الإسكان الاجتماعي (سري: للإدارة فقط) */
+            isAdminMode ? [p.apartmentUnitDetails && p.apartmentUnitDetails.buildingOrPlot, p.apartmentUnitDetails && p.apartmentUnitDetails.unitNo, p.smallInvestorDetails && p.smallInvestorDetails.buildingNo, p.smallInvestorDetails && p.smallInvestorDetails.unitNo].filter(Boolean).join(' ') : '',
             isAdminMode ? (p.ownerPhone || '') : ''
           ].join(' ').toLowerCase();
-          return hay.includes(q);
+          return __dg(hay).includes(q);
         });
       }
 
