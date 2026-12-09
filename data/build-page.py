@@ -67,7 +67,7 @@ def badge(v):
 def build():
     all_rows = read_rows()
     counts = {f: sum(1 for r in all_rows if r[1 + FIELDS.index(f)].startswith('تمّت')) for f in FIELDS}
-    rows = [r for r in all_rows if any(v.startswith('تمّت') for v in r[1:5])]
+    rows = [r for r in all_rows if r[1].startswith('تمّت') or r[2].startswith('تمّت')]
     hidden = len(all_rows) - len(rows)
 
     trs, cards = [], []
@@ -167,7 +167,7 @@ footer p{{margin:6px 0}}
 <div class="cards">
   {(chr(10) + '  ').join(cards)}
 </div>
-<p class="more">وفيه {ar_num(hidden)} مجاورة/نطاق لسه مفيهاش حاجة — مكتوبين في INDEX.md.</p>
+<p class="more">وفيه {ar_num(hidden)} مجاورة/نطاق لسه مفيهاش حدود ولا أرقام قطع — مكتوبين في INDEX.md.</p>
 <footer>
   <p><b>تمّت ✓</b> = فيه ملف في المشروع بيغطي الحاجة دي. <b>لسه</b> = مفيش ملف بيغطيها لحد دلوقتي.</p>
   <p>المجاورة: شكلها وحدودها. القطعة: رقمها، مساحتها، واجهاتها، مميزاتها.</p>
