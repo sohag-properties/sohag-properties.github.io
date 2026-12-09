@@ -231,6 +231,21 @@
   /* نصوص «غير محدد» اللي لازم تتشال من كروت قسمي */
   var BAD = /^\s*(غير محدد|غير مسجل|غير مسجّل|مش مسجل|مش مسجّل|—|-)\s*$/;
 
+  /* كروت قسمي بس — أي نص بره الكروت دي مش بتاعي ومش بلمسه */
+  var CARD_SEL = '.pmZCard,.pmCat,.pmSocArea,.pmSocOpen,.pmLandClassView,.pmZBody';
+  function areaOfCard(container) {
+    if (!container) return null;
+    var t = container.textContent || '';
+    var keys = Object.keys(AREAS);
+    for (var i = 0; i < keys.length; i++) {
+      if (t.indexOf(keys[i]) > -1) return keys[i];
+    }
+    for (var j = 0; j < keys.length; j++) {
+      if (t.indexOf(AREAS[keys[j]].label) > -1) return keys[j];
+    }
+    return null;
+  }
+
   function nearestArea(el) {
     var node = el, hops = 0;
     while (node && hops < 12) {
@@ -305,7 +320,12 @@
     hits.forEach(function (t) {
       var el = t.parentElement;
       if (!el || el.closest('[data-socb-fixed]')) return;
-      var name = nearestArea(el);
+      /* الحصر الصارم: لازم النص يكون جوه كارت من كروت قسمي، والكارت نفسه
+         يكون بيذكر اسم منطقة من مناطق العمارات. قبل كده كان بيدوّر في
+         الأسلاف لحد ١٢ مستوى، فكان ممكن يلزق البادج في بوب-أب قطعة أرض
+         لمجرد إن اسم منطقة عمارات موجود في حاوية أعلى. */
+      var card = el.closest ? el.closest(CARD_SEL) : null;
+      var name = card ? areaOfCard(card) : null;
       if (!name) return;
       var rec = IDX[name] || { nums: {} };
       var num = numberNear(el);
