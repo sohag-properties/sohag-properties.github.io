@@ -850,7 +850,9 @@ draw(); } catch (e) { } };
     function info(it) {
       clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; lockArea(it.area); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
-      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + (/^ابني بيتك مرحلة أولى - /.test(it.area) ? esc(it.area.replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + (it.num ? ' - ' + esc(it.num) : '') : esc((window.PM_NAME && window.PM_NAME[it.area]) || it.area) + (it.num ? (pmBldg(it.area, pmLandClass(it.area)) ? ' - عمارة ' : ' - قطعة ') + esc(it.num) : '')) + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: <span id="mAreaInf">' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : (pmBldg(it.area, pmLandClass(it.area)) ? (function () { var _fa = pmFootArea(it.area, it.num); return _fa ? 'مساحة الأرض من الكاد: <span id="mAreaInf">' + Number(_fa).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : 'المساحة: غير مسجّلة'; })() : 'المساحة: غير مسجّلة')) + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل ' + _u + ' على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع ' + _u + '" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + (it.x && window.__premXF ? '<div id="mSatBox" style="margin:8px 0"></div>' : '') + (it.area !== 'منطقة النخيل' && it.x && !pmBldg(it.area, pmLandClass(it.area)) ? premSpecHtml(it.sp, it.area, it.num) : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div>' + (SHOW_NAV ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/place/' + la + ',' + lo + '/@' + la + ',' + lo + ',19z/data=!3m1!1e3" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a>' : '') + '<div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع ' + _u + ' على الطبيعة.</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>'; if (it.area !== 'منطقة النخيل' && it.x) { window.__premSel = it; if (!window.__premMode) window.__premMode = 'map'; premShape(it); } draw(); if (window.premSat) window.premSat(it);
+      /* v397: أي مبنى له بصمة في fp بيتعامل كعمارة، مش حسب تصنيف المنطقة */
+      var _isB = pmBldg(it.area, pmLandClass(it.area)) || !!(D && D.fp && D.fp[it.area] && pmFootArea(it.area, it.num) > 0);
+      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + (/^ابني بيتك مرحلة أولى - /.test(it.area) ? esc(it.area.replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + (it.num ? ' - ' + esc(it.num) : '') : esc((window.PM_NAME && window.PM_NAME[it.area]) || it.area) + (it.num ? (pmBldg(it.area, pmLandClass(it.area)) ? ' - عمارة ' : ' - قطعة ') + esc(it.num) : '')) + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: <span id="mAreaInf">' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : (_isB ? (function () { var _fa = pmFootArea(it.area, it.num); return _fa ? 'مساحة الأرض من الكاد: <span id="mAreaInf">' + Number(_fa).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : 'المساحة: غير مسجّلة'; })() : 'المساحة: غير مسجّلة')) + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل ' + _u + ' على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع ' + _u + '" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + (it.x && window.__premXF ? '<div id="mSatBox" style="margin:8px 0"></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? premSpecHtml(it.sp, it.area, it.num) : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div>' + (SHOW_NAV ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/place/' + la + ',' + lo + '/@' + la + ',' + lo + ',19z/data=!3m1!1e3" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a>' : '') + '<div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع ' + _u + ' على الطبيعة.</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>'; if (it.area !== 'منطقة النخيل' && it.x) { window.__premSel = it; if (!window.__premMode) window.__premMode = 'map'; premShape(it); } draw(); if (window.premSat) window.premSat(it);
     }
     function nearest(sx, sy) { var best = null, bd = 22; areas.forEach(function (a) { a.m.forEach(function (m, i) { var p = toS(m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: m }; } }); }); pts.forEach(function (q) { var p = toS(q.m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: q.name, sec: q.sec, lat: q.lat, lon: q.lon, m: q.m }; } }); return best; }
     function zoneTap(sx, sy) { var z = size(), mx = (sx - z[0] / 2) / v.s + v.x, my = (sy - z[1] / 2) / v.s + v.y, hit = null; ZZ.forEach(function (zz) { var ins = false, P = zz.m; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > my) !== (P[j][1] > my) && mx < (P[j][0] - P[i][0]) * (my - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; } if (ins && (!hit || (zz.a || 1e12) < (hit.a || 1e12))) hit = zz; }); if (!hit) return; showZone(hit); }
@@ -2672,13 +2674,16 @@ draw(); } catch (e) { } };
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=396 (محسوب من مضلعات cl_all بقاعدة المالك ٣ ديسمبر).
+   المصدر الوحيد: desc-geom.json?v=397 (محسوب من مضلعات cl_all بقاعدة المالك ٣ ديسمبر).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
     try {
       var g = window.PM_DESC && window.PM_DESC[String(area)];
-      return g ? (g[String(num)] || null) : null;
+      var t = g ? (g[String(num)] || null) : null;
+      if (t) return t;
+      var b = window.PM_DESC_BLDG && window.PM_DESC_BLDG[String(area)];
+      return b ? (b[String(num)] || null) : null;
     } catch (e) { return null; }
   };
   window.pmDescGate = function (area, num) {
@@ -2691,12 +2696,19 @@ draw(); } catch (e) { } };
     var head = '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات القطعة <span style="font-size:10px;color:#94a3b8;font-weight:400">(محسوبة من الرسم)</span></div>';
     var g = window.pmDescGate(area, num);
     if (g.ok) return head + '<div style="font-size:13.5px;color:#e2e8f0;font-weight:800;line-height:1.9">' + g.text + '</div></div>';
-    if (!window.PM_DESC) return head + '<div style="font-size:12.5px;color:#94a3b8">جاري تحميل وصف القطعة…</div></div>';
+    if (!window.PM_DESC || !window.PM_DESC_BLDG) return head + '<div style="font-size:12.5px;color:#94a3b8">جاري تحميل وصف القطعة…</div></div>';
     return head + '<div style="font-size:12.5px;color:#ffb27d;font-weight:800">محتاج تأكيد من المالك</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">القطعة دي فيها ضلع مش محسوم من الرسم (فراغ واسع أو حالة مركبة)، فمفيش وصف مكتوب لها ومش بتتنشر.</div></div>';
   };
+  if (!window.PM_DESC_BLDG && !window.__pmBldgLoading) {
+    window.__pmBldgLoading = 1;
+    fetch('desc-bldg.json?v=397').then(function (r) { return r.json(); }).then(function (j) {
+      window.PM_DESC_BLDG = j || {}; window.__pmBldgLoading = 0;
+      try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
+    }).catch(function () { window.__pmBldgLoading = 0; });
+  }
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=396').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=397').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
