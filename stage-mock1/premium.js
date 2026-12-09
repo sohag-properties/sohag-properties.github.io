@@ -93,8 +93,10 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
     window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 10000, 2).then(function (D) {
       var HN = (D && D.h) || {};
-      var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
+      var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3], m: r[4] || null }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
+      /* v329: أرقام العمارات بقت جوه حمولة المناطق (m) — العدد بيتاخد منها لو طبقة المباني مش مسمّية البند */
+      zo.forEach(function (z) { if (z.m && z.m.length && !bldg[z.n]) bldg[z.n] = z.m.length; });
       window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg; pmShababAdd(window.pmZo); /* v282 مؤقت: إسكان الشباب */
       window.__premCMP = (D && D.c) || [];
       window.pmPts = window.pmPts || [];
@@ -344,7 +346,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     var pIdx = (function () { try { return fetch('citymap/nidx.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
     /* v268: مناطق عمارات أرقامها مش مسجّلة في الداتا — الأرقام من ليبلات الكاد اللي واقعة جوه حدود المنطقة نفسها (نقطة-داخل-مضلع) */
-    var pSoc = (function () { try { return fetch('citymap/soc-areas.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+    var pSoc = (function () { try { return fetch('citymap/soc-areas.json?v=329', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     window.__pmCadP = Promise.all([pAll, pIdx, pSoc]).then(function (r) {
       var d = r[0] || {}, idx = r[1] || null, soc = r[2] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
       Object.keys(d).forEach(function (z) {
@@ -845,6 +847,16 @@ draw(); } catch (e) { } };
       var fx = document.getElementById('mAFixed'), n = document.getElementById('mN');
       if (!fx || !n) return;
       fx.style.display = ''; fx.textContent = zn; n.value = String(num);
+      /* v329: الرقم بيتدور الأول في نقاط طبقة المباني (بندق/شريف/شرطة) — دي مش في فهرس الكاد */
+      var _bp = (window.pmBldgPts || {})[zn];
+      if (_bp) {
+        var _m = _bp.filter(function (q) { return String(q[0]) === String(num); })[0];
+        var _la = _m ? +_m[1] : NaN, _lo = _m ? +_m[2] : NaN;
+        if (isFinite(_la) && isFinite(_lo)) {
+          try { v.x = 0; v.y = 0; v.lat = _la; v.lon = _lo; draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
+          return;
+        }
+      }
       try { window.premMapFind(); } catch (e) { }
     };
     window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
@@ -1454,6 +1466,16 @@ draw(); } catch (e) { } };
   /* v280: تصحيح ٧ ديسمبر — عثمان = المضلع الكبير (عمارات عثمان - الحي الأول، ١٣٧ رقم)، مش الغربية.
      الجزءين منفصلين تماماً: مفيش دمج ولا توحيد أرقام بين القاهرة وعثمان.
      الغربية (٣٥٬٠٥٥ م²) مش عثمان — مرفوعة على جنب كمنطقة مستقلة من غير كارت لحد ما المالك يسميها. */
+  /* v329: نقاط العمارات من طبقة المباني (رقم + خط عرض + خط طول) — بتتجاب عند الطلب لشاشة الأرقام والبحث */
+  window.pmBldgPtsLoad = function (names) {
+    window.pmBldgPts = window.pmBldgPts || {};
+    var need = (names || []).filter(function (n) { return n && !(window.pmBldgPts[n] || []).length; });
+    if (!need.length) return Promise.resolve(window.pmBldgPts);
+    return rpcR('prem_bldg_pts_stage', { p_token: tok, p_names: need }, 10000, 1).then(function (D) {
+      Object.keys(D || {}).forEach(function (k) { window.pmBldgPts[k] = D[k]; });
+      return window.pmBldgPts;
+    }).catch(function () { return window.pmBldgPts; });
+  };
   window.PM_SOC_HIDDEN_AREAS = ['عماير عثمان (إسكان اجتماعي)', 'عماير عثمان'];
   window.PM_SOC_GROUPS = {
     'عماير الحي الأول': {
@@ -1502,6 +1524,7 @@ draw(); } catch (e) { } };
       var zo = window.pmZo || [];
       var names = [nm].concat(listStr ? String(listStr).split('|') : []);
       var NM = (window.pmSocNumbers ? window.pmSocNumbers(names) : { list: [], owner: {} });
+      try { if (window.pmBldgPtsLoad) window.pmBldgPtsLoad(names); } catch (e) { }
       var nums = NM.list;
       var chips = nums.map(function (n) {
         var _own = String(NM.owner[n] || nm).replace(/'/g, '');
@@ -1517,13 +1540,14 @@ draw(); } catch (e) { } };
       var foot = '<div style="' + C + ';margin-top:9px"><button onclick="pmLandClassView(\'soc_build\')" style="' + B2 + ';width:100%">رجوع لمناطق الإسكان الاجتماعي</button></div>';
       shell(head + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:8px">' + chips + '</div>' + foot, face);
     }
+    /* v329: أرقام طبقة المباني (m) بتترسم على طول — مش مستنية فهرس الكاد (كانت الشاشة فاضية أول ثانيتين) */
+    var _cadThen = function () { if (window.__pmCad || !window.pmCadLoad) return; try { window.pmCadLoad().then(render).catch(function () { }); } catch (e) { } };
     if (!(window.pmZo && window.pmZo.length)) {
       shell('<div style="' + C + '">جاري تحميل بيانات المنطقة...</div>', face);
-      window.pmEnsureZones().then(function () { try { return window.pmCadLoad ? window.pmCadLoad() : null; } catch (e) { return null; } }).then(render).catch(function (e) { shell(pmFail(e, "pmSocArea('" + nm + "')"), face); });
+      window.pmEnsureZones().then(function () { render(); _cadThen(); }).catch(function (e) { shell(pmFail(e, "pmSocArea('" + nm + "')"), face); });
       return;
     }
-    if (!window.__pmCad && window.pmCadLoad) { try { window.pmCadLoad().then(render).catch(render); return; } catch (e) { } }
-    render();
+    render(); _cadThen();
   };
   window.pmLandClassView = function (c) {
     if (!window.pmZo || !window.pmZo.length) {
@@ -1710,7 +1734,7 @@ draw(); } catch (e) { } };
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(pmAreaOf(z)).toLocaleString('ar-EG') + ' م²</div>';
       }
       var _ph = zPhotoHead(z.n);
-      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode && !/^(إسكان اجتماعي مجاورة 36|عمارات البندق مجاورة 36)$/.test(z.n) ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
+      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
       var _ttl = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || (window.PM_NAME && window.PM_NAME[z.n]) || z.n;
       var _ic = (/^(prime_plus|villas_srv|villas_unsrv|mid_srv|mid_unsrv|investor)$/.test(_cl)) ? PM_IC.land : PM_CLASS[_cl].ic;
       if (/^فيلات/.test(_ttl)) _ic = PM_CLASS.villas.ic;
