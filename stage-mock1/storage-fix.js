@@ -46,6 +46,26 @@
     return true;
   }
 
+
+  async function uploadLocal(dataUrl) {
+    var blob = await (await fetch(dataUrl)).blob();
+    if (!blob || !blob.size) throw new Error('empty');
+    var ext = /png/.test(blob.type) ? 'png' : (/webp/.test(blob.type) ? 'webp' : 'jpg');
+    var name = 'mig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    var r = await fetch(URL_ + '/storage/v1/object/listing-photos/' + name, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': blob.type || 'image/jpeg', 'x-upsert': 'true' },
+      body: blob
+    });
+    if (!r.ok) throw new Error('upload ' + r.status);
+    var pub = URL_ + '/storage/v1/object/public/listing-photos/' + name;
+    var g = await fetch(pub, { cache: 'no-store' });
+    if (!g.ok) throw new Error('verify ' + g.status);
+    var back = await g.arrayBuffer();
+    if (back.byteLength !== blob.size) throw new Error('size ' + back.byteLength + '/' + blob.size);
+    st.uploaded = (st.uploaded || 0) + 1;
+    return pub;
+  }
   async function run() {
     if (BUSY) return window.__storageFix;
     BUSY = true;
@@ -88,7 +108,13 @@
             for (var u = 0; u < urls.length; u++) {
               if ((await urlHash(urls[u])) === mine) { hit = urls[u]; break; }
             }
-            if (!hit) { st.kept++; continue; }
+            if (!hit) {
+              // no cloud copy yet: upload it ourselves, verify, then replace
+              try {
+                hit = await uploadLocal(arr[j]);
+                if (!hit) { st.kept++; continue; }
+              } catch (e) { st.failed++; continue; }
+            }
             arr[j] = hit;
             if (save(list)) st.replaced++; else { arr[j] = null; st.failed++; }
           }

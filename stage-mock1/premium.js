@@ -891,7 +891,11 @@ draw(); } catch (e) { } };
       /* v231: متوسط المساحة بيتحسب من مساحات القطع نفسها (مجموع ÷ عدد) — مش مستني مساحة المنطقة اللي مش موجودة في الداتا */
       if (_ba && !pmBldg(hit.n, cls) && _ba.p.length) { var _as = 0, _an = 0; _ba.p.forEach(function (q) { if (q[3]) { _as += +q[3]; _an++; } }); if (_an) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(_as / _an).toLocaleString('ar-EG') + ' م²</div>'; }
       if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع'; if (ars.length > 6 && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م²</div>'; else if (ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); }).join(' — ') + ' م²</div>'; }
-      if (_zi) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' رقم (من ' + _zi.lo + ' لـ ' + _zi.hi + ')</div>';
+      /* v396 (ملاحظة المراجع ٩ ديسمبر): العدّادين كانوا من مصدرين مختلفين وبيتناقضوا.
+         سطر واحد للعدد من مصدر واحد (بيانات المنطقة)، والنطاق بيتكتب من غير عدّاد تاني. */
+      if (_zi && _ba && !pmBldg(hit.n, cls)) {
+        if (_zi.c !== _ba.p.length) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام المنطقة: من ' + _zi.lo + ' لـ ' + _zi.hi + ((_zi.hi - _zi.lo + 1) > _zi.c ? ' (فيها فراغات)' : '') + '</div>';
+      } else if (_zi) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' رقم (من ' + _zi.lo + ' لـ ' + _zi.hi + ')</div>';
       /* المالك ٩ ديسمبر ٢:٤٤ص: إجمالي مساحة المنطقة ممنوع يظهر — شيلنا سطر «مساحة المنطقة» من هيدر المنطقة */
       /* v260 (قرار المالك ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — مينفعش نقول «الحدود مثبتة على الأوتوكاد» وهي مش موجودة */
       var _sub = hit.s || '';
@@ -2668,7 +2672,7 @@ draw(); } catch (e) { } };
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=395 (محسوب من مضلعات cl_all بقاعدة المالك ٣ ديسمبر).
+   المصدر الوحيد: desc-geom.json?v=396 (محسوب من مضلعات cl_all بقاعدة المالك ٣ ديسمبر).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
@@ -2692,7 +2696,7 @@ draw(); } catch (e) { } };
   };
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=395').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=396').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
