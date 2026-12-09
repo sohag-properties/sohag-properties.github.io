@@ -47,13 +47,16 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   }
   /* محاولتين كحد أقصى بمهلة معروفة — مفيش انتظار لانهائي */
   function rpcR(fn, args, ms, tries) {
+    /* v400 (قرار المالك ٩ ديسمبر): مهلة ١٠ ثواني بدل ٢٥، وإعادة المحاولة على مشاكل الشبكة بس —
+       مش على خطأ راجع من السيرفر، عشان العميل ما يستناش ٥٠ ثانية عشان يعرف إن فيه مشكلة */
     tries = tries || 2;
     var n = 0;
     function go() {
       n++;
-      return rpc(fn, args, ms).catch(function (e) {
+      return rpc(fn, args, ms || 10000).catch(function (e) {
         if (e && (e.code === 'SESSION_LOST' || e.code === 'SUB_EXPIRED' || e.code === 'BAD_LOGIN')) throw e;
-        if (n < tries) return new Promise(function (res) { setTimeout(res, 600); }).then(go);
+        var _net = !e || !e.code || e.code === 'TIMEOUT' || e.code === 'NETWORK';
+        if (_net && n < tries) return new Promise(function (res) { setTimeout(res, 600); }).then(go);
         throw e;
       });
     }
@@ -599,11 +602,15 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     draw();
     var iv = setInterval(function () { if (!document.getElementById('mPrev')) { clearInterval(iv); return; } if (document.getElementById('mC')) { clearInterval(iv); var p = document.getElementById('mPrev'); if (p) p.remove(); } }, 500);
   };
+  /* v400 (قرار المالك ٩ ديسمبر): بيانات الخريطة (٢٫٦ ميجا) بتتحفظ في الذاكرة مرة واحدة لكل صفحة —
+     فتح منطقة تانية بعد كده بياخدها من الذاكرة بدل ما ينزّلها من الأول (كانت ١٣ ميجا لكل ٥ مناطق) */
+  var PM_STAGE_D = null;
   window.premMap = function (flt) {
     pmReg(window.premMap);
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
-    rpcR('prem_map_get_stage', { p_token: tok }, 25000, 2).then(function (D) { mapInit(D, flt); }).catch(function (e) {
+    var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get_stage', { p_token: tok }, 10000, 2).then(function (D) { PM_STAGE_D = D; return D; });
+    _pmD.then(function (D) { mapInit(D, flt); }).catch(function (e) {
       if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
       var host = document.getElementById('premBody');
       if (host && !document.getElementById('pmMapFail')) { var box = document.createElement('div'); box.id = 'pmMapFail'; box.innerHTML = pmFail(e, 'premMap()'); host.insertBefore(box, host.firstChild); }
