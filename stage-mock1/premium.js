@@ -102,7 +102,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d) return _c0.d; } catch (e9) { }
       throw e0;
     }).then(function (D) {
-      try { localStorage.setItem('pmZL_c1', JSON.stringify({ t: Date.now(), d: D })); } catch (e8) { }
+      try { var _zl = JSON.stringify({ t: Date.now(), d: D }); if (_zl.length < 400000) localStorage.setItem('pmZL_c1', _zl); else localStorage.removeItem('pmZL_c1'); } catch (e8) { } /* v364: سقف صريح ٤٠٠ ألف حرف لكاش المناطق — فوق كده بنمسحه بدل ما ياكل مساحة */
       var HN = (D && D.h) || {};
       /* v359: الحمولة بقت ٤ خانات [n,a,u,m] بدل ٥ — بنقبل الشكلين عشان النشر ما يقطعش حاجة في أي ترتيب */
       var zo = ((D && D.z) || []).map(function (r) {
