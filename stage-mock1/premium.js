@@ -285,7 +285,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       }
       tok = r.token; offset = new Date(r.server_now).getTime() - Date.now();
       pmSetFails({ count: 0, last: 0 }); pmPersist(tok);
-      return rpc('prem_me', { p_token: tok });
+      return (r && r.me) ? r.me : rpc('prem_me', { p_token: tok }); /* v363: بيانات المشترك بقت جوه رد الدخول — توفير رحلة شبكة كاملة */
     }).then(function (m) { me = m; dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},500); }).catch(function (e) { msg(e.message); });
   };
   function out(why) { clearInterval(timer); if (tok) rpc('prem_logout', { p_token: tok }).catch(function () { }); tok = null; me = null; try { sessionStorage.removeItem('prem_tok'); localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); sessionStorage.removeItem('sohag_intro'); sessionStorage.removeItem('sohag_sec_intro'); } catch (e) { } landing(); if (why) msg(why); }
