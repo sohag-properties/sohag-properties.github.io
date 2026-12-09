@@ -542,11 +542,26 @@
     rpc('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
   };
   function drawAdmin(rows, t) {
+    /* v400 (طلب المالك ٧ ديسمبر ١:٣١م): جرس للمالك — إعلانات جديدة اتضافت من آخر مرة فتح، ومن أنهي قسم.
+       للمالك/الأدمن بس (اللوحة أصلًا ورا كلمة سر)، ومفيش أي push لأن المفتاح الخاص مش موجود. */
+    var _bell = '';
+    try {
+      var _appr = (rows || []).filter(function (x) { return x.status === 'approved'; });
+      var _seen = [];
+      try { _seen = JSON.parse(localStorage.getItem('sohag_seen_ads') || '[]') || []; } catch (e2) { _seen = []; }
+      var _new = _appr.filter(function (x) { return _seen.indexOf(String(x.id)) < 0; });
+      if (_seen.length && _new.length) {
+        var _secs = [];
+        _new.forEach(function (x) { var q = x.area_name || x.type || 'قسم'; if (_secs.indexOf(q) < 0) _secs.push(q); });
+        _bell = '<div style="background:#0b2a1b;border:1px solid #16a34a;border-radius:12px;padding:10px;margin:0 0 10px;color:#86efac;font-weight:900;font-size:13px;line-height:1.7">🔔 ' + _new.length + ' إعلان جديد اتضاف' + (_secs.length ? ' — في: ' + _secs.slice(0, 4).map(esc).join('، ') : '') + '</div>';
+      }
+      try { localStorage.setItem('sohag_seen_ads', JSON.stringify(_appr.map(function (x) { return String(x.id); }))); } catch (e3) { }
+    } catch (e4) { }
     /* v399 (طلب المالك ٦ ديسمبر ٨:٢١م): اللوحة تعرض المنتظر بس — المعتمد والمرفوض يخرجوا منها على طول */
     rows = (rows || []).filter(function (x) { return (x.status || 'pending') === 'pending'; });
     window.__sohagAdminRows = rows; window.__sohagAdminTok = t;
-    if (!rows.length) { show('<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات.</div>', 'مراجعة إعلانات سوهاج'); return; }
-    var html = rows.map(function (a) {
+    if (!rows.length) { show(_bell + '<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات.</div>', 'مراجعة إعلانات سوهاج'); return; }
+    var html = _bell + rows.map(function (a) {
       var col = a.status === 'approved' ? '#16a34a' : a.status === 'rejected' ? '#dc2626' : a.status === 'hidden' ? '#64748b' : '#d97706';
       var lbl = { approved: 'معتمد', rejected: 'مرفوض', hidden: 'مخفي', pending: 'منتظر المراجعة' }[a.status] || a.status;
       var img = (a.images && a.images[0]) ? '<img src="' + esc(a.images[0]) + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none">' : '<div style="width:64px;height:64px;border-radius:10px;background:#0f1d31;flex:none"></div>';
