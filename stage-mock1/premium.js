@@ -346,7 +346,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     var pIdx = (function () { try { return fetch('citymap/nidx.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
     /* v268: مناطق عمارات أرقامها مش مسجّلة في الداتا — الأرقام من ليبلات الكاد اللي واقعة جوه حدود المنطقة نفسها (نقطة-داخل-مضلع) */
-    var pSoc = (function () { try { return fetch('citymap/soc-areas.json?v=332', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+    var pSoc = (function () { try { return fetch('citymap/soc-areas.json?v=337', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     window.__pmCadP = Promise.all([pAll, pIdx, pSoc]).then(function (r) {
       var d = r[0] || {}, idx = r[1] || null, soc = r[2] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
       Object.keys(d).forEach(function (z) {
