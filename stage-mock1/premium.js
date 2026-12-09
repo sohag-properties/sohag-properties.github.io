@@ -860,7 +860,9 @@ draw(); } catch (e) { } };
       window.__pmFizT = 0;
       fx.style.display = ''; fx.textContent = zn; n.value = String(num);
       /* v329: الرقم بيتدور الأول في نقاط طبقة المباني (بندق/شريف/شرطة) — دي مش في فهرس الكاد */
-      var _bp = (window.pmBldgPts || {})[zn] || (window.pmBldgPts || {})[(window.pmBldgAlias ? window.pmBldgAlias(zn) : zn)];
+      var _bps = [];
+      (window.pmBldgAliasList ? window.pmBldgAliasList(zn) : [zn]).forEach(function (k) { var a = (window.pmBldgPts || {})[k]; if (a && a.length) _bps = _bps.concat(a); });
+      var _bp = _bps.length ? _bps : null;
       if (_bp) {
         var _m = _bp.filter(function (q) { return String(q[0]) === String(num); })[0];
         var _la = _m ? +_m[1] : NaN, _lo = _m ? +_m[2] : NaN;
@@ -1508,11 +1510,13 @@ draw(); } catch (e) { } };
      الجزءين منفصلين تماماً: مفيش دمج ولا توحيد أرقام بين القاهرة وعثمان.
      الغربية (٣٥٬٠٥٥ م²) مش عثمان — مرفوعة على جنب كمنطقة مستقلة من غير كارت لحد ما المالك يسميها. */
   /* v329: نقاط العمارات من طبقة المباني (رقم + خط عرض + خط طول) — بتتجاب عند الطلب لشاشة الأرقام والبحث */
-  window.PM_BLDG_ALIAS = { 'إسكان الشباب': 'عماير عثمان (إسكان اجتماعي)' };
+  window.PM_BLDG_ALIAS = { 'إسكان الشباب': ['عماير عثمان (إسكان اجتماعي)', 'عمارات عثمان - الحي الأول'] };
   window.pmBldgAlias = function (n) { return (window.PM_BLDG_ALIAS || {})[n] || n; };
+  window.pmBldgAliasList = function (n) { var a = window.pmBldgAlias(n); return Array.isArray(a) ? a : [a]; };
   window.pmBldgPtsLoad = function (names) {
     window.pmBldgPts = window.pmBldgPts || {};
-    var need = (names || []).map(function (n) { return window.pmBldgAlias ? window.pmBldgAlias(n) : n; }).filter(function (n) { return n && !(window.pmBldgPts[n] || []).length; });
+    var need = [];
+    (names || []).forEach(function (n) { (window.pmBldgAliasList ? window.pmBldgAliasList(n) : [n]).forEach(function (k) { if (k && !(window.pmBldgPts[k] || []).length && need.indexOf(k) < 0) need.push(k); }); });
     if (!need.length) return Promise.resolve(window.pmBldgPts);
     return rpcR('prem_bldg_pts_stage', { p_token: tok, p_names: need }, 10000, 1).then(function (D) {
       Object.keys(D || {}).forEach(function (k) { window.pmBldgPts[k] = D[k]; });
