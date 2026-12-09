@@ -383,6 +383,41 @@ def main():
     }
     return D;
   }
+  /* v387: على كارت أي قطعة في CONFLICT أو NEEDCONF نكتب جنب المساحة: مساحة الرسم والمسجّلة والفرق،
+     وإنها محتاجة تأكيد من المالك — عشان مفيش رقم يبان نهائي وهو مش مؤكد. */
+  function landFmt(v) { try { return Number(v).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); } catch (e) { return String(v); } }
+  function landConfNote() {
+    var it = window.__premSel;
+    var sp = document.getElementById('mAreaInf');
+    var old = document.getElementById('landConfNote');
+    if (!sp) { if (old) old.remove(); return; }
+    if (!it || it.area == null || it.num == null) { if (old) old.remove(); return; }
+    var k = String(it.area) + '|' + String(it.num);
+    var c = CONFLICT[k] || NEEDCONF[k];
+    if (!c) { if (old) old.remove(); return; }
+    if (old && old.getAttribute('data-k') === k) return;
+    if (old) old.remove();
+    var rel = Number(c.rel_pct) || 0;
+    var d = document.createElement('div');
+    d.id = 'landConfNote';
+    d.setAttribute('data-k', k);
+    d.style.cssText = 'font-size:12px;font-weight:800;line-height:1.6;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5);border-radius:8px;padding:5px 8px;margin:4px 0';
+    d.textContent = 'مساحة الرسم: ' + landFmt(c.polygon) + ' م² • المسجّلة: ' + landFmt(c.stored) + ' م² • الفرق: ' + (rel > 0 ? '+' : '') + landFmt(rel) + '٪ — محتاجة تأكيد من المالك';
+    var box = sp.parentNode;
+    if (box && box.parentNode) box.parentNode.insertBefore(d, box.nextSibling);
+  }
+  window.__landConfNote = landConfNote;
+  (function () {
+    if (window.__landConfHooked || !window.MutationObserver) return;
+    window.__landConfHooked = 1;
+    var t = null;
+    var obs = new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; try { landConfNote(); } catch (e) { } }, 120);
+    });
+    function start() { try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) { } }
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
   window.__LANDS_FIX = { AREA: AREA, CONFLICT: CONFLICT, NEEDCONF: NEEDCONF, UNVERIFIED: UNVERIFIED, DESC: DESC, SUBNAME: SUBNAME };
   window.__landsPatchMap = patchMap; /* للاختبار الآلي */
 
