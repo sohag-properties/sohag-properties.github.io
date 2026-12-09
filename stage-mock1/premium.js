@@ -1503,7 +1503,7 @@ draw(); } catch (e) { } };
       return pmZoneListCount(vz) + (copies ? 1 : 0); /* +1 كارت «فيلات المجاورات» */
     }
     if (kind === 'home') {
-      var hz = cls(['homes', 'family', 'soc_homes', 'housing']);
+      var hz = cls(['homes']);
       var ph1 = hz.filter(function (z) { return /ابني بيتك مرحلة أولى - /.test(z.n); });
       var ph2 = hz.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); });
       var rest = hz.filter(function (z) { return !/ابني بيتك/.test(z.n); });
@@ -1512,13 +1512,14 @@ draw(); } catch (e) { } };
     if (kind === 'soc') {
       var sz = cls(['soc_build']);
       var MERGE = ['عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات عثمان - الحي الأول'].concat(window.PM_SOC_HIDDEN_AREAS || []);
-      var kept = sz.filter(function (z) { return MERGE.indexOf(z.n) === -1; });
-      var extra = 0;
+      var zones = sz.filter(function (z) { return MERGE.indexOf(z.n) === -1; });
+      zones.push({ n: 'عماير الحي الأول', m: [], __grp: 1 });
       ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (nm) {
-        if (sz.some(function (z) { return z.n === nm; })) return;
-        if ((window.__premZO || []).some(function (z) { return z.n === nm; }) || (window.pmBldg || {})[nm]) extra++;
+        if (zones.some(function (z) { return z.n === nm; })) return;
+        var zz = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0];
+        zones.push(zz || { n: nm, m: [] });
       });
-      return pmZoneListCount(kept) + 1 + extra; /* +1 كارت «عماير الحي الأول» */
+      return pmZoneListCount(zones);
     }
     return 0;
   }
