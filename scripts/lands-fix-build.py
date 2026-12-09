@@ -207,6 +207,10 @@ def main():
     texts, rings = load_cells()
     FOUND = {}
     ROWS = {}
+    FACES = {}
+    _fp = os.path.join(HERE, "lands-faces.json")
+    if os.path.exists(_fp):
+        FACES = json.load(open(_fp, encoding="utf-8"))
     AREA, CONFLICT, UNVERIFIED, MISSING = {}, {}, {}, {}
     stats = Counter()
 
@@ -267,7 +271,12 @@ def main():
                     MISSING.setdefault(zone, {})[num] = "no_desc"
                     stats["no_desc"] += 1
                 eds = [seg_key(r[i], r[i + 1]) for i in range(len(r) - 1)]
-                if eds and all(cnt[x] > 1 for x in eds):
+                _fc = FACES.get(zone + "|" + num)
+                _interior = (all(cnt[x] > 1 for x in eds) if eds else False)
+                if _fc is not None:
+                    # المصدر: أكواد الأوجه من حلقات citymap/c — الوصف يتلغي بس لو مفيش أي واجهة
+                    _interior = (_fc.get("facade_count", 0) == 0)
+                if _interior:
                     t = (dg.get(zone) or {}).get(num)
                     if t:
                         UNVERIFIED[zone + "|" + num] = 1
