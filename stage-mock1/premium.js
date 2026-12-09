@@ -869,7 +869,7 @@ draw(); } catch (e) { } };
         var _m = _bp.filter(function (q) { return String(q[0]) === String(num); })[0];
         var _la = _m ? +_m[1] : NaN, _lo = _m ? +_m[2] : NaN;
         if (isFinite(_la) && isFinite(_lo)) {
-          try { v.x = 0; v.y = 0; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 2.5); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
+          try { var _pv = px(_la, _lo); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
           return;
         }
       }
@@ -882,7 +882,7 @@ draw(); } catch (e) { } };
           if (_h) {
             var _la2 = cad2lat(_h[1], _h[2]), _lo2 = cad2lon(_h[1], _h[2]);
             window.__pmNoGeom = '';
-            v.x = 0; v.y = 0; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 2.5); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
+            var _pv = px(_la2, _lo2); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
             info({ area: zn, sec: '', num: String(num), lat: _la2, lon: _lo2, ar: '', x: 0, y: 0, sp: '' });
             return;
           }
@@ -896,7 +896,7 @@ draw(); } catch (e) { } };
           if (_p && isFinite(_p[0]) && isFinite(_p[1])) {
             var _la3 = cad2lat(_p[0], _p[1]), _lo3 = cad2lon(_p[0], _p[1]);
             window.__pmNoGeom = '';
-            v.x = 0; v.y = 0; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 2.5); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
+            var _pv = px(_la3, _lo3); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
             info({ area: zn, sec: '', num: String(num), lat: _la3, lon: _lo3, ar: '', x: 0, y: 0, sp: '' });
             return;
           }
@@ -915,7 +915,7 @@ draw(); } catch (e) { } };
         if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
         if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
         /* v333: مبنلنكش الخريطة لو الرقم مش في الكاد — بنسيب شكل المنطقة ظاهر */
-        function _goA(pt) { try { if (window.__pmNoGeom) return; v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { } }
+        function _goA(pt) { try { if (window.__pmNoGeom) return; var _pv = px(cad2lat(pt[0], pt[1]), cad2lon(pt[0], pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
           if (!r) { _eA.textContent = 'الرقم ' + _nA + ' مش مسجل'; return; }
           if (r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: '', x: 0, y: 0, sp: '' }); _eA.textContent = ''; return; }
@@ -942,7 +942,7 @@ draw(); } catch (e) { } };
             if (!r.inZone && r.free && r.pt) {
               e.textContent = 'الرقم ' + n + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا';
               try {
-                if (typeof cad2lat === 'function') { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); }
+                if (typeof cad2lat === 'function') { var _pv = px(cad2lat(r.pt[0], r.pt[1]), cad2lon(r.pt[0], r.pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); }
               } catch (e0) { }
               return;
             }
@@ -952,7 +952,7 @@ draw(); } catch (e) { } };
               e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + z0 + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : '');
               /* v254: لو عندنا إحداثيات الرقم من الفهرس ننقل الخريطة عليه مباشرة */
               if (r.pt) {
-                try { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { }
+                try { var _pv = px(cad2lat(r.pt[0], r.pt[1]), cad2lon(r.pt[0], r.pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { }
                 return;
               }
               /* (٣) البحث بينقل الشاشة للمنطقة الصح */
@@ -968,7 +968,7 @@ draw(); } catch (e) { } };
               return;
             }
             var pt = window.pmCadPoint ? window.pmCadPoint(a.name, n) : null;
-            if (pt) { v.x = 0; v.y = 0; v.lat = pt.lat; v.lon = pt.lon; info({ area: a.name, sec: a.sub, num: n, lat: pt.lat, lon: pt.lon, ar: '', x: 0, y: 0, sp: '' }); }
+            if (pt) { var _pv = px(pt.lat, pt.lon); v.x = _pv[0]; v.y = _pv[1]; v.lat = pt.lat; v.lon = pt.lon; info({ area: a.name, sec: a.sub, num: n, lat: pt.lat, lon: pt.lon, ar: '', x: 0, y: 0, sp: '' }); }
             else { e.textContent = 'الرقم ' + n + ' موجود في ' + a.name + ' على الخريطة بس إحداثياته مش متسجلة'; }
           });
           return;
