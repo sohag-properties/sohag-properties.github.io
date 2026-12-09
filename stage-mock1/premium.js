@@ -88,6 +88,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     } catch (e) { }
     return list;
   }
+  /* v359: وصف المنطقة (s) بقى بيتجاب عند الطلب — نص واحد صغير بدل ما يتحمّل مع كل الـ٨١٩ منطقة */
+  window.pmZoneDetail = function (nm) {
+    var k = 'pmZD_' + nm;
+    try { var c0 = JSON.parse(localStorage.getItem(k) || 'null'); if (c0 && c0.d && (Date.now() - (c0.t || 0)) < 864e5) return Promise.resolve(c0.d); } catch (e0) { }
+    return rpcR('prem_zone_detail_stage', { p_token: tok, p_name: nm }, 20000, 2).then(function (D) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: D })); } catch (e1) { } return D; });
+  };
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
@@ -98,7 +104,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     }).then(function (D) {
       try { localStorage.setItem('pmZL_c1', JSON.stringify({ t: Date.now(), d: D })); } catch (e8) { }
       var HN = (D && D.h) || {};
-      var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3], m: r[4] || null }; }).filter(function (z) { return !HN[z.n]; });
+      /* v359: الحمولة بقت ٤ خانات [n,a,u,m] بدل ٥ — بنقبل الشكلين عشان النشر ما يقطعش حاجة في أي ترتيب */
+      var zo = ((D && D.z) || []).map(function (r) {
+        var nn = (window.__pmRN || {})[r[0]] || r[0];
+        if (r.length >= 5) return { n: nn, s: r[1], a: r[2], u: r[3], m: r[4] || null };
+        return { n: nn, s: null, a: r[1], u: r[2], m: r[3] || null };
+      }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
       /* v329: أرقام العمارات بقت جوه حمولة المناطق (m) — العدد بيتاخد منها لو طبقة المباني مش مسمّية البند */
       zo.forEach(function (z) { if (z.m && z.m.length && !bldg[z.n]) bldg[z.n] = z.m.length; });
