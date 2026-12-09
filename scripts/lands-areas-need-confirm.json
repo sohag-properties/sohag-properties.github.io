@@ -49,16 +49,6 @@
   "stored_area": 480.63,
   "zone": "بيت الوطن الحي الثامن - بلوك C"
  },
- "مجاورة 15|2": {
-  "cl_all_polygon_area": 1010.2,
-  "group": "فرق مساحة أكبر من ٥٠٪",
-  "plot": "2",
-  "reason": "فرق المضلع عن المسجل أكبر من ٥٠٪",
-  "rel_pct": 68.4,
-  "status": "محتاج تأكيد",
-  "stored_area": 599.82,
-  "zone": "مجاورة 15"
- },
  "مجاورة 15|219": {
   "cl_all_polygon_area": 753.4,
   "group": "فرق مساحة أكبر من ٥٠٪",
@@ -67,36 +57,6 @@
   "rel_pct": 51.2,
   "status": "محتاج تأكيد",
   "stored_area": 498.14,
-  "zone": "مجاورة 15"
- },
- "مجاورة 15|6": {
-  "cl_all_polygon_area": 964.8,
-  "group": "فرق مساحة أكبر من ٥٠٪",
-  "plot": "6",
-  "reason": "فرق المضلع عن المسجل أكبر من ٥٠٪",
-  "rel_pct": 60.7,
-  "status": "محتاج تأكيد",
-  "stored_area": 600.42,
-  "zone": "مجاورة 15"
- },
- "مجاورة 15|7": {
-  "cl_all_polygon_area": 1020.5,
-  "group": "فرق مساحة أكبر من ٥٠٪",
-  "plot": "7",
-  "reason": "فرق المضلع عن المسجل أكبر من ٥٠٪",
-  "rel_pct": 70.0,
-  "status": "محتاج تأكيد",
-  "stored_area": 600.42,
-  "zone": "مجاورة 15"
- },
- "مجاورة 15|8": {
-  "cl_all_polygon_area": 1017.2,
-  "group": "فرق مساحة أكبر من ٥٠٪",
-  "plot": "8",
-  "reason": "فرق المضلع عن المسجل أكبر من ٥٠٪",
-  "rel_pct": 69.6,
-  "status": "محتاج تأكيد",
-  "stored_area": 599.74,
   "zone": "مجاورة 15"
  },
  "مجاورة 18|107": {
@@ -113,7 +73,7 @@
  },
  "مجاورة 18|137": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -130,7 +90,7 @@
  },
  "مجاورة 18|141": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -147,7 +107,7 @@
  },
  "مجاورة 18|167": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -164,7 +124,7 @@
  },
  "مجاورة 18|171": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -181,7 +141,7 @@
  },
  "مجاورة 18|23": {
   "also_area_diff": {
-   "polygon": 803.1,
+   "cl_all_polygon_area": 803.1,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.6
   },
@@ -198,7 +158,7 @@
  },
  "مجاورة 18|31": {
   "also_area_diff": {
-   "polygon": 803.1,
+   "cl_all_polygon_area": 803.1,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.6
   },
@@ -239,7 +199,7 @@
  },
  "مجاورة 19|193": {
   "also_area_diff": {
-   "polygon": 802.2,
+   "cl_all_polygon_area": 802.2,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.5
   },
@@ -256,7 +216,7 @@
  },
  "مجاورة 19|202": {
   "also_area_diff": {
-   "polygon": 802.2,
+   "cl_all_polygon_area": 802.2,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.5
   },
@@ -273,7 +233,7 @@
  },
  "مجاورة 19|277": {
   "also_area_diff": {
-   "polygon": 1052.2,
+   "cl_all_polygon_area": 1052.2,
    "reason": "diff_gt_50pct",
    "rel_pct": 110.5
   },
@@ -290,7 +250,7 @@
  },
  "مجاورة 19|282": {
   "also_area_diff": {
-   "polygon": 1052.2,
+   "cl_all_polygon_area": 1052.2,
    "reason": "diff_gt_50pct",
    "rel_pct": 110.5
   },
@@ -307,7 +267,7 @@
  },
  "مجاورة 19|287": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -324,7 +284,7 @@
  },
  "مجاورة 19|295": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -341,7 +301,7 @@
  },
  "مجاورة 19|314": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -358,7 +318,7 @@
  },
  "مجاورة 19|326": {
   "also_area_diff": {
-   "polygon": 804.0,
+   "cl_all_polygon_area": 804.0,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.8
   },
@@ -399,7 +359,7 @@
  },
  "مجاورة 19|58": {
   "also_area_diff": {
-   "polygon": 802.2,
+   "cl_all_polygon_area": 802.2,
    "reason": "diff_gt_50pct",
    "rel_pct": 60.5
   },
@@ -582,7 +542,7 @@
  },
  "مجاورة 42|110": {
   "also_area_diff": {
-   "polygon": 925.4,
+   "cl_all_polygon_area": 925.4,
    "reason": "diff_gt_50pct",
    "rel_pct": 54.2
   },
@@ -611,7 +571,7 @@
  },
  "مجاورة 42|167": {
   "also_area_diff": {
-   "polygon": 1051.4,
+   "cl_all_polygon_area": 1051.4,
    "reason": "diff_gt_50pct",
    "rel_pct": 75.2
   },

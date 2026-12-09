@@ -29,35 +29,11 @@
 "rel_pct": -75.0,
 "stored": 480.63
 },
-"مجاورة 15|2": {
-"polygon": 1010.2,
-"reason": "diff_gt_50pct",
-"rel_pct": 68.4,
-"stored": 599.82
-},
 "مجاورة 15|219": {
 "polygon": 753.4,
 "reason": "diff_gt_50pct",
 "rel_pct": 51.2,
 "stored": 498.14
-},
-"مجاورة 15|6": {
-"polygon": 964.8,
-"reason": "diff_gt_50pct",
-"rel_pct": 60.7,
-"stored": 600.42
-},
-"مجاورة 15|7": {
-"polygon": 1020.5,
-"reason": "diff_gt_50pct",
-"rel_pct": 70.0,
-"stored": 600.42
-},
-"مجاورة 15|8": {
-"polygon": 1017.2,
-"reason": "diff_gt_50pct",
-"rel_pct": 69.6,
-"stored": 599.74
 },
 "مجاورة 18|137": {
 "polygon": 804.0,

@@ -1,20 +1,21 @@
 {
  "stats": {
-  "area_fixed": 1290,
+  "area_fixed": 1288,
   "no_polygon": 120,
   "polygon_from_cells": 942,
   "no_desc": 339,
-  "area_conflict": 30,
-  "area_need_confirm": 41,
+  "area_conflict": 29,
+  "area_need_confirm": 37,
   "ring_from_linework": 335,
   "desc_removed": 0
  },
  "missing_total": 459,
  "missing_zones": 15,
  "polygon_from_cells": 1276,
- "area_fixed": 1290,
- "area_conflict": 30,
- "area_need_confirm": 41,
+ "area_fixed": 1288,
+ "area_conflict": 29,
+ "area_need_confirm": 37,
+ "dup_skipped": 8,
  "desc_removed": 0,
  "conflict_list": {
   "بيت الوطن الحي الثامن - بلوك A|40": {
@@ -41,11 +42,6 @@
    "stored": 688.1,
    "polygon": 482.5,
    "rel_pct": -29.9
-  },
-  "مجاورة 14|9": {
-   "stored": 958.48,
-   "polygon": 600.5,
-   "rel_pct": -37.3
   },
   "مجاورة 15|143": {
    "stored": 657.19,
@@ -197,30 +193,6 @@
    "stored": 480.63,
    "polygon": 120.1,
    "rel_pct": -75.0,
-   "reason": "diff_gt_50pct"
-  },
-  "مجاورة 15|2": {
-   "stored": 599.82,
-   "polygon": 1010.2,
-   "rel_pct": 68.4,
-   "reason": "diff_gt_50pct"
-  },
-  "مجاورة 15|6": {
-   "stored": 600.42,
-   "polygon": 964.8,
-   "rel_pct": 60.7,
-   "reason": "diff_gt_50pct"
-  },
-  "مجاورة 15|7": {
-   "stored": 600.42,
-   "polygon": 1020.5,
-   "rel_pct": 70.0,
-   "reason": "diff_gt_50pct"
-  },
-  "مجاورة 15|8": {
-   "stored": 599.74,
-   "polygon": 1017.2,
-   "rel_pct": 69.6,
    "reason": "diff_gt_50pct"
   },
   "مجاورة 15|219": {

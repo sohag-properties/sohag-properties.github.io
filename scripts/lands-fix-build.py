@@ -211,6 +211,18 @@ def main():
     _fp = os.path.join(HERE, "lands-faces.json")
     if os.path.exists(_fp):
         FACES = json.load(open(_fp, encoding="utf-8"))
+    # v386: أرقام مكررة جوه نفس المنطقة بمساحتين مختلفتين — المفتاح منطقة|رقم بيبقى غامض، فمفيش تصنيف مساحة ليه
+    _seen = {}
+    for _sub in lands["s"]:
+        for _line in _sub.get("l", []):
+            for _q in _line.get("p", []):
+                try:
+                    _a = float(_q[3])
+                except (TypeError, ValueError, IndexError):
+                    _a = 0.0
+                _seen.setdefault(_line["n"] + "|" + str(_q[0]), []).append([_sub.get("n"), _a])
+    DUP = {k: v for k, v in _seen.items() if len(v) > 1 and len({round(x[1], 2) for x in v}) > 1}
+
     AREA, CONFLICT, UNVERIFIED, MISSING = {}, {}, {}, {}
     NEEDCONF = {}   # v386: فرق > ٥٠٪ أو مضلع < ٥٠ م² — محتاج تأكيد، مش بيتكتب على الكارت
     stats = Counter()
@@ -250,7 +262,7 @@ def main():
                                                "label_dist_m": round(dist, 1), "poly": [[round(x, 2), round(y, 2)] for x, y in pts]}
                     r = pts
                 a = poly_area(r)
-                if a > 0 and cur > 0:
+                if a > 0 and cur > 0 and (zone + "|" + num) not in DUP:
                     rel = (a - cur) / cur
                     if abs(rel) <= 0.25 and abs(rel) >= 0.02 and abs(a - cur) >= 2.0:
                         AREA[zone + "|" + num] = round(a, 1)
@@ -434,8 +446,10 @@ def main():
     stats["no_desc"] = sum(1 for d in MISSING.values() for v in d.values() if v == "no_desc")
     stats["no_polygon"] = sum(1 for d in MISSING.values() for v in d.values() if v == "no_polygon")
     rep = {"stats": dict(stats), "missing_total": sum(len(v) for v in MISSING.values()),
-           "missing_zones": len(MISSING), "polygon_from_cells": len(FOUND), "area_fixed": len(AREA), "area_conflict": len(CONFLICT), "area_need_confirm": len(NEEDCONF),
+           "missing_zones": len(MISSING), "polygon_from_cells": len(FOUND), "area_fixed": len(AREA), "area_conflict": len(CONFLICT), "area_need_confirm": len(NEEDCONF), "dup_skipped": len(DUP),
            "desc_removed": len(UNVERIFIED), "conflict_list": CONFLICT, "need_confirm_list": NEEDCONF}
+    json.dump(DUP, open(os.path.join(HERE, "lands-duplicate-in-zone.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1, sort_keys=True)
     json.dump(NEEDCONF, open(os.path.join(HERE, "lands-areas-diff-need-confirm.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     json.dump(rep, open(os.path.join(HERE, "lands-fix-report.json"), "w", encoding="utf-8"),
