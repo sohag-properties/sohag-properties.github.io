@@ -902,7 +902,7 @@ draw(); } catch (e) { } };
       } catch (e3) { }
       try { window.premMapFind(); } catch (e) { }
     };
-    window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
+    window.premMapFind = function () { var _fx0 = document.getElementById('mAFixed'); if (_fx0 && _fx0.style.display !== 'none' && String(_fx0.textContent || '').trim() && !window.__pmFizBusy) { window.__pmFizBusy = 1; try { return window.premFindInZone(String(_fx0.textContent).trim(), document.getElementById('mN').value); } finally { window.__pmFizBusy = 0; } } var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0]) : areas[+document.getElementById('mA').value];
       if (!a) {
         /* v256 (٧ ديسمبر): منطقة مش موجودة في areas (زي «عمارات القاهرة إسكان اجتماعي - الحي الأول») —
@@ -1584,40 +1584,36 @@ draw(); } catch (e) { } };
     if (!window.__pmCad && window.pmCadLoad) { try { window.pmCadLoad().then(render).catch(render); return; } catch (e) { } }
     render();
   };
+  /* v339 (٩ ديسمبر ٣:٢٨ص، طلب المالك): مفيش شاشة أرقام خلاص — الكارت بيفتح الخريطة على طول،
+     وخانة بحث واحدة فوق والمؤشر جواها، والرقم ينزل على المبنى على الخريطة. */
+  window.pmSocOpen = function (nm) {
+    var open = function () {
+      var t = 0;
+      var iv = setInterval(function () {
+        t++;
+        var fx = document.getElementById('mAFixed'), n = document.getElementById('mN');
+        if (fx && n) {
+          clearInterval(iv);
+          fx.style.display = ''; fx.textContent = nm;
+          n.value = '';
+          var e0 = document.getElementById('mMsg'); if (e0) e0.textContent = '';
+          try { window.__pmNoGeom = ''; } catch (e1) { }
+          try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) window.premZoomPoly(_z.P); } catch (e2) { }
+          var sel = document.getElementById('mA'); if (sel) sel.style.display = 'none';
+          try { var w = document.getElementById('mapWrap'); if (w) w.scrollIntoView({ block: 'start' }); } catch (e3) { }
+          setTimeout(function () { try { n.focus(); } catch (e4) { } }, 450);
+        } else if (t > 80) clearInterval(iv);
+      }, 250);
+      try { if (window.premMap) window.premMap('soc_build'); } catch (e) { }
+    };
+    var p = (window.pmBldgPtsLoad ? window.pmBldgPtsLoad([nm]) : null);
+    var cad = null; try { cad = (window.pmCadLoad ? window.pmCadLoad() : null); } catch (e) { }
+    if (p || cad) { Promise.all([Promise.resolve(p).catch(function () { }), Promise.resolve(cad).catch(function () { })]).then(open).catch(open); } else { open(); }
+  };
   window.pmSocArea = function (nm, listStr) {
-    pmReg(function () { window.pmSocArea(nm, listStr); });
-    premCss(); pmHomeCss(); /* v271: استايل الكروت ماكانش بيتحمّل في الشاشة دي، فالكروت كانت بتطلع صفوف من غير إطار */
-    window.premSnd('chime');
-    var face = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[nm]) || nm;
-    var _q = String(nm).replace(/'/g, '');
-    function render() {
-      var zo = window.pmZo || [];
-      var names = [nm].concat(listStr ? String(listStr).split('|') : []);
-      var NM = (window.pmSocNumbers ? window.pmSocNumbers(names) : { list: [], owner: {} });
-      try { if (window.pmBldgPtsLoad) window.pmBldgPtsLoad(names); } catch (e) { }
-      var nums = NM.list;
-      var chips = nums.map(function (n) {
-        var _own = String(NM.owner[n] || nm).replace(/'/g, '');
-        return '<button type="button" onclick="pmSocGo(\'' + _own + '\',\'' + n + '\')" style="background:#16273f;border:1px solid #c9a24a55;color:#f2e3ac;border-radius:10px;padding:9px 0;font-weight:900;font-size:13.5px;cursor:pointer">' + n + '</button>';
-      }).join('');
-      var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(face) + '</div>'
-        + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
-        + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
-        
-        + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)pmSocGo(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
-        + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div>'
-        + '<button type="button" onclick="premGoZone(0,\'' + _q + '\')" style="' + B2 + ';width:100%;margin-top:8px">افتح المنطقة على الخريطة</button></div>';
-      var foot = '<div style="' + C + ';margin-top:9px"><button onclick="pmLandClassView(\'soc_build\')" style="' + B2 + ';width:100%">رجوع لمناطق الإسكان الاجتماعي</button></div>';
-      shell(head + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:8px">' + chips + '</div>' + foot, face);
-    }
-    /* v329: أرقام طبقة المباني (m) بتترسم على طول — مش مستنية فهرس الكاد (كانت الشاشة فاضية أول ثانيتين) */
-    var _cadThen = function () { if (window.__pmCad || !window.pmCadLoad) return; try { window.pmCadLoad().then(render).catch(function () { }); } catch (e) { } };
-    if (!(window.pmZo && window.pmZo.length)) {
-      shell('<div style="' + C + '">جاري تحميل بيانات المنطقة...</div>', face);
-      window.pmEnsureZones().then(function () { render(); _cadThen(); }).catch(function (e) { shell(pmFail(e, "pmSocArea('" + nm + "')"), face); });
-      return;
-    }
-    render(); _cadThen();
+    premCss(); pmHomeCss();
+    try { window.premSnd('chime'); } catch (e) { }
+    window.pmSocOpen(nm);
   };
   window.pmLandClassView = function (c) {
     if (!window.pmZo || !window.pmZo.length) {
