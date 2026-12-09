@@ -1267,6 +1267,27 @@ draw(); } catch (e) { } };
         function inside(x, y, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; }
         var selCol = null; function plotCol(f) { var A = window.__premAreas || [], best = null, bd = 1e9; for (var a = 0; a < A.length; a++) { var P = A[a].p; for (var i = 0; i < P.length; i++) { var dx = P[i][4] - cx, dy = P[i][5] - cy; if (Math.abs(dx) > R + 20 || Math.abs(dy) > R + 20) continue; if (inside(P[i][4], P[i][5], f.p)) { return A[a].c + 'cc'; } } } return '#cfd4da'; } var sel = null, selA = 1e12;
         feats.forEach(function (f) { var p = f.p, n = p.length; f.cl = n >= 4 && Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < 1.5; f.a = f.cl ? ar(p) : 0; if (f.cl && f.a > 40 && f.a < 20000 && f.a < selA && inside(cx, cy, p)) { sel = f; selA = f.a; } });
+        /* v399 (قرار المالك ٩ ديسمبر): بحث بالرقم لازم يورّي كارت القطعة — حتى لو نقطة المرجع واقعة على الحد أو بره المضلع بمسافة صغيرة.
+           بنختار مضلع الرقم نفسه من لابل الكاد (لازم اللابل يكون موجود — مفيش تخمين لرقم مش موجود)،
+           ولو أكتر من مضلع قريب بنفضّل اللي مساحته أقرب للمساحة المسجّلة. عرض فقط، مفيش أي تغيير في الداتا. */
+        var _anx = cx, _any = cy;
+        if (!sel) {
+          var _nmn = String(it.num == null ? '' : it.num).trim(), _lbn = [];
+          if (_nmn) texts.forEach(function (t) { if (String(t.s).trim() === _nmn) _lbn.push(t); });
+          if (_lbn.length) {
+            _lbn.sort(function (a, b) { return Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy); });
+            var _lx = _lbn[0].x, _ly = _lbn[0].y, _cd = [];
+            var _pd = function (p) { var b = 1e9; for (var i = 0; i < p.length; i++) { var a = p[i], c2 = p[(i + 1) % p.length], dx = c2[0] - a[0], dy = c2[1] - a[1], L = dx * dx + dy * dy, tt = L ? Math.max(0, Math.min(1, ((_lx - a[0]) * dx + (_ly - a[1]) * dy) / L)) : 0, dd = Math.hypot(_lx - (a[0] + tt * dx), _ly - (a[1] + tt * dy)); if (dd < b) b = dd; } return b; };
+            feats.forEach(function (f) { if (!f.cl || f.a < 40 || f.a > 20000) return; var dd = inside(_lx, _ly, f.p) ? 0 : _pd(f.p); if (dd <= 20) _cd.push({ f: f, d: dd }); });
+            if (_cd.length) {
+              var _ta = it.ar ? Number(it.ar) : 0;
+              _cd.sort(function (a, b) { if (_ta) { var da = Math.abs(a.f.a - _ta), db = Math.abs(b.f.a - _ta); if (Math.abs(da - db) > 0.5) return da - db; } return a.d - b.d; });
+              sel = _cd[0].f; selA = sel.a; _anx = _lx; _any = _ly;
+            }
+          }
+        }
+        /* قرار المالك: علامة التحديد تتحرك لأقرب نقطة جوه المضلع (مركزه) — عرض فقط */
+        if (sel && !inside(_anx, _any, sel.p)) { var _sx = 0, _sy = 0; sel.p.forEach(function (q) { _sx += q[0]; _sy += q[1]; }); _anx = _sx / sel.p.length; _any = _sy / sel.p.length; }
         feats.forEach(function (f) { if (!f.cl || f.a < 40 || f.a > 20000) return; ctx.beginPath(); f.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); ctx.fillStyle = MAPM ? (sel ? plotCol(f).slice(0, 7) + '55' : plotCol(f)) : '#fff'; ctx.fill(); });
         ctx.lineJoin = 'round'; ctx.strokeStyle = MAPM ? '#ffffff99' : '#8a8f98'; ctx.lineWidth = MAPM ? 1.2 : 2; ctx.beginPath();
         feats.forEach(function (f) { f.p.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); });
@@ -1293,8 +1314,8 @@ draw(); } catch (e) { } };
         }
         if (it.ar && !(sel && OV)) { var tx = Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م²'; ctx.font = '900 30px sans-serif'; var w = ctx.measureText(tx).width + 36; ctx.fillStyle = '#064e45'; ctx.fillRect(W / 2 - w / 2, H - 62, w, 46); ctx.fillStyle = '#fff'; ctx.fillText(tx, W / 2, H - 39); }
         if (sel && OV) { }
-        else if (sel) { ctx.font = '900 40px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(String(it.num), X(cx), Y(cy)); }
-        else { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(cx), Y(cy), 16, 0, 7); ctx.stroke(); }
+        else if (sel) { ctx.font = '900 40px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(String(it.num), X(_anx), Y(_any)); }
+        else { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(_anx), Y(_any), 16, 0, 7); ctx.stroke(); }
 
       });
     }).catch(function () { try { var x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#e9ecef'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#334155'; x.font = '700 ' + Math.round(cv.width / 20) + 'px Cairo, sans-serif'; x.textAlign = 'center'; x.fillText(window.__mapLimited ? 'ضغط على بيانات الخريطة، جرّب كمان شوية' : 'تعذر تحميل بيانات الخريطة، جرّب تاني', cv.width / 2, cv.height / 2); } catch (e) { } });
