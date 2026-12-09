@@ -5,17 +5,17 @@
   "polygon_from_cells": 942,
   "no_desc": 339,
   "conflict_resolved": 39,
-  "desc_removed": 134,
   "area_conflict": 32,
   "ring_from_linework": 335,
-  "desc_layer": 4
+  "desc_layer": 4,
+  "desc_removed": 0
  },
  "missing_total": 459,
  "missing_zones": 15,
  "polygon_from_cells": 1315,
  "area_fixed": 1329,
  "area_conflict": 32,
- "desc_removed": 134,
+ "desc_removed": 0,
  "conflict_list": {
   "مجاورة 18|23": {
    "stored": 500.0,
