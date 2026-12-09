@@ -823,29 +823,6 @@ draw(); } catch (e) { } };
       } catch (e) { return 0; }
     }
 
-    /* v368: الواجهة من مضلع القطعة — أطول ضلعين مع اتجاههم (ب/ق/ش/غ) بالمتر */
-    function pmPolyFront(zone, num) {
-      try {
-        var F = (D && D.fp && D.fp[zone]) || null; if (!F || num == null) return '';
-        var key = null, want = String(num);
-        for (var k in F) { if (k.split('~')[0] === want) { key = k; break; } }
-        if (!key) return '';
-        var pl = F[key]; if (!pl || pl.length < 4) return '';
-        var es = [], K = 111320, c0 = Math.cos(pl[0][0] * Math.PI / 180);
-        for (var i = 0; i < pl.length - 1; i++) {
-          var a = pl[i], b = pl[i + 1];
-          var dx = (b[1] - a[1]) * K * c0, dy = (b[0] - a[0]) * K;
-          var len = Math.hypot(dx, dy); if (len < 3) continue;
-          var az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-          var dir = (az < 45 || az >= 315) ? 'ب' : (az < 135 ? 'ش' : (az < 225 ? 'ق' : 'غ'));
-          es.push({ len: len, dir: dir });
-        }
-        es.sort(function (x, y) { return y.len - x.len; });
-        var out = [];
-        for (var j = 0; j < es.length && out.length < 2; j++) out.push(es[j].dir + Math.round(es[j].len) + 'm');
-        return out.join('|');
-      } catch (e) { return ''; }
-    }
     function info(it) {
       clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; lockArea(it.area); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
@@ -933,7 +910,6 @@ draw(); } catch (e) { } };
           var _ar = q[3] || '', _sp = q[6] || '';
           /* v368: لو السجل مفيهوش مساحة/واجهة، ناخدهم من مضلع القطعة في الكاد */
           if (!_ar) { var _fa = (typeof pmFootArea === 'function') ? pmFootArea(zn, num) : 0; if (_fa) _ar = _fa; }
-          if (!_sp) { var _fr = (typeof pmPolyFront === 'function') ? pmPolyFront(zn, num) : ''; if (_fr) _sp = _fr; }
           return { ar: _ar, sp: _sp, lat: (isFinite(+q[1]) ? +q[1] : null), lon: (isFinite(+q[2]) ? +q[2] : null), px: (isFinite(+q[4]) ? +q[4] : null), py: (isFinite(+q[5]) ? +q[5] : null) }; } }
         var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(zn) : zn);
         var P = (CD && CD.poly && (CD.poly[key] || CD.poly[zn])) || null;
