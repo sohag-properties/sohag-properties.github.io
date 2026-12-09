@@ -1,0 +1,1544 @@
+{
+"1": {
+"facade_sides": [
+{
+"facing": "3",
+"len_m": 19.9,
+"type": "شارع",
+"width_m": 20
+},
+{
+"facing": "2",
+"len_m": 6.9,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "2",
+"len_m": 7.0,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"facing": "3",
+"len_m": 19.9,
+"type": "شارع",
+"width_m": 20
+},
+{
+"len_m": 10.8,
+"neighbour": "2",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.8,
+"neighbour": "2",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.0,
+"neighbour": "3",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "2",
+"len_m": 6.9,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "2",
+"len_m": 7.0,
+"type": "شارع",
+"width_m": 24
+}
+]
+},
+"10": {
+"facade_sides": [
+{
+"facing": "12",
+"len_m": 18.4,
+"type": "شارع",
+"width_m": 20
+},
+{
+"facing": "2",
+"len_m": 7.5,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "2",
+"len_m": 7.6,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"facing": "12",
+"len_m": 18.4,
+"type": "شارع",
+"width_m": 20
+},
+{
+"len_m": 20.3,
+"neighbour": "11",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 24.8,
+"neighbour": "12",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "2",
+"len_m": 7.5,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "2",
+"len_m": 7.6,
+"type": "شارع",
+"width_m": 19
+}
+]
+},
+"11": {
+"facade_sides": [
+{
+"facing": "13",
+"len_m": 19.2,
+"type": "شارع",
+"width_m": 20
+},
+{
+"facing": "18",
+"len_m": 16.8,
+"type": "شارع",
+"width_m": 20
+}
+],
+"sides": [
+{
+"len_m": 20.3,
+"neighbour": "10",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "13",
+"len_m": 19.2,
+"type": "شارع",
+"width_m": 20
+},
+{
+"facing": "18",
+"len_m": 16.8,
+"type": "شارع",
+"width_m": 20
+},
+{
+"len_m": 26.3,
+"neighbour": "13",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"12": {
+"facade_sides": [
+{
+"facing": "4",
+"len_m": 10.1,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "2",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"facing": "4",
+"len_m": 10.1,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "2",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 24.8,
+"neighbour": "10",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 22.1,
+"neighbour": "13",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 27.8,
+"neighbour": "14",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"13": {
+"facade_sides": [
+{
+"facing": "20",
+"len_m": 24.6,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 26.3,
+"neighbour": "11",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "20",
+"len_m": 24.6,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 29.7,
+"neighbour": "15",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 22.1,
+"neighbour": "12",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"14": {
+"facade_sides": [
+{
+"facing": "6",
+"len_m": 10.2,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "4",
+"len_m": 10.2,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 27.8,
+"neighbour": "12",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 21.0,
+"neighbour": "15",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 32.1,
+"neighbour": "16",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "6",
+"len_m": 10.2,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "4",
+"len_m": 10.2,
+"type": "شارع",
+"width_m": 19
+}
+]
+},
+"15": {
+"facade_sides": [
+{
+"facing": "22",
+"len_m": 22.0,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 29.7,
+"neighbour": "13",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "22",
+"len_m": 22.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 32.7,
+"neighbour": "17",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 21.0,
+"neighbour": "14",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"16": {
+"facade_sides": [
+{
+"facing": "6",
+"len_m": 8.9,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "14",
+"len_m": 32.1,
+"type": "شارع",
+"width_m": 17
+}
+],
+"sides": [
+{
+"facing": "6",
+"len_m": 8.9,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 32.1,
+"neighbour": "14",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 19.9,
+"neighbour": "17",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "14",
+"len_m": 32.1,
+"type": "شارع",
+"width_m": 17
+}
+]
+},
+"17": {
+"facade_sides": [
+{
+"facing": "24",
+"len_m": 19.0,
+"type": "شارع",
+"width_m": 20
+},
+{
+"facing": "15",
+"len_m": 29.8,
+"type": "شارع",
+"width_m": 22
+}
+],
+"sides": [
+{
+"len_m": 19.9,
+"neighbour": "16",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 32.7,
+"neighbour": "15",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "24",
+"len_m": 19.0,
+"type": "شارع",
+"width_m": 20
+},
+{
+"facing": "15",
+"len_m": 29.8,
+"type": "شارع",
+"width_m": 22
+}
+]
+},
+"18": {
+"facade_sides": [
+{
+"facing": "20",
+"len_m": 19.5,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "11",
+"len_m": 14.4,
+"type": "شارع",
+"width_m": 20
+}
+],
+"sides": [
+{
+"facing": "20",
+"len_m": 19.5,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 20.2,
+"neighbour": "19",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.4,
+"neighbour": "20",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "11",
+"len_m": 14.4,
+"type": "شارع",
+"width_m": 20
+}
+]
+},
+"19": {
+"facade_sides": [
+{
+"facing": "21",
+"len_m": 21.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "18",
+"len_m": 16.0,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 20.2,
+"neighbour": "18",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "21",
+"len_m": 21.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "18",
+"len_m": 16.0,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.3,
+"neighbour": "21",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"2": {
+"facade_sides": [
+{
+"facing": "4",
+"len_m": 20.0,
+"type": "شارع",
+"width_m": 22
+},
+{
+"facing": "10",
+"len_m": 9.6,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "12",
+"len_m": 9.5,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"facing": "4",
+"len_m": 20.0,
+"type": "شارع",
+"width_m": 22
+},
+{
+"facing": "10",
+"len_m": 9.6,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "12",
+"len_m": 9.5,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 25.0,
+"neighbour": "4",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.8,
+"neighbour": "1",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.8,
+"neighbour": "1",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"20": {
+"facade_sides": [
+{
+"facing": "13",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 25.4,
+"neighbour": "18",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "21",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.4,
+"neighbour": "22",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "13",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 19
+}
+]
+},
+"21": {
+"facade_sides": [
+{
+"facing": "20",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.3,
+"neighbour": "19",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "20",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.4,
+"neighbour": "23",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "20",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"22": {
+"facade_sides": [
+{
+"facing": "15",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 25.4,
+"neighbour": "20",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "23",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.3,
+"neighbour": "24",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "15",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 19
+}
+]
+},
+"23": {
+"facade_sides": [
+{
+"facing": "22",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 25
+}
+],
+"sides": [
+{
+"len_m": 20.3,
+"neighbour": "22",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.4,
+"neighbour": "21",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "22",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 25
+},
+{
+"len_m": 25.4,
+"neighbour": "25",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"24": {
+"facade_sides": [
+{
+"facing": "17",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 20
+}
+],
+"sides": [
+{
+"facing": "17",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 20
+},
+{
+"len_m": 25.3,
+"neighbour": "22",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.2,
+"neighbour": "25",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.4,
+"neighbour": "26",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"25": {
+"facade_sides": [
+{
+"facing": "24",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.4,
+"neighbour": "23",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "24",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.3,
+"neighbour": "27",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.2,
+"neighbour": "24",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"26": {
+"facade_sides": [
+{
+"facing": "27",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"facing": "27",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.4,
+"neighbour": "24",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "27",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.3,
+"neighbour": "28",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"27": {
+"facade_sides": [
+{
+"facing": "26",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.3,
+"neighbour": "25",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "26",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.4,
+"neighbour": "29",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "26",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"28": {
+"facade_sides": [
+{
+"facing": "29",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.3,
+"neighbour": "26",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.2,
+"neighbour": "29",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.4,
+"neighbour": "30",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "29",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+}
+]
+},
+"29": {
+"facade_sides": [
+{
+"facing": "28",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.4,
+"neighbour": "27",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "28",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.3,
+"neighbour": "31",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.2,
+"neighbour": "28",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"3": {
+"facade_sides": [
+{
+"facing": "4",
+"len_m": 10.1,
+"type": "شارع",
+"width_m": 25
+},
+{
+"facing": "4",
+"len_m": 10.1,
+"type": "شارع",
+"width_m": 25
+}
+],
+"sides": [
+{
+"len_m": 25.0,
+"neighbour": "1",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 11.1,
+"neighbour": "4",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 11.1,
+"neighbour": "4",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.0,
+"neighbour": "5",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "4",
+"len_m": 10.1,
+"type": "شارع",
+"width_m": 25
+},
+{
+"facing": "4",
+"len_m": 10.1,
+"type": "شارع",
+"width_m": 25
+}
+]
+},
+"30": {
+"facade_sides": [
+{
+"facing": "31",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.4,
+"neighbour": "28",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "31",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.3,
+"neighbour": "32",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "31",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+]
+},
+"31": {
+"facade_sides": [
+{
+"facing": "30",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.3,
+"neighbour": "29",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "30",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.4,
+"neighbour": "33",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "30",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"32": {
+"facade_sides": [
+{
+"facing": "33",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"facing": "33",
+"len_m": 20.3,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.3,
+"neighbour": "30",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.2,
+"neighbour": "33",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.4,
+"neighbour": "34",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"33": {
+"facade_sides": [
+{
+"facing": "32",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 25.3,
+"neighbour": "31",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "32",
+"len_m": 20.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.3,
+"neighbour": "35",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.2,
+"neighbour": "32",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"34": {
+"facade_sides": [
+{
+"facing": "32",
+"len_m": 21.1,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "35",
+"len_m": 16.0,
+"type": "شارع",
+"width_m": 25
+}
+],
+"sides": [
+{
+"len_m": 25.4,
+"neighbour": "32",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 20.3,
+"neighbour": "35",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "32",
+"len_m": 21.1,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "35",
+"len_m": 16.0,
+"type": "شارع",
+"width_m": 25
+}
+]
+},
+"35": {
+"facade_sides": [
+{
+"facing": "34",
+"len_m": 14.3,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "33",
+"len_m": 19.4,
+"type": "شارع",
+"width_m": 20
+}
+],
+"sides": [
+{
+"len_m": 25.3,
+"neighbour": "33",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "34",
+"len_m": 14.3,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "33",
+"len_m": 19.4,
+"type": "شارع",
+"width_m": 20
+},
+{
+"len_m": 20.3,
+"neighbour": "34",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"4": {
+"facade_sides": [
+{
+"facing": "12",
+"len_m": 12.2,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "14",
+"len_m": 12.0,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 25.0,
+"neighbour": "2",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "12",
+"len_m": 12.2,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "14",
+"len_m": 12.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 25.0,
+"neighbour": "6",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 11.1,
+"neighbour": "3",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 11.1,
+"neighbour": "3",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"5": {
+"facade_sides": [
+{
+"facing": "6",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 25
+},
+{
+"facing": "6",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 25
+}
+],
+"sides": [
+{
+"facing": "6",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 25
+},
+{
+"facing": "6",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 25
+},
+{
+"len_m": 25.0,
+"neighbour": "3",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.0,
+"neighbour": "6",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.0,
+"neighbour": "6",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.1,
+"neighbour": "7",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"6": {
+"facade_sides": [
+{
+"facing": "14",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "16",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 19
+}
+],
+"sides": [
+{
+"len_m": 25.0,
+"neighbour": "4",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "14",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"facing": "16",
+"len_m": 10.0,
+"type": "شارع",
+"width_m": 19
+},
+{
+"len_m": 25.0,
+"neighbour": "8",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.0,
+"neighbour": "5",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 10.0,
+"neighbour": "5",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"7": {
+"facade_sides": [
+{
+"facing": "8",
+"len_m": 7.1,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "8",
+"len_m": 7.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "5",
+"len_m": 24.4,
+"type": "شارع",
+"width_m": 16
+}
+],
+"sides": [
+{
+"facing": "8",
+"len_m": 7.1,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "8",
+"len_m": 7.2,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.1,
+"neighbour": "5",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 9.4,
+"neighbour": "8",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 9.5,
+"neighbour": "8",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "5",
+"len_m": 24.4,
+"type": "شارع",
+"width_m": 16
+}
+]
+},
+"8": {
+"facade_sides": [
+{
+"facing": "7",
+"len_m": 11.8,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "7",
+"len_m": 11.8,
+"type": "شارع",
+"width_m": 24
+}
+],
+"sides": [
+{
+"len_m": 9.5,
+"neighbour": "7",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 9.4,
+"neighbour": "7",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"len_m": 25.0,
+"neighbour": "6",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": "7",
+"len_m": 11.8,
+"type": "شارع",
+"width_m": 24
+},
+{
+"facing": "7",
+"len_m": 11.8,
+"type": "شارع",
+"width_m": 24
+},
+{
+"len_m": 25.1,
+"neighbour": "9",
+"type": "جار_قطعة",
+"width_m": 0
+}
+]
+},
+"9": {
+"facade_sides": [
+{
+"facing": null,
+"len_m": 8.8,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": null,
+"len_m": 8.7,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": null,
+"len_m": 7.3,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": null,
+"len_m": 7.3,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": "8",
+"len_m": 19.7,
+"type": "شارع",
+"width_m": 18
+}
+],
+"sides": [
+{
+"facing": null,
+"len_m": 8.8,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": null,
+"len_m": 8.7,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"len_m": 25.1,
+"neighbour": "8",
+"type": "جار_قطعة",
+"width_m": 0
+},
+{
+"facing": null,
+"len_m": 7.3,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": null,
+"len_m": 7.3,
+"type": "مساحة_مفتوحة",
+"width_m": null
+},
+{
+"facing": "8",
+"len_m": 19.7,
+"type": "شارع",
+"width_m": 18
+}
+]
+}
+}
