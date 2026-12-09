@@ -62,7 +62,7 @@ footer p{margin:6px 0}
   <h1>حالة المجاورات</h1>
   <p class="sub">بوابة سوهاج العقارية — سوهاج الجديدة</p>
   <p class="meta">آخر تحديث: <b>٩ ديسمبر ٢٠٢٦</b> · ٨ مجاورة/نطاق فيهم شغل</p>
-  <div class="chips"><span class="chip ok">الحدود: تمّت ٨</span><span class="chip ok">أرقام القطع: تمّت ٧</span><span class="chip ok">مساحات القطع: تمّت ٧١</span><span class="chip no">الواجهات: لسه</span></div>
+  <div class="chips"><span class="chip ok">الحدود: تمّت ٨</span><span class="chip ok">أرقام القطع: تمّت ٧</span><span class="chip ok">مساحات القطع: تمّت ٧١</span><span class="chip no" id="facChip">الواجهات: بتتحسب من الداتا…</span></div>
 </header>
 <div class="wrap">
 <table>
@@ -70,25 +70,25 @@ footer p{margin:6px 0}
     <tr><th>المجاورة</th><th>الحدود</th><th>أرقام القطع</th><th>مساحات القطع</th><th>الواجهات</th><th>آخر تحديث</th></tr>
   </thead>
   <tbody>
-    <tr><td class="name">مجاورة 11</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 12</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 13</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 14</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 15</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 18</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 36</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="dash">—</span></td><td class="st"><span class="dash">—</span></td><td class="st"><span class="dash">—</span></td><td class="date">٩ ديسمبر ٢٠٢٦</td></tr>
-    <tr><td class="name">مجاورة 49</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 11"><td class="name">مجاورة 11</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 12"><td class="name">مجاورة 12</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 13"><td class="name">مجاورة 13</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 14"><td class="name">مجاورة 14</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 15"><td class="name">مجاورة 15</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 18"><td class="name">مجاورة 18</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 36"><td class="name">مجاورة 36</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="dash">—</span></td><td class="st"><span class="dash">—</span></td><td class="st"><span class="dash">—</span></td><td class="date">٩ ديسمبر ٢٠٢٦</td></tr>
+    <tr data-zone="مجاورة 49"><td class="name">مجاورة 49</td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge ok">تمّت <span class="tick">✓</span></span></td><td class="st"><span class="badge no">لسه</span></td><td class="date">٢٩ نوفمبر ٢٠٢٦</td></tr>
   </tbody>
 </table>
 <div class="cards">
-  <div class="card"><div class="cname">مجاورة 11</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 12</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 13</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 14</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 15</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 18</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 36</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="dash">—</span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="dash">—</span></div><div class="pair"><span class="lbl">الواجهات</span><span class="dash">—</span></div></div><div class="cdate">آخر تحديث: ٩ ديسمبر ٢٠٢٦</div></div>
-  <div class="card"><div class="cname">مجاورة 49</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 11"><div class="cname">مجاورة 11</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 12"><div class="cname">مجاورة 12</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 13"><div class="cname">مجاورة 13</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 14"><div class="cname">مجاورة 14</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 15"><div class="cname">مجاورة 15</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 18"><div class="cname">مجاورة 18</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 36"><div class="cname">مجاورة 36</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="dash">—</span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="dash">—</span></div><div class="pair"><span class="lbl">الواجهات</span><span class="dash">—</span></div></div><div class="cdate">آخر تحديث: ٩ ديسمبر ٢٠٢٦</div></div>
+  <div class="card" data-zone="مجاورة 49"><div class="cname">مجاورة 49</div><div class="pairs"><div class="pair"><span class="lbl">الحدود</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">أرقام القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">مساحات القطع</span><span class="badge ok">تمّت <span class="tick">✓</span></span></div><div class="pair"><span class="lbl">الواجهات</span><span class="badge no">لسه</span></div></div><div class="cdate">آخر تحديث: ٢٩ نوفمبر ٢٠٢٦</div></div>
 </div>
 <p class="more">وفيه ٨١ مجاورة/نطاق لسه مفيهاش حدود ولا أرقام قطع — مكتوبين في INDEX.md.</p>
 <footer>
@@ -96,5 +96,106 @@ footer p{margin:6px 0}
   <p>المجاورة: شكلها وحدودها. القطعة: رقمها، مساحتها، واجهاتها، مميزاتها.</p>
 </footer>
 </div>
+<style>
+.chip.warn{background:#fdf3dc;color:#8a5a00}
+#liveSec{max-width:820px;margin:18px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+#liveSec h2{font-size:1.05rem;margin:0 0 4px}
+.live-note{font-size:.86rem;color:var(--muted);margin:8px 0 0}
+.live-note.bad{color:#a52a2a;font-weight:700}
+.live-sub{font-size:.9rem;font-weight:700;margin:12px 0 2px}
+.live-list{font-size:.9rem;color:#3d3d3d;margin:0}
+.live-ul{margin:6px 0 0;padding-inline-start:18px;font-size:.9rem;color:#3d3d3d}
+.live-ul li{margin:2px 0}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:.92rem}
+</style><section id="liveSec"><h2>الواجهات — محسوبة من الداتا</h2><div class="chips" id="liveChips"></div><div id="liveBody"></div><p class="live-note" id="liveNote">بتتحسب…</p></section><script>
+(function(){
+  var ZONES = ["مجاورة 1 — كمبوند جاردن سيتي 4", "مجاورة 3", "مجاورة 4 — كمبوند روتس (الرائد)", "مجاورة 5 — كمبوند كنان (ابني)", "مجاورة 6", "مجاورة 7", "مجاورة 8", "مجاورة 9", "مجاورة 10", "مجاورة 11", "مجاورة 12", "مجاورة 13", "مجاورة 14", "مجاورة 15", "مجاورة 16", "مجاورة 17", "مجاورة 18", "مجاورة 19", "مجاورة 20", "مجاورة 21", "مجاورة 22", "مجاورة 23", "مجاورة 24", "مجاورة 25", "مجاورة 26", "مجاورة 27", "مجاورة 28", "مجاورة 29", "مجاورة 30", "مجاورة 31", "مجاورة 32", "مجاورة 33", "مجاورة 34", "مجاورة 35", "مجاورة 36", "مجاورة 37", "مجاورة 38", "مجاورة 39", "مجاورة 40", "مجاورة 41", "مجاورة 42", "مجاورة 43", "مجاورة 44", "مجاورة 45", "مجاورة 46", "مجاورة 47", "مجاورة 48", "مجاورة 49", "214 فدان - الجنوبية", "214 فدان - الشمالية", "214 فدان - الوسطى", "إسكان عمارات", "ابني بيتك - مرحلة ثانية", "ابني بيتك مرحلة أولى - أ", "ابني بيتك مرحلة أولى - ب", "ابني بيتك مرحلة أولى - ج", "ابني بيتك مرحلة أولى - د", "ابني بيتك مرحلة أولى - هـ", "ابني بيتك — مرحلة ثالثة", "الاقتصادي المتميز", "الحي الثالث — فيلات", "المستثمر الصغير الجديد", "المستثمر الصغير القديم", "المنازل العائلية - عائلي أول", "المنازل العائلية - عائلي ثاني", "بيت الوطن الحي الثامن - بلوك A", "بيت الوطن الحي الثامن - بلوك B", "بيت الوطن الحي الثامن - بلوك C", "بيت الوطن الحي الثامن - بلوك D", "سوق الجملة", "شريط المطار", "فيلات الحي الأول", "فيلات منطقة 127 فدان", "فيلات منطقة 55 فدان", "كمبوند جاردن سيتي 2", "كمبوند جاردن سيتي 3 (ABC)", "كمبوند جوانا (سيدرا)", "كمبوند ريتاج 1", "منازل إسكان اجتماعي أول", "منطقة 138 عمارة", "منطقة 155 فدان", "منطقة 41 عمارة", "منطقة 50 عمارة", "منطقة الـ 127 فدان", "منطقة المخازن", "منطقة المصانع", "منطقة النخيل", "موقع الميناء الجاف", "نادي B-Valley جاردن سيتي"];
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.charAt(+d); }); }
+  function norm(s){ return String(s||'').replace(/[\u0660-\u0669]/g, function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); }).replace(/\s+/g,' ').trim(); }
+  function keyOf(n){ var m = String(n).match(/^(مجاورة\s*\d+)/); return m ? m[1] : String(n); }
+  function isFac(v){ v = v || ''; return v.indexOf('واجهة') >= 0 || v.indexOf('ناصية') >= 0 || v.indexOf('دبل فيس') >= 0; }
+  var chipsEl = document.getElementById('liveChips');
+  var bodyEl = document.getElementById('liveBody');
+  var noteEl = document.getElementById('liveNote');
+  function fail(msg){ chipsEl.innerHTML=''; bodyEl.innerHTML=''; noteEl.textContent = msg; noteEl.className = 'live-note bad'; }
+  function fetchFirst(urls, mode){
+    var i = 0;
+    function next(){
+      if (i >= urls.length) return Promise.reject(new Error('no url'));
+      var base = urls[i++];
+      var u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      return fetch(u, { cache: 'no-store' }).then(function(r){
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return mode === 'json' ? r.json() : r.text();
+      }).catch(function(){ return next(); });
+    }
+    return next();
+  }
+  Promise.all([
+    fetchFirst(['../stage-mock1/desc-geom.json', 'desc-geom.json'], 'json'),
+    fetchFirst(['../stage-mock1/sections/land.js', 'sections/land.js'], 'text').catch(function(){ return ''; })
+  ]).then(function(res){
+    var dg = res[0] || {}, landTxt = res[1] || '';
+    var keys = Object.keys(dg);
+    if (!keys.length) { fail('تعذّر قراءة داتا الأوصاف (desc-geom) — مفيش أرقام معروضة بدل ما أعرض صفر.'); return; }
+    var normKeys = {};
+    keys.forEach(function(k){ normKeys[norm(k)] = k; });
+    var byZone = {};
+    ZONES.forEach(function(name){
+      var k = norm(keyOf(name));
+      var plots = 0, fac = 0;
+      Object.keys(normKeys).forEach(function(dk){
+        if (dk === k || dk.indexOf(k + ' ') === 0 || dk.indexOf(k + ' -') === 0) {
+          var o = dg[normKeys[dk]] || {};
+          Object.keys(o).forEach(function(p){ plots++; if (isFac(o[p])) fac++; });
+        }
+      });
+      byZone[name] = { plots: plots, fac: fac };
+    });
+    function cnt(re){ var m = landTxt.match(re); if (!m) return null; try { return Object.keys(JSON.parse(m[1])).length; } catch (e) { return null; } }
+    var nConf = cnt(/var CONFLICT = (\{[\s\S]*?\});/);
+    var nNeed = cnt(/var NEEDCONF = (\{[\s\S]*?\});/);
+    var withData = 0, noData = [], totP = 0, totF = 0;
+    ZONES.forEach(function(n){ var s = byZone[n]; if (s.plots > 0) { withData++; totP += s.plots; totF += s.fac; } else { noData.push(n); } });
+    var fc = document.getElementById('facChip');
+    if (fc) { fc.className = 'chip ok'; fc.textContent = 'الواجهات: محسوبة في ' + ar(withData) + ' من ' + ar(ZONES.length); }
+    var chips = [];
+    chips.push('<span class="chip ok">' + ar(totF) + ' قطعة بواجهة من ' + ar(totP) + '</span>');
+    chips.push('<span class="chip no">' + ar(noData.length) + ' نطاق مفيش لها بيانات قطع</span>');
+    if (nConf !== null) chips.push('<span class="chip warn">تعارض مساحة: ' + ar(nConf) + '</span>');
+    if (nNeed !== null) chips.push('<span class="chip warn">محتاج تأكيد: ' + ar(nNeed) + '</span>');
+    chipsEl.innerHTML = chips.join('');
+    var els = document.querySelectorAll('[data-zone]');
+    Array.prototype.forEach.call(els, function(el){
+      var n = el.getAttribute('data-zone');
+      var s = byZone[n] || { plots: 0, fac: 0 };
+      var cell = s.plots > 0 ? '<span class="badge ok">محسوبة ' + ar(s.fac) + '/' + ar(s.plots) + '</span>' : '<span class="dash">مفيش بيانات قطع</span>';
+      if (el.tagName === 'TR') {
+        var tds = el.querySelectorAll('td.st');
+        if (tds.length >= 4) tds[3].innerHTML = cell;
+      } else {
+        var pairs = el.querySelectorAll('.pair');
+        if (pairs.length >= 4) pairs[3].innerHTML = '<span class="lbl">الواجهات</span>' + cell;
+      }
+    });
+    var h = '';
+    if (noData.length) {
+      h += '<p class="live-sub">نطاقات مفيش لها بيانات قطع (' + ar(noData.length) + ') — مستحيل يكون لها واجهة محسوبة:</p>';
+      h += '<p class="live-list">' + noData.join(' · ') + '</p>';
+    }
+    h += '<details><summary>النطاقات اللي فيها قطع (' + ar(withData) + ') — عدد القطع وعدد اللي واجهتها محسوبة</summary><ul class="live-ul">';
+    ZONES.forEach(function(n){
+      var s = byZone[n];
+      if (s.plots > 0) h += '<li>' + n + ' — ' + ar(s.fac) + '/' + ar(s.plots) + '</li>';
+    });
+    h += '</ul></details>';
+    bodyEl.innerHTML = h;
+    var now = new Date();
+    var hh = now.getHours(), mm = now.getMinutes();
+    noteEl.textContent = 'اتحسبت من الداتا نفسها وقت فتح الصفحة (الواجهات من desc-geom، وتعارض المساحة والمحتاج لتأكيد من land.js) — آخر حساب: ' + ar(hh) + ':' + ar(mm < 10 ? '0' + mm : mm) + '. مفيش رقم مكتوب بايد.';
+  }).catch(function(){ fail('تعذّر قراءة الداتا — مفيش أرقام معروضة بدل ما أعرض صفر.'); });
+})();
+</script>
 </body>
 </html>
