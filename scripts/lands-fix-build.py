@@ -313,6 +313,18 @@ def main():
             stats["ring_from_linework"] += 1
             stats["no_polygon"] -= 1
 
+    # ---- طبقة وصف بديلة: للقطع اللي مالهاش وصف في desc-geom بس (بتتشال أوتوماتيك لما desc-geom يتولد) ----
+    DESC_LAYER = {}
+    if FACES:
+        for k, rec in FACES.items():
+            if not rec.get("desc"):
+                continue
+            zz, nn = k.split("|", 1)
+            if (dg.get(zz) or {}).get(nn):
+                continue          # عنده وصف أصلي — مش بنكتب فوقه
+            DESC_LAYER[k] = rec["desc"]
+        stats["desc_layer"] = len(DESC_LAYER)
+
     SUBNAME = {
         "مجاورات جديدة — مسودة (الحدود مؤكدة، المساحات غير مؤكدة)": "مجاورات جديدة",
         "مجاورات مضافة من الكاد — المساحات والأشكال من الكاد (الواجهات تقريبية والوصف فاضي)":
@@ -331,6 +343,7 @@ def main():
   var AREA = %s;
   var CONFLICT = %s;
   var UNVERIFIED = %s;
+  var DESC = %s;
   var SUBNAME = %s;
 
   function patchMap(D) {
@@ -354,7 +367,7 @@ def main():
     }
     return D;
   }
-  window.__LANDS_FIX = { AREA: AREA, CONFLICT: CONFLICT, UNVERIFIED: UNVERIFIED, SUBNAME: SUBNAME };
+  window.__LANDS_FIX = { AREA: AREA, CONFLICT: CONFLICT, UNVERIFIED: UNVERIFIED, DESC: DESC, SUBNAME: SUBNAME };
   window.__landsPatchMap = patchMap; /* للاختبار الآلي */
 
   if (window.fetch && !window.__landFetchHooked) {
@@ -379,8 +392,11 @@ def main():
     if (!window.pmDescOf || window.__landDescHooked) return !!window.__landDescHooked;
     var orig = window.pmDescOf;
     window.pmDescOf = function (area, num) {
-      if (UNVERIFIED[String(area) + '|' + String(num)]) return null;
-      return orig(area, num);
+      var k = String(area) + '|' + String(num);
+      if (UNVERIFIED[k]) return null;
+      var v = orig(area, num);
+      if ((v === null || v === undefined || v === '') && DESC[k]) return DESC[k];
+      return v;
     };
     window.__landDescHooked = 1;
     return true;
@@ -392,6 +408,7 @@ def main():
 """ % (json.dumps(AREA, ensure_ascii=False, separators=(",", ":")),
        json.dumps(CONFLICT, ensure_ascii=False, separators=(",", ":")),
        json.dumps(UNVERIFIED, ensure_ascii=False, separators=(",", ":")),
+       json.dumps(DESC_LAYER, ensure_ascii=False, separators=(",", ":")),
        json.dumps(SUBNAME, ensure_ascii=False, separators=(",", ":")))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
