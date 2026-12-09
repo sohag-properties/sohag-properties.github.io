@@ -4713,7 +4713,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           videoUrl: document.getElementById('propVideoUrl').value.trim(),
           images: [...tempAdminImages],
           sold: editId ? (properties.find(p => p.id === editId)?.sold || false) : false,
-          createdAt: editId ? (properties.find(p => p.id === editId)?.createdAt || Date.now()) : Date.now()
+          createdAt: editId ? (properties.find(p => p.id === editId)?.createdAt || Date.now()) : Date.now(),
+          /* _ts: بدونها حارس السيرفر (tr_props_guard) بيعتبر التعديل نسخة أقدم ويرفضه بصمت،
+             والواجهة بتقول «تم الحفظ والنشر». لازم كل حفظ من الإدارة ياخد وقت أحدث من النسخة المحفوظة. */
+          _ts: Date.now()
         };
 
         if (cat === 'apartments') {
