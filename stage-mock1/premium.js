@@ -1000,53 +1000,17 @@ draw(); } catch (e) { } };
       }
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       window.__pmNoGeom = '';
-      var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٦ ديسمبر: البحث يدوّر في كل المناطق ويقول الرقم فين — وشيلنا جملة «والتسجيل لسه مستمر» */
-        var _pool = [], _seenN = {};
-        ((typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || []).concat(areas).forEach(function (_ar) { if (!_ar || !_ar.p || !_ar.name || _seenN[_ar.name]) return; _seenN[_ar.name] = 1; _pool.push(_ar); });
-        var _hit = null;
-        for (var _k = 0; _k < _pool.length && !_hit; _k++) { var _ar = _pool[_k]; for (var _q = 0; _q < _ar.p.length; _q++) { if (String(_ar.p[_q][0]) === n) { _hit = _ar; break; } } }
-        if (_hit) { e.textContent = 'الرقم ' + n + ' في منطقة ' + _hit.name + ' — مش في ' + a.name; return; }
-        /* مش في النقاط: ندور في نفس ملف الكاد اللي الخريطة بترسم منه */
+      var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٧ ديسمبر: البحث يقرا من فهرس nidx الكامل بس للمنطقة المفتوحة — ممنوع نذكر منطقة تانية أو ننقل الخريطة */
         if (window.pmCadFind) {
-          if (window.pmCadBadGeom && window.pmCadBadGeom(a.name)) { e.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
           window.pmCadFind(n, a.name).then(function (r) {
-            if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
-            /* v254: الرقم موجود في شرائح الكاد بس مش مسجّل باسم منطقة — نقوله مكانه وننقل الخريطة عليه */
-            if (!r.inZone && r.free && r.pt) {
-              e.textContent = 'الرقم ' + n + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا';
-              try {
-                if (typeof cad2lat === 'function') { var _pv = px(cad2lat(r.pt[0], r.pt[1]), cad2lon(r.pt[0], r.pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); }
-              } catch (e0) { }
-              return;
-            }
-            if (!r.inZone && !r.zones.length) { var _nB = (a && a.p) ? a.p.length : 0; e.textContent = (r.zoneInCad || _nB) ? ('الرقم ' + n + ' مش مسجل في ' + a.name + (_nB ? ' — المنطقة فيها ' + _nB + ' رقم مسجّل' : ' ولا في أي منطقة تانية')) : 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
-            if (!r.inZone) {
-              var z0 = r.zones.slice(0, 2).join(' أو ');
-              e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + z0 + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : '');
-              /* v254: لو عندنا إحداثيات الرقم من الفهرس ننقل الخريطة عليه مباشرة */
-              if (r.pt) {
-                try { var _pv = px(cad2lat(r.pt[0], r.pt[1]), cad2lon(r.pt[0], r.pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { }
-                return;
-              }
-              /* (٣) البحث بينقل الشاشة للمنطقة الصح */
-              try {
-                var _z = r.zones[0];
-                setTimeout(function () {
-                  try { window.premGoZone(0, _z); } catch (e1) { }
-                  setTimeout(function () {
-                    try { var inp = document.getElementById('mN'); if (inp) { inp.value = n; window.premMapFind(); } } catch (e2) { }
-                  }, 2600);
-                }, 200);
-              } catch (e3) { }
-              return;
-            }
+            if (!r || !r.inZone) { e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; return; }
             var pt = window.pmCadPoint ? window.pmCadPoint(a.name, n) : null;
             if (pt) { var _pv = px(pt.lat, pt.lon); v.x = _pv[0]; v.y = _pv[1]; v.lat = pt.lat; v.lon = pt.lon; info({ area: a.name, sec: a.sub, num: n, lat: pt.lat, lon: pt.lon, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); }
             else { e.textContent = 'الرقم ' + n + ' موجود في ' + a.name + ' على الخريطة بس إحداثياته مش متسجلة'; }
           });
           return;
         }
-        e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية';
+        e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name;
         return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = 2.6; window.__pmTarget = { lat: a.p[i][1], lon: a.p[i][2], area: a.name, num: a.p[i][0] }; info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
     (function () { var sel = document.getElementById('mA'), inp = document.getElementById('mN'); if (!sel || !inp) return; 
       function fill() { var a = areas[+sel.value]; inp.value = ''; document.getElementById('mMsg').textContent = ''; }
