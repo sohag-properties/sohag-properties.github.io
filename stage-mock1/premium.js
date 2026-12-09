@@ -822,7 +822,7 @@ draw(); } catch (e) { } };
       if (_ba && !pmBldg(hit.n, cls) && _ba.p.length) { var _as = 0, _an = 0; _ba.p.forEach(function (q) { if (q[3]) { _as += +q[3]; _an++; } }); if (_an) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(_as / _an).toLocaleString('ar-EG') + ' م²</div>'; }
       if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع'; if (ars.length > 6 && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; else if (ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 0 }); }).join(' — ') + ' م²</div>'; }
       if (_zi) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' رقم (من ' + _zi.lo + ' لـ ' + _zi.hi + ')</div>';
-      if (hit.a && !pmBldg(hit.n, cls)) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(pmAreaOf(hit)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>';
+      /* المالك ٩ ديسمبر ٢:٤٤ص: إجمالي مساحة المنطقة ممنوع يظهر — شيلنا سطر «مساحة المنطقة» من هيدر المنطقة */
       /* v260 (قرار المالك ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — مينفعش نقول «الحدود مثبتة على الأوتوكاد» وهي مش موجودة */
       var _sub = hit.s || '';
       if (_sub && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub) && (window.__pmNoGeom === hit.n || !pmHasGeom(hit.n))) _sub = '';
@@ -2371,7 +2371,7 @@ draw(); } catch (e) { } };
         var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[_zn]) ? window.pmBldg[_zn] : 0);
         var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
         /* v309: مفيش سطر «٠ قطعة» — المنطقة اللي مالهاش قطع تتكتب بمساحتها بس */
-        var cntTxt = cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : (z.a ? ('مساحة المنطقة: ' + Math.round(z.a).toLocaleString('en-US') + ' م²') : '');
+        var cntTxt = cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : ''; /* المالك ٩ ديسمبر: ممنوع إجمالي مساحة المجاورة */
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + haiCard + cards + '</div>';
