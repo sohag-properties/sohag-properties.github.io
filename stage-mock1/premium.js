@@ -91,7 +91,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
-    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 10000, 2).then(function (D) {
+    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).catch(function (e0) {
+      /* v357: مهلة ١٠ ثواني كانت بتقطع حمولة المناطق على الوصلات البطيئة — بنرجع للنسخة المخزنة لو النداء فشل */
+      try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d) return _c0.d; } catch (e9) { }
+      throw e0;
+    }).then(function (D) {
+      try { localStorage.setItem('pmZL_c1', JSON.stringify({ t: Date.now(), d: D })); } catch (e8) { }
       var HN = (D && D.h) || {};
       var zo = ((D && D.z) || []).map(function (r) { return { n: (window.__pmRN || {})[r[0]] || r[0], s: r[1], a: r[2], u: r[3], m: r[4] || null }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
