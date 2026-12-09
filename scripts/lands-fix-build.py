@@ -212,6 +212,7 @@ def main():
     if os.path.exists(_fp):
         FACES = json.load(open(_fp, encoding="utf-8"))
     AREA, CONFLICT, UNVERIFIED, MISSING = {}, {}, {}, {}
+    NEEDCONF = {}   # v386: فرق > ٥٠٪ أو مضلع < ٥٠ م² — محتاج تأكيد، مش بيتكتب على الكارت
     stats = Counter()
 
     for sub in lands["s"]:
@@ -255,18 +256,17 @@ def main():
                         AREA[zone + "|" + num] = round(a, 1)
                         stats["area_fixed"] += 1
                     elif abs(rel) > 0.25:
-                        # المضلع في cl_all مش مطابق للمسجّل — ندوّر على الحلقة الصح في citymap/c
-                        f = cad_find(texts, rings, num, float(q[1]), float(q[2]), cur, tol=0.05)
-                        if f:
-                            AREA[zone + "|" + num] = round(f[0], 1)
-                            FOUND[zone + "|" + num] = {"area": round(f[0], 1), "stored": cur,
-                                                       "label_dist_m": round(f[2], 1),
-                                                       "poly": [[round(x, 2), round(y, 2)] for x, y in f[1]],
-                                                       "note": "conflict_resolved"}
-                            stats["conflict_resolved"] += 1
-                        else:
-                            CONFLICT[zone + "|" + num] = {"stored": cur, "polygon": round(a, 1)}
+                        # v386: مفيش تصحيح ولا إنقاذ لما المضلع يخالف السجل بأكتر من ٢٥٪.
+                        #   ٢٥–٥٠٪ والمضلع >= ٥٠ م² -> CONFLICT (الرقم المسجّل بيفضل زي ما هو على الكارت)
+                        #   أكتر من ٥٠٪ أو مضلع < ٥٠ م² -> محتاج تأكيد (مش بيتكتب على الكارت)
+                        rec = {"stored": cur, "polygon": round(a, 1), "rel_pct": round(rel * 100, 1)}
+                        if abs(rel) <= 0.50 and a >= 50.0:
+                            CONFLICT[zone + "|" + num] = rec
                             stats["area_conflict"] += 1
+                        else:
+                            rec["reason"] = ("polygon_lt_50m2" if a < 50.0 else "diff_gt_50pct")
+                            NEEDCONF[zone + "|" + num] = rec
+                            stats["area_need_confirm"] += 1
                 if not (dg.get(zone) or {}).get(num):
                     MISSING.setdefault(zone, {})[num] = "no_desc"
                     stats["no_desc"] += 1
@@ -345,6 +345,7 @@ def main():
   'use strict';
   var AREA = %s;
   var CONFLICT = %s;
+  var NEEDCONF = %s;
   var UNVERIFIED = %s;
   var DESC = %s;
   var SUBNAME = %s;
@@ -370,7 +371,7 @@ def main():
     }
     return D;
   }
-  window.__LANDS_FIX = { AREA: AREA, CONFLICT: CONFLICT, UNVERIFIED: UNVERIFIED, DESC: DESC, SUBNAME: SUBNAME };
+  window.__LANDS_FIX = { AREA: AREA, CONFLICT: CONFLICT, NEEDCONF: NEEDCONF, UNVERIFIED: UNVERIFIED, DESC: DESC, SUBNAME: SUBNAME };
   window.__landsPatchMap = patchMap; /* للاختبار الآلي */
 
   if (window.fetch && !window.__landFetchHooked) {
@@ -410,6 +411,7 @@ def main():
 })();
 """ % (json.dumps(AREA, ensure_ascii=False, separators=(",", ":")),
        json.dumps(CONFLICT, ensure_ascii=False, separators=(",", ":")),
+       json.dumps(NEEDCONF, ensure_ascii=False, separators=(",", ":")),
        json.dumps(UNVERIFIED, ensure_ascii=False, separators=(",", ":")),
        json.dumps(DESC_LAYER, ensure_ascii=False, separators=(",", ":")),
        json.dumps(SUBNAME, ensure_ascii=False, separators=(",", ":")))
@@ -432,8 +434,10 @@ def main():
     stats["no_desc"] = sum(1 for d in MISSING.values() for v in d.values() if v == "no_desc")
     stats["no_polygon"] = sum(1 for d in MISSING.values() for v in d.values() if v == "no_polygon")
     rep = {"stats": dict(stats), "missing_total": sum(len(v) for v in MISSING.values()),
-           "missing_zones": len(MISSING), "polygon_from_cells": len(FOUND), "area_fixed": len(AREA), "area_conflict": len(CONFLICT),
-           "desc_removed": len(UNVERIFIED), "conflict_list": CONFLICT}
+           "missing_zones": len(MISSING), "polygon_from_cells": len(FOUND), "area_fixed": len(AREA), "area_conflict": len(CONFLICT), "area_need_confirm": len(NEEDCONF),
+           "desc_removed": len(UNVERIFIED), "conflict_list": CONFLICT, "need_confirm_list": NEEDCONF}
+    json.dump(NEEDCONF, open(os.path.join(HERE, "lands-areas-diff-need-confirm.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=0, sort_keys=True)
     json.dump(rep, open(os.path.join(HERE, "lands-fix-report.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print(json.dumps({k: v for k, v in rep.items() if k != "conflict_list"}, ensure_ascii=False))

@@ -1,0 +1,248 @@
+{
+"بيت الوطن الحي الثامن - بلوك A|72": {
+"polygon": 23.2,
+"reason": "polygon_lt_50m2",
+"rel_pct": -95.3,
+"stored": 491.81
+},
+"بيت الوطن الحي الثامن - بلوك B|75": {
+"polygon": 1001.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 98.9,
+"stored": 503.53
+},
+"بيت الوطن الحي الثامن - بلوك B|76": {
+"polygon": 1001.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 95.8,
+"stored": 511.45
+},
+"بيت الوطن الحي الثامن - بلوك C|48": {
+"polygon": 259.5,
+"reason": "diff_gt_50pct",
+"rel_pct": -58.7,
+"stored": 628.23
+},
+"بيت الوطن الحي الثامن - بلوك C|76": {
+"polygon": 120.1,
+"reason": "diff_gt_50pct",
+"rel_pct": -75.0,
+"stored": 480.63
+},
+"مجاورة 15|2": {
+"polygon": 1010.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 68.4,
+"stored": 599.82
+},
+"مجاورة 15|219": {
+"polygon": 753.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 51.2,
+"stored": 498.14
+},
+"مجاورة 15|6": {
+"polygon": 964.8,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.7,
+"stored": 600.42
+},
+"مجاورة 15|7": {
+"polygon": 1020.5,
+"reason": "diff_gt_50pct",
+"rel_pct": 70.0,
+"stored": 600.42
+},
+"مجاورة 15|8": {
+"polygon": 1017.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 69.6,
+"stored": 599.74
+},
+"مجاورة 18|137": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 18|141": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 18|167": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 18|171": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 18|23": {
+"polygon": 803.1,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.6,
+"stored": 500.0
+},
+"مجاورة 18|31": {
+"polygon": 803.1,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.6,
+"stored": 500.0
+},
+"مجاورة 19|193": {
+"polygon": 802.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.5,
+"stored": 500.0
+},
+"مجاورة 19|202": {
+"polygon": 802.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.5,
+"stored": 500.0
+},
+"مجاورة 19|277": {
+"polygon": 1052.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 110.5,
+"stored": 500.0
+},
+"مجاورة 19|282": {
+"polygon": 1052.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 110.5,
+"stored": 500.0
+},
+"مجاورة 19|287": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 19|295": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 19|314": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 19|326": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 19|58": {
+"polygon": 802.2,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.5,
+"stored": 500.0
+},
+"مجاورة 20|325": {
+"polygon": 1006.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 101.3,
+"stored": 500.0
+},
+"مجاورة 20|332": {
+"polygon": 1006.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 101.3,
+"stored": 500.0
+},
+"مجاورة 20|378": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 499.98
+},
+"مجاورة 20|380": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 499.99
+},
+"مجاورة 20|429": {
+"polygon": 802.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.4,
+"stored": 500.01
+},
+"مجاورة 20|467": {
+"polygon": 811.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 62.3,
+"stored": 499.98
+},
+"مجاورة 20|474": {
+"polygon": 811.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 62.3,
+"stored": 500.0
+},
+"مجاورة 20|83": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 20|98": {
+"polygon": 804.0,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.8,
+"stored": 500.0
+},
+"مجاورة 21|105": {
+"polygon": 804.5,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.9,
+"stored": 499.99
+},
+"مجاورة 21|120": {
+"polygon": 804.5,
+"reason": "diff_gt_50pct",
+"rel_pct": 60.9,
+"stored": 499.99
+},
+"مجاورة 39|249": {
+"polygon": 290.2,
+"reason": "diff_gt_50pct",
+"rel_pct": -51.6,
+"stored": 599.98
+},
+"مجاورة 39|259": {
+"polygon": 290.2,
+"reason": "diff_gt_50pct",
+"rel_pct": -51.6,
+"stored": 599.98
+},
+"مجاورة 42|110": {
+"polygon": 925.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 54.2,
+"stored": 600.0
+},
+"مجاورة 42|167": {
+"polygon": 1051.4,
+"reason": "diff_gt_50pct",
+"rel_pct": 75.2,
+"stored": 600.0
+},
+"مجاورة 49|359": {
+"polygon": 417.5,
+"reason": "diff_gt_50pct",
+"rel_pct": 51.3,
+"stored": 276.0
+}
+}
