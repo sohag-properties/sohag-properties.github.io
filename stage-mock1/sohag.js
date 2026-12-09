@@ -492,6 +492,19 @@
     }).then(function (r) { if (!r.ok) throw new Error('كلمة السر غلط'); return r.json(); })
       .then(function (d) { var a = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; admSave(a); return a.access_token; });
   }
+  /* v404: _admin_ok في السيرفر بيقرا إيميل الأدمن من الـJWT بتاع الطلب، والبانل كان بيبعت
+     المفتاح العام في الهيدر، فكل طلبات البانل (قايمة/موافقة/رفض/مناطق) كانت بترجع unauthorized.
+     الحل: طلبات البانل تبعت جلسة الأدمن نفسها. باقي طلبات الموقع تفضل بالمفتاح العام. */
+  function rpcAdm(fn, args) {
+    var a = admSession();
+    var tok = (a && a.access_token) ? a.access_token : KEY;
+    return fetch(URL_ + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; throw new Error(ERRMSG[m] || 'حصل خطأ، جرب تاني'); } return d; }); },
+      function () { throw new Error(ERRMSG.NET); });
+  }
   window.sohagAdmin = function () {
     shPush('inner');
     var a = admSession();
@@ -502,7 +515,7 @@
          فلو كلمة السر صح والجهاز مش داخل السحابة كان البانل يعيد الطلب في لوب. */
       if (!t && a && a.access_token) t = a.access_token;
       if (!t) { admAskPass(); return; }
-      return rpc('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
+      return rpcAdm('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
     }).catch(function (e) { admAskPass(); });
   };
   function admAskPass(msg) {
@@ -521,7 +534,7 @@
   };
   window.sohagAdminAreas = function () {
     var t = window.__sohagAdminTok;
-    rpc('sohag_admin_areas', { p_token: t }).then(function (rows) { drawAdminAreas(rows || [], t); }).catch(function (e) { alert(e.message); });
+    rpcAdm('sohag_admin_areas', { p_token: t }).then(function (rows) { drawAdminAreas(rows || [], t); }).catch(function (e) { alert(e.message); });
   };
   function drawAdminAreas(rows, t) {
     /* v399: نفس القاعدة على لوحة إعلانات المناطق */
@@ -542,7 +555,7 @@
   }
   window.sohagAdminAreaSet = function (id, status) {
     var t = window.__sohagAdminTok;
-    rpc('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
+    rpcAdm('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
   };
   function drawAdmin(rows, t) {
     /* v400 (طلب المالك ٧ ديسمبر ١:٣١م): جرس للمالك — إعلانات جديدة اتضافت من آخر مرة فتح، ومن أنهي قسم.
@@ -582,7 +595,7 @@
   }
   window.sohagAdminSet = function (id, status) {
     var t = window.__sohagAdminTok;
-    rpc('sohag_admin_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdmin(); })
+    rpcAdm('sohag_admin_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdmin(); })
       .catch(function (e) { alert(e.message); });
   };
   /* ================= إشعارات Web Push (VAPID) ================= */
