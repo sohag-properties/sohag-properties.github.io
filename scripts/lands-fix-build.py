@@ -171,9 +171,18 @@ def main():
                         AREA[zone + "|" + num] = round(a, 1)
                         stats["area_fixed"] += 1
                     elif abs(rel) > 0.25:
-                        CONFLICT[zone + "|" + num] = {"stored": cur, "polygon": round(a, 1)}
-                        AREA[zone + "|" + num] = ""   # مفيش رقم — محتاج تأكيد المالك
-                        stats["area_conflict"] += 1
+                        # المضلع في cl_all مش مطابق للمسجّل — ندوّر على الحلقة الصح في citymap/c
+                        f = cad_find(texts, rings, num, float(q[1]), float(q[2]), cur, tol=0.05)
+                        if f:
+                            AREA[zone + "|" + num] = round(f[0], 1)
+                            FOUND[zone + "|" + num] = {"area": round(f[0], 1), "stored": cur,
+                                                       "label_dist_m": round(f[2], 1),
+                                                       "poly": [[round(x, 2), round(y, 2)] for x, y in f[1]],
+                                                       "note": "conflict_resolved"}
+                            stats["conflict_resolved"] += 1
+                        else:
+                            CONFLICT[zone + "|" + num] = {"stored": cur, "polygon": round(a, 1)}
+                            stats["area_conflict"] += 1
                 if not (dg.get(zone) or {}).get(num):
                     MISSING.setdefault(zone, {})[num] = "no_desc"
                     stats["no_desc"] += 1
