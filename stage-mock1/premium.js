@@ -1412,7 +1412,7 @@ draw(); } catch (e) { } };
     if (/منازل اجتماعي/.test(n)) return 'soc_homes';
     if (/الاقتصادي المتميز/.test(n)) return 'homes';
     if (/ديارنا/.test(n)) return 'prem_housing';
-    if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا|إسكان الشباب/.test(n)) return 'soc_build';
+    if (/عمارات الشرطة|عمارات القاهرة|عمارات الإسكان القومي|عمارات عثمان|عماير عثمان|منطقة 138 عمارة|منطقة الـ 50 عمارة|منطقة 41 عمارة|عماير البندق|عماير الشريف|عمارات الشريف|استكمال عمارات البنا|إسكان الشباب|إسكان اجتماعي مجاورة 36|عمارات البندق مجاورة 36/.test(n)) return 'soc_build';
     if (z && [3, 6, 7, 8, 9, 10].indexOf(z) > -1) return 'villas_srv';
     if (z && ((z >= 11 && z <= 17) || (z >= 37 && z <= 44))) return 'villas_unsrv';
     if (z && z >= 18 && z <= 21) return 'prime_plus'; /* المالك ٦ ديسمبر: ١٨–٢١ الأكثر تميزاً وغير مرفقة */
@@ -1546,7 +1546,7 @@ draw(); } catch (e) { } };
     }
     if (c === 'soc_build') {
       /* v269: ترتيب الأيقونات الرسمي من المدخل (٧ ديسمبر): الشرطة → القاهرة → القومي → عثمان → 138 → 50 → 41 → البندق → (الشباب) → البنا → مجاورة 36 آخر أيقونة */
-      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عماير عثمان', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'إسكان الشباب', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'عماير الشريف', 'مجاورة 36'];
+      var ORD = ['عمارات الشرطة', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عمارات الإسكان القومي - الحي الأول', 'عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)', 'عماير عثمان', 'منطقة 138 عمارة', 'منطقة الـ 50 عمارة', 'منطقة 41 عمارة', 'عماير البندق', 'إسكان الشباب', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'عماير الشريف', 'إسكان اجتماعي مجاورة 36', 'عمارات البندق مجاورة 36', 'مجاورة 36'];
       /* v272: عثمان التلاتة كل واحد كارت باسمه الحقيقي — سجل ١٣٧ وسجل ٤٧ مش في قائمة مناطق التطبيق، بنجيبهم من قائمة الخريطة الكاملة */
       ['عمارات عثمان - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'].forEach(function (_nm) {
         if (zones.some(function (z) { return z.n === _nm; })) return;
@@ -1698,7 +1698,7 @@ draw(); } catch (e) { } };
       var _soc = !!(window.__pmSocCounts || {})[z.n];
       var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
       var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + (_soc ? ' — من الكاد، تحتاج تأكيد' : '') + '</div>' : '';
-      var _isBld = (_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n);
+      var _isBld = ((_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n)) && !!_bcn;
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
         if (/^مجاورة \d+$/.test(z.n)) {
@@ -1708,7 +1708,7 @@ draw(); } catch (e) { } };
         } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(pmAreaOf(z)).toLocaleString('ar-EG') + ' م²</div>';
       }
       var _ph = zPhotoHead(z.n);
-      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
+      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode && !/^(إسكان اجتماعي مجاورة 36|عمارات البندق مجاورة 36)$/.test(z.n) ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
       var _ttl = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || (window.PM_NAME && window.PM_NAME[z.n]) || z.n;
       var _ic = (/^(prime_plus|villas_srv|villas_unsrv|mid_srv|mid_unsrv|investor)$/.test(_cl)) ? PM_IC.land : PM_CLASS[_cl].ic;
       if (/^فيلات/.test(_ttl)) _ic = PM_CLASS.villas.ic;
