@@ -79,13 +79,14 @@
     var out = {};
     Object.keys(AREAS).forEach(function (name) {
       var cfg = AREAS[name];
-      var rec = { nums: {}, stats: null, note: cfg.skip || null };
+      var rec = { nums: {}, stats: null, polys: 0, note: cfg.skip || null };
       if (cfg.cad && raw && raw[cfg.cad]) {
         var arr = raw[cfg.cad], areas = [];
         arr.forEach(function (e) {
           var num = String(e && e[0] != null ? e[0] : '').trim();
           var a = areaOfPoly(e && e[1]);
           if (!num) return;
+          rec.polys++;
           if (a > 20 && a < 5000) { rec.nums[num] = Math.round(a); areas.push(a); }
         });
         if (areas.length) {
@@ -101,7 +102,7 @@
       if (!rec.stats && !cfg.skip) {
         var m = null;
         try { m = matchByPoints(cfg.cad || name); } catch (e) { m = null; }
-        if (m) { rec.nums = m.nums; rec.stats = m.stats; rec.matched = m.matched; rec.pts = m.total; rec.owners = m.owners; }
+        if (m) { rec.nums = m.nums; rec.stats = m.stats; rec.matched = m.matched; rec.polys = m.matched || 0; rec.pts = m.total; rec.owners = m.owners; }
       }
       out[name] = rec;
     });
@@ -219,7 +220,10 @@
     if (count) bits.push(count.toLocaleString('ar-EG') + ' عمارة');
     if (rec.stats) bits.push('متوسط مساحة المبنى من الكاد ' + rec.stats.median.toLocaleString('ar-EG') + ' م²');
     if (cfg.unit) bits.push('الوحدة ' + cfg.unit.toLocaleString('ar-EG') + ' م²');
-    if (!rec.stats && !cfg.skip) bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
+    /* البادج تظهر بس لما مفيش مضلع ومفيش مساحة معروضة — مش لمجرد غياب stats */
+    var hasPoly = (rec.polys || 0) > 0 || (rec.matched || 0) > 0;
+    var hasArea = Object.keys(rec.nums || {}).length > 0;
+    if (!rec.stats && !hasPoly && !hasArea && !cfg.skip) bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
     if (cfg.skip) bits.push(cfg.skip);
     return bits.join(' · ');
   }
@@ -274,6 +278,22 @@
     }
   }
 
+  /* هل الكارت اللي جواه النص ده بيوري مساحة أصلاً؟ */
+  function rowHasArea(el, skipNode) {
+    var node = el, hops = 0;
+    while (node && hops < 3) {
+      var kids = node.childNodes || [];
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (k === skipNode || (k.contains && skipNode && k.contains(skipNode))) continue;
+        var t2 = k.textContent || '';
+        if (/[\d\u0660-\u0669]+([.,][\d\u0660-\u0669]+)?\s*م\u00B2/.test(t2)) return true;
+      }
+      node = node.parentElement; hops++;
+    }
+    return false;
+  }
+
   /* (٢) أي «غير محدد» جوه منطقة من منطقتي: نستبدلها بالمساحة من الكاد،
          أو بنص صريح لو مفيش مضلع — ممنوع نخترع رقم */
   function fixUndefined() {
@@ -293,6 +313,7 @@
       var txt;
       if (val) txt = val.toLocaleString('ar-EG') + ' م²';
       else if (AREAS[name].skip) txt = 'مش محسوبة — ' + AREAS[name].skip;
+      else if (rowHasArea(el, t)) txt = '—'; /* الكارت بيوري مساحة أصلاً: ممنوع بادج يناقضها */
       else txt = 'المساحة مش مسجّلة في رسم الأوتوكاد';
       t.nodeValue = String(t.nodeValue).replace(BAD, txt);
       try { el.setAttribute('data-socb-fixed', '1'); } catch (e) { }
