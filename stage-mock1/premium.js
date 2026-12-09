@@ -361,7 +361,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* v254 stage (قرار ٦ ديسمبر): فهرس الأرقام الكامل من شرائح الكاد citymap/c/*.json (nidx.json) —
        cl_all تحويل ناقص (١٠٬٨٣٢ رقم مش موجود فيه)، فالبحث بقى يقرا من الفهرس الكامل، والرسم يفضل على cl_all */
     /* فهرس الأرقام ملف ثابت في الريبو (مش من RPC الماب) — بيوصل مع الصفحة ويتكاش في المتصفح */
-    var pIdx = (function () { try { return fetch('citymap/nidx.json?v=379', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+    var pIdx = (function () { try { return fetch('citymap/nidx.json?v=382', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
     /* v268: مناطق عمارات أرقامها مش مسجّلة في الداتا — الأرقام من ليبلات الكاد اللي واقعة جوه حدود المنطقة نفسها (نقطة-داخل-مضلع) */
     var pSoc = (function () { try { return fetch('citymap/soc-areas.json?v=350', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
@@ -978,39 +978,34 @@ draw(); } catch (e) { } };
          فبناخد المنطقة من قايمة المناطق الكاملة بدل ما نقع على أول اختيار في القائمة */
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0] || (typeof pmAreaByName === 'function' ? pmAreaByName(_lkn) : null)) : areas[+document.getElementById('mA').value];
       if (!a) {
-        /* v256 (٧ ديسمبر): منطقة مش موجودة في areas (زي «عمارات القاهرة إسكان اجتماعي - الحي الأول») —
-           البحث بيروح على فهرس شرائح الكاد بالاسم بدل ما يقول مفيش أرقام من غير ما يدوّر */
+        /* v256 (٧ ديسمبر): منطقة مش موجودة في areas — البحث في فهرس شرائح الكاد بالاسم */
         var _eA = document.getElementById('mMsg'), _nA = String(document.getElementById('mN').value || '').trim().replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
         var _zA = _lkn || (function () { try { var sl = document.getElementById('mA'); return (sl && sl.options[sl.selectedIndex]) ? sl.options[sl.selectedIndex].text : ''; } catch (e0) { return ''; } })();
         if (!_nA) { _eA.textContent = ''; return; }
-        if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
-        if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
-        /* v333: مبنلنكش الخريطة لو الرقم مش في الكاد — بنسيب شكل المنطقة ظاهر */
-        function _goA(pt) { try { if (window.__pmNoGeom) return; var _pv = px(cad2lat(pt[0], pt[1]), cad2lon(pt[0], pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { } }
+        /* قاعدة المالك ٩ ديسمبر: مقفول على المنطقة — ممنوع نسمّي منطقة تانية أو نحرّك الخريطة */
+        var _missA = function () { _eA.textContent = 'مفيش قطعة رقم ' + _nA + ' في ' + _zA; };
+        if (!window.pmCadFind || (window.pmCadBadGeom && window.pmCadBadGeom(_zA))) { _missA(); return; }
+        function _goA(pt) { try { var _pv = px(cad2lat(pt[0], pt[1]), cad2lon(pt[0], pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
-          if (!r) { _eA.textContent = 'الرقم ' + _nA + ' مش مسجل'; return; }
-          if (r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); _eA.textContent = ''; return; }
-          if (r.zones.length) { _eA.textContent = 'الرقم ' + _nA + ' مش في ' + _zA + ' — موجود في ' + r.zones.slice(0, 2).join(' أو ') + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : ''); if (r.pt) _goA(r.pt); return; }
-          if (r.pt) { _eA.textContent = 'الرقم ' + _nA + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا'; _goA(r.pt); return; }
-          var _paA = (typeof pmAreaByName === 'function') ? pmAreaByName(_zA) : null;
-          var _nA2 = (_paA && _paA.p) ? _paA.p.length : 0;
-          _eA.textContent = (r.zoneInCad || _nA2) ? ('الرقم ' + _nA + ' مش مسجل في ' + _zA + (_nA2 ? ' — المنطقة فيها ' + _nA2 + ' رقم مسجّل' : ' ولا في أي منطقة تانية')) : 'مفيش أرقام مسجّلة للمنطقة دي';
+          if (r && r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); _eA.textContent = ''; return; }
+          _missA();
         });
         return;
       }
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       window.__pmNoGeom = '';
-      var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قرار ٧ ديسمبر: البحث يقرا من فهرس nidx الكامل بس للمنطقة المفتوحة — ممنوع نذكر منطقة تانية أو ننقل الخريطة */
-        if (window.pmCadFind) {
-          window.pmCadFind(n, a.name).then(function (r) {
-            if (!r || !r.inZone) { e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; return; }
-            var pt = window.pmCadPoint ? window.pmCadPoint(a.name, n) : null;
-            if (pt) { var _pv = px(pt.lat, pt.lon); v.x = _pv[0]; v.y = _pv[1]; v.lat = pt.lat; v.lon = pt.lon; info({ area: a.name, sec: a.sub, num: n, lat: pt.lat, lon: pt.lon, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); }
-            else { e.textContent = 'الرقم ' + n + ' موجود في ' + a.name + ' على الخريطة بس إحداثياته مش متسجلة'; }
-          });
-          return;
-        }
-        e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name;
+      var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قاعدة المالك ٩ ديسمبر: البحث مقفول على المنطقة — ممنوع نسمّي منطقة تانية أو نحرّك الخريطة */
+        var _miss = function () { e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; };
+        if (!window.pmCadFind || (window.pmCadBadGeom && window.pmCadBadGeom(a.name))) { _miss(); return; }
+        window.pmCadFind(n, a.name).then(function (r) {
+          var pt = (r && r.inZone && r.pt) ? { lat: cad2lat(r.pt[0], r.pt[1]), lon: cad2lon(r.pt[0], r.pt[1]) } : (window.pmCadPoint ? window.pmCadPoint(a.name, n) : null);
+          if (!pt) { _miss(); return; }
+          try {
+            var _pv = px(pt.lat, pt.lon); v.x = _pv[0]; v.y = _pv[1]; v.lat = pt.lat; v.lon = pt.lon; window.__pmTarget = { lat: pt.lat, lon: pt.lon };
+            showZone({ n: a.name, m: pmHull(a.m) }); draw();
+            info({ area: a.name, sec: a.sub, num: n, lat: pt.lat, lon: pt.lon, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp });
+          } catch (e0) { _miss(); }
+        });
         return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = 2.6; window.__pmTarget = { lat: a.p[i][1], lon: a.p[i][2], area: a.name, num: a.p[i][0] }; info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
     (function () { var sel = document.getElementById('mA'), inp = document.getElementById('mN'); if (!sel || !inp) return; 
       function fill() { var a = areas[+sel.value]; inp.value = ''; document.getElementById('mMsg').textContent = ''; }
