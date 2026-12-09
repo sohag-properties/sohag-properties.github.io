@@ -3868,10 +3868,12 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <i class="fa-solid fa-folder-open text-3xl text-slate-300"></i>
           <div class="text-sm font-black text-slate-600">لا توجد عروض مطابقة لخيارات البحث الحالية</div>
         </div>`;
+        if (window.syncMallsSectionChrome) window.syncMallsSectionChrome();
         return;
       }
 
       grid.innerHTML = list.map(item => createPropertyCardHTML(item)).join('');
+      if (window.syncMallsSectionChrome) window.syncMallsSectionChrome();
     }
 
     function createPropertyCardHTML(item) {
@@ -3927,8 +3929,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (item.compoundDetails) {
         const c = item.compoundDetails;
         extraSpecsHTML += `<div class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-          <div>عمارة: <span class="font-black">${c.building || '-'}</span> • الدور: <span class="font-black">${c.floor || '-'}</span> • الاستلام: <span class="font-black text-indigo-700">${c.delivery || '-'}</span></div>
-          <div>سعر المتر (من الإجمالي): <span class="font-black">${Number(c.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span> • النظام: <span class="font-black">${c.freq || '-'}</span></div>
+          ${(()=>{const p=[];if(c.building)p.push(`عمارة: <span class="font-black">${c.building}</span>`);if(c.floor)p.push(`الدور: <span class="font-black">${c.floor}</span>`);if(c.delivery)p.push(`الاستلام: <span class="font-black text-indigo-700">${c.delivery}</span>`);return p.length?`<div>${p.join(' • ')}</div>`:'';})()}
+          ${(()=>{const p=[];if(c.pricePerMeter)p.push(`سعر المتر (من الإجمالي): <span class="font-black">${Number(c.pricePerMeter).toLocaleString('ar-EG')} ج.م</span>`);if(c.freq)p.push(`النظام: <span class="font-black">${c.freq}</span>`);return p.length?`<div>${p.join(' • ')}</div>`:'';})()}
           ${c.saleType ? `
             <div>قيمة القسط: <span class="font-black">${Number(c.instValue || 0).toLocaleString('ar-EG')} ج.م</span> (${c.freq || ''}) × <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')}</span> قسط${c.lastInstValue && c.lastInstValue !== c.instValue ? ` • القسط الأخير: <span class="font-black">${Number(c.lastInstValue).toLocaleString('ar-EG')} ج.م</span>` : ''} • المقدم: <span class="font-black">${Number(c.downPayment || 0).toLocaleString('ar-EG')} ج.م</span></div>
             ${c.saleType === 'resale' ? `<div>المدفوع حتى الآن: <span class="font-black">${Number(c.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span> • المتبقي: <span class="font-black">${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span> (${Number(c.remainingCount || 0).toLocaleString('ar-EG')} قسط / حوالي ${c.remainingYears} سنة) • <span class="font-black text-indigo-700">ريسيل</span></div>` : ''}
@@ -3946,7 +3948,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ${mcur}${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
         if (m.payMode) {
           extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-            <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ${mcur}</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
+            ${(()=>{const p=[];if(m.floor)p.push(`الدور: <span class="font-black">${m.floor}</span>`);if(m.pricePerMeter)p.push(`سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ${mcur}</span>`);if(m.deliveryTime)p.push(`الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime}</span>`);return p.length?`<div>${p.join(' • ')}</div>`:'';})()}
             ${totLine}
             ${m.payMode === 'installments' ? `
               <div>المقدم: <span class="font-black">${nf(m.downPayment)} ${mcur}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ${mcur}</span>` : ''}</div>
@@ -3957,7 +3959,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           </div>`;
         } else {
         extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-          <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ${mcur}</span></div>
+          ${(()=>{const p=[];if(m.floor)p.push(`الدور: <span class="font-black">${m.floor}</span>`);if(m.pricePerMeter)p.push(`سعر المتر: <span class="font-black">${Number(m.pricePerMeter).toLocaleString('ar-EG')} ${mcur}</span>`);return p.length?`<div>${p.join(' • ')}</div>`:'';})()}
           ${totLine}
           <div>المدفوع: <span class="font-black">${Number(m.paid || 0).toLocaleString('ar-EG')}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${Number(m.over).toLocaleString('ar-EG')}</span>` : ''}</div>
           <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ${mcur}</div>
@@ -3969,8 +3971,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (item.factoryDetails) {
         const f = item.factoryDetails;
         extraSpecsHTML += `<div class="bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-          <div>النشاط: <span class="font-black">${f.activity || 'صناعي / تخزيني'}</span> • الحالة: <span class="font-black">${f.buildStatus || '-'}</span></div>
-          <div>مساحة المباني: <span class="font-black">${f.builtArea || 0} م²</span> • الارتفاع: <span class="font-black">${f.height || '-'} م</span> • <span class="text-emerald-700 font-black">كاش بالكامل</span></div>
+          <div>${(()=>{const p=[];if(f.activity)p.push(`النشاط: <span class="font-black">${f.activity}</span>`);if(f.buildStatus)p.push(`الحالة: <span class="font-black">${f.buildStatus}</span>`);return p.join(' • ');})()}</div>
+          <div>${(()=>{const p=[];if(f.builtArea)p.push(`مساحة المباني: <span class="font-black">${f.builtArea} م²</span>`);if(f.height)p.push(`الارتفاع: <span class="font-black">${f.height} م</span>`);p.push('<span class="text-emerald-700 font-black">كاش بالكامل</span>');return p.join(' • ');})()}</div>
         </div>`;
       }
 
@@ -7185,9 +7187,9 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
       '<div class="text-sm font-black text-navy-900">' + esc(m.name) + '</div>' +
       '<div class="text-[11px] font-bold text-slate-600">' + esc(m.zone || '') + ' • ' + nf(m.area) + ' م²</div>' +
       '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-[11px] font-bold text-amber-950 space-y-1">' +
-      '<div>سعر المتر: <span class="font-black">' + (per ? nf(per) + ' ' + c : '—') + '</span></div>' +
+      (per ? '<div>سعر المتر: <span class="font-black">' + nf(per) + ' ' + c + '</span></div>' : '') +
       '<div>الإجمالي: <span class="font-black">' + nf(m.total) + ' ' + c + '</span></div>' +
-      '<div>المدفوع: <span class="font-black">' + (m.paid ? nf(m.paid) + ' ' + c : '—') + '</span>' + (pct ? ' <span class="bg-emerald-600 text-white px-1.5 rounded-full text-[10px]">' + pct + '٪</span>' : '') + '</div>' +
+      (m.paid ? '<div>المدفوع: <span class="font-black">' + nf(m.paid) + ' ' + c + '</span>' + (pct ? ' <span class="bg-emerald-600 text-white px-1.5 rounded-full text-[10px]">' + pct + '٪</span>' : '') + '</div>' : '') +
       (pct ? '<div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-emerald-600 h-1.5 rounded-full" style="width:' + pct + '%"></div></div>' : '') +
       payLine + '</div>' +
       (m.notes ? '<div class="text-[11px] text-slate-600 font-bold">' + esc(m.notes) + '</div>' : '') +
@@ -7199,7 +7201,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   function renderMallCards() {
     var host = document.getElementById('mallSaleGrid');
     if (!host) return;
-    if (!mallsSale.length) { host.innerHTML = ''; host.classList.add('hidden'); syncMallsSectionChrome(); return; }
+    var onMalls = (typeof currentTab !== 'undefined' && currentTab === 'malls');
+    if (!mallsSale.length || !onMalls) { host.innerHTML = ''; host.classList.add('hidden'); syncMallsSectionChrome(); return; }
     host.classList.remove('hidden');
     host.innerHTML = '<div class="col-span-full flex items-center gap-2 pt-1"><i class="fa-solid fa-shop text-gold-600"></i><span class="text-sm font-black text-navy-900">مولات وأراضي مولات معروضة للبيع</span><span class="text-[11px] font-bold text-slate-500">(' + mallsSale.length + ')</span></div>' +
       mallsSale.map(mallCardHTML).join('');
@@ -7221,6 +7224,16 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     if (counter && onMalls) counter.textContent = total + ' عرض';
     if (emptyEl) emptyEl.style.display = (onMalls && total > 0) ? 'none' : '';
   }
+  window.syncMallsSectionChrome = syncMallsSectionChrome;
+  function syncMallsHosts() {
+    var onMalls = (typeof currentTab !== 'undefined' && currentTab === 'malls');
+    if (onMalls) { try { renderMallBar(); renderMallCards(); } catch (e) {} return; }
+    var h = document.getElementById('mallSaleGrid');
+    if (h) { h.innerHTML = ''; h.classList.add('hidden'); }
+    var b = document.getElementById('mallSaleBar');
+    if (b) b.classList.add('hidden');
+  }
+  window.syncMallsHosts = syncMallsHosts;
 
   function ensureMallHosts() {
     var grid = document.getElementById('propertiesGrid');
@@ -7265,6 +7278,14 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     handleSearchFilter = function () {
       var r = _hsf.apply(this, arguments);
       try { if (typeof currentTab !== 'undefined' && currentTab === 'malls') { renderMallBar(); renderMallCards(); } } catch (e) {}
+      return r;
+    };
+  }
+  var _st = (typeof switchTab === 'function') ? switchTab : null;
+  if (_st) {
+    switchTab = function () {
+      var r = _st.apply(this, arguments);
+      try { syncMallsHosts(); } catch (e) {}
       return r;
     };
   }
