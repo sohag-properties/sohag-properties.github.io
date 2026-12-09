@@ -123,6 +123,81 @@ def cad_find(texts, rings, num, lat, lon, stored, tol=0.02, maxdist=20.0):
         return None
     return (a, pts, dist)
 
+
+# ---------- استرجاع الحلقة من شبكة خطوط citymap/c (تتبع الأوجه) ----------
+def build_seg_index():
+    segs = []
+    for fp in sorted(glob.glob(CELLS)):
+        try:
+            d = json.load(open(fp, encoding="utf-8"))
+        except Exception:
+            continue
+        for r in d.get("f") or []:
+            if not r or len(r) < 5:
+                continue
+            x = y = 0.0; pts = []
+            for i in range(1, len(r) - 1, 2):
+                x += r[i]; y += r[i + 1]; pts.append((x / 10.0, y / 10.0))
+            for i in range(len(pts) - 1):
+                a, b = pts[i], pts[i + 1]
+                if math.hypot(b[0] - a[0], b[1] - a[1]) > 0.5:
+                    segs.append((a, b))
+    G = {}; CS = 50.0
+    for i, (a, b) in enumerate(segs):
+        for gx in range(int(min(a[0], b[0]) // CS), int(max(a[0], b[0]) // CS) + 1):
+            for gy in range(int(min(a[1], b[1]) // CS), int(max(a[1], b[1]) // CS) + 1):
+                G.setdefault((gx, gy), []).append(i)
+    return segs, G
+
+def face_areas(segs, G, X, Y, stored, R=50.0):
+    CS = 50.0; ids = set()
+    for gx in range(int((X - R) // CS), int((X + R) // CS) + 1):
+        for gy in range(int((Y - R) // CS), int((Y + R) // CS) + 1):
+            ids.update(G.get((gx, gy), []))
+    L = [segs[i] for i in ids]
+    key = lambda p: (round(p[0] * 2) / 2, round(p[1] * 2) / 2)
+    adj = {}
+    for a, b in L:
+        ka, kb = key(a), key(b)
+        if ka == kb:
+            continue
+        adj.setdefault(ka, []).append(kb); adj.setdefault(kb, []).append(ka)
+    seen = set(); out = []
+    for u in list(adj):
+        for v in adj[u]:
+            if (u, v) in seen:
+                continue
+            face = []; cu, cv = u, v; guard = 0
+            while (cu, cv) not in seen and guard < 400:
+                seen.add((cu, cv)); face.append(cu); guard += 1
+                ang0 = math.atan2(cu[1] - cv[1], cu[0] - cv[0]); best = None; ba = 9.0
+                for w in adj.get(cv, []):
+                    if w == cv:
+                        continue
+                    ang = math.atan2(w[1] - cv[1], w[0] - cv[0]); dd = (ang0 - ang) % (2 * math.pi)
+                    if dd < 1e-9:
+                        dd = 2 * math.pi
+                    if dd < ba:
+                        ba = dd; best = w
+                if best is None:
+                    break
+                cu, cv = cv, best
+                if (cu, cv) == (u, v):
+                    break
+            if len(face) >= 3:
+                cy = face + [face[0]]; ar = poly_area(cy)
+                if stored > 0 and abs(ar - stored) / stored <= 0.05 and pip((X, Y), cy):
+                    out.append((ar, cy))
+    return out
+
+ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+
+def norm_num(s):
+    s = str(s).strip()
+    for i, c in enumerate(ARABIC_DIGITS):
+        s = s.replace(c, str(i))
+    return s.replace(" ", "").replace("-", "")
+
 def main():
     pm = json.loads(sql("select data::text as d from premium_map_stage where id=1")[0]["d"])
     cl = json.loads(sql("select d::text as d from map_store where k='cl_all'")[0]["d"])
@@ -131,6 +206,7 @@ def main():
     lands = [s for s in pm["t"] if s["n"] == "الأراضي"][0]
     texts, rings = load_cells()
     FOUND = {}
+    ROWS = {}
     AREA, CONFLICT, UNVERIFIED, MISSING = {}, {}, {}, {}
     stats = Counter()
 
@@ -147,6 +223,10 @@ def main():
                     cnt[seg_key(r[i], r[i + 1])] += 1
             for q in line.get("p", []):
                 num = str(q[0])
+                try:
+                    ROWS[(zone, num)] = (float(q[1]), float(q[2]), float(q[3]))
+                except (TypeError, ValueError, IndexError):
+                    pass
                 try:
                     cur = float(q[3])
                 except (TypeError, ValueError, IndexError):
@@ -192,6 +272,37 @@ def main():
                     if t:
                         UNVERIFIED[zone + "|" + num] = 1
                         stats["desc_removed"] += 1
+
+    # ---- استرجاع هندسة القطع اللي مالهاش مضلع في cl_all (لافتة الرقم + حلقة من شبكة الخطوط) ----
+    todo = [(z, n) for z, d in MISSING.items() for n, v in d.items() if v == "no_polygon"]
+    if todo:
+        segs, G = build_seg_index()
+        lab = {}
+        for s_ in texts:
+            lab.setdefault(norm_num(s_[0]), []).append((s_[1], s_[2]))
+        for z, n in todo:
+            row = ROWS.get((z, n))
+            if not row:
+                continue
+            lat, lon, st = row
+            if not st or st <= 0:
+                continue
+            X, Y = cad_inv(lon, lat)
+            cands = sorted(lab.get(norm_num(n), []), key=lambda p: math.hypot(p[0] - X, p[1] - Y))[:3]
+            cands = [c for c in cands if math.hypot(c[0] - X, c[1] - Y) <= 55.0]
+            hits = []
+            for (lx, ly) in cands:
+                for ar, cy in face_areas(segs, G, lx, ly, st):
+                    hits.append((ar, cy, math.hypot(lx - X, ly - Y)))
+            if len(hits) != 1:
+                continue
+            ar, cy, dist = hits[0]
+            FOUND[z + "|" + n] = {"area": round(ar, 1), "stored": st, "label_dist_m": round(dist, 1),
+                                  "poly": [[round(x, 2), round(y, 2)] for x, y in cy],
+                                  "note": "ring_from_linework"}
+            MISSING[z][n] = "no_desc"
+            stats["ring_from_linework"] += 1
+            stats["no_polygon"] -= 1
 
     SUBNAME = {
         "مجاورات جديدة — مسودة (الحدود مؤكدة، المساحات غير مؤكدة)": "مجاورات جديدة",
@@ -289,6 +400,8 @@ def main():
                 fh.write('%s,%s,%s\n' % (z, n, "yes" if MISSING[z][n] == "no_desc" else "no"))
 
     stats["desc_removed"] = len(UNVERIFIED)
+    stats["no_desc"] = sum(1 for d in MISSING.values() for v in d.values() if v == "no_desc")
+    stats["no_polygon"] = sum(1 for d in MISSING.values() for v in d.values() if v == "no_polygon")
     rep = {"stats": dict(stats), "missing_total": sum(len(v) for v in MISSING.values()),
            "missing_zones": len(MISSING), "polygon_from_cells": len(FOUND), "area_fixed": len(AREA), "area_conflict": len(CONFLICT),
            "desc_removed": len(UNVERIFIED), "conflict_list": CONFLICT}

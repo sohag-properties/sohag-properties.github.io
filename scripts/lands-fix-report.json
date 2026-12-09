@@ -1,16 +1,17 @@
 {
  "stats": {
-  "no_desc": 7034,
+  "no_desc": 7360,
   "area_fixed": 1290,
-  "no_polygon": 455,
+  "no_polygon": 120,
   "polygon_from_cells": 942,
   "desc_removed": 338,
   "conflict_resolved": 39,
-  "area_conflict": 32
+  "area_conflict": 32,
+  "ring_from_linework": 335
  },
  "missing_total": 7480,
  "missing_zones": 54,
- "polygon_from_cells": 980,
+ "polygon_from_cells": 1315,
  "area_fixed": 1329,
  "area_conflict": 32,
  "desc_removed": 338,
