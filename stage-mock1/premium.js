@@ -477,15 +477,18 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   window.pmCadZoneKey = function (zoneName) {
     var C = window.__pmCad; if (!C) return zoneName;
     if (C.z[zoneName]) return zoneName;
+    /* ٩ ديسمبر: السجلات المعلَّمة «سجل قديم غير مربوط» مش بتتطابق — عشان الكارت ما يوريش أرقام السجل القديم */
+    var _isOld = function (z) { return /سجل قديم غير مربوط/.test(z); };
     /* ١) مطابقة بالتطبيع الكامل */
     var nk = window.pmNormZone(zoneName);
-    var byNorm = Object.keys(C.z).filter(function (z) { return window.pmNormZone(z) === nk; })[0];
+    var byNorm = Object.keys(C.z).filter(function (z) { return !_isOld(z) && window.pmNormZone(z) === nk; })[0];
     if (byNorm) return byNorm;
     /* ٢) مطابقة بالكلمات المميزة */
     var toks = String(zoneName || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2 && !PM_GENERIC_W[w]; });
     if (!toks.length) return zoneName;
     var best = null, bs = 0;
     Object.keys(C.z).forEach(function (z) {
+      if (_isOld(z)) return;
       var hit = toks.every(function (w) { return z.indexOf(w) >= 0; });
       if (!hit) return;
       var sc = toks.reduce(function (a, w) { return a + w.length; }, 0);
@@ -703,6 +706,7 @@ draw(); } catch (e) { } };
     function toS(m) { var z = size(); return [(m[0] - v.x) * v.s + z[0] / 2, (m[1] - v.y) * v.s + z[1] / 2]; }
     function draw() {
       var z = size(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, z[0], z[1]);
+      if (v.s > 4) v.s = 4; /* سقف الزووم: أعمق من كده مفيش صور قمر صناعي والشبكة تبقى فاضية */
       /* v341: ماركر النزول من البحث — sel بيتظبط من الهدف عشان الدايرة والتظليل يبانوا */
       if (window.__pmTarget) { try { sel = { lat: window.__pmTarget.lat, lon: window.__pmTarget.lon, m: px(window.__pmTarget.lat, window.__pmTarget.lon), area: window.__pmTarget.area || '', num: String(window.__pmTarget.num == null ? '' : window.__pmTarget.num) }; } catch (eT) { } }
       /* v257 (قرار ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — الخريطة تفضل فاضية تمامًا،
@@ -762,7 +766,7 @@ draw(); } catch (e) { } };
         }
         if (v.s > 0.5) {
           ctx.font = '700 10px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          for (k in cadChunks) { ch = cadChunks[k]; ch.t.forEach(function (t) { if (typeof t.s !== 'string' || !/^\d{1,4}$/.test(t.s)) return; var p = toS([(cad2lon(t.x, t.y) - lon0) * kx, -(cad2lat(t.x, t.y) - lat0) * ky]); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.85)'; ctx.strokeText(t.s, p[0], p[1]); ctx.fillStyle = '#fff'; ctx.fillText(t.s, p[0], p[1]); }); }
+          for (k in cadChunks) { ch = cadChunks[k]; ch.t.forEach(function (t) { if (typeof t.s !== 'string' || !/^\d{1,4}$/.test(t.s)) return; if (window.__pmTarget && String(t.s) !== String(window.__pmTarget.num)) return; var p = toS([(cad2lon(t.x, t.y) - lon0) * kx, -(cad2lat(t.x, t.y) - lat0) * ky]); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.85)'; ctx.strokeText(t.s, p[0], p[1]); ctx.fillStyle = '#fff'; ctx.fillText(t.s, p[0], p[1]); }); }
         }
         ctx.save();
         if (litAll) for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lon(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lat(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
@@ -779,7 +783,7 @@ draw(); } catch (e) { } };
       sorted.forEach(function (a) { if (!divOK(a.name)) return; if (spotZ) { if (a.name !== spotZ) return; var dup = false; ZZ.forEach(function (zz) { if (zz.n === a.name) dup = true; }); if (dup) return; } label(a.name, toS([a.cx, a.cy]), 13, a.c); });
       if ((!window.SPMapGet && v.s > 0.9) || (areaMode && v.s > 0.5)) { areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; if (litAreas[a.name]) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
       
-      if (sel) { var p = toS(sel.m); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); }
+      if (sel) { var p = toS(sel.m); ctx.save(); ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 7); ctx.fillStyle = 'rgba(239,68,68,.9)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); if (sel.num) { ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 5; ctx.strokeStyle = '#0b1626'; ctx.strokeText(sel.num, p[0], p[1] - 26); ctx.fillStyle = '#ffe9a8'; ctx.fillText(sel.num, p[0], p[1] - 26); } ctx.restore(); }
     }
     function info(it) {
       clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; lockArea(it.area); var la = it.lat, lo = it.lon;
@@ -879,7 +883,7 @@ draw(); } catch (e) { } };
         var arr = (CD && CD.z && (CD.z[key] || CD.z[zn])) || null;
         if (arr) {
           var _h = arr.filter(function (q) { return String(q[0]) === String(num); })[0];
-          if (_h) {
+          if (_h && _h[1] != null && isFinite(+_h[1]) && isFinite(+_h[2])) {
             var _la2 = cad2lat(_h[1], _h[2]), _lo2 = cad2lon(_h[1], _h[2]);
             window.__pmNoGeom = '';
             var _pv = px(_la2, _lo2); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
@@ -974,7 +978,7 @@ draw(); } catch (e) { } };
           return;
         }
         e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية';
-        return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = Math.max(v.s, 2.5); info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
+        return; } /* v236: البحث جوه زون عمارات — نرسم زون العمارات نفسه بدل ما نفضل على شبكة قطع زون تاني */ /* v237: نرسم زون البحث نفسه الأول (بيمسح عرض القطعة القديم) — في الاتجاهين */ showZone({ n: a.name, m: pmHull(a.m) }); v.x = a.m[i][0]; v.y = a.m[i][1]; v.s = 2.6; window.__pmTarget = { lat: a.p[i][1], lon: a.p[i][2], area: a.name, num: a.p[i][0] }; info({ area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: a.m[i] }); };
     (function () { var sel = document.getElementById('mA'), inp = document.getElementById('mN'); if (!sel || !inp) return; 
       function fill() { var a = areas[+sel.value]; inp.value = ''; document.getElementById('mMsg').textContent = ''; }
       /* v233: Enter (وزرار «تم/بحث» في كيبورد الموبايل) بيشغّل نفس البحث — كان زرار «بحث» بس */
