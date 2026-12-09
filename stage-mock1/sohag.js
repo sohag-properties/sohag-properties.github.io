@@ -521,6 +521,8 @@
     rpc('sohag_admin_areas', { p_token: t }).then(function (rows) { drawAdminAreas(rows || [], t); }).catch(function (e) { alert(e.message); });
   };
   function drawAdminAreas(rows, t) {
+    /* v399: نفس القاعدة على لوحة إعلانات المناطق */
+    rows = (rows || []).filter(function (x) { return (x.status || 'pending') === 'pending'; });
     window.__sohagAdminTok = t;
     var html = '<button type="button" onclick="sohagAdmin()" style="' + B2 + ';margin:0 0 10px">← إعلانات سوهاج</button>' +
       (rows.length ? rows.map(function (a) {
@@ -540,6 +542,8 @@
     rpc('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
   };
   function drawAdmin(rows, t) {
+    /* v399 (طلب المالك ٦ ديسمبر ٨:٢١م): اللوحة تعرض المنتظر بس — المعتمد والمرفوض يخرجوا منها على طول */
+    rows = (rows || []).filter(function (x) { return (x.status || 'pending') === 'pending'; });
     window.__sohagAdminRows = rows; window.__sohagAdminTok = t;
     if (!rows.length) { show('<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات.</div>', 'مراجعة إعلانات سوهاج'); return; }
     var html = rows.map(function (a) {
