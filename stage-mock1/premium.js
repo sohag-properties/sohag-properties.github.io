@@ -2680,3 +2680,36 @@ draw(); } catch (e) { } };
 ;window.premPlotMode=function(m){window.__premMode=m;var c=document.getElementById('mPlot');if(c&&window.__premSel){c.getContext('2d').clearRect(0,0,c.width,c.height);window.__premRedraw&&window.__premRedraw();}var a=document.getElementById('mvPlan'),b=document.getElementById('mvMap');if(a&&b){a.style.outline=m==='plan'?'2px solid #e6c36a':'none';b.style.outline=m==='map'?'2px solid #e6c36a':'none';}};
 ;window.premDeepLink=function(){var h=(location.hash||'').replace(/^#/,'');var m=/^h8([a-d])(?:\/(\d{1,3}))?$/i.exec(h);if(!m)return false;var z='بيت الوطن الحي الثامن - بلوك '+m[1].toUpperCase(),n=m[2]||'',k=m[1].toUpperCase();window.premGoZone(0,z);setTimeout(function(){try{window.premDiv(k);}catch(e){}},1500);if(n){setTimeout(function(){var i=document.getElementById('mN');if(i){i.value=n;try{window.premMapFind();}catch(e){}}},4200);}return true;};
 ;setTimeout(function(){try{if(/^#h8[a-d]/i.test(location.hash||'')&&window.premOpen){window.premOpen();}}catch(e){}},1200);
+
+/* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
+   النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
+   المصدر الوحيد: desc-geom.json (محسوب من مضلعات cl_all بقاعدة المالك ٣ ديسمبر).
+   أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
+(function () {
+  window.pmDescOf = function (area, num) {
+    try {
+      var g = window.PM_DESC && window.PM_DESC[String(area)];
+      return g ? (g[String(num)] || null) : null;
+    } catch (e) { return null; }
+  };
+  window.pmDescGate = function (area, num) {
+    var t = window.pmDescOf(area, num);
+    if (t) return { ok: true, src: 'geom', text: t };
+    return { ok: false, src: 'unknown', reason: 'الوصف مش محسوب من الرسم — محتاج تأكيد من المالك' };
+  };
+  var _old = window.premSpecHtml;
+  window.premSpecHtml = function (c, area, num) {
+    var head = '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات القطعة <span style="font-size:10px;color:#94a3b8;font-weight:400">(محسوبة من الرسم)</span></div>';
+    var g = window.pmDescGate(area, num);
+    if (g.ok) return head + '<div style="font-size:13.5px;color:#e2e8f0;font-weight:800;line-height:1.9">' + g.text + '</div></div>';
+    if (!window.PM_DESC) return head + '<div style="font-size:12.5px;color:#94a3b8">جاري تحميل وصف القطعة…</div></div>';
+    return head + '<div style="font-size:12.5px;color:#ffb27d;font-weight:800">محتاج تأكيد من المالك</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">القطعة دي فيها ضلع مش محسوم من الرسم (فراغ واسع أو حالة مركبة)، فمفيش وصف مكتوب لها ومش بتتنشر.</div></div>';
+  };
+  if (!window.PM_DESC && !window.__pmDescLoading) {
+    window.__pmDescLoading = 1;
+    fetch('desc-geom.json?v=1').then(function (r) { return r.json(); }).then(function (j) {
+      window.PM_DESC = j || {}; window.__pmDescLoading = 0;
+      try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
+    }).catch(function () { window.__pmDescLoading = 0; });
+  }
+})();
