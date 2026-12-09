@@ -1688,6 +1688,8 @@ draw(); } catch (e) { } };
   function pmZoneRows(k, zo, rows, hdr, noSort) {
     var seen = {}; rows = rows.filter(function (z) { if (/بدون اسم/.test(z.n)) return false; if (pmLandClass(z.n) === 'hidden') return false; if (seen[z.n]) return false; seen[z.n] = 1; return true; });
     if (!noSort) rows = rows.slice().sort(function (a, b) { var ma = /^مجاورة (\d+)$/.exec(a.n || ''), mb = /^مجاورة (\d+)$/.exec(b.n || ''); var na = ma ? +ma[1] : 1e9, nb = mb ? +mb[1] : 1e9; if (na !== nb) return na - nb; return String(a.n).localeCompare(String(b.n), 'ar'); });
+    /* staging: كارت صور ونماذج الإسكان الاجتماعي — بيستخدم شاشة النماذج الموجودة أصلاً في التطبيق (pmModels) بنفس صور المالك، وبيتحط تحت كارتي مجاورة ٣٦ (إسكان اجتماعي + البندق) */
+    var PM_SOC_MODELS_CARD = '<div class="pmZCard" style="grid-column:1/-1;animation-delay:.2s,.2s" onclick="pmModels()">' + '<div class="pmZMed"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg></div>' + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">صور ونماذج الإسكان الاجتماعي</div>' + '<div style="font-size:11px;color:#93a7c2;margin-top:2px">صور المباني ورسومات النموذج</div>' + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للعرض</div></div></div>';
     var H = (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>');
     return H + '<div class="pmZGrid">' + rows.map(function (z, i) {
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
@@ -1698,7 +1700,7 @@ draw(); } catch (e) { } };
       var _soc = !!(window.__pmSocCounts || {})[z.n];
       var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
       var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + (_soc ? ' — من الكاد، تحتاج تأكيد' : '') + '</div>' : '';
-      var _isBld = ((_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n)) && !!_bcn;
+      var _isBld = (_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n);
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
         if (/^مجاورة \d+$/.test(z.n)) {
@@ -1712,7 +1714,7 @@ draw(); } catch (e) { } };
       var _ttl = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || (window.PM_NAME && window.PM_NAME[z.n]) || z.n;
       var _ic = (/^(prime_plus|villas_srv|villas_unsrv|mid_srv|mid_unsrv|investor)$/.test(_cl)) ? PM_IC.land : PM_CLASS[_cl].ic;
       if (/^فيلات/.test(_ttl)) _ic = PM_CLASS.villas.ic;
-      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + _ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(_ttl) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + _ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(_ttl) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' + (z.n === 'عمارات البندق مجاورة 36' ? PM_SOC_MODELS_CARD : '');
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
