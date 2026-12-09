@@ -1,27 +1,27 @@
 {
 "1": {
-"facade_sides": [
+"facade_count": 3,
+"facade_types": [
 {
-"facing": "3",
-"len_m": 19.9,
+"dir": "قبلي",
 "type": "شارع",
 "width_m": 20
 },
 {
-"facing": "2",
-"len_m": 6.9,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 },
 {
-"facing": "2",
-"len_m": 7.0,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "قبلي",
 "facing": "3",
 "len_m": 19.9,
 "type": "شارع",
@@ -30,28 +30,27 @@
 {
 "len_m": 10.8,
 "neighbour": "2",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.8,
 "neighbour": "2",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.0,
 "neighbour": "3",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "غربي",
 "facing": "2",
 "len_m": 6.9,
 "type": "شارع",
 "width_m": 24
 },
 {
+"dir": "غربي",
 "facing": "2",
 "len_m": 7.0,
 "type": "شارع",
@@ -60,28 +59,28 @@
 ]
 },
 "10": {
-"facade_sides": [
+"facade_count": 3,
+"facade_types": [
 {
-"facing": "12",
-"len_m": 18.4,
+"dir": "قبلي",
 "type": "شارع",
 "width_m": 20
 },
 {
-"facing": "2",
-"len_m": 7.5,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
-"facing": "2",
-"len_m": 7.6,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 23
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "قبلي",
 "facing": "12",
 "len_m": 18.4,
 "type": "شارع",
@@ -90,274 +89,270 @@
 {
 "len_m": 20.3,
 "neighbour": "11",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 24.8,
 "neighbour": "12",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "2",
+"dir": "غربي",
+"facing": "11",
 "len_m": 7.5,
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
-"facing": "2",
+"dir": "غربي",
+"facing": "11",
 "len_m": 7.6,
 "type": "شارع",
-"width_m": 19
+"width_m": 23
 }
 ]
 },
 "11": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "13",
-"len_m": 19.2,
+"dir": "قبلي",
 "type": "شارع",
 "width_m": 20
 },
 {
-"facing": "18",
-"len_m": 16.8,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 20
+"width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 20.3,
 "neighbour": "10",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "قبلي",
 "facing": "13",
 "len_m": 19.2,
 "type": "شارع",
 "width_m": 20
 },
 {
-"facing": "18",
+"dir": "شرقي",
+"facing": "10",
 "len_m": 16.8,
 "type": "شارع",
-"width_m": 20
+"width_m": 25
 },
 {
 "len_m": 26.3,
 "neighbour": "13",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "12": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "4",
-"len_m": 10.1,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 27
 },
 {
-"facing": "2",
-"len_m": 10.0,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
-"facing": "4",
+"dir": "غربي",
+"facing": "13",
 "len_m": 10.1,
 "type": "شارع",
-"width_m": 19
+"width_m": 27
 },
 {
-"facing": "2",
+"dir": "غربي",
+"facing": "13",
 "len_m": 10.0,
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 },
 {
 "len_m": 24.8,
 "neighbour": "10",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 22.1,
 "neighbour": "13",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 27.8,
 "neighbour": "14",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "13": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "20",
-"len_m": 24.6,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 28
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 26.3,
 "neighbour": "11",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "20",
+"dir": "شرقي",
+"facing": "12",
 "len_m": 24.6,
 "type": "شارع",
-"width_m": 19
+"width_m": 28
 },
 {
 "len_m": 29.7,
 "neighbour": "15",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 22.1,
 "neighbour": "12",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "14": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "6",
-"len_m": 10.2,
-"type": "شارع",
-"width_m": 19
+"dir": "غربي",
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
-"facing": "4",
-"len_m": 10.2,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 29
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 27.8,
 "neighbour": "12",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 21.0,
 "neighbour": "15",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 32.1,
 "neighbour": "16",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "6",
+"dir": "غربي",
+"facing": null,
 "len_m": 10.2,
-"type": "شارع",
-"width_m": 19
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
-"facing": "4",
+"dir": "غربي",
+"facing": "15",
 "len_m": 10.2,
 "type": "شارع",
-"width_m": 19
+"width_m": 29
 }
 ]
 },
 "15": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "22",
-"len_m": 22.0,
-"type": "شارع",
-"width_m": 19
+"dir": "شرقي",
+"type": "مساحة_مفتوحة",
+"width_m": null
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 29.7,
 "neighbour": "13",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "22",
+"dir": "شرقي",
+"facing": null,
 "len_m": 22.0,
-"type": "شارع",
-"width_m": 19
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
 "len_m": 32.7,
 "neighbour": "17",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 21.0,
 "neighbour": "14",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "16": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "6",
-"len_m": 8.9,
-"type": "شارع",
-"width_m": 19
+"dir": "غربي",
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
-"facing": "14",
-"len_m": 32.1,
+"dir": "بحري",
 "type": "شارع",
 "width_m": 17
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
-"facing": "6",
+"dir": "غربي",
+"facing": null,
 "len_m": 8.9,
-"type": "شارع",
-"width_m": 19
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
 "len_m": 32.1,
 "neighbour": "14",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 19.9,
 "neighbour": "17",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "بحري",
 "facing": "14",
 "len_m": 32.1,
 "type": "شارع",
@@ -366,40 +361,40 @@
 ]
 },
 "17": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "24",
-"len_m": 19.0,
-"type": "شارع",
-"width_m": 20
+"dir": "شرقي",
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
-"facing": "15",
-"len_m": 29.8,
+"dir": "بحري",
 "type": "شارع",
 "width_m": 22
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 19.9,
 "neighbour": "16",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 32.7,
 "neighbour": "15",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "24",
+"dir": "شرقي",
+"facing": null,
 "len_m": 19.0,
-"type": "شارع",
-"width_m": 20
+"type": "مساحة_مفتوحة",
+"width_m": null
 },
 {
+"dir": "بحري",
 "facing": "15",
 "len_m": 29.8,
 "type": "شارع",
@@ -408,22 +403,23 @@
 ]
 },
 "18": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "20",
-"len_m": 19.5,
+"dir": "قبلي",
 "type": "شارع",
 "width_m": 19
 },
 {
-"facing": "11",
-"len_m": 14.4,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 20
+"width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "قبلي",
 "facing": "20",
 "len_m": 19.5,
 "type": "شارع",
@@ -432,52 +428,52 @@
 {
 "len_m": 20.2,
 "neighbour": "19",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.4,
 "neighbour": "20",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "11",
+"dir": "غربي",
+"facing": "19",
 "len_m": 14.4,
 "type": "شارع",
-"width_m": 20
+"width_m": 24
 }
 ]
 },
 "19": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "21",
-"len_m": 21.0,
+"dir": "قبلي",
 "type": "شارع",
 "width_m": 19
 },
 {
-"facing": "18",
-"len_m": 16.0,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 20.2,
 "neighbour": "18",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "قبلي",
 "facing": "21",
 "len_m": 21.0,
 "type": "شارع",
 "width_m": 19
 },
 {
+"dir": "شرقي",
 "facing": "18",
 "len_m": 16.0,
 "type": "شارع",
@@ -486,124 +482,122 @@
 {
 "len_m": 25.3,
 "neighbour": "21",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "2": {
-"facade_sides": [
+"facade_count": 3,
+"facade_types": [
 {
-"facing": "4",
-"len_m": 20.0,
+"dir": "قبلي",
 "type": "شارع",
 "width_m": 22
 },
 {
-"facing": "10",
-"len_m": 9.6,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 },
 {
-"facing": "12",
-"len_m": 9.5,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "قبلي",
 "facing": "4",
 "len_m": 20.0,
 "type": "شارع",
 "width_m": 22
 },
 {
-"facing": "10",
+"dir": "شرقي",
+"facing": "1",
 "len_m": 9.6,
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 },
 {
-"facing": "12",
+"dir": "شرقي",
+"facing": "1",
 "len_m": 9.5,
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 },
 {
 "len_m": 25.0,
 "neighbour": "4",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.8,
 "neighbour": "1",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.8,
 "neighbour": "1",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "20": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "13",
-"len_m": 20.3,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.4,
 "neighbour": "18",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "21",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.4,
 "neighbour": "22",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "13",
+"dir": "غربي",
+"facing": "21",
 "len_m": 20.3,
 "type": "شارع",
-"width_m": 19
+"width_m": 25
 }
 ]
 },
 "21": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "20",
-"len_m": 20.2,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.3,
 "neighbour": "19",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "20",
 "len_m": 20.2,
 "type": "شارع",
@@ -612,76 +606,73 @@
 {
 "len_m": 25.4,
 "neighbour": "23",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "20",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "22": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "15",
-"len_m": 20.2,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.4,
 "neighbour": "20",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "23",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.3,
 "neighbour": "24",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "15",
+"dir": "غربي",
+"facing": "23",
 "len_m": 20.2,
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 }
 ]
 },
 "23": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "22",
-"len_m": 20.3,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 20.3,
 "neighbour": "22",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.4,
 "neighbour": "21",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "22",
 "len_m": 20.3,
 "type": "شارع",
@@ -690,64 +681,63 @@
 {
 "len_m": 25.4,
 "neighbour": "25",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "24": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "17",
-"len_m": 20.3,
+"dir": "غربي",
 "type": "شارع",
-"width_m": 20
+"width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
-"facing": "17",
+"dir": "غربي",
+"facing": "25",
 "len_m": 20.3,
 "type": "شارع",
-"width_m": 20
+"width_m": 24
 },
 {
 "len_m": 25.3,
 "neighbour": "22",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.2,
 "neighbour": "25",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.4,
 "neighbour": "26",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "25": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "24",
-"len_m": 20.3,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.4,
 "neighbour": "23",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "24",
 "len_m": 20.3,
 "type": "شارع",
@@ -756,28 +746,28 @@
 {
 "len_m": 25.3,
 "neighbour": "27",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.2,
 "neighbour": "24",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "26": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "27",
-"len_m": 20.2,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "غربي",
 "facing": "27",
 "len_m": 20.2,
 "type": "شارع",
@@ -786,40 +776,38 @@
 {
 "len_m": 25.4,
 "neighbour": "24",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "27",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.3,
 "neighbour": "28",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "27": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "26",
-"len_m": 20.2,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.3,
 "neighbour": "25",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "26",
 "len_m": 20.2,
 "type": "شارع",
@@ -828,46 +816,43 @@
 {
 "len_m": 25.4,
 "neighbour": "29",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "26",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "28": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "29",
-"len_m": 20.3,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.3,
 "neighbour": "26",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.2,
 "neighbour": "29",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.4,
 "neighbour": "30",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "غربي",
 "facing": "29",
 "len_m": 20.3,
 "type": "شارع",
@@ -876,22 +861,23 @@
 ]
 },
 "29": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "28",
-"len_m": 20.3,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.4,
 "neighbour": "27",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "28",
 "len_m": 20.3,
 "type": "شارع",
@@ -900,64 +886,60 @@
 {
 "len_m": 25.3,
 "neighbour": "31",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.2,
 "neighbour": "28",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "3": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "4",
-"len_m": 10.1,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 25
 },
 {
-"facing": "4",
-"len_m": 10.1,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.0,
 "neighbour": "1",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 11.1,
 "neighbour": "4",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 11.1,
 "neighbour": "4",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.0,
 "neighbour": "5",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "غربي",
 "facing": "4",
 "len_m": 10.1,
 "type": "شارع",
 "width_m": 25
 },
 {
+"dir": "غربي",
 "facing": "4",
 "len_m": 10.1,
 "type": "شارع",
@@ -966,34 +948,33 @@
 ]
 },
 "30": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "31",
-"len_m": 20.2,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.4,
 "neighbour": "28",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "31",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.3,
 "neighbour": "32",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "غربي",
 "facing": "31",
 "len_m": 20.2,
 "type": "شارع",
@@ -1002,22 +983,23 @@
 ]
 },
 "31": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "30",
-"len_m": 20.2,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.3,
 "neighbour": "29",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "30",
 "len_m": 20.2,
 "type": "شارع",
@@ -1026,28 +1008,28 @@
 {
 "len_m": 25.4,
 "neighbour": "33",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "30",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "32": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "33",
-"len_m": 20.3,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "غربي",
 "facing": "33",
 "len_m": 20.3,
 "type": "شارع",
@@ -1056,40 +1038,38 @@
 {
 "len_m": 25.3,
 "neighbour": "30",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.2,
 "neighbour": "33",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.4,
 "neighbour": "34",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "33": {
-"facade_sides": [
+"facade_count": 1,
+"facade_types": [
 {
-"facing": "32",
-"len_m": 20.2,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.3,
 "neighbour": "31",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "32",
 "len_m": 20.2,
 "type": "شارع",
@@ -1098,52 +1078,50 @@
 {
 "len_m": 25.3,
 "neighbour": "35",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.2,
 "neighbour": "32",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "34": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "32",
-"len_m": 21.1,
+"dir": "بحري",
 "type": "شارع",
 "width_m": 19
 },
 {
-"facing": "35",
-"len_m": 16.0,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.4,
 "neighbour": "32",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 20.3,
 "neighbour": "35",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "بحري",
 "facing": "32",
 "len_m": 21.1,
 "type": "شارع",
 "width_m": 19
 },
 {
+"dir": "غربي",
 "facing": "35",
 "len_m": 16.0,
 "type": "شارع",
@@ -1152,34 +1130,35 @@
 ]
 },
 "35": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "34",
-"len_m": 14.3,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 },
 {
-"facing": "33",
-"len_m": 19.4,
+"dir": "بحري",
 "type": "شارع",
 "width_m": 20
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.3,
 "neighbour": "33",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "34",
 "len_m": 14.3,
 "type": "شارع",
 "width_m": 24
 },
 {
+"dir": "بحري",
 "facing": "33",
 "len_m": 19.4,
 "type": "شارع",
@@ -1188,88 +1167,87 @@
 {
 "len_m": 20.3,
 "neighbour": "34",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "4": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "12",
-"len_m": 12.2,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
-"facing": "14",
-"len_m": 12.0,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.0,
 "neighbour": "2",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "12",
+"dir": "شرقي",
+"facing": "3",
 "len_m": 12.2,
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
-"facing": "14",
+"dir": "شرقي",
+"facing": "3",
 "len_m": 12.0,
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
 "len_m": 25.0,
 "neighbour": "6",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 11.1,
 "neighbour": "3",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 11.1,
 "neighbour": "3",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "5": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "6",
-"len_m": 10.0,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 25
 },
 {
-"facing": "6",
-"len_m": 10.0,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 25
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "غربي",
 "facing": "6",
 "len_m": 10.0,
 "type": "شارع",
 "width_m": 25
 },
 {
+"dir": "غربي",
 "facing": "6",
 "len_m": 10.0,
 "type": "شارع",
@@ -1278,112 +1256,107 @@
 {
 "len_m": 25.0,
 "neighbour": "3",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.0,
 "neighbour": "6",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.0,
 "neighbour": "6",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.1,
 "neighbour": "7",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "6": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "14",
-"len_m": 10.0,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
-"facing": "16",
-"len_m": 10.0,
+"dir": "شرقي",
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 25.0,
 "neighbour": "4",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
-"facing": "14",
+"dir": "شرقي",
+"facing": "5",
 "len_m": 10.0,
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
-"facing": "16",
+"dir": "شرقي",
+"facing": "5",
 "len_m": 10.0,
 "type": "شارع",
-"width_m": 19
+"width_m": 24
 },
 {
 "len_m": 25.0,
 "neighbour": "8",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.0,
 "neighbour": "5",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 10.0,
 "neighbour": "5",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "7": {
-"facade_sides": [
+"facade_count": 3,
+"facade_types": [
 {
-"facing": "8",
-"len_m": 7.1,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 },
 {
-"facing": "8",
-"len_m": 7.2,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 24
 },
 {
-"facing": "5",
-"len_m": 24.4,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 16
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "غربي",
 "facing": "8",
 "len_m": 7.1,
 "type": "شارع",
 "width_m": 24
 },
 {
+"dir": "غربي",
 "facing": "8",
 "len_m": 7.2,
 "type": "شارع",
@@ -1392,22 +1365,20 @@
 {
 "len_m": 25.1,
 "neighbour": "5",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 9.4,
 "neighbour": "8",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 9.5,
 "neighbour": "8",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "غربي",
 "facing": "5",
 "len_m": 24.4,
 "type": "شارع",
@@ -1416,46 +1387,45 @@
 ]
 },
 "8": {
-"facade_sides": [
+"facade_count": 2,
+"facade_types": [
 {
-"facing": "7",
-"len_m": 11.8,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 },
 {
-"facing": "7",
-"len_m": 11.8,
+"dir": "شرقي",
 "type": "شارع",
 "width_m": 24
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
 "len_m": 9.5,
 "neighbour": "7",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 9.4,
 "neighbour": "7",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
 "len_m": 25.0,
 "neighbour": "6",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": "7",
 "len_m": 11.8,
 "type": "شارع",
 "width_m": 24
 },
 {
+"dir": "شرقي",
 "facing": "7",
 "len_m": 11.8,
 "type": "شارع",
@@ -1464,52 +1434,50 @@
 {
 "len_m": 25.1,
 "neighbour": "9",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 }
 ]
 },
 "9": {
-"facade_sides": [
+"facade_count": 5,
+"facade_types": [
 {
-"facing": null,
-"len_m": 8.8,
+"dir": "قبلي",
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
-"facing": null,
-"len_m": 8.7,
+"dir": "غربي",
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
-"facing": null,
-"len_m": 7.3,
+"dir": "شرقي",
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
-"facing": null,
-"len_m": 7.3,
+"dir": "شرقي",
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
-"facing": "8",
-"len_m": 19.7,
+"dir": "غربي",
 "type": "شارع",
 "width_m": 18
 }
 ],
+"geom_source": "citymap/c",
 "sides": [
 {
+"dir": "قبلي",
 "facing": null,
 "len_m": 8.8,
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
+"dir": "غربي",
 "facing": null,
 "len_m": 8.7,
 "type": "مساحة_مفتوحة",
@@ -1518,22 +1486,24 @@
 {
 "len_m": 25.1,
 "neighbour": "8",
-"type": "جار_قطعة",
-"width_m": 0
+"type": "جار_قطعة"
 },
 {
+"dir": "شرقي",
 "facing": null,
 "len_m": 7.3,
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
+"dir": "شرقي",
 "facing": null,
 "len_m": 7.3,
 "type": "مساحة_مفتوحة",
 "width_m": null
 },
 {
+"dir": "غربي",
 "facing": "8",
 "len_m": 19.7,
 "type": "شارع",
