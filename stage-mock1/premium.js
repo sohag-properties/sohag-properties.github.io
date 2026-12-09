@@ -97,13 +97,15 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v387: كاش الجلسة — نفس الحمولة الخفيفة مش بتتطلب تاني في نفس التاب (٥ دقايق) */
-    try { var _sc = JSON.parse(sessionStorage.getItem('pmZL_s') || 'null'); if (_sc && _sc.d && (Date.now() - (_sc.t || 0)) < 300000) { window.__pmZL = Promise.resolve(_sc.d); return window.__pmZL; } } catch (e0) { }
+    var _src = null;
+    /* v390: الكاش بيرجّع الحمولة الخام وتمر بنفس التحويل — v387 كان بيرجّعها خام للكولر فبيقع بـ«تعذّر تحميل بيانات المناطق» */
+    try { var _sc = JSON.parse(sessionStorage.getItem('pmZL_s') || 'null'); if (_sc && _sc.d && (Date.now() - (_sc.t || 0)) < 300000) _src = Promise.resolve(_sc.d); } catch (e0) { }
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
-    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).then(function (D) { try { var _p = JSON.stringify({ t: Date.now(), d: D }); if (_p.length < 300000) sessionStorage.setItem('pmZL_s', _p); } catch (e9) { } return D; }).catch(function (e0) {
+    window.__pmZL = (_src || rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).then(function (D) { try { var _p = JSON.stringify({ t: Date.now(), d: D }); if (_p.length < 300000) sessionStorage.setItem('pmZL_s', _p); } catch (e9) { } return D; }).catch(function (e0) {
       /* v357: مهلة ١٠ ثواني كانت بتقطع حمولة المناطق على الوصلات البطيئة — بنرجع للنسخة المخزنة لو النداء فشل */
       try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d) return _c0.d; } catch (e9) { }
       throw e0;
-    }).then(function (D) {
+    })).then(function (D) {
       try { var _zl = JSON.stringify({ t: Date.now(), d: D }); if (_zl.length < 400000) localStorage.setItem('pmZL_c1', _zl); else localStorage.removeItem('pmZL_c1'); } catch (e8) { } /* v364: سقف صريح ٤٠٠ ألف حرف لكاش المناطق — فوق كده بنمسحه بدل ما ياكل مساحة */
       var HN = (D && D.h) || {};
       /* v359: الحمولة بقت ٤ خانات [n,a,u,m] بدل ٥ — بنقبل الشكلين عشان النشر ما يقطعش حاجة في أي ترتيب */
@@ -172,9 +174,24 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   function fmt(s) { s = Math.max(0, s); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return d + ' يوم ' + h + ' ساعة ' + mi + ' دقيقة ' + se + ' ثانية'; }
   window.premOpen = function () { window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; pmReset(); if (tok && me) { dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},400); return; } var _st = null; try { var _exp = Number(localStorage.getItem('prem_remember_until') || 0); if (_exp && _exp < Date.now()) { localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); } _st = localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok'); } catch (e) { } if (_st) { tok = _st; landing(); msg('...', true);
     (function () { var _done = false;
-      function _fail() { if (_done) return; _done = true; tok = null; me = null; try { localStorage.removeItem('prem_tok'); sessionStorage.removeItem('prem_tok'); } catch (e) { } landing(); msg('انتهت الجلسة، سجّل دخول تاني'); }
-      var _to = setTimeout(_fail, 8000);
-      rpc('prem_me', { p_token: tok }).then(function (m) { if (_done) return; _done = true; clearTimeout(_to); me = m; try { offset = new Date((m && m.server_now) || Date.now()).getTime() - Date.now(); } catch (e) { } try { if (localStorage.getItem('prem_remember_until')) localStorage.setItem('prem_remember_until', String(Date.now() + PM_REMEMBER_DAYS * 864e5)); } catch (e) { } dash(); setTimeout(function () { try { window.premDeepLink(); } catch (e) { } }, 400); }).catch(function () { clearTimeout(_to); _fail(); });
+      /* v390: الـAPI بيعمل قفزات ٧–١٤ ثانية — مهلة ٨ ثواني كانت بتطرد المشترك لشاشة الدخول وهو شغال.
+         بقى: محاولتين × ١٢ ثانية، والخروج بس لما الخادم يقول إن التوكن منتهي */
+      var _tries = 0, _to = null;
+      function _hard() { if (_done) return; _done = true; clearTimeout(_to); tok = null; me = null; try { localStorage.removeItem('prem_tok'); sessionStorage.removeItem('prem_tok'); sessionStorage.removeItem('pmZL_s'); } catch (e) { } window.__pmZL = null; landing(); msg('انتهت الجلسة، سجّل دخول تاني'); }
+      function _soft() { if (_done) return; _done = true; clearTimeout(_to); landing(); msg('تعذّر الاتصال بالخادم — اضغط «دخول» وجرّب تاني'); }
+      function _ok(m) { if (_done) return; _done = true; clearTimeout(_to); me = m; try { offset = new Date((m && m.server_now) || Date.now()).getTime() - Date.now(); } catch (e) { } try { if (localStorage.getItem('prem_remember_until')) localStorage.setItem('prem_remember_until', String(Date.now() + PM_REMEMBER_DAYS * 864e5)); } catch (e) { } dash(); setTimeout(function () { try { window.premDeepLink(); } catch (e) { } }, 400); }
+      function _attempt() {
+        _tries++;
+        _to = setTimeout(function () { if (_done) return; if (_tries < 2) { _attempt(); return; } _soft(); }, 12000);
+        rpc('prem_me', { p_token: tok }).then(function (m) { _ok(m); }).catch(function (e) {
+          clearTimeout(_to); if (_done) return;
+          var _c = e && e.code;
+          if (_c === 'SUB_EXPIRED' || _c === 'SESSION_LOST' || _c === 'BAD_TOKEN' || _c === 'SUB_NOT_FOUND') { _hard(); return; }
+          if (_tries < 2) { _attempt(); return; }
+          _soft();
+        });
+      }
+      _attempt();
     })(); return; } landing(); };
 
   /* Premium landing: animated entrance + animated example under each upcoming service. CSS only, no network. Examples show masked (blurred) placeholders, no real plot id or area. */
@@ -887,6 +904,8 @@ draw(); } catch (e) { } };
       if (_dtop) { _dtop.innerHTML = h; var _mi = document.getElementById('mInfo'); if (_mi) _mi.innerHTML = ''; } else { document.getElementById('mInfo').innerHTML = h; }
     }
     window.premSpotOff = function () { spotZ = null; sel = null; setLock(null); fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
+    /* v390 (ملاحظة مطور الخريطة ٩ ديسمبر): بحث فاشل لازم يمسح كارت وتظليل القطعة اللي قبله — من غير ما نحرّك الخريطة أو نفك قفل المنطقة */
+    window.pmClearPlotCard = function () { try { spotZ = null; sel = null; draw(); } catch (e) { } var _d = document.getElementById('mDesc'); if (_d) _d.innerHTML = ''; var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
     function pmHull(P) { var p = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i; for (i = 0; i < p.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); } for (i = p.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); } lo.pop(); up.pop(); return lo.concat(up); }
         function zoomAt(f, sx, sy) { var z = size(), wx = (sx - z[0] / 2) / v.s + v.x, wy = (sy - z[1] / 2) / v.s + v.y; v.s = Math.max(0.02, Math.min(40, v.s * f)); v.x = wx - (sx - z[0] / 2) / v.s; v.y = wy - (sy - z[1] / 2) / v.s; draw(); }
     window.premGesture(cv, { pan: function (dx, dy) { v.x -= dx / v.s; v.y -= dy / v.s; draw(); }, zoomAt: zoomAt, tap: function (x, y) { var n = nearest(x, y); if (n && (!spotZ || n.area === spotZ)) info(n); else if (!spotZ) zoneTap(x, y); } });
@@ -990,7 +1009,7 @@ draw(); } catch (e) { } };
         var _zA = _lkn || (function () { try { var sl = document.getElementById('mA'); return (sl && sl.options[sl.selectedIndex]) ? sl.options[sl.selectedIndex].text : ''; } catch (e0) { return ''; } })();
         if (!_nA) { _eA.textContent = ''; return; }
         /* قاعدة المالك ٩ ديسمبر: مقفول على المنطقة — ممنوع نسمّي منطقة تانية أو نحرّك الخريطة */
-        var _missA = function () { _eA.textContent = 'مفيش قطعة رقم ' + _nA + ' في ' + _zA; };
+        var _missA = function () { try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e1) { } _eA.textContent = 'مفيش قطعة رقم ' + _nA + ' في ' + _zA; };
         if (!window.pmCadFind || (window.pmCadBadGeom && window.pmCadBadGeom(_zA))) { _missA(); return; }
         function _goA(pt) { try { var _pv = px(cad2lat(pt[0], pt[1]), cad2lon(pt[0], pt[1])); v.x = _pv[0]; v.y = _pv[1]; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
@@ -1002,7 +1021,7 @@ draw(); } catch (e) { } };
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       window.__pmNoGeom = '';
       var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قاعدة المالك ٩ ديسمبر: البحث مقفول على المنطقة — ممنوع نسمّي منطقة تانية أو نحرّك الخريطة */
-        var _miss = function () { e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; };
+        var _miss = function () { try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e1) { } e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; };
         if (!window.pmCadFind || (window.pmCadBadGeom && window.pmCadBadGeom(a.name))) { _miss(); return; }
         window.pmCadFind(n, a.name).then(function (r) {
           var pt = (r && r.inZone && r.pt) ? { lat: cad2lat(r.pt[0], r.pt[1]), lon: cad2lon(r.pt[0], r.pt[1]) } : (window.pmCadPoint ? window.pmCadPoint(a.name, n) : null);
