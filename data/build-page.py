@@ -65,8 +65,10 @@ def badge(v):
 
 
 def build():
-    rows = read_rows()
-    counts = {f: sum(1 for r in rows if r[1 + FIELDS.index(f)].startswith('تمّت')) for f in FIELDS}
+    all_rows = read_rows()
+    counts = {f: sum(1 for r in all_rows if r[1 + FIELDS.index(f)].startswith('تمّت')) for f in FIELDS}
+    rows = [r for r in all_rows if any(v.startswith('تمّت') for v in r[1:5])]
+    hidden = len(all_rows) - len(rows)
 
     trs, cards = [], []
     for r in rows:
@@ -128,6 +130,7 @@ td.date{{color:var(--muted);font-size:.9rem;white-space:nowrap}}
 .tick{{font-weight:900}}
 .dash{{color:#a5a5a5}}
 .cards{{display:none}}
+.more{{max-width:820px;margin:12px auto 0;color:var(--muted);font-size:.92rem}}
 footer{{max-width:820px;margin:16px auto 0;color:var(--muted);font-size:.88rem}}
 footer p{{margin:6px 0}}
 @media (max-width:640px){{
@@ -149,7 +152,7 @@ footer p{{margin:6px 0}}
 <header>
   <h1>حالة المجاورات</h1>
   <p class="sub">بوابة سوهاج العقارية — سوهاج الجديدة</p>
-  <p class="meta">آخر تحديث: <b>{html.escape(ar_date(_last_update()))}</b> · {ar_num(len(rows))} مجاورة/نطاق</p>
+  <p class="meta">آخر تحديث: <b>{html.escape(ar_date(_last_update()))}</b> · {ar_num(len(rows))} مجاورة/نطاق فيهم شغل</p>
   <div class="chips">{''.join(chips)}</div>
 </header>
 <div class="wrap">
@@ -158,12 +161,13 @@ footer p{{margin:6px 0}}
     <tr><th>المجاورة</th><th>الحدود</th><th>أرقام القطع</th><th>مساحات القطع</th><th>الواجهات</th><th>آخر تحديث</th></tr>
   </thead>
   <tbody>
-    {chr(10) + '    '.join(trs)}
+    {(chr(10) + '    ').join(trs)}
   </tbody>
 </table>
 <div class="cards">
-  {chr(10) + '  '.join(cards)}
+  {(chr(10) + '  ').join(cards)}
 </div>
+<p class="more">وفيه {ar_num(hidden)} مجاورة/نطاق لسه مفيهاش حاجة — مكتوبين في INDEX.md.</p>
 <footer>
   <p><b>تمّت ✓</b> = فيه ملف في المشروع بيغطي الحاجة دي. <b>لسه</b> = مفيش ملف بيغطيها لحد دلوقتي.</p>
   <p>المجاورة: شكلها وحدودها. القطعة: رقمها، مساحتها، واجهاتها، مميزاتها.</p>
@@ -174,7 +178,7 @@ footer p{{margin:6px 0}}
 """
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write(doc)
-    print(f'wrote {OUT} — rows {len(rows)} {counts}')
+    print(f'wrote {OUT} — rows shown {len(rows)} / {len(all_rows)} {counts}')
 
 
 def _last_update():
