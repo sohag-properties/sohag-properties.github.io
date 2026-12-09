@@ -992,7 +992,9 @@ draw(); } catch (e) { } };
           if (r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); _eA.textContent = ''; return; }
           if (r.zones.length) { _eA.textContent = 'الرقم ' + _nA + ' مش في ' + _zA + ' — موجود في ' + r.zones.slice(0, 2).join(' أو ') + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : ''); if (r.pt) _goA(r.pt); return; }
           if (r.pt) { _eA.textContent = 'الرقم ' + _nA + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا'; _goA(r.pt); return; }
-          _eA.textContent = r.zoneInCad ? ('الرقم ' + _nA + ' مش مسجل في ' + _zA + ' ولا في أي منطقة تانية') : 'مفيش أرقام مسجّلة للمنطقة دي';
+          var _paA = (typeof pmAreaByName === 'function') ? pmAreaByName(_zA) : null;
+          var _nA2 = (_paA && _paA.p) ? _paA.p.length : 0;
+          _eA.textContent = (r.zoneInCad || _nA2) ? ('الرقم ' + _nA + ' مش مسجل في ' + _zA + (_nA2 ? ' — المنطقة فيها ' + _nA2 + ' رقم مسجّل' : ' ولا في أي منطقة تانية')) : 'مفيش أرقام مسجّلة للمنطقة دي';
         });
         return;
       }
@@ -1017,7 +1019,7 @@ draw(); } catch (e) { } };
               } catch (e0) { }
               return;
             }
-            if (!r.inZone && !r.zones.length) { e.textContent = r.zoneInCad ? ('الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية') : 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
+            if (!r.inZone && !r.zones.length) { var _nB = (a && a.p) ? a.p.length : 0; e.textContent = (r.zoneInCad || _nB) ? ('الرقم ' + n + ' مش مسجل في ' + a.name + (_nB ? ' — المنطقة فيها ' + _nB + ' رقم مسجّل' : ' ولا في أي منطقة تانية')) : 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
             if (!r.inZone) {
               var z0 = r.zones.slice(0, 2).join(' أو ');
               e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + z0 + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : '');
