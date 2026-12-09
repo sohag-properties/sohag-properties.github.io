@@ -141,19 +141,23 @@
   if (typeof approvePending === 'function') {
     var origApprove = approvePending;
     approvePending = async function (id) {
-      try {
-        var idx = (pendingSubmissions || []).findIndex(function (s) { return s.id === id; });
-        if (idx > -1 && pendingSubmissions[idx] && Array.isArray(pendingSubmissions[idx].images)) {
-          var imgs = pendingSubmissions[idx].images;
-          for (var i = 0; i < imgs.length; i++) {
-            var v = imgs[i];
-            if (typeof v === 'string' && v.indexOf('data:image/') === 0) {
-              var url = await uploadDataUrl(v);
-              if (url) imgs[i] = url;
-            }
+      var idx = (pendingSubmissions || []).findIndex(function (s) { return s.id === id; });
+      if (idx > -1 && pendingSubmissions[idx] && Array.isArray(pendingSubmissions[idx].images)) {
+        var imgs = pendingSubmissions[idx].images, failed = 0;
+        for (var i = 0; i < imgs.length; i++) {
+          var v = imgs[i];
+          if (typeof v === 'string' && v.indexOf('data:image/') === 0) {
+            var url = null;
+            try { url = await uploadDataUrl(v); } catch (e) { url = null; }
+            if (url) imgs[i] = url; else failed++;
           }
         }
-      } catch (e) { }
+        if (failed) {
+          /* ممنوع ننشر إعلان بصور base64 — الاعتماد بيقف ويقول السبب */
+          try { showToast('⚠ ما اتعمدش: ' + failed + ' صورة مش اترفعت للسحابة — اتأكد من النت أو دخول السحابة وجرّب تاني'); } catch (e2) { }
+          return false;
+        }
+      }
       return origApprove(id);
     };
   }
