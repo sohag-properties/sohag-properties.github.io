@@ -1588,20 +1588,24 @@ draw(); } catch (e) { } };
      وخانة بحث واحدة فوق والمؤشر جواها، والرقم ينزل على المبنى على الخريطة. */
   window.pmSocOpen = function (nm) {
     var open = function () {
-      var t = 0;
+      var t = 0, done = false;
       var iv = setInterval(function () {
         t++;
         var fx = document.getElementById('mAFixed'), n = document.getElementById('mN');
         if (fx && n) {
-          clearInterval(iv);
-          fx.style.display = ''; fx.textContent = nm;
-          n.value = '';
-          var e0 = document.getElementById('mMsg'); if (e0) e0.textContent = '';
-          try { window.__pmNoGeom = ''; } catch (e1) { }
-          try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) window.premZoomPoly(_z.P); } catch (e2) { }
-          var sel = document.getElementById('mA'); if (sel) sel.style.display = 'none';
-          try { var w = document.getElementById('mapWrap'); if (w) w.scrollIntoView({ block: 'start' }); } catch (e3) { }
-          setTimeout(function () { try { n.focus(); } catch (e4) { } }, 450);
+          if (!done) {
+            done = true;
+            fx.style.display = ''; fx.textContent = nm;
+            n.value = '';
+            var e0 = document.getElementById('mMsg'); if (e0) e0.textContent = '';
+            try { window.__pmNoGeom = ''; } catch (e1) { }
+            try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) window.premZoomPoly(_z.P); } catch (e2) { }
+            var sel = document.getElementById('mA'); if (sel) sel.style.display = 'none';
+          }
+          /* v340: المؤشر يفضل جوه خانة البحث والكيبورد مفتوح — بنحاول كذا مرة لأن الخريطة بتبني بعد الـRPC */
+          try { var w = document.getElementById('mapWrap'); if (w && t < 8) w.scrollIntoView({ block: 'start' }); } catch (e3) { }
+          try { if (document.activeElement !== n) { n.focus(); } } catch (e4) { }
+          if (t > 16) clearInterval(iv);
         } else if (t > 80) clearInterval(iv);
       }, 250);
       try { if (window.premMap) window.premMap('soc_build'); } catch (e) { }
