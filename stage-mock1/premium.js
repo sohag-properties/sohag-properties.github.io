@@ -869,6 +869,21 @@ draw(); } catch (e) { } };
           return;
         }
       }
+      /* v333: أرقام المناطق اللي جاية من soc-areas (كاد) — نطير عليها مباشرة */
+      try {
+        var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(zn) : zn);
+        var arr = (CD && CD.z && (CD.z[key] || CD.z[zn])) || null;
+        if (arr) {
+          var _h = arr.filter(function (q) { return String(q[0]) === String(num); })[0];
+          if (_h) {
+            var _la2 = cad2lat(_h[1], _h[2]), _lo2 = cad2lon(_h[1], _h[2]);
+            window.__pmNoGeom = '';
+            v.x = 0; v.y = 0; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 2.5); draw();
+            info({ area: zn, sec: '', num: String(num), lat: _la2, lon: _lo2, ar: '', x: 0, y: 0, sp: '' });
+            return;
+          }
+        }
+      } catch (e2) { }
       try { window.premMapFind(); } catch (e) { }
     };
     window.premMapFind = function () { var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
@@ -881,7 +896,7 @@ draw(); } catch (e) { } };
         if (!_nA) { _eA.textContent = ''; return; }
         if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
         if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
-        window.__pmNoGeom = _zA; try { draw(); } catch (e0) { }
+        /* v333: مبنلنكش الخريطة لو الرقم مش في الكاد — بنسيب شكل المنطقة ظاهر */
         function _goA(pt) { try { if (window.__pmNoGeom) return; v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
           if (!r) { _eA.textContent = 'الرقم ' + _nA + ' مش مسجل'; return; }
@@ -1494,7 +1509,12 @@ draw(); } catch (e) { } };
       var t = 0;
       var iv = setInterval(function () {
         t++;
-        if (document.getElementById('mAFixed') && typeof window.premFindInZone === 'function') { clearInterval(iv); try { window.premFindInZone(zn, num); } catch (e) { } }
+        if (document.getElementById('mAFixed') && typeof window.premFindInZone === 'function') {
+          clearInterval(iv);
+          try { window.__pmNoGeom = ''; } catch (e) { }
+          try { var _z = (window.pmZo || []).filter(function (x) { return x.n === zn; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) window.premZoomPoly(_z.P); } catch (e) { }
+          try { window.premFindInZone(zn, num); } catch (e) { }
+        }
         else if (t > 80) clearInterval(iv);
       }, 250);
       try { if (window.premMap) window.premMap('soc_build'); } catch (e) { }
