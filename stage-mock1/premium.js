@@ -1519,8 +1519,12 @@ draw(); } catch (e) { } };
       }, 250);
       try { if (window.premMap) window.premMap('soc_build'); } catch (e) { }
     };
+    /* v334: بنستنى نقاط الطبقة وفهرس الكاد قبل ما نفتح الخريطة — عشان البحث يلاقي الرقم من أول مرة */
     var p = (window.pmBldgPtsLoad ? window.pmBldgPtsLoad([zn]) : null);
-    if (p && p.then) { p.then(openMap).catch(openMap); } else { openMap(); }
+    var cad = null;
+    try { cad = (window.pmCadLoad ? window.pmCadLoad() : null); } catch (e) { }
+    if (p || cad) { Promise.all([Promise.resolve(p).catch(function () { }), Promise.resolve(cad).catch(function () { })]).then(openMap).catch(openMap); }
+    else { openMap(); }
   };
   window.PM_SOC_HIDDEN_AREAS = ['عماير عثمان (إسكان اجتماعي)', 'عماير عثمان'];
   window.PM_SOC_GROUPS = {
