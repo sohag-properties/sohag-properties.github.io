@@ -703,6 +703,8 @@ draw(); } catch (e) { } };
     function toS(m) { var z = size(); return [(m[0] - v.x) * v.s + z[0] / 2, (m[1] - v.y) * v.s + z[1] / 2]; }
     function draw() {
       var z = size(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, z[0], z[1]);
+      /* v341: ماركر النزول من البحث — sel بيتظبط من الهدف عشان الدايرة والتظليل يبانوا */
+      if (window.__pmTarget) { try { sel = { lat: window.__pmTarget.lat, lon: window.__pmTarget.lon, m: px(window.__pmTarget.lat, window.__pmTarget.lon), area: window.__pmTarget.area || '', num: String(window.__pmTarget.num == null ? '' : window.__pmTarget.num) }; } catch (eT) { } }
       /* v257 (قرار ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — الخريطة تفضل فاضية تمامًا،
          مفيش رسم مضلعات منطقة تانية تحتها (شكوى المالك: «واقف على ابني بيتك مش المنطقة») */
       if (window.__pmNoGeom) {
@@ -867,7 +869,7 @@ draw(); } catch (e) { } };
         var _m = _bp.filter(function (q) { return String(q[0]) === String(num); })[0];
         var _la = _m ? +_m[1] : NaN, _lo = _m ? +_m[2] : NaN;
         if (isFinite(_la) && isFinite(_lo)) {
-          try { v.x = 0; v.y = 0; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 2.5); draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
+          try { v.x = 0; v.y = 0; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 2.5); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: '', x: 0, y: 0, sp: '' }); } catch (e) { }
           return;
         }
       }
@@ -880,7 +882,7 @@ draw(); } catch (e) { } };
           if (_h) {
             var _la2 = cad2lat(_h[1], _h[2]), _lo2 = cad2lon(_h[1], _h[2]);
             window.__pmNoGeom = '';
-            v.x = 0; v.y = 0; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 2.5); draw();
+            v.x = 0; v.y = 0; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 2.5); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
             info({ area: zn, sec: '', num: String(num), lat: _la2, lon: _lo2, ar: '', x: 0, y: 0, sp: '' });
             return;
           }
@@ -894,7 +896,7 @@ draw(); } catch (e) { } };
           if (_p && isFinite(_p[0]) && isFinite(_p[1])) {
             var _la3 = cad2lat(_p[0], _p[1]), _lo3 = cad2lon(_p[0], _p[1]);
             window.__pmNoGeom = '';
-            v.x = 0; v.y = 0; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 2.5); draw();
+            v.x = 0; v.y = 0; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 2.5); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
             info({ area: zn, sec: '', num: String(num), lat: _la3, lon: _lo3, ar: '', x: 0, y: 0, sp: '' });
             return;
           }
@@ -913,7 +915,7 @@ draw(); } catch (e) { } };
         if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
         if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
         /* v333: مبنلنكش الخريطة لو الرقم مش في الكاد — بنسيب شكل المنطقة ظاهر */
-        function _goA(pt) { try { if (window.__pmNoGeom) return; v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); draw(); } catch (e0) { } }
+        function _goA(pt) { try { if (window.__pmNoGeom) return; v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
           if (!r) { _eA.textContent = 'الرقم ' + _nA + ' مش مسجل'; return; }
           if (r.inZone && r.pt) { _goA(r.pt); var _pt = window.pmCadPoint ? window.pmCadPoint(_zA, _nA) : null; if (_pt) info({ area: _zA, sec: '', num: _nA, lat: _pt.lat, lon: _pt.lon, ar: '', x: 0, y: 0, sp: '' }); _eA.textContent = ''; return; }
@@ -940,7 +942,7 @@ draw(); } catch (e) { } };
             if (!r.inZone && r.free && r.pt) {
               e.textContent = 'الرقم ' + n + ' موجود على الخريطة — بس مش مسجّل باسم منطقة في الداتا';
               try {
-                if (typeof cad2lat === 'function') { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); draw(); }
+                if (typeof cad2lat === 'function') { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); }
               } catch (e0) { }
               return;
             }
@@ -950,7 +952,7 @@ draw(); } catch (e) { } };
               e.textContent = 'الرقم ' + n + ' مش في ' + a.name + ' — موجود في ' + z0 + (r.zones.length > 2 ? ' (والرقم متكرر في بيانات الكاد)' : '');
               /* v254: لو عندنا إحداثيات الرقم من الفهرس ننقل الخريطة عليه مباشرة */
               if (r.pt) {
-                try { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); draw(); } catch (e0) { }
+                try { v.x = 0; v.y = 0; v.lat = cad2lat(r.pt[0], r.pt[1]); v.lon = cad2lon(r.pt[0], r.pt[1]); window.__pmTarget = { lat: v.lat, lon: v.lon }; draw(); } catch (e0) { }
                 return;
               }
               /* (٣) البحث بينقل الشاشة للمنطقة الصح */
@@ -1598,7 +1600,7 @@ draw(); } catch (e) { } };
             fx.style.display = ''; fx.textContent = nm;
             n.value = '';
             var e0 = document.getElementById('mMsg'); if (e0) e0.textContent = '';
-            try { window.__pmNoGeom = ''; } catch (e1) { }
+            try { window.__pmNoGeom = ''; window.__pmTarget = null; } catch (e1) { }
             try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) window.premZoomPoly(_z.P); } catch (e2) { }
             var sel = document.getElementById('mA'); if (sel) sel.style.display = 'none';
           }
