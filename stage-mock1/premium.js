@@ -886,6 +886,7 @@ draw(); } catch (e) { } };
       var _ba = areas.find(function (a) { return a.name === hit.n; });
       lockArea(hit.n);
       /* v254 stage: أرقام المنطقة من فهرس شرائح الكاد الكامل (nidx.json) — مصدر الأرقام الحقيقي */
+      var _rangeShown = false;
       var _zi = (function () { try { var C = window.__pmCad; if (!C || !C.z) return null; var k = window.pmCadZoneKey(hit.n), ar = C.z[k]; if (!ar || !ar.length) return null; var ns = ar.map(Number).filter(function (x) { return isFinite(x); }).sort(function (x, y) { return x - y; }); if (!ns.length) return null; return { c: ns.length, lo: ns[0], hi: ns[ns.length - 1] }; } catch (e) { return null; } })();
       var cls = pmLandClass(hit.n), ct = (PM_CLASS[cls] || {}).t || '';
       var _sec = (window.pmZoneSection && window.pmZoneSection(hit.n)) || null;
@@ -895,7 +896,14 @@ draw(); } catch (e) { } };
       /* v235: عدد العمارات من عدّاد البلدج لو المنطقة مش في areas (سكن اجتماعي) — الرقم من الداتا، ولو مش موجود مفيش سطر */
       var _cnt = _ba ? _ba.p.length : (((window.pmBldg || {})[hit.n]) || 0);
       if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>'; }
-      else if (_ba) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _ba.p.length.toLocaleString('ar-EG') + '</div>';
+      else if (_ba) {
+        /* v401 (طلب المالك عبر المراجع ٩ ديسمبر): «عدد القطع: ١٥٤» جنب «قطعة 177» كان بيوهم بغلط.
+           الهيدر بقى يقول «١٥٤ قطعة (أرقام ٢٤–١٧٧)» لأي منطقة أرقامها مش ١..عدد القطع. */
+        var _rng = (function () { if (_zi && isFinite(_zi.lo) && isFinite(_zi.hi)) return { lo: +_zi.lo, hi: +_zi.hi }; var _nn = _ba.p.map(function (q) { return Number(q[0]); }).filter(function (x) { return isFinite(x); }); if (!_nn.length) return null; _nn.sort(function (x, y) { return x - y; }); return { lo: _nn[0], hi: _nn[_nn.length - 1] }; })();
+        var _cntTxt = _ba.p.length.toLocaleString('ar-EG');
+        if (_rng && (_rng.lo !== 1 || _rng.hi !== _ba.p.length)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
+        else h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _cntTxt + '</div>';
+      }
       /* v228: متوسط المساحة في صفحة المجاورة (مساحة المنطقة ÷ عدد القطع) — الجهات الأربع لسه مش في الداتا */
       /* v231: متوسط المساحة بيتحسب من مساحات القطع نفسها (مجموع ÷ عدد) — مش مستني مساحة المنطقة اللي مش موجودة في الداتا */
       if (_ba && !pmBldg(hit.n, cls) && _ba.p.length) { var _as = 0, _an = 0; _ba.p.forEach(function (q) { if (q[3]) { _as += +q[3]; _an++; } }); if (_an) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(_as / _an).toLocaleString('ar-EG') + ' م²</div>'; }
@@ -903,7 +911,7 @@ draw(); } catch (e) { } };
       /* v396 (ملاحظة المراجع ٩ ديسمبر): العدّادين كانوا من مصدرين مختلفين وبيتناقضوا.
          سطر واحد للعدد من مصدر واحد (بيانات المنطقة)، والنطاق بيتكتب من غير عدّاد تاني. */
       if (_zi && _ba && !pmBldg(hit.n, cls)) {
-        if (_zi.c !== _ba.p.length) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام المنطقة: من ' + _zi.lo + ' لـ ' + _zi.hi + ((_zi.hi - _zi.lo + 1) > _zi.c ? ' (فيها فراغات)' : '') + '</div>';
+        if (_zi.c !== _ba.p.length && !_rangeShown) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام المنطقة: من ' + _zi.lo + ' لـ ' + _zi.hi + ((_zi.hi - _zi.lo + 1) > _zi.c ? ' (فيها فراغات)' : '') + '</div>';
       } else if (_zi) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' رقم (من ' + _zi.lo + ' لـ ' + _zi.hi + ')</div>';
       /* المالك ٩ ديسمبر ٢:٤٤ص: إجمالي مساحة المنطقة ممنوع يظهر — شيلنا سطر «مساحة المنطقة» من هيدر المنطقة */
       /* v260 (قرار المالك ٧ ديسمبر): منطقة مالهاش هندسة مسجّلة — مينفعش نقول «الحدود مثبتة على الأوتوكاد» وهي مش موجودة */
