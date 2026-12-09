@@ -1,0 +1,380 @@
+{
+ "214 فدان - الجنوبية": {
+  "confirm": 17,
+  "new_desc": 105,
+  "nofacade": 0,
+  "old_desc": 104,
+  "plots": 111
+ },
+ "214 فدان - الشمالية": {
+  "confirm": 4,
+  "new_desc": 94,
+  "nofacade": 0,
+  "old_desc": 94,
+  "plots": 99
+ },
+ "214 فدان - الوسطى": {
+  "confirm": 13,
+  "new_desc": 223,
+  "nofacade": 0,
+  "old_desc": 223,
+  "plots": 223
+ },
+ "بيت الوطن الحي الثامن - بلوك A": {
+  "confirm": 11,
+  "new_desc": 117,
+  "nofacade": 0,
+  "old_desc": 117,
+  "plots": 117
+ },
+ "بيت الوطن الحي الثامن - بلوك B": {
+  "confirm": 15,
+  "new_desc": 119,
+  "nofacade": 0,
+  "old_desc": 117,
+  "plots": 119
+ },
+ "بيت الوطن الحي الثامن - بلوك C": {
+  "confirm": 24,
+  "new_desc": 92,
+  "nofacade": 0,
+  "old_desc": 91,
+  "plots": 92
+ },
+ "بيت الوطن الحي الثامن - بلوك D": {
+  "confirm": 18,
+  "new_desc": 67,
+  "nofacade": 0,
+  "old_desc": 67,
+  "plots": 67
+ },
+ "شريط المطار": {
+  "confirm": 95,
+  "new_desc": 306,
+  "nofacade": 0,
+  "old_desc": 306,
+  "plots": 308
+ },
+ "مجاورة 10": {
+  "confirm": 8,
+  "new_desc": 198,
+  "nofacade": 0,
+  "old_desc": 198,
+  "plots": 198
+ },
+ "مجاورة 11": {
+  "confirm": 31,
+  "new_desc": 488,
+  "nofacade": 0,
+  "old_desc": 488,
+  "plots": 488
+ },
+ "مجاورة 12": {
+  "confirm": 41,
+  "new_desc": 447,
+  "nofacade": 0,
+  "old_desc": 447,
+  "plots": 448
+ },
+ "مجاورة 13": {
+  "confirm": 12,
+  "new_desc": 406,
+  "nofacade": 0,
+  "old_desc": 406,
+  "plots": 406
+ },
+ "مجاورة 14": {
+  "confirm": 36,
+  "new_desc": 438,
+  "nofacade": 0,
+  "old_desc": 438,
+  "plots": 438
+ },
+ "مجاورة 15": {
+  "confirm": 62,
+  "new_desc": 375,
+  "nofacade": 2,
+  "old_desc": 377,
+  "plots": 377
+ },
+ "مجاورة 16": {
+  "confirm": 40,
+  "new_desc": 477,
+  "nofacade": 0,
+  "old_desc": 477,
+  "plots": 477
+ },
+ "مجاورة 17": {
+  "confirm": 43,
+  "new_desc": 571,
+  "nofacade": 0,
+  "old_desc": 571,
+  "plots": 571
+ },
+ "مجاورة 18": {
+  "confirm": 25,
+  "new_desc": 189,
+  "nofacade": 21,
+  "old_desc": 210,
+  "plots": 210
+ },
+ "مجاورة 19": {
+  "confirm": 29,
+  "new_desc": 342,
+  "nofacade": 21,
+  "old_desc": 363,
+  "plots": 363
+ },
+ "مجاورة 20": {
+  "confirm": 14,
+  "new_desc": 470,
+  "nofacade": 0,
+  "old_desc": 470,
+  "plots": 470
+ },
+ "مجاورة 21": {
+  "confirm": 10,
+  "new_desc": 328,
+  "nofacade": 0,
+  "old_desc": 328,
+  "plots": 328
+ },
+ "مجاورة 22": {
+  "confirm": 12,
+  "new_desc": 600,
+  "nofacade": 0,
+  "old_desc": 600,
+  "plots": 600
+ },
+ "مجاورة 23": {
+  "confirm": 4,
+  "new_desc": 373,
+  "nofacade": 0,
+  "old_desc": 373,
+  "plots": 373
+ },
+ "مجاورة 24": {
+  "confirm": 12,
+  "new_desc": 414,
+  "nofacade": 0,
+  "old_desc": 414,
+  "plots": 414
+ },
+ "مجاورة 25": {
+  "confirm": 25,
+  "new_desc": 841,
+  "nofacade": 0,
+  "old_desc": 841,
+  "plots": 842
+ },
+ "مجاورة 26": {
+  "confirm": 21,
+  "new_desc": 550,
+  "nofacade": 0,
+  "old_desc": 550,
+  "plots": 550
+ },
+ "مجاورة 27": {
+  "confirm": 3,
+  "new_desc": 338,
+  "nofacade": 0,
+  "old_desc": 338,
+  "plots": 338
+ },
+ "مجاورة 28": {
+  "confirm": 1,
+  "new_desc": 382,
+  "nofacade": 0,
+  "old_desc": 382,
+  "plots": 382
+ },
+ "مجاورة 29": {
+  "confirm": 15,
+  "new_desc": 496,
+  "nofacade": 0,
+  "old_desc": 496,
+  "plots": 496
+ },
+ "مجاورة 3": {
+  "confirm": 11,
+  "new_desc": 151,
+  "nofacade": 0,
+  "old_desc": 151,
+  "plots": 151
+ },
+ "مجاورة 30": {
+  "confirm": 29,
+  "new_desc": 340,
+  "nofacade": 0,
+  "old_desc": 340,
+  "plots": 340
+ },
+ "مجاورة 31": {
+  "confirm": 2,
+  "new_desc": 326,
+  "nofacade": 0,
+  "old_desc": 326,
+  "plots": 326
+ },
+ "مجاورة 32": {
+  "confirm": 2,
+  "new_desc": 382,
+  "nofacade": 0,
+  "old_desc": 382,
+  "plots": 382
+ },
+ "مجاورة 33": {
+  "confirm": 46,
+  "new_desc": 446,
+  "nofacade": 0,
+  "old_desc": 446,
+  "plots": 446
+ },
+ "مجاورة 34": {
+  "confirm": 7,
+  "new_desc": 376,
+  "nofacade": 0,
+  "old_desc": 376,
+  "plots": 376
+ },
+ "مجاورة 35": {
+  "confirm": 26,
+  "new_desc": 569,
+  "nofacade": 0,
+  "old_desc": 569,
+  "plots": 569
+ },
+ "مجاورة 37": {
+  "confirm": 16,
+  "new_desc": 320,
+  "nofacade": 2,
+  "old_desc": 322,
+  "plots": 322
+ },
+ "مجاورة 38": {
+  "confirm": 47,
+  "new_desc": 433,
+  "nofacade": 0,
+  "old_desc": 433,
+  "plots": 433
+ },
+ "مجاورة 39": {
+  "confirm": 13,
+  "new_desc": 307,
+  "nofacade": 0,
+  "old_desc": 307,
+  "plots": 307
+ },
+ "مجاورة 40": {
+  "confirm": 24,
+  "new_desc": 173,
+  "nofacade": 0,
+  "old_desc": 173,
+  "plots": 173
+ },
+ "مجاورة 41": {
+  "confirm": 11,
+  "new_desc": 119,
+  "nofacade": 0,
+  "old_desc": 119,
+  "plots": 119
+ },
+ "مجاورة 42": {
+  "confirm": 6,
+  "new_desc": 202,
+  "nofacade": 0,
+  "old_desc": 202,
+  "plots": 202
+ },
+ "مجاورة 43": {
+  "confirm": 22,
+  "new_desc": 194,
+  "nofacade": 18,
+  "old_desc": 212,
+  "plots": 212
+ },
+ "مجاورة 44": {
+  "confirm": 39,
+  "new_desc": 249,
+  "nofacade": 18,
+  "old_desc": 267,
+  "plots": 267
+ },
+ "مجاورة 45": {
+  "confirm": 12,
+  "new_desc": 708,
+  "nofacade": 0,
+  "old_desc": 708,
+  "plots": 708
+ },
+ "مجاورة 46": {
+  "confirm": 12,
+  "new_desc": 618,
+  "nofacade": 0,
+  "old_desc": 618,
+  "plots": 618
+ },
+ "مجاورة 47": {
+  "confirm": 24,
+  "new_desc": 649,
+  "nofacade": 0,
+  "old_desc": 649,
+  "plots": 649
+ },
+ "مجاورة 48": {
+  "confirm": 51,
+  "new_desc": 775,
+  "nofacade": 26,
+  "old_desc": 801,
+  "plots": 801
+ },
+ "مجاورة 49": {
+  "confirm": 50,
+  "new_desc": 929,
+  "nofacade": 26,
+  "old_desc": 955,
+  "plots": 955
+ },
+ "مجاورة 6": {
+  "confirm": 9,
+  "new_desc": 105,
+  "nofacade": 0,
+  "old_desc": 105,
+  "plots": 105
+ },
+ "مجاورة 7": {
+  "confirm": 19,
+  "new_desc": 150,
+  "nofacade": 0,
+  "old_desc": 150,
+  "plots": 150
+ },
+ "مجاورة 8": {
+  "confirm": 24,
+  "new_desc": 282,
+  "nofacade": 0,
+  "old_desc": 282,
+  "plots": 282
+ },
+ "مجاورة 9": {
+  "confirm": 5,
+  "new_desc": 148,
+  "nofacade": 0,
+  "old_desc": 148,
+  "plots": 148
+ },
+ "منطقة الـ 127 فدان": {
+  "confirm": 5,
+  "new_desc": 35,
+  "nofacade": 0,
+  "old_desc": 35,
+  "plots": 35
+ },
+ "منطقة النخيل": {
+  "confirm": 27,
+  "new_desc": 107,
+  "nofacade": 0,
+  "old_desc": 107,
+  "plots": 193
+ }
+}
