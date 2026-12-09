@@ -1487,7 +1487,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             <div id="adminImagesPreview" class="flex flex-wrap gap-2 mt-2"></div>
           </div>
           <div>
-            <label class="block text-xs font-black text-slate-700 mb-1">فيديو معاينة العقار — ارفع ملف الفيديو (بيشتغل جوه التطبيق بس، من غير أي روابط خارجية) أو الصق رابط mp4 مباشر</label>
+            <label class="block text-xs font-black text-slate-700 mb-1">فيديو معاينة العقار — ارفع ملف الفيديو، أو الصق رابط يوتيوب / فيسبوك / تيك توك (بيتشغل جوه التطبيق)، أو رابط mp4 مباشر</label>
             <input type="file" id="adminVideoFileInput" accept="video/*" onchange="handleAdminVideoUpload(event)" class="w-full text-xs font-bold file:ml-2 file:rounded-xl file:border-0 file:bg-purple-700 file:text-white file:px-3 file:py-2 file:font-black bg-slate-50 border border-slate-300 rounded-xl cursor-pointer">
             <div id="adminVideoUploadMsg" class="text-[11px] font-bold mt-1"></div>
             <input type="url" id="propVideoUrl" placeholder="رابط الفيديو (بيتملى تلقائي بعد الرفع)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold mt-1.5">
@@ -5560,21 +5560,41 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (ytMatch) return { type: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1` };
       const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (driveMatch) return { type: 'iframe', src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
-      const ttMatch = url.match(/tiktok\.com\/(?:@[^\/]+\/video|embed(?:\/v2)?|v)\/(\d{8,})/i);
-      if (ttMatch) return { type: 'iframe', src: `https://www.tiktok.com/embed/v2/${ttMatch[1]}` };
-      if (/tiktok\.com/i.test(url)) return { type: 'external', src: url };
+      /* تيك توك: المشغّل الرسمي player/v1 — embed/v2 القديم بقى بيقفل بكارت «Watch on TikTok».
+         الروابط القصيرة (vt./vm.tiktok.com) مالهاش رقم، فبتتحل عبر oEmbed جوه openVideoPlayer. */
+      const ttMatch = url.match(/tiktok\.com\/(?:@[^\/]+\/video|embed(?:\/v2)?|player\/v1|v)\/(\d{8,})/i);
+      if (ttMatch) return { type: 'iframe', src: `https://www.tiktok.com/player/v1/${ttMatch[1]}?autoplay=1&music_info=0&description=0` };
+      if (/tiktok\.com/i.test(url)) return { type: 'tiktok_short', src: url };
       if (/facebook\.com|fb\.watch/i.test(url)) {
         return { type: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1` };
       }
       return { type: 'iframe', src: url };
     }
 
-    function openVideoPlayer(propId) {
+    /* رابط تيك توك قصير (vt./vm.tiktok.com) → بنجيبه من oEmbed الرسمي (مسموح CORS) ونطلع رقم الفيديو */
+    async function resolveTikTokShort(rawUrl) {
+      try {
+        const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(rawUrl));
+        if (!r.ok) return null;
+        const d = await r.json();
+        const html = (d && d.html) || '';
+        const m = html.match(/\/player\/v1\/(\d{8,})/) || html.match(/\/embed\/v2\/(\d{8,})/);
+        if (m) return 'https://www.tiktok.com/player/v1/' + m[1] + '?autoplay=1&music_info=0&description=0';
+      } catch (e) { console.warn('tiktok oembed failed', e); }
+      return null;
+    }
+
+    async function openVideoPlayer(propId) {
       const item = properties.find(p => p.id === propId);
       if (!item || !item.videoUrl) return;
-      const resolved = resolveEmbedVideo(item.videoUrl);
+      let resolved = resolveEmbedVideo(item.videoUrl);
       if (!resolved) return;
-      if (resolved.type === 'external') { showToast('الفيديو ده مش بيشتغل جوه التطبيق — الأفضل يرفعه المكتب كملف'); return; }
+      if (resolved.type === 'tiktok_short') {
+        showToast('بجيب رابط تيك توك...');
+        const direct = await resolveTikTokShort(item.videoUrl);
+        if (!direct) { showToast('رابط تيك توك ده مش راضي يفتح — ابعت اللينك للمكتب يرفعه كملف'); return; }
+        resolved = { type: 'iframe', src: direct };
+      }
 
       document.getElementById('videoPlayerTitle').textContent = `فيديو: ${item.title}`;
 
