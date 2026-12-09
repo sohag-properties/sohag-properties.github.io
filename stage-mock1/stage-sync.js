@@ -1,6 +1,6 @@
 /* staging only: always load the newest staging build on phones (clears stale cache once per new build) and show the build tag */
 (function(){
-  var V='stage-2026-12-09-v365';
+  var V='stage-2026-12-09-v'+((typeof window!=='undefined'&&window.SOHAG_BUILD)?window.SOHAG_BUILD:'394'); /* v394: بادج الفوتر بياخد رقم البيلد الحقيقي من index.html بدل ما يفضل ٣٦٥ */
   try{
     if(localStorage.getItem('stage_build')!==V){
       localStorage.setItem('stage_build',V);
