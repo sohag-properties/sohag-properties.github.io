@@ -5401,6 +5401,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (idx === -1) return;
       if (pendingSubmissions[idx].hold) { showToast('⏸️ الطلب موقوف — بانتظار بيانات من المالك، اضغط "استئناف المراجعة" بعد استكمالها'); return; }
       { const bad = listingProblems(pendingSubmissions[idx], false); if (bad.length) { showToast('⚠ ما ينفعش الاعتماد: ' + bad.join(' • ') + ' — اضغط تعديل واستكمل البيانات'); return; } }
+      { const _z = String(pendingSubmissions[idx].location || '').trim(), _n = pendingSubmissions[idx].plotNo || pendingSubmissions[idx].plot || pendingSubmissions[idx].num; if (_z && _n && window.pmDescGate) { const _g = window.pmDescGate(_z, _n); if (!_g.ok) { showToast('⛔ مرفوض النشر: القطعة ' + _n + ' في ' + _z + ' ملهاش وصف محسوب من رسم الأوتوكاد'); return; } } }
       const approved = { ...pendingSubmissions[idx], id: 'prop-' + Date.now(), sold: false, createdAt: Date.now() };
       properties.unshift(approved);
       pendingSubmissions.splice(idx, 1);
@@ -6780,7 +6781,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=377"></script>
+<script src="premium.js?v=378"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
