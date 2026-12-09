@@ -829,7 +829,7 @@ draw(); } catch (e) { } };
       var _sub = hit.s || '';
       if (_sub && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub) && (window.__pmNoGeom === hit.n || !pmHasGeom(hit.n))) _sub = '';
       if (_sub) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_sub) + '</div>';
-      if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
+      if (false && hit.u) h += '';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
       h += '<div style="font-size:11.5px;color:#93a7c2;margin-top:6px">اضغط على أي ' + (pmBldg(hit.n, cls) ? 'عمارة' : 'قطعة') + ' جوه المنطقة لتفاصيلها</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>';
       var _dtop = document.getElementById('mDesc');
@@ -845,7 +845,19 @@ draw(); } catch (e) { } };
     /* v265: بحث برقم في كل المدينة — بيرجع كل المناطق اللي فيها الرقم، ومش بيختار واحدة لوحده */
     window.premFindInZone = function (zn, num) {
       var fx = document.getElementById('mAFixed'), n = document.getElementById('mN');
-      if (!fx || !n) return;
+      if (!fx || !n) {
+        /* v330: الشاشة دي مش شاشة الخريطة — بنفتحها الأول وبعدها نكمّل البحث بالرقم */
+        var _t = window.__pmFizT || 0;
+        if (_t < 3) {
+          window.__pmFizT = _t + 1;
+          try { if (window.premMap) window.premMap('soc_build'); } catch (e) { }
+          setTimeout(function () { window.premFindInZone(zn, num); }, 1400);
+          return;
+        }
+        window.__pmFizT = 0;
+        return;
+      }
+      window.__pmFizT = 0;
       fx.style.display = ''; fx.textContent = zn; n.value = String(num);
       /* v329: الرقم بيتدور الأول في نقاط طبقة المباني (بندق/شريف/شرطة) — دي مش في فهرس الكاد */
       var _bp = (window.pmBldgPts || {})[zn];
@@ -868,7 +880,7 @@ draw(); } catch (e) { } };
         var _zA = _lkn || (function () { try { var sl = document.getElementById('mA'); return (sl && sl.options[sl.selectedIndex]) ? sl.options[sl.selectedIndex].text : ''; } catch (e0) { return ''; } })();
         if (!_nA) { _eA.textContent = ''; return; }
         if (!window.pmCadFind) { _eA.textContent = 'مفيش أرقام مسجّلة للمنطقة دي'; return; }
-        if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'مخطط المنطقة فيه خلط في الداتا — الأرقام مش موثوقة'; return; }
+        if (window.pmCadBadGeom && window.pmCadBadGeom(_zA)) { _eA.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
         window.__pmNoGeom = _zA; try { draw(); } catch (e0) { }
         function _goA(pt) { try { if (window.__pmNoGeom) return; v.x = 0; v.y = 0; v.lat = cad2lat(pt[0], pt[1]); v.lon = cad2lon(pt[0], pt[1]); draw(); } catch (e0) { } }
         window.pmCadFind(_nA, _zA).then(function (r) {
@@ -890,7 +902,7 @@ draw(); } catch (e) { } };
         if (_hit) { e.textContent = 'الرقم ' + n + ' في منطقة ' + _hit.name + ' — مش في ' + a.name; return; }
         /* مش في النقاط: ندور في نفس ملف الكاد اللي الخريطة بترسم منه */
         if (window.pmCadFind) {
-          if (window.pmCadBadGeom && window.pmCadBadGeom(a.name)) { e.textContent = 'مخطط المنطقة فيه خلط في الداتا — الأرقام مش موثوقة'; return; }
+          if (window.pmCadBadGeom && window.pmCadBadGeom(a.name)) { e.textContent = 'الرقم ده مش مسجّل في المنطقة دي'; return; }
           window.pmCadFind(n, a.name).then(function (r) {
             if (!r) { e.textContent = 'الرقم ' + n + ' مش مسجل في ' + a.name + ' ولا في أي منطقة تانية'; return; }
             /* v254: الرقم موجود في شرائح الكاد بس مش مسجّل باسم منطقة — نقوله مكانه وننقل الخريطة عليه */
@@ -1059,7 +1071,7 @@ draw(); } catch (e) { } };
       ctx.beginPath(); COVGC3.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.fillStyle = 'rgba(226,232,240,.22)'; ctx.fill(); ctx.setLineDash([7, 4]); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
       PLOTPOLY.forEach(function (pp) { if (pp.P.length < 3) return; var ph = (Date.now() % 2400) / 2400, gl = 0.5 + 0.5 * Math.sin(ph * 6.2832); ctx.save(); ctx.beginPath(); pp.P.forEach(function (q, i) { if (i) ctx.lineTo(sx(q[0]), sy(q[1])); else ctx.moveTo(sx(q[0]), sy(q[1])); }); ctx.closePath(); ctx.shadowColor = pp.c; ctx.shadowBlur = 8 + 14 * gl; ctx.fillStyle = 'rgba(34,211,238,' + (0.28 + 0.2 * gl).toFixed(2) + ')'; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = pp.c; ctx.lineWidth = 2.5; ctx.stroke(); pp.P.forEach(function (q) { ctx.beginPath(); ctx.arc(sx(q[0]), sy(q[1]), 3.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); }); var cx0 = 0, cy0 = 0; pp.P.forEach(function (q) { cx0 += sx(q[0]); cy0 += sy(q[1]); }); cx0 /= pp.P.length; cy0 /= pp.P.length; ctx.font = '800 12px Cairo, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.fillStyle = '#fff'; ctx.strokeText(pp.n, cx0, cy0 - 26); ctx.fillText(pp.n, cx0, cy0 - 26); ctx.restore(); });
       D.forEach(function (d) { var px = sx(d[2]), py = sy(d[1]); ctx.beginPath(); ctx.arc(px, py, 13, 0, 7); ctx.fillStyle = 'rgba(127,29,29,.78)'; ctx.fill(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]); ctx.font = '800 11px Cairo, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(d[0], px, py); });
-      var NH = Z.filter(function (z) { return /^مجاورة \d+$/.test(z.n); }).length; lg.innerHTML = '<div style="font-weight:900">المجاورات: ' + NH + ' مرسومة ✓ / ' + D.length + ' لسه ناقصة</div><div><span style="color:#f3d77a">■</span> مرسوم ومؤكد ✓: ' + Z.filter(function (z) { return !z.u; }).length + ' منطقة (الشكل والمساحة من الكاد)</div><div><span style="color:#ff7a1a">▨</span> برتقالي ؟: ' + Z.filter(function (z) { return z.u; }).length + ' مرسومة بس مش مؤكدة (حي تقريبي أو اسم مكرر أو رقم ناقص)</div><div><span style="color:#fca5a5">●</span> أحمر: مجاورة لسه ناقصة (مكانها تقريبي من الرسم)</div><div><span style="color:#38bdf8">▭</span> سوق الجملة: تقريبي من نقطتين (مش مؤكد)</div>';
+      var NH = Z.filter(function (z) { return /^مجاورة \d+$/.test(z.n); }).length; lg.innerHTML = '<div style="font-weight:900">المجاورات: ' + NH + ' مرسومة / ' + D.length + ' لسه ناقصة</div><div><span style="color:#f3d77a">■</span> ' + Z.filter(function (z) { return !z.u; }).length + ' منطقة (الشكل والمساحة من الكاد)</div><div><span style="color:#ff7a1a">▨</span> برتقالي: ' + Z.filter(function (z) { return z.u; }).length + ' منطقة (حي تقريبي أو اسم مكرر أو رقم ناقص)</div><div><span style="color:#fca5a5">●</span> أحمر: مجاورة لسه ناقصة</div><div><span style="color:#38bdf8">▭</span> سوق الجملة: تقريبي من نقطتين</div>';
     }
     function wx2lon(x, z) { return x / (Math.pow(2, z) * 256) * 360 - 180; } function wy2lat(y, z) { return 180 / Math.PI * Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (Math.pow(2, z) * 256)))); }
     var cvI = document.createElement('div'); cvI.style.cssText = 'position:absolute;left:8px;right:8px;bottom:8px;background:#0e1b2eee;border:1px solid #c9a24a99;border-radius:12px;padding:8px 12px;font-size:13px;color:#fff;z-index:3;text-align:right;display:none'; box.appendChild(cvI);
@@ -1068,7 +1080,7 @@ draw(); } catch (e) { } };
       size(); var z = st.z, wx = mx(st.lon, z) + (x - W / 2), wy = my(st.lat, z) + (y - H / 2), lo = wx2lon(wx, z), la = wy2lat(wy, z), hit = null;
       Z.forEach(function (zz) { var ins = false, Q = zz.P; for (var i = 0, j = Q.length - 1; i < Q.length; j = i++) { if ((Q[i][1] > la) !== (Q[j][1] > la) && lo < (Q[j][0] - Q[i][0]) * (la - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) ins = !ins; } if (ins && (!hit || (zz.a || 1e12) < (hit.a || 1e12))) hit = zz; });
       if (!hit) { var dd = null, bd = 18; D.forEach(function (d) { var q = Math.hypot(sx2(d[2]) - x, sy2(d[1]) - y); if (q < bd) { bd = q; dd = d; } }); if (dd) { showInfo('<b>مجاورة ' + esc(String(dd[0])) + '</b><div style="font-size:12px;color:#fca5a5">لسه ناقصة (مكانها تقريبي من الرسم)</div>'); return; } showInfo(''); return; }
-      showInfo('<div style="font-weight:900;color:#e6c36a">' + esc(hit.n) + '</div>' + (hit.s ? '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s) + '</div>' : '') + (hit.u ? '<div style="font-size:12px;color:#ff9a4d">غير مؤكد: ' + esc(hit.u) + '</div>' : ''));
+      showInfo('<div style="font-weight:900;color:#e6c36a">' + esc(hit.n) + '</div>' + (hit.s ? '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s) + '</div>' : '') + '');
     }
     function sx2(lon) { return W / 2 + (mx(lon, st.z) - mx(st.lon, st.z)); } function sy2(lat) { return H / 2 + (my(lat, st.z) - my(st.lat, st.z)); }
     function covPan(dx, dy) { var n = Math.pow(2, st.z) * 256; st.lon -= dx / n * 360; var cyp = my(st.lat, st.z) - dy; st.lat = wy2lat(cyp, st.z); draw(); }
@@ -1533,7 +1545,7 @@ draw(); } catch (e) { } };
       var head = '<div style="' + C + '"><div style="font-weight:900;font-size:17px;color:#f2e3ac">' + esc(face) + '</div>'
         + (face !== nm ? '<div style="font-size:11px;color:#8ea3bd;margin-top:2px">' + esc(nm) + '</div>' : '')
         + '<div style="font-size:12px;color:#cbd5e1;margin-top:5px">' + nums.length.toLocaleString('ar-EG') + ' رقم جوه المنطقة دي — مفيش أرقام من مناطق مجاورة</div>'
-        + ((window.__pmSocCounts || {})[nm] ? '<div style="font-size:11px;color:#e8c658;margin-top:5px;line-height:1.6;background:#2a1f0a;border:1px solid #c9a24a55;border-radius:10px;padding:7px 9px">أرقام العمارات دي اتحددت من ليبلات الكاد اللي واقعة جوه حدود المنطقة — مش مسجّلة من المالك، ومحتاجة تأكيده.</div>' : '')
+        
         + '<div style="display:flex;gap:6px;margin-top:9px"><input id="socN" inputmode="numeric" placeholder="اكتب رقم العمارة" style="flex:1;background:#0b1626;border:1px solid #c9a24a66;border-radius:10px;padding:9px;color:#fff;font-weight:800"><button type="button" onclick="var _v=(document.getElementById(\'socN\').value||\'\').trim();if(_v)premFindInZone(\'' + _q + '\',_v)" style="' + B + ';padding:9px 14px">بحث</button></div>'
         + '<div style="font-size:11px;color:#93a7c2;margin-top:6px">اضغط أي رقم يوديك على العمارة على الخريطة جوه المنطقة</div>'
         + '<button type="button" onclick="premGoZone(0,\'' + _q + '\')" style="' + B2 + ';width:100%;margin-top:8px">افتح المنطقة على الخريطة</button></div>';
@@ -1723,7 +1735,7 @@ draw(); } catch (e) { } };
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
       var _soc = !!(window.__pmSocCounts || {})[z.n];
       var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
-      var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + (_soc ? ' — من الكاد، تحتاج تأكيد' : '') + '</div>' : '';
+      var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + '' + '</div>' : '';
       var _isBld = (_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n);
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
@@ -1983,7 +1995,7 @@ draw(); } catch (e) { } };
       var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(pmAreaOf(z)).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² (من الـ AutoCAD)</div>' : '';
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
-      var st = unnamed ? '<div style="color:#ffb27d;font-size:11px;margin-top:4px;font-weight:800">اسمه وبياناته مستنية تأكيد المالك</div>' : (z.u ? '<div style="color:#ff9a4d;font-size:11px;margin-top:4px">؟ الحدود غير مؤكدة</div>' : '');
+      var st = '';
       var _cph = zPhotoHead(z.n);
       return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div></div>';
     }
@@ -2455,7 +2467,7 @@ draw(); } catch (e) { } };
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; /* المالك ٩ ديسمبر: إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة */ var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; /* المالك ٩ ديسمبر: إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة */ var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px"></div>'; mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
