@@ -498,6 +498,9 @@
     if (!a) { admAskPass(); return; }
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'إدارة سوهاج');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).then(function (t) {
+      /* v401: admLogin بيحفظ الجلسة في admSession()، والبانل كان بيقرا جلسة السحابة بس،
+         فلو كلمة السر صح والجهاز مش داخل السحابة كان البانل يعيد الطلب في لوب. */
+      if (!t && a && a.access_token) t = a.access_token;
       if (!t) { admAskPass(); return; }
       return rpc('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
     }).catch(function (e) { admAskPass(); });
