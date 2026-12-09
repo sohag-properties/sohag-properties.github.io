@@ -55,7 +55,7 @@
       var cloud = (rows && rows[0] && rows[0].value) || [];
       var urls = [];
       cloud.forEach(function (a) {
-        ['images', 'imgOrig'].forEach(function (f) {
+        ['images', 'imgOrig', 'imgOk'].forEach(function (f) {
           (a[f] || []).forEach(function (x) { if (typeof x === 'string' && x.indexOf('/storage/v1/object/public/') > -1 && urls.indexOf(x) < 0) urls.push(x); });
         });
       });
@@ -75,8 +75,8 @@
       var work = 0;
       for (var i = 0; i < list.length; i++) {
         var ad = list[i]; if (!ad) continue;
-        for (var fi = 0; fi < 2; fi++) {
-          var fld = fi ? 'imgOrig' : 'images';
+        for (var fi = 0; fi < 3; fi++) {
+          var fld = fi === 0 ? 'images' : (fi === 1 ? 'imgOrig' : 'imgOk');
           var arr = ad[fld]; if (!Array.isArray(arr)) continue;
           for (var j = 0; j < arr.length; j++) {
             if (!isB64(arr[j])) continue;
