@@ -96,8 +96,10 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   };
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
+    /* v387: كاش الجلسة — نفس الحمولة الخفيفة مش بتتطلب تاني في نفس التاب (٥ دقايق) */
+    try { var _sc = JSON.parse(sessionStorage.getItem('pmZL_s') || 'null'); if (_sc && _sc.d && (Date.now() - (_sc.t || 0)) < 300000) { window.__pmZL = Promise.resolve(_sc.d); return window.__pmZL; } } catch (e0) { }
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
-    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).catch(function (e0) {
+    window.__pmZL = rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).then(function (D) { try { var _p = JSON.stringify({ t: Date.now(), d: D }); if (_p.length < 300000) sessionStorage.setItem('pmZL_s', _p); } catch (e9) { } return D; }).catch(function (e0) {
       /* v357: مهلة ١٠ ثواني كانت بتقطع حمولة المناطق على الوصلات البطيئة — بنرجع للنسخة المخزنة لو النداء فشل */
       try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d) return _c0.d; } catch (e9) { }
       throw e0;
@@ -291,7 +293,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       tok = r.token; offset = new Date(r.server_now).getTime() - Date.now();
       pmSetFails({ count: 0, last: 0 }); pmPersist(tok);
       return (r && r.me) ? r.me : rpc('prem_me', { p_token: tok }); /* v363: بيانات المشترك بقت جوه رد الدخول — توفير رحلة شبكة كاملة */
-    }).then(function (m) { me = m; dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},500); }).catch(function (e) { msg(e.message); });
+    }).then(function (m) { me = m; try { pmZonesLight(); } catch (e0) { } dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},500); }).catch(function (e) { msg(e.message); });
   };
   function out(why) { clearInterval(timer); if (tok) rpc('prem_logout', { p_token: tok }).catch(function () { }); tok = null; me = null; try { sessionStorage.removeItem('prem_tok'); localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); sessionStorage.removeItem('sohag_intro'); sessionStorage.removeItem('sohag_sec_intro'); } catch (e) { } landing(); if (why) msg(why); }
   window.premLogout = function () { out(); };
