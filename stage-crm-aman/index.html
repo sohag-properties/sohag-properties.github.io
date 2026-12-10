@@ -7,46 +7,101 @@
 <title>شركة أمان للتطوير العقاري</title>
 <style>
 *{box-sizing:border-box}
-:root{--c:#0e6b52;--bg:#f2f5f4;--ink:#16211d;--mut:#6b7773;--line:#dfe6e3;--gold:#b98b2e}
-body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-a{color:var(--c)}
-header{background:var(--c);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:9}
-.brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
-.brand img{height:34px;border-radius:6px;background:#fff;padding:2px}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-button,.btn{background:var(--c);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px;font-family:inherit;text-decoration:none;display:inline-block}
-nav button{background:rgba(255,255,255,.16)}
-nav button.on{background:#fff;color:var(--c)}
-button.alt{background:#e4eae8;color:var(--ink)}
-button.ok{background:#1c8a4b}button.no{background:#c0392b}button.sm{padding:5px 9px;font-size:13px}
-main{max-width:1080px;margin:auto;padding:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:12px}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#e7f3ec;color:#1c8a4b}
-.tag.w{background:#fdf1dc;color:#a36a00}.tag.n{background:#eef1f4;color:#5b6672}.tag.r{background:#fdecea;color:#a3271b}
-input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:4px 0 8px;font-size:14px;font-family:inherit;background:#fff}
-label{font-size:13px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
-th{color:var(--mut);font-weight:600;font-size:13px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.muted{color:var(--mut);font-size:13px}
-.msg{padding:10px;border-radius:8px;background:#fdf1dc;margin-bottom:10px}
-.msg.err{background:#fdecea;color:#a3271b}
-.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.kpi div{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
-.kpi b{display:block;font-size:19px;margin-top:4px}
-.demo{background:#fff3cd;color:#7a5c00;padding:6px 14px;font-size:13px;text-align:center}
-.login{max-width:400px;margin:4vh auto}
-ul{padding-right:18px;margin:6px 0}
-.hero{background:linear-gradient(90deg,rgba(4,42,31,.94),rgba(4,42,31,.62));position:relative;border-radius:14px;overflow:hidden;margin-bottom:14px;background:#0a5540;min-height:210px;display:flex;align-items:center}
-.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.30}
-.hero .in{position:relative;padding:22px;color:#fff}
-.hero .in img{height:60px;border-radius:8px;background:#fff;padding:4px;margin-bottom:8px}
-.hero h1{margin:6px 0;font-size:26px}
-.hero p{margin:4px 0;max-width:620px;line-height:1.7}
-.chips span{display:inline-block;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:20px;margin:3px;font-size:13px}
-.foot{text-align:center;color:var(--mut);font-size:13px;padding:18px}
-@media(max-width:600px){header{font-size:15px}main{padding:10px}.hero h1{font-size:20px}}
+:root{
+ --navy:#0b1550;--navy2:#141e5c;--navy3:#1d2a78;--gold:#d79f14;--gold2:#f0c14b;
+ --bg:#f6f4ee;--card:#ffffff;--ink:#12172b;--mut:#6b7080;--line:#e7e3d8;
+ --sh:0 10px 30px rgba(11,21,80,.10);--sh2:0 18px 45px rgba(11,21,80,.18);
+}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--navy);text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(215,159,20,.35)}50%{box-shadow:0 0 0 12px rgba(215,159,20,0)}}
+.rv{animation:up .6s cubic-bezier(.22,1,.36,1) both}
+.rv:nth-child(2){animation-delay:.07s}.rv:nth-child(3){animation-delay:.14s}.rv:nth-child(4){animation-delay:.21s}
+.rv:nth-child(5){animation-delay:.28s}.rv:nth-child(6){animation-delay:.35s}
+header{background:linear-gradient(180deg,rgba(11,21,80,.97),rgba(11,21,80,.93));backdrop-filter:blur(10px);color:#fff;
+ padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;
+ box-shadow:0 6px 24px rgba(11,21,80,.18)}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:.2px}
+.brand img{height:38px;border-radius:9px;background:#fff;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand small{font-weight:400;font-size:12px;opacity:.8}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,.btn{background:var(--navy);color:#fff;border:0;border-radius:11px;padding:9px 14px;cursor:pointer;font-size:14px;font-family:inherit;
+ font-weight:600;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(11,21,80,.18)}
+nav button{background:rgba(255,255,255,.10);font-weight:500}
+nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;box-shadow:0 6px 16px rgba(215,159,20,.35)}
+button.alt{background:#efece2;color:var(--ink)}
+button.ok{background:#1f9d5b}button.no{background:#c0392b}
+button.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
+main{max-width:1120px;margin:auto;padding:18px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:16px;border:1px solid rgba(11,21,80,.05)}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#eaf3ee;color:#1c7a4f;font-weight:600}
+.tag.w{background:#fdf3dd;color:#8a5c00}.tag.n{background:#eef0f6;color:#4b5169}.tag.r{background:#fdeceb;color:#a3271b}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;margin:4px 0 10px;font-size:14px;
+ font-family:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(215,159,20,.16)}
+label{font-size:13px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mut);font-weight:700;font-size:12.5px;letter-spacing:.2px}
+table tr:hover td{background:rgba(11,21,80,.025)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut);font-size:13px}
+.msg{padding:11px 14px;border-radius:12px;background:#fdf3dd;margin-bottom:12px;border:1px solid #f0dfae}
+.msg.err{background:#fdeceb;color:#a3271b;border-color:#f6cfcb}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi div{background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold)}
+.kpi b{display:block;font-size:20px;margin-top:5px;color:var(--navy);font-weight:800}
+.demo{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#241a00;padding:6px 16px;font-size:12.5px;text-align:center;font-weight:700}
+.login{max-width:410px;margin:4vh auto}
+ul{padding-right:18px;margin:8px 0}
+.hero{position:relative;overflow:hidden;border-radius:24px;margin-bottom:26px;color:#fff;
+ background:radial-gradient(120% 130% at 85% 0%,var(--navy3),var(--navy) 55%,#070d33 100%);box-shadow:var(--sh2)}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;
+ mask-image:linear-gradient(90deg,transparent,#000 55%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.hero .in{position:relative;padding:34px 28px 30px;display:grid;gap:12px;max-width:720px}
+.hero .lw{display:inline-flex;align-items:center;gap:10px}
+.hero .lw img{height:64px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 10px 26px rgba(0,0,0,.35);animation:floaty 6.5s ease-in-out infinite}
+.hero h1{margin:2px 0 0;font-size:31px;font-weight:800;line-height:1.25}
+.hero .tg{color:var(--gold2);font-weight:700;font-size:15px}
+.hero p{margin:0;max-width:620px;line-height:1.85;font-size:14.5px;color:#e7e9f5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chips span{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:12.5px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hero .cta .btn{padding:11px 18px;border-radius:12px;font-weight:700}
+.hero .cta .wa{background:linear-gradient(180deg,#34d27a,#1faa5c);color:#04240f;animation:pulseGold 3.4s ease-in-out infinite}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px 14px}
+.sec-h h2{margin:0;font-size:21px;font-weight:800;color:var(--navy)}
+.sec-h span{color:var(--mut);font-size:13px}
+.pcard{position:relative;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh);border:1px solid rgba(11,21,80,.05);
+ transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s;display:flex;flex-direction:column}
+.pcard:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
+.pcard .ph{position:relative;height:172px;overflow:hidden;background:#e9e6dc}
+.pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.pcard:hover .ph img{transform:scale(1.07)}
+.pcard .ph .st{position:absolute;top:10px;right:10px;background:rgba(11,21,80,.88);color:#fff;font-size:12px;padding:4px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.pcard .ph .st.gone{background:rgba(192,57,43,.9)}
+.pcard .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard .bd b{font-size:16.5px;color:var(--navy)}
+.pcard .bd .loc{color:var(--mut);font-size:12.5px}
+.pcard .bd p{margin:2px 0 0;font-size:13.5px;line-height:1.75;color:#3d4256}
+.pcard .bd .go{margin-top:auto;padding-top:10px}
+.pcard .bd .go .btn{width:100%;text-align:center;border-radius:12px}
+.foot{background:var(--navy);color:#cfd3e8;border-radius:20px;padding:20px;text-align:center;font-size:13px;margin-top:22px}
+.foot img{height:40px;border-radius:9px;background:#fff;padding:3px;margin-bottom:8px}
+.note{background:#fff;border:1px dashed #dcd6c4;border-radius:14px;padding:12px 14px;color:var(--mut);font-size:13px}
+@media(max-width:640px){
+ header{font-size:14px;padding:9px 12px}main{padding:12px 10px 34px}
+ .hero{border-radius:18px}.hero .in{padding:22px 18px}.hero h1{font-size:23px}
+ .grid{grid-template-columns:1fr;gap:14px}
+}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app"></div>
@@ -88,7 +143,7 @@ function header(){
     :[['لوحة التحكم','dash'],['الإشعارات','notes'],['صفقاتي','deals'],['المشاريع','projects'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
-  <header><div class="brand">${D?'':'<img src="aman-logo.jpg" alt="">'}أمان <span style="font-weight:400;font-size:13px;opacity:.85">${D?'إدارة العملاء':'للتطوير العقاري'}</span></div>
+  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>أمان<small style="display:block">${D?'إدارة العملاء':'للتطوير العقاري'}</small></span></div>
   <nav>${L.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${x[0]}</button>`).join('')}
   ${D?`<button onclick="pw()">كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button><button onclick="go('reg')">تسجيل بروكر</button>`}</nav></header>`;
 }
@@ -97,19 +152,29 @@ function publicPage(){
   const p=P||{};
   const wa=String(p.whatsapp||'').replace(/\D/g,'');
   const ph=String(p.phone||'');
-  return `<div class="hero"><img class="bg" src="${e(p.cover||'/co/aman/about1.jpg')}" alt="">
-   <div class="in"><img src="aman-logo.jpg" alt="أمان"><h1>${e(p.company||'شركة أمان للتطوير العقاري')}</h1>
-   <p>${e(p.tagline||'')}</p><p>${e(p.about||'')}</p>
-   <div class="chips">${(p.features||[]).map(f=>`<span>${e(f)}</span>`).join('')}</div>
-   <div class="row" style="margin-top:12px">${wa?`<a class="btn" style="background:#25a35a" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">واتساب الشركة</a>`:''}
-   ${ph?`<a class="btn alt" href="tel:${e(ph)}">اتصال: ${e(ph)}</a>`:''}</div></div></div>
-   <h2>مشروعاتنا</h2>
-   <div class="grid">${(p.projects||[]).map(x=>`<div class="card">${x.photo?`<img src="${e(x.photo)}" alt="" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:8px">`:''}<div class="row" style="justify-content:space-between"><b>${e(x.name)}</b>
-     <span class="tag ${Number(x.units)>0?'':'w'}">${e(x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
-     <div class="muted">${e(x.location||'')}</div><p>${e(x.descr||'')}</p>
-     ${wa?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بمشروع '+x.name)}">اطلب تفاصيل</a>`:''}</div>`).join('')||'<div class="card muted">لا توجد مشروعات منشورة</div>'}</div>
-   <div class="card muted">الأسعار وخطة الأقساط متاحة للبروكرات المسجلين بعد موافقة الشركة.</div>
-   <div class="foot">${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')} · ${e(ph)}</div>`;
+  const pr=(p.projects||[]);
+  return `<div class="hero rv"><img class="bg" src="${e(p.cover||'/co/aman/about1.jpg')}" alt="">
+   <div class="in">
+     <div class="lw"><img src="aman-logo.jpg" alt="أمان"><div><h1>${e(p.company||'شركة أمان للتطوير العقاري')}</h1>
+       <div class="tg">${e(p.tagline||'')}</div></div></div>
+     <p>${e(p.about||'')}</p>
+     <div class="chips">${(p.features||[]).map(f=>`<span>${e(f)}</span>`).join('')}</div>
+     <div class="cta">
+       ${wa?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a>`:''}
+       ${ph?`<a class="btn gold" href="tel:${e(ph)}">${e(ph)}</a>`:''}
+       <a class="btn" style="background:rgba(255,255,255,.12)" href="#" onclick="go('reg');return false">سجّل كبروكر</a>
+     </div>
+   </div></div>
+   <div class="sec-h"><h2>مشروعاتنا</h2><span>${num(pr.length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
+   <div class="grid">${pr.map(x=>`<article class="pcard rv">
+     <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
+       <span class="st ${Number(x.units)>0?'':'gone'}">${e(x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
+     <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
+       <p>${e(x.descr||'')}</p>
+       <div class="go">${wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بمشروع '+x.name)}">اطلب تفاصيل</a>`:'<span class="muted">للتفاصيل تواصل معنا</span>'}</div>
+     </div></article>`).join('')||'<div class="card muted">لا توجد مشروعات منشورة</div>'}</div>
+   <div class="note" style="margin-top:16px">الأسعار وخطة الأقساط متاحة للبروكرات المسجلين بعد موافقة الشركة.</div>
+   <div class="foot"><img src="aman-logo.jpg" alt="أمان"><div>${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')}</div><div style="margin-top:4px">${e(ph)}</div></div>`;
 }
 function loginBox(){
   return `<div class="login">${msgBox()}<div class="card"><h3 style="margin-top:0">تسجيل الدخول</h3>
