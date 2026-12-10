@@ -150,7 +150,7 @@ function render(){
   });
 }
 
-fetch('cad-services.json').then(function(r){ return r.json(); }).then(function(d){
+fetch('cad-services.json?v=20261211b').then(function(r){ return r.json(); }).then(function(d){
   ALL = d || [];
   ALL.forEach(function(s){ FREQ[s.name] = (FREQ[s.name] || 0) + 1; });
   map.setView([26.42, 31.67], 13);
