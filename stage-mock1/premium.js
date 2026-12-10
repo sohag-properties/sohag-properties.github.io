@@ -2263,7 +2263,10 @@ draw(); } catch (e) { } };
   };
   window.pmNavHTML = function (P, pt, nm) {
     var c = (P && P.length >= 3) ? pmPolyCentroid(P) : (pt && pt.length === 2 ? [pt[0], pt[1]] : null);
-    if (!c && nm && window.pmZonePts && window.pmZonePts[nm]) c = window.pmZonePts[nm];
+    if (!c && nm && window.pmZonePts) {
+      c = window.pmZonePts[nm] || null;
+      if (!c && window.__pmRN) { for (var _k in window.__pmRN) { if (window.__pmRN[_k] === nm && window.pmZonePts[_k]) { c = window.pmZonePts[_k]; break; } } }
+    }
     if (!c) return '<div style="font-size:11px;color:#fca5a5;margin-top:4px;font-weight:800">ناقص إحداثيات</div>';
     var t = pmTrue(c[0], c[1]);
     var la = t[0].toFixed(6), lo = t[1].toFixed(6);
