@@ -145,6 +145,23 @@ function render(){
       '<small>' + esc(s.type) + ' · ' + (s.area ? s.area + ' م²' : '—') + '</small></div>';
   }).join('') + (rows.length > LIMIT ? '<div class="more">ظهر أول ' + LIMIT + ' من ' + rows.length + '</div>' : '');
   stats.textContent = LV.zone + (LV.type === '__ZONES__' ? ': ' : ' · ' + LV.type + ': ') + rows.length + ' خدمة';
+  /* v411: معاينة شكل كارت المجاورة في التطبيق — نفس التجميع اللي بيتعرض جوه كارت المنطقة */
+  if (LV.type === '__ZONES__' && !q) {
+    var byT = {}, order = [];
+    rows.forEach(function (s) { var t = s.type || 'أخرى'; if (!byT[t]) { byT[t] = []; order.push(t); } byT[t].push(s); });
+    order.sort(function (a, b) { return byT[b].length - byT[a].length; });
+    var ph = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(LV.zone) + '</div>' +
+      '<div style="margin-top:12px;border-top:1px solid #2b4462;padding-top:10px"><div style="font-weight:900;font-size:13.5px;color:#7fe0a3;margin-bottom:6px">الخدمات (' + rows.length + ')</div>';
+    order.forEach(function (t) {
+      var arr = byT[t];
+      var ars = arr.filter(function (s) { return s.area; }).map(function (s) { return Math.round(s.area).toLocaleString('ar-EG') + ' م²'; });
+      ph += '<div style="font-size:12.5px;color:#e8eef7;margin-bottom:4px"><b style="color:#f2e3ac">' + esc(t) + ' (' + arr.length + ')</b>' + (ars.length ? ': ' + ars.join(' — ') : '') + '</div>';
+    });
+    ph += '</div>';
+    var c = document.getElementById('card');
+    c.style.display = 'block';
+    c.innerHTML = '<div style="font-size:11px;color:#9fb0c7;margin-bottom:6px">معاينة شكل كارت المجاورة في التطبيق</div>' + ph;
+  }
   Array.prototype.forEach.call(host.querySelectorAll('.row'), function(el){
     el.onclick = function(){ draw(ALL[+el.getAttribute('data-i')]); };
   });

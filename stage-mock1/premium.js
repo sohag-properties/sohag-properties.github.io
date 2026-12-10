@@ -941,6 +941,27 @@ draw(); } catch (e) { } };
       } catch (e0) { }
       return false;
     }
+    /* v411: الخدمات الداخلية لكل مجاورة — ملف zone-services.json مبني من بيانات الكاد */
+    var ZSVC = null, ZSVCp = null;
+    window.pmSvcLoad = function () {
+      if (ZSVC) return Promise.resolve(ZSVC);
+      if (ZSVCp) return ZSVCp;
+      ZSVCp = fetch('zone-services.json?v=1').then(function (r) { return r.json(); }).then(function (d) { ZSVC = d || {}; return ZSVC; }).catch(function () { ZSVC = {}; return ZSVC; });
+      return ZSVCp;
+    };
+    window.pmSvcFor = function (n) { return (ZSVC && ZSVC[n]) || null; };
+    window.pmSvcHTML = function (list) {
+      var byT = {}, order = [];
+      list.forEach(function (s) { var t = s.t || 'أخرى'; if (!byT[t]) { byT[t] = []; order.push(t); } byT[t].push(s); });
+      order.sort(function (a, b) { return byT[b].length - byT[a].length; });
+      var h = '<div style="margin-top:12px;border-top:1px solid #2b4462;padding-top:10px"><div style="font-weight:900;font-size:13.5px;color:#7fe0a3;margin-bottom:6px">الخدمات (' + list.length.toLocaleString('ar-EG') + ')</div>';
+      order.forEach(function (t) {
+        var arr = byT[t];
+        var areas = arr.filter(function (s) { return s.a; }).map(function (s) { return Math.round(s.a).toLocaleString('ar-EG') + ' م²'; });
+        h += '<div style="font-size:12.5px;color:#e8eef7;margin-bottom:4px"><b style="color:#f2e3ac">' + esc(t) + ' (' + arr.length.toLocaleString('ar-EG') + ')</b>' + (areas.length ? ': ' + areas.join(' — ') : '') + '</div>';
+      });
+      return h + '</div>';
+    };
     function showZone(hit) {
       pmClearPlotView();
       clearTimeout(fitT); sel = null; spotZ = hit.n; stopSat(); try { divSync(hit.n); } catch (e) { }
@@ -982,6 +1003,12 @@ draw(); } catch (e) { } };
       var _sub = hit.s || '';
       if (_sub && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_sub) && (window.__pmNoGeom === hit.n || !pmHasGeom(hit.n))) _sub = '';
       if (_sub) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_sub) + '</div>';
+      /* v411: كارت «الخدمات» جوه كارت المجاورة — الخدمات الداخلية بالنوع والعدد ومساحة كل واحدة (طلب المالك ١١ ديسمبر) */
+      (function () {
+        var _sv = window.pmSvcFor ? window.pmSvcFor(hit.n) : null;
+        if (_sv && _sv.length) { h += window.pmSvcHTML(_sv); return; }
+        if (window.pmSvcLoad && !_sv) window.pmSvcLoad().then(function () { if (spotZ === hit.n) { try { showZone(hit); } catch (e) { } } });
+      })();
       if (false && hit.u) h += '';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
       h += '<div style="font-size:11.5px;color:#93a7c2;margin-top:6px">اضغط على أي ' + (pmBldg(hit.n, cls) ? 'عمارة' : 'قطعة') + ' جوه المنطقة لتفاصيلها</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>';
