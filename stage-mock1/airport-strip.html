@@ -105,7 +105,7 @@ cv.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-d
 cv.addEventListener('pointerup',function(e){drag=null;});
 cv.addEventListener('click',function(e){ if(moved)return; var r=cv.getBoundingClientRect(); var u=hit(e.clientX-r.left,e.clientY-r.top); if(u){window.__sel=u.n;card(u);draw();} });
 cv.addEventListener('wheel',function(e){e.preventDefault();var r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,z=size();var mx=(sx-z[0]/2)/v.s+v.x,my=(sy-z[1]/2)/v.s+v.y;v.s*=e.deltaY<0?1.2:1/1.2;v.s=Math.max(0.05,Math.min(30,v.s));v.x=mx-(sx-z[0]/2)/v.s;v.y=my-(sy-z[1]/2)/v.s;draw();},{passive:false});
-fetch('airport-strip.json?v=1').then(function(r){return r.json();}).then(function(d){
+fetch('airport-strip.json?v=4').then(function(r){return r.json();}).then(function(d){
   D=d; var c=cen({P:D.units.reduce(function(a,u){return a.concat(u.P);},[])});
   lon0=c[0]; lat0=c[1]; kx=111320*Math.cos(lat0*Math.PI/180); ky=110540;
   var named=D.units.filter(function(u){return u.nm;}).length;
