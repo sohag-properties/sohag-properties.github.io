@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شريط المطار التجاري — الوحدات المرقّمة</title>
+<style>
+body{margin:0;background:#0b1626;color:#e8eef7;font-family:Cairo,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+h1{font-size:18px;color:#e6c36a;margin:6px 0 2px}
+.sub{font-size:12.5px;color:#94a3b8;margin-bottom:8px}
+#cv{width:100%;height:640px;display:block;border-radius:12px;background:#0e1b2e;touch-action:none}
+#card{margin-top:10px;padding:12px;border-radius:12px;border:1px solid #c9a24a55;background:#122740;min-height:64px;font-size:13.5px}
+#card b{color:#e6c36a}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+th,td{border-bottom:1px solid #1e3350;padding:6px 5px;text-align:right}
+th{color:#e6c36a;position:sticky;top:0;background:#0b1626}
+tr.miss td{color:#fca5a5}
+.n{color:#ffe9a8;font-weight:900}
+</style></head><body>
+<div class="wrap">
+<h1>شريط المطار التجاري — الوحدات المرقّمة</h1>
+<div class="sub" id="sub">تحميل…</div>
+<canvas id="cv"></canvas>
+<div id="card">اضغط على أي وحدة على الخريطة تشوف رقمها واسمها ومساحتها وقسمها.</div>
+<div style="overflow:auto;max-height:520px;margin-top:10px"><table id="tb"><thead><tr><th>الوحدة</th><th>الاسم</th><th>النشاط</th><th>القسم</th><th>المساحة م²</th><th>البيانات</th></tr></thead><tbody></tbody></table></div>
+</div>
+<script>
+var D=null, cv=document.getElementById('cv'), ctx=cv.getContext('2d'), dpr=Math.min(devicePixelRatio||1,2);
+var lon0=0, lat0=0, kx=1, ky=110540, v={x:0,y:0,s:1};
+function corr(lat,lon){var cc=Math.cos(lat*Math.PI/180);return [-2.37/111320, 8.25/(111320*cc)];}
+function px(lat,lon){var c=corr(lat,lon);return [(lon+c[1]-lon0)*kx, -(lat+c[0]-lat0)*ky];}
+function size(){var w=cv.clientWidth,h=cv.clientHeight;var W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}return [w,h];}
+function toS(m){var z=size();return [(m[0]-v.x)*v.s+z[0]/2,(m[1]-v.y)*v.s+z[1]/2];}
+function cen(u){var sx=0,sy=0;u.P.forEach(function(p){sx+=p[0];sy+=p[1];});return [sx/u.P.length,sy/u.P.length];}
+var tiles={};
+function tile(z,x,y){var k=z+'/'+x+'/'+y;if(tiles[k])return tiles[k];var im=new Image();im.crossOrigin='anonymous';im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;im.onload=function(){draw();};tiles[k]=im;return im;}
+function draw(){
+  var z=size(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,z[0],z[1]);
+  ctx.fillStyle='#0e1b2e'; ctx.fillRect(0,0,z[0],z[1]);
+  var x0=v.x-z[0]/2/v.s,x1=v.x+z[0]/2/v.s,y0=v.y-z[1]/2/v.s,y1=v.y+z[1]/2/v.s;
+  var lonA=x0/kx+lon0, lonB=x1/kx+lon0, latA=lat0-y1/ky, latB=lat0-y0/ky, latC=(latA+latB)/2;
+  var Z=Math.round(Math.log2(156543.03392*Math.cos(latC*Math.PI/180)*v.s)); Z=Math.max(11,Math.min(18,Z));
+  var n=Math.pow(2,Z), TX0=Math.max(0,Math.floor((lonA+180)/360*n)),TX1=Math.min(n-1,Math.floor((lonB+180)/360*n));
+  function mcy(la){var r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;}
+  var TY0=Math.max(0,Math.floor(mcy(latB))),TY1=Math.min(n-1,Math.floor(mcy(latA)));
+  for(var ix=TX0;ix<=TX1;ix++)for(var iy=TY0;iy<=TY1;iy++){
+    var im=tile(Z,ix,iy); if(!im.complete||!im.naturalWidth) continue;
+    var lonw=ix/n*360-180,lone=(ix+1)/n*360-180;
+    var latN=Math.atan(Math.sinh(Math.PI*(1-2*iy/n)))*180/Math.PI, latS=Math.atan(Math.sinh(Math.PI*(1-2*(iy+1)/n)))*180/Math.PI;
+    var p0=toS([(lonw-lon0)*kx,-(latN-lat0)*ky]),p1=toS([(lone-lon0)*kx,-(latS-lat0)*ky]);
+    ctx.drawImage(im,p0[0],p0[1],p1[0]-p0[0]+0.5,p1[1]-p0[1]+0.5);
+  }
+  if(!D) return;
+  D.units.forEach(function(u){
+    var hot=(window.__sel===u.n);
+    ctx.beginPath();
+    for(var i=0;i<u.P.length;i++){var q=toS(px(u.P[i][1],u.P[i][0])); if(i)ctx.lineTo(q[0],q[1]); else ctx.moveTo(q[0],q[1]);}
+    ctx.closePath();
+    ctx.fillStyle=hot?'rgba(255,122,26,.55)':'rgba(230,195,106,.14)'; ctx.fill();
+    ctx.strokeStyle=hot?'#ffd479':'rgba(230,195,106,.85)'; ctx.lineWidth=hot?2.6:1.2; ctx.stroke();
+  });
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  D.units.forEach(function(u){
+    var c=cen(u), p=toS(px(c[1],c[0]));
+    ctx.font='900 '+(v.s>1.2?14:11)+'px Cairo,sans-serif';
+    ctx.lineWidth=4; ctx.strokeStyle='#0b1626'; ctx.strokeText(u.n,p[0],p[1]);
+    ctx.fillStyle=(window.__sel===u.n)?'#ffd479':'#ffe9a8'; ctx.fillText(u.n,p[0],p[1]);
+    if(u.nm && v.s>2.2){ ctx.font='800 10px Cairo,sans-serif'; ctx.lineWidth=3; ctx.strokeStyle='#0b1626'; ctx.strokeText(u.nm,p[0],p[1]+13); ctx.fillStyle='#fff'; ctx.fillText(u.nm,p[0],p[1]+13); }
+  });
+}
+function fit(){
+  var bx0=1e12,bx1=-1e12,by0=1e12,by1=-1e12;
+  D.units.forEach(function(u){u.P.forEach(function(p){var q=px(p[1],p[0]);bx0=Math.min(bx0,q[0]);bx1=Math.max(bx1,q[0]);by0=Math.min(by0,q[1]);by1=Math.max(by1,q[1]);});});
+  var z=size(); v.x=(bx0+bx1)/2; v.y=(by0+by1)/2; v.s=Math.min(z[0]/(bx1-bx0+30),z[1]/(by1-by0+30));
+  draw();
+}
+function card(u){
+  var ar=function(x){return Number(x).toLocaleString('ar-EG');};
+  var h='<div style="font-size:15px"><b>شريط المطار التجاري — وحدة '+ar(u.n)+'</b></div>';
+  if(u.nm) h+='<div style="font-size:14px;font-weight:900;margin-top:3px">'+u.nm+'</div>';
+  if(u.act) h+='<div style="font-size:13px;color:#cbd5e1;margin-top:2px">النشاط: '+u.act+'</div>';
+  if(u.sec) h+='<div style="font-size:13px;color:#f2e3ac;margin-top:2px">القسم: '+u.sec+'</div>';
+  h+='<div style="font-size:13px;margin-top:2px">المساحة: '+ar(u.a)+' م²</div>';
+  if(u.also) h+='<div style="font-size:12px;color:#94a3b8;margin-top:4px">المضلع ده شايل كمان رقم '+u.also.join(' و ')+'</div>';
+  document.getElementById('card').innerHTML=h;
+}
+function hit(sx,sy){
+  var z=size(),mx=(sx-z[0]/2)/v.s+v.x,my=(sy-z[1]/2)/v.s+v.y;
+  for(var k=0;k<D.units.length;k++){var u=D.units[k],P=u.P,ins=false;
+    for(var a=0,b=P.length-1;a<P.length;b=a++){var pa=px(P[a][1],P[a][0]),pb=px(P[b][1],P[b][0]);
+      if((pa[1]>my)!==(pb[1]>my)&&mx<(pb[0]-pa[0])*(my-pa[1])/((pb[1]-pa[1])||1e-12)+pa[0])ins=!ins;}
+    if(ins)return u;}
+  return null;
+}
+var drag=null,moved=false;
+cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,vx:v.x,vy:v.y};moved=false;});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;v.x=drag.vx-dx/v.s;v.y=drag.vy-dy/v.s;draw();});
+cv.addEventListener('pointerup',function(e){drag=null;});
+cv.addEventListener('click',function(e){ if(moved)return; var r=cv.getBoundingClientRect(); var u=hit(e.clientX-r.left,e.clientY-r.top); if(u){window.__sel=u.n;card(u);draw();} });
+cv.addEventListener('wheel',function(e){e.preventDefault();var r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,z=size();var mx=(sx-z[0]/2)/v.s+v.x,my=(sy-z[1]/2)/v.s+v.y;v.s*=e.deltaY<0?1.2:1/1.2;v.s=Math.max(0.05,Math.min(30,v.s));v.x=mx-(sx-z[0]/2)/v.s;v.y=my-(sy-z[1]/2)/v.s;draw();},{passive:false});
+fetch('airport-strip.json?v=1').then(function(r){return r.json();}).then(function(d){
+  D=d; var c=cen({P:D.units.reduce(function(a,u){return a.concat(u.P);},[])});
+  lon0=c[0]; lat0=c[1]; kx=111320*Math.cos(lat0*Math.PI/180); ky=110540;
+  var named=D.units.filter(function(u){return u.nm;}).length;
+  document.getElementById('sub').textContent='الوحدات في المرجع: '+D.units.length+' مضلع — أرقام ١ لـ ٨٢ — منها '+named+' ليها اسم، والباقي مساحة وقسم بس.';
+  var tb=document.querySelector('#tb tbody');
+  tb.innerHTML=D.units.map(function(u){
+    return '<tr><td class="n">'+u.n+'</td><td>'+(u.nm||'—')+'</td><td>'+(u.act||'')+'</td><td>'+(u.sec||'')+'</td><td>'+Number(u.a).toLocaleString('ar-EG')+'</td><td>'+(u.nm?'كامل':'ناقص اسم')+'</td></tr>';
+  }).join('')+D.missing.map(function(m){return '<tr class="miss"><td class="n">'+m.n+'</td><td colspan="5">'+m.why+'</td></tr>';}).join('');
+  fit();
+});
+window.addEventListener('resize',function(){draw();});
+</script></body></html>
