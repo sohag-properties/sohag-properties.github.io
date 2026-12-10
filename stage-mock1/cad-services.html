@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خدمات المدينة — نسخة تجريبية من رسم الكاد</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--bg:#0b1626;--card:#12233a;--bd:#23405f;--gold:#c9a24a;--txt:#e8eef7;--mut:#9fb0c7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Tahoma,sans-serif}
+  header{padding:12px 14px 6px}
+  h1{font-size:18px;margin:0;color:#e6c36a}
+  .sub{font-size:12px;color:var(--mut);margin:4px 0 0;line-height:1.6}
+  .bar{display:flex;gap:8px;padding:8px 14px}
+  .bar select,.bar input{flex:1;padding:13px;border-radius:10px;font-size:15px;background:#10203a;color:var(--txt);border:1px solid #2b4462}
+  .stats{padding:0 14px;font-size:12px;color:var(--mut)}
+  #map{height:44vh;margin:8px 14px 0;border-radius:14px;border:1px solid var(--bd);overflow:hidden}
+  #card{margin:8px 14px 0;padding:10px;border:1px solid var(--gold);border-radius:12px;font-size:13px;line-height:1.7;background:var(--bg);display:none}
+  #card b{color:#e6c36a}
+  #list{padding:10px 14px 24px;max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;justify-content:space-between;padding:13px 10px;border-radius:10px;font-size:14px;background:var(--card);border:1px solid var(--bd);cursor:pointer}
+  .row small{color:var(--mut)}
+  .more{text-align:center;color:var(--mut);font-size:12px;padding:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>خدمات المدينة — من رسم الكاد</h1>
+  <p class="sub">كل خدمة بمساحتها ومضلعها من الرسم. دي نسخة تجريبية مش اللايف.</p>
+</header>
+
+<div class="bar">
+  <select id="ty"><option value="">كل الأنواع</option></select>
+  <input id="q" placeholder="دور على اسم" inputmode="search">
+</div>
+<div class="stats" id="stats">…</div>
+<div id="map"></div>
+<div id="card"></div>
+<div id="list"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var ALL = [], VIEW = [], LIMIT = 200;
+var map = L.map('map', {zoomControl:true}).setView([26.42, 31.67], 13);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'}).addTo(map);
+var layer = null;
+
+function draw(s){
+  if (layer) { map.removeLayer(layer); layer = null; }
+  if (!s || !s.poly || !s.poly.length) return;
+  layer = L.polygon(s.poly, {color:'#7fe0a3', weight:2, fillOpacity:0.35}).addTo(map);
+  map.fitBounds(layer.getBounds(), {padding:[20,20], maxZoom:18});
+  var c = document.getElementById('card');
+  c.style.display = 'block';
+  c.innerHTML = '<b>' + esc(s.name) + '</b> · ' + esc(s.type) +
+    '<br>المساحة من الرسم: ' + (s.area ? s.area + ' م²' : '—') +
+    '<br>' + s.center[0].toFixed(6) + ' , ' + s.center[1].toFixed(6) +
+    '<br><small style="color:#9fb0c7">الطبقة في الرسم: ' + esc(s.layer || '—') + '</small>';
+}
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function render(){
+  var host = document.getElementById('list');
+  var rows = VIEW.slice(0, LIMIT);
+  host.innerHTML = rows.map(function(s, i){
+    return '<div class="row" data-i="' + VIEW.indexOf(s) + '"><span>' + esc(s.name) + '</span><small>' + esc(s.type) + ' · ' + (s.area ? s.area + ' م²' : '—') + '</small></div>';
+  }).join('') + (VIEW.length > LIMIT ? '<div class="more">ظهر أول ' + LIMIT + ' من ' + VIEW.length + ' — استخدم البحث أو الفلتر</div>' : '');
+  document.getElementById('stats').textContent = 'المعروض: ' + VIEW.length + ' من ' + ALL.length + ' خدمة';
+  Array.prototype.forEach.call(host.querySelectorAll('.row'), function(el){
+    el.onclick = function(){ draw(VIEW[+el.getAttribute('data-i')]); };
+  });
+}
+
+function filter(){
+  var t = document.getElementById('ty').value, q = document.getElementById('q').value.trim();
+  VIEW = ALL.filter(function(s){ return (!t || s.type === t) && (!q || String(s.name).indexOf(q) >= 0); });
+  render();
+}
+
+fetch('cad-services.json').then(function(r){ return r.json(); }).then(function(d){
+  ALL = d || [];
+  var types = {}; ALL.forEach(function(s){ types[s.type] = 1; });
+  var sel = document.getElementById('ty');
+  Object.keys(types).sort().forEach(function(t){ var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
+  if (ALL.length) { var b = []; ALL.forEach(function(s){ s.poly.forEach(function(p){ b.push(p); }); }); map.fitBounds(L.latLngBounds(b).pad(0.02)); }
+  filter();
+}).catch(function(e){
+  document.getElementById('stats').textContent = 'مش قادر أحمّل بيانات الخدمات: ' + e.message;
+});
+document.getElementById('ty').onchange = filter;
+document.getElementById('q').oninput = filter;
+</script>
+</body>
+</html>
