@@ -52,6 +52,18 @@
       var zo = ((D && D.z) || []).map(function (r) { return { n: r[0], s: null, a: r[1], u: r[2], m: r[3] || null }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
       zo.forEach(function (z) { if (z.m && z.m.length && !bldg[z.n]) bldg[z.n] = z.m.length; }); /* v320: عدد العمارات من أرقام الكاد لو الطبقة مش مسمّية البند */
+      /* v322: أرقام عمارات المناطق اللي مش مسجّلة في الداتا — من ملف الكاد الثابت (citymap/soc-areas.json).
+         القومي فقط: ١٣ عمارة أرقام ١–١٣ (قرار ١٠ ديسمبر — القاهرة سجلها القديم ٨٦ متعارض مع ٢١ في الداتا، وإسكان الشباب ملهاش سجل). */
+      var _socP = fetch('citymap/soc-areas.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        try {
+          var ONLY = { 'عمارات الإسكان القومي - الحي الأول': 1 };
+          Object.keys(j || {}).forEach(function (zn) {
+            if (!ONLY[zn] || bldg[zn]) return;
+            var _n = (j[zn] || []).length;
+            if (_n) { bldg[zn] = _n; if (!zo.some(function (z) { return z.n === zn && z.m && z.m.length; })) { var _zz = zo.filter(function (z) { return z.n === zn; })[0]; if (_zz) _zz.m = (j[zn] || []).map(function (e) { return Number(e[0]); }); } }
+          });
+        } catch (eS) { }
+      }).catch(function () { });
       window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg;
       window.__premCMP = (D && D.c) || [];
       window.pmPts = window.pmPts || [];
@@ -68,7 +80,7 @@
       var _nbP = fetch('data/no-boundary.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var m = {}; ((j && j.nb) || []).forEach(function (k) { m[k] = 1; }); window.pmNoBoundary = m;
       }).catch(function () { window.pmNoBoundary = null; });
-      return Promise.all([_avgP, _nbP]).then(function () { return { zo: zo, bldg: bldg, hid: HN }; });
+      return Promise.all([_avgP, _nbP, _socP]).then(function () { return { zo: zo, bldg: bldg, hid: HN }; });
     }).catch(function (e) { window.__pmZL = null; throw e; });
     return window.__pmZL;
   }
