@@ -178,7 +178,21 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   var I = 'width:100%;padding:10px;border-radius:10px;border:1px solid #c9a24a66;background:#0b1626;color:#fff;margin:4px 0;font-size:14px';
   var B = 'background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-size:14px';
   var B2 = 'background:#1d3354;color:#e6c36a;font-weight:800;border:1px solid #c9a24a66;border-radius:12px;padding:9px 14px;cursor:pointer;font-size:13px';
-  function shell(inner, title) { var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; }
+  /* v406 (طلب المالك ١٠ ديسمبر ٩:١٤م): كل كارت لازم يكون فيه سطر «اضغط للدخول» — بيتضاف تلقائي لأي كارت ناقص */
+  function pmEnsureCTA(scope) {
+    try {
+      var cards = scope.querySelectorAll('.pmCat,.pmZCard');
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        if (/اضغط لل/.test(c.textContent)) continue;
+        var d = document.createElement('div');
+        d.className = 'pmCta';
+        d.textContent = '◀ اضغط للدخول';
+        (c.querySelector('.pmZBody') || c).appendChild(d);
+      }
+    } catch (e) { }
+  }
+  function shell(inner, title) { var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); }
   /* v358: أي رسالة خطأ إنجليزية تتحول لرسالة عربية واحدة + زرار محاولة */
   function pmAr(t) { t = String(t == null ? '' : t); if (/[A-Za-z]{3,}/.test(t) && !/[\u0600-\u06FF]/.test(t)) return 'تعذّر تحميل البيانات. جرّب تاني'; return t; }
   function msg(t, ok) { var e = document.getElementById('premMsg'); if (!e) return; e.style.color = ok ? '#6ee7b7' : '#fca5a5'; var _raw = String(t == null ? '' : t); var _en = /[A-Za-z]{3,}/.test(_raw) && !/[\u0600-\u06FF]/.test(_raw); if (ok) { e.textContent = _raw; return; } e.textContent = pmAr(_raw); if (_en) { var b = document.createElement('button'); b.textContent = 'حاول تاني'; b.style.cssText = 'margin-right:8px;background:#c9a24a;color:#0b1728;border:0;border-radius:8px;padding:3px 10px;font:800 11px Cairo,sans-serif;cursor:pointer'; b.onclick = function () { try { if (window.pmReg && window.__pmReg) { } } catch (x) { } location.reload(); }; e.appendChild(document.createTextNode(' ')); e.appendChild(b); } }
@@ -1403,6 +1417,7 @@ draw(); } catch (e) { } };
     '.pmRing2c{position:relative;width:56px;height:56px;margin:2px auto 9px;border-radius:50%;border:1.6px solid #e6c36a99;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #e6c36a55}' +
     '.pmRing2c::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid #e6c36a80;animation:pmRing2 2.2s ease-out infinite}' +
     '.pmRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #c9a24a33;border-radius:12px;background:#101f38;margin:8px 0;cursor:pointer;animation:pmIn .5s ease both}' +
+    '.pmCta{color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px}' +
     '.pmZCard{position:relative;margin:46px 0 10px;padding:38px 12px 13px;border:1px solid #c9a24a55;border-radius:16px;background:linear-gradient(160deg,#16294a,#0f1d33);cursor:pointer;animation:pmIn .5s ease both,pmFloat 6.5s ease-in-out infinite;text-align:center;overflow:visible}' +
     '.pmZMed{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;border:2px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -6px #000,0 0 14px #c9a24a40}' +
     '.pmZMed svg{width:26px;height:26px}' +
@@ -2775,7 +2790,7 @@ draw(); } catch (e) { } };
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=405 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
+   المصدر الوحيد: desc-geom.json?v=406 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
@@ -2802,14 +2817,14 @@ draw(); } catch (e) { } };
   };
   if (!window.PM_DESC_BLDG && !window.__pmBldgLoading) {
     window.__pmBldgLoading = 1;
-    fetch('desc-bldg.json?v=405').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-bldg.json?v=406').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC_BLDG = j || {}; window.__pmBldgLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmBldgLoading = 0; });
   }
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=405').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=406').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
