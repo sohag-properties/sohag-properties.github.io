@@ -1960,9 +1960,9 @@ draw(); } catch (e) { } };
     var ph2 = zo.filter(function (z) { return /^ابني بيتك - مرحلة ثانية$/.test(z.n); })[0];
     var bc = function (nm) { return (window.pmBldg && window.pmBldg[nm]) || 0; };
     var tot = ph1.reduce(function (s2, z) { return s2 + bc(z.n); }, 0);
-    var c1 = '<div class="pmZCard" style="animation-delay:.10s,.10s" onclick="pmHomesPhase()"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الأولى</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + ph1.length.toLocaleString('ar-EG') + ' تقسيمات: ' + ph1.map(function (z) { return z.n.split(' - ')[1]; }).join('، ') + (tot ? ' — ' + tot.toLocaleString('ar-EG') + ' منزل' : '') + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
-    var c2 = ph2 ? '<div class="pmZCard" style="animation-delay:.18s,.18s" onclick="premGoZone(' + zo.indexOf(ph2) + ',\'' + String(ph2.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الثانية</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">بلوك كامل بدون تقسيمات' + (bc(ph2.n) ? ' — ' + bc(ph2.n).toLocaleString('ar-EG') + ' منزل' : '') + (ph2.a ? ' — ' + Number(ph2.a).toLocaleString('ar-EG') + ' م²' : '') + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' : '';
-    var c3 = '<div class="pmZCard" style="animation-delay:.26s,.26s;opacity:.5"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">المرحلة الثالثة</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">قيد الاستلام — البيانات لسه مجتش</div></div></div>';
+    var c1 = '<div class="pmZCard" style="animation-delay:.10s,.10s" onclick="pmHomesPhase()"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">ابني بيتك مرحلة أولى</div><div style="font-size:11px;color:#93a7c2;margin-top:2px">' + ph1.length.toLocaleString('ar-EG') + ' تقسيمات: ' + ph1.map(function (z) { return z.n.split(' - ')[1]; }).join('، ') + (tot ? ' — ' + tot.toLocaleString('ar-EG') + ' منزل' : '') + '</div><div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">منازل وبيوت</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+    var c2 = ph2 ? '<div class="pmZCard" style="animation-delay:.18s,.18s" onclick="premGoZone(' + zo.indexOf(ph2) + ',\'' + String(ph2.n).replace(/'/g, '') + '\')"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">ابني بيتك مرحلة ثانية</div><div style="font-size:11px;color:#93a7c2;margin-top:2px">بلوك كامل بدون تقسيمات' + (bc(ph2.n) ? ' — ' + bc(ph2.n).toLocaleString('ar-EG') + ' منزل' : '') + (ph2.a ? ' — ' + Number(ph2.a).toLocaleString('ar-EG') + ' م²' : '') + '</div><div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">منازل وبيوت</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' : '';
+    var c3 = '<div class="pmZCard" style="animation-delay:.26s,.26s" onclick="void(0)"><div class="pmZMed">' + PM_CLASS.homes.ic + '</div><div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">ابني بيتك مرحلة ثالثة</div><div style="font-size:11px;color:#93a7c2;margin-top:2px">قيد الاستلام — البيانات لسه مجتش</div><div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">منازل وبيوت</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
     shell('<div style="' + C + '"><div style="font-weight:900">ابني بيتك</div><div style="font-size:12px;color:#cbd5e1">اختار المرحلة</div></div><div style="margin-top:8px"><div class="pmZGrid">' + c1 + c2 + c3 + '</div></div><div style="' + C + ';margin-top:8px"><button onclick="pmLandClassView(\'homes\')" style="' + B2 + ';width:100%">رجوع</button></div>', 'ابني بيتك');
   };
   window.pmHomesPhase = function () {
@@ -2790,7 +2790,7 @@ draw(); } catch (e) { } };
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=406 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
+   المصدر الوحيد: desc-geom.json?v=407 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
@@ -2817,14 +2817,14 @@ draw(); } catch (e) { } };
   };
   if (!window.PM_DESC_BLDG && !window.__pmBldgLoading) {
     window.__pmBldgLoading = 1;
-    fetch('desc-bldg.json?v=406').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-bldg.json?v=407').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC_BLDG = j || {}; window.__pmBldgLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmBldgLoading = 0; });
   }
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=406').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=407').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
