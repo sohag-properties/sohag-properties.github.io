@@ -857,6 +857,20 @@ draw(); } catch (e) { } };
       var r = Math.max(1.5, Math.min(5, v.s * 6)); if (bnd) { ctx.save(); if (spotZ) ctx.globalAlpha = 0.1; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.beginPath(); bnd.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
       var plotMode = !!sel, areaMode = !!(spotZ && !sel);
       ZZ.forEach(function (zz) { if (!divOK(zz.n)) return; if (areaMode && zz.n === spotZ) return; var lit = plotMode && zz.n === spotZ; ctx.save(); if (spotZ && !lit) ctx.globalAlpha = plotMode ? 0.07 : 0.22; ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); if (lit) { ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 18; ctx.fillStyle = zz.u ? 'rgba(255,122,26,0.30)' : 'rgba(230,195,106,0.28)'; } else { ctx.fillStyle = zz.u ? 'rgba(255,122,26,0.22)' : 'rgba(230,195,106,0.16)'; } ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = lit ? '#ffe9a8' : (zz.u ? '#ff7a1a' : '#e6c36a'); ctx.lineWidth = lit ? 3 : 1.5; if (zz.u) ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); });
+      /* v412: شريط المطار التجاري — مضلعات الوحدات المرقّمة فوق الخريطة */
+      if (ASTRIP && ASTRIP.units && v.s > 0.06) {
+        ASTRIP.units.forEach(function (u) {
+          var hot = (ASTRIPsel === u.n), P = u.P;
+          ctx.save(); ctx.beginPath();
+          for (var i = 0; i < P.length; i++) { var q = toS(px(P[i][1], P[i][0])); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+          ctx.closePath();
+          ctx.fillStyle = hot ? 'rgba(255,122,26,0.55)' : 'rgba(230,195,106,0.10)';
+          ctx.fill();
+          ctx.strokeStyle = hot ? '#ffd479' : 'rgba(230,195,106,0.60)';
+          ctx.lineWidth = hot ? 2.6 : 1;
+          ctx.stroke(); ctx.restore();
+        });
+      }
       if (v.s > 0.5 || areaMode) areas.forEach(function (a) { if (!divOK(a.name)) return; if (litAreas[a.name]) return; /* v26: الكاد هو المرجع — النقط القديمة (معايرة أقدم بانحراف ~٦م) تختفي حيث توجد خطوط الكاد */ ctx.fillStyle = a.c; ctx.globalAlpha = spotZ ? (a.name === spotZ ? 0.95 : (plotMode ? 0.07 : 0.22)) : 0.9; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }); }); /* v26: النقط تظهر فقط عند التقريب — خطوط الكاد هي الأساس */
       ctx.globalAlpha = 1;
       pts.forEach(function (q) { var p = toS(q.m); if (spotZ) ctx.globalAlpha = plotMode ? 0.1 : 0.22; ctx.fillStyle = '#fff'; ctx.strokeStyle = q.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); ctx.stroke(); });
@@ -893,6 +907,7 @@ draw(); } catch (e) { } };
       function label(txt, p, fs, col) { ctx.font = '800 ' + fs + 'px sans-serif'; var w = ctx.measureText(txt).width + 6, bx = [p[0] - w / 2, p[1] - fs / 2, p[0] + w / 2, p[1] + fs / 2]; if (bx[2] < 0 || bx[0] > z[0] || bx[3] < 0 || bx[1] > z[1]) return; for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) return; } boxes.push(bx); ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(txt, p[0], p[1]); ctx.fillStyle = col; ctx.fillText(txt, p[0], p[1]); }
       if (!spotZ) pts.forEach(function (q) { var p = toS(q.m); label(q.name, [p[0], p[1] - 14], 12, '#fff'); });
       ZZ.forEach(function (zz) { if (!divOK(zz.n)) return; if (spotZ && zz.n !== spotZ) return; label((zz.u ? '؟ ' : '') + zz.n, toS([zz.cx, zz.cy]), 11, '#e6c36a'); });
+      if (ASTRIP && ASTRIP.units && v.s > 0.35) ASTRIP.units.forEach(function (u) { var c = aStripC(u); label(String(u.n), toS(px(c[1], c[0])), ASTRIPsel === u.n ? 13 : 10, ASTRIPsel === u.n ? '#ffd479' : '#ffe9a8'); });
       sorted.forEach(function (a) { if (!divOK(a.name)) return; if (spotZ) { if (a.name !== spotZ) return; var dup = false; ZZ.forEach(function (zz) { if (zz.n === a.name) dup = true; }); if (dup) return; } label(a.name, toS([a.cx, a.cy]), 13, a.c); });
       if ((!window.SPMapGet && v.s > 0.9) || (areaMode && v.s > 0.5)) { areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; if (litAreas[a.name]) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
       
@@ -962,6 +977,44 @@ draw(); } catch (e) { } };
       });
       return h + '</div>';
     };
+    /* v412: شريط المطار التجاري — ٨٢ وحدة مرقّمة، كل وحدة بالرقم والاسم والمساحة والقسم (مصدر: مرجع الأوتوكاد) */
+    var ASTRIP = null, ASTRIPp = null, ASTRIPsel = null;
+    function aStripLoad() {
+      if (ASTRIP) return Promise.resolve(ASTRIP);
+      if (ASTRIPp) return ASTRIPp;
+      ASTRIPp = fetch('airport-strip.json?v=1').then(function (r) { return r.json(); }).then(function (d) { ASTRIP = d || null; drawSoon(); return ASTRIP; }).catch(function () { ASTRIP = null; return null; });
+      return ASTRIPp;
+    }
+    window.pmStripLoad = aStripLoad;
+    try { aStripLoad(); } catch (e) { }
+    function aStripC(u) { var sx = 0, sy = 0; u.P.forEach(function (p) { sx += p[0]; sy += p[1]; }); return [sx / u.P.length, sy / u.P.length]; }
+    window.pmStripAt = function (sx, sy) {
+      if (!ASTRIP || !ASTRIP.units) return null;
+      var z = size(), mx = (sx - z[0] / 2) / v.s + v.x, my = (sy - z[1] / 2) / v.s + v.y;
+      for (var i = 0; i < ASTRIP.units.length; i++) {
+        var u = ASTRIP.units[i], P = u.P, ins = false;
+        for (var a = 0, b = P.length - 1; a < P.length; b = a++) {
+          var pa = px(P[a][1], P[a][0]), pb = px(P[b][1], P[b][0]);
+          if ((pa[1] > my) !== (pb[1] > my) && mx < (pb[0] - pa[0]) * (my - pa[1]) / ((pb[1] - pa[1]) || 1e-12) + pa[0]) ins = !ins;
+        }
+        if (ins) return u;
+      }
+      return null;
+    };
+    window.pmStripShow = function (u) {
+      ASTRIPsel = u.n; spotZ = null; sel = null; window.__pmTarget = null;
+      var ar = function (x) { return Number(x).toLocaleString('ar-EG'); };
+      var h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">شريط المطار التجاري \u2014 وحدة ' + ar(u.n) + '</div>';
+      if (u.nm) h += '<div style="font-size:14px;color:#fff;font-weight:900;margin-top:3px">' + esc(u.nm) + '</div>';
+      if (u.act) h += '<div style="font-size:12.5px;color:#cbd5e1;margin-top:2px">النشاط: ' + esc(u.act) + '</div>';
+      if (u.sec) h += '<div style="font-size:12.5px;color:#f2e3ac;font-weight:800;margin-top:2px">القسم: ' + esc(u.sec) + '</div>';
+      h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">المساحة: ' + ar(u.a) + ' م²</div>';
+      if (u.also) h += '<div style="font-size:11.5px;color:#94a3b8;margin-top:4px">المضلع ده في المرجع شايل كمان رقم ' + u.also.join(' و ') + ' — مفيش ليه مضلع مستقل</div>';
+      h += '<button onclick="pmStripOff()" style="' + B2 + ';width:100%;margin-top:8px;padding:6px 8px">رجوع للخريطة</button>';
+      document.getElementById('mInfo').innerHTML = h;
+      draw();
+    };
+    window.pmStripOff = function () { ASTRIPsel = null; var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; draw(); };
     function showZone(hit) {
       pmClearPlotView();
       clearTimeout(fitT); sel = null; spotZ = hit.n; stopSat(); try { divSync(hit.n); } catch (e) { }
@@ -1008,6 +1061,11 @@ draw(); } catch (e) { } };
         var _sv = window.pmSvcFor ? window.pmSvcFor(hit.n) : null;
         if (_sv && _sv.length) { h += window.pmSvcHTML(_sv); return; }
         if (window.pmSvcLoad && !_sv) window.pmSvcLoad().then(function () { if (spotZ === hit.n) { try { showZone(hit); } catch (e) { } } });
+      /* v412: كارت شريط المطار — ٨٢ وحدة مرقّمة، والدخول لأي وحدة بالضغط عليها */
+      if (/^شريط المطار/.test(hit.n) && window.pmStripLoad) {
+        h += '<div style="margin-top:12px;border-top:1px solid #2b4462;padding-top:10px"><div style="font-weight:900;font-size:13.5px;color:#7fe0a3;margin-bottom:6px">وحدات الشريط</div><div style="font-size:12.5px;color:#e8eef7;line-height:1.6">الشريط متقسّم <b>٨٢ وحدة مرقّمة</b> في المرجع — كل وحدة ليها رقم واسم ومساحة وقسم. اضغط على أي وحدة على الخريطة تشوف بياناتها.</div><button onclick="pmStripFit()" style="' + B2 + ';width:100%;margin-top:8px;padding:7px 8px">افتح الشريط وأظهر الأرقام</button></div>';
+        window.pmStripLoad().then(function () { try { draw(); } catch (e) { } });
+      }
       })();
       if (false && hit.u) h += '';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
@@ -1015,12 +1073,19 @@ draw(); } catch (e) { } };
       var _dtop = document.getElementById('mDesc');
       if (_dtop) { _dtop.innerHTML = h; var _mi = document.getElementById('mInfo'); if (_mi) _mi.innerHTML = ''; } else { document.getElementById('mInfo').innerHTML = h; }
     }
+    window.pmStripFit = function () {
+      if (!ASTRIP || !ASTRIP.units) { window.pmStripLoad().then(function () { window.pmStripFit(); }); return; }
+      var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12;
+      ASTRIP.units.forEach(function (u) { u.P.forEach(function (p) { var q = px(p[1], p[0]); bx0 = Math.min(bx0, q[0]); bx1 = Math.max(bx1, q[0]); by0 = Math.min(by0, q[1]); by1 = Math.max(by1, q[1]); }); });
+      var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 40), zc[1] / (by1 - by0 + 40), 4);
+      ASTRIPsel = null; draw();
+    };
     window.premSpotOff = function () { spotZ = null; sel = null; setLock(null); fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
     /* v390 (ملاحظة مطور الخريطة ٩ ديسمبر): بحث فاشل لازم يمسح كارت وتظليل القطعة اللي قبله — من غير ما نحرّك الخريطة أو نفك قفل المنطقة */
     window.pmClearPlotCard = function () { /* v392: v390 كان بيمسح #mInfo بس — الكارت والتظليل بيفضلوا لأنهم معتمدين على __premSel و#mOv و#mCard */ try { pmClearPlotView(); } catch (e0) { } try { spotZ = null; sel = null; window.__pmTarget = null; draw(); } catch (e) { } var _d = document.getElementById('mDesc'); if (_d) _d.innerHTML = ''; var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
     function pmHull(P) { var p = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i; for (i = 0; i < p.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); } for (i = p.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); } lo.pop(); up.pop(); return lo.concat(up); }
         function zoomAt(f, sx, sy) { var z = size(), wx = (sx - z[0] / 2) / v.s + v.x, wy = (sy - z[1] / 2) / v.s + v.y; v.s = Math.max(0.02, Math.min(40, v.s * f)); v.x = wx - (sx - z[0] / 2) / v.s; v.y = wy - (sy - z[1] / 2) / v.s; draw(); }
-    window.premGesture(cv, { pan: function (dx, dy) { v.x -= dx / v.s; v.y -= dy / v.s; draw(); }, zoomAt: zoomAt, tap: function (x, y) { var n = nearest(x, y); if (n && (!spotZ || n.area === spotZ)) info(n); else if (!spotZ) zoneTap(x, y); } });
+    window.premGesture(cv, { pan: function (dx, dy) { v.x -= dx / v.s; v.y -= dy / v.s; draw(); }, zoomAt: zoomAt, tap: function (x, y) { var _su = (window.pmStripAt ? window.pmStripAt(x, y) : null); if (_su) { window.pmStripShow(_su); return; } var n = nearest(x, y); if (n && (!spotZ || n.area === spotZ)) info(n); else if (!spotZ) zoneTap(x, y); } });
     cv.onwheel = function (e) { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.offsetX, e.offsetY); };
     window.premMapZ = function (f) { var z = size(); zoomAt(f, z[0] / 2, z[1] / 2); };
     window.premMapFit = fit;
