@@ -1492,7 +1492,7 @@
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + '</div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="' + (_kn ? 'window.pmKenan()' : 'window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')') + '"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
@@ -1616,7 +1616,7 @@
       '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">اسحب لليسار أو اضغط النقط — اضغط أي صورة تشوفها بحجمها الكامل</div>' +
       '</div>' +
 
-      '<div style="' + C + ';margin-top:10px"><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>'
+      '<div style="' + C + ';margin-top:10px"><button onclick="window.pmCmpOpen(\'كنان\')" style="' + B + ';width:100%;margin-bottom:8px">الموقع والملاحة 📍</button><button onclick="pmBackBtn()" style="' + B2 + ';width:100%">رجوع للشركات</button></div>'
       , 'كمبوند كنان');
     setTimeout(function () {
       var s = document.getElementById('pmKSl'); if (!s) return;
