@@ -1898,7 +1898,7 @@ draw(); } catch (e) { } };
         var cnt = (window.pmBldg && window.pmBldg[h.zn]) ? '<div style="margin-top:6px;font-size:11px;font-weight:800;color:#e6c36a">' + window.pmBldg[h.zn].toLocaleString('ar-EG') + ' منزل</div>' : '';
         var onclick = zz ? 'premGoZone(' + zo.indexOf(zz) + ',\'' + h.zn + '\')' : 'void(0)';
         var _fph = zPhotoHead(h.zn);
-        return '<div class="pmZCard' + (_fph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + onclick + '">' + (_fph || '<div class="pmZMed">' + PM_CLASS.family.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:14.5px;color:#fff">' + h.t + '</div>' + cnt + '</div></div>';
+        return '<div class="pmZCard' + (_fph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's,' + (0.1 + i * 0.08).toFixed(2) + 's" onclick="' + onclick + '">' + (_fph || '<div class="pmZMed">' + PM_CLASS.family.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + h.t + '</div>' + cnt + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">منازل عائلي</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
       }).join('') + '</div>';
     }
     if (c === 'homes') {
@@ -1909,20 +1909,20 @@ draw(); } catch (e) { } };
       var _bc = function (nm) { return (window.pmBldg && window.pmBldg[nm]) || 0; };
       var _tot = ph1.reduce(function (s2, z) { return s2 + _bc(z.n); }, 0);
       var _d = ph1.length.toLocaleString('ar-EG') + ' تقسيمات' + (_tot ? ' — ' + _tot.toLocaleString('ar-EG') + ' منزل' : '') + (ph2 ? ' + المرحلة الثانية بلوك كامل' : '');
-      if (ph1.length || ph2) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmBnyView()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏠 ابني بيتك</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + _d + '</div></div>';
-      body += pmZoneRows('lands', zo, rest, false);
+      var _bny = (ph1.length || ph2) ? pmAggCard({ oc: 'pmBnyView()', ic: PM_CLASS.homes.ic, t: 'ابني بيتك', d2: _d, rt: 'منازل وبيوت' }) : '';
+      body += pmZoneRows('lands', zo, rest, false, false, _bny);
     } else if (c !== 'soc_homes' && c !== 'family') {
       /* staging: كارت مجمع منطقة 214 فدان يضم الشمالية/الوسطى/الجنوبية (طلب المالك ٣ ديسمبر ٤:١٨ص) */
       if (c === 'villas') {
         /* v353: قرار المالك ٩ ديسمبر ٤:٤٠ص — كروت فيلات مجاورات ٣،٦،٧،٨،٩،١٠ تتجمع في كارت واحد «فيلات المجاورات» والاختيار جواه */
         var _six = zones.filter(function (z) { return PM_VILLA_COPIES.indexOf(z.n) > -1; });
         var _restV = zones.filter(function (z) { return PM_VILLA_COPIES.indexOf(z.n) === -1; });
-        if (_six.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pmVillaMujView()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏡 فيلات المجاورات</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">مجاورات ٣، ٦، ٧، ٨، ٩، ١٠ — مميزة مرفقة — اضغط لاختيار المجاورة</div></div>';
-        body += pmZoneRows('lands', zo, _restV, false);
+        var _vMuj = _six.length ? pmAggCard({ oc: 'pmVillaMujView()', ic: PM_CLASS.villas_srv.ic, t: 'فيلات المجاورات', d2: 'مجاورات ٣، ٦، ٧، ٨، ٩، ١٠', cnt: _six.length.toLocaleString('ar-EG') + ' مجاورة', rt: 'مميزة مرفقة' }) : '';
+        body += pmZoneRows('lands', zo, _restV, false, false, _vMuj);
       } else if (c === 'villas_srv') {
         var f214 = zones.filter(function (z) { return /^214 فدان - /.test(z.n); });
-        if (f214.length) body += '<div class="pmCat" style="text-align:right;padding:14px" onclick="pm214View()"><div style="font-weight:900;font-size:15px;color:#f2e3ac">🏡 منطقة 214 فدان</div><div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + f214.length.toLocaleString('ar-EG') + ' مناطق: الشمالية، الوسطى، الجنوبية</div></div>';
-        body += pmZoneRows('lands', zo, zones.filter(function (z) { return !/^214 فدان - /.test(z.n); }), false);
+        var _f214 = f214.length ? pmAggCard({ oc: 'pm214View()', ic: PM_CLASS.villas_srv.ic, t: 'منطقة 214 فدان', d2: 'الشمالية، الوسطى، الجنوبية', cnt: f214.length.toLocaleString('ar-EG') + ' مناطق', rt: 'مميزة مرفقة' }) : '';
+        body += pmZoneRows('lands', zo, zones.filter(function (z) { return !/^214 فدان - /.test(z.n); }), false, false, _f214);
       } else {
         body += pmZoneRows('lands', zo, zones, false, c === 'soc_build');
       }
@@ -2000,13 +2000,25 @@ draw(); } catch (e) { } };
     return '<div class="pmZPh"><img src="' + esc(p[0]) + '" alt="' + esc(n) + '" loading="lazy">' +
       (p.length > 1 ? '<button type="button" class="pmZPhN" onclick="event.stopPropagation();pmGalList(window.__pmZP[\'' + q + '\'],\'صور ' + esc(q) + '\')">' + p.length + ' صور</button>' : '') + '</div>';
   }
-  function pmZoneRows(k, zo, rows, hdr, noSort) {
+  /* v405 (طلب المالك ١٠ ديسمبر ٩:١٠م): الكروت المجمّعة (فيلات المجاورات / ابني بيتك / منطقة 214 فدان)
+     كانت شريط عريض مختلف عن باقي الكروت — بقت بنفس شكل كارت المنطقة: أيقونة دائرية + عنوان + سطر + «اضغط للدخول». */
+  function pmAggCard(o) {
+    var dl = o.dl || '0.10';
+    return '<div class="pmZCard" style="animation-delay:' + dl + 's,' + dl + 's" onclick="' + o.oc + '">' +
+      '<div class="pmZMed">' + o.ic + '</div>' +
+      '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + o.t + '</div>' +
+      (o.d2 ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + o.d2 + '</div>' : '') +
+      (o.cnt ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + o.cnt + '</div>' : '') +
+      (o.rt ? '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + o.rt + '</div>' : '') +
+      '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>';
+  }
+  function pmZoneRows(k, zo, rows, hdr, noSort, pre) {
     var seen = {}; rows = rows.filter(function (z) { if (/بدون اسم/.test(z.n)) return false; if (pmLandClass(z.n) === 'hidden') return false; if (seen[z.n]) return false; seen[z.n] = 1; return true; });
     if (!noSort) rows = rows.slice().sort(function (a, b) { var ma = /^مجاورة (\d+)$/.exec(a.n || ''), mb = /^مجاورة (\d+)$/.exec(b.n || ''); var na = ma ? +ma[1] : 1e9, nb = mb ? +mb[1] : 1e9; if (na !== nb) return na - nb; return String(a.n).localeCompare(String(b.n), 'ar'); });
     /* staging: كارت صور ونماذج الإسكان الاجتماعي — بيستخدم شاشة النماذج الموجودة أصلاً في التطبيق (pmModels) بنفس صور المالك، وبيتحط تحت كارتي مجاورة ٣٦ (إسكان اجتماعي + البندق) */
     var PM_SOC_MODELS_CARD = '<div class="pmZCard" style="grid-column:1/-1;animation-delay:.2s,.2s" onclick="pmModels()">' + '<div class="pmZMed"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg></div>' + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">صور ونماذج الإسكان الاجتماعي</div>' + '<div style="font-size:11px;color:#93a7c2;margin-top:2px">صور المباني ورسومات النموذج</div>' + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للعرض</div></div></div>';
     var H = (hdr === false ? '' : '<div style="font-size:12px;color:#94a3b8;margin:4px 2px">' + (hdr || (rows.length + ' منطقة مسجلة في هذا القسم')) + '</div>');
-    return H + '<div class="pmZGrid">' + rows.map(function (z, i) {
+    return H + '<div class="pmZGrid">' + (pre || '') + rows.map(function (z, i) {
       var mm = /مجاورة (\d+)/.exec(z.n || ''), zn2 = mm ? +mm[1] : 0;
       var chip = '';
       var BCL = { housing: 'عمارة', soc_build: 'عمارة', family: 'منزل', soc_homes: 'منزل', homes: 'منزل', prem_housing: 'وحدة', investor: 'قطعة' };
@@ -2790,7 +2802,7 @@ draw(); } catch (e) { } };
   };
   if (!window.PM_DESC_BLDG && !window.__pmBldgLoading) {
     window.__pmBldgLoading = 1;
-    fetch('desc-bldg.json?v=404').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-bldg.json?v=405').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC_BLDG = j || {}; window.__pmBldgLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmBldgLoading = 0; });
