@@ -2253,9 +2253,10 @@ draw(); } catch (e) { } };
   }
   /* v413: الإحداثيات الحقيقية للملاحة — نفس تصحيح الخريطة (٨.٢٥ م شرق، ٢.٣٧ م جنوب) */
   function pmTrue(lat, lon) { var K0 = 111320, cc = Math.cos(lat * Math.PI / 180); return [lat - 2.37 / K0, lon + 8.25 / (K0 * cc)]; }
-  window.pmNavHTML = function (P) {
-    if (!P || P.length < 3) return '<div style="font-size:11px;color:#fca5a5;margin-top:4px;font-weight:800">ناقص إحداثيات</div>';
-    var c = pmPolyCentroid(P), t = pmTrue(c[0], c[1]);
+  window.pmNavHTML = function (P, pt) {
+    var c = (P && P.length >= 3) ? pmPolyCentroid(P) : (pt && pt.length === 2 ? [pt[0], pt[1]] : null);
+    if (!c) return '<div style="font-size:11px;color:#fca5a5;margin-top:4px;font-weight:800">ناقص إحداثيات</div>';
+    var t = pmTrue(c[0], c[1]);
     var la = t[0].toFixed(6), lo = t[1].toFixed(6);
     var u = 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
     return '<div style="font-size:10.5px;color:#93a7c2;margin-top:4px" dir="ltr">' + la + ' , ' + lo + '</div>'
@@ -2410,7 +2411,7 @@ draw(); } catch (e) { } };
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(p.pt ? [[p.pt[1], p.pt[0]]] : null) + '</div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(null, p.pt) + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
