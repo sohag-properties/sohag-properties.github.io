@@ -2618,7 +2618,7 @@ draw(); } catch (e) { } };
         var z = zo.filter(function (q) { return q.n === 'اراضي ' + nm; })[0] || zo.filter(function (q) { return q.n === nm; })[0];
         if (!z) return '';
         var cnt = (window.pmBldg || {})[nm] || 0;
-        var ar = z.a ? Math.round(z.a).toLocaleString('en-US') + ' م²' : '';
+        var ar = (isFinite(Number(z.a)) && Number(z.a) > 0) ? Math.round(Number(z.a)).toLocaleString('ar-EG') + ' م²' : ''; /* v321: z.a ممكن يكون نص ملاحظة مش رقم — كان بيطبع NaN م² */
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + nm + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">تقسيم ' + k + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cnt.toLocaleString('en-US') + ' قطعة' + (ar ? ' — ' + ar : '') + '</div></div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + cards + '</div>';
