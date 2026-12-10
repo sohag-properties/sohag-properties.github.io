@@ -38,7 +38,7 @@
 <body>
 <header>
   <h1>خدمات المدينة — من رسم الكاد</h1>
-  <p class="sub">تصنيف ← حي ← عناصر. المساحات والمضالع من الرسم. نسخة تجريبية مش اللايف.</p>
+  <p class="sub">المجاورات ← خدمات كل مجاورة، أو تصنيف ← حي ← عناصر. المساحات والمضالع من الرسم. نسخة تجريبية مش اللايف.</p>
 </header>
 
 <div class="crumb" id="crumb"></div>
@@ -58,8 +58,7 @@ var layer = null;
 
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function zoneOf(s){ return s.zone || NONE; }
-function isGeneric(s){ return (FREQ[s.name] || 0) >= 3; }
-function title(s){ return isGeneric(s) ? (s.type + ' — ' + zoneOf(s)) : s.name; }
+function title(s){ return s.name; }
 
 function draw(s){
   if (layer) { map.removeLayer(layer); layer = null; }
@@ -79,7 +78,7 @@ function draw(s){
 
 function crumb(){
   var h = '<button onclick="go(1)">التصنيفات</button>';
-  if (LV.lvl >= 2) h += '<span>›</span><b>' + esc(LV.type) + '</b>';
+  if (LV.lvl >= 2) h += '<span>›</span><b>' + esc(LV.type === '__ZONES__' ? 'المجاورات' : LV.type) + '</b>';
   if (LV.lvl >= 3) h += '<span>›</span><b>' + esc(LV.zone) + '</b>';
   document.getElementById('crumb').innerHTML = h;
 }
@@ -98,13 +97,26 @@ function render(){
     ALL.forEach(function(s){ var t = s.type || 'أخرى'; (by[t] = by[t] || []).push(s); });
     var keys = Object.keys(by).sort(function(a,b){ return by[b].length - by[a].length; });
     if (q) keys = keys.filter(function(k){ return k.indexOf(q) >= 0; });
-    host.innerHTML = '<div class="grid">' + keys.map(function(k){
+    var _zc = '<div class="cat" style="border-color:#7fe0a3" onclick="go(2,\'__ZONES__\')"><div class="nm">المجاورات</div><div class="ct">' + ALL.length + ' خدمة</div><div class="zn2">ادخل المجاورة تشوف كل خدماتها</div></div>';
+    host.innerHTML = '<div class="grid">' + _zc + keys.map(function(k){
       var zs = {}; by[k].forEach(function(s){ zs[zoneOf(s)] = 1; });
       return '<div class="cat" onclick="go(2,\'' + esc(k).replace(/'/g, "\\'") + '\')">' +
         '<div class="nm">' + esc(k) + '</div><div class="ct">' + by[k].length + ' عنصر</div>' +
         '<div class="zn2">' + Object.keys(zs).length + ' حي</div></div>';
     }).join('') + '</div>';
     stats.textContent = keys.length + ' تصنيف · ' + ALL.length + ' عنصر في الإجمالي';
+    return;
+  }
+  if (LV.lvl === 2 && LV.type === '__ZONES__'){
+    var zc2 = {};
+    ALL.forEach(function(s){ var z = zoneOf(s); zc2[z] = (zc2[z] || 0) + 1; });
+    var zk = Object.keys(zc2).sort(function(a,b){ if (a === NONE) return 1; if (b === NONE) return -1; return zc2[b] - zc2[a]; });
+    if (q) zk = zk.filter(function(k){ return k.indexOf(q) >= 0; });
+    host.innerHTML = '<div class="grid">' + zk.map(function(k){
+      return '<div class="cat" onclick="go(3,\'__ZONES__\',\'' + esc(k).replace(/'/g, "\\'") + '\')">' +
+        '<div class="nm">' + esc(k) + '</div><div class="ct">' + zc2[k] + ' خدمة</div></div>';
+    }).join('') + '</div>';
+    stats.textContent = zk.length + ' مجاورة · ' + ALL.length + ' خدمة في الإجمالي';
     return;
   }
   if (LV.lvl === 2){
@@ -122,7 +134,8 @@ function render(){
     stats.textContent = LV.type + ': ' + items.length + ' عنصر في ' + keys.length + ' حي';
     return;
   }
-  var rows = ALL.filter(function(s){ return (s.type || 'أخرى') === LV.type && zoneOf(s) === LV.zone; });
+  var rows = ALL.filter(function(s){ return (LV.type === '__ZONES__' ? true : (s.type || 'أخرى') === LV.type) && zoneOf(s) === LV.zone; });
+  if (LV.type === '__ZONES__') rows.sort(function(a,b){ return (a.type||'').localeCompare(b.type||''); });
   if (q) rows = rows.filter(function(s){ return String(s.name).indexOf(q) >= 0 || zoneOf(s).indexOf(q) >= 0; });
   var show = rows.slice(0, LIMIT);
   host.innerHTML = show.map(function(s){
@@ -131,7 +144,7 @@ function render(){
       '<span class="zn">' + esc(zoneOf(s)) + '</span></span>' +
       '<small>' + esc(s.type) + ' · ' + (s.area ? s.area + ' م²' : '—') + '</small></div>';
   }).join('') + (rows.length > LIMIT ? '<div class="more">ظهر أول ' + LIMIT + ' من ' + rows.length + '</div>' : '');
-  stats.textContent = LV.zone + ' · ' + LV.type + ': ' + rows.length + ' عنصر';
+  stats.textContent = LV.zone + (LV.type === '__ZONES__' ? ': ' : ' · ' + LV.type + ': ') + rows.length + ' خدمة';
   Array.prototype.forEach.call(host.querySelectorAll('.row'), function(el){
     el.onclick = function(){ draw(ALL[+el.getAttribute('data-i')]); };
   });
