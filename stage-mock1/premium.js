@@ -654,17 +654,24 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       if (l.p && l.p.length) areas.push({ name: l.n, sec: sec.n, sub: sub.n, c: zcol(l.n, sec.n, sub.n, PAL[i % PAL.length]), p: l.p });
       else if (l.pt) pts.push({ name: l.n, sec: sec.n, c: PAL[i % PAL.length], lat: l.pt[0], lon: l.pt[1] });
     }); }); });
-    /* stage v402 (طلب المالك ١٠ ديسمبر ٢٠٢٦): إحداثيات القطع تاخد من رسم الكاد (cadfix.js) بدل الإحداثيات القديمة في الداتا.
+    /* stage v403 (طلب المالك ١٠ ديسمبر ٢٠٢٦): إحداثيات القطع تاخد من رسم الكاد (cadfix.js) بدل الإحداثيات القديمة في الداتا.
        تغيير الإحداثيات بس — p[1]=خط العرض، p[2]=خط الطول، والمساحة p[3] لو كانت فاضية. أي رقم مش في الرسم بيفضل زي ما هو. */
     try {
       var CF_ = window.CADFIX || null;
-      if (CF_) areas.forEach(function (a) {
-        var f_ = CF_[a.name]; if (!f_) return;
-        a.p.forEach(function (q) {
-          var v_ = f_[String(q[0])];
-          if (v_) { q[1] = v_[0]; q[2] = v_[1]; if (v_[2] && !q[3]) q[3] = v_[2]; }
+      if (CF_) {
+        var _nk = function (x) { return String(x || '').replace(/\s*[—–-]\s*\d+\s*$/, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\s+/g, ' ').trim(); };
+        var _cfIdx = {}; Object.keys(CF_).forEach(function (k) { _cfIdx[_nk(k)] = CF_[k]; });
+        var _hit = 0, _all = 0;
+        areas.forEach(function (a) {
+          var f_ = CF_[a.name] || _cfIdx[_nk(a.name)]; if (!f_) return;
+          a.p.forEach(function (q) {
+            _all++;
+            var v_ = f_[String(q[0])];
+            if (v_) { q[1] = v_[0]; q[2] = v_[1]; if (v_[2] && !q[3]) q[3] = v_[2]; _hit++; }
+          });
         });
-      });
+        try { console.log('CADFIX applied ' + _hit + ' / ' + _all + ' plots'); } catch (e2) { }
+      }
     } catch (e) { }
     /* مؤقتاً: المولات والخدمات وسوق الجملة مخفية من الخريطة والبحث (البيانات موجودة وما اتمسحتش) لحد ما قسم الخدمات داخل المدينة يتجهز */
     var AREAS_RAW = areas.slice(); /* v235: نسخة قبل الفلترة — صفحات العمارات (سكن اجتماعي) مش في areas فالبحث جواها كان بيقفز لمنطقة قطع */
