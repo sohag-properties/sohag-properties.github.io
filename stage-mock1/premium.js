@@ -78,6 +78,18 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     m: [26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],
     P: [[31.6674901,26.4413852],[31.6676242,26.4410481],[31.6689496,26.4408697],
         [31.6697934,26.4412174],[31.6691769,26.4418445],[31.6675784,26.4416802]] };
+  /* v391: أرقام عمارات الحي الأول — من كلام المالك ٩ ديسمبر (ترقيم متصل): القاهرة ١–٢١ وعثمان ٢٢–٤٩ */
+  window.PM_BLD_RNG = { 'عمارات القاهرة إسكان اجتماعي - الحي الأول': '١–٢١', 'عماير عثمان': '٢٢–٤٩' };
+  function pmAr(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pmBldRng(z) {
+    try {
+      if (z && z.m && z.m.length) {
+        var mn = Math.min.apply(null, z.m), mx = Math.max.apply(null, z.m);
+        return mn === mx ? pmAr(mn) : pmAr(mn) + '–' + pmAr(mx);
+      }
+      return (window.PM_BLD_RNG || {})[z && z.n] || '';
+    } catch (e) { return ''; }
+  }
   function pmShababAdd(list) {
     try {
       if (!list || !window.PM_SHABAB) return list;
@@ -2696,7 +2708,10 @@ draw(); } catch (e) { } };
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; /* المالك ٩ ديسمبر: إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة */ var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px"></div>'; mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; /* المالك ٩ ديسمبر: إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة */ var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px"></div>';
+          /* v391: عدد العمارات وأرقامها بعنوان واضح — أرقام العمارات معروفة مش «غير مؤكد» (مراجعة كروت ١٠ ديسمبر) */
+          try { var _bc2 = (window.pmBldg || {})[zd.n] || 0; if (_bc2) { var _rg = pmBldRng(zd); _h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:4px">عدد العمارات: ' + _bc2.toLocaleString('ar-EG') + (_rg ? ' — أرقام ' + _rg : '') + '</div>'; } } catch (e0) { }
+          mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
