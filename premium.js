@@ -48,8 +48,10 @@
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
     window.__pmZL = rpcR('prem_zones_light', { p_token: tok }, 10000, 2).then(function (D) {
       var HN = (D && D.h) || {};
-      var zo = ((D && D.z) || []).map(function (r) { return { n: r[0], s: r[1], a: r[2], u: r[3] }; }).filter(function (z) { return !HN[z.n]; });
+      /* v320: الرد [الاسم، المساحة، الملاحظة، أرقام العمارات] — كان مترتب غلط فالمساحة كانت بتقع في خانة الملاحظة وأرقام العمارات في خانة «غير مؤكد» */
+      var zo = ((D && D.z) || []).map(function (r) { return { n: r[0], s: null, a: r[1], u: r[2], m: r[3] || null }; }).filter(function (z) { return !HN[z.n]; });
       var bldg = (D && D.b) || {};
+      zo.forEach(function (z) { if (z.m && z.m.length && !bldg[z.n]) bldg[z.n] = z.m.length; }); /* v320: عدد العمارات من أرقام الكاد لو الطبقة مش مسمّية البند */
       window.pmZo = zo; window.pmBldg = bldg; window.pmCnt = bldg;
       window.__premCMP = (D && D.c) || [];
       window.pmPts = window.pmPts || [];
@@ -71,6 +73,15 @@
     return window.__pmZL;
   }
 
+  /* v320: أرقام عمارات الحي الأول — من كلام المالك ٩ ديسمبر (ترقيم متصل): القاهرة ١–٢١ وعثمان ٢٢–٤٩ */
+  var PM_BLD_RNG = { 'عمارات القاهرة إسكان اجتماعي - الحي الأول': '١–٢١', 'عماير عثمان': '٢٢–٤٩' };
+  function pmArNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pmBldRng(z) {
+    try {
+      if (z && z.m && z.m.length) { var mn = Math.min.apply(null, z.m), mx = Math.max.apply(null, z.m); return mn === mx ? pmArNum(mn) : pmArNum(mn) + '–' + pmArNum(mx); }
+      return PM_BLD_RNG[z && z.n] || '';
+    } catch (e) { return ''; }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function root() { var m = document.getElementById('premModal'); if (!m) { m = document.createElement('div'); m.id = 'premModal'; m.className = 'hidden'; m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1626;overflow:auto;direction:rtl;color:#fff;font-family:inherit'; document.body.appendChild(m); } return m; }
   var C = 'background:#13233b;border:1px solid #c9a24a55;border-radius:16px;padding:14px;margin:10px 0';
@@ -540,7 +551,8 @@
       /* v231: متوسط المساحة بيتحسب من مساحات القطع نفسها (مجموع ÷ عدد) — مش مستني مساحة المنطقة اللي مش موجودة في الداتا */
       if (_ba && !pmBldg(hit.n, cls) && _ba.p.length) { var _as = 0, _an = 0; _ba.p.forEach(function (q) { if (q[3]) { _as += +q[3]; _an++; } }); if (_an) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(_as / _an).toLocaleString('ar-EG') + ' م²</div>'; }
       if (_ba) { var fr = {}, ars = []; _ba.p.forEach(function (q) { if (q[3]) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع'; if (ars.length > 6 && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; else if (ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 0 }); }).join(' — ') + ' م²</div>'; }
-      if (hit.a && !pmBldg(hit.n, cls)) h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(hit.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>';
+      /* v320: المالك ٩ ديسمبر — إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة؛ وعدد العمارات وأرقامها بعنوان واضح بدل «غير مؤكد» */
+      try { var _bc = (window.pmBldg || {})[hit.n] || 0; if (pmBldg(hit.n, cls) && _bc) { var _rg = pmBldRng(hit); h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _bc.toLocaleString('ar-EG') + (_rg ? ' — أرقام ' + _rg : '') + '</div>'; } } catch (eB) { }
       if (hit.s) h += '<div style="font-size:12px;color:#cbd5e1">' + esc(hit.s) + '</div>';
       if (hit.u) h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(hit.u) + '</div>';
       if (pmModelArea(hit.n) && cls !== 'soc_build' && cls !== 'housing') h += '<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:#f2e3ac;margin-bottom:6px">نماذج الاسكان المتوسط والاجتماعي</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">' + PM_GALLERY.housing_models.imgs.map(function (u) { return '<img src="' + u + '" onclick="pmZoom(\'' + u + '\',\'نماذج الاسكان المتوسط والاجتماعي\')" style="height:110px;border-radius:10px;border:1px solid #c9a24a77;flex:none" alt="">'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8">اسحب لمشاهدة كل النماذج — اضغط للتكبير</div></div>';
@@ -1911,7 +1923,7 @@
         clearInterval(iv);
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
-        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; if (zd.a && pmLandClass(zd.n) !== 'soc_build' && !/عمارة|عمارات|عماير/.test(zd.n)) _h += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">مساحة المنطقة: ' + Number(zd.a).toLocaleString('ar-EG', { maximumFractionDigits: 0 }) + ' م²</div>'; if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
+        else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); try { window.premLockName(zd.n); window.premZoomPoly(zd.P || []); setTimeout(function () { window.premZoomPoly(zd.P || []); }, 700); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; try { var _bc2 = (window.pmBldg || {})[zd.n] || 0; if (_bc2) { var _rg2 = pmBldRng(zd); _h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _bc2.toLocaleString('ar-EG') + (_rg2 ? ' — أرقام ' + _rg2 : '') + '</div>'; } } catch (eB2) { } /* v320: مساحة المنطقة الإجمالية اتشالت بقرار المالك ٩ ديسمبر */ if (zd.s) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(zd.s) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px">غير مؤكد: ' + esc(zd.u) + '</div>'; mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
   };
