@@ -52,7 +52,7 @@ ul{padding-right:18px;margin:6px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -83,7 +83,7 @@ async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_t
 /* ===== الترويسة والقوايم ===== */
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['المستخدمون','users'],['العملاء','clients'],['الصفقات','deals'],['الخطة المالية','finance']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['المستخدمون','users'],['العملاء','clients'],['الصفقات','deals'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='sales'?[['لوحة التحكم','dash'],['عملائي','clients'],['المشاريع','projects'],['الصفقات','deals'],['الخطة المالية','finance']]
     :[['لوحة التحكم','dash'],['الإشعارات','notes'],['صفقاتي','deals'],['المشاريع','projects'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
@@ -248,6 +248,26 @@ function body(){
   if(view==='notes'){ const n=D.notes||[];
     return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${e(x.at)})</span>
       ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
+  if(view==='daily'){
+    const r=RPT;
+    if(!r) return m+'<div class="card"><button onclick="loadReport()">اعمل تقرير النهارده</button></div>';
+    const txt='تقرير '+r.day+'\nعملاء جدد: '+r.new_clients+'\nتواصلات: '+r.contacts+'\nإشعارات للبروكرات: '+r.notes_sent+
+      '\nصفقات جديدة: '+r.new_deals+' (قيمة '+num(r.deals_value)+' ج.م)\nمحصّل: '+num(r.collected)+' ج.م'+
+      '\nمستخدمون جدد: '+r.new_users+' · بانتظار الموافقة: '+r.pending_users+'\nنواقص داتا مفتوحة: '+r.open_gaps+
+      '\n'+r.per_sales.map(x=>'- '+x.name+': تواصل '+x.contacts+' · عملاء '+x.new_clients+' · صفقات '+x.deals).join('\n');
+    return m+`<div class="kpi">
+      <div><span class="muted">عملاء جدد</span><b>${num(r.new_clients)}</b></div>
+      <div><span class="muted">تواصلات</span><b>${num(r.contacts)}</b></div>
+      <div><span class="muted">صفقات جديدة</span><b>${num(r.new_deals)}</b></div>
+      <div><span class="muted">قيمة جديدة</span><b>${cur(r.deals_value)}</b></div>
+      <div><span class="muted">محصّل</span><b>${cur(r.collected)}</b></div>
+      <div><span class="muted">نواقص داتا</span><b>${num(r.open_gaps)}</b></div></div>
+     <div class="card"><b>تقرير ${e(r.day)}</b><table><tr><th>السيلز</th><th>تواصل</th><th>عملاء جدد</th><th>صفقات</th></tr>
+      ${(r.per_sales||[]).map(x=>`<tr><td>${e(x.name)}</td><td>${num(x.contacts)}</td><td>${num(x.new_clients)}</td><td>${num(x.deals)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا يوجد سيلز</td></tr>'}</table>
+      <div class="row" style="margin-top:10px"><button onclick="loadReport()">تحديث</button><button class="alt" onclick="copyReport()">انسخ التقرير كنص</button></div>
+      <div class="muted" style="margin-top:8px">جاهز يتبعت واتساب للمالك أول ما رقمه يوصل — مش بيتبعت لحد دلوقتي.</div></div>
+     <div class="card"><b>نص التقرير</b><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${e(txt)}</pre></div>`;
+  }
   if(view==='finance') return m+financeScreen();
   if(view==='deals'){
     const canEdit=r==='admin'||r==='sales';
@@ -280,6 +300,8 @@ function saveDeal(){ call('aman_crm_deal_save',{p_id:null,p_project_id:Number(va
 function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
   const np=prompt('السعر',d.price); if(np===null)return; const npd=prompt('المدفوع',d.paid); if(npd===null)return;
   call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث الصفقة'); }
+async function loadReport(){ try{ RPT=await api('aman_crm_daily_report',{p_token:tok}); render(); }catch(err){ flash(err.message,true); } }
+function copyReport(){ const pre=document.querySelectorAll('pre'); if(pre.length){ navigator.clipboard.writeText(pre[0].textContent); flash('اتنسخ'); } }
 function pw(){ const o=prompt('كلمة المرور الحالية'); if(o===null)return; const n=prompt('كلمة المرور الجديدة (٦ حروف على الأقل)'); if(!n)return;
   call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }
 
