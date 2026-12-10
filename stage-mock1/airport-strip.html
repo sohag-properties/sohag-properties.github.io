@@ -19,7 +19,7 @@ tr.miss td{color:#fca5a5}
 <div class="wrap">
 <h1>شريط المطار التجاري — الوحدات المرقّمة</h1>
 <div class="sub" id="sub">تحميل…</div>
-<canvas id="cv"></canvas>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button onclick="zoomRange(1,14)" style="background:#16294a;color:#e6c36a;border:1px solid #c9a24a88;border-radius:10px;padding:6px 12px;cursor:pointer">وحدات ١–١٤</button><button onclick="zoomRange(15,30)" style="background:#16294a;color:#e6c36a;border:1px solid #c9a24a88;border-radius:10px;padding:6px 12px;cursor:pointer">١٥–٣٠</button><button onclick="zoomRange(31,50)" style="background:#16294a;color:#e6c36a;border:1px solid #c9a24a88;border-radius:10px;padding:6px 12px;cursor:pointer">٣١–٥٠</button><button onclick="zoomRange(51,66)" style="background:#16294a;color:#e6c36a;border:1px solid #c9a24a88;border-radius:10px;padding:6px 12px;cursor:pointer">٥١–٦٦</button><button onclick="zoomRange(67,82)" style="background:#16294a;color:#e6c36a;border:1px solid #c9a24a88;border-radius:10px;padding:6px 12px;cursor:pointer">٦٧–٨٢</button><button onclick="fit()" style="background:#16294a;color:#e6c36a;border:1px solid #c9a24a88;border-radius:10px;padding:6px 12px;cursor:pointer">الشريط كله</button></div><canvas id="cv"></canvas>
 <div id="card">اضغط على أي وحدة على الخريطة تشوف رقمها واسمها ومساحتها وقسمها.</div>
 <div style="overflow:auto;max-height:520px;margin-top:10px"><table id="tb"><thead><tr><th>الوحدة</th><th>الاسم</th><th>النشاط</th><th>القسم</th><th>المساحة م²</th><th>البيانات</th></tr></thead><tbody></tbody></table></div>
 </div>
@@ -60,12 +60,20 @@ function draw(){
   });
   ctx.textAlign='center'; ctx.textBaseline='middle';
   D.units.forEach(function(u){
+    var _w=(function(){var xs=u.P.map(function(p){return toS(px(p[1],p[0]))[0];});return Math.max.apply(null,xs)-Math.min.apply(null,xs);})();
+    if(_w<11 && window.__sel!==u.n) return;
     var c=cen(u), p=toS(px(c[1],c[0]));
     ctx.font='900 '+(v.s>1.2?14:11)+'px Cairo,sans-serif';
     ctx.lineWidth=4; ctx.strokeStyle='#0b1626'; ctx.strokeText(u.n,p[0],p[1]);
     ctx.fillStyle=(window.__sel===u.n)?'#ffd479':'#ffe9a8'; ctx.fillText(u.n,p[0],p[1]);
     if(u.nm && v.s>2.2){ ctx.font='800 10px Cairo,sans-serif'; ctx.lineWidth=3; ctx.strokeStyle='#0b1626'; ctx.strokeText(u.nm,p[0],p[1]+13); ctx.fillStyle='#fff'; ctx.fillText(u.nm,p[0],p[1]+13); }
   });
+}
+function zoomRange(a,b){
+  var bx0=1e12,bx1=-1e12,by0=1e12,by1=-1e12;
+  D.units.forEach(function(u){ if(u.n<a||u.n>b) return; u.P.forEach(function(p){var q=px(p[1],p[0]);bx0=Math.min(bx0,q[0]);bx1=Math.max(bx1,q[0]);by0=Math.min(by0,q[1]);by1=Math.max(by1,q[1]);});});
+  var z=size(); v.x=(bx0+bx1)/2; v.y=(by0+by1)/2; v.s=Math.min(z[0]/(bx1-bx0+20),z[1]/(by1-by0+20));
+  draw();
 }
 function fit(){
   var bx0=1e12,bx1=-1e12,by0=1e12,by1=-1e12;
@@ -106,7 +114,7 @@ fetch('airport-strip.json?v=1').then(function(r){return r.json();}).then(functio
   tb.innerHTML=D.units.map(function(u){
     return '<tr><td class="n">'+u.n+'</td><td>'+(u.nm||'—')+'</td><td>'+(u.act||'')+'</td><td>'+(u.sec||'')+'</td><td>'+Number(u.a).toLocaleString('ar-EG')+'</td><td>'+(u.nm?'كامل':'ناقص اسم')+'</td></tr>';
   }).join('')+D.missing.map(function(m){return '<tr class="miss"><td class="n">'+m.n+'</td><td colspan="5">'+m.why+'</td></tr>';}).join('');
-  fit();
+  zoomRange(1,14);
 });
 window.addEventListener('resize',function(){draw();});
 </script></body></html>
