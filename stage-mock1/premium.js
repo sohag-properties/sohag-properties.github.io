@@ -107,10 +107,11 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       if (list.some(function (z) { return z && z.n === window.PM_SHABAB.n; })) return list;
       /* v400 (قرار المدير ٣:٤٦م): الشكل والمضلع يفضلوا في الكود للمراجعة، بس ممنوع يظهروا للمستخدم
          لحد ما اللوكيشن يتأكد. __hidden بيوقف رسم الحدود على الخريطة، والسجل بيفضل موجود. */
-      var _sp = window.PM_SHABAB.P.map(function (q) { return q.slice(); });
-      _sp.__hidden = 1;
+      /* v401: الطريق اللي بيبني pmZo بيعيد نسخ السجلات، فعلامة على مصفوفة المضلع بتضيع.
+         الحل الثابت: السجل بيتحقن من غير هندسة خالص (P فاضية) — مفيش رسم ولا زوم للمنطقة،
+         والمضلع الحقيقي بيفضل محفوظ في window.PM_SHABAB.P لحد ما اللوكيشن يتأكد. */
       list.push({ n: window.PM_SHABAB.n, s: null, a: window.PM_SHABAB.a, u: null,
-                  m: window.PM_SHABAB.m.slice(), P: _sp });
+                  m: window.PM_SHABAB.m.slice(), P: [] });
       window.pmBldg = window.pmBldg || {};
       window.pmBldg[window.PM_SHABAB.n] = window.PM_SHABAB.m.length;
       window.__pmSocCounts = window.__pmSocCounts || {};
