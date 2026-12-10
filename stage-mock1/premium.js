@@ -2251,6 +2251,16 @@ draw(); } catch (e) { } };
     if (Math.abs(A) < 1e-9) return [la0, P[0][0]];
     return [(cy / (6 * A)) / ky, (cx / (6 * A)) / kx];
   }
+  /* v413: الإحداثيات الحقيقية للملاحة — نفس تصحيح الخريطة (٨.٢٥ م شرق، ٢.٣٧ م جنوب) */
+  function pmTrue(lat, lon) { var K0 = 111320, cc = Math.cos(lat * Math.PI / 180); return [lat - 2.37 / K0, lon + 8.25 / (K0 * cc)]; }
+  window.pmNavHTML = function (P) {
+    if (!P || P.length < 3) return '<div style="font-size:11px;color:#fca5a5;margin-top:4px;font-weight:800">ناقص إحداثيات</div>';
+    var c = pmPolyCentroid(P), t = pmTrue(c[0], c[1]);
+    var la = t[0].toFixed(6), lo = t[1].toFixed(6);
+    var u = 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
+    return '<div style="font-size:10.5px;color:#93a7c2;margin-top:4px" dir="ltr">' + la + ' , ' + lo + '</div>'
+      + '<button type="button" onclick="event.stopPropagation();window.open(&quot;' + u + '&quot;,&quot;_blank&quot;)" style="margin-top:6px;width:100%;background:linear-gradient(160deg,#e6c36a,#c9a24a);color:#0b1626;font-weight:900;border:0;border-radius:10px;padding:6px 8px;font-size:12px;cursor:pointer">الملاحة 📍</button>';
+  };
   window.pmCmpSvg = function (z) {
     var P = z.P, i, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
@@ -2301,6 +2311,7 @@ draw(); } catch (e) { } };
     var POLY = window.pmCmpPoly(raw);
     var CEN = POLY ? pmPolyCentroid(POLY.P) : null;
     var la = CEN ? CEN[0] : r.pt[0], lo = CEN ? CEN[1] : r.pt[1];
+    var _tt = pmTrue(la, lo); la = _tt[0]; lo = _tt[1];
     var mapUrl = 'https://maps.google.com/maps?q=' + la + ',' + lo + '&z=16&hl=ar&output=embed';
     var navUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
     var openUrl = 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + lo;
@@ -2395,11 +2406,11 @@ draw(); } catch (e) { } };
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
       var st = '';
       var _cph = zPhotoHead(z.n);
-      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + '</div></div>';
+      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + window.pmNavHTML(z.P) + '</div></div>';
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + '</div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(p.pt ? [[p.pt[1], p.pt[0]]] : null) + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
@@ -2663,7 +2674,7 @@ draw(); } catch (e) { } };
       var html = list.map(function (z, i) {
         var a = z.a ? (Math.round(z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
         var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
-        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div></div>';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div>' + window.pmNavHTML(z.P) + '</div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
