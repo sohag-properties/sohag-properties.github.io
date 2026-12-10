@@ -2253,8 +2253,17 @@ draw(); } catch (e) { } };
   }
   /* v413: الإحداثيات الحقيقية للملاحة — نفس تصحيح الخريطة (٨.٢٥ م شرق، ٢.٣٧ م جنوب) */
   function pmTrue(lat, lon) { var K0 = 111320, cc = Math.cos(lat * Math.PI / 180); return [lat - 2.37 / K0, lon + 8.25 / (K0 * cc)]; }
-  window.pmNavHTML = function (P, pt) {
+  /* v415: فهرس إحداثيات المناطق — الحمولة الخفيفة مش فيها مضلعات، فبنجيب مركز المنطقة من ملف صغير */
+  window.pmZonePts = null;
+  window.pmLoadZonePts = function () {
+    if (window.pmZonePts) return Promise.resolve(window.pmZonePts);
+    return fetch('zone-pts.json?v=1', { cache: 'force-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      window.pmZonePts = d || {}; return window.pmZonePts;
+    }).catch(function () { window.pmZonePts = {}; return window.pmZonePts; });
+  };
+  window.pmNavHTML = function (P, pt, nm) {
     var c = (P && P.length >= 3) ? pmPolyCentroid(P) : (pt && pt.length === 2 ? [pt[0], pt[1]] : null);
+    if (!c && nm && window.pmZonePts && window.pmZonePts[nm]) c = window.pmZonePts[nm];
     if (!c) return '<div style="font-size:11px;color:#fca5a5;margin-top:4px;font-weight:800">ناقص إحداثيات</div>';
     var t = pmTrue(c[0], c[1]);
     var la = t[0].toFixed(6), lo = t[1].toFixed(6);
@@ -2401,17 +2410,18 @@ draw(); } catch (e) { } };
     };
     pts = pts.filter(function (p) { var a = _pn(p.n); return !zones.some(function (z) { var b = _pn(z.n); return b.indexOf(a) > -1 || a.indexOf(b) > -1; }); });
     var _ps = {}; pts = pts.filter(function (p) { var a = _pn(p.n); if (_ps[a]) return false; _ps[a] = 1; return true; });
+    if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmCompoundsView(); } catch (e0) { } }); }
     function card(z, i, showDev) {
       var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
       var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(pmAreaOf(z)).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م² (من الـ AutoCAD)</div>' : '';
       var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
       var st = '';
       var _cph = zPhotoHead(z.n);
-      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + window.pmNavHTML(z.P) + '</div></div>';
+      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + window.pmNavHTML(z.P, null, z.n) + '</div></div>';
     }
     function ptCard(p, i, showDev) {
       var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(null, p.pt) + '</div>';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(null, p.pt, p.n) + '</div>';
     }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
@@ -2672,10 +2682,11 @@ draw(); } catch (e) { } };
     pmZonesLight().then(function (D) {
       var zo = (D && D.zo) || [], e = document.getElementById('pmZList'); if (!e) return;
       var list = pmMallZones(zo);
+      if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmMallsView(); } catch (e0) { } }); }
       var html = list.map(function (z, i) {
         var a = z.a ? (Math.round(z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
         var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
-        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div>' + window.pmNavHTML(z.P) + '</div>';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div>' + window.pmNavHTML(z.P, null, z.n) + '</div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
