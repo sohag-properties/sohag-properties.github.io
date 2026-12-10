@@ -80,12 +80,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         [31.6697934,26.4412174],[31.6691769,26.4418445],[31.6675784,26.4416802]] };
   /* v391: أرقام عمارات الحي الأول — من كلام المالك ٩ ديسمبر (ترقيم متصل): القاهرة ١–٢١ وعثمان ٢٢–٤٩ */
   window.PM_BLD_RNG = { 'عمارات القاهرة إسكان اجتماعي - الحي الأول': '١–٢١', 'عماير عثمان': '٢٢–٤٩' };
-  function pmAr(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pmArNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); } /* v391: اسم مختلف عن pmAr بتاع الرسائل (كان بيحصل تعارض */
   function pmBldRng(z) {
     try {
       if (z && z.m && z.m.length) {
         var mn = Math.min.apply(null, z.m), mx = Math.max.apply(null, z.m);
-        return mn === mx ? pmAr(mn) : pmAr(mn) + '–' + pmAr(mx);
+        return mn === mx ? pmArNum(mn) : pmArNum(mn) + '–' + pmArNum(mx);
       }
       return (window.PM_BLD_RNG || {})[z && z.n] || '';
     } catch (e) { return ''; }
