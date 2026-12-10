@@ -101,6 +101,9 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       window.pmBldg[window.PM_SHABAB.n] = window.PM_SHABAB.m.length;
       window.__pmSocCounts = window.__pmSocCounts || {};
       window.__pmSocCounts[window.PM_SHABAB.n] = window.PM_SHABAB.m.length;
+      /* v397: عدد العمارات في خريطة مستقلة — الكارت كان بيطلع «١» لأن pmBldg بيتبني من الحمولة وبيرجع يتصفّر بعد كده */
+      window.__pmCntOverride = window.__pmCntOverride || {};
+      window.__pmCntOverride[window.PM_SHABAB.n] = window.PM_SHABAB.m.length;
     } catch (e) { }
     return list;
   }
@@ -2711,7 +2714,7 @@ draw(); } catch (e) { } };
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } premMapFind(); window.premSnd('chime'); }
         else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; /* المالك ٩ ديسمبر: إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة */ var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px"></div>';
           /* v391: عدد العمارات وأرقامها بعنوان واضح — أرقام العمارات معروفة مش «غير مؤكد» (مراجعة كروت ١٠ ديسمبر) */
-          try { var _bc2 = (window.pmBldg || {})[zd.n] || 0; if (_bc2) { var _rg = pmBldRng(zd); _h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:4px">عدد العمارات: ' + _bc2.toLocaleString('ar-EG') + (_rg ? ' — أرقام ' + _rg : '') + '</div>'; } } catch (e0) { }
+          try { var _bc2 = (window.__pmCntOverride || {})[zd.n] || (window.pmBldg || {})[zd.n] || 0; if (_bc2) { var _rg = pmBldRng(zd); _h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:4px">عدد العمارات: ' + _bc2.toLocaleString('ar-EG') + (_rg ? ' — أرقام ' + _rg : '') + '</div>'; } } catch (e0) { }
           mi.innerHTML = _h; } } }
       } else if (tries > 40) { clearInterval(iv); }
     }, 250);
