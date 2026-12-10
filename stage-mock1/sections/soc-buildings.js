@@ -211,6 +211,10 @@
     return ready;
   }
 
+  /* v400: مساحات عندنا من كاد المالك نفسه — المنطقة اللي عندها رقم هنا مينفعش يطلع
+     عليها «المساحة مش مسجّلة في رسم الأوتوكاد». مفيش رقم غير اللي المالك بعته. */
+  var OWNER_AREA = { 'إسكان الشباب': 19847.386 };
+
   /* سطر الكارت: عدد + متوسط مساحة المبنى من الكاد + مساحة الوحدة لو مسجّلة */
   function cardLine(name) {
     var cfg = AREAS[name], rec = IDX[name];
@@ -223,7 +227,10 @@
     /* البادج تظهر بس لما مفيش مضلع ومفيش مساحة معروضة — مش لمجرد غياب stats */
     var hasPoly = (rec.polys || 0) > 0 || (rec.matched || 0) > 0;
     var hasArea = Object.keys(rec.nums || {}).length > 0;
-    if (!rec.stats && !hasPoly && !hasArea && !cfg.skip) bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
+    if (!rec.stats && !hasPoly && !hasArea && !cfg.skip) {
+      if (OWNER_AREA[name]) bits.push('المساحة من كاد المالك ' + OWNER_AREA[name].toLocaleString('ar-EG') + ' م²');
+      else bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
+    }
     if (cfg.skip) bits.push(cfg.skip);
     return bits.join(' · ');
   }
@@ -233,27 +240,29 @@
 
   /* كروت قسمي بس — أي نص بره الكروت دي مش بتاعي ومش بلمسه */
   var CARD_SEL = '.pmZCard,.pmCat,.pmSocArea,.pmSocOpen,.pmLandClassView,.pmZBody';
+  /* v400: مطابقة الاسم كانت بترجع أول مفتاح في الترتيب، فكارت «عمارات البندق مجاورة 36»
+     كان بياخد ليبل «البندق» بتاع «عماير البندق» (٣ عمارات ووحدة ٦٥) بدل بياناته (١٢ عمارة ووحدة ٧٥).
+     دلوقتي بنختار أطول نص مطابق. */
+  function matchArea(t) {
+    if (!t) return null;
+    var best = null, bestLen = 0, keys = Object.keys(AREAS);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], lb = AREAS[k].label || '';
+      if (t.indexOf(k) > -1 && k.length > bestLen) { best = k; bestLen = k.length; }
+      if (lb && t.indexOf(lb) > -1 && lb.length > bestLen) { best = k; bestLen = lb.length; }
+    }
+    return best;
+  }
   function areaOfCard(container) {
     if (!container) return null;
-    var t = container.textContent || '';
-    var keys = Object.keys(AREAS);
-    for (var i = 0; i < keys.length; i++) {
-      if (t.indexOf(keys[i]) > -1) return keys[i];
-    }
-    for (var j = 0; j < keys.length; j++) {
-      if (t.indexOf(AREAS[keys[j]].label) > -1) return keys[j];
-    }
-    return null;
+    return matchArea(container.textContent || '');
   }
 
   function nearestArea(el) {
     var node = el, hops = 0;
     while (node && hops < 12) {
-      var t = (node.textContent || '');
-      var keys = Object.keys(AREAS);
-      for (var i = 0; i < keys.length; i++) {
-        if (t.indexOf(keys[i]) > -1 || t.indexOf(AREAS[keys[i]].label) > -1) return keys[i];
-      }
+      var m2 = matchArea(node.textContent || '');
+      if (m2) return m2;
       node = node.parentElement; hops++;
     }
     return null;
@@ -276,10 +285,7 @@
       var c = cards[i];
       if (c.getAttribute('data-socb') === BUILD) continue;
       var txt = c.textContent || '';
-      var name = null, keys = Object.keys(AREAS);
-      for (var k = 0; k < keys.length; k++) {
-        if (txt.indexOf(keys[k]) > -1 || txt.indexOf(AREAS[keys[k]].label) > -1) { name = keys[k]; break; }
-      }
+      var name = matchArea(txt);
       if (!name) continue;
       var line = cardLine(name);
       if (!line) continue;
@@ -334,6 +340,7 @@
       if (val) txt = val.toLocaleString('ar-EG') + ' م²';
       else if (AREAS[name].skip) txt = 'مش محسوبة — ' + AREAS[name].skip;
       else if (rowHasArea(el, t)) txt = '—'; /* الكارت بيوري مساحة أصلاً: ممنوع بادج يناقضها */
+      else if (OWNER_AREA[name]) txt = 'المساحة من كاد المالك ' + OWNER_AREA[name].toLocaleString('ar-EG') + ' م²';
       else txt = 'المساحة مش مسجّلة في رسم الأوتوكاد';
       t.nodeValue = String(t.nodeValue).replace(BAD, txt);
       try { el.setAttribute('data-socb-fixed', '1'); } catch (e) { }
