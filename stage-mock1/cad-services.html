@@ -83,7 +83,7 @@ fetch('cad-services.json').then(function(r){ return r.json(); }).then(function(d
   var types = {}; ALL.forEach(function(s){ types[s.type] = 1; });
   var sel = document.getElementById('ty');
   Object.keys(types).sort().forEach(function(t){ var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
-  if (ALL.length) { var b = []; ALL.forEach(function(s){ s.poly.forEach(function(p){ b.push(p); }); }); map.fitBounds(L.latLngBounds(b).pad(0.02)); }
+  map.setView([26.42, 31.67], 13); /* منظر البداية على مدينة سوهاج الجديدة */
   filter();
 }).catch(function(e){
   document.getElementById('stats').textContent = 'مش قادر أحمّل بيانات الخدمات: ' + e.message;
