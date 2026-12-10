@@ -192,7 +192,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       }
     } catch (e) { }
   }
-  function shell(inner, title) { var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); }
+  function shell(inner, title) { var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); setTimeout(function () { try { pmEnsureCTA(m); } catch (e) { } }, 500); }
   /* v358: أي رسالة خطأ إنجليزية تتحول لرسالة عربية واحدة + زرار محاولة */
   function pmAr(t) { t = String(t == null ? '' : t); if (/[A-Za-z]{3,}/.test(t) && !/[\u0600-\u06FF]/.test(t)) return 'تعذّر تحميل البيانات. جرّب تاني'; return t; }
   function msg(t, ok) { var e = document.getElementById('premMsg'); if (!e) return; e.style.color = ok ? '#6ee7b7' : '#fca5a5'; var _raw = String(t == null ? '' : t); var _en = /[A-Za-z]{3,}/.test(_raw) && !/[\u0600-\u06FF]/.test(_raw); if (ok) { e.textContent = _raw; return; } e.textContent = pmAr(_raw); if (_en) { var b = document.createElement('button'); b.textContent = 'حاول تاني'; b.style.cssText = 'margin-right:8px;background:#c9a24a;color:#0b1728;border:0;border-radius:8px;padding:3px 10px;font:800 11px Cairo,sans-serif;cursor:pointer'; b.onclick = function () { try { if (window.pmReg && window.__pmReg) { } } catch (x) { } location.reload(); }; e.appendChild(document.createTextNode(' ')); e.appendChild(b); } }
@@ -2790,7 +2790,7 @@ draw(); } catch (e) { } };
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=408 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
+   المصدر الوحيد: desc-geom.json?v=409 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
@@ -2817,14 +2817,14 @@ draw(); } catch (e) { } };
   };
   if (!window.PM_DESC_BLDG && !window.__pmBldgLoading) {
     window.__pmBldgLoading = 1;
-    fetch('desc-bldg.json?v=407').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-bldg.json?v=409').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC_BLDG = j || {}; window.__pmBldgLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmBldgLoading = 0; });
   }
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=408').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=409').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
