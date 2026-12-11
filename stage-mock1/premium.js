@@ -2760,6 +2760,9 @@ draw(); } catch (e) { } };
   window.pmAreaName = function (n) {
     try {
       var s0 = String(n || ''), t = s0.replace(/^\s*(?:ا|أ|إ)راضي\s+/, '');
+      /* v420: أسماء المناطق في الداتا مختلفة عن أسماء المناطق في الخريطة — نوصّلهم ببعض */
+      if (s0 === 'وحدات سكنية مشروع ديارنا') return 'مشروع ديارنا';
+      if (t === 'بيت الوطن ارض المستقبل') return 'أرض المستقبل طرح بيت الوطن';
       if (t === s0) return s0;
       if ((window.pmBldg || {})[t]) return t;
       var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
@@ -2781,7 +2784,7 @@ draw(); } catch (e) { } };
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
-      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/)).filter(function (z) { return !/^فيلات/.test(z.n); }) }
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/).concat(N(/ارض المستقبل|أرض المستقبل/))).filter(function (z) { return !/^فيلات/.test(z.n); }) }
     ];
   }
   function pmLandCardHtml(c, i) {
@@ -2831,7 +2834,7 @@ draw(); } catch (e) { } };
       var cards = C0.zs.map(function (z, i) {
         var _zn = window.pmAreaName ? window.pmAreaName(z.n) : z.n;
         var cnt = (z.m && z.m.length) ? z.m.length : ((window.pmBldg && window.pmBldg[_zn]) ? window.pmBldg[_zn] : 0);
-        var soon = /أرض المستقبل/.test(z.n) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
+        var soon = (!cnt && /أرض المستقبل/.test(z.n)) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
         /* v309: مفيش سطر «٠ قطعة» — المنطقة اللي مالهاش قطع تتكتب بمساحتها بس */
         var cntTxt = cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : ''; /* المالك ٩ ديسمبر: ممنوع إجمالي مساحة المجاورة */
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
