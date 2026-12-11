@@ -415,7 +415,8 @@
         f.parentNode.appendChild(bar);
       } catch (e) { }
     }
-    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); } }
+    window.pmMallSearchToggle = function (nm) { try { var w = document.getElementById('mapWrap'); if (!w) return; var i = document.getElementById('mN'); var b = w.querySelector('button[onclick*="premMapFind"]'); var hide = /مول/.test(String(nm || '')); if (i) i.style.display = hide ? 'none' : ''; if (b) b.style.display = hide ? 'none' : ''; } catch (e) { } };
+    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; try { window.pmMallSearchToggle(nm); } catch (eM) { } if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); } }
     window.premAreaChg = function () { }; window.premLockName = function (nm) { setLock(nm); }; window.premZoomPoly = function (P) { try { var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; P.forEach(function (q) { var m = px(q[1], q[0]); bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); draw(); } catch (e) { } };
     function lockArea(nm) { setLock(nm); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
     function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
@@ -533,7 +534,7 @@
       if (!spotZ) pts.forEach(function (q) { var p = toS(q.m); label(q.name, [p[0], p[1] - 14], 12, '#fff'); });
       ZZ.forEach(function (zz) { if (!divOK(zz.n)) return; if (spotZ && zz.n !== spotZ) return; label((zz.u ? '؟ ' : '') + zz.n, toS([zz.cx, zz.cy]), 11, '#e6c36a'); });
       sorted.forEach(function (a) { if (!divOK(a.name)) return; if (spotZ) { if (a.name !== spotZ) return; var dup = false; ZZ.forEach(function (zz) { if (zz.n === a.name) dup = true; }); if (dup) return; } label(a.name, toS([a.cx, a.cy]), 13, a.c); });
-      if ((!window.SPMapGet && v.s > 0.9) || (areaMode && v.s > 0.5)) { areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; if (litAreas[a.name]) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
+      if ((!window.SPMapGet && v.s > 0.22) || (areaMode && v.s > 0.22)) { areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; if (litAreas[a.name]) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
       
       if (sel) { var p = toS(sel.m); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7); ctx.stroke(); }
     }
@@ -1677,7 +1678,7 @@
   var PM_GROUPS_TREE = [
     { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_IC.land },
     { k: 'g_home', t: 'المنازل', d: 'منازل وبيوت ومنازل الإسكان الاجتماعي', cls: ['homes', 'family', 'soc_homes', 'housing'], ic: PM_CLASS.homes.ic },
-    { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas', 'prem_housing'], ic: PM_CLASS.villas_srv.ic },
+    { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas'], ic: PM_CLASS.villas_srv.ic },
     { k: 'g_soc', t: 'وحدات الإسكان', d: 'الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
   ];
   function pmGroupCards(byC) {
@@ -1822,7 +1823,11 @@
      النتيجة كانت كارت البلوك يقول «٠ قطعة» والخريطة تطلع «مفيش مخطط مسجّل». الدالة بترجّع الاسم المطابق للمناطق. */
   window.pmAreaName = function (n) {
     try {
-      var s0 = String(n || ''), t = s0.replace(/^\s*(?:ا|أ|إ)راضي\s+/, '');
+      var s0 = String(n || '');
+      /* v325: أسماء الكروت في القوايم مش نفس أسماء المناطق في الخريطة */
+      if (s0 === 'وحدات سكنية مشروع ديارنا') return 'مشروع ديارنا';
+      if (s0 === 'بيت الوطن ارض المستقبل' || s0 === 'بيت الوطن أرض المستقبل') return 'أرض المستقبل طرح بيت الوطن';
+      var t = s0.replace(/^\s*(?:ا|أ|إ)راضي\s+/, '');
       if (t === s0) return s0;
       if ((window.pmBldg || {})[t]) return t;
       var A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
@@ -1844,7 +1849,7 @@
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
-      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/)).filter(function (z) { return !/^فيلات/.test(z.n); }) }
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/).concat(N(/ارض المستقبل|أرض المستقبل/))).filter(function (z) { return !/^فيلات/.test(z.n); }) }
     ];
   }
   function pmLandCardHtml(c, i) {
