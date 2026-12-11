@@ -912,6 +912,22 @@ draw(); } catch (e) { } };
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
       '<button onclick="premClose();try{switchTab(\'citymap\')}catch(e){}" style="' + B2 + ';width:100%">فتح مخطط المدينة (الخريطة العامة)</button><button onclick="pmBackBtn()" style="' + B2 + ';width:100%;margin-top:8px">رجوع</button>';
     window.__premAreasAll = areas; window.__premZO = (D && D.zo) || []; window.__premXF = (D && D.xf) || null;
+    /* v460 (بلاغ المراجع ١١ ديسمبر): الخريطة كانت بتطلع سودا في أول فتح — الكانفس بيتقاس وهو لسه ٠×٠ فيرسم على ولا حاجة.
+       بنراقب المقاس لحد ما الكونتينر ياخد مقاسه وبعدين نعيد الرسم مرة واحدة. و__mapDbg بقى موجود دايماً للتشخيص. */
+    try {
+      window.__mapDbg = window.__mapDbg || [];
+      window.__mapDbg.push('mapInit: ' + ((window.__premZO || []).length) + ' zone(s)');
+      (function _paintGuard(t) {
+        var c = document.getElementById('mC');
+        if (!c) { if (t < 25) setTimeout(function () { _paintGuard(t + 1); }, 120); return; }
+        var cw = c.clientWidth, ch = c.clientHeight;
+        if (cw < 40 || ch < 40) { if (t < 25) setTimeout(function () { _paintGuard(t + 1); }, 120); return; }
+        if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+          if (window.__mapDbg.length < 40) window.__mapDbg.push('repaint ' + cw + 'x' + ch);
+          try { fit(); } catch (e1) { try { draw(); } catch (e2) { } }
+        } else if (t === 0 && window.__mapDbg.length < 40) window.__mapDbg.push('paint ok ' + cw + 'x' + ch);
+      })(0);
+    } catch (eP) { }
     /* v314: «مفيش مخطط مسجل» كانت بتطلع لأي منطقة بتتفتح قبل ما حمولة الخريطة توصل (مثال المالك: منازل اجتماعي ٢ و٣)
        — بعد التحميل بنعيد حساب وجود الهندسة ونشيل العلم لو المضلع موجود */
     try {
@@ -1168,6 +1184,7 @@ draw(); } catch (e) { } };
     /* v429: القاعدة على تصنيف الكارت مش على الاسم — كل كارت في قسم المولات (مولات + تجاري/إداري مستقبلي) ملاحة بس،
        وأي كارت تاني (قطعة/عمارة/وحدة برقمها) بيفضل فيه البحث والتفاصيل زي ما هو. */
     window.pmMallSearchToggle = function (nm) { try { var _g = (window.pmGroupOf ? window.pmGroupOf(String(nm || '')) : ''); var _isMall = (_g === 'malls' || _g === 'malls_future'); var _n = document.getElementById('mN'); var _sb = document.querySelector('#mapWrap button[onclick="premMapFind()"]'); if (_n) _n.style.display = _isMall ? 'none' : ''; if (_sb) _sb.style.display = _isMall ? 'none' : ''; } catch (e) { } };
+    function _areaP2() { try { var a = (window.__premAreasAll || []).filter(function (x) { return x.name === spotZ; })[0]; return (a && a.p) ? a.p : []; } catch (e) { return []; } }
     function showZone(hit) {
       pmClearPlotView();
       try { window.pmMallSearchToggle(hit.n); } catch (eM) { }
@@ -1189,7 +1206,16 @@ draw(); } catch (e) { } };
       /* v458: عدد القطع من فهرس الكاد أولاً (المصدر المعتمد)، والمضلعات آخر حل — عدد المضلعات مش عدد قطع */
       var _cadCnt0 = (function () { try { var C = window.__pmCad; if (!C || !C.z) return 0; var _k = window.pmCadZoneKey(hit.n), _a = C.z[_k]; return (_a && _a.length) ? _a.length : 0; } catch (e) { return 0; } })();
       var _cnt = _cadCnt0 || (_ba ? _ba.p.length : (((window.__pmCntOverride || {})[hit.n]) || ((window.pmBldg || {})[hit.n]) || 0)); /* v399: نفس باج «عدد العمارات: ١» — الكارت التاني كان بيقرا pmBldg لوحده */
-      if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>'; }
+      if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>';
+        /* v460 (بلاغ المراجع ١١ ديسمبر): كارت «العائلي أول» (٦٦٠ قطعة) كان ناقصه سطر العدد والمتوسط لأنه مصنّف مباني.
+           بنكتب العدد من فهرس الكاد + المتوسط من مساحات الداتا لو موجودة، من غير أي رقم منطقة تانية. */
+        var _bcnt = _cadCnt0 || 0, _bavg = '';
+        if (_bcnt) {
+          var _bs = 0, _bn = 0; (_areaP2()).forEach(function (q) { if (q[3] && isFinite(+q[3]) && +q[3] > 0) { _bs += +q[3]; _bn++; } });
+          if (_bn >= 3 && _bn >= _bcnt * 0.5) _bavg = ' — متوسط المساحة: ' + Math.round(_bs / _bn).toLocaleString('ar-EG') + ' م²';
+          h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _bcnt.toLocaleString('ar-EG') + ' قطعة' + _bavg + '</div>';
+        }
+      }
       else if (_ba) {
         /* v401 (طلب المالك عبر المراجع ٩ ديسمبر): «عدد القطع: ١٥٤» جنب «قطعة 177» كان بيوهم بغلط.
            الهيدر بقى يقول «١٥٤ قطعة (أرقام ٢٤–١٧٧)» لأي منطقة أرقامها مش ١..عدد القطع. */
@@ -3109,6 +3135,10 @@ draw(); } catch (e) { } };
   window.premGoZone = function (zi, nm) {
       /* v257: نحسب الأول هل للمنطقة هندسة مسجّلة (كاد أو نقاط مسجلة أو حدود من pmZo) */
       window.__pmNoGeom = '';
+      /* v460 (بلاغ المراجع ١١ ديسمبر): الكارت كان بيسيب أرقام المنطقة اللي قبلها لحد ما الجديدة تحمّل («٤٤ قطعة» جوه كارت ٦٦٠).
+         بنمسح البانل فوراً ونكتب «بيتم التحميل» من غير أي رقم. */
+      try { var _mi0x = document.getElementById('mInfo'); if (_mi0x) _mi0x.innerHTML = '<div style="font-weight:900;color:#e6c36a;font-size:14px">بيتم تحميل بيانات المنطقة…</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">الأرقام بتظهر بعد ما البيانات توصل.</div>'; } catch (e0x) { }
+      try { var _c1x = document.getElementById('pmColdMsg'); if (_c1x) _c1x.remove(); } catch (e0y) { }
       var _nm0 = nm; try { if (window.pmAreaName) nm = window.pmAreaName(nm); } catch (e0) { }
       try {
         var _hasG = false, _A = (typeof AREAS_RAW !== 'undefined' && AREAS_RAW) || [];
