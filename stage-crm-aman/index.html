@@ -45,6 +45,7 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 @media(max-width:520px){.hide-sm{display:none}}
 body.dark b,body.dark strong{color:#eef1fb}
 body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
+.dtl{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* ===== الوضع الليلي: تغطية كاملة (١١-١٢-٢٠٢٦) ===== */
 html{background:var(--bg)}
 body.dark{color-scheme:dark}
@@ -354,7 +355,7 @@ function statsPage(){
       <div class="t" style="font-size:9px">${e(x.d.slice(8))}</div></div>`).join(''):'<div class="muted">مفيش زيارات في الفترة دي</div>';
   const roleRow=(k,lbl)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${lbl}</span><b>${num(br[k]||0)}</b></div>`;
   return `<div class="card"><b>تقرير الأرقام</b>
-      <div class="muted">من ${e(a.from)} إلى ${e(a.to)}</div>
+      <div class="muted">الفترة: من ${isoHTML(a.from)} إلى ${isoHTML(a.to)}</div>
       <div class="row" style="margin-top:10px"><input type="date" id="stf" value="${e(STF||a.from||'')}" style="flex:1"><input type="date" id="stt" value="${e(STT||a.to||'')}" style="flex:1">
         <button onclick="STF=val('stf');STT=val('stt');loadStats().then(render)">اعرض</button></div>
       <div class="row" style="margin-top:8px"><button class="alt sm" onclick="statsCsv()">تنزيل Excel (CSV)</button><button class="alt sm" onclick="window.print()">طباعة / PDF</button></div></div>
@@ -687,7 +688,7 @@ function myAttPage(){
       <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
     <div class="muted" style="margin-top:6px">الأزرار اليدوية للطوارئ بس (لو الموقع مش شغال).</div></div>
    <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
-     ${ds.map(x=>`<tr><td>${e(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+     ${ds.map(x=>`<tr><td>${dsp(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
    <div class="card"><b>مهمة خارج المكتب</b>
     <div class="muted">المهمة لازم موافقة المدير، والمعتمد بس بيتحسب وقت عمل.</div>
     <input id="mt" placeholder="سبب المهمة (مثال: زيارة موقع)">
@@ -695,12 +696,12 @@ function myAttPage(){
     <div class="row"><input id="ms" type="datetime-local" style="flex:1"><input id="me" type="datetime-local" style="flex:1"></div>
     <input id="mn" placeholder="ملاحظات (اختياري)">
     <button onclick="missionReq()">ابعت طلب المهمة</button>
-    ${(MSM&&MSM.rows||[]).length?`<div style="margin-top:10px">${(MSM.rows||[]).slice(0,5).map(x=>`<div class="muted">${e(x.d)} · ${e(x.from)}→${e(x.to)} · ${e(x.title)} ${x.status==='approved'?'<span class="tag">معتمدة</span>':x.status==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'}</div>`).join('')}</div>`:''}</div>
+    ${(MSM&&MSM.rows||[]).length?`<div style="margin-top:10px">${(MSM.rows||[]).slice(0,5).map(x=>`<div class="muted">${dsp(x.d)} · ${e(x.from)}→${e(x.to)} · ${e(x.title)} ${x.status==='approved'?'<span class="tag">معتمدة</span>':x.status==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'}</div>`).join('')}</div>`:''}</div>
    <div class="card"><b>طلب إجازة</b>
     <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
     <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
     <input id="lvr" placeholder="السبب (اختياري)"><button onclick="attLeave()">أرسل الطلب</button>
-    ${lvs.length?`<div style="margin-top:10px">${lvs.map(x=>`<div class="muted">${e(x.from)} → ${e(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'} ${lvStatus(x.status)}</div>`).join('')}</div>`:''}</div>`;
+    ${lvs.length?`<div style="margin-top:10px">${lvs.map(x=>`<div class="muted">${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'} ${lvStatus(x.status)}</div>`).join('')}</div>`:''}</div>`;
 }
 async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
 function attBoardPage(){
@@ -717,7 +718,7 @@ function attBoardPage(){
      <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+x.in_dist+' م من المكتب':''}</div>
      <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+x.last_dist+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش موظفين</div>'}
-   <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${e(x.from)} → ${e(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
+   <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
       <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
    <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
@@ -740,7 +741,7 @@ function attMonthPage(){
   const users=a.users||[];
   const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل التتبع</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
   return `<div class="card"><b>تقرير الحضور الشهري</b>
-    <div class="muted">مواعيد العمل: ${e(a.work_start)} – ${e(a.work_end)} · الشهر ${e(a.from)} إلى ${e(a.to)}</div>
+    <div class="muted">مواعيد العمل: ${e(a.work_start)} – ${e(a.work_end)} · الشهر من ${isoHTML(a.from)} إلى ${isoHTML(a.to)}</div>
     <div class="row" style="margin-top:10px"><input id="attm" type="month" value="${e((a.from||'2026-12-01').slice(0,7))}" style="flex:1">
       <button onclick="loadAttMonth().then(render)">اعرض</button></div></div>
    ${users.map(u=>`<div class="card">
@@ -792,16 +793,16 @@ function lateDecPage(){
     <div class="muted">لكل يوم متأخر: سماح أو خصم. القرار بيتسجل باسم صاحبه، ومايتغيّرش بعد كده إلا بصلاحية أعلى.</div>
     <div class="row" style="margin-top:10px"><input type="date" value="${e(a.date||'')}" onchange="setLDate(this.value)" style="flex:1">
       <button class="alt" onclick="loadLateDay().then(render)">تحديث</button></div>
-    <div class="muted" style="margin-top:8px">اليوم ${e(a.date||'')} · متأخرين <b>${num(rows.length)}</b> · إجمالي التأخير <b>${num(totalLate)}</b> دقيقة · لسه محتاج قرار <b>${num(open)}</b></div></div>
+    <div class="muted" style="margin-top:8px">اليوم ${dsp(a.date||'')} · متأخرين <b>${num(rows.length)}</b> · إجمالي التأخير <b>${num(totalLate)}</b> دقيقة · لسه محتاج قرار <b>${num(open)}</b></div></div>
    ${body}
    ${pend.length?`<div class="card"><b>مهام بانتظار الموافقة</b>${pend.map(x=>`<div style="margin:10px 0;border-bottom:1px solid #eee;padding-bottom:8px">
       <b>${e(x.user)}</b> · ${e(x.title)}${x.place?' · '+e(x.place):''}
-      <div class="muted">${e(x.d)} · ${e(x.from)}→${e(x.to)} · ${num(x.mins)} دقيقة${x.note?' · '+e(x.note):''}</div>
+      <div class="muted">${dsp(x.d)} · ${e(x.from)}→${e(x.to)} · ${num(x.mins)} دقيقة${x.note?' · '+e(x.note):''}</div>
       ${(MSP&&MSP.can_decide)?`<div class="row" style="margin-top:6px"><button class="ok sm" onclick="missionDecide(${x.id},true)">اعتماد</button>
         <button class="no sm" onclick="missionDecide(${x.id},false)">رفض</button></div>`:'<div class="muted">بانتظار قرار المدير</div>'}
     </div>`).join('')}</div>`:''}
    ${logs.length?`<div class="card"><b>سجل قرارات اليوم</b><table><tr><th>الموظف</th><th>القرار</th><th>بواسطة</th><th>الوقت</th></tr>
-     ${logs.map(l=>`<tr><td>${e(l.user||'')}</td><td>${l.decision==='forgive'?'سماح':'خصم '+num(l.deduct_min)+' د'}${l.action==='change'?' <span class="muted">(تعديل)</span>':''}</td><td>${e(l.actor||'')}</td><td>${e(l.at||'')}</td></tr>`).join('')}</table></div>`:''}`;
+     ${logs.map(l=>`<tr><td>${e(l.user||'')}</td><td>${l.decision==='forgive'?'سماح':'خصم '+num(l.deduct_min)+' د'}${l.action==='change'?' <span class="muted">(تعديل)</span>':''}</td><td>${e(l.actor||'')}</td><td>${dsp(l.at||'')}</td></tr>`).join('')}</table></div>`:''}`;
 }
 async function lateDecide(uid,dec){
   let dm=0;
@@ -827,7 +828,24 @@ function regPage(){
    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
 }
 async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
-function dtxt(s){ if(!s) return 'غير محدد'; try{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); const d=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
+const pad2=n=>String(n).padStart(2,'0');
+/* صيغة تاريخ واحدة في كل مكان: YYYY-MM-DD — والوقت YYYY-MM-DD HH:MM (بتوقيت الجهاز) */
+function dISO(s){ if(s===null||s===undefined||s==='') return ''; try{
+  if(s instanceof Date){ return s.getFullYear()+'-'+pad2(s.getMonth()+1)+'-'+pad2(s.getDate()); }
+  const t=String(s);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const d=new Date(t);
+  if(!isNaN(d)) return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m? m[1]+'-'+m[2]+'-'+m[3] : t;
+}catch(e){ return String(s); } }
+function dtISO(s){ if(s===null||s===undefined||s==='') return ''; try{ const d=new Date(s); if(isNaN(d)) return dISO(s); return dISO(d)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }catch(e){ return dISO(s); } }
+const todayISO=()=>dISO(new Date());
+function isoHTML(s){ return s? '<span class="dtl">'+dISO(s)+'</span>' : 'غير محدد'; }
+function dsp(s){ if(s===null||s===undefined||s==='') return ''; const t=String(s);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+t+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+dtISO(t)+'</span>';
+  return e(t); }
+function dtxt(s){ return s? '<span class="dtl">'+dISO(s)+'</span>' : 'غير محدد'; }
 function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function unitSched(u){
   const cnt=Number(u.inst_count)||0, amt=Number(u.inst_amount)||0, step=(u.inst_system==='semi')?6:3;
@@ -977,7 +995,7 @@ function clientCard(c){
      <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
      <option value="warm" ${c.seriousness==='warm'?'selected':''}>متردد</option>
      <option value="cold" ${c.seriousness==='cold'?'selected':''}>مش جاد</option></select>`:''}</div>
-   <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${e(l.at)}</span></li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
+   <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${dsp(l.at)}</span></li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
    ${canEdit?`<div class="row"><input id="log${c.id}" placeholder="سجّل تواصل جديد" style="flex:1;margin:0"><button class="sm" onclick="addLog(${c.id})">حفظ</button></div>`:''}
    ${canEdit&&brokers.length?`<div class="row" style="margin-top:8px">
      <select id="br${c.id}" style="flex:1;margin:0"><option value="">بروكر…</option>${brokers.map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
@@ -1189,7 +1207,7 @@ function body(){
   }
   if(view==='team') return m+teamPage(r);
   if(view==='notes'){ const n=D.notes||[];
-    return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${e(x.at)})</span>
+    return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${dsp(x.at)})</span>
       ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
   if(view==='daily'){
     const r=RPT;
@@ -1286,7 +1304,7 @@ function notifsPage(r){
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="markNotif(${n.id})">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(n.title)}</b>${n.body?`<div class="bd">${e(n.body)}</div>`:''}
-      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${e(String(n.created_at||'').slice(0,16).replace('T',' '))}${n.total_targets>1?` · اتقرأ من ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · اتقرأ من ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
@@ -1433,7 +1451,7 @@ function assistAnswer(q){
 }
 function assistReport(){
   const f=assistFacts();
-  const day=new Date().toLocaleDateString('ar-EG-u-nu-latn');
+  const day='\u2066'+todayISO()+'\u2069';
   return `تقرير أمان — ${day}\n`+
     `الوحدات: ${f.av} متاحة · ${f.rs} محجوزة · ${f.sd} تم البيع · ${f.na} غير متاحة\n`+
     `مبيعات الشهر: ${f.mDeals.length} عملية · ${num(f.mValue)} ج.م · محصّل ${num(f.collected)} ج.م\n`+
@@ -1572,7 +1590,7 @@ async function chatSend(){
   render();
   setTimeout(()=>{ const box=document.querySelector('.card div[style*="overflow-y"]'); if(box)box.scrollTop=box.scrollHeight; },50);
 }
-function fmtDT(s){ try{ const d=new Date(s); return d.toLocaleString('ar-EG-u-nu-latn',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(s||'').slice(0,16); } }
+function fmtDT(s){ const v=dtISO(s); return v? '\u2066'+v+'\u2069' : ''; }
 function apptPage(r){
   const rows=AP||[];
   const open=rows.filter(a=>a.status==='open');
