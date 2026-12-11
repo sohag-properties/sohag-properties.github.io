@@ -265,6 +265,11 @@ ul{padding-right:18px;margin:8px 0}
 body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
 main{padding-bottom:88px !important}
   .chatbox{max-height:calc(var(--vvh,100vh) - 330px);min-height:170px;overflow-y:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+  /* الشات بياخد الشاشة كلها تحت الهيدر: الهيدر ١٠٩px + الشريط السفلي ٦١px */
+  main.chatfull{padding-bottom:0 !important;height:calc(var(--vvh,100vh) - 170px);display:flex;flex-direction:column;box-sizing:border-box}
+  main.chatfull .chatcard{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:8px}
+  main.chatfull .chatbox{flex:1;max-height:none;min-height:0}
+  main.chatfull .chatbar{flex:0 0 auto}
   .chatbar{position:sticky;bottom:0;background:var(--card,#fff);padding-top:6px}
   input,textarea,select,button{scroll-margin-bottom:150px}
 
@@ -292,7 +297,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T221700Z-8077919">
+<meta name="aman-build" content="20261211T221826Z-96aab6c">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1777,7 +1782,7 @@ function chatPage(r){
   }
   const msgs=(MS||[]).slice().reverse();
   const title = CHAT.bc ? 'كل البروكر' : CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  return `<div class="card chatcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
     <div class="chatbox">
       ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
@@ -1930,7 +1935,8 @@ function render(){
   const navOpen=document.body.classList.contains('navopen');
   const navOld=navOpen?document.querySelector('nav'):null;
   const navTop=navOld?navOld.scrollTop:0;
-  $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
+  const isChat=(view==='chat'&&CHAT);
+  $('#app').innerHTML=header()+`<main class="${isChat?'chatfull':''}">${body()}</main>`+bottomBar();
   if(navOpen){ const nv=document.querySelector('nav'); if(nv) nv.scrollTop=navTop; }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
   enDigitsIn($('#app')); }
