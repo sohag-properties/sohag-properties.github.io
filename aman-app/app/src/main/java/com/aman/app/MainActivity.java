@@ -3,6 +3,7 @@ package com.aman.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -26,7 +27,11 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import android.webkit.JavascriptInterface;
 
 public class MainActivity extends Activity {
 
@@ -35,6 +40,60 @@ public class MainActivity extends Activity {
   private View splash;
   private View errorView;
   private boolean hadError = false;
+  private SharedPreferences sec;
+
+  /** تخزين آمن للتوكن (مشفّر بمفتاح في Android Keystore) */
+  private SharedPreferences secure() {
+    if (sec != null) return sec;
+    try {
+      MasterKey key = new MasterKey.Builder(this).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build();
+      sec = EncryptedSharedPreferences.create(this, "aman_secure", key,
+          EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+          EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM);
+    } catch (Exception e) {
+      sec = getSharedPreferences("aman", MODE_PRIVATE);
+    }
+    return sec;
+  }
+
+  public class Bridge {
+    @JavascriptInterface public String getToken() { return secure().getString("token", ""); }
+    @JavascriptInterface public void saveToken(String t) {
+      if (t == null || t.length() < 6) return;
+      secure().edit().putString("token", t).apply();
+      getSharedPreferences("aman", MODE_PRIVATE).edit().putString("token", t).apply();
+      try { startForegroundService(new Intent(MainActivity.this, NotifyService.class)); } catch (Exception e) { }
+    }
+    @JavascriptInterface public void logout() {
+      secure().edit().remove("token").apply();
+      getSharedPreferences("aman", MODE_PRIVATE).edit().remove("token").apply();
+    }
+  }
+
+  /** زر الرجوع: يرجع جوه الشاشات الأول، ولو على الرئيسية بيسأل قبل الخروج */
+  @Override
+  public void onBackPressed() {
+    if (web == null) { super.onBackPressed(); return; }
+    web.evaluateJavascript("(function(){try{return window.__amanBack?window.__amanBack():false}catch(e){return false}})()",
+        new android.webkit.ValueCallback<String>() {
+          @Override public void onReceiveValue(String v) {
+            if ("true".equals(String.valueOf(v).trim())) return;
+            askExit();
+          }
+        });
+  }
+
+  private void askExit() {
+    try {
+      new android.app.AlertDialog.Builder(this)
+          .setMessage("تخرج من أمان؟")
+          .setPositiveButton("خروج", new android.content.DialogInterface.OnClickListener() {
+            public void onClick(android.content.DialogInterface d, int w) { moveTaskToBack(true); }
+          })
+          .setNegativeButton("إلغاء", null)
+          .show();
+    } catch (Exception e) { moveTaskToBack(true); }
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   @Override
@@ -59,6 +118,8 @@ public class MainActivity extends Activity {
     s.setCacheMode(WebSettings.LOAD_DEFAULT);
     CookieManager.getInstance().setAcceptCookie(true);
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+
+    web.addJavascriptInterface(new Bridge(), "AndroidAman");
 
     web.setWebViewClient(new WebViewClient() {
       @Override
@@ -252,13 +313,6 @@ public class MainActivity extends Activity {
 
   private void showError() { errorView.setVisibility(View.VISIBLE); }
   private void hideError() { errorView.setVisibility(View.GONE); }
-
-  @Override
-  public void onBackPressed() {
-    if (errorView.getVisibility() == View.VISIBLE) { super.onBackPressed(); return; }
-    if (web != null && web.canGoBack()) web.goBack();
-    else super.onBackPressed();
-  }
 
   @Override
   protected void onSaveInstanceState(Bundle out) {
