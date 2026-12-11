@@ -1097,7 +1097,7 @@ async function saveUnit(){
   const n=id=>Number(val(id))||0;
   const pay=val('u_pay');
   if(!val('u_no')){ flash('اكتب رقم الوحدة',true); return; }
-  await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'unit',p_type:val('u_type')||null,
+  await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
     p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
     p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
     p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
