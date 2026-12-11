@@ -1683,7 +1683,7 @@ draw(); } catch (e) { } };
       return n;
     }
     if (kind === 'villa') {
-      var vz = cls(['villas', 'prem_housing']);
+      var vz = cls(['villas']);
       var copies = PMV_COPIES.some(function (nm) { return zo.some(function (z) { return z.n === nm; }); });
       return pmZoneListCount(vz) + (copies ? 1 : 0); /* +1 كارت «فيلات المجاورات» */
     }
@@ -2613,7 +2613,7 @@ draw(); } catch (e) { } };
   var PM_GROUPS = [
     { k: 'g_land', t: 'الأراضي', d: 'قطع أراضي — كل التصنيفات', cls: ['prime_plus', 'villas_srv', 'villas_unsrv', 'mid_srv', 'mid_unsrv', 'investor'], ic: PM_IC.land },
     { k: 'g_home', t: 'المنازل', d: 'منازل وبيوت ومنازل الإسكان الاجتماعي', cls: ['homes', 'family', 'soc_homes', 'housing'], ic: PM_CLASS.homes.ic },
-    { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas', 'prem_housing'], ic: PM_CLASS.villas_srv.ic },
+    { k: 'g_villa', t: 'الفيلات', d: 'فيلات ومشروعات الفيلات', cls: ['villas'], ic: PM_CLASS.villas_srv.ic }, /* 11 ديسمبر: الإسكان المتميز مكانه في وحدات الإسكان مش الفيلات */
     { k: 'g_soc', t: 'وحدات الإسكان', d: 'الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير', cls: ['soc_build'], ic: PM_CLASS.soc_build.ic }
   ];
   function pmGroupCards(byC) {
