@@ -805,8 +805,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
           window.__cadDbg.fail++;
           if (window.__cadDbg.errs.length < 8) window.__cadDbg.errs.push(k + ': ' + String(e && (e.message || e)).slice(0, 40));
         } catch (eD) { }
+        if (String(e && e.message) === 'nokey') {
+          /* v451: الشريحة مش موجودة في التخزين (السيرفر رد null) — دي حالة نهائية، ما نعيدش المحاولة عليها للأبد */
+          cadChunks[k] = { f: [], t: [] }; return;
+        }
         if (String(e && e.message) !== 'rate_limited') {
-          /* فشل عادي (مفتاح مش موجود / شبكة): ما نخزّنش فاضي — نسيبها تتحاول تاني بعد ٨ ثواني */
+          /* فشل شبكة/مهلة: ما نخزّنش فاضي — نسيبها تتحاول تاني بعد ٨ ثواني */
           _cadLim.retry = (_cadLim.retry || 0) + 1;
           if (_cadLim.retry <= 12 && !_cadLim.rtimer) {
             _cadLim.rtimer = setTimeout(function () { _cadLim.rtimer = 0; try { draw(); } catch (eR) { } }, 8000);
