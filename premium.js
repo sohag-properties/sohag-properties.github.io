@@ -1235,7 +1235,12 @@ draw(); } catch (e) { } };
         /* v457 (بلاغ المراجع ١١ ديسمبر): مضلعات zo في الداتا **مفيهاش أرقام قطع أصلاً** — كل نقطة [خط العرض، خط الطول].
            فقراءة q[0] كرقم كانت بتطلع خط العرض ويعرض «أرقام ٣١٫٦٥٢–٣١٫٦٥٩» كأنها أرقام قطع.
            بقى: العدد والمدى من فهرس الكاد لو موجود، وغير كده العدد بس من غير مدى وهمي. */
+        /* v467 (قرار المدير ١١ ديسمبر ٢:١٢م): العدد والمدى من أرقام قطع الداتا نفسها.
+           الفهرس بيفضل احتياطي لما الداتا مفيهاش أرقام. */
+        var _dataIds = (_baA0 && _baA0.p ? _baA0.p.map(function (q) { return Number(q[0]); }).filter(function (x) { return isFinite(x) && Math.floor(x) === x; }) : []);
+        var _dataRng = (_dataIds.length && _dataIds.length === (_baA0.p ? _baA0.p.length : 0)) ? (function () { var c = _dataIds.slice().sort(function (x, y) { return x - y; }); return { lo: c[0], hi: c[c.length - 1] }; })() : null;
         var _rng = (function () {
+          if (_dataRng) return _dataRng;
           if (_zi && isFinite(_zi.lo) && isFinite(_zi.hi)) return { lo: +_zi.lo, hi: +_zi.hi };
           var _nn = _ba.p.map(function (q) { return Number(q[0]); }).filter(function (x) { return isFinite(x) && Math.floor(x) === x; });
           if (!_nn.length) return null;
@@ -1245,9 +1250,9 @@ draw(); } catch (e) { } };
         /* v464: العدد المعروض = عدد قطع الداتا (مش عدد أرقام الفهرس) */
         var _cntNum = _cnt || ((_zi && isFinite(_zi.c) && _zi.c > 0) ? _zi.c : (_ba ? _ba.p.length : 0));
         var _cntTxt = _cntNum.toLocaleString('ar-EG');
-        var _fullRng = _zi && _rng && _zi.c === _cntNum && _rng.lo === 1 && _rng.hi === _cntNum && _cntNum === _cnt;
+        var _fullRng = !!_dataRng || (_zi && _rng && _zi.c === _cntNum && _rng.lo === 1 && _rng.hi === _cntNum && _cntNum === _cnt);
         if (_fullRng) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
-        else if (_zi && _rng && (_zi.c < _cntNum || _zi.c < _cnt)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة — أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' (من ' + _rng.lo.toLocaleString('ar-EG') + ' لـ ' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
+        else if (!_dataRng && _zi && _rng && (_zi.c < _cntNum || _zi.c < _cnt)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة — أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' (من ' + _rng.lo.toLocaleString('ar-EG') + ' لـ ' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
         else if (_rng && (_rng.lo !== 1 || _rng.hi !== _cntNum)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
         else h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _cntTxt + '</div>';
       }
