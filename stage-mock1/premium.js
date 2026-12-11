@@ -586,6 +586,15 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       .replace(/\u0639\u0645\u0627\u0631\u0627\u062A|\u0639\u0645\u0627\u064A\u0631/g, '\u0639\u0645\u0627\u0631')
       .replace(/\s+/g, ' ').trim();
   };
+  /* v466: كارت القسم الذهبي بييجي باسم المنطقة من الـzo، والداتا ساعات باسم مختلف (زي «اراضي ...» قدّام نفس الاسم).
+     بنجرب الاسم زي ما هو، وبعدين من غير بادئة «اراضي/أراضي» بس — من غير أي تخمين تاني. */
+  window.pmAreaLookup = function (nm) {
+    var A = window.__premAreasAll || [];
+    var h = A.filter(function (a) { return a.name === nm; })[0]; if (h) return h;
+    var m = String(nm || '').replace(/^\s*(اراضي|أراضي|أراضى)\s+/, '');
+    if (m && m !== nm) { h = A.filter(function (a) { return a.name === m; })[0]; if (h) return h; }
+    return null;
+  };
   window.pmZoneEq = function (a, b) {
     if (!a || !b) return false;
     if (a === b) return true;
@@ -1184,7 +1193,7 @@ draw(); } catch (e) { } };
     /* v429: القاعدة على تصنيف الكارت مش على الاسم — كل كارت في قسم المولات (مولات + تجاري/إداري مستقبلي) ملاحة بس،
        وأي كارت تاني (قطعة/عمارة/وحدة برقمها) بيفضل فيه البحث والتفاصيل زي ما هو. */
     window.pmMallSearchToggle = function (nm) { try { var _g = (window.pmGroupOf ? window.pmGroupOf(String(nm || '')) : ''); var _isMall = (_g === 'malls' || _g === 'malls_future'); var _n = document.getElementById('mN'); var _sb = document.querySelector('#mapWrap button[onclick="premMapFind()"]'); if (_n) _n.style.display = _isMall ? 'none' : ''; if (_sb) _sb.style.display = _isMall ? 'none' : ''; } catch (e) { } };
-    function _areaP2() { try { var a = (window.__premAreasAll || []).filter(function (x) { return x.name === spotZ; })[0]; return (a && a.p) ? a.p : []; } catch (e) { return []; } }
+    function _areaP2() { try { var a = (window.pmAreaLookup ? window.pmAreaLookup(spotZ) : null) || (window.__premAreasAll || []).filter(function (x) { return x.name === spotZ; })[0]; return (a && a.p) ? a.p : []; } catch (e) { return []; } }
     function showZone(hit) {
       pmClearPlotView();
       try { window.pmMallSearchToggle(hit.n); } catch (eM) { }
@@ -1194,7 +1203,7 @@ draw(); } catch (e) { } };
       draw();
       var _ba = areas.find(function (a) { return a.name === hit.n; });
       /* v463: نسخة الداتا قبل فلترة الأراضي — عشان العدد يطلع من قطع الداتا حتى في مناطق المنازل/العمارات */
-      var _baA0 = (window.__premAreasAll || []).filter(function (a) { return a.name === hit.n; })[0] || _ba || null;
+      var _baA0 = (window.pmAreaLookup ? window.pmAreaLookup(hit.n) : null) || _ba || null;
       lockArea(hit.n);
       /* v254 stage: أرقام المنطقة من فهرس شرائح الكاد الكامل (nidx.json) — مصدر الأرقام الحقيقي */
       var _rangeShown = false;
@@ -1213,14 +1222,14 @@ draw(); } catch (e) { } };
       if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>';
         /* v460 (بلاغ المراجع ١١ ديسمبر): كارت «العائلي أول» (٦٦٠ قطعة) كان ناقصه سطر العدد والمتوسط لأنه مصنّف مباني.
            بنكتب العدد من فهرس الكاد + المتوسط من مساحات الداتا لو موجودة، من غير أي رقم منطقة تانية. */
-        var _bcnt = _cadCnt0 || 0, _bavg = '';
+        var _bcnt = _cnt || _cadCnt0 || 0, _bavg = '';
         if (_bcnt) {
           var _bs = 0, _bn = 0; (_areaP2()).forEach(function (q) { if (q[3] && isFinite(+q[3]) && +q[3] > 0) { _bs += +q[3]; _bn++; } });
           if (_bn >= 3 && _bn >= _bcnt * 0.5) _bavg = ' — متوسط المساحة: ' + Math.round(_bs / _bn).toLocaleString('ar-EG') + ' م²';
           h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _bcnt.toLocaleString('ar-EG') + ' قطعة' + _bavg + '</div>';
         }
       }
-      else if (_ba) {
+      else if (_baA0) {
         /* v401 (طلب المالك عبر المراجع ٩ ديسمبر): «عدد القطع: ١٥٤» جنب «قطعة 177» كان بيوهم بغلط.
            الهيدر بقى يقول «١٥٤ قطعة (أرقام ٢٤–١٧٧)» لأي منطقة أرقامها مش ١..عدد القطع. */
         /* v457 (بلاغ المراجع ١١ ديسمبر): مضلعات zo في الداتا **مفيهاش أرقام قطع أصلاً** — كل نقطة [خط العرض، خط الطول].
