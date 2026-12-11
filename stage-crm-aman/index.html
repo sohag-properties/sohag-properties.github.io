@@ -158,6 +158,7 @@ const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
 const cur=n=>num(n)+' ج.م';
+const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
 const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -218,21 +219,56 @@ function publicPage(){
      <div class="chips">${(p.features||[]).map(f=>`<span>${e(f)}</span>`).join('')}</div>
      <div class="cta">
        ${wa?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a>`:''}
-       ${ph?`<a class="btn gold" href="tel:${e(ph)}">${e(ph)}</a>`:''}
        <a class="btn" style="background:rgba(255,255,255,.12)" href="#" onclick="go('reg');return false">سجّل كبروكر</a>
      </div>
    </div></div>
    <div class="sec-h"><h2>مشروعاتنا</h2><span>${num(pr.length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
-   <div class="grid">${pr.map(x=>`<article class="pcard rv">
+   <div class="grid">${pr.map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
      <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
        <span class="st ${Number(x.units)>0?'':'gone'}">${e(x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
      <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
        <p>${e(x.descr||'')}</p>
-       <div class="go">${wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بمشروع '+x.name)}">اطلب تفاصيل</a>`:'<span class="muted">للتفاصيل تواصل معنا</span>'}</div>
+       <div class="go"><a class="btn" href="#" onclick="openPub(${x.id});return false">تفاصيل المشروع</a></div>
      </div></article>`).join('')||'<div class="card muted">لا توجد مشروعات منشورة</div>'}</div>
-   <div class="note" style="margin-top:16px">الأسعار وخطة الأقساط متاحة للبروكرات المسجلين بعد موافقة الشركة.</div>
+   <div class="note" style="margin-top:16px">الأسعار وخطة الأقساط بيتم الاتفاق عليها بالتواصل مع السيلز على واتساب. البروكرات المسجلين بيشوفوا تفاصيل الوحدات والمساحات بعد موافقة الشركة.</div>
    <div class="foot"><img src="aman-logo.jpg" alt="أمان"><div>${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')}</div><div style="margin-top:4px">${e(ph)}</div></div>`;
 }
+function pubProjPage(){
+  const d=PD;
+  if(!d) return '<div class="login"><div class="card muted">بيتحمّل…</div></div>';
+  const s=d.sales||{}, wa=waNum(s.phone);
+  const msgTxt='مهتم بمشروع '+d.name+(d.location?' — '+d.location:'');
+  const tl={'محل':'محلات','مكتب':'مكاتب','صيدلية':'صيدليات','سكني':'سكني','شقة':'شقق'};
+  const g={};(d.units||[]).forEach(x=>{const k=tl[x.type]||x.type||'غير محدد';(g[k]=g[k]||[]).push(x);});
+  const rows=Object.keys(g).map(k=>{const a=g[k],ar=a.map(x=>Number(x.area)||0).filter(Boolean);
+    const mn=ar.length?Math.min(...ar):0,mx=ar.length?Math.max(...ar):0;
+    return `<div class="sp-item"><b>${e(k)}</b><div class="muted">${num(a.length)} وحدة${ar.length?' · مساحات '+num(mn)+(mx!==mn?'–'+num(mx):'')+' م²':''}</div>
+      <div class="muted">متاح ${num(a.filter(x=>x.status==='available').length)} · محجوز ${num(a.filter(x=>x.status==='reserved').length)} · تم البيع ${num(a.filter(x=>x.status==='sold').length)}</div></div>`;}).join('');
+  const imgs=[...new Set((d.units||[]).map(x=>x.img).filter(Boolean))].slice(0,12);
+  const addr=d.location||'';
+  const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d.name||'')+' '+addr):'';
+  return `<div class="toolbar"><button class="alt" onclick="go('public')">رجوع للمشروعات</button></div>
+   <div class="card" style="padding:10px">${d.photo?`<img class="hero-img" src="${e(d.photo)}" alt="${e(d.name)}" loading="lazy">`:''}
+     <h2 style="margin:10px 0 4px;color:var(--navy)">${e(d.name)}</h2>
+     <div class="muted">${e(d.status||'')}${addr?' · '+e(addr):''}</div>
+     <p style="margin:8px 0 0">${e(d.descr||'')}</p>
+     ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
+   </div>
+   ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
+   ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(x=>`<img src="${e(x)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
+   <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
+   <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
+      ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:''}
+      <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]||''}</span></div>
+      <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}</div></div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
+   <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
+     ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>
+   <div class="note">السعر وخطة الأقساط بالتواصل مع السيلز${s.name?' ('+e(s.name)+')':''} على واتساب.</div>
+   ${wa?`<div style="margin:14px 0 4px"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a></div>`:''}`;
+}
+function openPub(id){ view='pp'; PPID=id; PD=null; render(); api('aman_crm_public_project',{p_id:id}).then(d=>{PD=d;render();}).catch(err=>{flash(err.message,true);view='public';render();}); }
+let PD=null, PPID=null;
+
 function loginBox(){
   return `<div class="login">${msgBox()}<div class="card"><div class="lgwrap"><img src="aman-logo.jpg" alt="شركة أمان للتطوير العقاري"></div><h3 style="margin-top:0;text-align:center">تسجيل الدخول</h3>
    <label>اسم المستخدم</label><input id="u" autocomplete="username">
@@ -361,6 +397,7 @@ function body(){
     <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`:publicPage(); }
   const r=D.me.role;
   if(view==='public') return publicPage();
+  if(view==='pp') return pubProjPage();
   if(view==='dash') return m+stats()+(r==='admin'?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · ${num((D.deals||[]).length)} عملية بيع</li>`:''}
@@ -371,7 +408,7 @@ function body(){
     return m+(adm?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
       <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
-      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
+      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><label>السيلز المسؤول (بيستقبل واتساب العملاء)</label><select id="psl"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}${u.phone?' · '+e(u.phone):''}</option>`).join('')}</select><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
      + `<div class="grid">${(D.projects||[]).map(x=>{
         const uu=us.filter(z=>z.project_id===x.id);
         const av=uu.filter(z=>z.status==='available').length, rs=uu.filter(z=>z.status==='reserved').length,
@@ -393,7 +430,7 @@ function body(){
     const sale=all.find(x=>SALE&&x.id===SALE.id);
     return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
       <b style="font-size:17px;color:var(--navy)">${e(pr.name||'')}</b>
-      <span class="muted">${e(pr.location||'')}</span></div>
+      <span class="muted">${e(pr.location||'')}</span>${pr.sales?`<span class="muted">· السيلز المسؤول: ${e(pr.sales)}</span>`:''}</div>
      <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
      ${sale&&canEdit?`<div class="card"><b>بيع / حجز — وحدة ${e(sale.no)}</b>
         <div class="row"><select id="sc" style="flex:1"><option value="">العميل</option>${(D.clients||[]).map(c=>`<option value="${c.id}" ${sale.client_id===c.id?'selected':''}>${e(c.name)}</option>`).join('')}</select>
@@ -488,9 +525,9 @@ function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
-async function saveProj(){ const id=val('pid'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd')},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid) await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); }
+async function saveProj(){ const id=val('pid'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd')},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); } }
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
-  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; window.scrollTo(0,0); }
+  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
 function setStatus(id,s){ call('aman_crm_user_set_status',{p_id:id,p_status:s},'تم تحديث الحالة'); }
 function addUser(){ call('aman_crm_user_add',{p_name:val('un'),p_username:val('uu'),p_password:val('up'),p_role:val('ur'),p_phone:val('uh')},'تمت الإضافة'); }
