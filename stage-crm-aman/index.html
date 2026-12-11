@@ -201,7 +201,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -284,8 +284,10 @@ function publicPage(){
        <a class="btn" style="background:rgba(255,255,255,.12)" href="#" onclick="go('reg');return false">سجّل كبروكر</a>
      </div>
    </div></div>
-   <div class="sec-h"><h2>مشروعاتنا</h2><span>${num(pr.length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
-   <div class="grid">${pr.map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
+   ${(()=>{ const secs=(p.sections||[]); if(secs.length<2) return ''; const cur=PSECPUB||secs[0].key;
+     return `<div class="toolbar" style="margin-bottom:6px">${secs.map(sc=>`<button class="${cur===sc.key?'':'alt'}" onclick="PSECPUB='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`; })()}
+   <div class="sec-h"><h2>${(()=>{const secs=(p.sections||[]);const cur=PSECPUB||(secs[0]&&secs[0].key);const f=pr.filter(x=>!cur||x.section===cur);return secs.length>1?e((secs.find(s=>s.key===cur)||{}).name||'مشروعاتنا'):'مشروعاتنا';})()}</h2><span>${num(pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
+   <div class="grid">${pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
      <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
        <span class="st ${Number(x.units)>0?'':'gone'}">${e(x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
      <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
@@ -466,12 +468,18 @@ function body(){
     </ul></div>`);
   if(view==='projects'){
     const adm=r==='admin';
+    const canAdd=(r==='admin'||r==='sales');
+    const secs=(D.sections||[]);
+    const skey=PSEC||(secs[0]&&secs[0].key)||null;
     const us=(U&&U.units)||[];
-    return m+(adm?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
+    const shown=(D.projects||[]).filter(x=>!skey||x.section===skey);
+    const secTabs=secs.length>1?`<div class="toolbar" style="margin-bottom:12px">${secs.map(sc=>`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
+    return m+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
+      <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
       <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
       <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><label>السيلز المسؤول (بيستقبل واتساب العملاء)</label><select id="psl"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}${u.phone?' · '+e(u.phone):''}</option>`).join('')}</select><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
-     + `<div class="grid">${(D.projects||[]).map(x=>{
+     + `<div class="grid">${shown.map(x=>{
         const uu=us.filter(z=>z.project_id===x.id);
         const av=uu.filter(z=>z.status==='available').length, rs=uu.filter(z=>z.status==='reserved').length,
               sd=uu.filter(z=>z.status==='sold').length, na=uu.filter(z=>z.status==='unavailable').length;
@@ -482,7 +490,7 @@ function body(){
             <p>${e(x.descr||'')}</p>
             <div class="stat-strip"><span>متاح ${num(av)}</span><span>حجز ${num(rs)}</span><span>تم البيع ${num(sd)}</span>${na?`<span>غير متاح ${num(na)}</span>`:''}</div>
             <div class="go"><span class="btn">اعرض الوحدات</span></div></div></article>`;
-      }).join('')||'<div class="card muted">لا توجد مشاريع</div>'}</div>`;
+      }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
   }
   if(view==='units'){
     const pr=(D.projects||[]).find(x=>x.id===PID)||{};
@@ -1012,7 +1020,7 @@ if(document.readyState!=='loading') setTimeout(splashMount,60); else document.ad
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
-async function saveProj(){ const id=val('pid'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd')},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); } }
+async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); } }
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
   $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
