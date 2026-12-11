@@ -326,7 +326,7 @@ function header(){
     return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
   }).join('')}
   <span class="nsep"></span>
-  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'☀️ نهاري':'🌙 ليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
+  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
 }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
@@ -351,7 +351,7 @@ function publicPage(){
    <div class="sec-h"><h2>${(()=>{const secs=(p.sections||[]);const cur=PSECPUB||(secs[0]&&secs[0].key);const f=pr.filter(x=>!cur||x.section===cur);return secs.length>1?e((secs.find(s=>s.key===cur)||{}).name||'مشروعاتنا'):'مشروعاتنا';})()}</h2><span>${num(pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
    <div class="grid">${pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
      <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
-       <span class="st ${Number(x.units)>0?'':'gone'}">${e(x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
+       <span class="st ${Number(x.units)>0?'':'gone'}">${e(({available:'متاح',sold:'مباع',coming:'قريباً',soon:'قريباً',reserved:'محجوز'})[String(x.status||'').toLowerCase()]||x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
      <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
        <p>${e(x.descr||'')}</p>
        <div class="go"><a class="btn" href="#" onclick="openPub(${x.id});return false">تفاصيل المشروع</a></div>
