@@ -617,6 +617,8 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     });
   };
   window.pmMapPreview = function (ZO) {
+    /* v434: spotZ كان معرّف جوه دالة الخريطة بس، فكان بيرمي ReferenceError لأي حد ينادي pmMapPreview من برّه */
+    var spotZ = window.__pmSpotZ || null;
     var host = document.getElementById('mapWrap'); if (!host || !ZO || !ZO.length || document.getElementById('mC')) return;
     var P = []; ZO.forEach(function (o) { if (o.P && o.P.length > 2) P.push({ n: o.n, P: o.P, u: o.u }); });
     /* قرار ٦ ديسمبر: في صفحة المنطقة نعرض مضلعات المنطقة المختارة بس */
@@ -936,7 +938,7 @@ draw(); } catch (e) { } };
     }
 
     function info(it) {
-      clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; lockArea(it.area); var la = it.lat, lo = it.lon;
+      clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; window.__pmSpotZ = spotZ; lockArea(it.area); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
       /* v397: أي مبنى له بصمة في fp بيتعامل كعمارة، مش حسب تصنيف المنطقة */
       var _isB = pmBldg(it.area, pmLandClass(it.area)) || !!(D && D.fp && D.fp[it.area] && pmFootArea(it.area, it.num) > 0);
@@ -1004,7 +1006,7 @@ draw(); } catch (e) { } };
       return null;
     };
     window.pmStripShow = function (u) {
-      ASTRIPsel = u.n; spotZ = null; sel = null; window.__pmTarget = null;
+      ASTRIPsel = u.n; spotZ = null; window.__pmSpotZ = null; sel = null; window.__pmTarget = null;
       var ar = function (x) { return Number(x).toLocaleString('ar-EG'); };
       var h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">شريط المطار التجاري \u2014 وحدة ' + ar(u.n) + '</div>';
       if (u.nm) h += '<div style="font-size:14px;color:#fff;font-weight:900;margin-top:3px">' + esc(u.nm) + '</div>';
@@ -1024,7 +1026,7 @@ draw(); } catch (e) { } };
     function showZone(hit) {
       pmClearPlotView();
       try { window.pmMallSearchToggle(hit.n); } catch (eM) { }
-      clearTimeout(fitT); sel = null; spotZ = hit.n; stopSat(); try { divSync(hit.n); } catch (e) { }
+      clearTimeout(fitT); sel = null; spotZ = hit.n; window.__pmSpotZ = spotZ; stopSat(); try { divSync(hit.n); } catch (e) { }
       var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; hit.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); });
       var zc2 = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc2[0] / (bx1 - bx0 + 60), zc2[1] / (by1 - by0 + 60), 8);
       draw();
@@ -1088,9 +1090,9 @@ draw(); } catch (e) { } };
       var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 40), zc[1] / (by1 - by0 + 40), 4);
       ASTRIPsel = null; draw();
     };
-    window.premSpotOff = function () { spotZ = null; sel = null; window.__pmZoomHold = null; setLock(null); fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
+    window.premSpotOff = function () { spotZ = null; window.__pmSpotZ = null; sel = null; window.__pmZoomHold = null; setLock(null); fit(); var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
     /* v390 (ملاحظة مطور الخريطة ٩ ديسمبر): بحث فاشل لازم يمسح كارت وتظليل القطعة اللي قبله — من غير ما نحرّك الخريطة أو نفك قفل المنطقة */
-    window.pmClearPlotCard = function () { /* v392: v390 كان بيمسح #mInfo بس — الكارت والتظليل بيفضلوا لأنهم معتمدين على __premSel و#mOv و#mCard */ try { pmClearPlotView(); } catch (e0) { } try { spotZ = null; sel = null; window.__pmTarget = null; draw(); } catch (e) { } var _d = document.getElementById('mDesc'); if (_d) _d.innerHTML = ''; var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
+    window.pmClearPlotCard = function () { /* v392: v390 كان بيمسح #mInfo بس — الكارت والتظليل بيفضلوا لأنهم معتمدين على __premSel و#mOv و#mCard */ try { pmClearPlotView(); } catch (e0) { } try { spotZ = null; window.__pmSpotZ = null; sel = null; window.__pmTarget = null; draw(); } catch (e) { } var _d = document.getElementById('mDesc'); if (_d) _d.innerHTML = ''; var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; };
     function pmHull(P) { var p = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i; for (i = 0; i < p.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); } for (i = p.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); } lo.pop(); up.pop(); return lo.concat(up); }
         function zoomAt(f, sx, sy) { var z = size(), wx = (sx - z[0] / 2) / v.s + v.x, wy = (sy - z[1] / 2) / v.s + v.y; v.s = Math.max(0.02, Math.min(40, v.s * f)); v.x = wx - (sx - z[0] / 2) / v.s; v.y = wy - (sy - z[1] / 2) / v.s; draw(); }
     window.premGesture(cv, { pan: function (dx, dy) { v.x -= dx / v.s; v.y -= dy / v.s; draw(); }, zoomAt: zoomAt, tap: function (x, y) { var _su = (window.pmStripAt ? window.pmStripAt(x, y) : null); if (_su) { window.pmStripShow(_su); return; } var n = nearest(x, y); if (n && (!spotZ || n.area === spotZ)) info(n); else if (!spotZ) zoneTap(x, y); } });
