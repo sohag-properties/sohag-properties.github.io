@@ -261,11 +261,32 @@ main{padding-bottom:88px !important}
   .chatbox{max-height:calc(var(--vvh,100vh) - 330px);min-height:170px;overflow-y:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
   .chatbar{position:sticky;bottom:0;background:var(--card,#fff);padding-top:6px}
   input,textarea,select,button{scroll-margin-bottom:150px}
+
+/* ===== قائمة مستدلة (dropdown) بدل الدرج ===== */
+#dropbtn{display:inline-flex;align-items:center;gap:6px}
+#dropmask{display:none;position:fixed;inset:0;z-index:65;background:rgba(6,10,25,.45)}
+body.dropopen #dropmask{display:block}
+#dropmenu{display:none;position:fixed;top:58px;left:8px;right:8px;z-index:70;
+  max-height:70vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+  background:#0e1630;border:1px solid rgba(212,175,55,.35);border-radius:16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.55);padding:10px;flex-direction:column;gap:4px}
+body.dropopen #dropmenu{display:flex}
+#dropmenu .ngrp{display:flex;flex-direction:column;gap:4px}
+#dropmenu .ngl{font-size:11px;opacity:.68;color:#cfd6ea;margin:8px 6px 2px;letter-spacing:.2px}
+#dropmenu button{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;
+  background:rgba(255,255,255,.06);color:#fff;border:0;border-radius:10px;padding:11px 12px;font-size:14px;
+  text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dropmenu button svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.7}
+#dropmenu button.on{background:#d4af37;color:#241a00;font-weight:800}
+#dropmenu button.on svg{stroke:#241a00}
+#dropmenu .nb{background:#d4af37;color:#241a00;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+@media (pointer:coarse){ #dropmenu button:active{background:rgba(255,255,255,.18)} }
+body.dropopen{overflow:hidden;touch-action:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T212827Z-7a9efa7">
+<meta name="aman-build" content="20261211T2130Z-bc6e960">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -352,7 +373,9 @@ function amModal(html){ try{ const o=document.createElement('div'); o.className=
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
-function navToggle(){ document.body.classList.toggle('navopen'); }
+function dropToggle(){ const open=document.body.classList.toggle('dropopen'); if(open){ setTimeout(function(){ try{ const el=document.querySelector('#dropmenu .on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }catch(e){} },40); } }
+function dropClose(){ document.body.classList.remove('dropopen'); }
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}
 document.addEventListener('focusin',function(ev){ try{ if(ev.target&&ev.target.matches&&ev.target.matches('input,textarea,select')) setTimeout(function(){ ev.target.scrollIntoView({block:'center'}); },350); }catch(e){} });
@@ -402,7 +425,7 @@ function statsCsv(){
   document.body.appendChild(a2); a2.click(); a2.remove();
 }
 let VHIST=[];
-function go(v){ document.body.classList.remove('navopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
@@ -445,15 +468,15 @@ function header(){
     .concat([['المشروعات','public']])):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
   <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
-  <button id="navbtn" onclick="navToggle()">☰ القائمة</button>
-  <div id="navmask" onclick="navToggle()"></div>
-  <nav>${NGRP.map(g=>{
+  <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
+  <div id="dropmask" onclick="dropClose()"></div>
+  <div id="dropmenu" role="menu">${NGRP.map(g=>{
     const items=L.filter(x=>g[1].includes(x[1]));
     if(!items.length) return '';
     return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
   }).join('')}
   <span class="nsep"></span>
-  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="askLogout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
+  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="askLogout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</div></header>`;
 }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
@@ -1761,7 +1784,7 @@ function apptRemind(){
   });
   if(hit) flash('تذكير: موعد '+(hit.client_name||'عميل')+' — '+fmtDT(hit.at));
 }
-function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} document.body.classList.remove('navopen'); render(); }
+function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); render(); }
 function bottomBar(){
   const un=(NB&&NB.unread)?`<span class="nb">${NB.unread}</span>`:'';
   return `<div class="botbar">
