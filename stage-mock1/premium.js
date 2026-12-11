@@ -66,6 +66,13 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   }
   function pmFail(e, retryJs) {
     var m = (e && e.message) ? e.message : 'تعذّر تحميل البيانات';
+    /* v436 (طلب المدير ١١:٢١ص): زائر من غير حساب كان بيشوف «تعذّر تحميل بيانات المناطق» بدل ما يتقاله سجّل دخول.
+       أي فشل وإحنا مش داخلين = الخريطة المتقدمة للمشتركين + زرار دخول، مش رسالة خطأ. */
+    if (!tok || (e && (e.code === 'SESSION_LOST' || e.code === 'SUB_EXPIRED' || e.code === 'BAD_LOGIN'))) {
+      return '<div style="' + C + '"><div style="font-weight:900;color:#ffd479;font-size:14px;margin-bottom:6px">الخريطة المتقدمة للمشتركين</div>' +
+        '<div style="color:#cbd5e1;font-size:12.5px;line-height:1.8">سجّل دخول بحساب المشترك عشان تشوف الخريطة المتقدمة وبيانات المناطق.</div>' +
+        '<button type="button" onclick="try{premLogin()}catch(e){}" style="' + B + ';width:100%;margin-top:10px">تسجيل الدخول</button></div>';
+    }
     return '<div style="' + C + '"><div style="font-weight:900;color:#ffb27d;font-size:13.5px;margin-bottom:6px">تعذّر تحميل بيانات المناطق</div>' +
       '<div style="color:#cbd5e1;font-size:12.5px;line-height:1.8">' + esc(m) + '</div>' +
       '<button type="button" onclick="' + (retryJs || 'premCats()') + '" style="' + B + ';width:100%;margin-top:10px">حاول تاني</button></div>';
