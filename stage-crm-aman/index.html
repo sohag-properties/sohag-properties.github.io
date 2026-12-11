@@ -404,7 +404,7 @@ function geoCard(){
   const g=GEO||{};
   return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>نطاق العمل (Geofence)</b>'+
     '<button class="alt sm" onclick="geoEdit()">تعديل</button></div>'+
-    '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · '+num(g.lat||0)+', '+num(g.lon||0)+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
+    '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · '+Number(g.lat||0).toFixed(6)+', '+Number(g.lon||0).toFixed(6)+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
     '<div class="t">الخروج من النطاق بيتسجل، والإشعار للمدير عند الخروج والرجوع.</div></div>';
 }
 function geoEdit(){
