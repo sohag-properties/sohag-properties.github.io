@@ -283,7 +283,7 @@ async function boot(){
 }
 function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
 function navToggle(){ document.body.classList.toggle('navopen'); }
-function go(v){ document.body.classList.remove('navopen'); view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } render(); }
+function go(v){ document.body.classList.remove('navopen'); view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } render(); }
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
@@ -306,10 +306,10 @@ const NGRP=[
 ];
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تقرير الحضور','attmon']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تقرير الحضور','attmon']]
-    :r==='accountant'?[['الحضور','att'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon']]
+    :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
     .concat([['الموقع','public']])):[];
@@ -559,7 +559,8 @@ function geoPos(){ return new Promise((res,rej)=>{
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
 function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
-async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; } }
+async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; }
+  try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
@@ -585,6 +586,14 @@ function myAttPage(){
     <div class="muted" style="margin-top:6px">الأزرار اليدوية للطوارئ بس (لو الموقع مش شغال).</div></div>
    <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
      ${ds.map(x=>`<tr><td>${e(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+   <div class="card"><b>مهمة خارج المكتب</b>
+    <div class="muted">المهمة لازم موافقة المدير، والمعتمد بس بيتحسب وقت عمل.</div>
+    <input id="mt" placeholder="سبب المهمة (مثال: زيارة موقع)">
+    <input id="mp" placeholder="المكان (اختياري)">
+    <div class="row"><input id="ms" type="datetime-local" style="flex:1"><input id="me" type="datetime-local" style="flex:1"></div>
+    <input id="mn" placeholder="ملاحظات (اختياري)">
+    <button onclick="missionReq()">ابعت طلب المهمة</button>
+    ${(MSM&&MSM.rows||[]).length?`<div style="margin-top:10px">${(MSM.rows||[]).slice(0,5).map(x=>`<div class="muted">${e(x.d)} · ${e(x.from)}→${e(x.to)} · ${e(x.title)} ${x.status==='approved'?'<span class="tag">معتمدة</span>':x.status==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'}</div>`).join('')}</div>`:''}</div>
    <div class="card"><b>طلب إجازة</b>
     <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
     <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
@@ -633,11 +642,74 @@ function attMonthPage(){
    ${users.map(u=>`<div class="card">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
        <span class="muted">${e(ROLE[u.role]||u.role)}</span></div>
-     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b> · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · بدري <b>${num(u.early_min)}</b> دقيقة</div>
+     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b> · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
-       <table><tr><th>اليوم</th><th>الحالة</th><th>من</th><th>إلى</th><th>ساعات</th><th>تأخير</th></tr>
-       ${(u.days||[]).map(d=>`<tr><td>${e(d.d)}</td><td>${stTag(d.state)}</td><td>${e(d.in||'—')}</td><td>${e(d.out||'—')}</td><td>${d.hours||'—'}</td><td>${d.late?num(d.late):'—'}</td></tr>`).join('')}</table>
+       <table><tr><th>اليوم</th><th>الحالة</th><th>من</th><th>إلى</th><th>ساعات</th><th>تأخير</th><th>القرار</th></tr>
+       ${(u.days||[]).map(d=>`<tr><td>${e(d.d)}</td><td>${stTag(d.state)}</td><td>${e(d.in||'—')}</td><td>${e(d.out||'—')}</td><td>${d.hours||'—'}${d.mission_min?'<div class="muted" style="font-size:11px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.late?num(d.late):'—'}</td><td>${d.dec==='forgive'?'<span class="tag">سماح</span>':d.dec==='deduct'?'<span class="tag r">خصم '+num(d.ded_min)+'</span>':d.late?'<span class="tag w">لسه</span>':'—'}</td></tr>`).join('')}</table>
      </details></div>`).join('')}`;
+}
+
+/* ===== تأخيرات اليوم (قرار المدير) + المهام ===== */
+let LATD=null, LATL=null, MSP=null, MSM=null, LDATE='';
+async function loadLateDay(){
+  const d=LDATE||null;
+  try{ LATD=await api('aman_crm_late_day',{p_token:tok,p_date:d}); }catch(e){ LATD={err:e.message}; }
+  try{ LATL=await api('aman_crm_late_log_list',{p_token:tok,p_date:d}); }catch(e){ LATL={rows:[]}; }
+  try{ MSP=await api('aman_crm_mission_pending',{p_token:tok}); }catch(e){ MSP={rows:[]}; }
+}
+function setLDate(v){ LDATE=v; loadLateDay().then(render); }
+function decTag(r){
+  if(!r.decision) return '<span class="tag w">محتاج قرار</span>';
+  return r.decision==='forgive' ? '<span class="tag">سماح</span>' : '<span class="tag r">خصم '+num(r.deduct_min)+' د</span>';
+}
+function lateDecPage(){
+  const a=LATD;
+  if(!a) return '<div class="card muted">بيتحمّل…</div>';
+  if(a.err) return `<div class="card"><b>تأخيرات اليوم</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
+    <button class="alt" onclick="loadLateDay().then(render)">حاول تاني</button></div>`;
+  const rows=(a.rows||[]).filter(r=>r.late_min>0);
+  const pend=(MSP&&MSP.rows)||[];
+  const logs=(LATL&&LATL.rows)||[];
+  const open=rows.filter(r=>!r.locked).length;
+  const totalLate=rows.reduce((s,r)=>s+(r.late_min||0),0);
+  const body=rows.length?rows.map(r=>`<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(r.name)}</b>${decTag(r)}</div>
+      <div class="muted" style="margin:4px 0">دخل <b>${e(r.in||'—')}</b> · تأخير <b>${num(r.late_min)}</b> دقيقة${r.note?' · '+e(r.note):''}</div>
+      ${r.locked?`<div class="muted">قرّرها <b>${e(r.decided_by||'—')}</b>${r.decided_at?' · '+e(r.decided_at):''}${r.changed_by?' · اتغيّر بواسطة '+e(r.changed_by)+(r.changed_at?' · '+e(r.changed_at):''):''}</div>`:''}
+      ${a.can_decide?`<div class="row" style="margin-top:8px">
+        <button class="ok sm" onclick="lateDecide(${r.user_id},'forgive')">${r.locked?'عدّل: سماح':'سماح'}</button>
+        <input id="ded_${r.user_id}" type="number" min="1" max="${r.late_min}" placeholder="دقايق الخصم" style="width:120px" value="${r.deduct_min||''}">
+        <button class="no sm" onclick="lateDecide(${r.user_id},'deduct')">${r.locked?'عدّل: خصم':'خصم'}</button></div>
+        ${r.locked&&!a.is_admin?'<div class="muted" style="margin-top:6px">القرار النهائي عند المدير — التعديل محتاج صلاحية أعلى.</div>':''}`
+      :'<div class="muted" style="margin-top:6px">القرار عند المدير/مدير المبيعات — المحاسب بيشوف القرار النهائي بس.</div>'}
+    </div>`).join(''):'<div class="card muted">مفيش تأخيرات في اليوم ده</div>';
+  return `<div class="card"><b>تأخيرات اليوم</b>
+    <div class="muted">لكل يوم متأخر: سماح أو خصم. القرار بيتسجل باسم صاحبه، ومايتغيّرش بعد كده إلا بصلاحية أعلى.</div>
+    <div class="row" style="margin-top:10px"><input type="date" value="${e(a.date||'')}" onchange="setLDate(this.value)" style="flex:1">
+      <button class="alt" onclick="loadLateDay().then(render)">تحديث</button></div>
+    <div class="muted" style="margin-top:8px">اليوم ${e(a.date||'')} · متأخرين <b>${num(rows.length)}</b> · إجمالي التأخير <b>${num(totalLate)}</b> دقيقة · لسه محتاج قرار <b>${num(open)}</b></div></div>
+   ${body}
+   ${pend.length?`<div class="card"><b>مهام بانتظار الموافقة</b>${pend.map(x=>`<div style="margin:10px 0;border-bottom:1px solid #eee;padding-bottom:8px">
+      <b>${e(x.user)}</b> · ${e(x.title)}${x.place?' · '+e(x.place):''}
+      <div class="muted">${e(x.d)} · ${e(x.from)}→${e(x.to)} · ${num(x.mins)} دقيقة${x.note?' · '+e(x.note):''}</div>
+      ${(MSP&&MSP.can_decide)?`<div class="row" style="margin-top:6px"><button class="ok sm" onclick="missionDecide(${x.id},true)">اعتماد</button>
+        <button class="no sm" onclick="missionDecide(${x.id},false)">رفض</button></div>`:'<div class="muted">بانتظار قرار المدير</div>'}
+    </div>`).join('')}</div>`:''}
+   ${logs.length?`<div class="card"><b>سجل قرارات اليوم</b><table><tr><th>الموظف</th><th>القرار</th><th>بواسطة</th><th>الوقت</th></tr>
+     ${logs.map(l=>`<tr><td>${e(l.user||'')}</td><td>${l.decision==='forgive'?'سماح':'خصم '+num(l.deduct_min)+' د'}${l.action==='change'?' <span class="muted">(تعديل)</span>':''}</td><td>${e(l.actor||'')}</td><td>${e(l.at||'')}</td></tr>`).join('')}</table></div>`:''}`;
+}
+async function lateDecide(uid,dec){
+  let dm=0;
+  if(dec==='deduct'){ const el=document.getElementById('ded_'+uid); dm=Number((el&&el.value)||0); if(!dm){ flash('اكتب دقايق الخصم',true); return; } }
+  try{ const r=await api('aman_crm_late_decide',{p_token:tok,p_user_id:uid,p_date:(LATD&&LATD.date)||null,p_decision:dec,p_deduct_min:dm});
+    flash(r.msg||'تم'); await loadLateDay(); render(); }catch(err){ flash(err.message,true); }
+}
+async function missionDecide(id,ok){
+  try{ const r=await api('aman_crm_mission_decide',{p_token:tok,p_id:id,p_approve:ok}); flash(r.msg||'تم'); await loadLateDay(); render(); }catch(err){ flash(err.message,true); }
+}
+async function missionReq(){
+  try{ const r=await api('aman_crm_mission_req',{p_token:tok,p_title:val('mt'),p_place:val('mp'),p_start:val('ms'),p_end:val('me'),p_note:val('mn')});
+    flash(r.msg||'تم'); await loadAttMe(); render(); }catch(err){ flash(err.message,true); }
 }
 
 function regPage(){
@@ -880,6 +952,7 @@ function body(){
   if(view==='resellpub'){ PSECPUB='__resell'; return publicPage(); }
   if(view==='att') return m+attBoardPage();
   if(view==='attmon') return m+attMonthPage();
+  if(view==='latedec') return m+lateDecPage();
   if(view==='myatt') return m+myAttPage();
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
