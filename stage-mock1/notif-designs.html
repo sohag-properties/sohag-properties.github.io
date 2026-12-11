@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أشكال الإشعارات — بوابة سوهاج العقارية (ستيدج)</title>
+<style>
+  :root{--navy:#0b1729;--navy2:#122238;--gold:#d4a93c;--gold2:#e6c36a;--line:#c9a24a55;--txt:#e6edf7;--mut:#9fb0c7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+  h1{font-size:20px;color:var(--gold2);margin:6px 0 2px}
+  .sub{font-size:12px;color:var(--mut);margin-bottom:18px}
+  section{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 18px;background:var(--navy2)}
+  .lbl{font-size:13px;font-weight:900;color:var(--gold2);margin-bottom:2px}
+  .diff{font-size:12px;color:var(--mut);margin-bottom:12px}
+  .badge{display:inline-block;font-size:11px;font-weight:900;color:#0b1729;background:var(--gold);border-radius:8px;padding:2px 8px;margin-inline-end:6px}
+  /* 1) wide card */
+  .wide{display:flex;gap:12px;background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px #0006}
+  .wide img{width:132px;height:118px;object-fit:cover;flex:0 0 132px}
+  .wide .body{padding:10px 10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+  .wide .t{font-size:13px;font-weight:900;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .wide .m{font-size:11px;color:#475569;font-weight:700;margin-top:2px}
+  .wide .p{font-size:14px;font-weight:900;color:#0f766e;margin-top:4px}
+  .wide .btn{align-self:flex-start;margin-top:8px;background:var(--navy);color:var(--gold2);font-weight:900;font-size:12px;border:0;border-radius:10px;padding:7px 14px;cursor:pointer}
+  /* 2) toast */
+  .toastbox{position:relative;height:120px;background:#0a1424;border-radius:12px;border:1px dashed var(--line);overflow:hidden}
+  .toast{position:absolute;inset-inline:8px;top:8px;background:#fff;color:#0f172a;border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 26px #000a;transform:translateY(-140%);transition:transform .35s ease}
+  .toast.on{transform:translateY(0)}
+  .toast img{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:0 0 44px}
+  .toast .tt{font-size:12px;font-weight:900;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .toast .tm{font-size:11px;color:#0f766e;font-weight:900}
+  .replay{background:#1b2f4a;color:var(--gold2);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-weight:900;font-size:12px;cursor:pointer;margin-top:10px}
+  /* 3) small stacked cards + page */
+  .stack{position:relative;min-height:132px}
+  .mini{position:absolute;inset-inline:0;background:#fff;color:#0f172a;border-radius:12px;padding:9px 10px;display:flex;gap:9px;align-items:center;box-shadow:0 6px 18px #0007;border:1px solid #e2e8f0}
+  .mini img{width:38px;height:38px;border-radius:8px;object-fit:cover;flex:0 0 38px}
+  .mini .mt{font-size:12px;font-weight:900;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .mini .mp{font-size:11px;color:#0f766e;font-weight:900}
+  .mini .x{color:#94a3b8;font-weight:900;font-size:15px;margin-inline-start:auto;padding-inline:4px}
+  .bell{position:absolute;inset-inline-end:6px;bottom:6px;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#0b1729;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 6px 16px #0008}
+  .bell b{position:absolute;top:-2px;inset-inline-start:-2px;background:#dc2626;color:#fff;font-size:10px;border-radius:999px;padding:1px 5px}
+  .pagelist{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .pagelist .hd{font-size:12px;font-weight:900;color:var(--gold2);margin-bottom:8px}
+  .row{display:flex;gap:9px;align-items:center;background:#0f1f34;border:1px solid #1e3450;border-radius:11px;padding:8px;margin-bottom:7px}
+  .row img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:0 0 40px}
+  .row .rt{font-size:12px;font-weight:900}
+  .row .rp{font-size:11px;color:#7fd6bd;font-weight:900}
+  .row .rd{font-size:10px;color:var(--mut);margin-inline-start:auto}
+  .note{font-size:11px;color:var(--mut);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>أشكال الإشعارات — ثلاثة اختيارات</h1>
+  <div class="sub">نسخة ستيدج للمعاينة فقط. البيانات والأسعار والصور كلها من إعلانات حقيقية منشورة على الموقع.</div>
+
+  <section id="s1">
+    <div class="lbl"><span class="badge">١</span>كارت عريض</div>
+    <div class="diff">الفرق: صورة الإعلان على الشمال، والاسم والسعر على اليمين، وزر «شوف الإعلان» — بياخد مساحة أكبر ويقدر المستخدم يقرأ التفاصيل ويضغط على طول.</div>
+    <div class="wide" id="wideCard">
+      <img id="wImg" alt="">
+      <div class="body">
+        <div>
+          <div class="t" id="wTitle"></div>
+          <div class="m" id="wMeta"></div>
+          <div class="p" id="wPrice"></div>
+        </div>
+        <button class="btn">شوف الإعلان</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="lbl"><span class="badge">٢</span>شريط رفيع (toast)</div>
+    <div class="diff">الفرق: بيظهر أعلى الشاشة ثانيتين ويختفي لوحده — خفيف ومش بيقطع اللي المستخدم بيعمله، ومفيش زرار ولا صفحة.</div>
+    <div class="toastbox">
+      <div class="toast" id="toast">
+        <img id="tImg" alt="">
+        <div style="min-width:0">
+          <div class="tt" id="tTitle"></div>
+          <div class="tm" id="tPrice"></div>
+        </div>
+      </div>
+    </div>
+    <button class="replay" onclick="playToast()">شغّل الشريط تاني</button>
+  </section>
+
+  <section id="s3">
+    <div class="lbl"><span class="badge">٣</span>كارت صغير بيتراكم + صفحة إشعارات</div>
+    <div class="diff">الفرق: كروت صغيرة بتتراكم فوق بعض جوه التطبيق مع عدّاد على الجرس، ومنها صفحة بتعرض كل الإشعارات — الأهدى، بس محتاج المستخدم يفتح الصفحة عشان يشوف الباقي.</div>
+    <div class="stack" id="stack"></div>
+    <div class="pagelist">
+      <div class="hd">صفحة الإشعارات (كل الإشعارات)</div>
+      <div id="pageRows"></div>
+    </div>
+  </section>
+
+  <div class="note">الصور من مخزن الموقع، والأسعار والمساحات زي ما هي في الإعلان المنشور.</div>
+</div>
+
+<script>
+var ITEMS = [
+  { id:'prop-1796952236766', t:'المنازل والفيلات للبيع في ابني بيتك - مرحلة أولى (150 م²)', area:150, price:2900000, loc:'ابني بيتك - مرحلة أولى', img:'https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/photos/clean-1796952204711-yxbts7.jpg' },
+  { id:'prop-1796587390907', t:'المنازل والفيلات للبيع في إسكان عمارات (187 م²)', area:187, price:6000000, loc:'إسكان عمارات', img:'https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/photos/clean-1796587381661-s0eyrn.jpg' },
+  { id:'prop-1796579993514', t:'الأراضي للبيع في 214 فدان - الوسطى (600 م²)', area:600, price:4400000, loc:'214 فدان - الوسطى', img:'https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1796579993514-imgOk-0-37a14933bb.jpg' }
+];
+function arNum(n){ return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function money(n){ var s=String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'); return arNum(s)+' ج.م'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var A = ITEMS[0];
+document.getElementById('wImg').src = A.img;
+document.getElementById('wTitle').textContent = A.t;
+document.getElementById('wMeta').textContent = A.loc + ' · ' + arNum(A.area) + ' م²';
+document.getElementById('wPrice').textContent = money(A.price);
+document.getElementById('tImg').src = A.img;
+document.getElementById('tTitle').textContent = 'إعلان جديد: ' + A.t;
+document.getElementById('tPrice').textContent = money(A.price);
+
+function playToast(){
+  var el=document.getElementById('toast'); el.classList.remove('on');
+  void el.offsetWidth; el.classList.add('on');
+  clearTimeout(window.__tt); window.__tt=setTimeout(function(){ el.classList.remove('on'); }, 2200);
+}
+
+var st=document.getElementById('stack'), rows=document.getElementById('pageRows');
+ITEMS.slice(0,3).forEach(function(it,i){
+  var d=document.createElement('div'); d.className='mini';
+  d.style.top=(i*30)+'px'; d.style.zIndex=(10-i);
+  d.innerHTML='<img src="'+it.img+'" alt=""><div style="min-width:0"><div class="mt">'+esc(it.t)+'</div><div class="mp">'+money(it.price)+'</div></div><span class="x">×</span>';
+  st.appendChild(d);
+  var r=document.createElement('div'); r.className='row';
+  r.innerHTML='<img src="'+it.img+'" alt=""><div style="min-width:0"><div class="rt">'+esc(it.t)+'</div><div class="rp">'+money(it.price)+'</div></div><div class="rd">النهارده</div>';
+  rows.appendChild(r);
+});
+var bell=document.createElement('div'); bell.className='bell'; bell.innerHTML='🔔<b>٣</b>';
+st.appendChild(bell);
+
+if (location.search.indexOf('toast=1')>=0) playToast();
+</script>
+</body>
+</html>
