@@ -41,6 +41,7 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 .nrow .bd{font-size:13px;color:var(--mut);margin-top:2px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;max-width:100%}
 .tw table{min-width:520px}
+.tw table th,.tw table td{white-space:nowrap}
 /* ===== سبْلاش الدخلة ===== */
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;color:#fff;
  background:radial-gradient(circle at 50% 32%,#1a2668 0%,#0a1130 62%,#060b22 100%);transition:opacity .55s ease}
@@ -427,7 +428,7 @@ function financeScreen(){
     <div><span class="muted">محصّل</span><b>${cur(paid)}</b></div>
     <div><span class="muted">عمولات</span><b>${cur(comm)}</b></div></div>
    <div class="card"><b>خطة السداد لكل مشروع</b><div class="muted">القسط الشهري تقديري = (السعر − المقدم) ÷ عدد الشهور</div>
-   <div class="tw"><table><tr><th>المشروع</th><th>السعر من</th><th>وحدات</th><th>قيمة الطروحات</th><th>مقدم %</th><th>سنوات</th><th>قسط شهري تقديري</th></tr>
+   <div class="tw"><table style="min-width:760px"><tr><th>المشروع</th><th>السعر من</th><th>وحدات</th><th>قيمة الطروحات</th><th>مقدم %</th><th>سنوات</th><th>قسط شهري تقديري</th></tr>
    ${pr.map(x=>{ const priceFrom=Number(x.price_from||0), down=Number(x.down_pct||0)/100, yrs=Number(x.installment_years||0);
      const monthly=yrs>0?((priceFrom*(1-down))/(yrs*12)):0;
      return `<tr><td>${e(x.name)}</td><td>${cur(priceFrom)}</td><td>${num(x.units)}</td><td>${cur(priceFrom*Number(x.units||0))}</td>
