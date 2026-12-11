@@ -1016,7 +1016,9 @@ draw(); } catch (e) { } };
     };
     window.pmStripOff = function () { ASTRIPsel = null; var mi = document.getElementById('mInfo'); if (mi) mi.innerHTML = 'اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.'; draw(); };
     /* v425 (طلب المالك ١١ ديسمبر): المول مول واحد برقم واحد — خانة البحث «رقم القطعة/العمارة» تتقفل في المولات، ويفضل الملاحة والمساحة */
-    window.pmMallSearchToggle = function (nm) { try { var _isMall = /مول/.test(nm || ''); var _n = document.getElementById('mN'); var _sb = document.querySelector('#mapWrap button[onclick="premMapFind()"]'); if (_n) _n.style.display = _isMall ? 'none' : ''; if (_sb) _sb.style.display = _isMall ? 'none' : ''; } catch (e) { } };
+    /* v429: القاعدة على تصنيف الكارت مش على الاسم — كل كارت في قسم المولات (مولات + تجاري/إداري مستقبلي) ملاحة بس،
+       وأي كارت تاني (قطعة/عمارة/وحدة برقمها) بيفضل فيه البحث والتفاصيل زي ما هو. */
+    window.pmMallSearchToggle = function (nm) { try { var _g = (window.pmGroupOf ? window.pmGroupOf(String(nm || '')) : ''); var _isMall = (_g === 'malls' || _g === 'malls_future'); var _n = document.getElementById('mN'); var _sb = document.querySelector('#mapWrap button[onclick="premMapFind()"]'); if (_n) _n.style.display = _isMall ? 'none' : ''; if (_sb) _sb.style.display = _isMall ? 'none' : ''; } catch (e) { } };
     function showZone(hit) {
       pmClearPlotView();
       try { window.pmMallSearchToggle(hit.n); } catch (eM) { }
