@@ -213,7 +213,7 @@ const num=n=>Number(n||0).toLocaleString('ar-EG');
 const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
-const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر'};
+const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',client:'عميل أمان'};
 /* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -223,6 +223,7 @@ const ICONS={
  resell:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
  clients:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 20c0-2.4-1-4.5-2.6-5.6"/></svg>',
  users:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.2-3.4 7.8-8 9-4.6-1.2-8-4.8-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+ team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 20c0-2.4-1-4.5-2.6-5.6"/></svg>',
  finance:'<svg viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="6" rx="1"/><rect x="10.2" y="7" width="3.5" height="10" rx="1"/><rect x="15.5" y="4" width="3.5" height="13" rx="1"/></svg>',
  daily:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 3v3M16 3v3M4 10h16M8.5 14h7M8.5 17.5h4.5"/></svg>',
  notes:'<svg viewBox="0 0 24 24"><path d="M18 15.5V10a6 6 0 1 0-12 0v5.5L4 18h16l-2-2.5z"/><path d="M10 21h4"/></svg>',
@@ -235,13 +236,13 @@ async function api(fn,args){
   return t?JSON.parse(t):null;
 }
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
-async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.role==='admin')?await api('aman_crm_admin_stats',{p_token:tok}):null; U=await api('aman_crm_units',{p_token:tok});
+async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null; U=await api('aman_crm_units',{p_token:tok});
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
   try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
   try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
-  try{ USG=(D.me.role==='admin')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
+  try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
 async function boot(){
   applyBrand();
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
@@ -265,6 +266,7 @@ function header(){
   const r=D?D.me.role:null;
   const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -457,6 +459,23 @@ function adminFollowUp(){
       ${gaps.map(x=>`<tr><td>${e(x.name)}</td><td>${e(x.owner||'-')}</td><td>${[x.no_phone?'رقم':null,x.no_project?'مشروع':null,x.no_contact?'تواصل':null,x.no_level?'تقييم':null].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش نواقص</div>'}
     </div>`;
 }
+function teamPage(r){
+  const s=(ST&&ST.sales)||[];
+  const usg=USG||[];
+  const rp=(RPT&&RPT.per_sales)||[];
+  const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
+  return `<div class="card"><b>السيلز (${num(s.length)})</b>
+   <div class="muted" style="margin:4px 0 8px">أرقام كل سيلز: العملاء والتواصلات والتقييمات والمبيعات وساعات استخدام التطبيق.</div>
+   <div class="tw" style="overflow-x:auto"><table style="min-width:720px">
+    <tr><th>السيلز</th><th>عملاء</th><th>تواصلات</th><th>جادين</th><th>مبيعات</th><th>قيمة المبيعات</th><th>آخر ٧ أيام</th><th>تقرير النهارده</th></tr>
+    ${s.map(x=>{ const u=(usg.find(z=>z.name===x.name)||{}), d=(rp.find(z=>z.name===x.name)||{});
+      return `<tr><td>${e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td><td>${hm(u.week_seconds)}</td>
+        <td class="muted">${d.contacts!==undefined?('تواصل '+num(d.contacts)+' · عملاء '+num(d.new_clients)+' · مبيعات '+num(d.deals)):'—'}</td></tr>`; }).join('')
+      ||'<tr><td colspan="8" class="muted">لا يوجد سيلز</td></tr>'}
+   </table></div>
+   <div style="margin-top:10px"><button class="alt sm" onclick="loadReport()">تحديث تقرير النهارده</button></div>
+  </div>`;
+}
 function body(){
   const m=msgBox();
   if(!D){ return view==='login'?loginBox():view==='reg'?`<div class="login">${m}<div class="card"><h3 style="margin-top:0">تسجيل بروكر</h3>
@@ -467,13 +486,13 @@ function body(){
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
-  if(view==='dash') return m+stats()+(r==='admin'?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
+  if(view==='dash') return m+stats()+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · ${num((D.deals||[]).length)} عملية بيع</li>`:''}
     </ul></div>`);
   if(view==='projects'){
-    const adm=r==='admin';
-    const canAdd=(r==='admin'||r==='sales');
+    const adm=(r==='admin'||r==='sales_manager');
+    const canAdd=(r==='admin'||r==='sales'||r==='sales_manager');
     const secs=(D.sections||[]);
     const skey=PSEC||(secs[0]&&secs[0].key)||null;
     const us=(U&&U.units)||[];
@@ -586,13 +605,14 @@ function body(){
   if(view==='notifs') return m+notifsPage(r);
   if(view==='brokers') return m+brokersPage(r);
   if(view==='clients'){
-    const canAdd=r==='sales'||r==='admin';
+    const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
     return m+(canAdd?`<div class="card"><b>إضافة عميل</b>
       <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" style="flex:1"></div>
       <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
       +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
   }
+  if(view==='team') return m+teamPage(r);
   if(view==='notes'){ const n=D.notes||[];
     return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${e(x.at)})</span>
       ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
@@ -666,10 +686,12 @@ function splashMount(){
 }
 function notifsPage(r){
   const items=(NB&&NB.items)||[];
-  const canSend=(r==='admin'||r==='sales');
+  const canSend=(r==='admin'||r==='sales'||r==='sales_manager');
   const users=(D.users||[]).filter(u=>u.status==='approved');
   const roleOpts = r==='admin'
     ? [['all_sales','كل السيلز'],['sales','سيلز'],['all_brokers','كل البروكر'],['broker','بروكر']]
+    : r==='sales_manager'
+    ? [['all_sales','كل السيلز'],['sales','سيلز']]
     : [['all_brokers','كل البروكر'],['broker','بروكر']];
   const compose = canSend?`<div class="card"><b>إرسال إشعار</b>
     <label>العنوان</label><input id="nt" placeholder="مثال: وحدة متاحة في مول الجامعة">
@@ -724,7 +746,7 @@ function notifPing(){
 }
 function brokersPage(r){
   const rows=BR||[];
-  const adm=r==='admin';
+  const adm=(r==='admin'||r==='sales_manager');
   const reg=rows.filter(b=>b.is_registered!==false), unreg=rows.filter(b=>b.is_registered===false);
   const kindTag=b=>b.is_registered===false?'<span class="tag w">بروكر غير مسجل</span>':'<span class="tag">بروكر مسجل</span>';
   const stTag=b=>b.is_registered===false?'<span class="muted">—</span>':(b.status==='approved'?'<span class="tag">مفعّل</span>':b.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>');
@@ -880,6 +902,8 @@ function chatPage(r){
       ? [['all_sales','كل السيلز'],['sales','سيلز'],['broker','بروكر'],['all_brokers','كل البروكر']]
       : r==='broker'
       ? [['sales','سيلز']]
+      : r==='sales_manager'
+      ? [['admins','المدير'],['sales','سيلز'],['all_sales','كل السيلز']]
       : [['admins','المدير'],['broker','بروكر'],['all_brokers','كل البروكر']];
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
