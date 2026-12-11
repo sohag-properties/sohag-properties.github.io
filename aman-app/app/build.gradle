@@ -10,6 +10,10 @@ android {
     versionName '1.0'
     def url = project.findProperty('amanWebUrl') ?: 'https://sohag-properties.github.io/aman/'
     buildConfigField "String", "START_URL", "\"${url}\""
+    def sbUrl = project.findProperty('amanSbUrl') ?: 'https://unset.supabase.co'
+    def sbKey = project.findProperty('amanSbKey') ?: 'unset'
+    buildConfigField "String", "SB_URL", "\"${sbUrl}\""
+    buildConfigField "String", "SB_KEY", "\"${sbKey}\""
   }
   buildFeatures { buildConfig true }
   signingConfigs {

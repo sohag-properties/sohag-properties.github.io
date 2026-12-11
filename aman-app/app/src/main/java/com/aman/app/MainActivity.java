@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
       public void onPageFinished(WebView v, String url) {
         refresh.setRefreshing(false);
         if (!hadError) hideSplash();
+        syncTokenAndService();
+        web.postDelayed(new Runnable() { public void run() { syncTokenAndService(); } }, 4000);
       }
 
       @Override
@@ -112,8 +114,42 @@ public class MainActivity extends Activity {
 
     setContentView(root);
 
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+      try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 91); } catch (Exception e) { }
+    }
+
     if (b != null) web.restoreState(b);
     else web.loadUrl(BuildConfig.START_URL);
+    handleIntent(getIntent());
+  }
+
+  @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    setIntent(intent);
+    handleIntent(intent);
+  }
+
+  private void handleIntent(Intent i) {
+    if (i != null && "notifs".equals(i.getStringExtra("go")) && web != null) {
+      web.postDelayed(new Runnable() {
+        public void run() { try { web.evaluateJavascript("try{go('notifs')}catch(e){}", null); } catch (Exception e) { } }
+      }, 2500);
+    }
+  }
+
+  /** يسحب توكن الدخول من الصفحة ويشغّل خدمة الإشعارات */
+  private void syncTokenAndService() {
+    try {
+      web.evaluateJavascript("(function(){try{return sessionStorage.getItem('aman_tok')||''}catch(e){return ''}})()", new android.webkit.ValueCallback<String>() {
+        @Override public void onReceiveValue(String v) {
+          String t = v == null ? "" : v.replace("\"", "").trim();
+          if (t.length() < 6 || "null".equals(t)) return;
+          getSharedPreferences("aman", MODE_PRIVATE).edit().putString("token", t).apply();
+          try { startForegroundService(new Intent(MainActivity.this, NotifyService.class)); } catch (Exception e) { }
+        }
+      });
+    } catch (Exception e) { }
   }
 
   private View buildSplash() {
