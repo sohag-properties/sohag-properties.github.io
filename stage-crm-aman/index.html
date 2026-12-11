@@ -39,7 +39,7 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 .nrow b{display:block;font-size:14px}
 .nrow .t{font-size:11.5px;color:var(--mut)}
 .nrow .bd{font-size:13px;color:var(--mut);margin-top:2px}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;max-width:100%}
 .tw table{min-width:520px}
 /* ===== سبْلاش الدخلة ===== */
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;color:#fff;
@@ -200,7 +200,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -208,6 +208,8 @@ const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
 const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر'};
+/* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
+const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
 const ICONS={
  dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -232,8 +234,10 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.r
   try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
+  try{ CT=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_chat_targets',{p_token:tok}):null; }catch(e){ CT=null; }
   try{ USG=(D.me.role==='admin')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
 async function boot(){
+  applyBrand();
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; } }
   render();
@@ -258,7 +262,7 @@ function header(){
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
-  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>أمان<small style="display:block">${D?'إدارة العملاء':'للتطوير العقاري'}</small></span></div>
+  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <nav>${L.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')}
   <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'☀️ نهاري':'🌙 ليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button><button onclick="go('reg')">تسجيل بروكر</button>`}</nav></header>`;
 }
@@ -423,12 +427,12 @@ function financeScreen(){
     <div><span class="muted">محصّل</span><b>${cur(paid)}</b></div>
     <div><span class="muted">عمولات</span><b>${cur(comm)}</b></div></div>
    <div class="card"><b>خطة السداد لكل مشروع</b><div class="muted">القسط الشهري تقديري = (السعر − المقدم) ÷ عدد الشهور</div>
-   <table><tr><th>المشروع</th><th>السعر من</th><th>وحدات</th><th>قيمة الطروحات</th><th>مقدم %</th><th>سنوات</th><th>قسط شهري تقديري</th></tr>
+   <div class="tw"><table><tr><th>المشروع</th><th>السعر من</th><th>وحدات</th><th>قيمة الطروحات</th><th>مقدم %</th><th>سنوات</th><th>قسط شهري تقديري</th></tr>
    ${pr.map(x=>{ const priceFrom=Number(x.price_from||0), down=Number(x.down_pct||0)/100, yrs=Number(x.installment_years||0);
      const monthly=yrs>0?((priceFrom*(1-down))/(yrs*12)):0;
      return `<tr><td>${e(x.name)}</td><td>${cur(priceFrom)}</td><td>${num(x.units)}</td><td>${cur(priceFrom*Number(x.units||0))}</td>
       <td>${num(x.down_pct||0)}%</td><td>${num(x.installment_years||0)}</td><td>${monthly?cur(Math.round(monthly)):'—'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">لا توجد مشاريع</td></tr>'}
-   </table></div>`;
+   </table></div></div>`;
 }
 function adminFollowUp(){
   const s=(ST&&ST.sales)||[], b=(ST&&ST.brokers)||[], mi=(ST&&ST.missing)||[];
@@ -604,6 +608,7 @@ function spChime(){
     setTimeout(()=>{try{ac.close()}catch(e){}},1600);
   }catch(e){}
 }
+function applyBrand(){ try{ document.title=BRAND.name+' — '+BRAND.line1+' '+BRAND.line2; }catch(e){} }
 function splashDone(withSound){
   const el=document.getElementById('splash'); if(!el)return;
   if(withSound) spChime();
@@ -613,12 +618,12 @@ function splashDone(withSound){
 }
 function splashMount(){
   try{ if(sessionStorage.getItem('sp_done'))return; }catch(e){}
-  const nm='أمان'.split('').map((c,i)=>`<span style="animation-delay:${.25+i*.12}s">${c}</span>`).join('');
+  const nm=BRAND.name.split('').map((c,i)=>`<span style="animation-delay:${.25+i*.12}s">${c}</span>`).join('');
   const el=document.createElement('div'); el.id='splash';
   el.innerHTML=`<div class="in">
     <img class="lg" src="aman-logo.jpg" alt="أمان">
     <div class="nm">${nm}</div>
-    <div class="sb">للتطوير العقاري — سوهاج الجديدة</div>
+    <div class="sb">${BRAND.line1} — ${BRAND.line2}</div>
     <div class="gl"></div>
     <div class="bt"><button onclick="splashDone(true)">ابدأ</button></div>
   </div>`;
@@ -630,15 +635,15 @@ function notifsPage(r){
   const canSend=(r==='admin'||r==='sales');
   const users=(D.users||[]).filter(u=>u.status==='approved');
   const roleOpts = r==='admin'
-    ? [['broker','كل البروكرات'],['sales','كل السيلز'],['admin','كل المديرين']]
-    : [['broker','كل البروكرات']];
+    ? [['all_sales','كل السيلز'],['sales','سيلز'],['all_brokers','كل البروكر'],['broker','بروكر']]
+    : [['all_brokers','كل البروكر'],['broker','بروكر']];
   const compose = canSend?`<div class="card"><b>إرسال إشعار</b>
     <label>العنوان</label><input id="nt" placeholder="مثال: وحدة متاحة في مول الجامعة">
     <label>التفاصيل (اختياري)</label><textarea id="nbd" rows="2"></textarea>
-    <label>لمين؟</label><select id="ntg">
-      ${roleOpts.map(o=>`<option value="role:${o[0]}">${o[1]}</option>`).join('')}
-      ${users.filter(u=>r==='admin'?true:u.role==='broker').map(u=>`<option value="user:${u.id}">${e(u.name)}${u.office?' · '+e(u.office):''}</option>`).join('')}
+    <label>لمين؟</label><select id="ntk" onchange="ntChange()">
+      ${roleOpts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
     </select>
+    <div id="ntpw" style="display:none"><label id="ntpl">اختار</label><select id="ntp"></select></div>
     <button onclick="sendNotif()">إرسال</button>
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
@@ -651,12 +656,22 @@ function notifsPage(r){
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
+function ntChange(){
+  const k=$('#ntk'); if(!k)return;
+  const v=k.value, L=ctList(v), w=$('#ntpw');
+  if(!L.length){ if(w)w.style.display='none'; return; }
+  const lbl=$('#ntpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':'اختار السيلز';
+  $('#ntp').innerHTML=L.map(x=>`<option value="${x.id}">${e(x.name)}${x.office?' · '+e(x.office):''}</option>`).join('');
+  if(w)w.style.display='block';
+}
 async function sendNotif(){
-  const v=$('#ntg').value.split(':');
+  const k=$('#ntk'); const v=k?k.value:'';
   const t=val('nt'), b=val('nbd');
   if(!t){ flash('اكتب عنوان الإشعار',true); return; }
-  await call('aman_crm_notif_send',{p_title:t,p_body:b||null,
-    p_role:v[0]==='role'?v[1]:null, p_user:v[0]==='user'?Number(v[1]):null},'تم إرسال الإشعار');
+  const role = v==='all_sales'?'sales':v==='all_brokers'?'broker':null;
+  let uid=null;
+  if(!role){ const p=$('#ntp'); uid=p&&p.value?Number(p.value):null; if(!uid){ flash('اختار مين',true); return; } }
+  await call('aman_crm_notif_send',{p_title:t,p_body:b||null,p_role:role,p_user:uid},'تم إرسال الإشعار');
 }
 async function markNotif(id){
   const n=((NB&&NB.items)||[]).find(x=>x.id===id);
@@ -676,23 +691,42 @@ function notifPing(){
 function brokersPage(r){
   const rows=BR||[];
   const adm=r==='admin';
-  return (adm?`<div class="card"><b id="bf">إضافة بروكر</b>
+  const reg=rows.filter(b=>b.is_registered!==false), unreg=rows.filter(b=>b.is_registered===false);
+  const kindTag=b=>b.is_registered===false?'<span class="tag w">بروكر غير مسجل</span>':'<span class="tag">بروكر مسجل</span>';
+  const stTag=b=>b.is_registered===false?'<span class="muted">—</span>':(b.status==='approved'?'<span class="tag">مفعّل</span>':b.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>');
+  const form=`<div class="card"><b id="bf">إضافة بروكر</b>
+    ${adm?`<label>نوع البروكر</label><select id="bk" onchange="brkKind()">
+      <option value="1">بروكر مسجل (بيسجل نفسه في التطبيق)</option>
+      <option value="0">بروكر غير مسجل (بيسجله السيلز في بيانات الشركة)</option></select>`
+    :`<div class="muted" style="margin-bottom:8px">انت بتسجل «بروكر غير مسجل» في بيانات الشركة. البروكر المسجل بيسجل نفسه في التطبيق.</div><input type="hidden" id="bk" value="0">`}
     <label>اسم البروكر</label><input id="bn" oninput="nameCheck('bn','bnw')">
     <div id="bnw" class="muted" style="margin:-6px 0 8px"></div>
     <label>اسم المكتب (اختياري)</label><input id="bo">
     <label>رقم التليفون</label><input id="bp">
-    <label>اسم المستخدم</label><input id="bu">
-    <label>كلمة المرور</label><input id="bw" type="password">
+    <div id="blogin">
+      <label>اسم المستخدم</label><input id="bu">
+      <label>كلمة المرور</label><input id="bw" type="password">
+    </div>
     <input type="hidden" id="bid" value="">
     <button onclick="saveBroker()">حفظ البروكر</button>
-    <button class="alt" onclick="resetBroker()">جديد</button></div>`:'')
-   +`<div class="card"><b>البروكرات (${num(rows.length)})</b><div class="tw"><table>
-    <tr><th>الاسم</th><th>المكتب</th><th>التليفون</th><th>الحالة</th><th>عمليات</th><th>إجمالي</th>${adm?'<th></th>':''}</tr>
-    ${rows.map(b=>`<tr><td>${e(b.name)}</td><td>${e(b.office||'—')}</td><td class="muted">${e(b.phone||'—')}</td>
-      <td>${b.status==='approved'?'<span class="tag">مفعّل</span>':b.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
-      <td>${num(b.deals)}</td><td>${num(b.total)}</td>
-      ${adm?`<td><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button></td>`:''}</tr>`).join('')||'<tr><td colspan="7" class="muted">مفيش بروكرات</td></tr>'}
-    </table></div></div>`;
+    <button class="alt" onclick="resetBroker()">جديد</button>
+    <div class="muted" style="margin-top:8px">مفيش حساب للبروكر غير المسجل — بيتسجل في بيانات الشركة بس، ومش بيستقبل رسايل ولا إشعارات جوه التطبيق.</div></div>`;
+  const row=b=>`<tr><td>${e(b.name)}</td><td>${kindTag(b)}</td><td>${e(b.office||'—')}</td><td class="muted">${e(b.phone||'—')}</td>
+      <td>${stTag(b)}</td><td>${num(b.deals)}</td><td>${num(b.total)}</td>
+      ${adm?`<td><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button></td>`:''}</tr>`;
+  const head=`<tr><th>الاسم</th><th>النوع</th><th>المكتب</th><th>التليفون</th><th>الحالة</th><th>عمليات</th><th>إجمالي</th>${adm?'<th></th>':''}</tr>`;
+  return form
+   +`<div class="card"><b>البروكرات المسجلين (${num(reg.length)})</b><div class="tw"><table>${head}
+      ${reg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات مسجلين</td></tr>`}
+    </table></div></div>`
+   +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b><div class="tw"><table>${head}
+      ${unreg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات غير مسجلين</td></tr>`}
+    </table></div>
+    <div class="muted" style="margin-top:8px">البروكر غير المسجل مسجل في بيانات الشركة بس — بيتسجل بواسطة السيلز أو المدير.</div></div>`;
+}
+function brkKind(){
+  const k=$('#bk'); if(!k)return; const on=k.value==='1';
+  const box=$('#blogin'); if(box) box.style.display = on?'block':'none';
 }
 function editBrokerFill(id){
   const b=(BR||[]).find(x=>x.id===id); if(!b)return;
@@ -700,7 +734,7 @@ function editBrokerFill(id){
   $('#bf').textContent='تعديل بروكر: '+b.name;
   window.scrollTo(0,0);
 }
-function resetBroker(){ ['bid','bn','bo','bp','bu','bw'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#bf'); if(h)h.textContent='إضافة بروكر'; const w=$('#bnw'); if(w)w.textContent=''; }
+function resetBroker(){ ['bid','bn','bo','bp','bu','bw'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#bf'); if(h)h.textContent='إضافة بروكر'; const w=$('#bnw'); if(w)w.textContent=''; brkKind(); }
 async function nameCheck(inp,out){
   const v=val(inp); const o=$('#'+out); if(!o)return;
   if(!v||v.trim().length<2){ o.textContent=''; return; }
@@ -714,7 +748,9 @@ async function saveBroker(){
   if(id){
     await call('aman_crm_broker_update',{p_id:Number(id),p_name:val('bn'),p_office:val('bo'),p_phone:val('bp')},'تم تحديث بيانات البروكر');
   }else{
-    await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),p_username:val('bu'),p_password:val('bw')},'تم إضافة البروكر');
+    const k=$('#bk'); const isReg = k? k.value==='1' : false;
+    await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),
+      p_username:isReg?val('bu'):null,p_password:isReg?val('bw'):null,p_registered:isReg},'تم إضافة البروكر');
   }
 }
 function assistFacts(){
@@ -804,8 +840,17 @@ function chatPage(r){
     const g=th.group;
     const rows=[];
     if(g) rows.push({key:'work',title:'جروب العمل',sub:(r==='admin'?'المدير والسيلز':'كل السيلز'),last:g.last,unread:g.unread,at:g.last_at});
-    (th.threads||[]).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(ROLE[t.role]||t.role),last:t.last,unread:t.unread,at:t.last_at}));
-    return `<div class="card"><b>المحادثات</b>
+    (th.threads||[]).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(t.role==='broker'?'بروكر مسجل':(ROLE[t.role]||t.role)),last:t.last,unread:t.unread,at:t.last_at}));
+    const kinds = r==='admin'
+      ? [['all_sales','كل السيلز'],['sales','سيلز'],['broker','بروكر'],['all_brokers','كل البروكر']]
+      : [['admins','المدير'],['broker','بروكر'],['all_brokers','كل البروكر']];
+    const picker=`<div class="card"><b>محادثة جديدة</b>
+      <label>لمين؟</label>
+      <select id="ct" onchange="ctChange()">${kinds.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
+      <div id="ctpw" style="display:none"><label id="ctpl">اختار</label><select id="ctp"></select></div>
+      <button onclick="ctOpen()">فتح المحادثة</button>
+      <div class="muted" style="margin-top:8px">«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.</div></div>`;
+    return picker+`<div class="card"><b>المحادثات</b>
       ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
         <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
         <div style="flex:1"><b>${e(x.title)}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
@@ -816,10 +861,11 @@ function chatPage(r){
     </div>`;
   }
   const msgs=(MS||[]).slice().reverse();
-  const title = CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
+  const title = CHAT.bc ? 'كل البروكر' : CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
     <div style="max-height:52vh;overflow-y:auto;margin:10px 0">
+      ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
       ${msgs.map(mm=>`<div style="margin:6px 0;text-align:${mm.mine?'left':'right'}">
         <div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;
           background:${mm.mine?'var(--navy)':'#eef0f6'};color:${mm.mine?'#fff':'#12172b'}">${e(mm.body)}</div>
@@ -836,6 +882,30 @@ async function chatOpen(key){
   setTimeout(()=>{ const b=document.querySelector('.card div[style*="overflow-y"]'); if(b)b.scrollTop=b.scrollHeight; },50);
 }
 function chatBack(){ CHAT=null; MS=null; render(); }
+function ctList(v){
+  const T=CT||{};
+  if(v==='sales') return T.sales||[];
+  if(v==='broker') return T.brokers||[];
+  if(v==='admins') return T.admins||[];
+  return [];
+}
+function ctChange(){
+  const el=$('#ct'); if(!el)return;
+  const v=el.value, L=ctList(v), w=$('#ctpw');
+  if(!L.length){ if(w)w.style.display='none'; return; }
+  const lbl=$('#ctpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':v==='sales'?'اختار السيلز':'اختار المدير';
+  $('#ctp').innerHTML=L.map(x=>`<option value="${x.id}">${e(x.name)}${x.office?' · '+e(x.office):''}</option>`).join('');
+  if(w)w.style.display='block';
+}
+function ctOpen(){
+  const el=$('#ct'); if(!el)return;
+  const v=el.value;
+  if(v==='all_sales'){ CHAT={grp:'work'}; chatOpen('work'); return; }
+  if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('مفيش بروكرات مسجلين',true); return; } CHAT={bc:true}; MS=null; render(); return; }
+  const p=$('#ctp'); const id=p?p.value:'';
+  if(!id){ flash('اختار مين الأول',true); return; }
+  chatOpen('u'+id);
+}
 async function chatLoad(){
   if(!CHAT) return;
   try{ MS=await api('aman_crm_msgs',{p_token:tok,p_grp:CHAT.grp||null,p_with:CHAT.with||null}); }catch(e){ MS=[]; }
@@ -843,6 +913,15 @@ async function chatLoad(){
 async function chatSend(){
   const b=val('cm'); if(!b||!b.trim()) return;
   $('#cm').value='';
+  if(CHAT&&CHAT.bc){
+    const L=(CT&&CT.brokers)||[];
+    if(!L.length){ flash('مفيش بروكرات مسجلين',true); return; }
+    let n=0;
+    for(const x of L){ try{ await api('aman_crm_msg_send',{p_token:tok,p_body:b,p_to_user:x.id,p_grp:null}); n++; }catch(e){} }
+    try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){}
+    msg='اتبعتت لكل البروكرات المسجلين ('+n+')'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500);
+    return;
+  }
   await call('aman_crm_msg_send',{p_body:b,p_to_user:CHAT.with||null,p_grp:CHAT.grp||null},'');
   await chatLoad(); try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){}
   render();
