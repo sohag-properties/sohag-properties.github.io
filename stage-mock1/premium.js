@@ -1191,8 +1191,18 @@ draw(); } catch (e) { } };
       else if (_ba) {
         /* v401 (طلب المالك عبر المراجع ٩ ديسمبر): «عدد القطع: ١٥٤» جنب «قطعة 177» كان بيوهم بغلط.
            الهيدر بقى يقول «١٥٤ قطعة (أرقام ٢٤–١٧٧)» لأي منطقة أرقامها مش ١..عدد القطع. */
-        var _rng = (function () { if (_zi && isFinite(_zi.lo) && isFinite(_zi.hi)) return { lo: +_zi.lo, hi: +_zi.hi }; var _nn = _ba.p.map(function (q) { return Number(q[0]); }).filter(function (x) { return isFinite(x); }); if (!_nn.length) return null; _nn.sort(function (x, y) { return x - y; }); return { lo: _nn[0], hi: _nn[_nn.length - 1] }; })();
-        var _cntTxt = _ba.p.length.toLocaleString('ar-EG');
+        /* v457 (بلاغ المراجع ١١ ديسمبر): مضلعات zo في الداتا **مفيهاش أرقام قطع أصلاً** — كل نقطة [خط العرض، خط الطول].
+           فقراءة q[0] كرقم كانت بتطلع خط العرض ويعرض «أرقام ٣١٫٦٥٢–٣١٫٦٥٩» كأنها أرقام قطع.
+           بقى: العدد والمدى من فهرس الكاد لو موجود، وغير كده العدد بس من غير مدى وهمي. */
+        var _rng = (function () {
+          if (_zi && isFinite(_zi.lo) && isFinite(_zi.hi)) return { lo: +_zi.lo, hi: +_zi.hi };
+          var _nn = _ba.p.map(function (q) { return Number(q[0]); }).filter(function (x) { return isFinite(x) && Math.floor(x) === x; });
+          if (!_nn.length) return null;
+          _nn.sort(function (x, y) { return x - y; });
+          return { lo: _nn[0], hi: _nn[_nn.length - 1] };
+        })();
+        var _cntNum = (_zi && isFinite(_zi.c) && _zi.c > 0) ? _zi.c : _ba.p.length;
+        var _cntTxt = _cntNum.toLocaleString('ar-EG');
         if (_rng && (_rng.lo !== 1 || _rng.hi !== _ba.p.length)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
         else h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _cntTxt + '</div>';
       }
