@@ -55,7 +55,7 @@ begin
     if t.role='broker' and not coalesce(t.is_registered,true) then raise exception 'البروكر ده مش مسجل في التطبيق'; end if;
     if t.id=me.id then raise exception 'مش ممكن تبعت لنفسك'; end if;
     if not public.aman_crm_chat_allowed(me.role, t.role) then
-      raise exception 'مش مسموح لك تبعت للدور ده (% )', t.role using errcode='42501';
+      raise exception 'مش مسموح لك تبعت للدور ده: %', t.role using errcode='42501';
     end if;
     insert into public.aman_crm_msgs(from_user,to_user,body) values (me.id,t.id,trim(p_body)) returning id into nid;
   else
