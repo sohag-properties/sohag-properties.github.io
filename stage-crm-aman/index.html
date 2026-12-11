@@ -322,7 +322,8 @@ function pubProjPage(){
     const mn=ar.length?Math.min(...ar):0,mx=ar.length?Math.max(...ar):0;
     return `<div class="sp-item"><b>${e(k)}</b><div class="muted">${num(a.length)} وحدة${ar.length?' · مساحات '+num(mn)+(mx!==mn?'–'+num(mx):'')+' م²':''}</div>
       <div class="muted">متاح ${num(a.filter(x=>x.status==='available').length)} · محجوز ${num(a.filter(x=>x.status==='reserved').length)} · تم البيع ${num(a.filter(x=>x.status==='sold').length)}</div></div>`;}).join('');
-  const imgs=[...new Set((d.units||[]).map(x=>x.img).filter(Boolean))].slice(0,12);
+  const planImg=((d.units||[]).map(x=>x.img).filter(Boolean))[0]||'';
+  const TYP={'pharm':'تجاري (صيدلية)','محل':'تجاري (محل)','مكتب':'إداري (مكتب)','سكني':'سكني','شقة':'سكني (شقة)'};
   const addr=d.location||'';
   const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d.name||'')+' '+addr):'';
   return `<div class="toolbar"><button class="alt" onclick="go('public')">رجوع للمشروعات</button></div>
@@ -333,12 +334,11 @@ function pubProjPage(){
      ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
    </div>
    ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
-   ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(x=>`<img src="${e(x)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
+   ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(planImg)}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
    <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
-      ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:''}
       <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]||''}</span></div>
-      <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}</div></div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
+      <div class="meta"><b>النشاط:</b> ${e(TYP[x.type]||x.type||'غير محدد')}${x.area?`<br><b>المساحة:</b> ${num(x.area)} م²`:''}${x.pay_type?`<br><b>نظام الدفع:</b> ${x.pay_type==='install'?('تقسيط'+(x.years?' '+num(x.years)+' سنين':'')):'كاش'}`:''}</div></div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
    <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
      ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>
    <div class="note">السعر وخطة الأقساط بالتواصل مع السيلز${s.name?' ('+e(s.name)+')':''} على واتساب.</div>
