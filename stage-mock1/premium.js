@@ -1186,7 +1186,9 @@ draw(); } catch (e) { } };
       var h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(hit.n) + '</div>';
       if (ct && ct !== '—') h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(ct) + '</div>';
       /* v235: عدد العمارات من عدّاد البلدج لو المنطقة مش في areas (سكن اجتماعي) — الرقم من الداتا، ولو مش موجود مفيش سطر */
-      var _cnt = _ba ? _ba.p.length : (((window.__pmCntOverride || {})[hit.n]) || ((window.pmBldg || {})[hit.n]) || 0); /* v399: نفس باج «عدد العمارات: ١» — الكارت التاني كان بيقرا pmBldg لوحده */
+      /* v458: عدد القطع من فهرس الكاد أولاً (المصدر المعتمد)، والمضلعات آخر حل — عدد المضلعات مش عدد قطع */
+      var _cadCnt0 = (function () { try { var C = window.__pmCad; if (!C || !C.z) return 0; var _k = window.pmCadZoneKey(hit.n), _a = C.z[_k]; return (_a && _a.length) ? _a.length : 0; } catch (e) { return 0; } })();
+      var _cnt = _cadCnt0 || (_ba ? _ba.p.length : (((window.__pmCntOverride || {})[hit.n]) || ((window.pmBldg || {})[hit.n]) || 0)); /* v399: نفس باج «عدد العمارات: ١» — الكارت التاني كان بيقرا pmBldg لوحده */
       if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>'; }
       else if (_ba) {
         /* v401 (طلب المالك عبر المراجع ٩ ديسمبر): «عدد القطع: ١٥٤» جنب «قطعة 177» كان بيوهم بغلط.
@@ -1203,7 +1205,7 @@ draw(); } catch (e) { } };
         })();
         var _cntNum = (_zi && isFinite(_zi.c) && _zi.c > 0) ? _zi.c : _ba.p.length;
         var _cntTxt = _cntNum.toLocaleString('ar-EG');
-        if (_rng && (_rng.lo !== 1 || _rng.hi !== _ba.p.length)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
+        if (_rng && (_rng.lo !== 1 || _rng.hi !== _cntNum)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
         else h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _cntTxt + '</div>';
       }
       /* v228: متوسط المساحة في صفحة المجاورة (مساحة المنطقة ÷ عدد القطع) — الجهات الأربع لسه مش في الداتا */
