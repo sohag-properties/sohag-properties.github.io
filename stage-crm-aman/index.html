@@ -198,6 +198,13 @@ ul{padding-right:18px;margin:8px 0}
  .hero{border-radius:18px}.hero .in{padding:22px 18px}.hero h1{font-size:23px}
  .grid{grid-template-columns:1fr;gap:14px}
 }
+/* الشريط السفلي: الشات + اسأل أمان */
+.botbar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;gap:10px;justify-content:center;align-items:center;
+  background:#fff;border-top:1px solid rgba(0,0,0,.10);padding:8px 12px;box-shadow:0 -6px 18px rgba(16,24,64,.08)}
+.botbar button{flex:1;max-width:240px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.botbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
+main{padding-bottom:88px !important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -206,7 +213,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, REGT='client', view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -269,11 +276,11 @@ ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" r
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['فرص استثمارية','opps'],['الشات','chat'],['الإشعارات','notifs']]
-    :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
+    :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
   <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
@@ -420,6 +427,30 @@ function oppFeature(id,v){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if
 function oppSort(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o)return; const v=Number(val('osrt'+id))||0;
   call('aman_crm_opp_save',{p_id:id,p_title:o.title,p_kind:o.kind,p_project_id:o.project_id||null,p_location:o.location,
     p_area:o.area,p_price:o.price,p_yield_pct:o.yield_pct,p_note:o.note,p_img:o.img,p_featured:o.featured,p_sort:v},'تم الترتيب'); }
+
+
+/* ===== شات بوت «اسأل أمان» — ردود من بيانات التطبيق بس ===== */
+function botSess(){ let s=null; try{ s=sessionStorage.getItem('aman_bot_sess'); }catch(e){}
+  if(!s){ s='s'+Math.random().toString(36).slice(2)+Date.now().toString(36); try{ sessionStorage.setItem('aman_bot_sess',s); }catch(e){} } return s; }
+function botPage(){
+  return `<div class="card"><b>اسأل أمان</b>
+   <div class="muted" style="margin-bottom:8px">مساعد بيجاوب من بيانات التطبيق بس: المشروعات، الوحدات، المساحات، أنظمة الدفع، والفرص الاستثمارية. الأسعار وخطة السداد مع فريق السيلز — ولو سألت عن سعر أو حبيت تكمل، بياخد اسمك ورقمك ويحوّل المحادثة لفريق السيلز.</div>
+   <div id="botlog" style="max-height:52vh;overflow-y:auto;margin:8px 0">
+     ${BOTMS.map(m=>`<div style="margin:6px 0;text-align:${m.me?'left':'right'}"><div style="display:inline-block;max-width:84%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;background:${m.me?'var(--navy)':'#eef0f6'};color:${m.me?'#fff':'#12172b'}">${e(m.t)}</div></div>`).join('')
+       ||'<p class="muted">اسألني: «عندكم مشاريع إيه؟» أو «مول الجامعة فيه إيه؟» أو «فيه فرص استثمارية؟»</p>'}
+   </div>
+   <div class="row"><input id="botm" placeholder="اكتب سؤالك..." style="flex:1" onkeydown="if(event.key==='Enter')botSend()">
+     <button onclick="botSend()">إرسال</button></div>
+  </div>`;
+}
+async function botSend(){
+  const t=val('botm'); if(!t) return;
+  BOTMS.push({me:true,t:t}); render();
+  const l=$('#botlog'); if(l) l.scrollTop=l.scrollHeight;
+  try{ const r=await api('aman_crm_bot_ask',{p_sess:botSess(),p_msg:t}); BOTMS.push({me:false,t:r.reply||'—'}); }
+  catch(e){ BOTMS.push({me:false,t:'مش قادر أرد دلوقتي — جرّب تاني.'}); }
+  render(); const l2=$('#botlog'); if(l2) l2.scrollTop=l2.scrollHeight;
+}
 
 function regPage(){
   const c=REGT==='client';
@@ -636,6 +667,7 @@ function teamPage(r){
 }
 function body(){
   const m=msgBox();
+  if(view==='bot') return m+botPage();
   if(!D){ return view==='login'?loginBox():view==='reg'?regPage():(view==='pp'?pubProjPage():publicPage()); }
   const r=D.me.role;
   if(view==='public') return publicPage();
@@ -1217,7 +1249,13 @@ function apptRemind(){
   if(hit) flash('تذكير: موعد '+(hit.client_name||'عميل')+' — '+fmtDT(hit.at));
 }
 function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} render(); }
-function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`;
+function bottomBar(){
+  const un=(NB&&NB.unread)?`<span class="nb">${NB.unread}</span>`:'';
+  return `<div class="botbar">
+    <button class="${view==='chat'?'':'alt'}" onclick="go('${D?"chat":"login"}')">${ICONS.chat}<span>الشات</span>${un}</button>
+    <button class="${view==='bot'?'':'alt'}" onclick="go('bot')">${ICONS.assist}<span>اسأل أمان</span></button></div>`;
+}
+function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
 setInterval(async()=>{ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
