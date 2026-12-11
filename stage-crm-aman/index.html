@@ -46,7 +46,9 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 body.dark b,body.dark strong{color:#eef1fb}
 body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
 .amov{position:fixed;inset:0;z-index:9998;background:rgba(6,10,25,.62);display:flex;align-items:center;justify-content:center;padding:22px}
-.amcard{background:var(--card);color:var(--ink);border-radius:18px;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);padding:22px 20px;width:100%;max-width:360px;text-align:center}
+.amcard{background:var(--card);color:var(--ink);border-radius:18px;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);padding:22px 20px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;max-height:86vh;overflow:hidden}
+.amcard .ambody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:start;margin-bottom:12px;padding-inline-end:2px}
+.amcard .amfoot{flex:0 0 auto}
 .amcard h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
 .amcard p{margin:0 0 18px;font-size:13.5px;line-height:1.85;color:var(--mut)}
 .amrow{display:flex;gap:10px;justify-content:center}
@@ -286,7 +288,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T221206Z-904a3d6">
+<meta name="aman-build" content="20261211T221337Z-e627f8e">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -422,8 +424,8 @@ async function ownerPanel(){
       '<button class="'+(hid?'ok':'alt')+' sm" onclick="ownerToggle(\''+x[1]+'\','+(hid?'false':'true')+')">'+(hid?'إظهار':'إخفاء')+'</button></div>';
   }).join('');
   amModal('<h3>لوحة المالك — الأقسام</h3><p>إخفاء أي قسم بيشيله من القائمة لكل المستخدمين. مفيش حذف نهائي للبيانات.</p>'+
-    '<div style="max-height:46vh;overflow-y:auto;text-align:start;margin-bottom:12px">'+rows+'</div>'+
-    '<div class="amrow"><button class="alt" onclick="ownerLogout()">خروج من اللوحة</button><button class="alt" onclick="amClose()">قفل</button></div>');
+    '<div class="ambody">'+rows+'</div>'+
+    '<div class="amrow amfoot"><button class="alt" onclick="ownerLogout()">خروج من اللوحة</button><button class="alt" onclick="amClose()">قفل</button></div>');
 }
 async function ownerToggle(key,hide){
   try{
@@ -1889,13 +1891,24 @@ function bottomBar(){
     <button class="${view==='chat'?'':'alt'}" onclick="go('${D?"chat":"login"}')">${ICONS.chat}<span>الشات</span>${un}</button>
     <button class="${view==='bot'?'':'alt'}" onclick="go('bot')">${ICONS.assist}<span>اسأل أمان</span></button></div>`;
 }
+/* تحويل أي رقم عربي-هندي (٠١٢) لرقم غربي في أي نص معروض */
+function enDigitsIn(root){
+  try{
+    const re=/[\u0660-\u0669\u06F0-\u06F9]/;
+    const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+    const hits=[];
+    let n; while((n=w.nextNode())){ if(re.test(n.nodeValue)) hits.push(n); }
+    hits.forEach(function(t){ t.nodeValue=ar2en(t.nodeValue); });
+  }catch(e){}
+}
 function render(){
   const navOpen=document.body.classList.contains('navopen');
   const navOld=navOpen?document.querySelector('nav'):null;
   const navTop=navOld?navOld.scrollTop:0;
   $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
   if(navOpen){ const nv=document.querySelector('nav'); if(nv) nv.scrollTop=navTop; }
-  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
+  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
+  enDigitsIn($('#app')); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
