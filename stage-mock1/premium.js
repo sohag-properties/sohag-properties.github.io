@@ -692,7 +692,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     }
     function _loadFull() {
       _pmD.then(function (D) {
-        if (_fpDone) { try { window.__pmKeepView = window.__pmGetView && window.__pmGetView(); } catch (e0) { } }
+        if (_fpDone) { try { var _gv = window.__pmGetView && window.__pmGetView(); if (_gv && isFinite(_gv.x) && isFinite(_gv.y) && isFinite(_gv.s) && _gv.s > 0) window.__pmKeepView = _gv; } catch (e0) { } }
         mapInit(D, flt);
         _fpNote(false);
       }).catch(function (e) {
@@ -1309,7 +1309,14 @@ draw(); } catch (e) { } };
     /* v442: الرسم الأول بيتبني من هندسة المناطق، والبلوب الكامل بيستبدله — بنحفظ زوم/موضع المستخدم قبل الاستبدال */
     try {
       window.__pmGetView = function () { return { x: v.x, y: v.y, s: v.s }; };
-      if (window.__pmKeepView) { var _kv = window.__pmKeepView; window.__pmKeepView = null; clearTimeout(fitT); v.x = _kv.x; v.y = _kv.y; v.s = _kv.s; draw(); }
+      if (window.__pmKeepView) {
+        var _kv = window.__pmKeepView; window.__pmKeepView = null;
+        if (isFinite(_kv.x) && isFinite(_kv.y) && isFinite(_kv.s) && _kv.s > 0) {
+          clearTimeout(fitT);
+          var _ap = function () { try { v.x = _kv.x; v.y = _kv.y; v.s = _kv.s; draw(); } catch (eA) { } };
+          _ap(); setTimeout(_ap, 300);
+        }
+      }
     } catch (eK) { }
   }
   /* v367: الشريط الذهبي العريض اتشال — أيقونة الخدمات الذهبية بقت في صف الأزرار */
