@@ -103,6 +103,12 @@ button,.btn{background:var(--navy);color:#fff;border:0;border-radius:11px;paddin
 button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(11,21,80,.18)}
 nav button{background:rgba(255,255,255,.10);font-weight:500}
 nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;box-shadow:0 6px 16px rgba(215,159,20,.35)}
+nav .ngrp{display:flex;align-items:center;gap:5px;padding-inline-start:9px;border-inline-start:1px solid rgba(255,255,255,.16)}
+nav .ngrp:first-child{border-inline-start:0;padding-inline-start:0}
+nav .ngl{font-size:10.5px;opacity:.6;color:#fff;white-space:nowrap;margin-inline-end:2px}
+nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
+#navbtn{display:none;align-items:center;gap:6px}
+#navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
 button.ok{background:#1f9d5b}button.no{background:#c0392b}
 button.sm{padding:6px 10px;font-size:13px;border-radius:9px}
@@ -185,7 +191,19 @@ ul{padding-right:18px;margin:8px 0}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .pcard.click{cursor:pointer}
 @media(max-width:640px){
- nav{flex-wrap:wrap;overflow-x:visible;gap:5px;justify-content:flex-start}
+ header{padding:8px 10px;gap:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+ #navbtn{display:inline-flex}
+ nav{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:80vh;overflow-y:auto;
+     flex-direction:column;align-items:stretch;gap:14px;background:#0e1630;padding:16px 14px 22px;
+     border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.55);z-index:60;flex-wrap:nowrap}
+ body.navopen nav{display:flex}
+ nav .ngrp{flex-direction:column;align-items:stretch;gap:7px;border-inline-start:0;padding-inline-start:0}
+ nav .ngl{font-size:12px;opacity:.72;margin:0 0 2px}
+ nav .nsep{display:none}
+ nav button{width:100%;justify-content:flex-start;padding:10px 12px;font-size:14px;background:rgba(255,255,255,.08)}
+ #navmask{display:none;position:fixed;inset:0;background:rgba(6,10,25,.55);z-index:55}
+ body.navopen #navmask{display:block}
+ nav{flex-wrap:nowrap;overflow-x:hidden;justify-content:flex-start}
  nav button{padding:6px 9px;font-size:11.5px}
  nav button svg{width:14px;height:14px}
  .kpi b{font-size:15.5px}
@@ -224,6 +242,7 @@ let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=nul
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
+const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
@@ -271,7 +290,8 @@ async function boot(){
   render();
 }
 function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
-function go(v){ view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='myatt'){ loadAttMe().then(render); } render(); }
+function navToggle(){ document.body.classList.toggle('navopen'); }
+function go(v){ document.body.classList.remove('navopen'); view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } render(); }
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -286,16 +306,34 @@ ICONS.assist='<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12
 ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
+const NGRP=[
+  ['الرئيسية',['dash','my']],
+  ['المشاريع',['projects']],
+  ['البيع والعملاء',['clients','appts','opps','deals']],
+  ['الريسيل والطلبات',['resell','reselladm','resellpub']],
+  ['الفريق',['users','brokers','team','notes']],
+  ['المالية والتقارير',['finance','daily','att','attmon','myatt']],
+  ['التواصل',['notifs','assist','chat']],
+  ['الموقع',['public']]
+];
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon']]
+    :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
     .concat([['الموقع','public']])):[];
   return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
-  <nav>${L.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')}
+  <button id="navbtn" onclick="navToggle()">☰ القائمة</button>
+  <div id="navmask" onclick="navToggle()"></div>
+  <nav>${NGRP.map(g=>{
+    const items=L.filter(x=>g[1].includes(x[1]));
+    if(!items.length) return '';
+    return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
+  }).join('')}
+  <span class="nsep"></span>
   <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'☀️ نهاري':'🌙 ليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
 }
 /* ===== الصفحة العامة ===== */
@@ -371,6 +409,7 @@ function loginBox(){
    <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
    <button style="width:100%" onclick="doLogin()">دخول</button>
    <div class="muted" style="margin-top:10px;text-align:center">عميل جديد؟ <a href="#" onclick="REGT='client';go('reg');return false">سجّل كعميل</a> · بروكر جديد؟ <a href="#" onclick="REGT='broker';go('reg');return false">سجّل كبروكر</a> (الاثنين بانتظار موافقة الشركة)</div></div>
+   
    <div style="text-align:center"><a href="#" onclick="go('public');return false">رجوع لصفحة الشركة</a></div></div>`;
 }
 
@@ -531,7 +570,8 @@ function geoPos(){ return new Promise((res,rej)=>{
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
 function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
-async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; } }
+async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; }
+  try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
@@ -539,21 +579,33 @@ async function attLeave(){ try{
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
 function lvStatus(s){ return s==='approved'?'<span class="tag">موافق عليها</span>':s==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'; }
 function myAttPage(){
+  const num=dnum;
   const a=ATT;
   if(!a) return '<div class="card muted">بيتحمّل…</div>';
   if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
     <button class="alt" onclick="loadAttMe().then(render)">حاول تاني</button></div>`;
-  const t=a.today, ds=a.days||[], lvs=a.leaves||[];
+  const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   return `<div class="card"><b>حضوري النهارده</b>
-    <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر</div>
+    <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر · مواعيد العمل ${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':a.dist+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
-    <div style="margin:8px 0">${t?`حضور <b>${e(t.in||'—')}</b> · انصراف <b>${e(t.out||'—')}</b>${t.hours?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
-    <div class="row"><button onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور</button>
-      <button class="alt" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف</button>
-      <button class="alt" onclick="loadAttMe().then(render)">تحديث</button></div>
-    <div class="muted" style="margin-top:8px">التسجيل مقبول من جوّه نطاق المكتب بس.</div></div>
+    <div style="margin:8px 0">${t?`أول دخول <b>${e(t.in||'—')}</b> · آخر خروج <b>${e(t.out||'—')}</b>${t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
+    <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
+    ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
+      ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
+    <div class="row" style="margin-top:10px"><button class="alt sm" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور يدوي</button>
+      <button class="alt sm" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف يدوي</button>
+      <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
+    <div class="muted" style="margin-top:6px">الأزرار اليدوية للطوارئ بس (لو الموقع مش شغال).</div></div>
    <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
      ${ds.map(x=>`<tr><td>${e(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+   <div class="card"><b>مهمة خارج المكتب</b>
+    <div class="muted">المهمة لازم موافقة المدير، والمعتمد بس بيتحسب وقت عمل.</div>
+    <input id="mt" placeholder="سبب المهمة (مثال: زيارة موقع)">
+    <input id="mp" placeholder="المكان (اختياري)">
+    <div class="row"><input id="ms" type="datetime-local" style="flex:1"><input id="me" type="datetime-local" style="flex:1"></div>
+    <input id="mn" placeholder="ملاحظات (اختياري)">
+    <button onclick="missionReq()">ابعت طلب المهمة</button>
+    ${(MSM&&MSM.rows||[]).length?`<div style="margin-top:10px">${(MSM.rows||[]).slice(0,5).map(x=>`<div class="muted">${e(x.d)} · ${e(x.from)}→${e(x.to)} · ${e(x.title)} ${x.status==='approved'?'<span class="tag">معتمدة</span>':x.status==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'}</div>`).join('')}</div>`:''}</div>
    <div class="card"><b>طلب إجازة</b>
     <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
     <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
@@ -562,6 +614,7 @@ function myAttPage(){
 }
 async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
 function attBoardPage(){
+  const num=dnum;
   const b=ATTB;
   if(!b) return '<div class="card muted">بيتحمّل…</div>';
   if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
@@ -579,6 +632,99 @@ function attBoardPage(){
       <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
    <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
      ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`;
+}
+
+
+let ATTM=null;
+async function loadAttMonth(){
+  const el=document.getElementById('attm');
+  let y=2026, m=12;
+  if(el&&el.value){ const p=el.value.split('-'); y=Number(p[0]); m=Number(p[1]); }
+  try{ ATTM=await api('aman_crm_att_month',{p_token:tok,p_year:y,p_month:m}); }catch(e){ ATTM={err:e.message}; }
+}
+function attMonthPage(){
+  const num=dnum;
+  const a=ATTM;
+  if(!a) return '<div class="card muted">بيتحمّل…</div>';
+  if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)">حاول تاني</button></div>`;
+  const users=a.users||[];
+  const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل التتبع</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
+  return `<div class="card"><b>تقرير الحضور الشهري</b>
+    <div class="muted">مواعيد العمل: ${e(a.work_start)} – ${e(a.work_end)} · الشهر ${e(a.from)} إلى ${e(a.to)}</div>
+    <div class="row" style="margin-top:10px"><input id="attm" type="month" value="${e((a.from||'2026-12-01').slice(0,7))}" style="flex:1">
+      <button onclick="loadAttMonth().then(render)">اعرض</button></div></div>
+   ${users.map(u=>`<div class="card">
+     <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
+       <span class="muted">${e(ROLE[u.role]||u.role)}</span></div>
+     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
+     <details><summary class="muted">تفاصيل الأيام</summary>
+       <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
+       ${(u.days||[]).map(d=>`<tr><td>${e((d.d||'').slice(8))}</td><td>${stTag(d.state)}</td><td>${d.in?e(d.in)+'–'+e(d.out||'…'):'—'}${d.mission_min?'<div class="muted" style="font-size:10px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.hours||'—'}</td><td>${d.late?num(d.late):'—'}${d.dec==='forgive'?'<div><span class="tag" style="font-size:10px">سماح</span></div>':d.dec==='deduct'?'<div><span class="tag r" style="font-size:10px">خصم '+num(d.ded_min)+'</span></div>':''}</td></tr>`).join('')}</table></div>
+     </details></div>`).join('')}`;
+}
+
+/* ===== تأخيرات اليوم (قرار المدير) + المهام ===== */
+let LATD=null, LATL=null, MSP=null, MSM=null, LDATE='';
+async function loadLateDay(){
+  const d=LDATE||null;
+  try{ LATD=await api('aman_crm_late_day',{p_token:tok,p_date:d}); }catch(e){ LATD={err:e.message}; }
+  try{ LATL=await api('aman_crm_late_log_list',{p_token:tok,p_date:d}); }catch(e){ LATL={rows:[]}; }
+  try{ MSP=await api('aman_crm_mission_pending',{p_token:tok}); }catch(e){ MSP={rows:[]}; }
+}
+function setLDate(v){ LDATE=v; loadLateDay().then(render); }
+function decTag(r){
+  if(!r.decision) return '<span class="tag w">محتاج قرار</span>';
+  return r.decision==='forgive' ? '<span class="tag">سماح</span>' : '<span class="tag r">خصم '+num(r.deduct_min)+' د</span>';
+}
+function lateDecPage(){
+  const num=dnum;
+  const a=LATD;
+  if(!a) return '<div class="card muted">بيتحمّل…</div>';
+  if(a.err) return `<div class="card"><b>تأخيرات اليوم</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
+    <button class="alt" onclick="loadLateDay().then(render)">حاول تاني</button></div>`;
+  const rows=(a.rows||[]).filter(r=>r.late_min>0);
+  const pend=(MSP&&MSP.rows)||[];
+  const logs=(LATL&&LATL.rows)||[];
+  const open=rows.filter(r=>!r.locked).length;
+  const totalLate=rows.reduce((s,r)=>s+(r.late_min||0),0);
+  const body=rows.length?rows.map(r=>`<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(r.name)}</b>${decTag(r)}</div>
+      <div class="muted" style="margin:4px 0">دخل <b>${e(r.in||'—')}</b> · تأخير <b>${num(r.late_min)}</b> دقيقة${r.note?' · '+e(r.note):''}</div>
+      ${r.locked?`<div class="muted">قرّرها <b>${e(r.decided_by||'—')}</b>${r.decided_at?' · '+e(r.decided_at):''}${r.changed_by?' · اتغيّر بواسطة '+e(r.changed_by)+(r.changed_at?' · '+e(r.changed_at):''):''}</div>`:''}
+      ${(a.can_decide&&(!r.locked||a.is_admin))?`<div class="row" style="margin-top:8px">
+        <button class="ok sm" onclick="lateDecide(${r.user_id},'forgive')">${r.locked?'عدّل: سماح':'سماح'}</button>
+        <input id="ded_${r.user_id}" type="number" min="1" max="${r.late_min}" placeholder="دقايق الخصم" style="width:120px" value="${r.deduct_min||''}">
+        <button class="no sm" onclick="lateDecide(${r.user_id},'deduct')">${r.locked?'عدّل: خصم':'خصم'}</button></div>`
+      :a.can_decide?'<div class="muted" style="margin-top:6px">القرار اتقفل — التعديل محتاج صلاحية المدير.</div>'
+      :'<div class="muted" style="margin-top:6px">القرار عند المدير/مدير المبيعات — المحاسب بيشوف القرار النهائي بس.</div>'}
+    </div>`).join(''):'<div class="card muted">مفيش تأخيرات في اليوم ده</div>';
+  return `<div class="card"><b>تأخيرات اليوم</b>
+    <div class="muted">لكل يوم متأخر: سماح أو خصم. القرار بيتسجل باسم صاحبه، ومايتغيّرش بعد كده إلا بصلاحية أعلى.</div>
+    <div class="row" style="margin-top:10px"><input type="date" value="${e(a.date||'')}" onchange="setLDate(this.value)" style="flex:1">
+      <button class="alt" onclick="loadLateDay().then(render)">تحديث</button></div>
+    <div class="muted" style="margin-top:8px">اليوم ${e(a.date||'')} · متأخرين <b>${num(rows.length)}</b> · إجمالي التأخير <b>${num(totalLate)}</b> دقيقة · لسه محتاج قرار <b>${num(open)}</b></div></div>
+   ${body}
+   ${pend.length?`<div class="card"><b>مهام بانتظار الموافقة</b>${pend.map(x=>`<div style="margin:10px 0;border-bottom:1px solid #eee;padding-bottom:8px">
+      <b>${e(x.user)}</b> · ${e(x.title)}${x.place?' · '+e(x.place):''}
+      <div class="muted">${e(x.d)} · ${e(x.from)}→${e(x.to)} · ${num(x.mins)} دقيقة${x.note?' · '+e(x.note):''}</div>
+      ${(MSP&&MSP.can_decide)?`<div class="row" style="margin-top:6px"><button class="ok sm" onclick="missionDecide(${x.id},true)">اعتماد</button>
+        <button class="no sm" onclick="missionDecide(${x.id},false)">رفض</button></div>`:'<div class="muted">بانتظار قرار المدير</div>'}
+    </div>`).join('')}</div>`:''}
+   ${logs.length?`<div class="card"><b>سجل قرارات اليوم</b><table><tr><th>الموظف</th><th>القرار</th><th>بواسطة</th><th>الوقت</th></tr>
+     ${logs.map(l=>`<tr><td>${e(l.user||'')}</td><td>${l.decision==='forgive'?'سماح':'خصم '+num(l.deduct_min)+' د'}${l.action==='change'?' <span class="muted">(تعديل)</span>':''}</td><td>${e(l.actor||'')}</td><td>${e(l.at||'')}</td></tr>`).join('')}</table></div>`:''}`;
+}
+async function lateDecide(uid,dec){
+  let dm=0;
+  if(dec==='deduct'){ const el=document.getElementById('ded_'+uid); dm=Number((el&&el.value)||0); if(!dm){ flash('اكتب دقايق الخصم',true); return; } }
+  try{ const r=await api('aman_crm_late_decide',{p_token:tok,p_user_id:uid,p_date:(LATD&&LATD.date)||null,p_decision:dec,p_deduct_min:dm});
+    flash(r.msg||'تم'); await loadLateDay(); render(); }catch(err){ flash(err.message,true); }
+}
+async function missionDecide(id,ok){
+  try{ const r=await api('aman_crm_mission_decide',{p_token:tok,p_id:id,p_approve:ok}); flash(r.msg||'تم'); await loadLateDay(); render(); }catch(err){ flash(err.message,true); }
+}
+async function missionReq(){
+  try{ const r=await api('aman_crm_mission_req',{p_token:tok,p_title:val('mt'),p_place:val('mp'),p_start:val('ms'),p_end:val('me'),p_note:val('mn')});
+    flash(r.msg||'تم'); await loadAttMe(); render(); }catch(err){ flash(err.message,true); }
 }
 
 function regPage(){
@@ -820,6 +966,8 @@ function body(){
   if(view==='reselladm') return m+resellAdminPage(r);
   if(view==='resellpub'){ PSECPUB='__resell'; return publicPage(); }
   if(view==='att') return m+attBoardPage();
+  if(view==='attmon') return m+attMonthPage();
+  if(view==='latedec') return m+lateDecPage();
   if(view==='myatt') return m+myAttPage();
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
@@ -1235,14 +1383,16 @@ function chatPage(r){
     if(g) rows.push({key:'work',title:'جروب العمل',sub:(r==='admin'?'المدير والسيلز':'كل السيلز'),last:g.last,unread:g.unread,at:g.last_at});
     (th.threads||[]).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(t.role==='broker'?'بروكر مسجل':(ROLE[t.role]||t.role)),last:t.last,unread:t.unread,at:t.last_at}));
     const kinds = r==='admin'
-      ? [['all_sales','كل السيلز'],['sales','سيلز'],['broker','بروكر'],['all_brokers','كل البروكر']]
+      ? [['managers','مدير المبيعات'],['accountants','المحاسب'],['sales','سيلز'],['broker','بروكر'],['all_sales','كل السيلز'],['all_brokers','كل البروكر']]
+      : r==='sales_manager'
+      ? [['admins','المدير'],['accountants','المحاسب'],['sales','سيلز'],['all_sales','كل السيلز']]
+      : r==='accountant'
+      ? [['admins','المدير'],['managers','مدير المبيعات']]
       : r==='broker'
       ? [['sales','سيلز']]
-      : r==='sales_manager'
-      ? [['admins','المدير'],['sales','سيلز'],['all_sales','كل السيلز']]
       : r==='client'
       ? [['admins','إدارة الشركة']]
-      : [['admins','المدير'],['broker','بروكر'],['all_brokers','كل البروكر']];
+      : [['admins','المدير'],['managers','مدير المبيعات'],['broker','بروكر'],['all_brokers','كل البروكر']];
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
       <select id="ct" onchange="ctChange()">${kinds.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
@@ -1256,7 +1406,7 @@ function chatPage(r){
           <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
         <span class="t">${x.at?fmtDT(x.at):''}</span>
       </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
-      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':r==='client'?'العميل بيكلم إدارة الشركة بس.':'جروب العمل للمدير والسيلز بس. البروكر بيكلم السيلز في محادثة خاصة.'}</div>
+      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':r==='client'?'العميل بيكلم إدارة الشركة بس.':r==='accountant'?'المحاسب بيكلم المدير ومدير المبيعات.':r==='sales_manager'?'مدير المبيعات بيكلم المدير والمحاسب والسيلز.':'المدير بيكلم مدير المبيعات والمحاسب والسيلز والبروكرات. جروب العمل للمدير والسيلز بس.'}</div>
     </div>`;
   }
   const msgs=(MS||[]).slice().reverse();
@@ -1286,13 +1436,15 @@ function ctList(v){
   if(v==='sales') return T.sales||[];
   if(v==='broker') return T.brokers||[];
   if(v==='admins') return T.admins||[];
+  if(v==='managers') return T.managers||[];
+  if(v==='accountants') return T.accountants||[];
   return [];
 }
 function ctChange(){
   const el=$('#ct'); if(!el)return;
   const v=el.value, L=ctList(v), w=$('#ctpw');
   if(!L.length){ if(w)w.style.display='none'; return; }
-  const lbl=$('#ctpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':v==='sales'?'اختار السيلز':'اختار المدير';
+  const lbl=$('#ctpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':v==='sales'?'اختار السيلز':v==='managers'?'اختار مدير المبيعات':v==='accountants'?'اختار المحاسب':'اختار المدير';
   $('#ctp').innerHTML=L.map(x=>`<option value="${x.id}">${e(x.name)}${x.office?' · '+e(x.office):''}</option>`).join('');
   if(w)w.style.display='block';
 }
