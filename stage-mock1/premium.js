@@ -881,7 +881,7 @@ draw(); } catch (e) { } };
           ctx.lineWidth = hot ? 2.6 : 1;
           ctx.stroke(); ctx.restore();
           /* v435 (طلب المالك ١٢:٥٥ص): الشريط مترقم ١–٨٢ والأرقام مش ظاهرة — رقم الوحدة يتكتب فوق مضلعها */
-          if (v.s > 0.10) { var _cc = aStripC(u), _cp = toS(px(_cc[1], _cc[0])); label(u.n === 20 ? (ar(20) + '/' + ar(21)) : ar(u.n), [_cp[0], _cp[1]], hot ? 14 : (v.s > 0.25 ? 12 : 10), hot ? '#ffd479' : '#ffe9a8'); }
+          if (v.s > 0.10) { var _cc = aStripC(u), _cp = toS(px(_cc[1], _cc[0])); var _ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]; }); }; label(u.n === 20 ? (_ar(20) + '/' + _ar(21)) : _ar(u.n), [_cp[0], _cp[1]], hot ? 14 : (v.s > 0.25 ? 12 : 10), hot ? '#ffd479' : '#ffe9a8'); }
         });
       }
       if (v.s > 0.5 || areaMode) areas.forEach(function (a) { if (!divOK(a.name)) return; if (litAreas[a.name]) return; /* v26: الكاد هو المرجع — النقط القديمة (معايرة أقدم بانحراف ~٦م) تختفي حيث توجد خطوط الكاد */ ctx.fillStyle = a.c; ctx.globalAlpha = spotZ ? (a.name === spotZ ? 0.95 : (plotMode ? 0.07 : 0.22)) : 0.9; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }); }); /* v26: النقط تظهر فقط عند التقريب — خطوط الكاد هي الأساس */
