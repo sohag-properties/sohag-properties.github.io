@@ -634,7 +634,7 @@ function attMonthPage(){
   if(!a) return '<div class="card muted">بيتحمّل…</div>';
   if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)">حاول تاني</button></div>`;
   const users=a.users||[];
-  const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
+  const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل التتبع</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
   return `<div class="card"><b>تقرير الحضور الشهري</b>
     <div class="muted">مواعيد العمل: ${e(a.work_start)} – ${e(a.work_end)} · الشهر ${e(a.from)} إلى ${e(a.to)}</div>
     <div class="row" style="margin-top:10px"><input id="attm" type="month" value="${e((a.from||'2026-12-01').slice(0,7))}" style="flex:1">
@@ -642,10 +642,10 @@ function attMonthPage(){
    ${users.map(u=>`<div class="card">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
        <span class="muted">${e(ROLE[u.role]||u.role)}</span></div>
-     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b> · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
+     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
-       <div style="overflow-x:auto"><table style="min-width:460px"><tr><th>اليوم</th><th>الحالة</th><th>من</th><th>إلى</th><th>ساعات</th><th>تأخير</th><th>القرار</th></tr>
-       ${(u.days||[]).map(d=>`<tr><td>${e(d.d)}</td><td>${stTag(d.state)}</td><td>${e(d.in||'—')}</td><td>${e(d.out||'—')}</td><td>${d.hours||'—'}${d.mission_min?'<div class="muted" style="font-size:11px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.late?num(d.late):'—'}</td><td>${d.dec==='forgive'?'<span class="tag">سماح</span>':d.dec==='deduct'?'<span class="tag r">خصم '+num(d.ded_min)+'</span>':d.late?'<span class="tag w">لسه</span>':'—'}</td></tr>`).join('')}</table></div>
+       <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>اليوم</th><th>الحالة</th><th>من</th><th>إلى</th><th>ساعات</th><th>تأخير</th><th>القرار</th></tr>
+       ${(u.days||[]).map(d=>`<tr><td>${e((d.d||'').slice(5))}</td><td>${stTag(d.state)}</td><td>${e(d.in||'—')}</td><td>${e(d.out||'—')}</td><td>${d.hours||'—'}${d.mission_min?'<div class="muted" style="font-size:11px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.late?num(d.late):'—'}</td><td>${d.dec==='forgive'?'<span class="tag">سماح</span>':d.dec==='deduct'?'<span class="tag r">خصم '+num(d.ded_min)+'</span>':d.late?'<span class="tag w">لسه</span>':'—'}</td></tr>`).join('')}</table></div>
      </details></div>`).join('')}`;
 }
 
