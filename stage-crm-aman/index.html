@@ -266,17 +266,17 @@ main{padding-bottom:88px !important}
 #dropbtn{display:inline-flex;align-items:center;gap:6px}
 #dropmask{display:none;position:fixed;inset:0;z-index:65;background:rgba(6,10,25,.45)}
 body.dropopen #dropmask{display:block}
-#dropmenu{display:none;position:fixed;left:8px;right:8px;z-index:70;
+#dropmenu{display:none;position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:70;
   overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-overflow-scrolling:auto;
   background:#0e1630;border:1px solid rgba(212,175,55,.35);border-radius:16px;
   box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px 8px 10px;flex-direction:column;gap:2px}
 body.dropopen #dropmenu{display:flex}
 #dropmenu .ngrp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
-#dropmenu .ngl{grid-column:1/-1;font-size:10.5px;opacity:.66;color:#cfd6ea;margin:6px 3px 1px;letter-spacing:.2px}
+#dropmenu .ngl{grid-column:1/-1;font-size:10px;opacity:.66;color:#cfd6ea;margin:3px 3px 0;letter-spacing:.2px}
 #dropmenu .nsep{display:none}
 #dropmenu button{display:flex;align-items:center;gap:6px;width:100%;justify-content:flex-start;
-  background:rgba(255,255,255,.06);color:#fff;border:0;border-radius:9px;padding:6px 7px;font-size:12px;line-height:1.1;
-  min-height:28px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden}
+  background:rgba(255,255,255,.06);color:#fff;border:0;border-radius:9px;padding:5px 7px;font-size:11.5px;line-height:1.05;
+  min-height:26px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden}
 #dropmenu button svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.7}
 #dropmenu button.on{background:#d4af37;color:#241a00;font-weight:800}
 #dropmenu button.on svg{stroke:#241a00}
@@ -297,7 +297,7 @@ body.dark .sk .skl{background:linear-gradient(90deg,#1b2340 25%,#243055 37%,#1b2
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T2149Z-2col">
+<meta name="aman-build" content="20261211T2152Z-2colb">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
