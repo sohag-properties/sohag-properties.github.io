@@ -1283,7 +1283,12 @@ draw(); } catch (e) { } };
         var _showArea = ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n);
         if (_showArea && ars.length === 1) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + _nf(_lo) + ' م²</div>';
         else if (_showArea && (_hi - _lo) < 5) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + _nf(_lo) + '\u2013' + _nf(_hi) + ' م²</div>';
-        else if (_showArea) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + _nf(best) + ' م² — وتتراوح من ' + _nf(_lo) + ' إلى ' + _nf(_hi) + ' م²</div>';
+        else if (_showArea) {
+          /* v472 (قرار المدير ٣:٠٤م): «الأشهر» بس لو فيه مساحة مكررة فعلاً — غير كده مفيش أشهر */
+          var _maxF = 0; for (var _k in fr) { if (fr[_k] > _maxF) _maxF = fr[_k]; }
+          if (_maxF >= 2) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + _nf(best) + ' م² — وتتراوح من ' + _nf(_lo) + ' إلى ' + _nf(_hi) + ' م²</div>';
+          else h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': من ' + _nf(_lo) + ' إلى ' + _nf(_hi) + ' م²</div>';
+        }
       }
       /* v396 (ملاحظة المراجع ٩ ديسمبر): العدّادين كانوا من مصدرين مختلفين وبيتناقضوا.
          سطر واحد للعدد من مصدر واحد (بيانات المنطقة)، والنطاق بيتكتب من غير عدّاد تاني. */
