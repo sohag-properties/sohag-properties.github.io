@@ -27,6 +27,14 @@ header{background:linear-gradient(180deg,rgba(11,21,80,.97),rgba(11,21,80,.93));
 .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:.2px}
 .brand img{height:38px;border-radius:9px;background:#fff;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .brand small{font-weight:400;font-size:12px;opacity:.8}
+.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;opacity:.06}
+.wm img{width:min(68vmin,500px);height:auto;border-radius:20px}
+main{position:relative;z-index:1}
+.lgwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.lgwrap img{width:136px;height:auto;border-radius:14px;background:#fff;padding:6px;box-shadow:0 10px 26px rgba(11,21,80,.16)}
+.ubadge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(11,21,80,.12);border-radius:12px;padding:5px 10px;box-shadow:0 4px 12px rgba(11,21,80,.07);font-size:12.5px;color:var(--navy)}
+.ubadge img{height:26px;width:auto;border-radius:6px}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;max-width:100%;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -210,7 +218,7 @@ function publicPage(){
    <div class="foot"><img src="aman-logo.jpg" alt="أمان"><div>${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')}</div><div style="margin-top:4px">${e(ph)}</div></div>`;
 }
 function loginBox(){
-  return `<div class="login">${msgBox()}<div class="card"><h3 style="margin-top:0">تسجيل الدخول</h3>
+  return `<div class="login">${msgBox()}<div class="card"><div class="lgwrap"><img src="aman-logo.jpg" alt="شركة أمان للتطوير العقاري"></div><h3 style="margin-top:0;text-align:center">تسجيل الدخول</h3>
    <label>اسم المستخدم</label><input id="u" autocomplete="username">
    <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
    <button style="width:100%" onclick="doLogin()">دخول</button>
@@ -344,7 +352,7 @@ function body(){
     const canEdit=r!=='broker', seeP=(U&&U.see_price);
     const f=(st)=>all.filter(x=>x.status===st).length;
     const sale=all.find(x=>SALE&&x.id===SALE.id);
-    return m+`<div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
+    return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
       <b style="font-size:17px;color:var(--navy)">${e(pr.name||'')}</b>
       <span class="muted">${e(pr.location||'')}</span></div>
      <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
@@ -438,7 +446,7 @@ function body(){
       +dealsTable(D.deals||[],canEdit); }
   return '';
 }
-function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
+function render(){ $('#app').innerHTML=(D?'<div class="wm"><img src="aman-logo.jpg" alt=""></div>':'')+header()+`<main>${body()}</main>`; }
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
