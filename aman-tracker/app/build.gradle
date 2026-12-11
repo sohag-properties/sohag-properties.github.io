@@ -3,5 +3,6 @@ android {
   namespace 'com.aman.tracker'
   compileSdk 34
   defaultConfig { applicationId 'com.aman.tracker'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+  signingConfigs { debug { enableV1Signing true; enableV2Signing true } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
