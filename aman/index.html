@@ -269,7 +269,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T203451Z-ca043c4">
+<meta name="aman-build" content="20261211T203906Z-e8b902c">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1691,7 +1691,7 @@ function bottomBar(){
 }
 function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
-setInterval(async()=>{ if(!tok)return;
+async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
@@ -1702,7 +1702,19 @@ setInterval(async()=>{ if(!tok)return;
   }
   if(view==='chat'){
     try{ TH=await api('aman_crm_threads',{p_token:tok}); if(CHAT){ await chatLoad(); } render(); }catch(e){}
-  } },30000);
+  } }
+/* بول متكيّف: ١٠ ثواني والشاشة مفتوحة، ٤٥ ثانية في الخلفية (الاحتياطي لحد ما Realtime يشتغل) */
+let POLLT=null;
+function pollSchedule(){ try{ clearTimeout(POLLT); }catch(e){}
+  const d=(document.visibilityState==='visible')?10000:45000;
+  POLLT=setTimeout(async function(){ try{ await pollTick(); }catch(e){} pollSchedule(); }, d); }
+try{
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){ try{ pollTick().catch(function(){}); }catch(e){} }
+    pollSchedule();
+  });
+  pollSchedule();
+}catch(e){}
 if(document.readyState!=='loading') setTimeout(splashMount,60); else document.addEventListener('DOMContentLoaded',()=>setTimeout(splashMount,60));
 
 /* ===== أفعال ===== */
