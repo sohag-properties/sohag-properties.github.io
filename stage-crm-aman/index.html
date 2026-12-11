@@ -297,7 +297,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T225511Z-d4943f9">
+<meta name="aman-build" content="20261211T225724Z-de1bcf7">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -413,8 +413,22 @@ function ownerAsk(){
 async function ownerLogin(){
   const el=document.getElementById('opw'); const pw=el?el.value:'';
   if(!pw){ flash('اكتب الباسورد',true); return; }
+  const btn=document.querySelector('.amrow button');
   try{
-    const r=await api('aman_crm_owner_login',{p_password:pw});
+    let r=await api('aman_crm_owner_login',{p_password:pw});
+    if(r&&r.pending){
+      if(btn){ btn.disabled=true; btn.textContent='بيتحقق…'; }
+      let q=null;
+      for(let i=0;i<40;i++){
+        await new Promise(function(z){ setTimeout(z,350); });
+        q=await api('aman_crm_owner_auth_poll',{p_req:r.req,p_key:r.key});
+        if(q&&q.pending) continue;
+        break;
+      }
+      if(btn){ btn.disabled=false; btn.textContent='دخول اللوحة'; }
+      if(!q||q.pending){ flash('التحقق واخد وقت — جرّب تاني',true); return; }
+      r=q;
+    }
     if(!r||!r.ok){ flash((r&&r.error)||'الباسورد غلط',true); return; }
     OWNER_TOK=r.token; try{ sessionStorage.setItem('aman_owner_tok',r.token); }catch(e){}
     amClose(); ownerPanel();
