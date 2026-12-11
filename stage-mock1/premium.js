@@ -2950,14 +2950,30 @@ draw(); } catch (e) { } };
     var tries = 0; var iv = setInterval(function () {
       var s = document.getElementById('mA'); tries++;
       if (s && s.options.length > 1) {
-        clearInterval(iv);
+        clearInterval(iv); var _c1 = document.getElementById('pmColdMsg'); if (_c1) _c1.remove();
         var _os = [].slice.call(s.options), hit = _os.filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0];
         if (hit) { s.value = hit.value; try { window.premLockName(nm); } catch (e) { } /* v432: التقريب بيتلغي لما الخريطة تتبني — بنثبته للمنطقة المختارة */ try { var _hz = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; window.__pmZoomHold = (_hz && _hz.P && _hz.P.length > 2) ? _hz.P : null; if (window.__pmZoomHold) { var _hp = window.__pmZoomHold; [0, 600, 1500, 2800].forEach(function (ms) { setTimeout(function () { try { if (window.__pmZoomHold === _hp) window.premZoomPoly(_hp); } catch (eZ) { } }, ms); }); } } catch (eZ2) { } premMapFind(); window.premSnd('chime'); }
         else { var zd = (window.__premZO || []).filter(function (z) { return z.n === nm; })[0]; if (zd) { clearInterval(iv); window.__pmZoomHold = (zd.P && zd.P.length > 2) ? zd.P : null; if (zd.P && zd.P.length > 2) window.__pmNoGeom = ''; try { try { window.pmMallSearchToggle(zd.n); } catch (eM2) { } window.premLockName(zd.n); var _zp = function () { try { window.premZoomPoly(zd.P || []); } catch (e) { } }; _zp(); setTimeout(_zp, 400); setTimeout(_zp, 1200); setTimeout(_zp, 2500); } catch (e) { } var mi = document.getElementById('mInfo'); if (mi) { var _c2 = pmLandClass(zd.n), _t2 = (PM_CLASS[_c2] || {}).t || ''; var _h = '<div style="font-weight:900;color:#e6c36a;font-size:15px">' + esc(zd.n) + '</div>'; if (_t2 && _t2 !== '—') _h += '<div style="font-size:12px;color:#f2e3ac;font-weight:800;margin-top:2px">' + esc(_t2) + '</div>'; /* المالك ٩ ديسمبر: إجمالي مساحة المنطقة ممنوع يظهر في هيدر المنطقة */ var _s2 = zd.s || ''; /* v264: منطقة مالهاش هندسة — مفيش ادعاء «الحدود مثبتة على الأوتوكاد» */ if (_s2 && /تتبع المالك|AutoCAD|أوتوكاد/i.test(_s2) && (window.__pmNoGeom === zd.n || !pmHasGeom(zd.n))) _s2 = ''; if (_s2) _h += '<div style="font-size:12px;color:#cbd5e1">' + esc(_s2) + '</div>'; if (zd.u) _h += '<div style="font-size:12px;color:#ff9a4d;margin-top:4px"></div>';
           /* v391: عدد العمارات وأرقامها بعنوان واضح — أرقام العمارات معروفة مش «غير مؤكد» (مراجعة كروت ١٠ ديسمبر) */
           try { var _bc2 = (window.__pmCntOverride || {})[zd.n] || (window.pmBldg || {})[zd.n] || 0; if (_bc2) { var _rg = pmBldRng(zd); _h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:4px">عدد العمارات: ' + _bc2.toLocaleString('ar-EG') + (_rg ? ' — أرقام ' + _rg : '') + '</div>'; } } catch (e0) { }
           mi.innerHTML = _h; } } }
-      } else if (tries > 40) { clearInterval(iv); }
+      } else if (tries > 40 && tries <= 41) {
+        /* v439 (بلاغ المدير ١١:٤١ص): متصفح نضيف/كاش ممسوح = الخريطة بتاخد وقت، والكارت كان بيسكت خالص.
+           بنقول للمستخدم إن البيانات بتتحمّل ونكمل لحد ٣٠ ثانية، وبعدها رسالة واضحة بزرار محاولة. */
+        var _mi0 = document.getElementById('mInfo');
+        var _msg0 = '<div style="font-weight:900;color:#e6c36a;font-size:14px">بيانات المنطقة بتتحمّل…</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">أول زيارة أو بعد مسح بيانات المتصفح بتحتاج تحميل مرة واحدة.</div>';
+        if (_mi0) { if (!/بتتحمّل/.test(_mi0.innerHTML)) _mi0.innerHTML = _msg0; }
+        else if (!document.getElementById('pmColdMsg')) {
+          var _d0 = document.createElement('div'); _d0.id = 'pmColdMsg';
+          _d0.style.cssText = 'position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:99999;background:#0b1626ee;border:1px solid #c9a24a;border-radius:14px;padding:14px 18px;text-align:center;max-width:320px;direction:rtl';
+          _d0.innerHTML = _msg0; document.body.appendChild(_d0);
+        }
+      } else if (tries > 120) {
+        clearInterval(iv);
+        var _c0 = document.getElementById('pmColdMsg'); if (_c0) _c0.remove();
+        var _mi1 = document.getElementById('mInfo') || (function () { var d = document.createElement('div'); d.id = 'mInfo'; d.style.cssText = 'position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:99999;background:#0b1626ee;border:1px solid #c9a24a;border-radius:14px;padding:14px 18px;text-align:center;max-width:320px;direction:rtl'; document.body.appendChild(d); return d; })();
+        if (_mi1) _mi1.innerHTML = '<div style="font-weight:900;color:#ffb27d;font-size:14px">تعذّر فتح الخريطة</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">بيانات المنطقة مش راضية تتحمّل. اتأكد من النت وجرّب تاني.</div><button type="button" onclick="try{window.premGoZone(' + zi + ',this.getAttribute(\'data-n\'))}catch(e){}" data-n="' + esc(String(nm)) + '" style="margin-top:8px;width:100%;background:#c9a24a;border:0;border-radius:10px;padding:10px;font-weight:900;color:#0b1626">حاول تاني</button>';
+      }
     }, 250);
   };
 
