@@ -286,7 +286,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T220559Z-480ee26">
+<meta name="aman-build" content="20261211T221206Z-904a3d6">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -361,6 +361,7 @@ async function checkFresh(){
 }
 async function boot(){
   await checkFresh();
+  try{ HIDDEN=await api('aman_crm_hidden_sections')||[]; }catch(e){ HIDDEN=[]; }
   applyBrand();
   countVisit();
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
@@ -369,6 +370,68 @@ async function boot(){
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
   render();
 }
+/* ===== لوحة المالك السرية: ضغطة ٥ ثواني تحت اللوجو ===== */
+let OWNER_PRESS=null, OWNER_AT=0;
+function ownerPressStart(ev){
+  try{
+    const t=ev.target; const el=t&&t.closest?t.closest('.brand'):null; if(!el) return;
+    clearTimeout(OWNER_PRESS); OWNER_AT=Date.now();
+    OWNER_PRESS=setTimeout(function(){ OWNER_PRESS=null; ownerAsk(); },5000);
+  }catch(e){}
+}
+function ownerPressEnd(ev){
+  try{
+    const held=OWNER_AT?Date.now()-OWNER_AT:0;
+    clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0;
+    if(held>=4700){ ownerAsk(); }
+  }catch(e){}
+}
+document.addEventListener('touchstart',ownerPressStart,true);
+document.addEventListener('mousedown',ownerPressStart,true);
+document.addEventListener('touchend',ownerPressEnd,true);
+document.addEventListener('touchcancel',ownerPressEnd,true);
+document.addEventListener('mouseup',ownerPressEnd,true);
+
+function ownerAsk(){
+  if(OWNER_TOK){ ownerPanel(); return; }
+  amModal('<h3>لوحة المالك</h3><p>اكتب باسورد اللوحة (مش باسورد الأدمن).</p>'+
+    '<input id="opw" type="password" autocomplete="off" placeholder="باسورد اللوحة" style="margin-bottom:14px">'+
+    '<div class="amrow"><button onclick="ownerLogin()">دخول اللوحة</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+  setTimeout(function(){ const i=document.getElementById('opw'); if(i) i.focus(); },150);
+}
+async function ownerLogin(){
+  const el=document.getElementById('opw'); const pw=el?el.value:'';
+  if(!pw){ flash('اكتب الباسورد',true); return; }
+  try{
+    const r=await api('aman_crm_owner_login',{p_password:pw});
+    if(!r||!r.ok){ flash((r&&r.error)||'الباسورد غلط',true); return; }
+    OWNER_TOK=r.token; try{ sessionStorage.setItem('aman_owner_tok',r.token); }catch(e){}
+    amClose(); ownerPanel();
+  }catch(e){ flash(e.message,true); }
+}
+async function ownerPanel(){
+  try{
+    const r=await api('aman_crm_hidden_sections'); HIDDEN=Array.isArray(r)?r:[];
+  }catch(e){}
+  const all=[];
+  (function walk(){ try{ const L0=window.LSECT||[]; NGRP.forEach(g=>{ L0.filter(x=>g[1].includes(x[1])).forEach(x=>{ if(!all.find(y=>y[1]===x[1])) all.push(x); }); }); }catch(e){} })();
+  const rows=all.map(x=>{
+    const hid=HIDDEN.indexOf(x[1])>=0;
+    return '<div class="nrow" style="align-items:center"><span class="dot" style="background:'+(hid?'#c9cbd4':'var(--gold)')+'"></span>'+
+      '<div style="flex:1"><b>'+esc(x[0])+'</b><div class="t">'+(hid?'مخفي':'ظاهر')+'</div></div>'+
+      '<button class="'+(hid?'ok':'alt')+' sm" onclick="ownerToggle(\''+x[1]+'\','+(hid?'false':'true')+')">'+(hid?'إظهار':'إخفاء')+'</button></div>';
+  }).join('');
+  amModal('<h3>لوحة المالك — الأقسام</h3><p>إخفاء أي قسم بيشيله من القائمة لكل المستخدمين. مفيش حذف نهائي للبيانات.</p>'+
+    '<div style="max-height:46vh;overflow-y:auto;text-align:start;margin-bottom:12px">'+rows+'</div>'+
+    '<div class="amrow"><button class="alt" onclick="ownerLogout()">خروج من اللوحة</button><button class="alt" onclick="amClose()">قفل</button></div>');
+}
+async function ownerToggle(key,hide){
+  try{
+    const r=await api('aman_crm_section_hide',{p_owner_token:OWNER_TOK,p_key:key,p_hidden:!!hide});
+    HIDDEN=(r&&r.hidden)||HIDDEN; render(); ownerPanel();
+  }catch(e){ flash(e.message,true); }
+}
+function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
@@ -477,12 +540,13 @@ function header(){
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
     .concat([['المشروعات','public']])):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
+  try{ window.LSECT=L; }catch(e){}
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
   <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${NGRP.map(g=>{
-    const items=L.filter(x=>g[1].includes(x[1]));
+    const items=L.filter(x=>g[1].includes(x[1]) && HIDDEN.indexOf(x[1])<0);
     if(!items.length) return '';
     return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
   }).join('')}
@@ -660,7 +724,7 @@ async function botSend(){
 /* ===== قسم الريسيل (عام) + إدارة الطلبات ===== */
 async function loadResell(){ try{ RS=await api('aman_crm_resell_list',{p_token:(tok||null)}); }catch(e){ RS={items:[],can_moderate:false}; } }
 function rsKind(k){ return k==='commercial'?'تجاري':'سكني'; }
-let RSEID=null;
+let RSEID=null, HIDDEN=[], OWNER_TOK='';
 function rsEditForm(it){
   const prs=((P&&P.projects)||[]).map(x=>`<option value="${x.id}"${x.id===it.project_id?' selected':''}>${e(x.name)}</option>`).join('');
   return `<div class="card"><b>تعديل إعلان الريسيل #${num(it.id)}</b>
