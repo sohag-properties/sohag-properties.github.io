@@ -1233,7 +1233,8 @@ draw(); } catch (e) { } };
           _nn.sort(function (x, y) { return x - y; });
           return { lo: _nn[0], hi: _nn[_nn.length - 1] };
         })();
-        var _cntNum = (_zi && isFinite(_zi.c) && _zi.c > 0) ? _zi.c : _ba.p.length;
+        /* v464: العدد المعروض = عدد قطع الداتا (مش عدد أرقام الفهرس) */
+        var _cntNum = _cnt || ((_zi && isFinite(_zi.c) && _zi.c > 0) ? _zi.c : (_ba ? _ba.p.length : 0));
         var _cntTxt = _cntNum.toLocaleString('ar-EG');
         var _fullRng = _zi && _rng && _zi.c === _cntNum && _rng.lo === 1 && _rng.hi === _cntNum && _cntNum === _cnt;
         if (_fullRng) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
