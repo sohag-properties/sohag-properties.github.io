@@ -8,7 +8,7 @@
 create or replace function public.aman_acc_payroll_build(p_token text, p_period text)
 returns jsonb language plpgsql security definer set search_path to 'public' as $function$
 declare
-  me public.aman_crm_users; d0 date; d1 date; ws time; today date;
+  me public.aman_crm_users; d0 date; d1 date; ws time; today date; att_from date;
   u record; s public.aman_acc_salaries; y public.aman_acc_payroll;
   base numeric; present int; workdays int; absent int; late_raw int; forgiven int; decided int;
   late_min int; late_ded numeric; ded numeric; rate numeric; adj numeric; built int := 0; skipped int := 0;
@@ -30,8 +30,10 @@ begin
     select count(*) into present from public.aman_crm_attendance a
       where a.user_id=u.id and a.work_date between d0 and d1 and a.check_in is not null;
 
-    select count(*) into workdays from generate_series(d0, least(d1, today), '1 day') g
-      where extract(dow from g) <> 5;   -- الجمعة إجازة
+    -- أيام العمل من بداية تشغيل الحضور (att_from) لحد النهارده، الجمعة إجازة
+    att_from := coalesce((select value from public.aman_crm_config where key='att_from')::date, d0);
+    select count(*) into workdays from generate_series(greatest(d0, att_from), least(d1, today), '1 day') g
+      where extract(dow from g) <> 5;
 
     select coalesce(sum(greatest(0, round(extract(epoch from
              ((a.check_in at time zone 'Africa/Cairo')::time - ws))/60))),0)::int
