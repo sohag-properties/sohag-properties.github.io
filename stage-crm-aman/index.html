@@ -264,7 +264,7 @@ async function boot(){
   render();
 }
 function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
-function go(v){ view=v; msg=''; render(); }
+function go(v){ view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='myatt'){ loadAttMe().then(render); } render(); }
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function demo(role){ try{ const r=await api('aman_crm_demo_login',{p_role:role}); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
@@ -278,10 +278,10 @@ ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" r
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att']]
+    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att']]
+    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -511,6 +511,65 @@ function resellAdminPage(r){
 async function rsSet(id,st){
   try{ await api('aman_crm_resell_set',{p_token:tok,p_id:id,p_status:st}); await loadResell(); flash(st==='approved'?'تمت الموافقة — الإعلان بقى ظاهر':'تم رفض الطلب'); render(); }
   catch(e){ flash(e.message,true); }
+}
+
+
+/* ===== الحضور والانصراف + تتبّع السيلز ===== */
+let ATT=null, ATTB=null;
+function geoPos(){ return new Promise((res,rej)=>{
+  if(!navigator.geolocation) return rej(new Error('المتصفح مش بيدعم تحديد المكان'));
+  navigator.geolocation.getCurrentPosition(
+    p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),
+    e=>rej(new Error('لازم تسمح للمتصفح يعرف مكانك عشان تقدر تسجّل')),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
+async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); }catch(e){ ATT={err:e.message}; } }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
+async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
+async function attLeave(){ try{
+  const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
+  flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
+function lvStatus(s){ return s==='approved'?'<span class="tag">موافق عليها</span>':s==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'; }
+function myAttPage(){
+  const a=ATT;
+  if(!a) return '<div class="card muted">بيتحمّل…</div>';
+  if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
+    <button class="alt" onclick="loadAttMe().then(render)">حاول تاني</button></div>`;
+  const t=a.today, ds=a.days||[], lvs=a.leaves||[];
+  return `<div class="card"><b>حضوري النهارده</b>
+    <div class="muted">${e(a.office||'')} · النطاق المسموح ${num(a.radius)} م</div>
+    <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(a.dist)+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
+    <div style="margin:8px 0">${t?`حضور <b>${e(t.in||'—')}</b> · انصراف <b>${e(t.out||'—')}</b>${t.hours?' · ساعات <b>'+num(t.hours)+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
+    <div class="row"><button onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور</button>
+      <button class="alt" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف</button>
+      <button class="alt" onclick="loadAttMe().then(render)">تحديث</button></div>
+    <div class="muted" style="margin-top:8px">التسجيل مقبول من جوّه نطاق المكتب بس.</div></div>
+   <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
+     ${ds.map(x=>`<tr><td>${e(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':num(x.hours)}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+   <div class="card"><b>طلب إجازة</b>
+    <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
+    <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
+    <input id="lvr" placeholder="السبب (اختياري)"><button onclick="attLeave()">أرسل الطلب</button>
+    ${lvs.length?`<div style="margin-top:10px">${lvs.map(x=>`<div class="muted">${e(x.from)} → ${e(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'} ${lvStatus(x.status)}</div>`).join('')}</div>`:''}</div>`;
+}
+async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
+function attBoardPage(){
+  const b=ATTB;
+  if(!b) return '<div class="card muted">بيتحمّل…</div>';
+  if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
+  const rows=b.rows||[], lvs=b.leaves||[], rp=b.report||[];
+  return `<div class="card"><b>حضور النهارده</b>
+    <div class="muted">${e(b.office||'')} · النطاق المسموح ${num(b.radius)} م</div>
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
+   ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
+      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'حضر '+e(x.in):'لسه مسجّلش'}</span></div>
+     <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+num(x.hours):''}${x.in_dist!=null?' · دخل على '+num(x.in_dist)+' م من المكتب':''}</div>
+     <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+num(x.last_dist)+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
+     ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش موظفين</div>'}
+   <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${e(x.from)} → ${e(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
+      ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
+      <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
+   <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
+     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${num(x.days)}</td><td>${x.hours==null?'—':num(x.hours)}</td><td>${num(x.late)}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`;
 }
 
 function regPage(){
@@ -750,6 +809,9 @@ function body(){
   if(view==='my') return m+myPage();
   if(view==='opps') return m+oppsPage(r);
   if(view==='reselladm') return m+resellAdminPage(r);
+  if(view==='resellpub'){ PSECPUB='__resell'; return publicPage(); }
+  if(view==='att') return m+attBoardPage();
+  if(view==='myatt') return m+myAttPage();
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
     const adm=(r==='admin'||r==='sales_manager');
