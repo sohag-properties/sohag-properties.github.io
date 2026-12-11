@@ -159,8 +159,8 @@ begin
        'in', to_char(att.check_in at time zone 'Africa/Cairo','HH24:MI'),
        'out', case when att.check_out is null then null else to_char(att.check_out at time zone 'Africa/Cairo','HH24:MI') end,
        'hours', case when att.check_in is not null then
-          round((select coalesce(sum(coalesce(s.exit_at,now())-s.enter_at),interval '0')
-                 from public.aman_crm_att_sessions s where s.user_id=me.id and s.work_date=current_date)::numeric/3600,2) end,
+          round((select coalesce(sum(extract(epoch from (coalesce(s.exit_at,now())-s.enter_at))),0)
+                 from public.aman_crm_att_sessions s where s.user_id=me.id and s.work_date=current_date)/3600.0,2) end,
        'in_dist', att.in_dist, 'out_dist', att.out_dist) end,
     'sessions', coalesce((select jsonb_agg(jsonb_build_object(
         'in', to_char(s.enter_at at time zone 'Africa/Cairo','HH24:MI'),
@@ -171,8 +171,8 @@ begin
     'days', coalesce((select jsonb_agg(jsonb_build_object('d',to_char(a.work_date,'YYYY-MM-DD'),
         'in',to_char(a.check_in at time zone 'Africa/Cairo','HH24:MI'),
         'out',case when a.check_out is null then null else to_char(a.check_out at time zone 'Africa/Cairo','HH24:MI') end,
-        'hours', round((select coalesce(sum(coalesce(s2.exit_at,a.check_out,now())-s2.enter_at),interval '0')
-                        from public.aman_crm_att_sessions s2 where s2.user_id=me.id and s2.work_date=a.work_date)::numeric/3600,2))
+        'hours', round((select coalesce(sum(extract(epoch from (coalesce(s2.exit_at,a.check_out,now())-s2.enter_at))),0)
+                        from public.aman_crm_att_sessions s2 where s2.user_id=me.id and s2.work_date=a.work_date)/3600.0,2))
       order by a.work_date desc) from public.aman_crm_attendance a where a.user_id=me.id and a.work_date>=current_date-7),'[]'::jsonb),
     'leaves', coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'from',to_char(l.from_date,'YYYY-MM-DD'),
         'to',to_char(l.to_date,'YYYY-MM-DD'),'kind',l.kind,'reason',l.reason,'status',l.status) order by l.id desc)
