@@ -368,8 +368,8 @@ function regPage(){
    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
 }
 async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
-function dtxt(s){ if(!s) return 'غير محدد'; try{ const d=new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
-function addMonths(iso,m){ const d=new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); return d.toISOString().slice(0,10); }
+function dtxt(s){ if(!s) return 'غير محدد'; try{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); const d=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
+function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function unitSched(u){
   const cnt=Number(u.inst_count)||0, amt=Number(u.inst_amount)||0, step=(u.inst_system==='semi')?6:3;
   if(!cnt||!amt) return [];
