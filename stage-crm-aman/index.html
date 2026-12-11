@@ -644,8 +644,8 @@ function attMonthPage(){
        <span class="muted">${e(ROLE[u.role]||u.role)}</span></div>
      <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
-       <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير</th><th>القرار</th></tr>
-       ${(u.days||[]).map(d=>`<tr><td>${e((d.d||'').slice(8))}</td><td>${stTag(d.state)}</td><td>${d.in?e(d.in)+'–'+e(d.out||'…'):'—'}${d.mission_min?'<div class="muted" style="font-size:10px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.hours||'—'}</td><td>${d.late?num(d.late):'—'}</td><td>${d.dec==='forgive'?'<span class="tag">سماح</span>':d.dec==='deduct'?'<span class="tag r">خصم '+num(d.ded_min)+'</span>':d.late?'<span class="tag w">لسه</span>':'—'}</td></tr>`).join('')}</table></div>
+       <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
+       ${(u.days||[]).map(d=>`<tr><td>${e((d.d||'').slice(8))}</td><td>${stTag(d.state)}</td><td>${d.in?e(d.in)+'–'+e(d.out||'…'):'—'}${d.mission_min?'<div class="muted" style="font-size:10px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.hours||'—'}</td><td>${d.late?num(d.late):'—'}${d.dec==='forgive'?'<div><span class="tag" style="font-size:10px">سماح</span></div>':d.dec==='deduct'?'<div><span class="tag r" style="font-size:10px">خصم '+num(d.ded_min)+'</span></div>':''}</td></tr>`).join('')}</table></div>
      </details></div>`).join('')}`;
 }
 
