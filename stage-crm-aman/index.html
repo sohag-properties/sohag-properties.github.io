@@ -270,7 +270,7 @@ function header(){
   const r=D?D.me.role:null;
   const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
@@ -676,13 +676,13 @@ function body(){
     ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
      <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
      <td class="muted hide-sm">${e(x.username)}</td>
-     <td>${x.role==='admin'?'':`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}${x.role==='sales'?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button><button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div></div>
-    ${adm?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
+     <td>${x.role==='admin'?'':`${adm?`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}`:''}${(x.role==='sales'||(adm&&x.role==='client'))?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button>`:''}${adm?`<button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div></div>
+    ${(r==='admin'||r==='sales_manager')?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
      <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
      <label>كلمة المرور</label><input id="up" type="password"><label>الهاتف</label><input id="uh">
-     <label>الدور</label><select id="ur"><option value="sales">سيلز</option><option value="admin">مدير</option></select>
+     <label>الدور</label><select id="ur"><option value="sales">سيلز</option>${r==='admin'?'<option value="admin">مدير</option>':''}</select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
-     <div class="muted" style="margin:-4px 0 8px">إضافة سيلز وتعديله وحذفه للمدير فقط — السيلز مش شايف الشاشة دي أصلاً.</div>
+     <div class="muted" style="margin:-4px 0 8px">مدير المبيعات بيضيف السيلز ويعدل بياناتهم، ومش بيقدر يحذف حساب — الحذف والموافقة/الإيقاف للمدير بس.</div>
      <button onclick="saveUser()">حفظ</button> <button class="alt" onclick="resetUser()">جديد</button></div>`:''}`; }
   if(view==='assist') return m+assistPage(r);
   if(view==='chat') return m+chatPage(r);
@@ -794,7 +794,7 @@ function notifsPage(r){
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="markNotif(${n.id})">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(n.title)}</b>${n.body?`<div class="bd">${e(n.body)}</div>`:''}
-      <div class="t">من ${e(n.from_name||'—')} · ${e(String(n.created_at||'').slice(0,16).replace('T',' '))}${n.total_targets>1?` · اتقرأ من ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${e(String(n.created_at||'').slice(0,16).replace('T',' '))}${n.total_targets>1?` · اتقرأ من ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
