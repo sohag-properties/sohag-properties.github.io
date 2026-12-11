@@ -1978,7 +1978,10 @@ draw(); } catch (e) { } };
     };
     var p = (window.pmBldgPtsLoad ? window.pmBldgPtsLoad([nm]) : null);
     var cad = null; try { cad = (window.pmCadLoad ? window.pmCadLoad() : null); } catch (e) { }
-    if (p || cad) { Promise.all([Promise.resolve(p).catch(function () { }), Promise.resolve(cad).catch(function () { })]).then(open).catch(open); } else { open(); }
+    /* v440 (بلاغ المدير ١١:٤١ص): على كاش نضيف pmCadLoad/pmBldgPtsLoad ممكن تعلّق (حمولة كبيرة) فالكارت كان بيسكت خالص.
+       بنفتح الخريطة فوراً، والبيانات تكمل في الخلفية. */
+    var _started = false; function _start() { if (_started) return; _started = true; try { open(); } catch (e5) { } }
+    if (p || cad) { Promise.all([Promise.resolve(p).catch(function () { }), Promise.resolve(cad).catch(function () { })]).then(_start).catch(_start); setTimeout(_start, 1200); } else { _start(); }
   };
   window.pmSocArea = function (nm, listStr) {
     premCss(); pmHomeCss();
