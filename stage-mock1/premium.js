@@ -1902,9 +1902,26 @@ draw(); } catch (e) { } };
      من نفس مصدر نقاط العمارات ونعمل منها مضلع للتقريب عليه بس (مش ادعاء حدود ولا مساحة). */
   window.pmSocHull = function (nm) {
     try {
-      var arr = (window.pmBldgPts && window.pmBldgPts[nm]) || [];
+      var norm = function (x) { return String(x || '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\s+/g, ' ').trim(); };
+      var cands = [nm];
+      try { var fx = document.getElementById('mAFixed'); if (fx && fx.textContent) cands.push(String(fx.textContent).trim()); } catch (e0) { }
+      var P = window.pmBldgPts || {}, keys = Object.keys(P), pick = null, i, k2;
+      for (i = 0; i < cands.length && !pick; i++) {
+        var c = cands[i]; if (!c) continue;
+        if (P[c] && P[c].length) { pick = P[c]; break; }
+        var nc = norm(c);
+        k2 = keys.filter(function (k) { var nk = norm(k); return nk === nc || nk.indexOf(nc) > -1 || nc.indexOf(nk) > -1; })[0];
+        if (k2 && P[k2] && P[k2].length) { pick = P[k2]; break; }
+      }
       var pts = [];
-      for (var i = 0; i < arr.length; i++) { var r = arr[i]; if (r && isFinite(r[2]) && isFinite(r[1])) pts.push([r[2], r[1]]); }
+      if (pick) pick.forEach(function (r) { if (r && isFinite(r[2]) && isFinite(r[1])) pts.push([r[2], r[1]]); });
+      if (pts.length < 3) {
+        var C = window.CADFIX || {}, ck = Object.keys(C).filter(function (k) {
+          var nk = norm(k);
+          return cands.some(function (c) { var nc = norm(c); return nc && (nk === nc || nk.indexOf(nc) > -1 || nc.indexOf(nk) > -1); });
+        })[0];
+        if (ck) { Object.keys(C[ck]).forEach(function (num) { var v = C[ck][num]; if (v && isFinite(v[0]) && isFinite(v[1])) pts.push([v[1], v[0]]); }); }
+      }
       if (pts.length < 3) return null;
       pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
       var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
