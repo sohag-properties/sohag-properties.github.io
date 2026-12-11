@@ -262,7 +262,7 @@ main{padding-bottom:88px !important}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T210459Z-669e2b4">
+<meta name="aman-build" content="20261211T210725Z-21c87aa">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1371,12 +1371,33 @@ function notifsPage(r){
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
   return compose+`<div class="card"><b>الإشعارات</b>
-    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="markNotif(${n.id})">
+    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
+}
+function notifOpen(id,route){
+  markNotif(id);
+  if(!route) return;
+  setTimeout(function(){ routeOpen(route); }, 350);
+}
+/* الراوت: projects/12 · chat/u14 · chat/work · clients/7 · resell/requests · resellpub · appts · missions/3 · notifs */
+function routeOpen(r){
+  try{
+    r=String(r||'').trim(); if(!r) return;
+    const parts=r.split('/'); const head=parts[0]; const arg=parts.slice(1).join('/');
+    if(head==='projects'||head==='units'){ view='projects'; render(); if(arg) openProject(Number(arg)); return; }
+    if(head==='chat'){ view='chat'; CHAT=null; render(); if(arg) chatOpen(arg); else render(); return; }
+    if(head==='clients'){ go('clients'); return; }
+    if(head==='resell'){ go(arg==='requests'?'reselladm':'resellpub'); return; }
+    if(head==='resellpub'){ go('resellpub'); return; }
+    if(head==='appts'){ go('appts'); return; }
+    if(head==='missions'){ go(D&&D.me&&D.me.role==='sales'?'myatt':'att'); return; }
+    if(head==='stats'){ go('stats'); return; }
+    go('notifs');
+  }catch(e){ flash('مش قادر أفتح القسم ده',true); }
 }
 function ntChange(){
   const k=$('#ntk'); if(!k)return;

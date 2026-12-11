@@ -157,11 +157,19 @@ public class MainActivity extends Activity {
   }
 
   private void handleIntent(Intent i) {
-    if (i != null && "notifs".equals(i.getStringExtra("go")) && web != null) {
-      web.postDelayed(new Runnable() {
-        public void run() { try { web.evaluateJavascript("try{go('notifs')}catch(e){}", null); } catch (Exception e) { } }
-      }, 2500);
-    }
+    if (i == null || web == null) return;
+    String g = i.getStringExtra("go");
+    if (g == null || g.length() == 0) return;
+    // الراوت جاي من إشعار بتاعنا: نسمح بحروف وأرقام و/ و- بس
+    if (!g.matches("[a-zA-Z0-9/_-]{1,60}")) g = "notifs";
+    final String route = g;
+    web.postDelayed(new Runnable() {
+      public void run() {
+        try {
+          web.evaluateJavascript("try{(window.routeOpen?routeOpen('" + route + "'):go('notifs'))}catch(e){}", null);
+        } catch (Exception e) { }
+      }
+    }, 2500);
   }
 
   /** رابط التحميل مع كاش-باستر: GitHub Pages بيرجّع max-age=600، فكل تعديل صفحة يوصل فوراً */
