@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
     }
 
     if (b != null) web.restoreState(b);
-    else web.loadUrl(BuildConfig.START_URL);
+    else web.loadUrl(startUrl());
     handleIntent(getIntent());
   }
 
@@ -164,6 +164,12 @@ public class MainActivity extends Activity {
     }
   }
 
+  /** رابط التحميل مع كاش-باستر: GitHub Pages بيرجّع max-age=600، فكل تعديل صفحة يوصل فوراً */
+  private String startUrl() {
+    String u = BuildConfig.START_URL;
+    return u + (u.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis();
+  }
+
   /** بعد موت الـ renderer: نشيل الـ WebView الميت ونبني واحد جديد ونرجّع المستخدم */
   private void recover() {
     try {
@@ -173,7 +179,7 @@ public class MainActivity extends Activity {
       configureWeb(web);
       refresh.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
       showSplash();
-      web.loadUrl(BuildConfig.START_URL);
+      web.loadUrl(startUrl());
       logLine("RECOVER", "rebuilt webview");
     } catch (Throwable t) { logLine("RECOVER-ERR", String.valueOf(t)); }
   }
@@ -332,7 +338,7 @@ public class MainActivity extends Activity {
         hadError = false;
         hideError();
         showSplash();
-        web.loadUrl(BuildConfig.START_URL);
+        web.loadUrl(startUrl());
       }
     });
     box.addView(retry);
