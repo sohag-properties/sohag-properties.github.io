@@ -394,7 +394,7 @@ function body(){
     <label>الاسم</label><input id="rn"><label>اسم المستخدم</label><input id="ru"><label>كلمة المرور</label><input id="rp" type="password">
     <label>الهاتف</label><input id="rh"><button style="width:100%" onclick="doReg()">إرسال الطلب</button>
     <div class="muted" style="margin-top:8px;text-align:center">الطلب بيتبعت للشركة، وبعد الموافقة بتوصلك تحديثات المشروعات.</div>
-    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`:publicPage(); }
+    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`:(view==='pp'?pubProjPage():publicPage()); }
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
