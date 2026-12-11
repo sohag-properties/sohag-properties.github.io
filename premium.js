@@ -1205,7 +1205,9 @@ draw(); } catch (e) { } };
       /* v235: عدد العمارات من عدّاد البلدج لو المنطقة مش في areas (سكن اجتماعي) — الرقم من الداتا، ولو مش موجود مفيش سطر */
       /* v458: عدد القطع من فهرس الكاد أولاً (المصدر المعتمد)، والمضلعات آخر حل — عدد المضلعات مش عدد قطع */
       var _cadCnt0 = (function () { try { var C = window.__pmCad; if (!C || !C.z) return 0; var _k = window.pmCadZoneKey(hit.n), _a = C.z[_k]; return (_a && _a.length) ? _a.length : 0; } catch (e) { return 0; } })();
-      var _cnt = _cadCnt0 || (_ba ? _ba.p.length : (((window.__pmCntOverride || {})[hit.n]) || ((window.pmBldg || {})[hit.n]) || 0)); /* v399: نفس باج «عدد العمارات: ١» — الكارت التاني كان بيقرا pmBldg لوحده */
+      /* v462: العدد من قطع الداتا (الرقم اللي المالك راجعه)، والمدى من فهرس الكاد.
+         لو الفهرس فيه أرقام أقل من عدد القطع، بنقول «أرقام مسجّلة» — عشان ما نكتبش «١١٨ قطعة (١–١١٧)». */
+      var _cnt = (_ba && _ba.p.length ? _ba.p.length : 0) || _cadCnt0 || (((window.__pmCntOverride || {})[hit.n]) || ((window.pmBldg || {})[hit.n]) || 0); /* v399: نفس باج «عدد العمارات: ١» — الكارت التاني كان بيقرا pmBldg لوحده */
       if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>';
         /* v460 (بلاغ المراجع ١١ ديسمبر): كارت «العائلي أول» (٦٦٠ قطعة) كان ناقصه سطر العدد والمتوسط لأنه مصنّف مباني.
            بنكتب العدد من فهرس الكاد + المتوسط من مساحات الداتا لو موجودة، من غير أي رقم منطقة تانية. */
@@ -1231,7 +1233,10 @@ draw(); } catch (e) { } };
         })();
         var _cntNum = (_zi && isFinite(_zi.c) && _zi.c > 0) ? _zi.c : _ba.p.length;
         var _cntTxt = _cntNum.toLocaleString('ar-EG');
-        if (_rng && (_rng.lo !== 1 || _rng.hi !== _cntNum)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
+        var _fullRng = _zi && _rng && _zi.c === _cntNum && _rng.lo === 1 && _rng.hi === _cntNum;
+        if (_fullRng) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
+        else if (_zi && _rng && _zi.c < _cntNum) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة — أرقام مسجّلة: ' + _zi.c.toLocaleString('ar-EG') + ' (من ' + _rng.lo.toLocaleString('ar-EG') + ' لـ ' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
+        else if (_rng && (_rng.lo !== 1 || _rng.hi !== _cntNum)) { _rangeShown = true; h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _cntTxt + ' قطعة (أرقام ' + _rng.lo.toLocaleString('ar-EG') + '\u2013' + _rng.hi.toLocaleString('ar-EG') + ')</div>'; }
         else h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد القطع: ' + _cntTxt + '</div>';
       }
       /* v228: متوسط المساحة في صفحة المجاورة (مساحة المنطقة ÷ عدد القطع) — الجهات الأربع لسه مش في الداتا */
