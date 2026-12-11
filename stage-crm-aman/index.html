@@ -325,7 +325,7 @@ const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
-const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',client:'عميل أمان'};
+const ROLE={general_manager:'مدير عام',admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',accountant:'محاسب',client:'عميل أمان'};
 /* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -667,7 +667,7 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats'],['الإشعارات','notifs']]
@@ -1146,6 +1146,11 @@ function regPage(){
    <label>الهاتف</label><input id="rh"><button style="width:100%" onclick="${c?'doRegClient()':'doReg()'}">إرسال الطلب</button>
    <div class="muted" style="margin-top:8px;text-align:center">${c?'حساب العميل بيتبعت للشركة للموافقة، وبعدها بتشوف وحدتك والأقساط وبياناتك.':'الطلب بيتبعت للشركة، وبعد الموافقة بتوصلك تحديثات المشروعات.'}</div>
    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
+}
+async function phoneFree(phone){
+  try{ const r=await api('aman_crm_phone_check',{p_token:tok,p_phone:phone||''});
+    if(r && r.free===false){ flash('الرقم ده مسجل عند '+(r.owner||'مستخدم تاني'),true); return false; }
+    return true; }catch(e){ return true; }
 }
 async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
 const pad2=n=>String(n).padStart(2,'0');
@@ -1751,6 +1756,7 @@ async function saveBroker(){
     await call('aman_crm_broker_update',{p_id:Number(id),p_name:val('bn'),p_office:val('bo'),p_phone:val('bp')},'تم تحديث بيانات البروكر');
   }else{
     const k=$('#bk'); const isReg = k? k.value==='1' : false;
+    if(!(await phoneFree(val('bp')))) return;
     await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),
       p_username:isReg?val('bu'):null,p_password:isReg?val('bw'):null,p_registered:isReg},'تم إضافة البروكر');
   }
@@ -1913,7 +1919,7 @@ function ctOpen(){
   const el=$('#ct'); if(!el)return;
   const v=el.value;
   if(v==='all_sales'){ CHAT={grp:'work'}; chatOpen('work'); return; }
-  if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('مفيش بروكرات مسجلين',true); return; } CHAT={bc:true}; MS=null; render(); return; }
+  if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('الشات مع البروكرات موقوف لحسابك حسب سياسة الصلاحيات',true); return; } CHAT={bc:true}; MS=null; render(); return; }
   const p=$('#ctp'); const id=p?p.value:'';
   if(!id){ flash('اختار مين الأول',true); return; }
   chatOpen('u'+id);
@@ -2178,6 +2184,7 @@ async function addUser(){
       if(chk.taken){ flash('الاسم «'+chk.name+'» مسجل بالفعل في بيانات الشركة ('+(ROLE[chk.role]||chk.role)+')',true); return; }
     }catch(e){}
   }
+  if(!(await phoneFree(val('uh')))) return;
   call('aman_crm_user_add',{p_name:nm,p_username:val('uu'),p_password:val('up'),p_role:val('ur'),p_phone:val('uh')},'تمت الإضافة');
 }
 function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
