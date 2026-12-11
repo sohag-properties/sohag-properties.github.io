@@ -39,6 +39,10 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 .nrow b{display:block;font-size:14px}
 .nrow .t{font-size:11.5px;color:var(--mut)}
 .nrow .bd{font-size:13px;color:var(--mut);margin-top:2px}
+.nhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.nhead button{margin:0}
+.ndel{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--mut);width:28px;height:28px;padding:0;border-radius:8px;font-size:13px;line-height:1;cursor:pointer}
+.ndel:active{background:#f3d7d7;border-color:#e0b4b4;color:#a02020}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
 .tw table{min-width:520px}
 #ucalc,#ucalc b,#ucalc span{color:var(--ink)}
@@ -288,7 +292,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T221337Z-e627f8e">
+<meta name="aman-build" content="20261211T221700Z-8077919">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1485,13 +1489,34 @@ function notifsPage(r){
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
-  return compose+`<div class="card"><b>الإشعارات</b>
+  return compose+`<div class="card"><div class="nhead"><b>الإشعارات</b>${items.length?`<button class="alt sm" onclick="notifClearAll()">حذف الكل</button>`:''}</div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <button class="ndel" title="حذف" onclick="notifDel(event,${n.id})">✕</button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
+}
+async function notifDel(ev,id){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const row=document.querySelector('.nrow[data-nid="'+id+'"]');
+  if(row) row.style.opacity='.35';
+  try{
+    await api('aman_crm_notif_del',{p_token:tok,p_ids:[id]});
+    if(row) row.remove();
+    try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){}
+    updateUnread();
+    const box=document.querySelector('main .card');
+    if(box&&!box.querySelector('[data-nid]')) render();
+  }catch(e){ if(row) row.style.opacity=''; flash('مش قادر أحذف الإشعار',true); }
+}
+async function notifClearAll(){
+  if(!confirm('تحذف كل الإشعارات؟')) return;
+  try{
+    await api('aman_crm_notif_del',{p_token:tok,p_ids:null});
+    NB={items:[],unread:0}; updateUnread(); render();
+  }catch(e){ flash('مش قادر أحذف الإشعارات',true); }
 }
 function notifOpen(id,route){
   markNotif(id);
@@ -1954,7 +1979,8 @@ function syncNotifRows(){
       d.setAttribute('onclick',"notifOpen("+n.id+",'"+String(n.route||'').replace(/'/g,'')+"')");
       d.innerHTML='<span class="dot"></span><div style="flex:1"><b>'+esc(n.title)+'</b>'+
         (n.body?'<div class="bd">'+esc(ntxt(n.body))+'</div>':'')+
-        '<div class="t">'+(n.from_name?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div></div>';
+        '<div class="t">'+(n.from_name?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div></div>'+
+        '<button class="ndel" title="حذف" onclick="notifDel(event,'+n.id+')">✕</button>';
       list.insertBefore(d, list.firstChild);
     });
   }catch(e){}
