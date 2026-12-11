@@ -200,7 +200,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -247,13 +247,14 @@ async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_t
 
 /* ===== الترويسة والقوايم ===== */
 ICONS.notifs='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+ICONS.assist='<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>';
 ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -541,6 +542,7 @@ function body(){
      <label>الدور</label><select id="ur"><option value="sales">سيلز</option><option value="admin">مدير</option></select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
      <button onclick="addUser()">إضافة</button></div>`; }
+  if(view==='assist') return m+assistPage(r);
   if(view==='chat') return m+chatPage(r);
   if(view==='appts') return m+apptPage(r);
   if(view==='notifs') return m+notifsPage(r);
@@ -714,6 +716,87 @@ async function saveBroker(){
   }else{
     await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),p_username:val('bu'),p_password:val('bw')},'تم إضافة البروكر');
   }
+}
+function assistFacts(){
+  const P=D.projects||[], U=(U&&U.units)||[], DL=D.deals||[], CL=D.clients||[];
+  const av=U.filter(u=>u.status==='available').length, rs=U.filter(u=>u.status==='reserved').length,
+        sd=U.filter(u=>u.status==='sold').length, na=U.filter(u=>u.status==='unavailable').length;
+  const today=new Date().toISOString().slice(0,10);
+  const monthKey=today.slice(0,7);
+  const mDeals=DL.filter(d=>String(d.at||'').slice(0,7)===monthKey);
+  const mValue=mDeals.reduce((a,d)=>a+Number(d.price||0),0);
+  const collected=mDeals.reduce((a,d)=>a+Number(d.paid||0),0);
+  const bySales={};
+  DL.forEach(d=>{ const k=d.sales||'—'; bySales[k]=(bySales[k]||0)+1; });
+  const top=Object.entries(bySales).sort((a,b)=>b[1]-a[1])[0];
+  const todayAppts=(AP||[]).filter(a=>String(a.at||'').slice(0,10)===today && a.status==='open');
+  const lateAppts=(AP||[]).filter(a=>a.late);
+  const unread=(NB&&NB.unread)||0;
+  const usage=(USG||[]).map(x=>x.name+': '+Math.round((x.today_seconds||0)/60)+' دقيقة النهاردة');
+  return {P,U,DL,CL,av,rs,sd,na,mDeals,mValue,collected,top,todayAppts,lateAppts,unread,usage};
+}
+function assistAnswer(q){
+  const f=assistFacts(); const s=String(q||'').trim();
+  const has=w=>s.includes(w);
+  if(!s) return 'اسألني عن: الوحدات المتاحة، مبيعات الشهر، أنشط سيلز، مواعيد النهاردة، الإشعارات، ساعات الاستخدام، أو العملاء.';
+  if(has('وحدة')||has('وحدات')||has('متاح'))
+    return `الوحدات: ${num(f.av)} متاحة · ${num(f.rs)} محجوزة · ${num(f.sd)} تم البيع · ${num(f.na)} غير متاحة.\n`+
+      f.P.map(p=>{ const uu=f.U.filter(u=>u.project_id===p.id);
+        return `• ${p.name}: ${num(uu.filter(u=>u.status==='available').length)} متاح من ${num(uu.length)} وحدة`; }).join('\n');
+  if(has('مبيع')||has('صفق')||has('بيع'))
+    return `مبيعات الشهر: ${num(f.mDeals.length)} عملية بقيمة ${num(f.mValue)} ج.م، والمحصّل ${num(f.collected)} ج.م.`;
+  if(has('سيلز')||has('أنشط')||has('انشط'))
+    return f.top? `أنشط سيلز في عدد العمليات: ${f.top[0]} (${num(f.top[1])} عملية).` : 'مفيش عمليات بيع مسجلة لسه.';
+  if(has('موعد')||has('مواعيد'))
+    return f.todayAppts.length? `مواعيد النهاردة ${num(f.todayAppts.length)}:\n`+f.todayAppts.map(a=>`• ${a.client_name||'بدون اسم'} — ${fmtDT(a.at)}${a.project?' · '+a.project:''}`).join('\n')
+      : (f.lateAppts.length? `مفيش مواعيد النهاردة، بس فيه ${num(f.lateAppts.length)} موعد فات ومحدش علّم عليه.` : 'مفيش مواعيد النهاردة.');
+  if(has('إشعار')||has('اشعار'))
+    return f.unread? `عندك ${num(f.unread)} إشعار مش مقروء.` : 'مفيش إشعارات غير مقروءة.';
+  if(has('ساعة')||has('ساعات')||has('استخدام'))
+    return f.usage.length? 'استخدام الفريق النهاردة:\n'+f.usage.map(x=>'• '+x).join('\n') : 'مفيش بيانات استخدام لسه.';
+  if(has('عميل')||has('عملاء'))
+    return `عندك ${num(f.CL.length)} عميل مسجل${f.CL.length?': '+f.CL.slice(0,8).map(c=>c.name).join(' · '):''}.`;
+  if(has('مشروع')||has('مشاريع'))
+    return f.P.length? `المشروعات: ${f.P.map(p=>p.name).join(' · ')}.` : 'مفيش مشروعات.';
+  return 'مش فاهم السؤال. جرّب: «كام وحدة متاحة؟» أو «مبيعات الشهر» أو «مواعيد النهاردة» أو «ساعات الاستخدام».';
+}
+function assistReport(){
+  const f=assistFacts();
+  const day=new Date().toLocaleDateString('ar-EG');
+  return `تقرير أمان — ${day}\n`+
+    `الوحدات: ${f.av} متاحة · ${f.rs} محجوزة · ${f.sd} تم البيع · ${f.na} غير متاحة\n`+
+    `مبيعات الشهر: ${f.mDeals.length} عملية · ${num(f.mValue)} ج.م · محصّل ${num(f.collected)} ج.م\n`+
+    `عملاء مسجلين: ${f.CL.length}\n`+
+    `مواعيد النهاردة: ${f.todayAppts.length}${f.lateAppts.length?` · مواعيد فاتت: ${f.lateAppts.length}`:''}\n`+
+    `إشعارات غير مقروءة: ${f.unread}\n`+
+    (f.usage.length?`استخدام الفريق: ${f.usage.join(' · ')}`:'');
+}
+function assistPage(r){
+  const rep=assistReport();
+  return `<div class="card"><b>مساعد أمان</b>
+    <div class="muted" style="margin:6px 0 10px">مساعد داخلي بيجاوب من بيانات التطبيق نفسها (مشروعات، وحدات، مبيعات، عملاء، مواعيد، استخدام) — من غير أي خدمة خارجية.</div>
+    <div class="row"><input id="aq" placeholder="اسأل: كام وحدة متاحة؟" style="flex:1" onkeydown="if(event.key==='Enter')askAssistant()">
+      <button onclick="askAssistant()">اسأل</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      ${['كام وحدة متاحة؟','مبيعات الشهر','أنشط سيلز','مواعيد النهاردة','ساعات الاستخدام','الإشعارات'].map(q=>`<button class="alt sm" onclick="askAssistant('${q}')">${q}</button>`).join('')}
+    </div>
+    ${AS?`<div class="card" style="margin-top:12px;background:var(--bg)"><div style="white-space:pre-wrap;font-size:14px">${e(AS)}</div></div>`:''}
+  </div>
+  <div class="card"><b>التقرير الدوري</b>
+    <div style="white-space:pre-wrap;font-size:13.5px;line-height:1.9;margin-top:8px">${e(rep)}</div>
+    <button class="alt sm" style="margin-top:10px" onclick="copyReport()">انسخ التقرير</button>
+  </div>`;
+}
+function askAssistant(q){
+  const box=$('#aq');
+  const question=(typeof q==='string')?q:(box?box.value:'');
+  AS=assistAnswer(question);
+  render();
+}
+function copyReport(){
+  const t=assistReport();
+  try{ navigator.clipboard.writeText(t).then(()=>flash('تم نسخ التقرير')).catch(()=>flash('انسخه يدوي من النص',true)); }
+  catch(e){ flash('انسخه يدوي من النص',true); }
 }
 function chatPage(r){
   const th=TH||{group:null,threads:[]};
