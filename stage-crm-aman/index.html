@@ -559,7 +559,7 @@ function body(){
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>`:''}
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
-  if(view==='users'){ const u=D.users||[];
+  if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
     const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
     const usage=(USG&&USG.length)?`<div class="card"><b>ساعات استخدام الفريق للتطبيق</b><div class="tw"><table>
       <tr><th>الاسم</th><th>النهاردة</th><th>إمبارح</th><th>آخر ٧ أيام</th></tr>
@@ -569,13 +569,14 @@ function body(){
     ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
      <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
      <td class="muted">${e(x.username)}</td>
-     <td>${x.role==='admin'?'':(x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`)}</td></tr>`).join('')}</table></div>
-    <div class="card"><b>إضافة مستخدم</b><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
+     <td>${x.role==='admin'?'':`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}${x.role==='sales'?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button><button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div>
+    ${adm?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
      <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
      <label>كلمة المرور</label><input id="up" type="password"><label>الهاتف</label><input id="uh">
      <label>الدور</label><select id="ur"><option value="sales">سيلز</option><option value="admin">مدير</option></select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
-     <button onclick="addUser()">إضافة</button></div>`; }
+     <div class="muted" style="margin:-4px 0 8px">إضافة سيلز وتعديله وحذفه للمدير فقط — السيلز مش شايف الشاشة دي أصلاً.</div>
+     <button onclick="saveUser()">حفظ</button> <button class="alt" onclick="resetUser()">جديد</button></div>`:''}`; }
   if(view==='assist') return m+assistPage(r);
   if(view==='chat') return m+chatPage(r);
   if(view==='appts') return m+apptPage(r);
@@ -1046,6 +1047,20 @@ function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return
   $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
 function setStatus(id,s){ call('aman_crm_user_set_status',{p_id:id,p_status:s},'تم تحديث الحالة'); }
+function resetUser(){ ['un','uu','up','uh'].forEach(k=>{const el=$('#'+k); if(el) el.value='';}); const i=$('#uid'); if(i) i.value=''; const f=$('#uf'); if(f) f.textContent='إضافة مستخدم'; const r=$('#ur'); if(r){ r.value='sales'; } }
+function editUserFill(id){ const x=(D.users||[]).find(z=>z.id===id); if(!x) return;
+  const i=$('#uid'); if(i) i.value=x.id;
+  if($('#un')) $('#un').value=x.name||''; if($('#uu')) $('#uu').value=x.username||'';
+  if($('#up')) $('#up').value=''; if($('#uh')) $('#uh').value=x.phone||'';
+  const r=$('#ur'); if(r){ r.value=x.role==='broker'?'broker':'sales'; }
+  const f=$('#uf'); if(f) f.textContent='تعديل حساب: '+x.name;
+  try{ window.scrollTo(0,0); }catch(e){} }
+async function saveUser(){ const id=Number(val('uid'))||0;
+  if(!id){ return addUser(); }
+  call('aman_crm_user_update',{p_id:id,p_name:val('un'),p_phone:val('uh'),p_username:val('uu'),p_role:val('ur')==='admin'?'sales':val('ur'),p_password:val('up')||null},'تم حفظ التعديل'); }
+function delUser(id){ const x=(D.users||[]).find(z=>z.id===id);
+  if(!confirm('حذف حساب '+(x?x.name:'')+'؟ الحساب بيتقفل ومش بيرجع للقائمة.'))return;
+  call('aman_crm_user_delete',{p_id:id},'تم حذف الحساب'); }
 async function addUser(){
   const nm=val('un');
   if(val('ur')==='broker'){ flash('البروكرات بتتضاف من شاشة «البروكرات» عشان اسم المكتب وفحص التكرار',true); return; }
