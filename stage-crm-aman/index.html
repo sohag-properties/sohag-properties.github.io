@@ -240,7 +240,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.r
   try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
-  try{ CT=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_chat_targets',{p_token:tok}):null; }catch(e){ CT=null; }
+  try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
   try{ USG=(D.me.role==='admin')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
 async function boot(){
   applyBrand();
@@ -878,6 +878,8 @@ function chatPage(r){
     (th.threads||[]).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(t.role==='broker'?'بروكر مسجل':(ROLE[t.role]||t.role)),last:t.last,unread:t.unread,at:t.last_at}));
     const kinds = r==='admin'
       ? [['all_sales','كل السيلز'],['sales','سيلز'],['broker','بروكر'],['all_brokers','كل البروكر']]
+      : r==='broker'
+      ? [['sales','سيلز']]
       : [['admins','المدير'],['broker','بروكر'],['all_brokers','كل البروكر']];
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
@@ -892,7 +894,7 @@ function chatPage(r){
           <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
         <span class="t">${x.at?fmtDT(x.at):''}</span>
       </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
-      <div class="muted" style="margin-top:8px">جروب العمل للمدير والسيلز بس. البروكر بيكلم السيلز أو المدير في محادثة خاصة.</div>
+      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':'جروب العمل للمدير والسيلز بس. البروكر بيكلم السيلز في محادثة خاصة.'}</div>
     </div>`;
   }
   const msgs=(MS||[]).slice().reverse();
