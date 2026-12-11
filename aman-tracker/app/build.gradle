@@ -3,7 +3,21 @@ android {
   namespace 'com.aman.tracker'
   compileSdk 34
   defaultConfig { applicationId 'com.aman.tracker'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
-  signingConfigs { debug { enableV1Signing true; enableV2Signing true } }
+  signingConfigs {
+    debug {
+      // مفتاح ثابت لكل بناء — القيم بتتقرأ من ~/.gradle/gradle.properties (مش متسجلة في الريبو)
+      def sf = project.findProperty('amanStoreFile')
+      if (sf) {
+        storeFile file(sf)
+        storePassword project.findProperty('amanStorePassword')
+        keyAlias project.findProperty('amanKeyAlias')
+        keyPassword project.findProperty('amanKeyPassword')
+      }
+      enableV1Signing true
+      enableV2Signing true
+    }
+  }
+  buildTypes { debug { signingConfig signingConfigs.debug } }
   testOptions { unitTests { includeAndroidResources = true } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
