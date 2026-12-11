@@ -311,7 +311,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0152Z-live">
+<meta name="aman-build" content="20261212T0155Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1521,7 +1521,7 @@ function body(){
     ${(r==='admin'||r==='sales_manager')?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
      <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
      <label>كلمة المرور</label><input id="up" type="password"><label>الهاتف</label><input id="uh">
-     <label>الدور</label><select id="ur"><option value="sales">سيلز</option>${r==='admin'?'<option value="admin">مدير</option>':''}</select>
+     <label>الدور</label><select id="ur"><option value="general_manager">مدير عام</option><option value="admin">مدير</option><option value="sales_manager">مدير مبيعات</option><option value="sales">سيلز</option><option value="broker">بروكر</option><option value="accountant">محاسب</option><option value="client">عميل</option></select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
      <div class="muted" style="margin:-4px 0 8px">مدير المبيعات بيضيف السيلز ويعدل بياناتهم، ومش بيقدر يحذف حساب — الحذف والموافقة/الإيقاف للمدير بس.</div>
      <button onclick="saveUser()">حفظ</button> <button class="alt" onclick="resetUser()">جديد</button></div>`:''}`; }
