@@ -1907,6 +1907,8 @@ draw(); } catch (e) { } };
   window.pmSocHull = function (nm) {
     try {
       var norm = function (x) { return String(x || '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\s+/g, ' ').trim(); };
+      /* v433: إسكان الشباب مش في بيانات الخريطة — مضلعها في الكود (PM_SHABAB.P) ومنسوخ من موقع المالك، فبنستخدمه زي باقي المناطق */
+      if (window.PM_SHABAB && window.PM_SHABAB.P && window.PM_SHABAB.P.length > 2 && norm(nm) === norm(window.PM_SHABAB.n)) return window.PM_SHABAB.P.slice();
       var cands = [nm];
       try { var fx = document.getElementById('mAFixed'); if (fx && fx.textContent) cands.push(String(fx.textContent).trim()); } catch (e0) { }
       var P = window.pmBldgPts || {}, keys = Object.keys(P), pick = null, i, k2;
