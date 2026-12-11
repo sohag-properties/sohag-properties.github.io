@@ -271,11 +271,11 @@ body.dropopen #dropmask{display:block}
   background:#0e1630;border:1px solid rgba(212,175,55,.35);border-radius:16px;
   box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px;grid-template-columns:repeat(3,1fr);gap:5px;box-sizing:border-box}
 body.dropopen #dropmenu{display:grid}
-#dropmenu .nsep{grid-column:1/-1;height:1px;background:rgba(255,255,255,.16);margin:2px 0}
-#dropmenu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+#dropmenu .nsep{grid-column:1/-1;height:1px;align-self:center;background:rgba(255,255,255,.16);margin:0}
+#dropmenu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   background:rgba(255,255,255,.07);color:#fff;border:0;border-radius:11px;padding:3px 2px;font-size:9.5px;line-height:1.12;
   min-height:0;height:100%;width:100%;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
-#dropmenu button svg{width:19px;height:19px;flex:0 0 19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dropmenu button svg{width:21px;height:21px;flex:0 0 21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #dropmenu button .lb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;word-break:break-word}
 #dropmenu button.on{background:linear-gradient(180deg,#e8c65a,#d4af37);color:#241a00;font-weight:800}
 #dropmenu button.on svg{stroke:#241a00}
@@ -384,14 +384,17 @@ function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.rem
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
-  const tiles=m.querySelectorAll('button').length, seps=m.querySelectorAll('.nsep').length;
-  const rows=Math.ceil(tiles/3)+seps, vh=Math.round(window.innerHeight||document.documentElement.clientHeight||844);
-  const avail=Math.floor(vh*0.62), pad=16, gap=5;
-  let t=Math.floor((avail-(rows-1)*gap-seps-pad)/rows); t=Math.max(32,Math.min(74,t));
-  const H=rows*t+(rows-1)*gap+seps+pad;
-  m.style.gridAutoRows=t+'px'; m.style.height=H+'px';
-  m.style.top='auto';
-  return {tiles:tiles,rows:rows,tileH:t,height:H,vh:vh,pct:Math.round(H/vh*100)}; }catch(x){ return null; } }
+  const kids=[...m.children], seq=[]; let c=0;
+  for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
+  if(c) seq.push('t');
+  const tRows=seq.filter(x=>x==='t').length, sRows=seq.filter(x=>x==='s').length, rows=seq.length;
+  const vh=Math.round(window.innerHeight||document.documentElement.clientHeight||844);
+  const avail=Math.floor(vh*0.62), pad=16, gap=5, sepH=5;
+  let t=Math.floor((avail-pad-sRows*sepH-(rows-1)*gap)/Math.max(1,tRows)); t=Math.max(30,Math.min(74,t));
+  const H=tRows*t+sRows*sepH+(rows-1)*gap+pad;
+  m.style.gridTemplateRows=seq.map(x=>x==='s'?sepH+'px':t+'px').join(' ');
+  m.style.height=H+'px'; m.style.top='auto';
+  return {tiles:kids.length-1,rows:rows,tileH:t,height:H,vh:vh,pct:Math.round(H/vh*100)}; }catch(x){ return null; } }
 function menuFit(){ try{ const m=document.getElementById('dropmenu'); if(!m) return; let h=parseInt(m.style.height)||0;
   for(let i=0;i<5 && m.scrollHeight>m.clientHeight;i++){ h+=(m.scrollHeight-m.clientHeight)+1; m.style.height=h+'px'; } }catch(e){} }
 function dropToggle(){ menuLayout(); document.body.classList.toggle('dropopen');
