@@ -982,7 +982,7 @@ draw(); } catch (e) { } };
         }
         var k, ch;
         if (v.s > 0.10) {
-          ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.38)'; ctx.lineWidth = Math.max(0.6, v.s * 0.5); ctx.lineJoin = 'round';
+          ctx.save(); ctx.strokeStyle = 'rgba(30,64,120,0.85)'; ctx.lineWidth = Math.max(1.2, Math.min(3.2, v.s * 1.1)); ctx.lineJoin = 'round'; /* v446 (اختيار المالك ١١ ديسمبر): كحلي غامق بدل الأبيض الشفاف — كان بيدوب في الرمل — والسماكة تكبر مع الزوم */
           for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { if (pl.bb) { var bb = pl.bb, cs = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (var q = 0; q < 4; q++) { var pc = toS([(cad2lon(cs[q][0], cs[q][1]) - lon0) * kx, -(cad2lat(cs[q][0], cs[q][1]) - lat0) * ky]); if (pc[0] < mnx) mnx = pc[0]; if (pc[0] > mxx) mxx = pc[0]; if (pc[1] < mny) mny = pc[1]; if (pc[1] > mxy) mxy = pc[1]; } if (mxx < -30 || mxy < -30 || mnx > z[0] + 30 || mny > z[1] + 30) return; } ctx.beginPath(); var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) ctx.stroke(); }); }
           ctx.restore();
         }
