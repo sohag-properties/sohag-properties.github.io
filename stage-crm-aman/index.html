@@ -398,9 +398,30 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
+let GEO=null;
+async function loadGeo(){ try{ GEO=await api('aman_crm_geo_get',{p_token:tok}); }catch(e){ GEO=null; } }
+function geoCard(){
+  const g=GEO||{};
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>نطاق العمل (Geofence)</b>'+
+    '<button class="alt sm" onclick="geoEdit()">تعديل</button></div>'+
+    '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · '+num(g.lat||0)+', '+num(g.lon||0)+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
+    '<div class="t">الخروج من النطاق بيتسجل، والإشعار للمدير عند الخروج والرجوع.</div></div>';
+}
+function geoEdit(){
+  const g=GEO||{};
+  amModal('<h3>نطاق العمل</h3><p>مركز النطاق ونصف القطر بالمتر.</p>'+
+    '<input id="glat" placeholder="Latitude" value="'+(g.lat||'')+'">'+
+    '<input id="glon" placeholder="Longitude" value="'+(g.lon||'')+'">'+
+    '<input id="grad" placeholder="نصف القطر بالمتر" value="'+(g.radius_m||300)+'">'+
+    '<div class="amrow" style="margin-top:10px"><button onclick="geoDo()">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function geoDo(){
+  try{ await api('aman_crm_geo_set',{p_token:tok,p_lat:Number(document.getElementById('glat').value),p_lon:Number(document.getElementById('glon').value),p_radius:Number(document.getElementById('grad').value||300)}); amClose(); await loadGeo(); render(); flash('اتحفظ النطاق'); }
+  catch(e){ flash(e.message,true); }
+}
 function staffPage(){
   const list=STAFF||[];
-  if(!list.length) return '<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="loadStaff().then(render)">تحديث</button></div>';
+  if(!list.length) return geoCard()+'<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>';
   const rows=list.map(function(u){
     const pos=u.last_pos||null;
     const att=u.check_in?('دخل '+dsp(u.check_in)+(u.check_out?' · خرج '+dsp(u.check_out):' · لسه شغال')):'مفيش بصمة النهاردة';
@@ -413,8 +434,8 @@ function staffPage(){
       (pos?'<div class="t">آخر موقع: '+dsp(pos.at)+' · '+Math.round(pos.dist||0)+'م من المكتب</div>':'<div class="t">مفيش موقع مسجل</div>')+
       '</div><span style="font-size:20px;opacity:.5">›</span></div>';
   }).join('');
-  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون</b>'+
-    '<button class="alt sm" onclick="loadStaff().then(render)">تحديث</button></div>'+
+  return geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون</b>'+
+    '<button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>'+
     '<div class="muted" style="margin:6px 0">حضور اليوم، آخر موقع، وعدد العملاء والتواصل لكل موظف.</div>'+rows+'</div>';
 }
 async function staffOpen(id){
