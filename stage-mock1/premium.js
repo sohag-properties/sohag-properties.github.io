@@ -1898,6 +1898,27 @@ draw(); } catch (e) { } };
   };
   /* v339 (٩ ديسمبر ٣:٢٨ص، طلب المالك): مفيش شاشة أرقام خلاص — الكارت بيفتح الخريطة على طول،
      وخانة بحث واحدة فوق والمؤشر جواها، والرقم ينزل على المبنى على الخريطة. */
+  /* v427: مناطق العمارات (سكن اجتماعي/إسكان شباب...) مالهاش مضلع في بيانات الخريطة — بناخد حدود مواقع عماراتها
+     من نفس مصدر نقاط العمارات ونعمل منها مضلع للتقريب عليه بس (مش ادعاء حدود ولا مساحة). */
+  window.pmSocHull = function (nm) {
+    try {
+      var arr = (window.pmBldgPts && window.pmBldgPts[nm]) || [];
+      var pts = [];
+      for (var i = 0; i < arr.length; i++) { var r = arr[i]; if (r && isFinite(r[2]) && isFinite(r[1])) pts.push([r[2], r[1]]); }
+      if (pts.length < 3) return null;
+      pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
+      var lo = [], up = [], k;
+      for (k = 0; k < pts.length; k++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], pts[k]) <= 0) lo.pop(); lo.push(pts[k]); }
+      for (k = pts.length - 1; k >= 0; k--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], pts[k]) <= 0) up.pop(); up.push(pts[k]); }
+      lo.pop(); up.pop();
+      var h = lo.concat(up);
+      if (h.length < 3) return null;
+      var cx = 0, cy = 0;
+      h.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= h.length; cy /= h.length;
+      return h.map(function (q) { return [cx + (q[0] - cx) * 1.14, cy + (q[1] - cy) * 1.14]; });
+    } catch (e) { return null; }
+  };
   window.pmSocOpen = function (nm) {
     var open = function () {
       var t = 0, done = false;
@@ -1911,7 +1932,7 @@ draw(); } catch (e) { } };
             n.value = '';
             var e0 = document.getElementById('mMsg'); if (e0) e0.textContent = '';
             try { window.__pmNoGeom = ''; window.__pmTarget = null; } catch (e1) { }
-            try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; window.__pmZoomHold = (_z && _z.P && _z.P.length > 2) ? _z.P : null; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) { window.premZoomPoly(_z.P); /* v423: الخريطة بتعمل fit بعد ما بتبني، فكانت بترجّع العرض للمدينة كلها بعد التقريب — نعيد التقريب كذا مرة بعد ما تستقر */[500, 1200, 2200, 3200].forEach(function (ms) { setTimeout(function () { try { window.premZoomPoly(_z.P); } catch (e9) { } }, ms); }); } } catch (e2) { }
+            try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; var _zpz = (_z && _z.P && _z.P.length > 2) ? _z.P : window.pmSocHull(nm); window.__pmZoomHold = (_zpz && _zpz.length > 2) ? _zpz : null; if (_zpz && _zpz.length > 2 && window.premZoomPoly) { window.premZoomPoly(_zpz); /* v423: الخريطة بتعمل fit بعد ما بتبني، فكانت بترجّع العرض للمدينة كلها بعد التقريب — نعيد التقريب كذا مرة بعد ما تستقر */[500, 1200, 2200, 3200].forEach(function (ms) { setTimeout(function () { try { window.premZoomPoly(_zpz); } catch (e9) { } }, ms); }); } } catch (e2) { }
             var sel = document.getElementById('mA'); if (sel) sel.style.display = 'none';
           }
           /* v340: المؤشر يفضل جوه خانة البحث والكيبورد مفتوح — بنحاول كذا مرة لأن الخريطة بتبني بعد الـRPC */
