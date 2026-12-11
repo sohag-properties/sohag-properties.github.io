@@ -201,7 +201,10 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       }
     } catch (e) { }
   }
-  function shell(inner, title) { var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); setTimeout(function () { try { pmEnsureCTA(m); } catch (e) { } }, 500); }
+  function shell(inner, title) {
+    /* v455 (بلاغ المراجع ١١ ديسمبر): شيت «سوهاج» كان بيفضل فوق الخريطة الذهبية — بنقفله مع أي شاشة بريميوم */
+    try { var _sm = document.getElementById('sohagModal'); if (_sm && _sm.style.display !== 'none') { _sm.style.display = 'none'; document.body.style.overflow = ''; } } catch (eS) { }
+    var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); setTimeout(function () { try { pmEnsureCTA(m); } catch (e) { } }, 500); }
   /* v358: أي رسالة خطأ إنجليزية تتحول لرسالة عربية واحدة + زرار محاولة */
   function pmAr(t) { t = String(t == null ? '' : t); if (/[A-Za-z]{3,}/.test(t) && !/[\u0600-\u06FF]/.test(t)) return 'تعذّر تحميل البيانات. جرّب تاني'; return t; }
   function msg(t, ok) { var e = document.getElementById('premMsg'); if (!e) return; e.style.color = ok ? '#6ee7b7' : '#fca5a5'; var _raw = String(t == null ? '' : t); var _en = /[A-Za-z]{3,}/.test(_raw) && !/[\u0600-\u06FF]/.test(_raw); if (ok) { e.textContent = _raw; return; } e.textContent = pmAr(_raw); if (_en) { var b = document.createElement('button'); b.textContent = 'حاول تاني'; b.style.cssText = 'margin-right:8px;background:#c9a24a;color:#0b1728;border:0;border-radius:8px;padding:3px 10px;font:800 11px Cairo,sans-serif;cursor:pointer'; b.onclick = function () { try { if (window.pmReg && window.__pmReg) { } } catch (x) { } location.reload(); }; e.appendChild(document.createTextNode(' ')); e.appendChild(b); } }
@@ -885,7 +888,7 @@ draw(); } catch (e) { } };
       '<div id="mWrap" style="position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e"><canvas id="mC" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button onclick="premMapZ(1.5)" style="' + B2 + '">+</button><button onclick="premMapZ(1/1.5)" style="' + B2 + '">-</button><button onclick="premMapFit()" style="' + B2 + '">⤢</button></div></div>' +
       '<div style="' + C + ';font-size:12px;color:#cbd5e1;line-height:1.9"><span style="color:#4f8fe0">●</span> متميز &nbsp; <span style="color:#86efac">●</span> متوسط &nbsp; <span style="color:#d4a93c">●</span> فيلات &nbsp; <span style="color:#10b981">●</span> المستثمر الصغير &nbsp; <span style="color:#94a3b8">●</span> غير مصنفة بعد &nbsp; <span style="color:#f43f5e">┅</span> حدود المدينة (تقريبية)</div>' +
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
-      '<button onclick="premClose();try{switchTab(\'citymap\')}catch(e){}" style="' + B2 + ';width:100%">فتح مخطط المدينة (الخريطة العامة)</button><button onclick="premOpen()" style="' + B2 + ';width:100%;margin-top:8px">رجوع</button>';
+      '<button onclick="premClose();try{switchTab(\'citymap\')}catch(e){}" style="' + B2 + ';width:100%">فتح مخطط المدينة (الخريطة العامة)</button><button onclick="pmBackBtn()" style="' + B2 + ';width:100%;margin-top:8px">رجوع</button>';
     window.__premAreasAll = areas; window.__premZO = (D && D.zo) || []; window.__premXF = (D && D.xf) || null;
     /* v314: «مفيش مخطط مسجل» كانت بتطلع لأي منطقة بتتفتح قبل ما حمولة الخريطة توصل (مثال المالك: منازل اجتماعي ٢ و٣)
        — بعد التحميل بنعيد حساب وجود الهندسة ونشيل العلم لو المضلع موجود */
@@ -898,15 +901,6 @@ draw(); } catch (e) { } };
       }
     } catch (eNG) { }
     premBar(); var cv = document.getElementById('mC'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
-    /* v449 (ستيج بس): زرار تشخيص مؤقت لعرض خطوط الكاد لوحدها — يتشال بعد التحقق */
-    try {
-      if (!document.getElementById('cadOnlyBtn')) {
-        var _cb = document.createElement('button'); _cb.id = 'cadOnlyBtn'; _cb.type = 'button'; _cb.textContent = 'خطوط الكاد فقط';
-        _cb.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:9;background:#0b1729;color:#8ec2ff;border:1px solid #8ec2ff66;border-radius:10px;padding:6px 10px;font:800 11px Cairo,Tahoma,sans-serif;cursor:pointer';
-        _cb.onclick = function () { window.__cadOnly = !window.__cadOnly; _cb.style.background = window.__cadOnly ? '#1e3a5f' : '#0b1729'; try { draw(); } catch (e) { } };
-        var _mw = document.getElementById('mWrap'); if (_mw) _mw.appendChild(_cb);
-      }
-    } catch (eB) { }
     var v = { x: 0, y: 0, s: 1 }, sel = null, spotZ = null, ptr = {}, pinch = null, drag = null, moved = false;
     /* v444: الكاميرا بتتقرأ من المتغير الحقيقي للخريطة، وأي حد يقراها بياخد آخر قيمة محسوبة */
     try { window.__pmGetView = function () { return { x: v.x, y: v.y, s: v.s }; }; } catch (eV) { }
@@ -1033,23 +1027,6 @@ draw(); } catch (e) { } };
         ctx.save();
         if (litAll) for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lon(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lat(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
         ctx.restore();
-      })();
-      /* v449: وضع تشخيص مؤقت (ستيج بس) — يعرض خطوط الكاد لوحدها فوق خلفية غامقة */
-      if (window.__cadOnly) (function () {
-        try {
-          ctx.save(); ctx.fillStyle = 'rgba(6,12,22,0.90)'; ctx.fillRect(0, 0, z[0], z[1]);
-          ctx.strokeStyle = '#8ec2ff'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
-          for (var _k in cadChunks) { var _ch = cadChunks[_k]; _ch.f.forEach(function (pl) {
-            ctx.beginPath(); var vis = false;
-            for (var i = 0; i < pl.length; i += 2) {
-              var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]);
-              if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
-              if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true;
-            }
-            if (vis) ctx.stroke();
-          }); }
-          ctx.restore();
-        } catch (eC) { }
       })();
       if (plotMode) { var hasZ = false; ZZ.forEach(function (zz) { if (zz.n === spotZ) hasZ = true; }); if (!hasZ && !((D && D.fp) && D.fp[spotZ])) { var _sa = areas.find(function (a) { return a.name === spotZ; }); if (_sa) { var hp = pmHull(_sa.m); ctx.save(); ctx.beginPath(); hp.forEach(function (m, i) { var pp = toS(m); if (i) ctx.lineTo(pp[0], pp[1]); else ctx.moveTo(pp[0], pp[1]); }); ctx.closePath(); ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 16; ctx.fillStyle = 'rgba(230,195,106,0.10)'; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); } } }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; var boxes = [];
