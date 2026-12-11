@@ -56,6 +56,18 @@ public class MainActivity extends Activity {
     return sec;
   }
 
+  /** سجل بسيط نقراه إحنا — آخر شاشة وآخر خطأ، مش صندوق أسود */
+  void logLine(String tag, String msg) {
+    try {
+      String line = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date())
+          + " | " + tag + " | " + (msg == null ? "" : msg.replace("\n", " "));
+      java.io.File f = new java.io.File(getFilesDir(), "aman-log.txt");
+      if (f.exists() && f.length() > 120000) f.delete();
+      java.io.FileWriter fw = new java.io.FileWriter(f, true);
+      fw.write(line + "\n"); fw.close();
+    } catch (Throwable t) { }
+  }
+
   public class Bridge {
     @JavascriptInterface public String getToken() { return secure().getString("token", ""); }
     @JavascriptInterface public void saveToken(String t) {
@@ -64,6 +76,8 @@ public class MainActivity extends Activity {
       getSharedPreferences("aman", MODE_PRIVATE).edit().putString("token", t).apply();
       try { startForegroundService(new Intent(MainActivity.this, NotifyService.class)); } catch (Exception e) { }
     }
+    @JavascriptInterface public void logJs(String msg) { logLine("JS", msg); }
+    @JavascriptInterface public void screen(String v) { logLine("SCREEN", v); }
     @JavascriptInterface public void logout() {
       secure().edit().remove("token").apply();
       getSharedPreferences("aman", MODE_PRIVATE).edit().remove("token").apply();
@@ -73,7 +87,7 @@ public class MainActivity extends Activity {
   /** زر الرجوع: يرجع جوه الشاشات الأول، ولو على الرئيسية بيسأل قبل الخروج */
   @Override
   public void onBackPressed() {
-    if (web == null) { super.onBackPressed(); return; }
+    if (web == null) { moveTaskToBack(true); return; }
     web.evaluateJavascript("(function(){try{return window.__amanBack?window.__amanBack():false}catch(e){return false}})()",
         new android.webkit.ValueCallback<String>() {
           @Override public void onReceiveValue(String v) {
@@ -106,56 +120,7 @@ public class MainActivity extends Activity {
     refresh.setColorSchemeColors(Color.parseColor("#D7A014"));
 
     web = new WebView(this);
-    WebSettings s = web.getSettings();
-    s.setJavaScriptEnabled(true);
-    s.setDomStorageEnabled(true);
-    s.setDatabaseEnabled(true);
-    s.setLoadWithOverviewMode(true);
-    s.setUseWideViewPort(true);
-    s.setSupportZoom(false);
-    s.setBuiltInZoomControls(false);
-    s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-    s.setCacheMode(WebSettings.LOAD_DEFAULT);
-    CookieManager.getInstance().setAcceptCookie(true);
-    CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-
-    web.addJavascriptInterface(new Bridge(), "AndroidAman");
-
-    web.setWebViewClient(new WebViewClient() {
-      @Override
-      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-        Uri u = r.getUrl();
-        String host = u.getHost() == null ? "" : u.getHost();
-        if (host.endsWith("sohag-properties.github.io") || host.endsWith("supabase.co")) return false;
-        try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
-        return true;
-      }
-
-      @Override
-      public void onPageFinished(WebView v, String url) {
-        refresh.setRefreshing(false);
-        if (!hadError) hideSplash();
-        syncTokenAndService();
-        web.postDelayed(new Runnable() { public void run() { syncTokenAndService(); } }, 4000);
-      }
-
-      @Override
-      public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-        if (r.isForMainFrame()) {
-          hadError = true;
-          hideSplash();
-          showError();
-        }
-      }
-    });
-
-    web.setWebChromeClient(new WebChromeClient() {
-      @Override
-      public void onProgressChanged(WebView v, int p) {
-        if (p > 85) refresh.setRefreshing(false);
-      }
-    });
-
+    configureWeb(web);
     refresh.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     refresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
       @Override public void onRefresh() {
@@ -199,6 +164,20 @@ public class MainActivity extends Activity {
     }
   }
 
+  /** بعد موت الـ renderer: نشيل الـ WebView الميت ونبني واحد جديد ونرجّع المستخدم */
+  private void recover() {
+    try {
+      hadError = false;
+      refresh.removeAllViews();
+      web = new WebView(this);
+      configureWeb(web);
+      refresh.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+      showSplash();
+      web.loadUrl(BuildConfig.START_URL);
+      logLine("RECOVER", "rebuilt webview");
+    } catch (Throwable t) { logLine("RECOVER-ERR", String.valueOf(t)); }
+  }
+
   /** يسحب توكن الدخول من الصفحة ويشغّل خدمة الإشعارات */
   private void syncTokenAndService() {
     try {
@@ -211,6 +190,72 @@ public class MainActivity extends Activity {
         }
       });
     } catch (Exception e) { }
+  }
+
+  /** إعدادات وكلاء الـ WebView — بنستخدمها في البداية وكمان بعد موت الـ renderer */
+  private void configureWeb(final WebView w) {
+    WebSettings s = w.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setDatabaseEnabled(true);
+    s.setLoadWithOverviewMode(true);
+    s.setUseWideViewPort(true);
+    s.setSupportZoom(false);
+    s.setBuiltInZoomControls(false);
+    s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    s.setCacheMode(WebSettings.LOAD_DEFAULT);
+    CookieManager.getInstance().setAcceptCookie(true);
+    CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+
+    w.addJavascriptInterface(new Bridge(), "AndroidAman");
+
+    w.setWebViewClient(new WebViewClient() {
+      @Override
+      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+        Uri u = r.getUrl();
+        String host = u.getHost() == null ? "" : u.getHost();
+        if (host.endsWith("sohag-properties.github.io") || host.endsWith("supabase.co")) return false;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+        return true;
+      }
+
+      @Override
+      public void onPageFinished(WebView v, String url) {
+        logLine("PAGE", url);
+        refresh.setRefreshing(false);
+        if (!hadError) hideSplash();
+        syncTokenAndService();
+        w.postDelayed(new Runnable() { public void run() { syncTokenAndService(); } }, 4000);
+      }
+
+      @Override
+      public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+        logLine("CRASH", "renderer gone, didCrash=" + (d != null && d.didCrash()));
+        try { v.destroy(); } catch (Throwable t) { }
+        try {
+          android.widget.Toast.makeText(MainActivity.this, "حصلت مشكلة في الصفحة — جاري إعادة التحميل", android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable t) { }
+        recover();
+        return true;
+      }
+
+      @Override
+      public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+        if (r.isForMainFrame()) {
+          hadError = true;
+          hideSplash();
+          showError();
+        }
+      }
+    });
+
+    w.setWebChromeClient(new WebChromeClient() {
+      @Override
+      public void onProgressChanged(WebView v, int p) {
+        if (p > 85) refresh.setRefreshing(false);
+      }
+    });
+
   }
 
   private View buildSplash() {
