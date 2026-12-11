@@ -790,11 +790,25 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       cadLoading[k] = 1;
       window.SPMapGet('c/' + k + '.json').then(function (dd) {
         cadChunks[k] = prepCad(dd); cadLoading[k] = 0;
+        try { window.__cadDbg = window.__cadDbg || { keys: [], ok: 0, fail: 0, errs: [] }; window.__cadDbg.ok++; if (window.__cadDbg.keys.indexOf(k) < 0 && window.__cadDbg.keys.length < 12) window.__cadDbg.keys.push(k); } catch (eO) { }
         if (_cadLim.tries) { _cadLim.tries = 0; cadLimitUI(false); }
         if (!window.__cdq) { window.__cdq = requestAnimationFrame(function () { window.__cdq = 0; draw(); }); }
       }).catch(function (e) {
         cadLoading[k] = 0;
-        if (String(e && e.message) !== 'rate_limited') { cadChunks[k] = { f: [], t: [] }; return; }
+        /* v450: تشخيص + إعادة محاولة — بدل ما الشريحة تتخزن فاضية للأبد من غير أي أثر */
+        try {
+          window.__cadDbg = window.__cadDbg || { keys: [], ok: 0, fail: 0, errs: [] };
+          window.__cadDbg.fail++;
+          if (window.__cadDbg.errs.length < 8) window.__cadDbg.errs.push(k + ': ' + String(e && (e.message || e)).slice(0, 40));
+        } catch (eD) { }
+        if (String(e && e.message) !== 'rate_limited') {
+          /* فشل عادي (مفتاح مش موجود / شبكة): ما نخزّنش فاضي — نسيبها تتحاول تاني بعد ٨ ثواني */
+          _cadLim.retry = (_cadLim.retry || 0) + 1;
+          if (_cadLim.retry <= 12 && !_cadLim.rtimer) {
+            _cadLim.rtimer = setTimeout(function () { _cadLim.rtimer = 0; try { draw(); } catch (eR) { } }, 8000);
+          }
+          return;
+        }
         _cadLim.tries++;
         if (_cadLim.tries > 8) { cadLimitUI(true, 'خطوط القطع مش متاحة دلوقتي — حدّث الصفحة بعد شوية'); return; }
         cadLimitUI(true, 'خطوط القطع بتتأخر — بنحاول تاني… (' + _cadLim.tries + ')');
