@@ -3150,6 +3150,8 @@ draw(); } catch (e) { } };
     /* v88: قسم «اراضي بيت الوطن الحي الثامن» كان بيفتح منطقة المظلة اللي ملهاش قطع؛ القطع تحت بلوكات A-D، فنفتح البلوكات مع اختيار «الكل» */
     if (/^\s*(ا|أ)راضي بيت الوطن الحي الثامن\s*$/.test(_nm0 || '')) { window.premGoZone(zi, 'بيت الوطن الحي الثامن - بلوك A'); var tries = 0, tm = setInterval(function () { tries++; var d = document.getElementById('mDiv'), sA = document.getElementById('mA'); if (d && sA && d.style.display === 'flex' && typeof window.premDiv === 'function' && sA.options.length > 1) { clearInterval(tm); try { window.premDiv('all'); } catch (e) { } } else if (tries > 80) clearInterval(tm); }, 300); return; }
     window.premSnd('whoosh'); premMap();
+    /* v461: premMap() بيعيد بناء البانل، فالبلاصة اللي بنكتب فيها لازم تتكتب بعديه وإلا ترجع للنص الافتراضي */
+    try { var _mi0z = document.getElementById('mInfo'); if (_mi0z) _mi0z.innerHTML = '<div style="font-weight:900;color:#e6c36a;font-size:14px">بيتم تحميل بيانات المنطقة…</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">الأرقام بتظهر بعد ما البيانات توصل.</div>'; } catch (e0z) { }
     var tries = 0; var iv = setInterval(function () {
       var s = document.getElementById('mA'); tries++;
       if (s && s.options.length > 1) {
