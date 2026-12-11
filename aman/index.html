@@ -267,23 +267,23 @@ main{padding-bottom:88px !important}
 #dropmask{display:none;position:fixed;inset:0;z-index:65;background:rgba(6,10,25,.45)}
 body.dropopen #dropmask{display:block}
 #dropmenu{display:none;position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:70;
-  overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-overflow-scrolling:auto;
+  overflow:hidden;overscroll-behavior:none;touch-action:none;
   background:#0e1630;border:1px solid rgba(212,175,55,.35);border-radius:16px;
-  box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px 8px 10px;flex-direction:column;gap:2px}
-body.dropopen #dropmenu{display:flex}
-#dropmenu .ngrp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
-#dropmenu .ngl{grid-column:1/-1;font-size:10px;opacity:.66;color:#cfd6ea;margin:3px 3px 0;letter-spacing:.2px}
-#dropmenu .nsep{display:none}
-#dropmenu button{display:flex;align-items:center;gap:6px;width:100%;justify-content:flex-start;
-  background:rgba(255,255,255,.06);color:#fff;border:0;border-radius:9px;padding:5px 7px;font-size:11.5px;line-height:1.05;
-  min-height:26px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden}
-#dropmenu button svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.7}
-#dropmenu button.on{background:#d4af37;color:#241a00;font-weight:800}
+  box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px;grid-template-columns:repeat(3,1fr);gap:5px;box-sizing:border-box}
+body.dropopen #dropmenu{display:grid}
+#dropmenu .nsep{grid-column:1/-1;height:1px;align-self:center;background:rgba(255,255,255,.16);margin:0}
+#dropmenu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:rgba(255,255,255,.07);color:#fff;border:0;border-radius:11px;padding:3px 2px;font-size:9.5px;line-height:1.12;
+  min-height:0;height:100%;width:100%;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#dropmenu button svg{width:21px;height:21px;flex:0 0 21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dropmenu button .lb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;word-break:break-word}
+#dropmenu button.on{background:linear-gradient(180deg,#e8c65a,#d4af37);color:#241a00;font-weight:800}
 #dropmenu button.on svg{stroke:#241a00}
-#dropmenu .nb{background:#d4af37;color:#241a00;border-radius:999px;padding:0 6px;font-size:10px;font-weight:800;margin-inline-start:auto}
+#dropmenu .nb{position:absolute;top:1px;inset-inline-end:3px;background:#d4af37;color:#241a00;border-radius:999px;padding:0 5px;font-size:9px;font-weight:800;line-height:14px}
 @media (pointer:coarse){ #dropmenu button:active{background:rgba(255,255,255,.18)} }
 body.dropopen{overflow:hidden;touch-action:none}
 
+.nrow .nndel{background:transparent;color:#b3261e;border:1px solid rgba(179,38,30,.35);border-radius:9px;width:28px;height:28px;padding:0;font-size:16px;line-height:1;flex:0 0 28px;align-self:center}
 /* ===== سكيليتون التحميل: مفيش شاشة بيضا ===== */
 .sk{padding:2px}
 .sk .skc{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(16,24,52,.06)}
@@ -304,7 +304,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T2152Z-2colb">
+<meta name="aman-build" content="20261212T0012Z-notifdel">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -391,8 +391,24 @@ function amModal(html){ try{ const o=document.createElement('div'); o.className=
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
-function dropToggle(){ try{ const m=document.getElementById('dropmenu'), hd=document.querySelector('header'); if(m&&hd){ const b=hd.getBoundingClientRect().bottom; m.style.top=Math.round(b+6)+'px'; } }catch(e){} const open=document.body.classList.toggle('dropopen'); if(open){ setTimeout(function(){ try{ const el=document.querySelector('#dropmenu .on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }catch(e){} },40); } }
+function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
+  const kids=[...m.children], seq=[]; let c=0;
+  for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
+  if(c) seq.push('t');
+  const tRows=seq.filter(x=>x==='t').length, sRows=seq.filter(x=>x==='s').length, rows=seq.length;
+  const vh=Math.round(window.innerHeight||document.documentElement.clientHeight||844);
+  const avail=Math.floor(vh*0.62), pad=16, gap=5, sepH=5;
+  let t=Math.floor((avail-pad-sRows*sepH-(rows-1)*gap)/Math.max(1,tRows)); t=Math.max(30,Math.min(74,t));
+  const H=tRows*t+sRows*sepH+(rows-1)*gap+pad;
+  m.style.gridTemplateRows=seq.map(x=>x==='s'?sepH+'px':t+'px').join(' ');
+  m.style.height=H+'px'; m.style.top='auto';
+  return {tiles:kids.length-1,rows:rows,tileH:t,height:H,vh:vh,pct:Math.round(H/vh*100)}; }catch(x){ return null; } }
+function menuFit(){ try{ const m=document.getElementById('dropmenu'); if(!m) return; let h=parseInt(m.style.height)||0;
+  for(let i=0;i<5 && m.scrollHeight>m.clientHeight;i++){ h+=(m.scrollHeight-m.clientHeight)+1; m.style.height=h+'px'; } }catch(e){} }
+function dropToggle(){ menuLayout(); document.body.classList.toggle('dropopen');
+  if(document.body.classList.contains('dropopen')){ menuFit(); requestAnimationFrame(menuFit); } }
 function dropClose(){ document.body.classList.remove('dropopen'); }
+try{ window.addEventListener('resize',function(){ if(document.body.classList.contains('dropopen')) menuLayout(); }); }catch(e){}
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}
@@ -503,13 +519,15 @@ function header(){
   return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
   <div id="dropmask" onclick="dropClose()"></div>
-  <div id="dropmenu" role="menu">${NGRP.map(g=>{
-    const items=L.filter(x=>g[1].includes(x[1]));
-    if(!items.length) return '';
-    return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
-  }).join('')}
-  <span class="nsep"></span>
-  <button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg>تغيير كلمة المرور</button><button onclick="askLogout()"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</div></header>`;
+  <div id="dropmenu" role="menu">${(()=>{
+    const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
+    const dk=document.body.classList.contains('dark');
+    let u=`<button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lb">${dk?'الوضع النهاري':'الوضع الليلي'}</span></button>`;
+    if(D){ u+=`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
+           u+=`<button onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
+    else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
+    return L.map(tile).join('')+'<span class="nsep"></span>'+u;
+  })()}</div></header>`;
 }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
@@ -1441,14 +1459,19 @@ function notifsPage(r){
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
-  return compose+`<div class="card"><b>الإشعارات</b>
+  return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>الإشعارات</b>${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">×</button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
+async function notifRefresh(){ try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){} render(); }
+function notifDelOne(id){ amModal('<h3>حذف الإشعار</h3><p>هيتشال من قايمة إشعاراتك بس — الطلب أو الرسالة الأصلية مش هتتأثر خالص.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(['+id+'])">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
+function notifDelAll(){ amModal('<h3>حذف كل الإشعارات</h3><p>كل الإشعارات هتتشال من قايمتك بس. الطلبات والرسائل الأصلية مش هتتأثر.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(null)">حذف الكل</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
+async function notifDelDo(ids){ try{ const r=await api('aman_crm_notif_del',{p_token:tok,p_ids:ids}); flash('اتحذف '+num(r||0)+' إشعار'); await notifRefresh(); }catch(err){ flash(err.message||'مقدرناش نحذف',true); } }
 function notifOpen(id,route){
   markNotif(id);
   if(!route) return;
