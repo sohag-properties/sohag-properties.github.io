@@ -435,6 +435,7 @@ function clientAccountsCard(){
    </div>`).join('')}
   </div>`;
 }
+async function instScan(){ const r=await call('aman_crm_installment_scan',{p_days:7}); if(r) flash(r.sent? ('اتبعت '+num(r.sent)+' تنبيه قسط'):'مفيش أقساط مستحقة في الـ٧ أيام الجاية'); }
 function linkClient(cid){ const s=$('#lnk'+cid); const v=s&&s.value?Number(s.value):null; call('aman_crm_client_link',{p_client_id:cid,p_user_id:v},'تم حفظ الربط'); }
 
 function msgBox(){ return msg?`<div class="msg ${msgErr?'err':''}">${e(msg)}</div>`:''; }
@@ -702,6 +703,9 @@ function body(){
       <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" style="flex:1"></div>
       <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
+      +((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
+        <div class="muted" style="margin-bottom:8px">بيبحث على القسط الجاي لكل عميل مربوط ويبعتله إشعار لو فاضل له ٧ أيام أو أقل. التواريخ محسوبة من تاريخ التعاقد على نظام تقسيط الوحدة — الوحدات اللي مالها تاريخ تعاقد أو بيانات تقسيط ناقصة مبتاخدش تنبيه.</div>
+        <button onclick="instScan()">ابعت تنبيهات الأقساط (٧ أيام)</button></div>`:'')
       +(r==='admin'?clientAccountsCard():'')
       +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
   }
