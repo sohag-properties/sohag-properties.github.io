@@ -259,6 +259,11 @@ ul{padding-right:18px;margin:8px 0}
 body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
 main{padding-bottom:88px !important}
   .chatbox{max-height:calc(var(--vvh,100vh) - 330px);min-height:170px;overflow-y:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+  /* الشات بياخد الشاشة كلها تحت الهيدر: الهيدر ١٠٩px + الشريط السفلي ٦١px */
+  main.chatfull{padding-bottom:0 !important;height:calc(var(--vvh,100vh) - 170px);display:flex;flex-direction:column;box-sizing:border-box}
+  main.chatfull .chatcard{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:8px}
+  main.chatfull .chatbox{flex:1;max-height:none;min-height:0}
+  main.chatfull .chatbar{flex:0 0 auto}
   .chatbar{position:sticky;bottom:0;background:var(--card,#fff);padding-top:6px}
   input,textarea,select,button{scroll-margin-bottom:150px}
 
@@ -299,7 +304,7 @@ body.dark .sk .skl{background:linear-gradient(90deg,#1b2340 25%,#243055 37%,#1b2
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0105Z-3col-owner">
+<meta name="aman-build" content="20261212T0115Z-final">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1775,7 +1780,7 @@ function chatPage(r){
   }
   const msgs=(MS||[]).slice().reverse();
   const title = CHAT.bc ? 'كل البروكر' : CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  return `<div class="card chatcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
     <div class="chatbox">
       ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
@@ -1917,6 +1922,17 @@ function bottomBar(){
 const VCACHE={};
 function skeletonHTML(){ return '<div class="sk">'+'<div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div>'.repeat(3)+'</div>'; }
 function loadCard(){ return '<div class="sk"><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div><div class="skc"><div class="skl m"></div><div class="skl l"></div></div></div>'; }
+/* تحويل أي رقم عربي-هندي (٠١٢) لرقم غربي في أي نص معروض */
+function ar2en(t){ try{ return String(t).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}); }catch(e){ return t; } }
+function enDigitsIn(root){
+  try{
+    const re=/[\u0660-\u0669\u06F0-\u06F9]/;
+    const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+    const hits=[]; let n;
+    while((n=w.nextNode())){ if(re.test(n.nodeValue)) hits.push(n); }
+    hits.forEach(function(t){ t.nodeValue=ar2en(t.nodeValue); });
+  }catch(e){}
+}
 function render(){
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
@@ -1924,13 +1940,15 @@ function render(){
   if(shell&&m&&app.getAttribute('data-shell')===key){
     const html=body();
     if(m.innerHTML!==html) m.innerHTML=html;
+    m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+`<main>${body()}</main>`+bottomBar();
+    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
-  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
+  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
+  enDigitsIn(app); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
