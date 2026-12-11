@@ -1004,8 +1004,8 @@ draw(); } catch (e) { } };
         var x0 = v.x - z[0] / 2 / v.s, x1 = v.x + z[0] / 2 / v.s, y0 = v.y - z[1] / 2 / v.s, y1 = v.y + z[1] / 2 / v.s;
         /* v441 (١١:٥٨ص): geo2cadX بتاخد (خط العرض، خط الطول) — كان الترتيب مقلوب فـCX0/CX1 بيطلعوا ~-٥١٧ ألف،
            وشرائح الكاد اللي بتتحمّل كلها مفاتيح مش موجودة، فخطوط الكاد ما كانت بتترسم أبداً على الخريطة. */
-        var cAX = geo2cadX(lat0 - y0 / ky, x0 / kx + lon0), cAY = geo2cadY(x0 / kx + lon0, lat0 - y0 / ky);
-        var cBX = geo2cadX(lat0 - y1 / ky, x1 / kx + lon0), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
+        var cAX = geo2cadX(x0 / kx + lon0, lat0 - y0 / ky), cAY = geo2cadY(x0 / kx + lon0, lat0 - y0 / ky);
+        var cBX = geo2cadX(x1 / kx + lon0, lat0 - y1 / ky), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
         var CX0 = Math.min(cAX, cBX), CX1 = Math.max(cAX, cBX), CY0 = Math.min(cAY, cBY), CY1 = Math.max(cAY, cBY);
         /* v227: تحميل شرائح الكاد بس لما تكون هتترسم فعلاً (نفس شرط الرسم) — كان بيحمّل شرائح كتير على زوم بعيد من غير ما ترسم */
         /* v442: حد ٩ شرائح في الرسمة الواحدة والأولوية للنص — عند زوم قريب من العتبة كان ممكن يتطلب ٣٠ شريحة مرة واحدة */
@@ -1018,7 +1018,7 @@ draw(); } catch (e) { } };
         var k, ch;
         if (v.s > 0.10) {
           ctx.save(); ctx.strokeStyle = 'rgba(24,52,104,0.95)'; ctx.lineWidth = Math.max(1.8, Math.min(4, v.s * 1.4)); ctx.lineJoin = 'round'; /* v446 (اختيار المالك ١١ ديسمبر): كحلي غامق بدل الأبيض الشفاف — كان بيدوب في الرمل — والسماكة تكبر مع الزوم */
-          for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { if (pl.bb) { var bb = pl.bb, cs = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (var q = 0; q < 4; q++) { var pc = toS([(cad2lat(cs[q][0], cs[q][1]) - lon0) * kx, -(cad2lon(cs[q][0], cs[q][1]) - lat0) * ky]); if (pc[0] < mnx) mnx = pc[0]; if (pc[0] > mxx) mxx = pc[0]; if (pc[1] < mny) mny = pc[1]; if (pc[1] > mxy) mxy = pc[1]; } if (mxx < -30 || mxy < -30 || mnx > z[0] + 30 || mny > z[1] + 30) return; } ctx.beginPath(); var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lat(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lon(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) ctx.stroke(); }); }
+          for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { if (pl.bb) { var bb = pl.bb, cs = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (var q = 0; q < 4; q++) { var pc = toS([(cad2lon(cs[q][0], cs[q][1]) - lon0) * kx, -(cad2lat(cs[q][0], cs[q][1]) - lat0) * ky]); if (pc[0] < mnx) mnx = pc[0]; if (pc[0] > mxx) mxx = pc[0]; if (pc[1] < mny) mny = pc[1]; if (pc[1] > mxy) mxy = pc[1]; } if (mxx < -30 || mxy < -30 || mnx > z[0] + 30 || mny > z[1] + 30) return; } ctx.beginPath(); var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) ctx.stroke(); }); }
           ctx.restore();
         }
         if (v.s > 0.5) {
@@ -1026,7 +1026,7 @@ draw(); } catch (e) { } };
           for (k in cadChunks) { ch = cadChunks[k]; ch.t.forEach(function (t) { if (typeof t.s !== 'string' || !/^\d{1,4}$/.test(t.s)) return; if (window.__pmTarget && String(t.s) !== String(window.__pmTarget.num)) return; var p = toS([(cad2lat(t.x, t.y) - lon0) * kx, -(cad2lon(t.x, t.y) - lat0) * ky]); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.85)'; ctx.strokeText(t.s, p[0], p[1]); ctx.fillStyle = '#fff'; ctx.fillText(t.s, p[0], p[1]); }); }
         }
         ctx.save();
-        if (litAll) for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lat(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lon(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
+        if (litAll) for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lon(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lat(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
         ctx.restore();
       })();
       /* v449: وضع تشخيص مؤقت (ستيج بس) — يعرض خطوط الكاد لوحدها فوق خلفية غامقة */
@@ -1037,7 +1037,7 @@ draw(); } catch (e) { } };
           for (var _k in cadChunks) { var _ch = cadChunks[_k]; _ch.f.forEach(function (pl) {
             ctx.beginPath(); var vis = false;
             for (var i = 0; i < pl.length; i += 2) {
-              var p = toS([(cad2lat(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lon(pl[i], pl[i + 1]) - lat0) * ky]);
+              var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]);
               if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
               if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true;
             }
