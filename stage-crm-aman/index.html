@@ -206,7 +206,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, REGT='client', view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -241,6 +241,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; C
   ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
   if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
+  try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
   try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
@@ -268,10 +269,10 @@ ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" r
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['الشات','chat'],['الإشعارات','notifs']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['فرص استثمارية','opps'],['الشات','chat'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -358,6 +359,68 @@ function loginBox(){
 }
 
 /* ===== دور عميل أمان ===== */
+
+/* ===== فرص استثمارية ===== */
+const OPK={commercial:'تجاري',residential:'سكني',admin:'إداري'};
+function oppCard(o,canOrder){
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
+    <b style="flex:1">${o.featured?'⭐ ':''}${e(o.title)}</b>
+    <span class="tag">${e(OPK[o.kind]||o.kind)}</span></div>
+   <div class="muted">${o.project?e(o.project):''}${o.location?(o.project?' · ':'')+e(o.location):''}</div>
+   ${o.img?`<div style="margin:8px 0"><img src="${e(o.img)}" alt="${e(o.title)}" loading="lazy" style="width:100%;border-radius:12px"></div>`:''}
+   <div class="kpi" style="margin-top:8px">
+     ${o.price?`<div><span class="muted">السعر</span><b>${cur(o.price)}</b></div>`:''}
+     ${o.area?`<div><span class="muted">المساحة</span><b>${num(o.area)} م²</b></div>`:''}
+     ${o.yield_pct!=null?`<div><span class="muted">العائد</span><b>${num(o.yield_pct)}%</b></div>`:''}
+   </div>
+   ${o.note?`<p style="margin:8px 0 0">${e(o.note)}</p>`:''}
+   ${canOrder?`<div class="row" style="margin-top:8px">
+     <button class="alt sm" onclick="oppFeature(${o.id},${o.featured?'false':'true'})">${o.featured?'شيله من المميز':'خليه مميز'}</button>
+     <input id="osrt${o.id}" type="number" value="${o.sort||0}" style="width:80px;margin:0" placeholder="ترتيب">
+     <button class="sm" onclick="oppSort(${o.id})">ترتيب</button>
+     <button class="no sm" onclick="oppDel(${o.id})">حذف</button></div>`:''}
+   ${(!canOrder&&(OPP&&OPP.can_edit))?`<div class="row" style="margin-top:8px"><button class="alt sm" onclick="oppEdit(${o.id})">تعديل</button></div>`:''}
+  </div>`;
+}
+function oppsPage(r){
+  const O=OPP||{items:[]}, items=O.items||[];
+  const form=O.can_edit?`<div class="card"><b id="opf">إضافة فرصة استثمارية</b><input type="hidden" id="oid" value="">
+   <label>العنوان</label><input id="ot">
+   <label>النوع</label><select id="ok"><option value="residential">سكني</option><option value="commercial">تجاري</option><option value="admin">إداري</option></select>
+   <label>المشروع (اختياري)</label><select id="opr"><option value="">بدون مشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+   <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
+   <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
+   <label>تفاصيل</label><textarea id="on" rows="2"></textarea>
+   <label>رابط صورة (اختياري)</label><input id="oi">
+   ${O.can_order?`<div class="row"><label style="margin:0;flex:1">مميزة (تظهر الأول)</label><input id="of" type="checkbox" style="width:auto;margin:0"></div>
+   <label>ترتيب العرض</label><input id="os" type="number" value="0">`:''}
+   <button onclick="oppSave()">حفظ الفرصة</button> <button class="alt" onclick="oppReset()">جديد</button>
+   <div class="muted" style="margin-top:8px">العائد بيتحدد من اللي بيضيف الفرصة. لو مفيش عائد، الكارت بيظهر من غير رقم. التمييز والترتيب للمدير ومدير المبيعات بس.</div></div>`:'';
+  return form+(items.length?items.map(o=>oppCard(o,O.can_order)).join(''):'<div class="card muted">مفيش فرص استثمارية معلنة لحد دلوقتي</div>');
+}
+async function oppSave(){
+  const r=await call('aman_crm_opp_save',{p_id:Number(val('oid'))||null,p_title:val('ot'),p_kind:val('ok'),
+    p_project_id:Number(val('opr'))||null,p_location:val('ol'),p_area:Number(val('oa'))||null,p_price:Number(val('op'))||null,
+    p_yield_pct:(val('oy')===''?null:Number(val('oy'))),p_note:val('on'),p_img:val('oi'),
+    p_featured:($('#of')?$('#of').checked:null),p_sort:($('#os')&&val('os')!==''?Number(val('os')):null)},'تم حفظ الفرصة');
+  if(r) oppReset();
+}
+function oppReset(){ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#opf'); if(h)h.textContent='إضافة فرصة استثمارية'; }
+function oppEdit(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o) return; go('opps');
+  setTimeout(()=>{ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''});
+    const set=(k,v)=>{const el=$('#'+k); if(el) el.value=(v==null?'':v)};
+    set('oid',o.id); set('ot',o.title); set('ok',o.kind); set('opr',o.project_id||''); set('ol',o.location); set('oa',o.area);
+    set('op',o.price); set('oy',o.yield_pct); set('on',o.note); set('oi',o.img);
+    if($('#of')) $('#of').checked=!!o.featured; if($('#os')) $('#os').value=o.sort||0;
+    const h=$('#opf'); if(h)h.textContent='تعديل الفرصة'; window.scrollTo(0,0); },80); }
+function oppDel(id){ if(!confirm('حذف الفرصة؟ (بتتشال من العرض ومش بتتمسح من الداتابيز)'))return; call('aman_crm_opp_del',{p_id:id},'تم حذف الفرصة'); }
+function oppFeature(id,v){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o)return;
+  call('aman_crm_opp_save',{p_id:id,p_title:o.title,p_kind:o.kind,p_project_id:o.project_id||null,p_location:o.location,
+    p_area:o.area,p_price:o.price,p_yield_pct:o.yield_pct,p_note:o.note,p_img:o.img,p_featured:v,p_sort:o.sort},'تم التحديث'); }
+function oppSort(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o)return; const v=Number(val('osrt'+id))||0;
+  call('aman_crm_opp_save',{p_id:id,p_title:o.title,p_kind:o.kind,p_project_id:o.project_id||null,p_location:o.location,
+    p_area:o.area,p_price:o.price,p_yield_pct:o.yield_pct,p_note:o.note,p_img:o.img,p_featured:o.featured,p_sort:v},'تم الترتيب'); }
+
 function regPage(){
   const c=REGT==='client';
   return `<div class="login">${msgBox()}<div class="card"><h3 style="margin-top:0">تسجيل حساب</h3>
@@ -582,6 +645,7 @@ function body(){
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · ${num((D.deals||[]).length)} عملية بيع</li>`:''}
     </ul></div>`);
   if(view==='my') return m+myPage();
+  if(view==='opps') return m+oppsPage(r);
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
     const adm=(r==='admin'||r==='sales_manager');
