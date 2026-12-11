@@ -267,20 +267,19 @@ main{padding-bottom:88px !important}
 #dropmask{display:none;position:fixed;inset:0;z-index:65;background:rgba(6,10,25,.45)}
 body.dropopen #dropmask{display:block}
 #dropmenu{display:none;position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:70;
-  overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-overflow-scrolling:auto;
+  overflow:hidden;overscroll-behavior:none;touch-action:none;
   background:#0e1630;border:1px solid rgba(212,175,55,.35);border-radius:16px;
-  box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px 8px 10px;flex-direction:column;gap:2px}
-body.dropopen #dropmenu{display:flex}
-#dropmenu .ngrp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
-#dropmenu .ngl{grid-column:1/-1;font-size:10px;opacity:.66;color:#cfd6ea;margin:3px 3px 0;letter-spacing:.2px}
-#dropmenu .nsep{display:none}
-#dropmenu button{display:flex;align-items:center;gap:6px;width:100%;justify-content:flex-start;
-  background:rgba(255,255,255,.06);color:#fff;border:0;border-radius:9px;padding:5px 7px;font-size:11.5px;line-height:1.05;
-  min-height:26px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden}
-#dropmenu button svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.7}
-#dropmenu button.on{background:#d4af37;color:#241a00;font-weight:800}
+  box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px;grid-template-columns:repeat(3,1fr);gap:5px}
+body.dropopen #dropmenu{display:grid}
+#dropmenu .nsep{grid-column:1/-1;height:1px;background:rgba(255,255,255,.16);margin:2px 0}
+#dropmenu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:rgba(255,255,255,.07);color:#fff;border:0;border-radius:11px;padding:3px 2px;font-size:9.5px;line-height:1.12;
+  min-height:0;height:100%;width:100%;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#dropmenu button svg{width:19px;height:19px;flex:0 0 19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dropmenu button .lb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;word-break:break-word}
+#dropmenu button.on{background:linear-gradient(180deg,#e8c65a,#d4af37);color:#241a00;font-weight:800}
 #dropmenu button.on svg{stroke:#241a00}
-#dropmenu .nb{background:#d4af37;color:#241a00;border-radius:999px;padding:0 6px;font-size:10px;font-weight:800;margin-inline-start:auto}
+#dropmenu .nb{position:absolute;top:1px;inset-inline-end:3px;background:#d4af37;color:#241a00;border-radius:999px;padding:0 5px;font-size:9px;font-weight:800;line-height:14px}
 @media (pointer:coarse){ #dropmenu button:active{background:rgba(255,255,255,.18)} }
 body.dropopen{overflow:hidden;touch-action:none}
 
@@ -384,8 +383,18 @@ function amModal(html){ try{ const o=document.createElement('div'); o.className=
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
-function dropToggle(){ try{ const m=document.getElementById('dropmenu'), hd=document.querySelector('header'); if(m&&hd){ const b=hd.getBoundingClientRect().bottom; m.style.top=Math.round(b+6)+'px'; } }catch(e){} const open=document.body.classList.toggle('dropopen'); if(open){ setTimeout(function(){ try{ const el=document.querySelector('#dropmenu .on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }catch(e){} },40); } }
+function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
+  const tiles=m.querySelectorAll('button').length, seps=m.querySelectorAll('.nsep').length;
+  const rows=Math.ceil(tiles/3)+seps, vh=Math.round(window.innerHeight||document.documentElement.clientHeight||844);
+  const avail=Math.floor(vh*0.62), pad=16, gap=5;
+  let t=Math.floor((avail-(rows-1)*gap-seps-pad)/rows); t=Math.max(32,Math.min(74,t));
+  const H=rows*t+(rows-1)*gap+seps+pad;
+  m.style.gridAutoRows=t+'px'; m.style.height=H+'px';
+  const hd=document.querySelector('header'); if(hd) m.style.top=Math.round(hd.getBoundingClientRect().bottom+6)+'px';
+  return {tiles:tiles,rows:rows,tileH:t,height:H,vh:vh,pct:Math.round(H/vh*100)}; }catch(x){ return null; } }
+function dropToggle(){ menuLayout(); document.body.classList.toggle('dropopen'); }
 function dropClose(){ document.body.classList.remove('dropopen'); }
+try{ window.addEventListener('resize',function(){ if(document.body.classList.contains('dropopen')) menuLayout(); }); }catch(e){}
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}
@@ -493,13 +502,15 @@ function header(){
   <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
   <div id="dropmask" onclick="dropClose()"></div>
-  <div id="dropmenu" role="menu">${NGRP.map(g=>{
-    const items=L.filter(x=>g[1].includes(x[1]));
-    if(!items.length) return '';
-    return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
-  }).join('')}
-  <span class="nsep"></span>
-  <button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg>تغيير كلمة المرور</button><button onclick="askLogout()"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</div></header>`;
+  <div id="dropmenu" role="menu">${(()=>{
+    const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
+    const dk=document.body.classList.contains('dark');
+    let u=`<button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lb">${dk?'الوضع النهاري':'الوضع الليلي'}</span></button>`;
+    if(D){ u+=`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
+           u+=`<button onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
+    else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
+    return L.map(tile).join('')+'<span class="nsep"></span>'+u;
+  })()}</div></header>`;
 }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
