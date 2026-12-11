@@ -223,6 +223,9 @@ ul{padding-right:18px;margin:8px 0}
 .botbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
 main{padding-bottom:88px !important}
+  .chatbox{max-height:calc(var(--vvh,100vh) - 330px);min-height:170px;overflow-y:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+  .chatbar{position:sticky;bottom:0;background:var(--card,#fff);padding-top:6px}
+  input,textarea,select,button{scroll-margin-bottom:150px}
 .welc-ov{position:fixed;inset:0;background:rgba(6,10,30,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
 .welc-card{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:5px solid var(--gold)}
 .welc-h{font-size:15px;color:var(--mut)}
@@ -238,7 +241,8 @@ body.dark .welc-n{color:var(--gold2)}
 <div id="app"></div>
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
+const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
+let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,20 +289,72 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; C
   try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
 async function boot(){
   applyBrand();
+  countVisit();
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
-  if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; } }
+  if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
+  if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
   render();
 }
-function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
+function logout(){ tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function navToggle(){ document.body.classList.toggle('navopen'); }
-function go(v){ document.body.classList.remove('navopen'); view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } render(); }
+function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
+try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}
+document.addEventListener('focusin',function(ev){ try{ if(ev.target&&ev.target.matches&&ev.target.matches('input,textarea,select')) setTimeout(function(){ ev.target.scrollIntoView({block:'center'}); },350); }catch(e){} });
+
+function visitSid(){ try{ let v=localStorage.getItem('aman_sid'); if(!v){ v='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('aman_sid',v); } return v; }catch(e){ return 'v'+Math.random().toString(36).slice(2); } }
+async function countVisit(){ try{ if(sessionStorage.getItem('aman_visited')) return; sessionStorage.setItem('aman_visited','1');
+  await api('aman_crm_visit',{p_sid:visitSid(),p_ref:(document.referrer||'').slice(0,200),p_page:(location.pathname||'/').slice(0,200)}); }catch(e){} }
+
+let STATS=null, STF='', STT='';
+async function loadStats(){ try{ STATS=await api('aman_crm_stats',{p_token:tok,p_from:STF||null,p_to:STT||null}); }catch(e){ STATS={err:e.message}; } }
+function statsPage(){
+  const a=STATS;
+  if(!a) return '<div class="card muted">بيتحمّل…</div>';
+  if(a.err) return `<div class="card"><b>تقرير الأرقام</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadStats().then(render)">حاول تاني</button></div>`;
+  const u=a.users||{}, c=a.clients||{}, v=a.visitors||{}, br=u.by_role||{};
+  const days=v.days||[], mx=Math.max(1,...days.map(x=>x.v));
+  const bars=days.length?days.map(x=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+      <div title="${num(x.v)} زيارة · ${num(x.u)} زائر" style="width:100%;max-width:16px;height:${Math.max(3,Math.round(x.v/mx*80))}px;background:var(--gold);border-radius:3px"></div>
+      <div class="t" style="font-size:9px">${e(x.d.slice(8))}</div></div>`).join(''):'<div class="muted">مفيش زيارات في الفترة دي</div>';
+  const roleRow=(k,lbl)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${lbl}</span><b>${num(br[k]||0)}</b></div>`;
+  return `<div class="card"><b>تقرير الأرقام</b>
+      <div class="muted">من ${e(a.from)} إلى ${e(a.to)}</div>
+      <div class="row" style="margin-top:10px"><input type="date" id="stf" value="${e(STF||a.from||'')}" style="flex:1"><input type="date" id="stt" value="${e(STT||a.to||'')}" style="flex:1">
+        <button onclick="STF=val('stf');STT=val('stt');loadStats().then(render)">اعرض</button></div>
+      <div class="row" style="margin-top:8px"><button class="alt sm" onclick="statsCsv()">تنزيل Excel (CSV)</button><button class="alt sm" onclick="window.print()">طباعة / PDF</button></div></div>
+    <div class="card"><b>المستخدمون</b>
+      <div class="muted">إجمالي الحسابات المفعّلة <b>${num(u.total)}</b> حساب · جديد في الفترة <b>${num(u.new)}</b> · بانتظار الموافقة <b>${num(u.pending)}</b></div>
+      <div style="margin-top:8px">${roleRow('admin','مدير')}${roleRow('sales_manager','مدير مبيعات')}${roleRow('sales','سيلز')}${roleRow('broker','بروكر')}${roleRow('client','عميل')}${roleRow('accountant','محاسب')}</div></div>
+    <div class="card"><b>العملاء المنضمين</b>
+      <div class="muted">حسابات عملاء مفعّلة <b>${num(c.accounts)}</b> · ملفات عملاء <b>${num(c.files)}</b> · مربوطة بحساب <b>${num(c.linked)}</b> · جديد في الفترة <b>${num(c.new)}</b></div></div>
+    <div class="card"><b>الزوار</b>
+      <div class="muted">زيارات <b>${num(v.visits)}</b> · زوار فريدين <b>${num(v.unique)}</b> · النهارده <b>${num(v.today)}</b> زائر</div>
+      <div class="muted" style="margin-top:4px;font-size:12px">عدّاد مجهول: وقت الزيارة + معرّف عشوائي في المتصفح + الصفحة اللي جيت منها. مفيش أي بيانات شخصية ومفيش تتبع موقع.</div>
+      <div style="display:flex;gap:3px;align-items:flex-end;margin-top:12px;height:100px">${bars}</div></div>`;
+}
+function statsCsv(){
+  const a=STATS; if(!a) return;
+  const u=a.users||{}, c=a.clients||{}, v=a.visitors||{}, br=u.by_role||{};
+  const rows=[['من',a.from],['إلى',a.to],[''],['البند','العدد'],
+    ['إجمالي المستخدمين',u.total],['مستخدمون جداد',u.new],['بانتظار الموافقة',u.pending],
+    ['مدير',br.admin||0],['مدير مبيعات',br.sales_manager||0],['سيلز',br.sales||0],['بروكر',br.broker||0],['عميل',br.client||0],['محاسب',br.accountant||0],
+    [''],['حسابات عملاء',c.accounts],['ملفات عملاء',c.files],['ملفات مربوطة بحساب',c.linked],['عملاء جداد',c.new],
+    [''],['زيارات',v.visits],['زوار فريدين',v.unique],['زوار النهارده',v.today]];
+  const csv='\ufeff'+rows.map(r=>r.join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a2=document.createElement('a'); a2.href=URL.createObjectURL(blob); a2.download='aman-stats-'+a.from+'_'+a.to+'.csv';
+  document.body.appendChild(a2); a2.click(); a2.remove();
+}
+let VHIST=[];
+function go(v){ document.body.classList.remove('navopen'); if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
   const ov=document.createElement('div'); ov.className='welc-ov';
   ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
   document.body.appendChild(ov); }catch(x){} }
-async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} await refresh(); view=startView(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 
 /* ===== الترويسة والقوايم ===== */
@@ -313,17 +369,17 @@ const NGRP=[
   ['البيع والعملاء',['clients','appts','opps','deals']],
   ['الريسيل والطلبات',['resell','reselladm','resellpub']],
   ['الفريق',['users','brokers','team','notes']],
-  ['المالية والتقارير',['finance','daily','att','attmon','myatt']],
+  ['المالية والتقارير',['finance','daily','att','attmon','stats','myatt']],
   ['التواصل',['notifs','assist','chat']],
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon']]
-    :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+    :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
     .concat([['المشروعات','public']])):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
@@ -739,7 +795,7 @@ function regPage(){
    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
 }
 async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
-function dtxt(s){ if(!s) return 'غير محدد'; try{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); const d=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
+function dtxt(s){ if(!s) return 'غير محدد'; try{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); const d=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
 function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function unitSched(u){
   const cnt=Number(u.inst_count)||0, amt=Number(u.inst_amount)||0, step=(u.inst_system==='semi')?6:3;
@@ -970,6 +1026,7 @@ function body(){
   if(view==='att') return m+attBoardPage();
   if(view==='attmon') return m+attMonthPage();
   if(view==='latedec') return m+lateDecPage();
+  if(view==='stats') return m+statsPage();
   if(view==='myatt') return m+myAttPage();
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
@@ -1108,7 +1165,10 @@ function body(){
     const txt='تقرير '+r.day+'\nعملاء جدد: '+r.new_clients+'\nتواصلات: '+r.contacts+'\nإشعارات للبروكرات: '+r.notes_sent+
       '\nمبيعات جديدة: '+r.new_deals+' (قيمة '+num(r.deals_value)+' ج.م)\nمحصّل: '+num(r.collected)+' ج.م'+
       '\nمستخدمون جدد: '+r.new_users+' · بانتظار الموافقة: '+r.pending_users+'\nنواقص داتا مفتوحة: '+r.open_gaps+
-      '\n'+r.per_sales.map(x=>'- '+x.name+': تواصل '+x.contacts+' · عملاء '+x.new_clients+' · مبيعات '+x.deals).join('\n');
+      '\n'+r.per_sales.map(x=>'- '+x.name+': تواصل '+x.contacts+' · عملاء '+x.new_clients+' · مبيعات '+x.deals).join('\n')+
+      (STATS&&!STATS.err?'\n\n— الأرقام —\nمستخدمون مفعّلون: '+num(STATS.users.total)+' (جديد في الفترة '+num(STATS.users.new)+')'+
+        '\nعملاء بحسابات: '+num(STATS.clients.accounts)+' · ملفات عملاء: '+num(STATS.clients.files)+
+        '\nزوار فريدين (30 يوم): '+num(STATS.visitors.unique)+' · زيارات: '+num(STATS.visitors.visits):'');
     return m+`<div class="kpi">
       <div><span class="muted">عملاء جدد</span><b>${num(r.new_clients)}</b></div>
       <div><span class="muted">تواصلات</span><b>${num(r.contacts)}</b></div>
@@ -1341,7 +1401,7 @@ function assistAnswer(q){
 }
 function assistReport(){
   const f=assistFacts();
-  const day=new Date().toLocaleDateString('ar-EG');
+  const day=new Date().toLocaleDateString('ar-EG-u-nu-latn');
   return `تقرير أمان — ${day}\n`+
     `الوحدات: ${f.av} متاحة · ${f.rs} محجوزة · ${f.sd} تم البيع · ${f.na} غير متاحة\n`+
     `مبيعات الشهر: ${f.mDeals.length} عملية · ${num(f.mValue)} ج.م · محصّل ${num(f.collected)} ج.م\n`+
@@ -1415,7 +1475,7 @@ function chatPage(r){
   const title = CHAT.bc ? 'كل البروكر' : CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
-    <div style="max-height:52vh;overflow-y:auto;margin:10px 0">
+    <div class="chatbox">
       ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
       ${msgs.map(mm=>`<div style="margin:6px 0;text-align:${mm.mine?'left':'right'}">
         <div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;
@@ -1423,7 +1483,7 @@ function chatPage(r){
         <div class="t" style="font-size:11px">${e(mm.from_name)} · ${fmtDT(mm.created_at)}${mm.mine?' · '+(mm.readers?'تم الفتح ✓':'لم يُفتح بعد'):''}</div>
       </div>`).join('')||'<p class="muted">مفيش رسايل لسه</p>'}
     </div>
-    <div class="row"><input id="cm" placeholder="اكتب رسالة..." style="flex:1" onkeydown="if(event.key==='Enter')chatSend()">
+    <div class="row chatbar"><input id="cm" placeholder="اكتب رسالة..." style="flex:1" onkeydown="if(event.key==='Enter')chatSend()">
       <button onclick="chatSend()">إرسال</button></div>
   </div>`;
 }
@@ -1480,7 +1540,7 @@ async function chatSend(){
   render();
   setTimeout(()=>{ const box=document.querySelector('.card div[style*="overflow-y"]'); if(box)box.scrollTop=box.scrollHeight; },50);
 }
-function fmtDT(s){ try{ const d=new Date(s); return d.toLocaleString('ar-EG',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(s||'').slice(0,16); } }
+function fmtDT(s){ try{ const d=new Date(s); return d.toLocaleString('ar-EG-u-nu-latn',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(s||'').slice(0,16); } }
 function apptPage(r){
   const rows=AP||[];
   const open=rows.filter(a=>a.status==='open');
