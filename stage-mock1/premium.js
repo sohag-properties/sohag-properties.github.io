@@ -1908,7 +1908,7 @@ draw(); } catch (e) { } };
             n.value = '';
             var e0 = document.getElementById('mMsg'); if (e0) e0.textContent = '';
             try { window.__pmNoGeom = ''; window.__pmTarget = null; } catch (e1) { }
-            try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) window.premZoomPoly(_z.P); } catch (e2) { }
+            try { var _z = (window.pmZo || []).filter(function (x) { return x.n === nm; })[0]; if (_z && _z.P && _z.P.length > 2 && window.premZoomPoly) { window.premZoomPoly(_z.P); /* v423: الخريطة بتعمل fit بعد ما بتبني، فكانت بترجّع العرض للمدينة كلها بعد التقريب — نعيد التقريب كذا مرة بعد ما تستقر */[500, 1200, 2200, 3200].forEach(function (ms) { setTimeout(function () { try { window.premZoomPoly(_z.P); } catch (e9) { } }, ms); }); } } catch (e2) { }
             var sel = document.getElementById('mA'); if (sel) sel.style.display = 'none';
           }
           /* v340: المؤشر يفضل جوه خانة البحث والكيبورد مفتوح — بنحاول كذا مرة لأن الخريطة بتبني بعد الـRPC */
