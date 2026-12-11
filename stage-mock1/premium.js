@@ -880,8 +880,6 @@ draw(); } catch (e) { } };
           ctx.strokeStyle = hot ? '#ffd479' : 'rgba(230,195,106,0.60)';
           ctx.lineWidth = hot ? 2.6 : 1;
           ctx.stroke(); ctx.restore();
-          /* v435 (طلب المالك ١٢:٥٥ص): الشريط مترقم ١–٨٢ والأرقام مش ظاهرة — رقم الوحدة يتكتب فوق مضلعها */
-          if (v.s > 0.10) { var _cc = aStripC(u), _cp = toS(px(_cc[1], _cc[0])); var _ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]; }); }; label(u.n === 20 ? (_ar(20) + '/' + _ar(21)) : _ar(u.n), [_cp[0], _cp[1]], hot ? 14 : (v.s > 0.25 ? 12 : 10), hot ? '#ffd479' : '#ffe9a8'); }
         });
       }
       if (v.s > 0.5 || areaMode) areas.forEach(function (a) { if (!divOK(a.name)) return; if (litAreas[a.name]) return; /* v26: الكاد هو المرجع — النقط القديمة (معايرة أقدم بانحراف ~٦م) تختفي حيث توجد خطوط الكاد */ ctx.fillStyle = a.c; ctx.globalAlpha = spotZ ? (a.name === spotZ ? 0.95 : (plotMode ? 0.07 : 0.22)) : 0.9; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }); }); /* v26: النقط تظهر فقط عند التقريب — خطوط الكاد هي الأساس */
@@ -920,7 +918,8 @@ draw(); } catch (e) { } };
       function label(txt, p, fs, col) { ctx.font = '800 ' + fs + 'px sans-serif'; var w = ctx.measureText(txt).width + 6, bx = [p[0] - w / 2, p[1] - fs / 2, p[0] + w / 2, p[1] + fs / 2]; if (bx[2] < 0 || bx[0] > z[0] || bx[3] < 0 || bx[1] > z[1]) return; for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) return; } boxes.push(bx); ctx.lineWidth = 4; ctx.strokeStyle = '#0b1626'; ctx.strokeText(txt, p[0], p[1]); ctx.fillStyle = col; ctx.fillText(txt, p[0], p[1]); }
       if (!spotZ) pts.forEach(function (q) { var p = toS(q.m); label(q.name, [p[0], p[1] - 14], 12, '#fff'); });
       ZZ.forEach(function (zz) { if (!divOK(zz.n)) return; if (spotZ && zz.n !== spotZ) return; label((zz.u ? '؟ ' : '') + zz.n, toS([zz.cx, zz.cy]), 11, '#e6c36a'); });
-      if (ASTRIP && ASTRIP.units && v.s > 0.35) ASTRIP.units.forEach(function (u) { var c = aStripC(u); label(String(u.n), toS(px(c[1], c[0])), ASTRIPsel === u.n ? 13 : 10, ASTRIPsel === u.n ? '#ffd479' : '#ffe9a8'); });
+      /* v438 (طلب المالك ١٢:٥٥ص + المدير ١١:٣٤ص): أرقام وحدات شريط المطار تظهر من زوم 0.10، وبأرقام عربية، والرقم ٢١ مع ٢٠ لأن مفيش مضلع مستقل ليه */
+      if (ASTRIP && ASTRIP.units && v.s > 0.10) ASTRIP.units.forEach(function (u) { var c = aStripC(u), _ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }; var _tx = (u.n === 20) ? (_ar(20) + '/' + _ar(21)) : _ar(u.n); label(_tx, toS(px(c[1], c[0])), ASTRIPsel === u.n ? 14 : (v.s > 0.25 ? 12 : 10), ASTRIPsel === u.n ? '#ffd479' : '#ffe9a8'); });
       sorted.forEach(function (a) { if (!divOK(a.name)) return; if (spotZ) { if (a.name !== spotZ) return; var dup = false; ZZ.forEach(function (zz) { if (zz.n === a.name) dup = true; }); if (dup) return; } label(a.name, toS([a.cx, a.cy]), 13, a.c); });
       if ((!window.SPMapGet && v.s > 0.9) || (areaMode && v.s > 0.22)) { /* v422: أرقام القطع تظهر على الزوم الأوسع — لوحة بيانات المنطقة بتقصّر الخريطة فالأرقام كانت تختفي */ areas.forEach(function (a) { if (spotZ && a.name !== spotZ) return; if (litAreas[a.name]) return; a.m.forEach(function (m, i) { var p = toS(m); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.font = '700 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(a.p[i][0], p[0], p[1] - 9); }); }); }
       
