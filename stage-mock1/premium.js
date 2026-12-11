@@ -891,8 +891,10 @@ draw(); } catch (e) { } };
       (function () {
         if (!window.SPMapGet) return;
         var x0 = v.x - z[0] / 2 / v.s, x1 = v.x + z[0] / 2 / v.s, y0 = v.y - z[1] / 2 / v.s, y1 = v.y + z[1] / 2 / v.s;
-        var cAX = geo2cadX(x0 / kx + lon0, lat0 - y0 / ky), cAY = geo2cadY(x0 / kx + lon0, lat0 - y0 / ky);
-        var cBX = geo2cadX(x1 / kx + lon0, lat0 - y1 / ky), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
+        /* v441 (١١:٥٨ص): geo2cadX بتاخد (خط العرض، خط الطول) — كان الترتيب مقلوب فـCX0/CX1 بيطلعوا ~-٥١٧ ألف،
+           وشرائح الكاد اللي بتتحمّل كلها مفاتيح مش موجودة، فخطوط الكاد ما كانت بتترسم أبداً على الخريطة. */
+        var cAX = geo2cadX(lat0 - y0 / ky, x0 / kx + lon0), cAY = geo2cadY(x0 / kx + lon0, lat0 - y0 / ky);
+        var cBX = geo2cadX(lat0 - y1 / ky, x1 / kx + lon0), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
         var CX0 = Math.min(cAX, cBX), CX1 = Math.max(cAX, cBX), CY0 = Math.min(cAY, cBY), CY1 = Math.max(cAY, cBY);
         /* v227: تحميل شرائح الكاد بس لما تكون هتترسم فعلاً (نفس شرط الرسم) — كان بيحمّل شرائح كتير على زوم بعيد من غير ما ترسم */
         if (v.s > 0.10) for (var gx = Math.floor(CX0 / 1000); gx <= Math.floor(CX1 / 1000); gx++) for (var gy = Math.floor(CY0 / 1000); gy <= Math.floor(CY1 / 1000); gy++) { cadLoad(gx + '_' + gy); }
