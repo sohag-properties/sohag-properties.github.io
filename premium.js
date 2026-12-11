@@ -1226,7 +1226,8 @@ draw(); } catch (e) { } };
         /* v460 (بلاغ المراجع ١١ ديسمبر): كارت «العائلي أول» (٦٦٠ قطعة) كان ناقصه سطر العدد والمتوسط لأنه مصنّف مباني.
            بنكتب العدد من فهرس الكاد + المتوسط من مساحات الداتا لو موجودة، من غير أي رقم منطقة تانية. */
         var _bcnt = _cnt || _cadCnt0 || 0, _bavg = '';
-        if (_bcnt && _bcnt !== (pmBldg(hit.n, cls) || 0)) { /* v469: مانكتبش «٩١ قطعة» جنب «عدد العمارات: ٩١» — نفس الرقم مرتين */
+        /* v470: كروت العمارات مابتاخدش سطر «N قطعة» — سطرها هو «عدد العمارات» (زي ما كانت) */
+        if (_bcnt && !/^(soc_build|housing|prem_housing|soc_homes)$/.test(cls)) {
           var _bs = 0, _bn = 0; (_areaP2()).forEach(function (q) { if (q[3] && isFinite(+q[3]) && +q[3] > 0) { _bs += +q[3]; _bn++; } });
           if (_bn >= 3 && _bn >= _bcnt * 0.5) _bavg = ' — متوسط المساحة: ' + Math.round(_bs / _bn).toLocaleString('ar-EG') + ' م²';
           h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">' + _bcnt.toLocaleString('ar-EG') + ' قطعة' + _bavg + '</div>';
