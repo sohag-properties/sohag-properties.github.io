@@ -271,7 +271,7 @@ function header(){
   const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['الإشعارات','notifs']]
+    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['الشات','chat'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -1001,13 +1001,15 @@ function chatPage(r){
       ? [['sales','سيلز']]
       : r==='sales_manager'
       ? [['admins','المدير'],['sales','سيلز'],['all_sales','كل السيلز']]
+      : r==='client'
+      ? [['admins','إدارة الشركة']]
       : [['admins','المدير'],['broker','بروكر'],['all_brokers','كل البروكر']];
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
       <select id="ct" onchange="ctChange()">${kinds.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
       <div id="ctpw" style="display:none"><label id="ctpl">اختار</label><select id="ctp"></select></div>
       <button onclick="ctOpen()">فتح المحادثة</button>
-      <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
+      <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':r==='client'?'محادثة خاصة مع إدارة الشركة.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
     return picker+`<div class="card"><b>المحادثات</b>
       ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
         <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
@@ -1015,7 +1017,7 @@ function chatPage(r){
           <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
         <span class="t">${x.at?fmtDT(x.at):''}</span>
       </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
-      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':'جروب العمل للمدير والسيلز بس. البروكر بيكلم السيلز في محادثة خاصة.'}</div>
+      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':r==='client'?'العميل بيكلم إدارة الشركة بس.':'جروب العمل للمدير والسيلز بس. البروكر بيكلم السيلز في محادثة خاصة.'}</div>
     </div>`;
   }
   const msgs=(MS||[]).slice().reverse();
