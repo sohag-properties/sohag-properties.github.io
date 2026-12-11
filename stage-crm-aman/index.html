@@ -265,7 +265,7 @@ main{padding-bottom:88px !important}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T211554Z-1d9729d">
+<meta name="aman-build" content="20261211T211802Z-ae2b5b9">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -405,7 +405,16 @@ let VHIST=[];
 function go(v){ document.body.classList.remove('navopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
-async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
+async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
+  tok=r.token;
+  const remEl=document.getElementById('rem'); const remember=remEl?!!remEl.checked:true;
+  if(remember){ _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} }
+  else{
+    try{ sessionStorage.setItem('aman_tok',tok); }catch(e){}
+    try{ localStorage.removeItem('aman_tok'); }catch(e){}
+    try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
+  }
+  await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 
 /* ===== الترويسة والقوايم ===== */
@@ -517,6 +526,9 @@ function loginBox(){
   return `<div class="login">${msgBox()}<div class="card"><div class="lgwrap"><img src="aman-logo.jpg" alt="شركة أمان للتطوير العقاري"></div><h3 style="margin-top:0;text-align:center">تسجيل الدخول</h3>
    <label>اسم المستخدم</label><input id="u" autocomplete="username">
    <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
+   <label style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;cursor:pointer;color:var(--ink);font-size:13px">
+     <input type="checkbox" id="rem" checked style="width:18px;height:18px;margin:0">
+     <span>تذكّرني على الجهاز ده <span class="muted">(لو شلتها، الجلسة تنتهي مع قفل التطبيق)</span></span></label>
    <button style="width:100%" onclick="doLogin()">دخول</button>
    <div class="muted" style="margin-top:10px;text-align:center">عميل جديد؟ <a href="#" onclick="REGT='client';go('reg');return false">سجّل كعميل</a> · بروكر جديد؟ <a href="#" onclick="REGT='broker';go('reg');return false">سجّل كبروكر</a> (الاثنين بانتظار موافقة الشركة)</div></div>
    
@@ -1374,7 +1386,7 @@ function notifsPage(r){
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
   return compose+`<div class="card"><b>الإشعارات</b>
-    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
+    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
@@ -1621,7 +1633,7 @@ function chatPage(r){
       <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
     <div class="chatbox">
       ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
-      ${msgs.map(mm=>`<div style="margin:6px 0;text-align:${mm.mine?'left':'right'}">
+      ${msgs.map(mm=>`<div data-mid="${mm.id||''}" style="margin:6px 0;text-align:${mm.mine?'left':'right'}">
         <div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;
           background:${mm.mine?'var(--navy)':'#eef0f6'};color:${mm.mine?'#fff':'#12172b'}">${e(mm.body)}</div>
         <div class="t" style="font-size:11px">${e(mm.from_name)} · ${fmtDT(mm.created_at)}${mm.mine?' · '+(mm.readers?'تم الفتح ✓':'لم يُفتح بعد'):''}</div>
@@ -1767,16 +1779,56 @@ async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
-    if(nb.unread>before){ notifPing(); if(!document.body.classList.contains('navopen')) render(); else updateUnread(); }
+    if(nb.unread>before){ notifPing(); }
+    inPlaceTick();
   }catch(e){}
   if(D&&D.me.role!=='broker'){
-    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); if(view==='appts'&&!document.body.classList.contains('navopen')) render(); }catch(e){}
+    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); }catch(e){}
   }
   if(view==='chat'){
-    try{ TH=await api('aman_crm_threads',{p_token:tok}); if(CHAT){ await chatLoad(); } render(); }catch(e){}
+    try{ TH=await api('aman_crm_threads',{p_token:tok}); if(CHAT){ await chatLoad(); inPlaceChat(); } }catch(e){}
   } }
 /* بول متكيّف: ١٠ ثواني والشاشة مفتوحة، ٤٥ ثانية في الخلفية (الاحتياطي لحد ما Realtime يشتغل) */
 let POLLT=null;
+/* ===== تحديث في المكان: ممنوع إعادة رسم الشاشة مع البول ===== */
+function inPlaceTick(){ updateUnread(); if(view==='notifs') syncNotifRows(); }
+function syncNotifRows(){
+  try{
+    const box=document.querySelector('main .card .nrow');
+    const list=box?box.parentElement:null; if(!list) return;
+    const have=new Set([...list.querySelectorAll('[data-nid]')].map(x=>x.getAttribute('data-nid')));
+    const fresh=((NB&&NB.items)||[]).filter(n=>!have.has(String(n.id)));
+    fresh.reverse().forEach(function(n){
+      const d=document.createElement('div');
+      d.className='nrow'+(n.is_read?' read':'');
+      d.setAttribute('data-nid',n.id);
+      d.setAttribute('onclick',"notifOpen("+n.id+",'"+String(n.route||'').replace(/'/g,'')+"')");
+      d.innerHTML='<span class="dot"></span><div style="flex:1"><b>'+esc(n.title)+'</b>'+
+        (n.body?'<div class="bd">'+esc(ntxt(n.body))+'</div>':'')+
+        '<div class="t">'+(n.from_name?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div></div>';
+      list.insertBefore(d, list.firstChild);
+    });
+  }catch(e){}
+}
+function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inPlaceChat(){
+  try{
+    const box=document.querySelector('.chatbox'); if(!box||!MS) return;
+    const have=new Set([...box.querySelectorAll('[data-mid]')].map(x=>x.getAttribute('data-mid')));
+    const atBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<60;
+    (MS||[]).forEach(function(mm){
+      if(have.has(String(mm.id||''))) return;
+      const d=document.createElement('div');
+      d.setAttribute('data-mid',mm.id||'');
+      d.style.cssText='margin:6px 0;text-align:'+(mm.mine?'left':'right');
+      d.innerHTML='<div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;background:'+
+        (mm.mine?'var(--navy)':'#eef0f6')+';color:'+(mm.mine?'#fff':'#12172b')+'">'+esc(mm.body)+'</div>'+
+        '<div class="t" style="font-size:11px">'+esc(mm.from_name)+' · '+esc(dtISO(mm.created_at))+'</div>';
+      box.appendChild(d);
+    });
+    if(atBottom) box.scrollTop=box.scrollHeight;
+  }catch(e){}
+}
 /* تحديث رقم الإشعارات بس — من غير إعادة رسم القائمة */
 function updateUnread(){
   try{
