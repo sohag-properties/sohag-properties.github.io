@@ -663,6 +663,8 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   var PM_STAGE_D = null;
   window.premMap = function (flt) {
     pmReg(window.premMap);
+    /* v444: كاميرا محفوظة من فتحة سابقة ما تتوّرش لفتحة جديدة — بتتصفّر مع كل فتح */
+    try { window.__pmKeepView = null; } catch (ePK) { }
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
     var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get_stage', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; });
@@ -690,11 +692,20 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         _fpNote(true, 'بنجيب بيانات القطع كاملة…');
       }).catch(function () { });
     }
+    function _waitCam(t0) {
+      return new Promise(function (res) {
+        (function tick() {
+          var gv = window.__pmGetView ? window.__pmGetView() : null;
+          if (gv && isFinite(gv.x) && isFinite(gv.y) && isFinite(gv.s) && gv.s > 0) { window.__pmKeepView = gv; return res(); }
+          if (Date.now() - t0 > 2500) return res();
+          setTimeout(tick, 100);
+        })();
+      });
+    }
     function _loadFull() {
       _pmD.then(function (D) {
-        if (_fpDone) { try { var _gv = window.__pmGetView && window.__pmGetView(); if (_gv && isFinite(_gv.x) && isFinite(_gv.y) && isFinite(_gv.s) && _gv.s > 0) window.__pmKeepView = _gv; } catch (e0) { } }
-        mapInit(D, flt);
-        _fpNote(false);
+        if (!_fpDone) { mapInit(D, flt); _fpNote(false); return; }
+        return _waitCam(Date.now()).then(function () { mapInit(D, flt); _fpNote(false); });
       }).catch(function (e) {
         if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
         if (_fpDone && _fpTries < 4) {
@@ -861,6 +872,8 @@ draw(); } catch (e) { } };
     } catch (eNG) { }
     premBar(); var cv = document.getElementById('mC'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
     var v = { x: 0, y: 0, s: 1 }, sel = null, spotZ = null, ptr = {}, pinch = null, drag = null, moved = false;
+    /* v444: الكاميرا بتتقرأ من المتغير الحقيقي للخريطة، وأي حد يقراها بياخد آخر قيمة محسوبة */
+    try { window.__pmGetView = function () { return { x: v.x, y: v.y, s: v.s }; }; } catch (eV) { }
     var b = { x0: 1e12, y0: 1e12, x1: -1e12, y1: -1e12 };
     (bnd || []).forEach(function (m) { b.x0 = Math.min(b.x0, m[0]); b.x1 = Math.max(b.x1, m[0]); b.y0 = Math.min(b.y0, m[1]); b.y1 = Math.max(b.y1, m[1]); }); areas.forEach(function (a) { a.m.forEach(function (m) { b.x0 = Math.min(b.x0, m[0]); b.x1 = Math.max(b.x1, m[0]); b.y0 = Math.min(b.y0, m[1]); b.y1 = Math.max(b.y1, m[1]); }); }); pts.forEach(function (q) { b.x0 = Math.min(b.x0, q.m[0]); b.x1 = Math.max(b.x1, q.m[0]); b.y0 = Math.min(b.y0, q.m[1]); b.y1 = Math.max(b.y1, q.m[1]); });
     function size() { var w = cv.clientWidth, h = cv.clientHeight, W = Math.round(w * dpr), H = Math.round(h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return [w, h]; }
@@ -1305,19 +1318,13 @@ draw(); } catch (e) { } };
       inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); try { window.premMapFind(); } catch (er) { } } });
       inp.addEventListener('search', function () { try { window.premMapFind(); } catch (er) { } });
       sel.addEventListener('change', function () { fill(); var a = areas[+sel.value]; if (a) { try { divSync(a.name); } catch (e) { } var f = document.getElementById('mAFixed'); if (!(f && f.style.display !== 'none' && f.textContent === a.name)) { setLock(a.name); showZone({ n: a.name, m: pmHull(a.m) }); } } }); fill(); })();
-    fit(); var fitT = setTimeout(fit, 150);
-    /* v442: الرسم الأول بيتبني من هندسة المناطق، والبلوب الكامل بيستبدله — بنحفظ زوم/موضع المستخدم قبل الاستبدال */
-    try {
-      window.__pmGetView = function () { return { x: v.x, y: v.y, s: v.s }; };
-      if (window.__pmKeepView) {
-        var _kv = window.__pmKeepView; window.__pmKeepView = null;
-        if (isFinite(_kv.x) && isFinite(_kv.y) && isFinite(_kv.s) && _kv.s > 0) {
-          clearTimeout(fitT);
-          var _ap = function () { try { v.x = _kv.x; v.y = _kv.y; v.s = _kv.s; draw(); } catch (eA) { } };
-          _ap(); setTimeout(_ap, 300);
-        }
-      }
-    } catch (eK) { }
+    /* v444: لو فيه كاميرا محفوظة من الرسم الأول، منعملش fit خالص — بنركّب الكاميرا على طول (كان في سباق: fit بتاعة التحميل الكامل كانت بتلغي الاسترجاع) */
+    var _kv0 = window.__pmKeepView; window.__pmKeepView = null;
+    if (_kv0 && isFinite(_kv0.x) && isFinite(_kv0.y) && isFinite(_kv0.s) && _kv0.s > 0) {
+      v.x = _kv0.x; v.y = _kv0.y; v.s = _kv0.s; draw();
+    } else {
+      fit(); var fitT = setTimeout(fit, 150);
+    }
   }
   /* v367: الشريط الذهبي العريض اتشال — أيقونة الخدمات الذهبية بقت في صف الأزرار */
   
