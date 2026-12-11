@@ -666,12 +666,49 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
     var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get_stage', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; });
-    _pmD.then(function (D) { mapInit(D, flt); }).catch(function (e) {
-      if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
-      var host = document.getElementById('premBody');
-      if (host && !document.getElementById('pmMapFail')) { var box = document.createElement('div'); box.id = 'pmMapFail'; box.innerHTML = pmFail(e, 'premMap()'); host.insertBefore(box, host.firstChild); }
-      msg(e.message);
-    });
+    /* v442: أول رسم من هندسة المناطق (~١٠٣ كيلو مضغوط) بدل ما نستنى البلوب الكامل (٦٥١ كيلو).
+       الهندسة كاملة الدقة — مفيش تبسيط — والبلوب الكامل بيستبدلها مع الحفاظ على الزوم. */
+    var _fpDone = false, _fpTries = 0;
+    function _fpNote(on, txt) {
+      try {
+        var w = document.getElementById('mapWrap'); if (!w || !w.parentNode) return;
+        var el = document.getElementById('pmFullBn');
+        if (!on) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('div'); el.id = 'pmFullBn'; el.style.cssText = 'margin:8px 0;background:#13233b;border:1px solid #c9a24a55;color:#cbd5e1;border-radius:12px;padding:8px 12px;font:800 12px Cairo,sans-serif;text-align:center'; w.parentNode.insertBefore(el, w); }
+        el.textContent = txt || 'بنجيب باقي البيانات…';
+      } catch (e) { }
+    }
+    if (!PM_STAGE_D) {
+      rpcR('prem_zones_geom_stage', { p_token: tok }, 20000, 1).then(function (G) {
+        if (PM_STAGE_D || _fpDone) return;
+        if (!G || !G.zo || !G.zo.length) return;
+        if (document.querySelector('#mapWrap canvas')) return;
+        var _z = G.zo.filter(function (z) { return z && z.P && z.P.length > 2; });
+        if (!_z.length) return;
+        _fpDone = true;
+        mapInit({ t: [{ n: 'المناطق', s: [{ n: 'عام', l: _z.map(function (z) { return { n: z.n, p: z.P }; }) }] }], zo: G.zo, boundary: G.boundary || [], hid: G.hid || {}, cmp: G.cmp || [] }, flt);
+        _fpNote(true, 'بنجيب بيانات القطع كاملة…');
+      }).catch(function () { });
+    }
+    function _loadFull() {
+      _pmD.then(function (D) {
+        if (_fpDone) { try { window.__pmKeepView = window.__pmGetView && window.__pmGetView(); } catch (e0) { } }
+        mapInit(D, flt);
+        _fpNote(false);
+      }).catch(function (e) {
+        if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
+        if (_fpDone && _fpTries < 4) {
+          _fpTries++;
+          _fpNote(true, 'البيانات الكاملة بتتأخر — بنحاول تاني… (' + _fpTries + ')');
+          setTimeout(function () { PM_STAGE_D = null; _pmD = rpcR('prem_map_get_stage', { p_token: tok }, 30000, 2).then(function (D) { PM_STAGE_D = D; return D; }); _loadFull(); }, 15000);
+          return;
+        }
+        var host = document.getElementById('premBody');
+        if (host && !document.getElementById('pmMapFail')) { var box = document.createElement('div'); box.id = 'pmMapFail'; box.innerHTML = pmFail(e, 'premMap()'); host.insertBefore(box, host.firstChild); }
+        msg(e.message);
+      });
+    }
+    _loadFull();
   };
   function mapInit(D, FLT) {
     var areas = [], pts = [], si = 0;
@@ -726,7 +763,33 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     function satGet(Z, tx, ty) { var k = Z + '/' + tx + '/' + ty; if (SAT[k]) return SAT[k].ok ? SAT[k].im : null; var im = new Image(); im.crossOrigin = 'anonymous'; SAT[k] = { im: im, ok: false }; im.onload = function () { SAT[k].ok = 1; drawSoon(); }; im.onerror = function () { SAT[k] = { im: null, ok: true }; }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + ty + '/' + tx; return null; }
     var cadChunks = {}, cadLoading = {}, litCells = {}, litLoading = {};
     function prepCad(dd) { var ff = (dd.f || []).map(function (r) { var p2 = [], x = 0, y = 0; for (var i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p2.push(x / 10, y / 10); } var x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (var j = 0; j < p2.length; j += 2) { if (p2[j] < x0) x0 = p2[j]; if (p2[j] > x1) x1 = p2[j]; if (p2[j + 1] < y0) y0 = p2[j + 1]; if (p2[j + 1] > y1) y1 = p2[j + 1]; } p2.bb = [x0, y0, x1, y1]; return p2; }); var tt = (dd.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10 }; }); return { f: ff, t: tt }; }
-    function cadLoad(k) { if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return; cadLoading[k] = 1; window.SPMapGet('c/' + k + '.json').then(function (dd) { cadChunks[k] = prepCad(dd); cadLoading[k] = 0; if (!window.__cdq) { window.__cdq = requestAnimationFrame(function () { window.__cdq = 0; draw(); }); } }).catch(function () { cadChunks[k] = { f: [], t: [] }; cadLoading[k] = 0; }); }
+    /* v442: لما الخادم يرد rate_limited الشرائح ما تتقفلش بسكوت — حالة ظاهرة + إعادة محاولة */
+    var _cadLim = { tries: 0, timer: 0 };
+    function cadLimitUI(on, txt) {
+      try {
+        var w = document.getElementById('mapWrap'); if (!w || !w.parentNode) return;
+        var el = document.getElementById('pmCadLim');
+        if (!on) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('div'); el.id = 'pmCadLim'; el.style.cssText = 'margin:8px 0;background:#3a2a10;border:1px solid #c9a24a88;color:#f3d9a4;border-radius:12px;padding:8px 12px;font:800 12px Cairo,sans-serif;text-align:center'; w.parentNode.insertBefore(el, w); }
+        el.textContent = txt || 'خطوط القطع مش بتحمّل دلوقتي — بنحاول تاني…';
+      } catch (e) { }
+    }
+    function cadLoad(k) {
+      if (cadChunks[k] || cadLoading[k] || !window.SPMapGet) return;
+      cadLoading[k] = 1;
+      window.SPMapGet('c/' + k + '.json').then(function (dd) {
+        cadChunks[k] = prepCad(dd); cadLoading[k] = 0;
+        if (_cadLim.tries) { _cadLim.tries = 0; cadLimitUI(false); }
+        if (!window.__cdq) { window.__cdq = requestAnimationFrame(function () { window.__cdq = 0; draw(); }); }
+      }).catch(function (e) {
+        cadLoading[k] = 0;
+        if (String(e && e.message) !== 'rate_limited') { cadChunks[k] = { f: [], t: [] }; return; }
+        _cadLim.tries++;
+        if (_cadLim.tries > 8) { cadLimitUI(true, 'خطوط القطع مش متاحة دلوقتي — حدّث الصفحة بعد شوية'); return; }
+        cadLimitUI(true, 'خطوط القطع بتتأخر — بنحاول تاني… (' + _cadLim.tries + ')');
+        if (!_cadLim.timer) _cadLim.timer = setTimeout(function () { _cadLim.timer = 0; try { draw(); } catch (e2) { } }, 20000);
+      });
+    }
     var litAreas = {}, litAll = null; if (window.SPMapGet) { window.SPMapGet('cl_all.json').then(function (dd) { litAll = dd; for (var an in dd) litAreas[an] = 1; drawSoon(); }).catch(function () {}); } try { if (window.pmCadLoad) setTimeout(function () { try { window.pmCadLoad(); } catch (e) { } }, 1200); } catch (e) { }
     var ZN_SHOW = {}; /* طلب المالك ٣ ديسمبر ٣:٣٩م: إخفاء كل المناطق (منها جاردن سيتي ٤ وسوق الجملة) لحد ما يخلص معايرة المناطق الناقصة والتصنيف الداخلي — إخفاء مش مسح، البيانات موجودة */
     ((D && D.zo) || []).forEach(function (z) { if (window.__pmRN && window.__pmRN[z.n]) z.n = window.__pmRN[z.n]; });
@@ -897,7 +960,13 @@ draw(); } catch (e) { } };
         var cBX = geo2cadX(lat0 - y1 / ky, x1 / kx + lon0), cBY = geo2cadY(x1 / kx + lon0, lat0 - y1 / ky);
         var CX0 = Math.min(cAX, cBX), CX1 = Math.max(cAX, cBX), CY0 = Math.min(cAY, cBY), CY1 = Math.max(cAY, cBY);
         /* v227: تحميل شرائح الكاد بس لما تكون هتترسم فعلاً (نفس شرط الرسم) — كان بيحمّل شرائح كتير على زوم بعيد من غير ما ترسم */
-        if (v.s > 0.10) for (var gx = Math.floor(CX0 / 1000); gx <= Math.floor(CX1 / 1000); gx++) for (var gy = Math.floor(CY0 / 1000); gy <= Math.floor(CY1 / 1000); gy++) { cadLoad(gx + '_' + gy); }
+        /* v442: حد ٩ شرائح في الرسمة الواحدة والأولوية للنص — عند زوم قريب من العتبة كان ممكن يتطلب ٣٠ شريحة مرة واحدة */
+        if (v.s > 0.10) {
+          var _cx = Math.floor(((CX0 + CX1) / 2) / 1000), _cy = Math.floor(((CY0 + CY1) / 2) / 1000), _cl = [];
+          for (var gx = Math.floor(CX0 / 1000); gx <= Math.floor(CX1 / 1000); gx++) for (var gy = Math.floor(CY0 / 1000); gy <= Math.floor(CY1 / 1000); gy++) _cl.push([gx, gy, Math.abs(gx - _cx) + Math.abs(gy - _cy)]);
+          _cl.sort(function (a, b) { return a[2] - b[2]; });
+          for (var _ci = 0; _ci < Math.min(9, _cl.length); _ci++) cadLoad(_cl[_ci][0] + '_' + _cl[_ci][1]);
+        }
         var k, ch;
         if (v.s > 0.10) {
           ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.38)'; ctx.lineWidth = Math.max(0.6, v.s * 0.5); ctx.lineJoin = 'round';
@@ -1237,6 +1306,11 @@ draw(); } catch (e) { } };
       inp.addEventListener('search', function () { try { window.premMapFind(); } catch (er) { } });
       sel.addEventListener('change', function () { fill(); var a = areas[+sel.value]; if (a) { try { divSync(a.name); } catch (e) { } var f = document.getElementById('mAFixed'); if (!(f && f.style.display !== 'none' && f.textContent === a.name)) { setLock(a.name); showZone({ n: a.name, m: pmHull(a.m) }); } } }); fill(); })();
     fit(); var fitT = setTimeout(fit, 150);
+    /* v442: الرسم الأول بيتبني من هندسة المناطق، والبلوب الكامل بيستبدله — بنحفظ زوم/موضع المستخدم قبل الاستبدال */
+    try {
+      window.__pmGetView = function () { return { x: v.x, y: v.y, s: v.s }; };
+      if (window.__pmKeepView) { var _kv = window.__pmKeepView; window.__pmKeepView = null; clearTimeout(fitT); v.x = _kv.x; v.y = _kv.y; v.s = _kv.s; draw(); }
+    } catch (eK) { }
   }
   /* v367: الشريط الذهبي العريض اتشال — أيقونة الخدمات الذهبية بقت في صف الأزرار */
   
