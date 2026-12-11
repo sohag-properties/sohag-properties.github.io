@@ -286,7 +286,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T2140Z-dropmenu4">
+<meta name="aman-build" content="20261211T213734Z-9c88dff">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -425,7 +425,7 @@ function statsCsv(){
   document.body.appendChild(a2); a2.click(); a2.remove();
 }
 let VHIST=[];
-function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='chat'){ loadMySales().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
@@ -1627,6 +1627,8 @@ function copyReport(){
   try{ navigator.clipboard.writeText(t).then(()=>flash('تم نسخ التقرير')).catch(()=>flash('انسخه يدوي من النص',true)); }
   catch(e){ flash('انسخه يدوي من النص',true); }
 }
+let MYSA=null;
+async function loadMySales(){ try{ if(!D||D.me.role!=='client'){ MYSA=null; return; } const r=await api('aman_crm_my_sales',{p_token:tok}); MYSA=(r&&r.sales)||null; }catch(e){ MYSA=null; } }
 function chatPage(r){
   const th=TH||{group:null,threads:[]};
   if(!CHAT){
@@ -1645,6 +1647,27 @@ function chatPage(r){
       : r==='client'
       ? [['admins','إدارة الشركة']]
       : [['admins','المدير'],['managers','مدير المبيعات'],['broker','بروكر'],['all_brokers','كل البروكر']];
+    if(r==='client'){
+      const s=MYSA;
+      const picker = s
+        ? `<div class="card"><b>محادثة مع السيلز المسؤول</b>
+             <div class="muted" style="margin:6px 0 10px">${e(s.name||'')}${s.phone?' · '+e(s.phone):''}</div>
+             <button onclick="chatOpen('u${s.id}')">افتح المحادثة</button>
+             ${s.phone?`<a class="btn wa" style="display:block;text-align:center;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e(waNum(s.phone))}">كلّمه واتساب</a>`:''}
+           </div>`
+        : `<div class="card"><b>مفيش سيلز متخصص لسه</b>
+             <div class="muted" style="margin:6px 0 12px">حسابك لسه مش مربوط بسيلز. كلّم إدارة الشركة وهيتم ربطك.</div>
+             <a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/201000299325?text=${encodeURIComponent('استفسار من حسابي في أمان')}">كلّم الإدارة واتساب — 01000299325</a>
+           </div>`;
+      return picker+`<div class="card"><b>المحادثات</b>
+        ${rows.filter(x=>x.key!=='work').map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
+          <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
+          <div style="flex:1"><b>${e(x.title)}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
+            <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
+          <span class="t">${x.at?fmtDT(x.at):''}</span>
+        </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
+      </div>`;
+    }
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
       <select id="ct" onchange="ctChange()">${kinds.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
