@@ -1270,7 +1270,21 @@ draw(); } catch (e) { } };
       var _as = 0, _an = 0; _areaP.forEach(function (q) { if (q[3] && isFinite(+q[3]) && +q[3] > 0) { _as += +q[3]; _an++; } });
       var _areaOk = _an >= 3 && _an >= (_areaP.length || _areaP.length) * 0.5;
       if (_areaOk && !pmBldg(hit.n, cls)) h += '<div style="font-size:12.5px;color:#cbd5e1;font-weight:800;margin-top:2px">متوسط المساحة: ' + Math.round(_as / _an).toLocaleString('ar-EG') + ' م²' + (_an < _areaP.length ? ' (من ' + _an.toLocaleString('ar-EG') + ' قطعة)' : '') + '</div>';
-      if (_areaP.length) { var fr = {}, ars = []; _areaP.forEach(function (q) { if (q[3] && isFinite(+q[3]) && +q[3] > 0) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } }); ars.sort(function (x, y) { return x - y; }); var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; }); var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع'; if (!_areaOk) { /* مساحات قليلة: بنعرض العدد مش نطاق */ if (ars.length && ars.length < 3) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); }).join(' — ') + ' م²</div>'; } else if (ars.length > 6 && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + Number(best).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م² — وتتراوح من ' + Number(ars[0]).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' إلى ' + Number(ars[ars.length - 1]).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م²</div>'; else if (ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n)) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + ars.map(function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); }).join(' — ') + ' م²</div>'; }
+      /* v471 (قاعدة المدير ١١ ديسمبر ٢:٣٦م): سطر المساحات من غير أي قايمة أرقام.
+         كلهم متساويين → «مساحات القطع: X م²». الفرق أقل من ٥ م² → «A–B م²». غير كده → «الأشهر X م² — وتتراوح من A إلى B م²». */
+      if (_areaP.length) {
+        var fr = {}, ars = [];
+        _areaP.forEach(function (q) { if (q[3] && isFinite(+q[3]) && +q[3] > 0) { fr[q[3]] = (fr[q[3]] || 0) + 1; if (ars.indexOf(q[3]) < 0) ars.push(q[3]); } });
+        ars.sort(function (x, y) { return x - y; });
+        var best = ars[0]; ars.forEach(function (x) { if (fr[x] > fr[best]) best = x; });
+        var _w = pmBldg(hit.n, cls) ? 'العمارات' : 'القطع';
+        var _nf = function (x) { return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); };
+        var _lo = ars.length ? +ars[0] : 0, _hi = ars.length ? +ars[ars.length - 1] : 0;
+        var _showArea = ars.length && cls !== 'soc_build' && !/عمارة|عمارات|عماير/.test(hit.n);
+        if (_showArea && ars.length === 1) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + _nf(_lo) + ' م²</div>';
+        else if (_showArea && (_hi - _lo) < 5) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': ' + _nf(_lo) + '\u2013' + _nf(_hi) + ' م²</div>';
+        else if (_showArea) h += '<div style="font-size:12.5px;color:#fff;margin-top:2px">مساحات ' + _w + ': الأشهر ' + _nf(best) + ' م² — وتتراوح من ' + _nf(_lo) + ' إلى ' + _nf(_hi) + ' م²</div>';
+      }
       /* v396 (ملاحظة المراجع ٩ ديسمبر): العدّادين كانوا من مصدرين مختلفين وبيتناقضوا.
          سطر واحد للعدد من مصدر واحد (بيانات المنطقة)، والنطاق بيتكتب من غير عدّاد تاني. */
       if (_zi && _ba && !pmBldg(hit.n, cls)) {
