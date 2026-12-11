@@ -144,7 +144,10 @@ public class MainActivity extends Activity {
           o.put("p_password", pass);
           final String r = Net.post("aman_crm_login", o.toString());
           if (r.startsWith("ERR:")) { ui("خطأ: " + r.substring(4)); return; }
-          final String tk = new org.json.JSONObject(r).optString("token", "");
+          final org.json.JSONObject jr = new org.json.JSONObject(r);
+          final String err = jr.optString("error", "");
+          if (err.length() > 0) { ui(err); return; }
+          final String tk = jr.optString("token", "");
           if (tk.length() < 10) { ui("مفيش توكن — كلّم الإدارة"); return; }
           sp.edit().putString("token", tk).apply();
           runOnUiThread(new Runnable() {

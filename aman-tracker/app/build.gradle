@@ -4,5 +4,17 @@ android {
   compileSdk 34
   defaultConfig { applicationId 'com.aman.tracker'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
   signingConfigs { debug { enableV1Signing true; enableV2Signing true } }
+  testOptions { unitTests { includeAndroidResources = true } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.robolectric:robolectric:4.12.2'
+}
+
+tasks.withType(Test) {
+  systemProperty "file.encoding", "UTF-8"
+  jvmArgs "-Dfile.encoding=UTF-8"
+  testLogging { showStandardStreams = true; events "passed", "failed", "skipped" }
 }

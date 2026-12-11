@@ -266,7 +266,7 @@ async function boot(){
 function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
 function go(v){ view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='myatt'){ loadAttMe().then(render); } render(); }
 function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
-async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
+async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function demo(role){ try{ const r=await api('aman_crm_demo_login',{p_role:role}); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 
