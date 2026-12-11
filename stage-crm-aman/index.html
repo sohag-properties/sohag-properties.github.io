@@ -200,7 +200,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -231,7 +231,8 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.r
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
   try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
-  try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; } }
+  try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
+  try{ USG=(D.me.role==='admin')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
 async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; } }
@@ -524,7 +525,12 @@ function body(){
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
   if(view==='users'){ const u=D.users||[];
-    return m+`<div class="card"><table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>المستخدم</th><th></th></tr>
+    const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
+    const usage=(USG&&USG.length)?`<div class="card"><b>ساعات استخدام الفريق للتطبيق</b><div class="tw"><table>
+      <tr><th>الاسم</th><th>النهاردة</th><th>إمبارح</th><th>آخر ٧ أيام</th></tr>
+      ${USG.map(x=>`<tr><td>${e(x.name)}</td><td>${hm(x.today_seconds)}</td><td>${hm(x.yesterday_seconds)}</td><td>${hm(x.week_seconds)}</td></tr>`).join('')}
+      </table></div><div class="muted" style="margin-top:8px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً (كل ٣٠ ثانية وهو شغال).</div></div>`:'';
+    return m+usage+`<div class="card"><table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>المستخدم</th><th></th></tr>
     ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
      <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
      <td class="muted">${e(x.username)}</td>
@@ -826,7 +832,9 @@ function apptRemind(){
 }
 function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} render(); }
 function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
-setInterval(async()=>{ if(!tok)return; const before=(NB&&NB.unread)||0;
+setInterval(async()=>{ if(!tok)return;
+  if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
+  const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){ notifPing(); render(); }
   }catch(e){}
