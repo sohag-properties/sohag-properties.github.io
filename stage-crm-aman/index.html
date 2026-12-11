@@ -104,7 +104,7 @@ button.sm{padding:6px 10px;font-size:13px;border-radius:9px}
 main{max-width:1120px;margin:auto;padding:18px 16px 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
 .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:16px;border:1px solid rgba(11,21,80,.05)}
-.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#eaf3ee;color:#1c7a4f;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#eaf3ee;color:#1c7a4f;font-weight:600;white-space:nowrap}
 .tag.w{background:#fdf3dd;color:#8a5c00}.tag.n{background:#eef0f6;color:#4b5169}.tag.r{background:#fdeceb;color:#a3271b}
 input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;margin:4px 0 10px;font-size:14px;
  font-family:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}
@@ -715,11 +715,12 @@ function brokersPage(r){
       <td>${stTag(b)}</td><td>${num(b.deals)}</td><td>${num(b.total)}</td>
       ${adm?`<td><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button></td>`:''}</tr>`;
   const head=`<tr><th>الاسم</th><th>النوع</th><th>المكتب</th><th>التليفون</th><th>الحالة</th><th>عمليات</th><th>إجمالي</th>${adm?'<th></th>':''}</tr>`;
+  const tws='<div class="tw" style="overflow-x:auto"><table style="min-width:700px">';
   return form
-   +`<div class="card"><b>البروكرات المسجلين (${num(reg.length)})</b><div class="tw"><table>${head}
+   +`<div class="card"><b>البروكرات المسجلين (${num(reg.length)})</b>${tws}${head}
       ${reg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات مسجلين</td></tr>`}
     </table></div></div>`
-   +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b><div class="tw"><table>${head}
+   +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b>${tws}${head}
       ${unreg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات غير مسجلين</td></tr>`}
     </table></div>
     <div class="muted" style="margin-top:8px">البروكر غير المسجل مسجل في بيانات الشركة بس — بيتسجل بواسطة السيلز أو المدير.</div></div>`;
