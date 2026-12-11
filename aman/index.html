@@ -46,7 +46,7 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 body.dark b,body.dark strong{color:#eef1fb}
 body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
 .amov{position:fixed;inset:0;z-index:9998;background:rgba(6,10,25,.62);display:flex;align-items:center;justify-content:center;padding:22px}
-.amcard{background:var(--card);color:var(--ink);border-radius:18px;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);padding:22px 20px;width:100%;max-width:360px;text-align:center}
+.amcard{background:var(--card);color:var(--ink);border-radius:18px;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);padding:22px 20px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;max-height:86vh;overflow:hidden}
 .amcard h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
 .amcard p{margin:0 0 18px;font-size:13.5px;line-height:1.85;color:var(--mut)}
 .amrow{display:flex;gap:10px;justify-content:center}
@@ -259,6 +259,11 @@ ul{padding-right:18px;margin:8px 0}
 body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
 main{padding-bottom:88px !important}
   .chatbox{max-height:calc(var(--vvh,100vh) - 330px);min-height:170px;overflow-y:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+  /* الشات بياخد الشاشة كلها تحت الهيدر: الهيدر ١٠٩px + الشريط السفلي ٦١px */
+  main.chatfull{padding-bottom:0 !important;height:calc(var(--vvh,100vh) - 170px);display:flex;flex-direction:column;box-sizing:border-box}
+  main.chatfull .chatcard{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:8px}
+  main.chatfull .chatbox{flex:1;max-height:none;min-height:0}
+  main.chatfull .chatbar{flex:0 0 auto}
   .chatbar{position:sticky;bottom:0;background:var(--card,#fff);padding-top:6px}
   input,textarea,select,button{scroll-margin-bottom:150px}
 
@@ -284,6 +289,8 @@ body.dropopen #dropmenu{display:grid}
 body.dropopen{overflow:hidden;touch-action:none}
 
 .nrow .nndel{background:transparent;color:#b3261e;border:1px solid rgba(179,38,30,.35);border-radius:9px;width:28px;height:28px;padding:0;font-size:16px;line-height:1;flex:0 0 28px;align-self:center}
+.ambody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:start;margin-bottom:12px;padding-inline-end:2px}
+.amfoot{flex:0 0 auto}
 /* ===== سكيليتون التحميل: مفيش شاشة بيضا ===== */
 .sk{padding:2px}
 .sk .skc{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(16,24,52,.06)}
@@ -304,7 +311,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0012Z-notifdel">
+<meta name="aman-build" content="20261212T0152Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -315,6 +322,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -324,7 +332,7 @@ const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
-const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',client:'عميل أمان'};
+const ROLE={general_manager:'مدير عام',admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',accountant:'محاسب',client:'عميل أمان'};
 /* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -378,7 +386,9 @@ async function checkFresh(){
   }catch(e){}
 }
 async function boot(){
+  startDigitsGuard();
   await checkFresh();
+  try{ HIDDEN=await api('aman_crm_hidden_sections')||[]; }catch(e){ HIDDEN=[]; }
   applyBrand();
   countVisit();
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
@@ -389,6 +399,167 @@ async function boot(){
 }
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
+
+
+/* ===== شاشة الموظفين (للمدير): حضور + موقع + عدادات + تغيير دور ===== */
+async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token:tok}); STAFF=(r&&r.items)||[]; }catch(e){ STAFF=[]; msg=e.message; } }
+function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
+  if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
+function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
+let GEO=null;
+async function loadGeo(){ try{ GEO=await api('aman_crm_geo_get',{p_token:tok}); }catch(e){ GEO=null; } }
+function geoCard(){
+  const g=GEO||{};
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>نطاق العمل (Geofence)</b>'+
+    '<button class="alt sm" onclick="geoEdit()">تعديل</button></div>'+
+    '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · '+Number(g.lat||0).toFixed(6)+', '+Number(g.lon||0).toFixed(6)+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
+    '<div class="t">الخروج من النطاق بيتسجل، والإشعار للمدير عند الخروج والرجوع.</div></div>';
+}
+function geoEdit(){
+  const g=GEO||{};
+  amModal('<h3>نطاق العمل</h3><p>مركز النطاق ونصف القطر بالمتر.</p>'+
+    '<input id="glat" placeholder="Latitude" value="'+(g.lat||'')+'">'+
+    '<input id="glon" placeholder="Longitude" value="'+(g.lon||'')+'">'+
+    '<input id="grad" placeholder="نصف القطر بالمتر" value="'+(g.radius_m||300)+'">'+
+    '<div class="amrow" style="margin-top:10px"><button onclick="geoDo()">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function geoDo(){
+  try{ await api('aman_crm_geo_set',{p_token:tok,p_lat:Number(document.getElementById('glat').value),p_lon:Number(document.getElementById('glon').value),p_radius:Number(document.getElementById('grad').value||300)}); amClose(); await loadGeo(); render(); flash('اتحفظ النطاق'); }
+  catch(e){ flash(e.message,true); }
+}
+function staffPage(){
+  const list=STAFF||[];
+  if(!list.length) return geoCard()+'<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>';
+  const rows=list.map(function(u){
+    const pos=u.last_pos||null;
+    const att=u.check_in?('دخل '+dsp(u.check_in)+(u.check_out?' · خرج '+dsp(u.check_out):' · لسه شغال')):'مفيش بصمة النهاردة';
+    return '<div class="nrow" style="align-items:flex-start;cursor:pointer" onclick="staffOpen('+u.id+')">'+
+      '<span class="dot" style="background:'+(u.status==='approved'?'#1f9d5b':'#c9cbd4')+'"></span>'+
+      '<div style="flex:1"><b>'+e(u.name)+'</b>'+
+      '<div class="t">'+e(u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+      '<div class="t">'+att+'</div>'+
+      '<div class="t">عملاء '+num(u.clients_n)+' · تواصل النهاردة '+num(u.msgs_today)+' · مواعيد '+num(u.appts_today)+'</div>'+
+      (pos?'<div class="t">آخر موقع: '+dsp(pos.at)+' · '+Math.round(pos.dist||0)+'م من المكتب</div>':'<div class="t">مفيش موقع مسجل</div>')+
+      '</div><span style="font-size:20px;opacity:.5">›</span></div>';
+  }).join('');
+  return geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون</b>'+
+    '<button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>'+
+    '<div class="muted" style="margin:6px 0">حضور اليوم، آخر موقع، وعدد العملاء والتواصل لكل موظف.</div>'+rows+'</div>';
+}
+async function staffOpen(id){
+  view='staffday'; SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
+  try{ const r=await api('aman_crm_emp_day',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
+  catch(e){ SD={user:SD&&SD.user,loading:false,err:e.message}; }
+  render();
+}
+function staffDayPage(){
+  const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
+  const last=tr.length?tr[tr.length-1]:null;
+  const map=last?('<iframe src="'+mapUrl(last.lat,last.lon)+'" style="width:100%;height:220px;border:0;border-radius:14px;margin-top:8px"></iframe>'):'<p class="muted">مفيش نقاط موقع لليوم ده.</p>';
+  const attLine=at?('<div class="t">دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+Math.round(at.in_dist)+'م من المكتب':'')+'</div>'):'<p class="muted">مفيش بصمة لليوم ده.</p>';
+  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
+  return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
+    '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
+    '<div class="t">'+e(u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+    attLine+
+    '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
+    '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
+    '<div class="amrow" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="alt sm" onclick="staffRole('+u.id+')">تغيير الدور</button>'+
+      '<button class="'+(u.status==='approved'?'no':'ok')+' sm" onclick="staffSuspend('+u.id+',\''+(u.status==='approved'?'pending':'approved')+'\')">'+(u.status==='approved'?'إيقاف':'تفعيل')+'</button>'+
+    '</div></div>';
+}
+function staffRole(id){
+  const roles=[['admin','مدير'],['sales_manager','مدير مبيعات'],['sales','سيلز'],['accountant','محاسب'],['broker','بروكر'],['client','عميل']];
+  amModal('<h3>تغيير الدور</h3><p>الدور الجديد للموظف ده.</p>'+
+    '<select id="srole">'+roles.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>';}).join('')+'</select>'+
+    '<div class="amrow" style="margin-top:12px"><button onclick="staffRoleDo('+id+')">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function staffRoleDo(id){
+  const el=document.getElementById('srole'); const role=el?el.value:'';
+  try{ await api('aman_crm_user_role_set',{p_token:tok,p_user_id:id,p_role:role}); amClose(); flash('اتغيّر الدور'); await loadStaff(); staffOpen(id); }
+  catch(e){ flash(e.message,true); }
+}
+async function staffSuspend(id,status){
+  amModal('<h3>'+(status==='approved'?'تفعيل':'إيقاف')+' الموظف</h3><p>'+(status==='approved'?'هيشتغل تاني عادي.':'هيتوقف عن الدخول لحد ما تفعّله.')+'</p>'+
+    '<div class="amrow"><button onclick="staffSuspendDo('+id+',\''+status+'\')">تأكيد</button><button class="alt" onclick="amClose()">رجوع</button></div>');
+}
+async function staffSuspendDo(id,status){
+  try{ await api('aman_crm_user_set_status',{p_token:tok,p_user_id:id,p_status:status}); amClose(); flash('اتحفظ'); await loadStaff(); staffOpen(id); }
+  catch(e){ flash(e.message,true); }
+}
+
+/* ===== لوحة المالك السرية: ضغطة ٥ ثواني تحت اللوجو ===== */
+let OWNER_PRESS=null, OWNER_AT=0;
+function ownerPressStart(ev){
+  try{
+    const t=ev.target; const el=t&&t.closest?t.closest('.brand'):null; if(!el) return;
+    clearTimeout(OWNER_PRESS); OWNER_AT=Date.now();
+    OWNER_PRESS=setTimeout(function(){ OWNER_PRESS=null; ownerAsk(); },5000);
+  }catch(e){}
+}
+function ownerPressEnd(){
+  try{ const held=OWNER_AT?Date.now()-OWNER_AT:0; clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0; if(held>=4700){ ownerAsk(); } }catch(e){}
+}
+document.addEventListener('touchstart',ownerPressStart,true);
+document.addEventListener('mousedown',ownerPressStart,true);
+document.addEventListener('touchend',ownerPressEnd,true);
+document.addEventListener('touchcancel',ownerPressEnd,true);
+document.addEventListener('mouseup',ownerPressEnd,true);
+function ownerAsk(){
+  if(OWNER_TOK){ ownerPanel(); return; }
+  amModal('<h3>لوحة المالك</h3><p>اكتب باسورد اللوحة (مش باسورد الأدمن).</p>'+
+    '<input id="opw" type="password" autocomplete="off" placeholder="باسورد اللوحة" style="margin-bottom:14px">'+
+    '<div class="amrow"><button onclick="ownerLogin()">دخول اللوحة</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+  setTimeout(function(){ const i=document.getElementById('opw'); if(i) i.focus(); },150);
+}
+async function ownerLogin(){
+  const el=document.getElementById('opw'); const pw=el?el.value:'';
+  if(!pw){ flash('اكتب الباسورد',true); return; }
+  const btn=document.querySelector('.amrow button');
+  try{
+    let r=await api('aman_crm_owner_login',{p_password:pw});
+    if(r&&r.pending){
+      if(btn){ btn.disabled=true; btn.textContent='بيتحقق…'; }
+      let q=null;
+      for(let i=0;i<40;i++){
+        await new Promise(function(z){ setTimeout(z,350); });
+        q=await api('aman_crm_owner_auth_poll',{p_req:r.req,p_key:r.key});
+        if(q&&q.pending) continue;
+        break;
+      }
+      if(btn){ btn.disabled=false; btn.textContent='دخول اللوحة'; }
+      if(!q||q.pending){ flash('التحقق واخد وقت — جرّب تاني',true); return; }
+      r=q;
+    }
+    if(!r||!r.ok){ flash((r&&r.error)||'الباسورد غلط',true); return; }
+    OWNER_TOK=r.token; try{ sessionStorage.setItem('aman_owner_tok',r.token); }catch(e){}
+    amClose(); ownerPanel();
+  }catch(e){ flash(e.message,true); }
+}
+function ownerAllSections(){
+  const all=[]; const add=function(x){ if(!all.find(function(y){return y[1]===x[1];})) all.push(x); };
+  ['admin','sales','sales_manager','accountant','client','x'].forEach(function(rr){ try{ navFor(rr).forEach(add); }catch(e){} });
+  add(['المشروعات','public']);
+  return all;
+}
+async function ownerPanel(){
+  try{ const r=await api('aman_crm_hidden_sections'); HIDDEN=Array.isArray(r)?r:HIDDEN; }catch(e){}
+  const rows=ownerAllSections().map(function(x){
+    const hid=HIDDEN.indexOf(x[1])>=0;
+    return '<div class="nrow" style="align-items:center"><span class="dot" style="background:'+(hid?'#c9cbd4':'var(--gold)')+'"></span>'+
+      '<div style="flex:1"><b>'+e(x[0])+'</b><div class="t">'+(hid?'مخفي':'ظاهر')+'</div></div>'+
+      '<button class="'+(hid?'ok':'alt')+' sm" onclick="ownerToggle(\''+x[1]+'\','+(hid?'false':'true')+')">'+(hid?'إظهار':'إخفاء')+'</button></div>';
+  }).join('');
+  amModal('<h3>لوحة المالك — الأقسام</h3><p>إخفاء أي قسم بيشيله من القائمة لكل المستخدمين. مفيش حذف نهائي للبيانات.</p>'+
+    '<div class="ambody">'+rows+'</div>'+
+    '<div class="amrow amfoot"><button class="alt" onclick="ownerLogout()">خروج من اللوحة</button><button class="alt" onclick="amClose()">قفل</button></div>');
+}
+async function ownerToggle(key,hide){
+  try{ const r=await api('aman_crm_section_hide',{p_owner_token:OWNER_TOK,p_key:key,p_hidden:!!hide}); HIDDEN=(r&&r.hidden)||HIDDEN; render(); ownerPanel(); }
+  catch(e){ flash(e.message,true); }
+}
+function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
@@ -507,15 +678,16 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function header(){
-  const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
-    .concat([['المشروعات','public']])):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
+   ; }
+function header(){
+  const r=D?D.me.role:null;
+  const L=r?navFor(r).concat([['المشروعات','public']]):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
   <div id="dropmask" onclick="dropClose()"></div>
@@ -526,7 +698,7 @@ function header(){
     if(D){ u+=`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
            u+=`<button onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
-    return L.map(tile).join('')+'<span class="nsep"></span>'+u;
+    return L.filter(function(x){return HIDDEN.indexOf(x[1])<0;}).map(tile).join('')+'<span class="nsep"></span>'+u;
   })()}</div></header>`;
 }
 /* ===== الصفحة العامة ===== */
@@ -985,6 +1157,11 @@ function regPage(){
    <div class="muted" style="margin-top:8px;text-align:center">${c?'حساب العميل بيتبعت للشركة للموافقة، وبعدها بتشوف وحدتك والأقساط وبياناتك.':'الطلب بيتبعت للشركة، وبعد الموافقة بتوصلك تحديثات المشروعات.'}</div>
    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
 }
+async function phoneFree(phone){
+  try{ const r=await api('aman_crm_phone_check',{p_token:tok,p_phone:phone||''});
+    if(r && r.free===false){ flash('الرقم ده مسجل عند '+(r.owner||'مستخدم تاني'),true); return false; }
+    return true; }catch(e){ return true; }
+}
 async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
 const pad2=n=>String(n).padStart(2,'0');
 /* صيغة تاريخ واحدة في كل مكان: YYYY-MM-DD — والوقت YYYY-MM-DD HH:MM (بتوقيت الجهاز) */
@@ -1223,7 +1400,7 @@ function body(){
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
-  if(view==='dash') return m+stats()+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
+  if(view==='dash') return m+stats()+(D.me.role!=='admin'?'<div class="card" style="border-inline-start:4px solid var(--gold)"><b>تنبيه خصوصية</b><div class="t">موقعك بيتسجل كل دقيقة وانت شغال على التطبيق، وبصمة الحضور بتسجل موقعك. التسجيل بيقف لما تقفل التطبيق.</div></div>':'')+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
     </ul></div>`);
@@ -1328,6 +1505,8 @@ function body(){
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>`:''}
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
+  if(view==='staff') return m+staffPage();
+  if(view==='staffday') return m+staffDayPage();
   if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
     const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
     const usage=(USG&&USG.length)?`<div class="card"><b>ساعات استخدام الفريق للتطبيق</b><div class="tw"><table>
@@ -1587,6 +1766,7 @@ async function saveBroker(){
     await call('aman_crm_broker_update',{p_id:Number(id),p_name:val('bn'),p_office:val('bo'),p_phone:val('bp')},'تم تحديث بيانات البروكر');
   }else{
     const k=$('#bk'); const isReg = k? k.value==='1' : false;
+    if(!(await phoneFree(val('bp')))) return;
     await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),
       p_username:isReg?val('bu'):null,p_password:isReg?val('bw'):null,p_registered:isReg},'تم إضافة البروكر');
   }
@@ -1708,7 +1888,7 @@ function chatPage(r){
   }
   const msgs=(MS||[]).slice().reverse();
   const title = CHAT.bc ? 'كل البروكر' : CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  return `<div class="card chatcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
     <div class="chatbox">
       ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
@@ -1749,7 +1929,7 @@ function ctOpen(){
   const el=$('#ct'); if(!el)return;
   const v=el.value;
   if(v==='all_sales'){ CHAT={grp:'work'}; chatOpen('work'); return; }
-  if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('مفيش بروكرات مسجلين',true); return; } CHAT={bc:true}; MS=null; render(); return; }
+  if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('الشات مع البروكرات موقوف لحسابك حسب سياسة الصلاحيات',true); return; } CHAT={bc:true}; MS=null; render(); return; }
   const p=$('#ctp'); const id=p?p.value:'';
   if(!id){ flash('اختار مين الأول',true); return; }
   chatOpen('u'+id);
@@ -1850,6 +2030,35 @@ function bottomBar(){
 const VCACHE={};
 function skeletonHTML(){ return '<div class="sk">'+'<div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div>'.repeat(3)+'</div>'; }
 function loadCard(){ return '<div class="sk"><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div><div class="skc"><div class="skl m"></div><div class="skl l"></div></div></div>'; }
+/* تحويل أي رقم عربي-هندي (٠١٢) لرقم غربي في أي نص معروض */
+/* مراقب عام: أي نص جديد فيه أرقام عربية-هندية يتحول لغربي فورًا */
+function startDigitsGuard(){
+  try{
+    if(window.__digGuard) return; window.__digGuard=1;
+    const re=/[\u0660-\u0669\u06F0-\u06F9]/;
+    const fix=function(node){ try{ if(node&&node.nodeValue&&re.test(node.nodeValue)) node.nodeValue=ar2en(node.nodeValue); }catch(e){} };
+    const obs=new MutationObserver(function(muts){
+      for(const m of muts){
+        if(m.type==='characterData'){ fix(m.target); continue; }
+        for(const n of m.addedNodes||[]){
+          if(n.nodeType===3) fix(n);
+          else if(n.nodeType===1){ try{ enDigitsIn(n); }catch(e){} }
+        }
+      }
+    });
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+    enDigitsIn(document.body);
+  }catch(e){}
+}
+function enDigitsIn(root){
+  try{
+    const re=/[\u0660-\u0669\u06F0-\u06F9]/;
+    const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+    const hits=[]; let n;
+    while((n=w.nextNode())){ if(re.test(n.nodeValue)) hits.push(n); }
+    hits.forEach(function(t){ t.nodeValue=ar2en(t.nodeValue); });
+  }catch(e){}
+}
 function render(){
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
@@ -1857,13 +2066,15 @@ function render(){
   if(shell&&m&&app.getAttribute('data-shell')===key){
     const html=body();
     if(m.innerHTML!==html) m.innerHTML=html;
+    m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+`<main>${body()}</main>`+bottomBar();
+    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
-  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
+  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
+  enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
@@ -1983,6 +2194,7 @@ async function addUser(){
       if(chk.taken){ flash('الاسم «'+chk.name+'» مسجل بالفعل في بيانات الشركة ('+(ROLE[chk.role]||chk.role)+')',true); return; }
     }catch(e){}
   }
+  if(!(await phoneFree(val('uh')))) return;
   call('aman_crm_user_add',{p_name:nm,p_username:val('uu'),p_password:val('up'),p_role:val('ur'),p_phone:val('uh')},'تمت الإضافة');
 }
 function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
