@@ -471,21 +471,22 @@ function rsCard(it,mod){
   </div>`;
 }
 function resellPage(p){
+  const canAdd=!!(D&&D.me);
   const items=((RS&&RS.items)||[]).filter(x=>x.status==='approved');
   const wa=String(p.whatsapp||'').replace(/\D/g,'');
-  const form=RSFORM?`<div class="card"><b>أضف بيع (ريسيل)</b>
+  const form=(RSFORM&&canAdd)?`<div class="card"><b>أضف بيع (ريسيل)</b>
     <div class="muted" style="margin-bottom:8px">لو عندك محل تجاري أو وحدة سكنية وعايز تعرضها للبيع. الطلب بيتعرض على الشركة الأول، وبعد الموافقة بيظهر هنا.</div>
     <label>المشروع</label><select id="rsp"><option value="">بدون مشروع</option>${(p.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
     <div class="row"><label style="margin:0;flex:1">النوع</label><select id="rsk" style="flex:1"><option value="commercial">تجاري (محل)</option><option value="residential">سكني (وحدة)</option></select></div>
     <div class="row"><input id="rsno" placeholder="رقم الوحدة / المحل" style="flex:1"><input id="rsa" type="number" placeholder="المساحة م²" style="flex:1"></div>
     <label>سعر البيع (ج.م)</label><input id="rspr" type="number">
     <label>تفاصيل</label><textarea id="rsn" rows="2"></textarea>
-    <label>اسمك</label><input id="rsname"><label>رقم التليفون</label><input id="rsph">
+    <div class="muted" style="margin:8px 0">هيظهر الإعلان باسم حسابك: <b>${e(D.me.name)}</b>${D.me.phone?' · '+e(D.me.phone):''}</div>${D.me.phone?'':'<label>رقم التليفون</label><input id="rsph" inputmode="tel">'}
     <button onclick="rsSubmit()">ارفع الطلب للموافقة</button> <button class="alt" onclick="RSFORM=false;render()">إلغاء</button></div>`:'';
   return `<div class="toolbar"><button class="alt" onclick="PSECPUB=null;RSFORM=false;render()">رجوع للمشروعات</button></div>
    <div class="card"><b>قسم الريسيل</b>
      <div class="muted" style="margin:6px 0 10px">وحدات ومحلات معروضة للبيع من عملاء الشركة. التواصل مع السيلز على واتساب، والطلب بيتعرض على الشركة قبل النشر.</div>
-     <button onclick="RSFORM=true;render()">أضف بيع</button></div>
+     ${canAdd?'<button onclick="RSFORM=true;render()">أضف بيع</button>':'<button onclick="go(\'login\')">سجّل دخول عشان تضيف وحدتك</button>'}<div class="muted" style="margin-top:8px">الإضافة لأصحاب الحسابات بس — القائمة ظاهرة للجميع.</div></div>
    ${form}
    ${items.length?items.map(it=>rsCard(it,false)).join(''):'<div class="card muted">مفيش وحدات ريسيل معلنة دلوقتي — تقدر تكون أول واحد يضيف.</div>'}
    ${wa?`<div style="margin:14px 0"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a></div>`:''}`;
@@ -494,7 +495,7 @@ async function rsSubmit(){
   try{
     const r=await api('aman_crm_resell_submit',{p_token:(tok||null),p_project_id:Number(val('rsp'))||null,p_unit_no:val('rsno')||null,
       p_kind:val('rsk'),p_area:Number(val('rsa'))||null,p_price:Number(val('rspr'))||null,p_note:val('rsn')||null,
-      p_name:val('rsname'),p_phone:val('rsph'),p_img:null});
+      p_name:(D&&D.me?D.me.name:null),p_phone:(D&&D.me&&D.me.phone?D.me.phone:((document.getElementById('rsph')||{}).value||null)),p_img:null});
     RSFORM=false; await loadResell(); flash(r.msg||'تم رفع الطلب'); render();
   }catch(e){ flash(e.message,true); }
 }
