@@ -39,7 +39,7 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 .nrow b{display:block;font-size:14px}
 .nrow .t{font-size:11.5px;color:var(--mut)}
 .nrow .bd{font-size:13px;color:var(--mut);margin-top:2px}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;max-width:100%}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
 .tw table{min-width:520px}
 #ucalc,#ucalc b,#ucalc span{color:var(--ink)}
 @media(max-width:520px){.hide-sm{display:none}}
@@ -1280,6 +1280,7 @@ function splashMount(){
   document.body.appendChild(el);
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
+function ntxt(s){ return String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1'); }
 function notifsPage(r){
   const items=(NB&&NB.items)||[];
   const canSend=(r==='admin'||r==='sales'||r==='sales_manager');
@@ -1303,8 +1304,8 @@ function notifsPage(r){
   return compose+`<div class="card"><b>الإشعارات</b>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="markNotif(${n.id})">
       <span class="dot"></span>
-      <div style="flex:1"><b>${e(n.title)}</b>${n.body?`<div class="bd">${e(n.body)}</div>`:''}
-      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · اتقرأ من ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
+      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
