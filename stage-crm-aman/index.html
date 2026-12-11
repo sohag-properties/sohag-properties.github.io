@@ -12,6 +12,16 @@
  --bg:#f6f4ee;--card:#ffffff;--ink:#12172b;--mut:#6b7080;--line:#e7e3d8;
  --sh:0 10px 30px rgba(11,21,80,.10);--sh2:0 18px 45px rgba(11,21,80,.18);
 }
+body.dark{--bg:#0a1024;--card:#141b36;--ink:#e9ecf7;--mut:#9aa3bf;--line:#27304f;
+ --sh:0 10px 30px rgba(0,0,0,.45);--sh2:0 18px 45px rgba(0,0,0,.55)}
+body.dark .ubadge,body.dark .sp-item{background:#141b36;border-color:rgba(255,255,255,.12);color:#e9ecf7}
+body.dark input,body.dark select,body.dark textarea{background:#0f1730;color:var(--ink);border-color:var(--line)}
+body.dark button.alt{background:#1e2749;color:var(--ink)}
+body.dark .gal img,body.dark .unit .uimg{background:#1c2544}
+body.dark .card{border-color:rgba(255,255,255,.07)}
+body.dark .demo{background:#3a2c05;color:#ffdf8a}
+body.dark .note{border-inline-start-color:var(--gold)}
+body.dark table th{color:var(--mut)}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:var(--navy);text-decoration:none}
@@ -150,6 +160,7 @@ ul{padding-right:18px;margin:8px 0}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+<script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
@@ -203,7 +214,7 @@ function header(){
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
   <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>أمان<small style="display:block">${D?'إدارة العملاء':'للتطوير العقاري'}</small></span></div>
   <nav>${L.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span></button>`).join('')}
-  ${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button><button onclick="go('reg')">تسجيل بروكر</button>`}</nav></header>`;
+  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'☀️ نهاري':'🌙 ليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button><button onclick="go('reg')">تسجيل بروكر</button>`}</nav></header>`;
 }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
@@ -521,6 +532,7 @@ function body(){
       +dealsTable(D.deals||[],canEdit); }
   return '';
 }
+function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} render(); }
 function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
 
 /* ===== أفعال ===== */
