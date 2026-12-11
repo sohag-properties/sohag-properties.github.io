@@ -265,7 +265,7 @@ main{padding-bottom:88px !important}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T211802Z-ae2b5b9">
+<meta name="aman-build" content="20261211T212827Z-7a9efa7">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1783,19 +1783,34 @@ async function pollTick(){ if(!tok)return;
     inPlaceTick();
   }catch(e){}
   if(D&&D.me.role!=='broker'){
-    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); }catch(e){}
+    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); if(view==='appts') render(); }catch(e){}
   }
   if(view==='chat'){
-    try{ TH=await api('aman_crm_threads',{p_token:tok}); if(CHAT){ await chatLoad(); inPlaceChat(); } }catch(e){}
+    try{ TH=await api('aman_crm_threads',{p_token:tok});
+      if(CHAT){ await chatLoad(); inPlaceChat(); } else if(view==='chat'){ render(); }
+    }catch(e){}
   } }
 /* بول متكيّف: ١٠ ثواني والشاشة مفتوحة، ٤٥ ثانية في الخلفية (الاحتياطي لحد ما Realtime يشتغل) */
 let POLLT=null;
 /* ===== تحديث في المكان: ممنوع إعادة رسم الشاشة مع البول ===== */
-function inPlaceTick(){ updateUnread(); if(view==='notifs') syncNotifRows(); }
+function inPlaceTick(){
+  updateUnread();
+  if(view==='notifs'){
+    const card=document.querySelector('main .card');
+    const items=(NB&&NB.items)||[];
+    // لسه ما اترسمش أو مفيش صفوف في الشاشة وفيه إشعارات → ارسم الشاشة عادي
+    if(!card || (!card.querySelector('[data-nid]') && items.length)){ render(); return; }
+    syncNotifRows();
+    return;
+  }
+  if(view==='chat' && CHAT){ if(!document.querySelector('.chatbox')){ render(); return; } inPlaceChat(); return; }
+  // أي شاشة تانية: بنكتفي بالبادج — مفيش رسم
+}
 function syncNotifRows(){
   try{
-    const box=document.querySelector('main .card .nrow');
-    const list=box?box.parentElement:null; if(!list) return;
+    let list=document.querySelector('main .card .nrow');
+    list=list?list.parentElement:null;
+    if(!list){ render(); return; }
     const have=new Set([...list.querySelectorAll('[data-nid]')].map(x=>x.getAttribute('data-nid')));
     const fresh=((NB&&NB.items)||[]).filter(n=>!have.has(String(n.id)));
     fresh.reverse().forEach(function(n){
