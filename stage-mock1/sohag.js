@@ -704,14 +704,14 @@
       var box = document.createElement('div');
       box.id = 'shNC';
       box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:2147483000;display:flex;flex-direction:row-reverse;gap:12px;background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #000a;direction:rtl;font-family:Cairo,Tahoma,Arial,sans-serif';
-      box.innerHTML = '<div style="width:132px;height:118px;flex:0 0 132px;background:#e2e8f0;overflow:hidden"><img id="shNImg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>' +
-        '<div style="padding:10px 10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1">' +
+      box.innerHTML = '<div style="width:120px;flex:0 0 120px;background:#e2e8f0;overflow:hidden;align-self:stretch;min-height:120px"><img id="shNImg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>' +
+        '<div style="padding:10px 10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1;gap:6px">' +
           '<div style="min-width:0">' +
-            '<div id="shNT" style="font-size:13px;font-weight:900;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical"></div>' +
+            '<div id="shNT" style="font-size:13px;font-weight:900;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical"></div>' +
             '<div id="shNM" style="font-size:11px;color:#475569;font-weight:700;margin-top:2px"></div>' +
-            '<div id="shNP" style="font-size:14px;font-weight:900;color:#0f766e;margin:4px 0 6px"></div>' +
           '</div>' +
-          '<div style="display:flex;gap:8px;align-items:center">' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<div id="shNP" style="font-size:14px;font-weight:900;color:#0f766e;white-space:nowrap;margin-inline-end:auto"></div>' +
             '<button id="shNB" style="background:#0b1729;color:#e6c36a;font-weight:900;font-size:12px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">شوف الإعلان</button>' +
             '<button id="shNX" style="background:#f1f5f9;color:#334155;font-weight:900;font-size:15px;border:0;border-radius:10px;padding:6px 12px;cursor:pointer">×</button>' +
           '</div>' +
