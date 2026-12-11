@@ -42,6 +42,7 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;max-width:100%}
 .tw table{min-width:520px}
 #ucalc,#ucalc b,#ucalc span{color:var(--ink)}
+@media(max-width:520px){.hide-sm{display:none}}
 body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
 .tw table th,.tw table td{white-space:nowrap}
 /* ===== سبْلاش الدخلة ===== */
@@ -565,10 +566,10 @@ function body(){
       <tr><th>الاسم</th><th>النهاردة</th><th>إمبارح</th><th>آخر ٧ أيام</th></tr>
       ${USG.map(x=>`<tr><td>${e(x.name)}</td><td>${hm(x.today_seconds)}</td><td>${hm(x.yesterday_seconds)}</td><td>${hm(x.week_seconds)}</td></tr>`).join('')}
       </table></div><div class="muted" style="margin-top:8px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً (كل ٣٠ ثانية وهو شغال).</div></div>`:'';
-    return m+usage+`<div class="card"><div class="tw" style="overflow-x:auto"><table style="min-width:660px"><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>المستخدم</th><th>إجراءات</th></tr>
+    return m+usage+`<div class="card"><div class="tw" style="overflow-x:auto"><table style="min-width:540px"><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th class="hide-sm">المستخدم</th><th>إجراءات</th></tr>
     ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
      <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
-     <td class="muted">${e(x.username)}</td>
+     <td class="muted hide-sm">${e(x.username)}</td>
      <td>${x.role==='admin'?'':`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}${x.role==='sales'?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button><button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div></div>
     ${adm?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
      <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
