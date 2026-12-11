@@ -40,8 +40,10 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get_stage' && d && d.zo) { pmShababAdd(d.zo); } if (fn === 'prem_map_get_stage' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
       .then(function (v) { _clr(); return v; }, function (e) {
         _clr();
-        if (e && (e.code || e.code === 'SESSION_LOST')) throw e;
+        /* v431: DOMException بتاعة الإلغاء عندها code رقمي (20) — كان بيتقرا كأنه خطأ سيرفر فمفيش إعادة محاولة
+           والرسالة تطلع «signal is aborted without reason» بدل مهلة. بنشوف الاسم الأول. */
         if (e && e.name === 'AbortError') { var t1 = new Error('السيرفر اتأخر في الرد'); t1.code = 'TIMEOUT'; throw t1; }
+        if (e && (e.code || e.code === 'SESSION_LOST')) throw e;
         var t2 = new Error('تعذّر الاتصال بالسيرفر'); t2.code = 'NETWORK'; throw t2;
       });
   }
@@ -654,7 +656,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     pmReg(window.premMap);
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
-    var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get_stage', { p_token: tok }, 10000, 2).then(function (D) { PM_STAGE_D = D; return D; });
+    var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get_stage', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; });
     _pmD.then(function (D) { mapInit(D, flt); }).catch(function (e) {
       if (e.code === 'SUB_EXPIRED') { out(e.message); return; }
       var host = document.getElementById('premBody');
