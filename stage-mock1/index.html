@@ -3247,7 +3247,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
 
-    function cloudReadTable(tok) { /* ستيدج: القراءة من نسخة معزولة app_kv_stage — ممنوع أي كتابة على app_kv الحقيقي */ return (tok || !CLOUD_STRICT) ? 'app_kv_stage' : 'public_kv'; }
+    function cloudReadTable(tok) { /* ستيدج: القراءة من نسخة معزولة app_kv_stage — ممنوع أي كتابة على app_kv الحقيقي */ return tok ? 'app_kv_stage' : 'public_kv_stage'; }
     function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
     function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
     async function submitCloudLogin() {
