@@ -871,6 +871,15 @@ draw(); } catch (e) { } };
       }
     } catch (eNG) { }
     premBar(); var cv = document.getElementById('mC'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    /* v449 (ستيج بس): زرار تشخيص مؤقت لعرض خطوط الكاد لوحدها — يتشال بعد التحقق */
+    try {
+      if (!document.getElementById('cadOnlyBtn')) {
+        var _cb = document.createElement('button'); _cb.id = 'cadOnlyBtn'; _cb.type = 'button'; _cb.textContent = 'خطوط الكاد فقط';
+        _cb.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:9;background:#0b1729;color:#8ec2ff;border:1px solid #8ec2ff66;border-radius:10px;padding:6px 10px;font:800 11px Cairo,Tahoma,sans-serif;cursor:pointer';
+        _cb.onclick = function () { window.__cadOnly = !window.__cadOnly; _cb.style.background = window.__cadOnly ? '#1e3a5f' : '#0b1729'; try { draw(); } catch (e) { } };
+        var _mw = document.getElementById('mWrap'); if (_mw) _mw.appendChild(_cb);
+      }
+    } catch (eB) { }
     var v = { x: 0, y: 0, s: 1 }, sel = null, spotZ = null, ptr = {}, pinch = null, drag = null, moved = false;
     /* v444: الكاميرا بتتقرأ من المتغير الحقيقي للخريطة، وأي حد يقراها بياخد آخر قيمة محسوبة */
     try { window.__pmGetView = function () { return { x: v.x, y: v.y, s: v.s }; }; } catch (eV) { }
@@ -963,6 +972,10 @@ draw(); } catch (e) { } };
       pts.forEach(function (q) { var p = toS(q.m); if (spotZ) ctx.globalAlpha = plotMode ? 0.1 : 0.22; ctx.fillStyle = '#fff'; ctx.strokeStyle = q.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); ctx.stroke(); });
       ctx.globalAlpha = 1;
       if (areaMode) { ctx.save(); ctx.fillStyle = 'rgba(3,8,17,0.70)'; ctx.fillRect(0, 0, z[0], z[1]); ctx.restore(); ZZ.forEach(function (zz) { if (zz.n.indexOf(spotZ + ' - قطعة ') !== 0) return; ctx.save(); ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }); areas.forEach(function (a) { if (a.name !== spotZ || litAreas[a.name]) return; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.5, Math.min(6, v.s * 6)), 0, 7); ctx.fillStyle = a.c; ctx.globalAlpha = 1; ctx.fill(); }); }); ctx.globalAlpha = 1; }
+      (function () { /* staging v63: تظليل بصمة العمارة من الكاد (مساحة الكاد) للمناطق اللي بصماتها متطابقة 1:1 */
+        var FPz = (D && D.fp) || {}; for (var nm in FPz) { if (!divOK(nm)) continue; if (spotZ && nm !== spotZ) continue; if (!spotZ && v.s < 0.5) continue; var o = FPz[nm]; for (var k in o) { var pl = o[k], hot = !!(sel && sel.area === nm && String(sel.num) === k.split('~')[0] && (k.indexOf('~') < 0 && !(o[k + '~2']) ? true : (function () { var c = false, j2, i2; for (i2 = 0, j2 = pl.length - 1; i2 < pl.length; j2 = i2++) { if ((pl[i2][0] > sel.lat) !== (pl[j2][0] > sel.lat) && sel.lon < (pl[j2][1] - pl[i2][1]) * (sel.lat - pl[i2][0]) / (pl[j2][0] - pl[i2][0]) + pl[i2][1]) c = !c; } return c; })())); ctx.beginPath(); pl.forEach(function (q, i) { var p = toS(px(q[0], q[1])); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = hot ? 'rgba(230,195,106,0.8)' : 'rgba(230,195,106,0.28)'; ctx.fill(); ctx.strokeStyle = hot ? '#ffffff' : 'rgba(230,195,106,0.8)'; ctx.lineWidth = hot ? 2.5 : 1; ctx.stroke(); } }
+      })();
+      /* v449: خطوط الكاد بترسم بعد البصمات عشان تبان فوقها مش تحتها */
       /* v26 CAD linework (dim) + plot numbers + lit registered polygons */
       (function () {
         if (!window.SPMapGet) return;
@@ -982,7 +995,7 @@ draw(); } catch (e) { } };
         }
         var k, ch;
         if (v.s > 0.10) {
-          ctx.save(); ctx.strokeStyle = 'rgba(30,64,120,0.85)'; ctx.lineWidth = Math.max(1.2, Math.min(3.2, v.s * 1.1)); ctx.lineJoin = 'round'; /* v446 (اختيار المالك ١١ ديسمبر): كحلي غامق بدل الأبيض الشفاف — كان بيدوب في الرمل — والسماكة تكبر مع الزوم */
+          ctx.save(); ctx.strokeStyle = 'rgba(24,52,104,0.95)'; ctx.lineWidth = Math.max(1.8, Math.min(4, v.s * 1.4)); ctx.lineJoin = 'round'; /* v446 (اختيار المالك ١١ ديسمبر): كحلي غامق بدل الأبيض الشفاف — كان بيدوب في الرمل — والسماكة تكبر مع الزوم */
           for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { if (pl.bb) { var bb = pl.bb, cs = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (var q = 0; q < 4; q++) { var pc = toS([(cad2lat(cs[q][0], cs[q][1]) - lon0) * kx, -(cad2lon(cs[q][0], cs[q][1]) - lat0) * ky]); if (pc[0] < mnx) mnx = pc[0]; if (pc[0] > mxx) mxx = pc[0]; if (pc[1] < mny) mny = pc[1]; if (pc[1] > mxy) mxy = pc[1]; } if (mxx < -30 || mxy < -30 || mnx > z[0] + 30 || mny > z[1] + 30) return; } ctx.beginPath(); var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lat(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lon(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) ctx.stroke(); }); }
           ctx.restore();
         }
@@ -994,8 +1007,22 @@ draw(); } catch (e) { } };
         if (litAll) for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lat(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lon(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
         ctx.restore();
       })();
-      (function () { /* staging v63: تظليل بصمة العمارة من الكاد (مساحة الكاد) للمناطق اللي بصماتها متطابقة 1:1 */
-        var FPz = (D && D.fp) || {}; for (var nm in FPz) { if (!divOK(nm)) continue; if (spotZ && nm !== spotZ) continue; if (!spotZ && v.s < 0.5) continue; var o = FPz[nm]; for (var k in o) { var pl = o[k], hot = !!(sel && sel.area === nm && String(sel.num) === k.split('~')[0] && (k.indexOf('~') < 0 && !(o[k + '~2']) ? true : (function () { var c = false, j2, i2; for (i2 = 0, j2 = pl.length - 1; i2 < pl.length; j2 = i2++) { if ((pl[i2][0] > sel.lat) !== (pl[j2][0] > sel.lat) && sel.lon < (pl[j2][1] - pl[i2][1]) * (sel.lat - pl[i2][0]) / (pl[j2][0] - pl[i2][0]) + pl[i2][1]) c = !c; } return c; })())); ctx.beginPath(); pl.forEach(function (q, i) { var p = toS(px(q[0], q[1])); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = hot ? 'rgba(230,195,106,0.8)' : 'rgba(230,195,106,0.28)'; ctx.fill(); ctx.strokeStyle = hot ? '#ffffff' : 'rgba(230,195,106,0.8)'; ctx.lineWidth = hot ? 2.5 : 1; ctx.stroke(); } }
+      /* v449: وضع تشخيص مؤقت (ستيج بس) — يعرض خطوط الكاد لوحدها فوق خلفية غامقة */
+      if (window.__cadOnly) (function () {
+        try {
+          ctx.save(); ctx.fillStyle = 'rgba(6,12,22,0.90)'; ctx.fillRect(0, 0, z[0], z[1]);
+          ctx.strokeStyle = '#8ec2ff'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+          for (var _k in cadChunks) { var _ch = cadChunks[_k]; _ch.f.forEach(function (pl) {
+            ctx.beginPath(); var vis = false;
+            for (var i = 0; i < pl.length; i += 2) {
+              var p = toS([(cad2lat(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lon(pl[i], pl[i + 1]) - lat0) * ky]);
+              if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+              if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true;
+            }
+            if (vis) ctx.stroke();
+          }); }
+          ctx.restore();
+        } catch (eC) { }
       })();
       if (plotMode) { var hasZ = false; ZZ.forEach(function (zz) { if (zz.n === spotZ) hasZ = true; }); if (!hasZ && !((D && D.fp) && D.fp[spotZ])) { var _sa = areas.find(function (a) { return a.name === spotZ; }); if (_sa) { var hp = pmHull(_sa.m); ctx.save(); ctx.beginPath(); hp.forEach(function (m, i) { var pp = toS(m); if (i) ctx.lineTo(pp[0], pp[1]); else ctx.moveTo(pp[0], pp[1]); }); ctx.closePath(); ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 16; ctx.fillStyle = 'rgba(230,195,106,0.10)'; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); } } }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; var boxes = [];
