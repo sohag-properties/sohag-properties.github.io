@@ -283,6 +283,7 @@ body.dropopen #dropmenu{display:grid}
 @media (pointer:coarse){ #dropmenu button:active{background:rgba(255,255,255,.18)} }
 body.dropopen{overflow:hidden;touch-action:none}
 
+.nrow .nndel{background:transparent;color:#b3261e;border:1px solid rgba(179,38,30,.35);border-radius:9px;width:28px;height:28px;padding:0;font-size:16px;line-height:1;flex:0 0 28px;align-self:center}
 /* ===== سكيليتون التحميل: مفيش شاشة بيضا ===== */
 .sk{padding:2px}
 .sk .skc{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(16,24,52,.06)}
@@ -296,7 +297,7 @@ body.dark .sk .skl{background:linear-gradient(90deg,#1b2340 25%,#243055 37%,#1b2
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0005Z-3colgrid">
+<meta name="aman-build" content="20261212T0012Z-notifdel">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1448,14 +1449,19 @@ function notifsPage(r){
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
-  return compose+`<div class="card"><b>الإشعارات</b>
+  return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>الإشعارات</b>${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">×</button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
+async function notifRefresh(){ try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){} render(); }
+function notifDelOne(id){ amModal('<h3>حذف الإشعار</h3><p>هيتشال من قايمة إشعاراتك بس — الطلب أو الرسالة الأصلية مش هتتأثر خالص.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(['+id+'])">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
+function notifDelAll(){ amModal('<h3>حذف كل الإشعارات</h3><p>كل الإشعارات هتتشال من قايمتك بس. الطلبات والرسائل الأصلية مش هتتأثر.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(null)">حذف الكل</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
+async function notifDelDo(ids){ try{ const r=await api('aman_crm_notif_del',{p_token:tok,p_ids:ids}); flash('اتحذف '+num(r||0)+' إشعار'); await notifRefresh(); }catch(err){ flash(err.message||'مقدرناش نحذف',true); } }
 function notifOpen(id,route){
   markNotif(id);
   if(!route) return;
