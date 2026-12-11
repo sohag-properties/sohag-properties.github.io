@@ -286,7 +286,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T213734Z-9c88dff">
+<meta name="aman-build" content="20261211T220559Z-480ee26">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -651,7 +651,7 @@ async function botSend(){
   const t=val('botm'); if(!t) return;
   BOTMS.push({me:true,t:t}); render();
   const l=$('#botlog'); if(l) l.scrollTop=l.scrollHeight;
-  try{ const r=await api('aman_crm_bot_ask',{p_sess:botSess(),p_msg:t}); BOTMS.push({me:false,t:r.reply||'—'}); }
+  try{ const r=await api('aman_crm_bot_ask',{p_sess:botSess(),p_msg:t,p_token:(tok||null)}); BOTMS.push({me:false,t:r.reply||'—'}); }
   catch(e){ BOTMS.push({me:false,t:'مش قادر أرد دلوقتي — جرّب تاني.'}); }
   render(); const l2=$('#botlog'); if(l2) l2.scrollTop=l2.scrollHeight;
 }
