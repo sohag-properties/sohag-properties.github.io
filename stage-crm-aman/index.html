@@ -379,6 +379,7 @@ async function checkFresh(){
   }catch(e){}
 }
 async function boot(){
+  startDigitsGuard();
   await checkFresh();
   try{ HIDDEN=await api('aman_crm_hidden_sections')||[]; }catch(e){ HIDDEN=[]; }
   applyBrand();
@@ -2014,6 +2015,25 @@ const VCACHE={};
 function skeletonHTML(){ return '<div class="sk">'+'<div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div>'.repeat(3)+'</div>'; }
 function loadCard(){ return '<div class="sk"><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div><div class="skc"><div class="skl m"></div><div class="skl l"></div></div></div>'; }
 /* تحويل أي رقم عربي-هندي (٠١٢) لرقم غربي في أي نص معروض */
+/* مراقب عام: أي نص جديد فيه أرقام عربية-هندية يتحول لغربي فورًا */
+function startDigitsGuard(){
+  try{
+    if(window.__digGuard) return; window.__digGuard=1;
+    const re=/[\u0660-\u0669\u06F0-\u06F9]/;
+    const fix=function(node){ try{ if(node&&node.nodeValue&&re.test(node.nodeValue)) node.nodeValue=ar2en(node.nodeValue); }catch(e){} };
+    const obs=new MutationObserver(function(muts){
+      for(const m of muts){
+        if(m.type==='characterData'){ fix(m.target); continue; }
+        for(const n of m.addedNodes||[]){
+          if(n.nodeType===3) fix(n);
+          else if(n.nodeType===1){ try{ enDigitsIn(n); }catch(e){} }
+        }
+      }
+    });
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+    enDigitsIn(document.body);
+  }catch(e){}
+}
 function enDigitsIn(root){
   try{
     const re=/[\u0660-\u0669\u06F0-\u06F9]/;
@@ -2038,7 +2058,7 @@ function render(){
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
-  enDigitsIn(app); }
+  enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
