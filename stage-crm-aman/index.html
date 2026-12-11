@@ -45,6 +45,14 @@ body.dark .foot{background:#0d1533;color:#c3cae2}
 @media(max-width:520px){.hide-sm{display:none}}
 body.dark b,body.dark strong{color:#eef1fb}
 body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
+.amov{position:fixed;inset:0;z-index:9998;background:rgba(6,10,25,.62);display:flex;align-items:center;justify-content:center;padding:22px}
+.amcard{background:var(--card);color:var(--ink);border-radius:18px;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);padding:22px 20px;width:100%;max-width:360px;text-align:center}
+.amcard h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
+.amcard p{margin:0 0 18px;font-size:13.5px;line-height:1.85;color:var(--mut)}
+.amrow{display:flex;gap:10px;justify-content:center}
+.amrow button{flex:1;padding:11px 14px;font-size:14px}
+body.dark .amcard h3{color:var(--gold2)}
+body.dark .amcard{background:#141b36;color:#e9ecf7}
 .dtl{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* ===== الوضع الليلي: تغطية كاملة (١١-١٢-٢٠٢٦) ===== */
 html{background:var(--bg)}
@@ -254,7 +262,7 @@ main{padding-bottom:88px !important}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="2026-12-11T2235">
+<meta name="aman-build" content="20261211T203400Z-39a4671">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -337,7 +345,10 @@ async function boot(){
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
   render();
 }
-function logout(){ if(!confirm('تحب تسجّل خروج من أمان؟\nهترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.')) return; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
+function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
+function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
+function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function navToggle(){ document.body.classList.toggle('navopen'); }
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}
@@ -430,7 +441,7 @@ function header(){
     return `<div class="ngrp"><span class="ngl">${g[0]}</span>`+items.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')+`</div>`;
   }).join('')}
   <span class="nsep"></span>
-  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
+  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="askLogout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
 }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
