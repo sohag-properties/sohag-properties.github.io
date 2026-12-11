@@ -337,7 +337,7 @@ async function boot(){
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
   render();
 }
-function logout(){ tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function logout(){ if(!confirm('تحب تسجّل خروج من أمان؟\nهترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.')) return; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function navToggle(){ document.body.classList.toggle('navopen'); }
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}

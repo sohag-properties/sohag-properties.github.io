@@ -100,11 +100,11 @@ public class MainActivity extends Activity {
   private void askExit() {
     try {
       new android.app.AlertDialog.Builder(this)
-          .setMessage("تخرج من أمان؟")
-          .setPositiveButton("خروج", new android.content.DialogInterface.OnClickListener() {
+          .setMessage("تحب تقفل أمان؟")
+          .setPositiveButton("قفل التطبيق", new android.content.DialogInterface.OnClickListener() {
             public void onClick(android.content.DialogInterface d, int w) { moveTaskToBack(true); }
           })
-          .setNegativeButton("إلغاء", null)
+          .setNegativeButton("رجوع", null)
           .show();
     } catch (Exception e) { moveTaskToBack(true); }
   }
