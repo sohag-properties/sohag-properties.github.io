@@ -227,6 +227,7 @@ ul{padding-right:18px;margin:8px 0}
  #navbtn{display:inline-flex}
  nav{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:80vh;overflow-y:auto;
      flex-direction:column;align-items:stretch;gap:14px;background:#0e1630;padding:16px 14px calc(96px + env(safe-area-inset-bottom));
+     overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
      border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.55);z-index:60;flex-wrap:nowrap}
  body.navopen nav{display:flex}
  nav .ngrp{flex-direction:column;align-items:stretch;gap:7px;border-inline-start:0;padding-inline-start:0}
@@ -235,6 +236,8 @@ ul{padding-right:18px;margin:8px 0}
  nav button{width:100%;justify-content:flex-start;padding:10px 12px;font-size:14px;background:rgba(255,255,255,.08)}
  #navmask{display:none;position:fixed;inset:0;background:rgba(6,10,25,.55);z-index:55}
  body.navopen #navmask{display:block}
+ body.navopen{overflow:hidden;touch-action:none}
+ body.navopen nav{touch-action:pan-y}
  nav{flex-wrap:nowrap;overflow-x:hidden;justify-content:flex-start}
  nav button{padding:6px 9px;font-size:11.5px}
  nav button svg{width:14px;height:14px}
@@ -269,7 +272,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T210725Z-21c87aa">
+<meta name="aman-build" content="20261211T211554Z-1d9729d">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1763,22 +1766,36 @@ function bottomBar(){
     <button class="${view==='chat'?'':'alt'}" onclick="go('${D?"chat":"login"}')">${ICONS.chat}<span>الشات</span>${un}</button>
     <button class="${view==='bot'?'':'alt'}" onclick="go('bot')">${ICONS.assist}<span>اسأل أمان</span></button></div>`;
 }
-function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
+function render(){
+  const navOpen=document.body.classList.contains('navopen');
+  const navOld=navOpen?document.querySelector('nav'):null;
+  const navTop=navOld?navOld.scrollTop:0;
+  $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
+  if(navOpen){ const nv=document.querySelector('nav'); if(nv) nv.scrollTop=navTop; }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
-    if(nb.unread>before){ notifPing(); render(); }
+    if(nb.unread>before){ notifPing(); if(!document.body.classList.contains('navopen')) render(); else updateUnread(); }
   }catch(e){}
   if(D&&D.me.role!=='broker'){
-    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); if(view==='appts') render(); }catch(e){}
+    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); if(view==='appts'&&!document.body.classList.contains('navopen')) render(); }catch(e){}
   }
   if(view==='chat'){
     try{ TH=await api('aman_crm_threads',{p_token:tok}); if(CHAT){ await chatLoad(); } render(); }catch(e){}
   } }
 /* بول متكيّف: ١٠ ثواني والشاشة مفتوحة، ٤٥ ثانية في الخلفية (الاحتياطي لحد ما Realtime يشتغل) */
 let POLLT=null;
+/* تحديث رقم الإشعارات بس — من غير إعادة رسم القائمة */
+function updateUnread(){
+  try{
+    const n=(NB&&NB.unread)||0;
+    document.querySelectorAll('.nb').forEach(function(el){ el.textContent=n; });
+    const navBtn=[...document.querySelectorAll('nav button')].find(b=>b.innerText.indexOf('الإشعارات')>=0);
+    if(navBtn){ let b=navBtn.querySelector('.nb'); if(!b){ b=document.createElement('span'); b.className='nb'; navBtn.appendChild(b); } b.textContent=n; }
+  }catch(e){}
+}
 function pollSchedule(){ try{ clearTimeout(POLLT); }catch(e){}
   const d=(document.visibilityState==='visible')?10000:45000;
   POLLT=setTimeout(async function(){ try{ await pollTick(); }catch(e){} pollSchedule(); }, d); }
