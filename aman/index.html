@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>شركة أمان للتطوير العقاري</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --navy:#0b1550;--navy2:#141e5c;--navy3:#1d2a78;--gold:#d79f14;--gold2:#f0c14b;
+ --bg:#f6f4ee;--card:#ffffff;--ink:#12172b;--mut:#6b7080;--line:#e7e3d8;
+ --sh:0 10px 30px rgba(11,21,80,.10);--sh2:0 18px 45px rgba(11,21,80,.18);
+}
+body.dark{--bg:#0a1024;--card:#141b36;--ink:#e9ecf7;--mut:#9aa3bf;--line:#27304f;
+ --sh:0 10px 30px rgba(0,0,0,.45);--sh2:0 18px 45px rgba(0,0,0,.55)}
+body.dark .ubadge,body.dark .sp-item{background:#141b36;border-color:rgba(255,255,255,.12);color:#e9ecf7}
+body.dark input,body.dark select,body.dark textarea{background:#0f1730;color:var(--ink);border-color:var(--line)}
+body.dark button.alt{background:#1e2749;color:var(--ink)}
+body.dark .gal img,body.dark .unit .uimg{background:#1c2544}
+body.dark .card{border-color:rgba(255,255,255,.07)}
+body.dark .demo{background:#3a2c05;color:#ffdf8a}
+body.dark .note{border-inline-start-color:var(--gold)}
+body.dark table th{color:var(--mut)}
+body.dark .pcard,body.dark .kpi div,body.dark .note,body.dark .unit{background:#141b36;border-color:rgba(255,255,255,.08);color:var(--ink)}
+body.dark .pcard .bd p{color:#b9c0d8}
+body.dark .pcard .bd b,body.dark .pcard h3,body.dark .pcard h4,body.dark .card h3,body.dark .card h4{color:#e9ecf7}
+body.dark .pcard .bd p,body.dark .card p{color:#b9c0d8}
+body.dark .pcard .ph .st{background:rgba(0,0,0,.75)}
+body.dark .msg{background:#2b2411;border-color:#4a3d14;color:#f2dda0}
+body.dark .msg.err{background:#3a1614;border-color:#6b2a24;color:#ffb4ab}
+body.dark .stat-strip span{background:#1c2544;color:#c3cae2}
+body.dark .foot{background:#0d1533;color:#c3cae2}
+.nb{background:#c0392b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;margin-inline-start:5px}
+.nrow{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.nrow:last-child{border-bottom:0}
+.nrow .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);margin-top:7px;flex:0 0 auto}
+.nrow.read .dot{background:#c9cbd4}
+.nrow b{display:block;font-size:14px}
+.nrow .t{font-size:11.5px;color:var(--mut)}
+.nrow .bd{font-size:13px;color:var(--mut);margin-top:2px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;max-width:100%}
+.tw table{min-width:520px}
+#ucalc,#ucalc b,#ucalc span{color:var(--ink)}
+@media(max-width:520px){.hide-sm{display:none}}
+body.dark b,body.dark strong{color:#eef1fb}
+body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
+.tw table th,.tw table td{white-space:nowrap}
+/* ===== سبْلاش الدخلة ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;color:#fff;
+ background:radial-gradient(circle at 50% 32%,#1a2668 0%,#0a1130 62%,#060b22 100%);transition:opacity .55s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .in{display:grid;justify-items:center;gap:10px;padding:24px}
+#splash .lg{width:min(78vw,320px);height:auto;display:block;object-fit:contain;border-radius:16px;background:#fff;padding:7px;box-shadow:0 0 0 0 rgba(215,159,20,.45);
+ animation:spPulse 1.9s ease-in-out infinite}
+@keyframes spPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(215,159,20,.45)}50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(215,159,20,0)}}
+#splash .nm{display:block;font-size:40px;font-weight:800;letter-spacing:0;word-spacing:0;margin-top:6px;
+ font-family:"Cairo","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+ opacity:0;transform:translateY(14px) scale(.96);animation:spLetter .8s cubic-bezier(.22,1,.36,1) .3s forwards}
+@keyframes spLetter{to{opacity:1;transform:none}}
+#splash .sb{color:#d9ddf0;font-size:14px;letter-spacing:0;opacity:0;animation:spFade .9s .75s ease forwards}
+#splash .gl{height:3px;width:150px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);
+ opacity:0;animation:spFade .9s .9s ease forwards}
+#splash .bt{margin-top:14px;opacity:0;animation:spFade .8s 1.1s ease forwards}
+#splash .bt button{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;padding:12px 34px;font-size:16px;border-radius:14px}
+@keyframes spFade{to{opacity:1}}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--navy);text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(215,159,20,.35)}50%{box-shadow:0 0 0 12px rgba(215,159,20,0)}}
+.rv{animation:up .6s cubic-bezier(.22,1,.36,1) both}
+.rv:nth-child(2){animation-delay:.07s}.rv:nth-child(3){animation-delay:.14s}.rv:nth-child(4){animation-delay:.21s}
+.rv:nth-child(5){animation-delay:.28s}.rv:nth-child(6){animation-delay:.35s}
+header{background:linear-gradient(180deg,rgba(11,21,80,.97),rgba(11,21,80,.93));backdrop-filter:blur(10px);color:#fff;
+ padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;
+ box-shadow:0 6px 24px rgba(11,21,80,.18)}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:0}
+.brand img{height:40px;width:auto;object-fit:contain;border-radius:9px;background:#fff;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand small{font-weight:400;font-size:12px;opacity:.8}
+.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;opacity:.06}
+.wm img{width:min(68vmin,500px);height:auto;border-radius:20px}
+main{position:relative;z-index:1}
+.lgwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.lgwrap img{width:min(74vw,300px);height:auto;display:block;object-fit:contain;border-radius:14px;background:#fff;padding:6px;box-shadow:0 10px 26px rgba(11,21,80,.16)}
+.ubadge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(11,21,80,.12);border-radius:12px;padding:5px 10px;box-shadow:0 4px 12px rgba(11,21,80,.07);font-size:12.5px;color:var(--navy)}
+.ubadge img{height:26px;width:auto;border-radius:6px}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal img{width:100%;height:110px;object-fit:cover;border-radius:10px;background:#eee}
+.hero-img{width:100%;max-height:230px;object-fit:cover;border-radius:14px}
+.split{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sp-item{background:#fff;border:1px solid rgba(11,21,80,.1);border-radius:12px;padding:10px;font-size:13px}
+.unit .uimg{width:100%;height:88px;object-fit:cover;border-radius:9px;margin-bottom:6px;background:#eee}
+.locrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+nav{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;max-width:100%;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+nav button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+button,.btn{background:var(--navy);color:#fff;border:0;border-radius:11px;padding:9px 14px;cursor:pointer;font-size:14px;font-family:inherit;
+ font-weight:600;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(11,21,80,.18)}
+nav button{background:rgba(255,255,255,.10);font-weight:500}
+nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;box-shadow:0 6px 16px rgba(215,159,20,.35)}
+button.alt{background:#efece2;color:var(--ink)}
+button.ok{background:#1f9d5b}button.no{background:#c0392b}
+button.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
+main{max-width:1120px;margin:auto;padding:18px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:16px;border:1px solid rgba(11,21,80,.05)}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#eaf3ee;color:#1c7a4f;font-weight:600;white-space:nowrap}
+.tag.w{background:#fdf3dd;color:#8a5c00}.tag.n{background:#eef0f6;color:#4b5169}.tag.r{background:#fdeceb;color:#a3271b}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;margin:4px 0 10px;font-size:14px;
+ font-family:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(215,159,20,.16)}
+label{font-size:13px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mut);font-weight:700;font-size:12.5px;letter-spacing:.2px}
+table tr:hover td{background:rgba(11,21,80,.025)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut);font-size:13px}
+.msg{padding:11px 14px;border-radius:12px;background:#fdf3dd;margin-bottom:12px;border:1px solid #f0dfae}
+.msg.err{background:#fdeceb;color:#a3271b;border-color:#f6cfcb}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi div{background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold)}
+.kpi b{display:block;font-size:20px;margin-top:5px;color:var(--navy);font-weight:800}
+.demo{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#241a00;padding:6px 16px;font-size:12.5px;text-align:center;font-weight:700}
+.login{max-width:410px;margin:4vh auto}
+ul{padding-right:18px;margin:8px 0}
+.hero{position:relative;overflow:hidden;border-radius:24px;margin-bottom:26px;color:#fff;
+ background:radial-gradient(90% 120% at 100% 0%,rgba(215,159,20,.20),transparent 55%),radial-gradient(120% 130% at 80% 0%,var(--navy3),var(--navy) 55%,#070d33 100%);box-shadow:var(--sh2)}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;
+ mask-image:linear-gradient(90deg,transparent,#000 55%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.hero .in{position:relative;padding:34px 28px 30px;display:grid;gap:12px;max-width:720px}
+.hero .lw{display:inline-flex;align-items:center;gap:10px}
+.hero .lw img{height:64px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 10px 26px rgba(0,0,0,.35);animation:floaty 6.5s ease-in-out infinite}
+.hero h1{margin:2px 0 0;font-size:31px;font-weight:800;line-height:1.25}
+.hero .tg{color:var(--gold2);font-weight:700;font-size:15px}
+.hero p{margin:0;max-width:620px;line-height:1.85;font-size:14.5px;color:#e7e9f5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chips span{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:12.5px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hero .cta .btn{padding:11px 18px;border-radius:12px;font-weight:700}
+.hero .cta .wa{background:linear-gradient(180deg,#34d27a,#1faa5c);color:#04240f;animation:pulseGold 3.4s ease-in-out infinite}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px 14px}
+.sec-h h2{margin:0;font-size:21px;font-weight:800;color:var(--navy)}
+.sec-h span{color:var(--mut);font-size:13px}
+.pcard{position:relative;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh);border:1px solid rgba(11,21,80,.05);
+ transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s;display:flex;flex-direction:column}
+.pcard:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
+.pcard .ph{position:relative;height:172px;overflow:hidden;background:#e9e6dc}
+.pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.pcard:hover .ph img{transform:scale(1.07)}
+.pcard .ph .st{position:absolute;top:10px;right:10px;background:rgba(11,21,80,.88);color:#fff;font-size:12px;padding:4px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.pcard .ph .st.gone{background:rgba(192,57,43,.9)}
+.pcard .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard .bd b{font-size:16.5px;color:var(--navy)}
+.pcard .bd .loc{color:var(--mut);font-size:12.5px}
+.pcard .bd p{margin:2px 0 0;font-size:13.5px;line-height:1.75;color:#3d4256}
+.pcard .bd .go{margin-top:auto;padding-top:10px}
+.pcard .bd .go .btn{width:100%;text-align:center;border-radius:12px}
+.foot{background:var(--navy);color:#cfd3e8;border-radius:20px;padding:20px;text-align:center;font-size:13px;margin-top:22px}
+.foot img{height:40px;border-radius:9px;background:#fff;padding:3px;margin-bottom:8px}
+.note{background:#fff;border:1px solid rgba(11,21,80,.10);border-radius:14px;padding:12px 14px;color:var(--mut);font-size:13px;box-shadow:0 4px 14px rgba(11,21,80,.06);border-inline-start:4px solid var(--gold)}
+/* وحدات المشاريع */
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.unit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(11,21,80,.06);transition:transform .2s,box-shadow .2s}
+.unit:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.unit .uh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.unit .no{font-weight:800;color:var(--navy);font-size:15px}
+.unit .meta{font-size:12.5px;color:var(--mut);line-height:1.7}
+.unit .pr{font-weight:700;color:var(--navy);font-size:13.5px;margin-top:4px}
+.unit .pr,.sp-item .pr,.kpi b{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+.unit .pr{font-size:12.5px;line-height:1.5}
+.stt{font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700;white-space:nowrap}
+.stt.available{background:#e8f6ee;color:#177a4a}
+.stt.reserved{background:#fff4d6;color:#8a5c00}
+.stt.sold{background:#e9edff;color:#2a3aa0}
+.stt.unavailable{background:#f1f1f1;color:#6b7080}
+.stat-strip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.stat-strip span{font-size:12px;padding:3px 9px;border-radius:999px;background:#f3f1e8;color:#4b5169}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pcard.click{cursor:pointer}
+@media(max-width:640px){
+ nav{flex-wrap:wrap;overflow-x:visible;gap:5px;justify-content:flex-start}
+ nav button{padding:6px 9px;font-size:11.5px}
+ nav button svg{width:14px;height:14px}
+ .kpi b{font-size:15.5px}
+ .kpi div{padding:11px}
+ .unit .pr{font-size:11.5px;letter-spacing:-.2px}
+ .sp-item{font-size:12px}
+ nav button{padding:7px 10px;font-size:12.5px}nav button svg{width:15px;height:15px}
+ .ugrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+ header{font-size:14px;padding:9px 12px}main{padding:12px 10px 34px}
+ .hero{border-radius:18px}.hero .in{padding:22px 18px}.hero h1{font-size:23px}
+ .grid{grid-template-columns:1fr;gap:14px}
+}
+/* الشريط السفلي: الشات + اسأل أمان */
+.botbar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;gap:10px;justify-content:center;align-items:center;
+  background:#fff;border-top:1px solid rgba(0,0,0,.10);padding:8px 12px;box-shadow:0 -6px 18px rgba(16,24,64,.08)}
+.botbar button{flex:1;max-width:240px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.botbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
+main{padding-bottom:88px !important}
+.welc-ov{position:fixed;inset:0;background:rgba(6,10,30,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.welc-card{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:5px solid var(--gold)}
+.welc-h{font-size:15px;color:var(--mut)}
+.welc-n{font-size:23px;font-weight:800;margin:6px 0 12px;color:var(--navy)}
+body.dark .welc-n{color:var(--gold2)}
+.welc-card p{font-size:14px;line-height:1.8;color:var(--ink);margin:0 0 18px}
+.welc-card button{background:var(--gold);color:#241a00;border:0;border-radius:10px;padding:11px 26px;font-weight:800;font-size:15px;cursor:pointer}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
+<div id="app"></div>
+<script>
+const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
+const $=s=>document.querySelector(s);
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n||0).toLocaleString('ar-EG');
+const cur=n=>num(n)+' ج.م';
+const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
+const val=id=>($('#'+id)||{}).value||'';
+const ROLE={admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',client:'عميل أمان'};
+/* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
+const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
+const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
+const ICONS={
+ dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ projects:'<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>',
+ resell:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
+ clients:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 20c0-2.4-1-4.5-2.6-5.6"/></svg>',
+ users:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.2-3.4 7.8-8 9-4.6-1.2-8-4.8-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+ team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 20c0-2.4-1-4.5-2.6-5.6"/></svg>',
+ finance:'<svg viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="6" rx="1"/><rect x="10.2" y="7" width="3.5" height="10" rx="1"/><rect x="15.5" y="4" width="3.5" height="13" rx="1"/></svg>',
+ daily:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 3v3M16 3v3M4 10h16M8.5 14h7M8.5 17.5h4.5"/></svg>',
+ notes:'<svg viewBox="0 0 24 24"><path d="M18 15.5V10a6 6 0 1 0-12 0v5.5L4 18h16l-2-2.5z"/><path d="M10 21h4"/></svg>',
+ public:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>'};
+const LEVEL={serious:'جاد',warm:'متردد',cold:'مش جاد'};
+async function api(fn,args){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  const t=await r.text();
+  if(!r.ok){let m=t;try{const j=JSON.parse(t);m=j.message||j.hint||t}catch(x){}throw new Error(m)}
+  return t?JSON.parse(t):null;
+}
+function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
+async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
+  if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); }
+  ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
+  try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
+  if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
+  try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
+  await loadResell();
+  try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
+  try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
+  try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
+  try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
+  try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
+  try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
+async function boot(){
+  applyBrand();
+  try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
+  await loadResell();
+  if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; } }
+  render();
+}
+function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
+function go(v){ view=v; msg=''; if(v==='att'){ loadAttBoard().then(render); } if(v==='myatt'){ loadAttMe().then(render); } render(); }
+function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
+async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
+  const ov=document.createElement('div'); ov.className='welc-ov';
+  ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
+  document.body.appendChild(ov); }catch(x){} }
+async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
+
+/* ===== الترويسة والقوايم ===== */
+ICONS.notifs='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+ICONS.assist='<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>';
+ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
+ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
+ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
+function header(){
+  const r=D?D.me.role:null;
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att']]
+    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att']]
+    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
+    :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
+    .concat([['الموقع','public']])):[];
+  return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
+  <nav>${L.map(x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')">${ICONS[x[1]]||''}<span>${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`).join('')}
+  <button onclick="themeToggle()" title="الوضع الليلي / النهاري">${document.body.classList.contains('dark')?'☀️ نهاري':'🌙 ليلي'}</button>${D?`<button onclick="pw()">تغيير كلمة المرور</button><button onclick="logout()">خروج (${e(D.me.name)})</button>`:`<button onclick="go('login')">دخول</button>`}</nav></header>`;
+}
+/* ===== الصفحة العامة ===== */
+function publicPage(){
+  const p=P||{};
+  if(PSECPUB==='__resell') return resellPage(p);
+  const wa=String(p.whatsapp||'').replace(/\D/g,'');
+  const ph=String(p.phone||'');
+  const pr=(p.projects||[]);
+  return `<div class="hero rv">
+   <div class="in">
+     <div class="lw"><img src="aman-logo.jpg" alt="أمان"><div><h1>${e(p.company||'شركة أمان للتطوير العقاري')}</h1>
+       <div class="tg">${e(p.tagline||'')}</div></div></div>
+     <p>${e(p.about||'')}</p>
+     <div class="chips">${(p.features||[]).map(f=>`<span>${e(f)}</span>`).join('')}</div>
+     <div class="cta">
+       <a class="btn" style="font-size:17px;padding:14px 26px" href="#" onclick="go('reg');return false">سجّل الآن في أمان</a>
+     </div>
+   </div></div>
+   ${(()=>{ const secs=(p.sections||[]); const cur=PSECPUB||(secs[0]&&secs[0].key);
+     return `<div class="toolbar" style="margin-bottom:6px">${secs.map(sc=>`<button class="${cur===sc.key?'':'alt'}" onclick="PSECPUB='${sc.key}';RSFORM=false;render()">${e(sc.name)}</button>`).join('')}
+       <button class="${cur==='__resell'?'':'alt'}" onclick="PSECPUB='__resell';RSFORM=false;render()">ريسيل</button></div>`; })()}
+   <div class="sec-h"><h2>${(()=>{const secs=(p.sections||[]);const cur=PSECPUB||(secs[0]&&secs[0].key);const f=pr.filter(x=>!cur||x.section===cur);return secs.length>1?e((secs.find(s=>s.key===cur)||{}).name||'مشروعاتنا'):'مشروعاتنا';})()}</h2><span>${num(pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
+   <div class="grid">${pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
+     <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
+       <span class="st ${Number(x.units)>0?'':'gone'}">${e(x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
+     <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
+       <p>${e(x.descr||'')}</p>
+       <div class="go"><a class="btn" href="#" onclick="openPub(${x.id});return false">تفاصيل المشروع</a></div>
+     </div></article>`).join('')||'<div class="card muted">لا توجد مشروعات منشورة</div>'}</div>
+   <div class="note" style="margin-top:16px">الأسعار وخطة الأقساط بيتم الاتفاق عليها بالتواصل مع السيلز على واتساب. البروكرات المسجلين بيشوفوا تفاصيل الوحدات والمساحات بعد موافقة الشركة.</div>
+   <div class="foot"><img src="aman-logo.jpg" alt="أمان"><div>${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')}</div><div style="margin-top:4px">${e(ph)}</div></div>`;
+}
+function pubProjPage(){
+  const d=PD;
+  if(!d) return '<div class="login"><div class="card muted">بيتحمّل…</div></div>';
+  const s=d.sales||{}, wa=waNum(s.phone);
+  const msgTxt='مهتم بمشروع '+d.name+(d.location?' — '+d.location:'');
+  const tl={'محل':'محلات','مكتب':'مكاتب','صيدلية':'صيدليات','سكني':'سكني','شقة':'شقق'};
+  const g={};(d.units||[]).forEach(x=>{const k=tl[x.type]||x.type||'غير محدد';(g[k]=g[k]||[]).push(x);});
+  const rows=Object.keys(g).map(k=>{const a=g[k],ar=a.map(x=>Number(x.area)||0).filter(Boolean);
+    const mn=ar.length?Math.min(...ar):0,mx=ar.length?Math.max(...ar):0;
+    return `<div class="sp-item"><b>${e(k)}</b><div class="muted">${num(a.length)} وحدة${ar.length?' · مساحات '+num(mn)+(mx!==mn?'–'+num(mx):'')+' م²':''}</div>
+      <div class="muted">متاح ${num(a.filter(x=>x.status==='available').length)} · محجوز ${num(a.filter(x=>x.status==='reserved').length)} · تم البيع ${num(a.filter(x=>x.status==='sold').length)}</div></div>`;}).join('');
+  const planImg=((d.units||[]).map(x=>x.img).filter(Boolean))[0]||'';
+  const TYP={'pharm':'تجاري (صيدلية)','محل':'تجاري (محل)','مكتب':'إداري (مكتب)','سكني':'سكني','شقة':'سكني (شقة)'};
+  const addr=d.location||'';
+  const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d.name||'')+' '+addr):'';
+  return `<div class="toolbar"><button class="alt" onclick="go('public')">رجوع للمشروعات</button></div>
+   <div class="card" style="padding:10px">${d.photo?`<img class="hero-img" src="${e(d.photo)}" alt="${e(d.name)}" loading="lazy">`:''}
+     <h2 style="margin:10px 0 4px;color:var(--navy)">${e(d.name)}</h2>
+     <div class="muted">${e(d.status||'')}${addr?' · '+e(addr):''}</div>
+     <p style="margin:8px 0 0">${e(d.descr||'')}</p>
+     ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
+   </div>
+   ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
+   ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(planImg)}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
+   <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
+   <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
+      <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]||''}</span></div>
+      <div class="meta"><b>النشاط:</b> ${e(TYP[x.type]||x.type||'غير محدد')}${x.area?`<br><b>المساحة:</b> ${num(x.area)} م²`:''}${x.pay_type?`<br><b>نظام الدفع:</b> ${x.pay_type==='install'?('تقسيط'+(x.years?' '+num(x.years)+' سنين':'')):'كاش'}`:''}</div></div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
+   <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
+     ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>
+   <div class="note">السعر وخطة الأقساط بالتواصل مع السيلز${s.name?' ('+e(s.name)+')':''} على واتساب.</div>
+   ${wa?`<div style="margin:14px 0 4px"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a></div>`:''}`;
+}
+function openPub(id){ view='pp'; PPID=id; PD=null; render(); api('aman_crm_public_project',{p_id:id}).then(d=>{PD=d;render();}).catch(err=>{flash(err.message,true);view='public';render();}); }
+let PD=null, PPID=null;
+
+function loginBox(){
+  return `<div class="login">${msgBox()}<div class="card"><div class="lgwrap"><img src="aman-logo.jpg" alt="شركة أمان للتطوير العقاري"></div><h3 style="margin-top:0;text-align:center">تسجيل الدخول</h3>
+   <label>اسم المستخدم</label><input id="u" autocomplete="username">
+   <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
+   <button style="width:100%" onclick="doLogin()">دخول</button>
+   <div class="muted" style="margin-top:10px;text-align:center">عميل جديد؟ <a href="#" onclick="REGT='client';go('reg');return false">سجّل كعميل</a> · بروكر جديد؟ <a href="#" onclick="REGT='broker';go('reg');return false">سجّل كبروكر</a> (الاثنين بانتظار موافقة الشركة)</div></div>
+   <div style="text-align:center"><a href="#" onclick="go('public');return false">رجوع لصفحة الشركة</a></div></div>`;
+}
+
+/* ===== دور عميل أمان ===== */
+
+/* ===== فرص استثمارية ===== */
+const OPK={commercial:'تجاري',residential:'سكني',admin:'إداري'};
+function oppCard(o,canOrder){
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
+    <b style="flex:1">${o.featured?'⭐ ':''}${e(o.title)}</b>
+    <span class="tag">${e(OPK[o.kind]||o.kind)}</span></div>
+   <div class="muted">${o.project?e(o.project):''}${o.location?(o.project?' · ':'')+e(o.location):''}</div>
+   ${o.img?`<div style="margin:8px 0"><img src="${e(o.img)}" alt="${e(o.title)}" loading="lazy" style="width:100%;border-radius:12px"></div>`:''}
+   <div class="kpi" style="margin-top:8px">
+     ${o.price?`<div><span class="muted">السعر</span><b>${cur(o.price)}</b></div>`:''}
+     ${o.area?`<div><span class="muted">المساحة</span><b>${num(o.area)} م²</b></div>`:''}
+     ${o.yield_pct!=null?`<div><span class="muted">العائد</span><b>${num(o.yield_pct)}%</b></div>`:''}
+   </div>
+   ${o.note?`<p style="margin:8px 0 0">${e(o.note)}</p>`:''}
+   ${canOrder?`<div class="row" style="margin-top:8px">
+     <button class="alt sm" onclick="oppFeature(${o.id},${o.featured?'false':'true'})">${o.featured?'شيله من المميز':'خليه مميز'}</button>
+     <input id="osrt${o.id}" type="number" value="${o.sort||0}" style="width:80px;margin:0" placeholder="ترتيب">
+     <button class="sm" onclick="oppSort(${o.id})">ترتيب</button>
+     <button class="no sm" onclick="oppDel(${o.id})">حذف</button></div>`:''}
+   ${(!canOrder&&(OPP&&OPP.can_edit))?`<div class="row" style="margin-top:8px"><button class="alt sm" onclick="oppEdit(${o.id})">تعديل</button></div>`:''}
+  </div>`;
+}
+function oppsPage(r){
+  const O=OPP||{items:[]}, items=O.items||[];
+  const form=O.can_edit?`<div class="card"><b id="opf">إضافة فرصة استثمارية</b><input type="hidden" id="oid" value="">
+   <label>العنوان</label><input id="ot">
+   <label>النوع</label><select id="ok"><option value="residential">سكني</option><option value="commercial">تجاري</option><option value="admin">إداري</option></select>
+   <label>المشروع (اختياري)</label><select id="opr"><option value="">بدون مشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+   <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
+   <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
+   <label>تفاصيل</label><textarea id="on" rows="2"></textarea>
+   <label>رابط صورة (اختياري)</label><input id="oi">
+   ${O.can_order?`<div class="row"><label style="margin:0;flex:1">مميزة (تظهر الأول)</label><input id="of" type="checkbox" style="width:auto;margin:0"></div>
+   <label>ترتيب العرض</label><input id="os" type="number" value="0">`:''}
+   <button onclick="oppSave()">حفظ الفرصة</button> <button class="alt" onclick="oppReset()">جديد</button>
+   <div class="muted" style="margin-top:8px">العائد بيتحدد من اللي بيضيف الفرصة. لو مفيش عائد، الكارت بيظهر من غير رقم. التمييز والترتيب للمدير ومدير المبيعات بس.</div></div>`:'';
+  return form+(items.length?items.map(o=>oppCard(o,O.can_order)).join(''):'<div class="card muted">مفيش فرص استثمارية معلنة لحد دلوقتي</div>');
+}
+async function oppSave(){
+  const r=await call('aman_crm_opp_save',{p_id:Number(val('oid'))||null,p_title:val('ot'),p_kind:val('ok'),
+    p_project_id:Number(val('opr'))||null,p_location:val('ol'),p_area:Number(val('oa'))||null,p_price:Number(val('op'))||null,
+    p_yield_pct:(val('oy')===''?null:Number(val('oy'))),p_note:val('on'),p_img:val('oi'),
+    p_featured:($('#of')?$('#of').checked:null),p_sort:($('#os')&&val('os')!==''?Number(val('os')):null)},'تم حفظ الفرصة');
+  if(r) oppReset();
+}
+function oppReset(){ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#opf'); if(h)h.textContent='إضافة فرصة استثمارية'; }
+function oppEdit(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o) return; go('opps');
+  setTimeout(()=>{ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''});
+    const set=(k,v)=>{const el=$('#'+k); if(el) el.value=(v==null?'':v)};
+    set('oid',o.id); set('ot',o.title); set('ok',o.kind); set('opr',o.project_id||''); set('ol',o.location); set('oa',o.area);
+    set('op',o.price); set('oy',o.yield_pct); set('on',o.note); set('oi',o.img);
+    if($('#of')) $('#of').checked=!!o.featured; if($('#os')) $('#os').value=o.sort||0;
+    const h=$('#opf'); if(h)h.textContent='تعديل الفرصة'; window.scrollTo(0,0); },80); }
+function oppDel(id){ if(!confirm('حذف الفرصة؟ (بتتشال من العرض ومش بتتمسح من الداتابيز)'))return; call('aman_crm_opp_del',{p_id:id},'تم حذف الفرصة'); }
+function oppFeature(id,v){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o)return;
+  call('aman_crm_opp_save',{p_id:id,p_title:o.title,p_kind:o.kind,p_project_id:o.project_id||null,p_location:o.location,
+    p_area:o.area,p_price:o.price,p_yield_pct:o.yield_pct,p_note:o.note,p_img:o.img,p_featured:v,p_sort:o.sort},'تم التحديث'); }
+function oppSort(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o)return; const v=Number(val('osrt'+id))||0;
+  call('aman_crm_opp_save',{p_id:id,p_title:o.title,p_kind:o.kind,p_project_id:o.project_id||null,p_location:o.location,
+    p_area:o.area,p_price:o.price,p_yield_pct:o.yield_pct,p_note:o.note,p_img:o.img,p_featured:o.featured,p_sort:v},'تم الترتيب'); }
+
+
+/* ===== شات بوت «اسأل أمان» — ردود من بيانات التطبيق بس ===== */
+function botSess(){ let s=null; try{ s=sessionStorage.getItem('aman_bot_sess'); }catch(e){}
+  if(!s){ s='s'+Math.random().toString(36).slice(2)+Date.now().toString(36); try{ sessionStorage.setItem('aman_bot_sess',s); }catch(e){} } return s; }
+function botPage(){
+  return `<div class="card"><b>اسأل أمان</b>
+   <div class="muted" style="margin-bottom:8px">مساعد بيجاوب من بيانات التطبيق بس: المشروعات، الوحدات، المساحات، أنظمة الدفع، والفرص الاستثمارية. الأسعار وخطة السداد مع فريق السيلز — ولو سألت عن سعر أو حبيت تكمل، بياخد اسمك ورقمك ويحوّل المحادثة لفريق السيلز.</div>
+   <div id="botlog" style="max-height:52vh;overflow-y:auto;margin:8px 0">
+     ${BOTMS.map(m=>`<div style="margin:6px 0;text-align:${m.me?'left':'right'}"><div style="display:inline-block;max-width:84%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;background:${m.me?'var(--navy)':'#eef0f6'};color:${m.me?'#fff':'#12172b'}">${e(m.t)}</div></div>`).join('')
+       ||'<p class="muted">اسألني: «عندكم مشاريع إيه؟» أو «مول الجامعة فيه إيه؟» أو «فيه فرص استثمارية؟»</p>'}
+   </div>
+   <div class="row"><input id="botm" placeholder="اكتب سؤالك..." style="flex:1" onkeydown="if(event.key==='Enter')botSend()">
+     <button onclick="botSend()">إرسال</button></div>
+  </div>`;
+}
+async function botSend(){
+  const t=val('botm'); if(!t) return;
+  BOTMS.push({me:true,t:t}); render();
+  const l=$('#botlog'); if(l) l.scrollTop=l.scrollHeight;
+  try{ const r=await api('aman_crm_bot_ask',{p_sess:botSess(),p_msg:t}); BOTMS.push({me:false,t:r.reply||'—'}); }
+  catch(e){ BOTMS.push({me:false,t:'مش قادر أرد دلوقتي — جرّب تاني.'}); }
+  render(); const l2=$('#botlog'); if(l2) l2.scrollTop=l2.scrollHeight;
+}
+
+
+/* ===== قسم الريسيل (عام) + إدارة الطلبات ===== */
+async function loadResell(){ try{ RS=await api('aman_crm_resell_list',{p_token:(tok||null)}); }catch(e){ RS={items:[],can_moderate:false}; } }
+function rsKind(k){ return k==='commercial'?'تجاري':'سكني'; }
+function rsCard(it,mod){
+  const wa=waNum(it.sales_phone);
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
+    <b style="flex:1">${e(it.project||'وحدة')}${it.unit_no?' · وحدة '+e(it.unit_no):''}</b>
+    <span class="tag ${it.status==='pending'?'w':''}">${it.status==='pending'?'بانتظار الموافقة':rsKind(it.kind)}</span></div>
+   <div class="muted">${it.area?num(it.area)+' م²':''}${it.seller_name?' · بائع: '+e(it.seller_name):''}${mod&&it.seller_phone?' · '+e(it.seller_phone):''}</div>
+   <div style="margin:8px 0"><b>${it.price?cur(it.price):''}</b></div>
+   ${it.note?`<p style="margin:6px 0">${e(it.note)}</p>`:''}
+   ${mod?`<div class="row" style="margin-top:8px">${it.status==='pending'?`<button class="ok sm" onclick="rsSet(${it.id},'approved')">موافقة ونشر</button><button class="no sm" onclick="rsSet(${it.id},'rejected')">رفض</button>`:'<span class="muted">منشور</span>'}</div>`
+     :(wa?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بوحدة ريسيل في '+(it.project||''))}">كلّم السيلز واتساب</a>`:'')}
+  </div>`;
+}
+function resellPage(p){
+  const canAdd=!!(D&&D.me);
+  const items=((RS&&RS.items)||[]).filter(x=>x.status==='approved');
+  const wa=String(p.whatsapp||'').replace(/\D/g,'');
+  const form=(RSFORM&&canAdd)?`<div class="card"><b>أضف بيع (ريسيل)</b>
+    <div class="muted" style="margin-bottom:8px">لو عندك محل تجاري أو وحدة سكنية وعايز تعرضها للبيع. الطلب بيتعرض على الشركة الأول، وبعد الموافقة بيظهر هنا.</div>
+    <label>المشروع</label><select id="rsp"><option value="">بدون مشروع</option>${(p.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+    <div class="row"><label style="margin:0;flex:1">النوع</label><select id="rsk" style="flex:1"><option value="commercial">تجاري (محل)</option><option value="residential">سكني (وحدة)</option></select></div>
+    <div class="row"><input id="rsno" placeholder="رقم الوحدة / المحل" style="flex:1"><input id="rsa" type="number" placeholder="المساحة م²" style="flex:1"></div>
+    <label>سعر البيع (ج.م)</label><input id="rspr" type="number">
+    <label>تفاصيل</label><textarea id="rsn" rows="2"></textarea>
+    <div class="muted" style="margin:8px 0">هيظهر الإعلان باسم حسابك: <b>${e(D.me.name)}</b>${D.me.phone?' · '+e(D.me.phone):''}</div>${D.me.phone?'':'<label>رقم التليفون</label><input id="rsph" inputmode="tel">'}
+    <button onclick="rsSubmit()">ارفع الطلب للموافقة</button> <button class="alt" onclick="RSFORM=false;render()">إلغاء</button></div>`:'';
+  return `<div class="toolbar"><button class="alt" onclick="PSECPUB=null;RSFORM=false;render()">رجوع للمشروعات</button></div>
+   <div class="card"><b>قسم الريسيل</b>
+     <div class="muted" style="margin:6px 0 10px">وحدات ومحلات معروضة للبيع من عملاء الشركة. التواصل مع السيلز على واتساب، والطلب بيتعرض على الشركة قبل النشر.</div>
+     ${canAdd?'<button onclick="RSFORM=true;render()">أضف بيع</button>':'<button onclick="go(\'login\')">سجّل دخول عشان تضيف وحدتك</button>'}<div class="muted" style="margin-top:8px">الإضافة لأصحاب الحسابات بس — القائمة ظاهرة للجميع.</div></div>
+   ${form}
+   ${items.length?items.map(it=>rsCard(it,false)).join(''):'<div class="card muted">مفيش وحدات ريسيل معلنة دلوقتي — تقدر تكون أول واحد يضيف.</div>'}
+   ${wa?`<div style="margin:14px 0"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a></div>`:''}`;
+}
+async function rsSubmit(){
+  try{
+    const r=await api('aman_crm_resell_submit',{p_token:(tok||null),p_project_id:Number(val('rsp'))||null,p_unit_no:val('rsno')||null,
+      p_kind:val('rsk'),p_area:Number(val('rsa'))||null,p_price:Number(val('rspr'))||null,p_note:val('rsn')||null,
+      p_name:(D&&D.me?D.me.name:null),p_phone:(D&&D.me&&D.me.phone?D.me.phone:((document.getElementById('rsph')||{}).value||null)),p_img:null});
+    RSFORM=false; await loadResell(); flash(r.msg||'تم رفع الطلب'); render();
+  }catch(e){ flash(e.message,true); }
+}
+function resellAdminPage(r){
+  const items=(RS&&RS.items)||[];
+  const pend=items.filter(x=>x.status==='pending');
+  return `<div class="card"><b>طلبات الريسيل</b>
+    <div class="muted" style="margin-bottom:8px">أي إعلان ريسيل لازم موافقة مدير المبيعات أو المدير قبل ما يظهر للناس. الطلبات الجديدة بتوصلك كإشعار كمان.</div>
+    <div class="muted">بانتظار الموافقة: <b>${num(pend.length)}</b> · منشور: <b>${num(items.filter(x=>x.status==='approved').length)}</b></div>
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="loadResell().then(render)">تحديث</button></div></div>`
+   +(items.length?items.map(it=>rsCard(it,true)).join(''):'<div class="card muted">مفيش طلبات</div>');
+}
+async function rsSet(id,st){
+  try{ await api('aman_crm_resell_set',{p_token:tok,p_id:id,p_status:st}); await loadResell(); flash(st==='approved'?'تمت الموافقة — الإعلان بقى ظاهر':'تم رفض الطلب'); render(); }
+  catch(e){ flash(e.message,true); }
+}
+
+
+/* ===== الحضور والانصراف + تتبّع السيلز ===== */
+let ATT=null, ATTB=null;
+function geoPos(){ return new Promise((res,rej)=>{
+  if(!navigator.geolocation) return rej(new Error('المتصفح مش بيدعم تحديد المكان'));
+  navigator.geolocation.getCurrentPosition(
+    p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),
+    e=>rej(new Error('لازم تسمح للمتصفح يعرف مكانك عشان تقدر تسجّل')),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
+let pingTimer=null;
+function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
+async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; } }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
+async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
+async function attLeave(){ try{
+  const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
+  flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
+function lvStatus(s){ return s==='approved'?'<span class="tag">موافق عليها</span>':s==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'; }
+function myAttPage(){
+  const a=ATT;
+  if(!a) return '<div class="card muted">بيتحمّل…</div>';
+  if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
+    <button class="alt" onclick="loadAttMe().then(render)">حاول تاني</button></div>`;
+  const t=a.today, ds=a.days||[], lvs=a.leaves||[];
+  return `<div class="card"><b>حضوري النهارده</b>
+    <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر</div>
+    <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':a.dist+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
+    <div style="margin:8px 0">${t?`حضور <b>${e(t.in||'—')}</b> · انصراف <b>${e(t.out||'—')}</b>${t.hours?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
+    <div class="row"><button onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور</button>
+      <button class="alt" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف</button>
+      <button class="alt" onclick="loadAttMe().then(render)">تحديث</button></div>
+    <div class="muted" style="margin-top:8px">التسجيل مقبول من جوّه نطاق المكتب بس.</div></div>
+   <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
+     ${ds.map(x=>`<tr><td>${e(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+   <div class="card"><b>طلب إجازة</b>
+    <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
+    <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
+    <input id="lvr" placeholder="السبب (اختياري)"><button onclick="attLeave()">أرسل الطلب</button>
+    ${lvs.length?`<div style="margin-top:10px">${lvs.map(x=>`<div class="muted">${e(x.from)} → ${e(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'} ${lvStatus(x.status)}</div>`).join('')}</div>`:''}</div>`;
+}
+async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
+function attBoardPage(){
+  const b=ATTB;
+  if(!b) return '<div class="card muted">بيتحمّل…</div>';
+  if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
+  const rows=b.rows||[], lvs=b.leaves||[], rp=b.report||[];
+  return `<div class="card"><b>حضور النهارده</b>
+    <div class="muted">${e(b.office||'')} · النطاق المسموح ${b.radius} متر</div>
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
+   ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
+      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'حضر '+e(x.in):'لسه مسجّلش'}</span></div>
+     <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+x.in_dist+' م من المكتب':''}</div>
+     <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+x.last_dist+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
+     ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش موظفين</div>'}
+   <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${e(x.from)} → ${e(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
+      ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
+      <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
+   <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
+     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`;
+}
+
+function regPage(){
+  const c=REGT==='client';
+  return `<div class="login">${msgBox()}<div class="card"><h3 style="margin-top:0">تسجيل حساب</h3>
+   <div class="row" style="margin-bottom:10px"><button class="${c?'':'alt'}" onclick="REGT='client';render()">عميل أمان</button><button class="${c?'alt':''}" onclick="REGT='broker';render()">بروكر</button></div>
+   <label>الاسم</label><input id="rn"><label>اسم المستخدم</label><input id="ru"><label>كلمة المرور</label><input id="rp" type="password">
+   <label>الهاتف</label><input id="rh"><button style="width:100%" onclick="${c?'doRegClient()':'doReg()'}">إرسال الطلب</button>
+   <div class="muted" style="margin-top:8px;text-align:center">${c?'حساب العميل بيتبعت للشركة للموافقة، وبعدها بتشوف وحدتك والأقساط وبياناتك.':'الطلب بيتبعت للشركة، وبعد الموافقة بتوصلك تحديثات المشروعات.'}</div>
+   <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
+}
+async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
+function dtxt(s){ if(!s) return 'غير محدد'; try{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); const d=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
+function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function unitSched(u){
+  const cnt=Number(u.inst_count)||0, amt=Number(u.inst_amount)||0, step=(u.inst_system==='semi')?6:3;
+  if(!cnt||!amt) return [];
+  const rows=[]; for(let i=1;i<=cnt;i++) rows.push({no:i,amt:amt,due:u.contract_date?addMonths(u.contract_date,step*i):null});
+  return rows;
+}
+function unitCard(u){
+  const tot=Number(u.total)||0, down=Number(u.down_amount)||0, rem=(u.remaining==null?null:Number(u.remaining)), paid=Number(u.paid)||0;
+  const sched=unitSched(u);
+  const today=new Date().toISOString().slice(0,10);
+  const next=sched.find(x=>x.due&&x.due>=today);
+  const st=STL[u.status]||u.status||'';
+  return `<div class="card"><b>وحدة ${e(u.no||'-')}${u.type?' · '+e(u.type):''}</b>
+   <div class="muted" style="margin:2px 0 8px">${u.area?num(u.area)+' م²':''}${u.floor?' · دور '+e(u.floor):''}${st?' · '+e(st):''}${u.pay_type?' · '+(u.pay_type==='install'?'تقسيط':'كاش'):''}</div>
+   <div class="kpi">
+     <div><span class="muted">إجمالي الوحدة</span><b>${tot?cur(tot):'غير محدد'}</b></div>
+     <div><span class="muted">المقدم</span><b>${u.down_amount==null?'غير محدد':cur(down)}</b></div>
+     <div><span class="muted">المدفوع</span><b>${cur(paid)}</b></div>
+     <div><span class="muted">المتبقي</span><b>${rem==null?'غير محدد':cur(rem)}</b></div>
+     <div><span class="muted">قيمة القسط</span><b>${u.inst_amount==null?'غير محدد':cur(u.inst_amount)}</b></div>
+     <div><span class="muted">عدد الأقساط</span><b>${u.inst_count==null?'غير محدد':num(u.inst_count)}</b></div>
+   </div>
+   <div class="muted" style="margin:6px 0">تاريخ التعاقد: <b>${dtxt(u.contract_date)}</b> · نظام التقسيط: <b>${u.inst_system==='semi'?'نصف سنوي':(u.inst_system?'ربع سنوي':'غير محدد')}</b> · القسط الجاي: <b>${next?dtxt(next.due):'غير محدد'}</b></div>
+   ${sched.length?`<table><tr><th>القسط</th><th>التاريخ (مخطط)</th><th>المبلغ</th></tr>
+     ${sched.map(x=>`<tr><td>${num(x.no)}</td><td>${dtxt(x.due)}</td><td>${cur(x.amt)}</td></tr>`).join('')}</table>
+     <div class="muted" style="margin-top:6px">التواريخ محسوبة من تاريخ التعاقد على نظام التقسيط المسجل للوحدة — أي تعديل في العقد بيغيّرها.</div>`
+     :'<div class="muted">جدول الأقساط غير محدد — بيانات التقسيط للوحدة ناقصة عند الشركة.</div>'}
+  </div>`;
+}
+function myPage(){
+  const me=(MY&&MY.me)||{}, recs=(MY&&MY.records)||[];
+  const head=`<div class="card"><b>أهلاً ${e(me.name||'')}</b><div class="muted">${e(me.phone||'')}${me.username?' · '+e(me.username):''}</div></div>`;
+  if(!recs.length) return head+`<div class="card"><b>لسه مفيش بيانات مربوطة</b>
+    <p class="muted" style="margin:6px 0 0">حسابك متفعل، بس ملف العميل بتاعك لسه مش مربوط بالحساب عند الشركة. كلّم الشركة وهيتربط وبتشوف وحدتك والأقساط.</p></div>`;
+  return head+recs.map(r=>`<div class="card"><b>${e(r.name||'')}</b>
+    <div class="muted">${r.project?'مشروع: '+e(r.project):'مفيش مشروع محدد'}${r.phone?' · '+e(r.phone):''}</div></div>`
+    +((r.units||[]).length?(r.units||[]).map(unitCard).join(''):'<div class="card muted">مفيش وحدة مسجلة باسمك لحد دلوقتي</div>')).join('');
+}
+function clientProjectsPage(){
+  const ps=(CP&&CP.projects)||[];
+  if(!ps.length) return '<div class="card muted">لا يوجد مشروعات متاحة</div>';
+  return ps.map(p=>`<div class="card"><b>${e(p.name)}</b>
+    <div class="muted" style="margin:2px 0 6px">${e(p.location||'')}${p.section_name?' · '+e(p.section_name):''}${p.price_from?' · يبدأ من '+cur(p.price_from):''}${Number(p.available)?' · '+num(p.available)+' وحدة متاحة':''}</div>
+    ${p.descr?`<p style="margin:6px 0">${e(p.descr)}</p>`:''}
+    ${(p.unit_list||[]).length?`<table><tr><th>الوحدة</th><th>النوع</th><th>المساحة</th><th>السعر</th><th>القسط</th></tr>
+      ${(p.unit_list||[]).map(x=>`<tr><td>${e(x.no||'-')}</td><td>${e(x.type||'-')}</td><td>${x.area?num(x.area)+' م²':'-'}</td><td>${x.price?cur(x.price):'غير محدد'}</td><td>${x.inst_amount?num(x.inst_count)+' × '+cur(x.inst_amount):'-'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش وحدات متاحة معلنة</div>'}
+  </div>`).join('');
+}
+function clientAccountsCard(){
+  const acc=(CA&&CA.accounts)||[], links=(CA&&CA.links)||[];
+  if(!acc.length && !links.length) return '';
+  return `<div class="card"><b>حسابات العملاء</b>
+   <div class="muted" style="margin-bottom:8px">العميل بيسجل من «سجّل كعميل» في صفحة الشركة، والمدير بيوافق ويربط الحساب بملف العميل عشان يشوف بياناته وأقساطه.</div>
+   ${acc.map(a=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
+     <b style="flex:1">${e(a.name)}</b><span class="muted">${e(a.username||'')} · ${e(a.phone||'')}</span>
+     <span class="st">${a.status==='approved'?'متفعل':a.status==='pending'?'بانتظار الموافقة':'موقوف'}</span>
+     ${a.status==='approved'?`<button class="alt sm" onclick="setStatus(${a.id},'blocked')">إيقاف</button>`:`<button class="sm" onclick="setStatus(${a.id},'approved')">موافقة</button>`}
+   </div>`).join('')||'<div class="muted">مفيش حسابات عملاء</div>'}
+   ${links.map(l=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0">
+     <span style="flex:1">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
+     <select id="lnk${l.client_id}" style="max-width:190px"><option value="">— غير مربوط —</option>${acc.filter(a=>a.status==='approved').map(a=>`<option value="${a.id}" ${l.user_id===a.id?'selected':''}>${e(a.name)}</option>`).join('')}</select>
+     <button class="sm" onclick="linkClient(${l.client_id})">ربط</button>
+   </div>`).join('')}
+  </div>`;
+}
+async function instScan(){ const r=await call('aman_crm_installment_scan',{p_days:7}); if(r) flash(r.sent? ('اتبعت '+num(r.sent)+' تنبيه قسط'):'مفيش أقساط مستحقة في الـ٧ أيام الجاية'); }
+function linkClient(cid){ const s=$('#lnk'+cid); const v=s&&s.value?Number(s.value):null; call('aman_crm_client_link',{p_client_id:cid,p_user_id:v},'تم حفظ الربط'); }
+
+function msgBox(){ return msg?`<div class="msg ${msgErr?'err':''}">${e(msg)}</div>`:''; }
+/* ===== الشاشات ===== */
+function projExtras(pr,all,seeP){
+  const hero=pr.photo||'';
+  const imgs=[...new Set(all.map(x=>x.img).filter(Boolean))].slice(0,12);
+  const TL={'محل':'محلات','مكتب':'مكاتب','صيدلية':'صيدليات','سكني':'سكني','شقة':'شقق','residential':'سكني','apartment':'شقق'};
+  const g={};
+  all.forEach(x=>{const k=TL[x.type]||x.type||'غير محدد';(g[k]=g[k]||[]).push(x);});
+  const rows=Object.keys(g).map(k=>{
+    const a=g[k], ar=a.map(x=>Number(x.area)||0).filter(Boolean), pz=a.map(x=>Number(x.price)||0).filter(Boolean);
+    const mn=ar.length?Math.min(...ar):0, mx=ar.length?Math.max(...ar):0;
+    return `<div class="sp-item"><b>${e(k)}</b><div class="muted">${num(a.length)} وحدة${ar.length?' · مساحات '+num(mn)+(mx!==mn?'–'+num(mx):'')+' م²':''}</div>
+      <div class="muted">متاح ${num(a.filter(x=>x.status==='available').length)} · حجز ${num(a.filter(x=>x.status==='reserved').length)} · تم البيع ${num(a.filter(x=>x.status==='sold').length)}</div>
+      ${seeP&&pz.length?`<div class="pr">${cur(Math.min(...pz))}${Math.max(...pz)!==Math.min(...pz)?' – '+cur(Math.max(...pz)):''}</div>`:''}</div>`;
+  }).join('');
+  const addr=pr.location||'';
+  const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((pr.name||'')+' '+addr):'';
+  return `${hero?`<div class="card" style="padding:10px"><img class="hero-img" src="${e(hero)}" alt="${e(pr.name||'')}" loading="lazy"><div class="muted" style="margin-top:8px">${e(pr.descr||'')}</div></div>`:''}
+   ${pr.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(pr.video)}"></video></div>`:''}
+   ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
+   <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div>
+     <div class="muted" style="margin-top:8px">ده تقسيم الوحدات من الداتا (نوع ومساحة وعدد). رسمة المخطط من المطوّر لسه مش مرفوعة.</div></div>
+   ${(D&&D.me&&D.me.role==='broker')?`<div class="card"><b>تحجز وحدة؟</b>
+     <div class="muted" style="margin:6px 0 8px">الحجز والتسعير مع السيلز المسؤول عن المشروع. دوس «احجز الآن» وهنفتحلك محادثة معاه جاهزة.</div>
+     <button onclick="bookNow(${pr.id})">احجز الآن</button></div>`:''}
+   <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
+     ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>`;
+}
+async function bookNow(pid){
+  const pr=(D.projects||[]).find(x=>x.id===pid)||{};
+  const salesId=pr.sales_id || (((CT&&CT.sales)||[])[0]||{}).id;
+  if(!salesId){ flash('مفيش سيلز مسؤول عن المشروع ده — كلّم الشركة',true); return; }
+  await chatOpen('u'+salesId);
+  setTimeout(()=>{ const el=$('#cm'); if(el){ el.value='عايز أحجز وحدة في مشروع '+(pr.name||'')+' — ممكن تفاصيل الحجز؟'; el.focus(); } }, 500);
+}
+function stats(){
+  const us=((U&&U.units)||[]);
+  const av=us.filter(x=>x.status==='available').length, rs=us.filter(x=>x.status==='reserved').length,
+        sd=us.filter(x=>x.status==='sold').length, na=us.filter(x=>x.status==='unavailable').length;
+  const val=us.filter(x=>x.price).reduce((t,x)=>t+Number(x.price||0),0);
+  const d=D.deals||[], comm=d.reduce((a,x)=>a+Number(x.commission||0),0);
+  const seeP=(U&&U.see_price);
+  return `<div class="kpi">
+   <div><span class="muted">وحدات متاحة</span><b>${num(av)}</b></div>
+   <div><span class="muted">محجوزة</span><b>${num(rs)}</b></div>
+   <div><span class="muted">تم بيعها</span><b>${num(sd)}</b></div>
+   <div><span class="muted">غير متاحة</span><b>${num(na)}</b></div>
+   ${seeP?`<div><span class="muted">قيمة الوحدات</span><b>${cur(val)}</b></div>`:''}
+   <div><span class="muted">${D.me.role==='broker'?'عمولتي':'عملاء'}</span><b>${D.me.role==='broker'?cur(comm):num((D.clients||[]).length)}</b></div>
+  </div>`;
+}
+function missingChips(c){
+  const ch=[];
+  if(!c.phone||String(c.phone).replace(/\D/g,'').length<7) ch.push('ناقص رقم');
+  if(!c.project_id) ch.push('ناقص مشروع');
+  if(!(c.logs||[]).length) ch.push('مفيش تواصل');
+  if(!c.seriousness) ch.push('مفيش تقييم');
+  return ch.length?ch.map(x=>`<span class="tag r">${x}</span>`).join(' '):'<span class="tag">الداتا كاملة</span>';
+}
+function clientCard(c){
+  const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
+  const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='sales_manager';
+  const phone=String(c.phone||'').replace(/\D/g,'');
+  return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
+   <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
+   <div class="muted">${e(c.phone||'—')} · مسؤول: ${e(c.owner||'-')}</div>
+   ${(()=>{ if(D.me.role!=='admin'&&D.me.role!=='sales_manager') return '';
+     const ds=(D.deals||[]).filter(x=>x.client_id===c.id);
+     if(!ds.length) return '<div class="muted" style="margin-top:6px">مفيش عمليات بيع مسجلة للعميل ده</div>';
+     const pr=ds.reduce((a,x)=>a+Number(x.price||0),0), pd=ds.reduce((a,x)=>a+Number(x.paid||0),0), cm=ds.reduce((a,x)=>a+Number(x.commission||0),0);
+     return `<div style="margin-top:8px"><table><tr><th>المشروع</th><th>الوحدة</th><th>السعر</th><th>المدفوع</th><th>المتبقي</th><th>العمولة</th></tr>
+       ${ds.map(x=>`<tr><td>${e(x.project||'-')}</td><td>${e(x.unit||'-')}</td><td>${cur(x.price)}</td><td>${cur(x.paid)}</td><td>${cur(Number(x.price||0)-Number(x.paid||0))}</td><td>${cur(x.commission)}</td></tr>`).join('')}
+       <tr><td colspan="2"><b>الإجمالي</b></td><td><b>${cur(pr)}</b></td><td><b>${cur(pd)}</b></td><td><b>${cur(pr-pd)}</b></td><td><b>${cur(cm)}</b></td></tr></table></div>`; })()}
+   <div style="margin:6px 0">${missingChips(c)}</div>
+   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:${e(phone)}">اتصال</a><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/2${e(phone.replace(/^0/,''))}">واتساب</a>`:''}
+   ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
+     <option value="">تقييم الجدية…</option>
+     <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
+     <option value="warm" ${c.seriousness==='warm'?'selected':''}>متردد</option>
+     <option value="cold" ${c.seriousness==='cold'?'selected':''}>مش جاد</option></select>`:''}</div>
+   <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${e(l.at)}</span></li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
+   ${canEdit?`<div class="row"><input id="log${c.id}" placeholder="سجّل تواصل جديد" style="flex:1;margin:0"><button class="sm" onclick="addLog(${c.id})">حفظ</button></div>`:''}
+   ${canEdit&&brokers.length?`<div class="row" style="margin-top:8px">
+     <select id="br${c.id}" style="flex:1;margin:0"><option value="">بروكر…</option>${brokers.map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
+     <button class="alt sm" onclick="notify(${c.id})">إشعار للبروكر</button></div>`:''}</div>`;
+}
+function dealsTable(list,extra){
+  return `<div class="card"><table><tr><th>المشروع</th><th>الوحدة</th><th>العميل</th><th>السعر</th><th>المدفوع</th><th>المتبقي</th><th>العمولة</th>${extra?'<th></th>':''}</tr>
+  ${list.map(d=>`<tr><td>${e(d.project||'-')}</td><td>${e(d.unit||'-')}</td><td>${e(d.client||'-')}</td>
+   <td>${cur(d.price)}</td><td>${cur(d.paid)}</td><td>${cur(d.price-d.paid)}</td>
+   <td>${cur(d.commission)} <span class="muted">(${num(d.commission_percent)}%)</span></td>
+   ${extra?`<td><button class="alt sm" onclick="editDeal(${d.id})">تعديل</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${extra?8:7}" class="muted">لا توجد مبيعات</td></tr>`}</table></div>`;
+}
+function financeScreen(){
+  const pr=D.projects||[];
+  const totalOffer=pr.reduce((a,x)=>a+Number(x.price_from||0)*Number(x.units||0),0);
+  const d=D.deals||[], price=d.reduce((a,x)=>a+Number(x.price||0),0), paid=d.reduce((a,x)=>a+Number(x.paid||0),0);
+  const comm=d.reduce((a,x)=>a+Number(x.commission||0),0);
+  return `<div class="kpi">
+    <div><span class="muted">قيمة الطروحات</span><b>${cur(totalOffer)}</b></div>
+    <div><span class="muted">إجمالي الأقساط (متبقي)</span><b>${cur(price-paid)}</b></div>
+    <div><span class="muted">محصّل</span><b>${cur(paid)}</b></div>
+    <div><span class="muted">عمولات</span><b>${cur(comm)}</b></div></div>
+   <div class="card"><b>خطة السداد لكل مشروع</b><div class="muted">القسط الشهري تقديري = (السعر − المقدم) ÷ عدد الشهور</div>
+   <div class="tw"><table style="min-width:760px"><tr><th>المشروع</th><th>السعر من</th><th>وحدات</th><th>قيمة الطروحات</th><th>مقدم %</th><th>سنوات</th><th>قسط شهري تقديري</th></tr>
+   ${pr.map(x=>{ const priceFrom=Number(x.price_from||0), down=Number(x.down_pct||0)/100, yrs=Number(x.installment_years||0);
+     const monthly=yrs>0?((priceFrom*(1-down))/(yrs*12)):0;
+     return `<tr><td>${e(x.name)}</td><td>${cur(priceFrom)}</td><td>${num(x.units)}</td><td>${cur(priceFrom*Number(x.units||0))}</td>
+      <td>${num(x.down_pct||0)}%</td><td>${num(x.installment_years||0)}</td><td>${monthly?cur(Math.round(monthly)):'—'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">لا توجد مشاريع</td></tr>'}
+   </table></div></div>`;
+}
+function adminFollowUp(){
+  const s=(ST&&ST.sales)||[], b=(ST&&ST.brokers)||[], mi=(ST&&ST.missing)||[];
+  const gaps=mi.filter(x=>x.no_phone||x.no_project||x.no_contact||x.no_level);
+  return `<div class="card"><b>متابعة السيلز</b><table>
+    <tr><th>السيلز</th><th>عملاء</th><th>تواصلات</th><th>عملاء جادين</th><th>مبيعات</th><th>قيمة المبيعات</th></tr>
+    ${s.map(x=>`<tr><td>${e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">لا يوجد سيلز</td></tr>'}
+    </table></div>
+    <div class="card"><b>البروكرات</b><table><tr><th>البروكر</th><th>الحالة</th><th>مبيعات</th><th>قيمة</th></tr>
+    ${b.map(x=>`<tr><td>${e(x.name)}</td><td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td><td>${num(x.deals)}</td><td>${cur(x.value)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا يوجد بروكرات</td></tr>'}
+    </table></div>
+    <div class="card"><b>داتا ناقصة (${num(gaps.length)})</b>
+    ${gaps.length?`<table><tr><th>العميل</th><th>السيلز</th><th>الناقص</th></tr>
+      ${gaps.map(x=>`<tr><td>${e(x.name)}</td><td>${e(x.owner||'-')}</td><td>${[x.no_phone?'رقم':null,x.no_project?'مشروع':null,x.no_contact?'تواصل':null,x.no_level?'تقييم':null].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش نواقص</div>'}
+    </div>`;
+}
+function teamPage(r){
+  const s=(ST&&ST.sales)||[];
+  const usg=USG||[];
+  const rp=(RPT&&RPT.per_sales)||[];
+  const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
+  return `<div class="card"><b>السيلز (${num(s.length)})</b>
+   <div class="muted" style="margin:4px 0 8px">أرقام كل سيلز: العملاء والتواصلات والتقييمات والمبيعات وساعات استخدام التطبيق.</div>
+   <div class="tw" style="overflow-x:auto"><table style="min-width:720px">
+    <tr><th>السيلز</th><th>عملاء</th><th>تواصلات</th><th>جادين</th><th>مبيعات</th><th>قيمة المبيعات</th><th>آخر ٧ أيام</th><th>تقرير النهارده</th></tr>
+    ${s.map(x=>{ const u=(usg.find(z=>z.name===x.name)||{}), d=(rp.find(z=>z.name===x.name)||{});
+      return `<tr><td>${e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td><td>${hm(u.week_seconds)}</td>
+        <td class="muted">${d.contacts!==undefined?('تواصل '+num(d.contacts)+' · عملاء '+num(d.new_clients)+' · مبيعات '+num(d.deals)):'—'}</td></tr>`; }).join('')
+      ||'<tr><td colspan="8" class="muted">لا يوجد سيلز</td></tr>'}
+   </table></div>
+   <div style="margin-top:10px"><button class="alt sm" onclick="loadReport()">تحديث تقرير النهارده</button></div>
+  </div>`;
+}
+function body(){
+  const m=msgBox();
+  if(view==='bot') return m+botPage();
+  if(!D){ return view==='login'?loginBox():view==='reg'?regPage():(view==='pp'?pubProjPage():publicPage()); }
+  const r=D.me.role;
+  if(view==='public') return publicPage();
+  if(view==='pp') return pubProjPage();
+  if(view==='dash') return m+stats()+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
+    ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
+    ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
+    </ul></div>`);
+  if(view==='my') return m+myPage();
+  if(view==='opps') return m+oppsPage(r);
+  if(view==='reselladm') return m+resellAdminPage(r);
+  if(view==='resellpub'){ PSECPUB='__resell'; return publicPage(); }
+  if(view==='att') return m+attBoardPage();
+  if(view==='myatt') return m+myAttPage();
+  if(view==='projects'){
+    if(r==='client') return m+clientProjectsPage();
+    const adm=(r==='admin'||r==='sales_manager');
+    const canAdd=(r==='admin'||r==='sales'||r==='sales_manager');
+    const secs=(D.sections||[]);
+    const skey=PSEC||(secs[0]&&secs[0].key)||null;
+    const us=(U&&U.units)||[];
+    const shown=(D.projects||[]).filter(x=>!skey||x.section===skey);
+    const secTabs=secs.length>1?`<div class="toolbar" style="margin-bottom:12px">${secs.map(sc=>`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
+    return m+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
+      <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
+      <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
+      <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
+      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><label>السيلز المسؤول (بيستقبل واتساب العملاء)</label><select id="psl"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}${u.phone?' · '+e(u.phone):''}</option>`).join('')}</select><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
+     + `<div class="grid">${shown.map(x=>{
+        const uu=us.filter(z=>z.project_id===x.id);
+        const av=uu.filter(z=>z.status==='available').length, rs=uu.filter(z=>z.status==='reserved').length,
+              sd=uu.filter(z=>z.status==='sold').length, na=uu.filter(z=>z.status==='unavailable').length;
+        return `<article class="pcard click" onclick="openProject(${x.id})">
+          <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
+            <span class="st">${num(uu.length)} وحدة</span></div>
+          <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
+            <p>${e(x.descr||'')}</p>
+            <div class="stat-strip"><span>متاح ${num(av)}</span><span>حجز ${num(rs)}</span><span>تم البيع ${num(sd)}</span>${na?`<span>غير متاح ${num(na)}</span>`:''}</div>
+            <div class="go"><span class="btn">اعرض الوحدات</span></div></div></article>`;
+      }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
+  }
+  if(view==='units'){
+    const pr=(D.projects||[]).find(x=>x.id===PID)||{};
+    const all=((U&&U.units)||[]).filter(x=>x.project_id===PID);
+    const canEdit=r!=='broker', seeP=(U&&U.see_price);
+    const f=(st)=>all.filter(x=>x.status===st).length;
+    const sale=all.find(x=>SALE&&x.id===SALE.id);
+    return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
+      <b style="font-size:17px;color:var(--navy)">${e(pr.name||'')}</b>
+      <span class="muted">${e(pr.location||'')}</span>${pr.sales?`<span class="muted">· السيلز المسؤول: ${e(pr.sales)}</span>`:''}</div>
+     <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
+
+     ${canEdit?`<div class="card" oninput="unitCalc()" onchange="unitCalc()"><b>إضافة وحدة جديدة</b>
+       <div class="row"><div><label>رقم الوحدة</label><input id="u_no" placeholder="مثال: 12"></div>
+         <div><label>نوع الوحدة</label><input id="u_type" placeholder="محل / مكتب / شقة"></div></div>
+       <div class="row"><div><label>نوع الدفع</label><select id="u_pay"><option value="cash">كاش</option><option value="install">تقسيط</option></select></div>
+         <div><label>الدور</label><input id="u_floor" placeholder="أرضي / أول ..."></div></div>
+       <div class="row"><div><label>المساحة (م²)</label><input id="u_area" type="number" inputmode="decimal"></div>
+         <div><label>سعر المتر (ج.م)</label><input id="u_pm2" type="number" inputmode="decimal"></div></div>
+       <div class="row"><div><label>رقم القطعة</label><input id="u_plot"></div>
+         <div><label>رقم المجاورة</label><input id="u_jawar"></div></div>
+       <div class="row"><div><label>مساحة الحديقة / الأريا (م²)</label><input id="u_ga" type="number" inputmode="decimal"></div>
+         <div><label>سعر متر الحديقة / الأريا</label><input id="u_gpm2" type="number" inputmode="decimal"></div></div>
+       <div class="row"><div><label>مدة التقسيط (سنوات)</label><input id="u_years" type="number" inputmode="numeric"></div>
+         <div><label>نظام التقسيط</label><select id="u_sys"><option value="quarter">ربع سنوي</option><option value="semi">نصف سنوي</option></select></div>
+         <div><label>المقدم %</label><input id="u_down" type="number" inputmode="decimal"></div></div>
+       <div class="card" style="background:var(--bg);border:1px solid var(--line);margin:12px 0 0"><b style="color:var(--ink)">الحساب</b>
+         <div id="ucalc" style="line-height:1.95;margin-top:6px;color:var(--ink)">اكتب المساحة وسعر المتر عشان الحساب يظهر</div></div>
+       <div class="row" style="margin-top:12px"><button onclick="saveUnit()">حفظ الوحدة</button></div>
+     </div>`:''}
+     ${sale&&canEdit?`<div class="card"><b>بيع / حجز — وحدة ${e(sale.no)}</b>
+        <div class="row"><select id="sc" style="flex:1"><option value="">العميل</option>${(D.clients||[]).map(c=>`<option value="${c.id}" ${sale.client_id===c.id?'selected':''}>${e(c.name)}</option>`).join('')}</select>
+        <select id="sb" style="flex:1"><option value="">البروكر</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}" ${sale.broker_id===b.id?'selected':''}>${e(b.name)}</option>`).join('')}</select></div>
+        <div class="row"><input id="spr" type="number" placeholder="السعر" value="${sale.price||''}" style="flex:1">
+        <input id="spa" type="number" placeholder="المدفوع" value="${sale.paid||''}" style="flex:1">
+        <select id="sst" style="flex:1"><option value="reserved" ${sale.status==='reserved'?'selected':''}>حجز</option><option value="sold" ${sale.status==='sold'?'selected':''}>تم البيع</option></select></div>
+        <div class="row"><button onclick="saveSale()">حفظ</button><button class="alt" onclick="SALE=null;render()">إلغاء</button></div></div>`:''}
+     ${projExtras(pr,all,seeP)}
+     ${!seeP?`<div class="note" style="margin-bottom:12px">الأسعار مش ظاهرة — السعر بيتم بالتواصل مع السيلز.</div>`:''}
+     <div class="ugrid">${all.map(x=>`<div class="unit">
+        ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
+        <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
+        ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
+        ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
+          ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>
+          <button class="alt sm" onclick="openSale(${x.id})">بيع/حجز</button></div>`:''}
+      </div>`).join('')||'<div class="card muted">لا توجد وحدات</div>'}</div>`;
+  }
+  if(view==='resell'){
+    const all=((U&&U.units)||[]).filter(x=>x.kind==='resell');
+    const canEdit=r!=='broker', seeP=(U&&U.see_price);
+    return m+`<div class="card"><b>وحدات الريسيل</b><div class="muted">وحدات معروضة للبيع من ملاكها — غير وحدات المشروع الأساسية.</div></div>
+     ${canEdit?`<div class="card"><b>إضافة وحدة ريسيل</b>
+        <div class="row"><select id="rp" style="flex:1"><option value="">المشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+        <input id="rno" placeholder="رقم الوحدة" style="flex:1"></div>
+        <div class="row"><input id="rt" placeholder="النوع (محل/مكتب/شقة)" style="flex:1"><input id="ra" type="number" placeholder="المساحة م²" style="flex:1"><input id="rr" type="number" placeholder="السعر المطلوب" style="flex:1"></div>
+        <input id="rn" placeholder="ملاحظات"><button onclick="addResell()">إضافة</button></div>`:''}
+     ${!seeP?`<div class="note" style="margin-bottom:12px">السعر بيتم بالتواصل مع السيلز.</div>`:''}
+     <div class="ugrid">${all.map(x=>`<div class="unit">
+        ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
+        <div class="meta">${e(x.project||'')}<br>${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.note?'<br>'+e(x.note):''}</div>
+        ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
+        ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
+          ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>`:''}
+      </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
+  }
+  if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
+    const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
+    const usage=(USG&&USG.length)?`<div class="card"><b>ساعات استخدام الفريق للتطبيق</b><div class="tw"><table>
+      <tr><th>الاسم</th><th>النهاردة</th><th>إمبارح</th><th>آخر ٧ أيام</th></tr>
+      ${USG.map(x=>`<tr><td>${e(x.name)}</td><td>${hm(x.today_seconds)}</td><td>${hm(x.yesterday_seconds)}</td><td>${hm(x.week_seconds)}</td></tr>`).join('')}
+      </table></div><div class="muted" style="margin-top:8px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً (كل ٣٠ ثانية وهو شغال).</div></div>`:'';
+    return m+usage+`<div class="card"><div class="tw" style="overflow-x:auto"><table style="min-width:540px"><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th class="hide-sm">المستخدم</th><th>إجراءات</th></tr>
+    ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
+     <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
+     <td class="muted hide-sm">${e(x.username)}</td>
+     <td>${x.role==='admin'?'':`${adm?`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}`:''}${(x.role==='sales'||(adm&&x.role==='client'))?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button>`:''}${adm?`<button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div></div>
+    ${(r==='admin'||r==='sales_manager')?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
+     <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
+     <label>كلمة المرور</label><input id="up" type="password"><label>الهاتف</label><input id="uh">
+     <label>الدور</label><select id="ur"><option value="sales">سيلز</option>${r==='admin'?'<option value="admin">مدير</option>':''}</select>
+     <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
+     <div class="muted" style="margin:-4px 0 8px">مدير المبيعات بيضيف السيلز ويعدل بياناتهم، ومش بيقدر يحذف حساب — الحذف والموافقة/الإيقاف للمدير بس.</div>
+     <button onclick="saveUser()">حفظ</button> <button class="alt" onclick="resetUser()">جديد</button></div>`:''}`; }
+  if(view==='assist') return m+assistPage(r);
+  if(view==='chat') return m+chatPage(r);
+  if(view==='appts') return m+apptPage(r);
+  if(view==='notifs') return m+notifsPage(r);
+  if(view==='brokers') return m+brokersPage(r);
+  if(view==='clients'){
+    const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
+    return m+(canAdd?`<div class="card"><b>إضافة عميل</b>
+      <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" style="flex:1"></div>
+      <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+      <button onclick="addClient()">إضافة العميل</button></div>`:'')
+      +((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
+        <div class="muted" style="margin-bottom:8px">بيبحث على القسط الجاي لكل عميل مربوط ويبعتله إشعار لو فاضل له ٧ أيام أو أقل. التواريخ محسوبة من تاريخ التعاقد على نظام تقسيط الوحدة — الوحدات اللي مالها تاريخ تعاقد أو بيانات تقسيط ناقصة مبتاخدش تنبيه.</div>
+        <button onclick="instScan()">ابعت تنبيهات الأقساط (٧ أيام)</button></div>`:'')
+      +(r==='admin'?clientAccountsCard():'')
+      +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
+  }
+  if(view==='team') return m+teamPage(r);
+  if(view==='notes'){ const n=D.notes||[];
+    return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${e(x.at)})</span>
+      ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
+  if(view==='daily'){
+    const r=RPT;
+    if(!r) return m+'<div class="card"><button onclick="loadReport()">اعمل تقرير النهارده</button></div>';
+    const txt='تقرير '+r.day+'\nعملاء جدد: '+r.new_clients+'\nتواصلات: '+r.contacts+'\nإشعارات للبروكرات: '+r.notes_sent+
+      '\nمبيعات جديدة: '+r.new_deals+' (قيمة '+num(r.deals_value)+' ج.م)\nمحصّل: '+num(r.collected)+' ج.م'+
+      '\nمستخدمون جدد: '+r.new_users+' · بانتظار الموافقة: '+r.pending_users+'\nنواقص داتا مفتوحة: '+r.open_gaps+
+      '\n'+r.per_sales.map(x=>'- '+x.name+': تواصل '+x.contacts+' · عملاء '+x.new_clients+' · مبيعات '+x.deals).join('\n');
+    return m+`<div class="kpi">
+      <div><span class="muted">عملاء جدد</span><b>${num(r.new_clients)}</b></div>
+      <div><span class="muted">تواصلات</span><b>${num(r.contacts)}</b></div>
+      <div><span class="muted">مبيعات جديدة</span><b>${num(r.new_deals)}</b></div>
+      <div><span class="muted">قيمة جديدة</span><b>${cur(r.deals_value)}</b></div>
+      <div><span class="muted">محصّل</span><b>${cur(r.collected)}</b></div>
+      <div><span class="muted">نواقص داتا</span><b>${num(r.open_gaps)}</b></div></div>
+     <div class="card"><b>تقرير ${e(r.day)}</b><table><tr><th>السيلز</th><th>تواصل</th><th>عملاء جدد</th><th>مبيعات</th></tr>
+      ${(r.per_sales||[]).map(x=>`<tr><td>${e(x.name)}</td><td>${num(x.contacts)}</td><td>${num(x.new_clients)}</td><td>${num(x.deals)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا يوجد سيلز</td></tr>'}</table>
+      <div class="row" style="margin-top:10px"><button onclick="loadReport()">تحديث</button><button class="alt" onclick="copyReport()">انسخ التقرير كنص</button></div>
+      <div class="muted" style="margin-top:8px">جاهز يتبعت واتساب للمالك أول ما رقمه يوصل — مش بيتبعت لحد دلوقتي.</div></div>
+     <div class="card"><b>نص التقرير</b><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${e(txt)}</pre></div>`;
+  }
+  if(view==='finance'){ if(r==='broker') return m+'<div class="card"><b>الخطة المالية مش متاحة للبروكر</b><div class="muted">الأرقام المحاسبية للشركة والسيلز بس. للتواصل بخصوص حجز وحدة كلّم السيلز من الشات.</div></div>'; return m+financeScreen(); }
+  if(view==='deals'){
+    const canEdit=r==='admin'||r==='sales';
+    return m+(canEdit?`<div class="card"><b>بيع جديد</b>
+      <div class="row"><select id="dp" style="flex:1"><option value="">المشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+      <select id="dc" style="flex:1"><option value="">العميل</option>${(D.clients||[]).map(c=>`<option value="${c.id}">${e(c.name)}</option>`).join('')}</select></div>
+      <div class="row"><input id="du" placeholder="الوحدة" style="flex:1"><input id="dpr" type="number" placeholder="السعر" style="flex:1"><input id="dpa" type="number" placeholder="المدفوع" style="flex:1"></div>
+      <select id="db"><option value="">البروكر</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
+      <button onclick="saveDeal()">حفظ البيع</button><div class="muted">العمولة ${num(D.config.commission_percent)}% من سعر الوحدة.</div></div>`:'')
+      +dealsTable(D.deals||[],canEdit); }
+  return '';
+}
+function spChime(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+    const ac=new C(); const now=ac.currentTime;
+    [ [660,0,.45], [990,.13,.55], [1320,.27,.7] ].forEach(([f,t,d])=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,now+t); g.gain.linearRampToValueAtTime(.18,now+t+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,now+t+d);
+      o.connect(g).connect(ac.destination); o.start(now+t); o.stop(now+t+d+.05);
+    });
+    setTimeout(()=>{try{ac.close()}catch(e){}},1600);
+  }catch(e){}
+}
+function applyBrand(){ try{ document.title=BRAND.name+' — '+BRAND.line1+' '+BRAND.line2; }catch(e){} }
+function splashDone(withSound){
+  const el=document.getElementById('splash'); if(!el)return;
+  if(withSound) spChime();
+  el.classList.add('out');
+  setTimeout(()=>{ el.remove(); }, 600);
+  try{sessionStorage.setItem('sp_done','1')}catch(e){}
+}
+function splashMount(){
+  try{ if(sessionStorage.getItem('sp_done'))return; }catch(e){}
+  const nm=BRAND.name;
+  const el=document.createElement('div'); el.id='splash';
+  el.innerHTML=`<div class="in">
+    <img class="lg" src="aman-logo.jpg" alt="أمان">
+    <div class="nm">${nm}</div>
+    <div class="sb">${BRAND.line1} — ${BRAND.line2}</div>
+    <div class="gl"></div>
+    <div class="bt"><button onclick="splashDone(true)">ابدأ</button></div>
+  </div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
+}
+function notifsPage(r){
+  const items=(NB&&NB.items)||[];
+  const canSend=(r==='admin'||r==='sales'||r==='sales_manager');
+  const users=(D.users||[]).filter(u=>u.status==='approved');
+  const roleOpts = r==='admin'
+    ? [['all_sales','كل السيلز'],['sales','سيلز'],['all_brokers','كل البروكر'],['broker','بروكر']]
+    : r==='sales_manager'
+    ? [['all_sales','كل السيلز'],['sales','سيلز']]
+    : [['all_brokers','كل البروكر'],['broker','بروكر']];
+  const compose = canSend?`<div class="card"><b>إرسال إشعار</b>
+    <label>العنوان</label><input id="nt" placeholder="مثال: وحدة متاحة في مول الجامعة">
+    <label>التفاصيل (اختياري)</label><textarea id="nbd" rows="2"></textarea>
+    <label>لمين؟</label><select id="ntk" onchange="ntChange()">
+      ${roleOpts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
+    </select>
+    <div id="ntpw" style="display:none"><label id="ntpl">اختار</label><select id="ntp"></select></div>
+    <button onclick="sendNotif()">إرسال</button>
+    <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
+    <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
+  </div>`:'';
+  return compose+`<div class="card"><b>الإشعارات</b>
+    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" onclick="markNotif(${n.id})">
+      <span class="dot"></span>
+      <div style="flex:1"><b>${e(n.title)}</b>${n.body?`<div class="bd">${e(n.body)}</div>`:''}
+      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${e(String(n.created_at||'').slice(0,16).replace('T',' '))}${n.total_targets>1?` · اتقرأ من ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+    </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
+  </div>`;
+}
+function ntChange(){
+  const k=$('#ntk'); if(!k)return;
+  const v=k.value, L=ctList(v), w=$('#ntpw');
+  if(!L.length){ if(w)w.style.display='none'; return; }
+  const lbl=$('#ntpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':'اختار السيلز';
+  $('#ntp').innerHTML=L.map(x=>`<option value="${x.id}">${e(x.name)}${x.office?' · '+e(x.office):''}</option>`).join('');
+  if(w)w.style.display='block';
+}
+async function sendNotif(){
+  const k=$('#ntk'); const v=k?k.value:'';
+  const t=val('nt'), b=val('nbd');
+  if(!t){ flash('اكتب عنوان الإشعار',true); return; }
+  const role = v==='all_sales'?'sales':v==='all_brokers'?'broker':null;
+  let uid=null;
+  if(!role){ const p=$('#ntp'); uid=p&&p.value?Number(p.value):null; if(!uid){ flash('اختار مين',true); return; } }
+  await call('aman_crm_notif_send',{p_title:t,p_body:b||null,p_role:role,p_user:uid},'تم إرسال الإشعار');
+}
+async function markNotif(id){
+  const n=((NB&&NB.items)||[]).find(x=>x.id===id);
+  if(n&&n.is_read) return;
+  try{ await api('aman_crm_notif_read',{p_token:tok,p_id:id}); }catch(e){}
+  await refresh(); render();
+}
+function askNotifPerm(){
+  if(!('Notification' in window)){ flash('المتصفح ده مش بيدعم إشعارات النظام',true); return; }
+  Notification.requestPermission().then(p=>flash(p==='granted'?'تم تفعيل إشعارات المتصفح':'الإشعارات مرفوضة من إعدادات المتصفح'));
+}
+function notifPing(){
+  if(!tok||!('Notification' in window)||Notification.permission!=='granted') return;
+  const it=((NB&&NB.items)||[])[0];
+  if(it && !it.is_read) try{ new Notification('أمان — '+it.title,{body:it.body||''}); }catch(e){}
+}
+function brokersPage(r){
+  const rows=BR||[];
+  const adm=(r==='admin'||r==='sales_manager');
+  const reg=rows.filter(b=>b.is_registered!==false), unreg=rows.filter(b=>b.is_registered===false);
+  const kindTag=b=>b.is_registered===false?'<span class="tag w">بروكر غير مسجل</span>':'<span class="tag">بروكر مسجل</span>';
+  const stTag=b=>b.is_registered===false?'<span class="muted">—</span>':(b.status==='approved'?'<span class="tag">مفعّل</span>':b.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>');
+  const form=`<div class="card"><b id="bf">إضافة بروكر</b>
+    ${adm?`<label>نوع البروكر</label><select id="bk" onchange="brkKind()">
+      <option value="1">بروكر مسجل (بيسجل نفسه في التطبيق)</option>
+      <option value="0">بروكر غير مسجل (بيسجله السيلز في بيانات الشركة)</option></select>`
+    :`<div class="muted" style="margin-bottom:8px">انت بتسجل «بروكر غير مسجل» في بيانات الشركة. البروكر المسجل بيسجل نفسه في التطبيق.</div><input type="hidden" id="bk" value="0">`}
+    <label>اسم البروكر</label><input id="bn" oninput="nameCheck('bn','bnw')">
+    <div id="bnw" class="muted" style="margin:-6px 0 8px"></div>
+    <label>اسم المكتب (اختياري)</label><input id="bo">
+    <label>رقم التليفون</label><input id="bp">
+    <div id="blogin"${adm?'':' style="display:none"'}>
+      <label>اسم المستخدم</label><input id="bu">
+      <label>كلمة المرور</label><input id="bw" type="password">
+    </div>
+    <input type="hidden" id="bid" value="">
+    <button onclick="saveBroker()">حفظ البروكر</button>
+    <button class="alt" onclick="resetBroker()">جديد</button>
+    <div class="muted" style="margin-top:8px">مفيش حساب للبروكر غير المسجل — بيتسجل في بيانات الشركة بس، ومش بيستقبل رسايل ولا إشعارات جوه التطبيق.</div></div>`;
+  const row=b=>`<tr><td>${e(b.name)}</td><td>${kindTag(b)}</td><td>${e(b.office||'—')}</td><td class="muted">${e(b.phone||'—')}</td>
+      <td>${stTag(b)}</td><td>${num(b.deals)}</td><td>${num(b.total)}</td>
+      ${adm?`<td><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button></td>`:''}</tr>`;
+  const head=`<tr><th>الاسم</th><th>النوع</th><th>المكتب</th><th>التليفون</th><th>الحالة</th><th>عمليات</th><th>إجمالي</th>${adm?'<th></th>':''}</tr>`;
+  const tws='<div class="tw" style="overflow-x:auto"><table style="min-width:700px">';
+  return form
+   +`<div class="card"><b>البروكرات المسجلين (${num(reg.length)})</b>${tws}${head}
+      ${reg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات مسجلين</td></tr>`}
+    </table></div></div>`
+   +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b>${tws}${head}
+      ${unreg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات غير مسجلين</td></tr>`}
+    </table></div>
+    <div class="muted" style="margin-top:8px">البروكر غير المسجل مسجل في بيانات الشركة بس — بيتسجل بواسطة السيلز أو المدير.</div></div>`;
+}
+function brkKind(){
+  const k=$('#bk'); if(!k)return; const on=k.value==='1';
+  const box=$('#blogin'); if(box) box.style.display = on?'block':'none';
+}
+function editBrokerFill(id){
+  const b=(BR||[]).find(x=>x.id===id); if(!b)return;
+  $('#bid').value=b.id; $('#bn').value=b.name||''; $('#bo').value=b.office||''; $('#bp').value=b.phone||'';
+  $('#bf').textContent='تعديل بروكر: '+b.name;
+  window.scrollTo(0,0);
+}
+function resetBroker(){ ['bid','bn','bo','bp','bu','bw'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#bf'); if(h)h.textContent='إضافة بروكر'; const w=$('#bnw'); if(w)w.textContent=''; brkKind(); }
+async function nameCheck(inp,out){
+  const v=val(inp); const o=$('#'+out); if(!o)return;
+  if(!v||v.trim().length<2){ o.textContent=''; return; }
+  try{ const r=await api('aman_crm_name_check',{p_token:tok,p_name:v});
+    o.textContent = r.taken? '⚠️ الاسم «'+r.name+'» مسجل بالفعل في بيانات الشركة ('+(ROLE[r.role]||r.role)+')' : '✓ الاسم متاح';
+    o.style.color = r.taken? '#c0392b':'#1f9d5b';
+  }catch(e){ o.textContent=''; }
+}
+async function saveBroker(){
+  const id=val('bid');
+  if(id){
+    await call('aman_crm_broker_update',{p_id:Number(id),p_name:val('bn'),p_office:val('bo'),p_phone:val('bp')},'تم تحديث بيانات البروكر');
+  }else{
+    const k=$('#bk'); const isReg = k? k.value==='1' : false;
+    await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),
+      p_username:isReg?val('bu'):null,p_password:isReg?val('bw'):null,p_registered:isReg},'تم إضافة البروكر');
+  }
+}
+function assistFacts(){
+  const P=D.projects||[], UU=(U&&U.units)||[], DL=D.deals||[], CL=D.clients||[];
+  const av=UU.filter(u=>u.status==='available').length, rs=UU.filter(u=>u.status==='reserved').length,
+        sd=UU.filter(u=>u.status==='sold').length, na=UU.filter(u=>u.status==='unavailable').length;
+  const today=new Date().toISOString().slice(0,10);
+  const monthKey=today.slice(0,7);
+  const mDeals=DL.filter(d=>String(d.at||'').slice(0,7)===monthKey);
+  const mValue=mDeals.reduce((a,d)=>a+Number(d.price||0),0);
+  const collected=mDeals.reduce((a,d)=>a+Number(d.paid||0),0);
+  const bySales={};
+  DL.forEach(d=>{ const k=d.sales||'—'; bySales[k]=(bySales[k]||0)+1; });
+  const top=Object.entries(bySales).sort((a,b)=>b[1]-a[1])[0];
+  const todayAppts=(AP||[]).filter(a=>String(a.at||'').slice(0,10)===today && a.status==='open');
+  const lateAppts=(AP||[]).filter(a=>a.late);
+  const unread=(NB&&NB.unread)||0;
+  const usage=(USG||[]).map(x=>x.name+': '+Math.round((x.today_seconds||0)/60)+' دقيقة النهاردة');
+  return {P,U:UU,DL,CL,av,rs,sd,na,mDeals,mValue,collected,top,todayAppts,lateAppts,unread,usage};
+}
+function assistAnswer(q){
+  const f=assistFacts(); const s=String(q||'').trim();
+  const has=w=>s.includes(w);
+  if(!s) return 'اسألني عن: الوحدات المتاحة، مبيعات الشهر، أنشط سيلز، مواعيد النهاردة، الإشعارات، ساعات الاستخدام، أو العملاء.';
+  if(has('وحدة')||has('وحدات')||has('متاح'))
+    return `الوحدات: ${num(f.av)} متاحة · ${num(f.rs)} محجوزة · ${num(f.sd)} تم البيع · ${num(f.na)} غير متاحة.\n`+
+      f.P.map(p=>{ const uu=f.U.filter(u=>u.project_id===p.id);
+        return `• ${p.name}: ${num(uu.filter(u=>u.status==='available').length)} متاح من ${num(uu.length)} وحدة`; }).join('\n');
+  if(has('مبيع')||has('صفق')||has('بيع'))
+    return `مبيعات الشهر: ${num(f.mDeals.length)} عملية بقيمة ${num(f.mValue)} ج.م، والمحصّل ${num(f.collected)} ج.م.`;
+  if(has('سيلز')||has('أنشط')||has('انشط'))
+    return f.top? `أنشط سيلز في عدد العمليات: ${f.top[0]} (${num(f.top[1])} عملية).` : 'مفيش عمليات بيع مسجلة لسه.';
+  if(has('موعد')||has('مواعيد'))
+    return f.todayAppts.length? `مواعيد النهاردة ${num(f.todayAppts.length)}:\n`+f.todayAppts.map(a=>`• ${a.client_name||'بدون اسم'} — ${fmtDT(a.at)}${a.project?' · '+a.project:''}`).join('\n')
+      : (f.lateAppts.length? `مفيش مواعيد النهاردة، بس فيه ${num(f.lateAppts.length)} موعد فات ومحدش علّم عليه.` : 'مفيش مواعيد النهاردة.');
+  if(has('إشعار')||has('اشعار'))
+    return f.unread? `عندك ${num(f.unread)} إشعار مش مقروء.` : 'مفيش إشعارات غير مقروءة.';
+  if(has('ساعة')||has('ساعات')||has('استخدام'))
+    return f.usage.length? 'استخدام الفريق النهاردة:\n'+f.usage.map(x=>'• '+x).join('\n') : 'مفيش بيانات استخدام لسه.';
+  if(has('عميل')||has('عملاء'))
+    return `عندك ${num(f.CL.length)} عميل مسجل${f.CL.length?': '+f.CL.slice(0,8).map(c=>c.name).join(' · '):''}.`;
+  if(has('مشروع')||has('مشاريع'))
+    return f.P.length? `المشروعات: ${f.P.map(p=>p.name).join(' · ')}.` : 'مفيش مشروعات.';
+  return 'مش فاهم السؤال. جرّب: «كام وحدة متاحة؟» أو «مبيعات الشهر» أو «مواعيد النهاردة» أو «ساعات الاستخدام».';
+}
+function assistReport(){
+  const f=assistFacts();
+  const day=new Date().toLocaleDateString('ar-EG');
+  return `تقرير أمان — ${day}\n`+
+    `الوحدات: ${f.av} متاحة · ${f.rs} محجوزة · ${f.sd} تم البيع · ${f.na} غير متاحة\n`+
+    `مبيعات الشهر: ${f.mDeals.length} عملية · ${num(f.mValue)} ج.م · محصّل ${num(f.collected)} ج.م\n`+
+    `عملاء مسجلين: ${f.CL.length}\n`+
+    `مواعيد النهاردة: ${f.todayAppts.length}${f.lateAppts.length?` · مواعيد فاتت: ${f.lateAppts.length}`:''}\n`+
+    `إشعارات غير مقروءة: ${f.unread}\n`+
+    (f.usage.length?`استخدام الفريق: ${f.usage.join(' · ')}`:'');
+}
+function assistPage(r){
+  const rep=assistReport();
+  return `<div class="card"><b>مساعد أمان</b>
+    <div class="muted" style="margin:6px 0 10px">مساعد داخلي بيجاوب من بيانات التطبيق نفسها (مشروعات، وحدات، مبيعات، عملاء، مواعيد، استخدام) — من غير أي خدمة خارجية.</div>
+    <div class="row"><input id="aq" placeholder="اسأل: كام وحدة متاحة؟" style="flex:1" onkeydown="if(event.key==='Enter')askAssistant()">
+      <button onclick="askAssistant()">اسأل</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      ${['كام وحدة متاحة؟','مبيعات الشهر','أنشط سيلز','مواعيد النهاردة','ساعات الاستخدام','الإشعارات'].map(q=>`<button class="alt sm" onclick="askAssistant('${q}')">${q}</button>`).join('')}
+    </div>
+    ${AS?`<div class="card" style="margin-top:12px;background:var(--bg)"><div style="white-space:pre-wrap;font-size:14px">${e(AS)}</div></div>`:''}
+  </div>
+  <div class="card"><b>التقرير الدوري</b>
+    <div style="white-space:pre-wrap;font-size:13.5px;line-height:1.9;margin-top:8px">${e(rep)}</div>
+    <button class="alt sm" style="margin-top:10px" onclick="copyReport()">انسخ التقرير</button>
+  </div>`;
+}
+function askAssistant(q){
+  const box=$('#aq');
+  const question=(typeof q==='string')?q:(box?box.value:'');
+  AS=assistAnswer(question);
+  render();
+}
+function copyReport(){
+  const t=assistReport();
+  try{ navigator.clipboard.writeText(t).then(()=>flash('تم نسخ التقرير')).catch(()=>flash('انسخه يدوي من النص',true)); }
+  catch(e){ flash('انسخه يدوي من النص',true); }
+}
+function chatPage(r){
+  const th=TH||{group:null,threads:[]};
+  if(!CHAT){
+    const g=th.group;
+    const rows=[];
+    if(g) rows.push({key:'work',title:'جروب العمل',sub:(r==='admin'?'المدير والسيلز':'كل السيلز'),last:g.last,unread:g.unread,at:g.last_at});
+    (th.threads||[]).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(t.role==='broker'?'بروكر مسجل':(ROLE[t.role]||t.role)),last:t.last,unread:t.unread,at:t.last_at}));
+    const kinds = r==='admin'
+      ? [['all_sales','كل السيلز'],['sales','سيلز'],['broker','بروكر'],['all_brokers','كل البروكر']]
+      : r==='broker'
+      ? [['sales','سيلز']]
+      : r==='sales_manager'
+      ? [['admins','المدير'],['sales','سيلز'],['all_sales','كل السيلز']]
+      : r==='client'
+      ? [['admins','إدارة الشركة']]
+      : [['admins','المدير'],['broker','بروكر'],['all_brokers','كل البروكر']];
+    const picker=`<div class="card"><b>محادثة جديدة</b>
+      <label>لمين؟</label>
+      <select id="ct" onchange="ctChange()">${kinds.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
+      <div id="ctpw" style="display:none"><label id="ctpl">اختار</label><select id="ctp"></select></div>
+      <button onclick="ctOpen()">فتح المحادثة</button>
+      <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':r==='client'?'محادثة خاصة مع إدارة الشركة.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
+    return picker+`<div class="card"><b>المحادثات</b>
+      ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
+        <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
+        <div style="flex:1"><b>${e(x.title)}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
+          <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
+        <span class="t">${x.at?fmtDT(x.at):''}</span>
+      </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
+      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':r==='client'?'العميل بيكلم إدارة الشركة بس.':'جروب العمل للمدير والسيلز بس. البروكر بيكلم السيلز في محادثة خاصة.'}</div>
+    </div>`;
+  }
+  const msgs=(MS||[]).slice().reverse();
+  const title = CHAT.bc ? 'كل البروكر' : CHAT.grp==='work' ? 'جروب العمل' : ((TH&&TH.threads||[]).find(t=>t.user_id===CHAT.with)||{}).name||'محادثة';
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <b>${e(title)}</b><button class="alt sm" onclick="chatBack()">رجوع</button></div>
+    <div style="max-height:52vh;overflow-y:auto;margin:10px 0">
+      ${CHAT.bc?`<div class="muted" style="margin-bottom:6px">الرسالة هنا بتتبعت لكل بروكر مسجل لوحده في محادثة خاصة — مش جروب.</div>`:''}
+      ${msgs.map(mm=>`<div style="margin:6px 0;text-align:${mm.mine?'left':'right'}">
+        <div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;
+          background:${mm.mine?'var(--navy)':'#eef0f6'};color:${mm.mine?'#fff':'#12172b'}">${e(mm.body)}</div>
+        <div class="t" style="font-size:11px">${e(mm.from_name)} · ${fmtDT(mm.created_at)}${mm.mine?' · '+(mm.readers?'تم الفتح ✓':'لم يُفتح بعد'):''}</div>
+      </div>`).join('')||'<p class="muted">مفيش رسايل لسه</p>'}
+    </div>
+    <div class="row"><input id="cm" placeholder="اكتب رسالة..." style="flex:1" onkeydown="if(event.key==='Enter')chatSend()">
+      <button onclick="chatSend()">إرسال</button></div>
+  </div>`;
+}
+async function chatOpen(key){
+  if(key==='work') CHAT={grp:'work'}; else CHAT={with:Number(key.slice(1))};
+  await chatLoad(); render();
+  setTimeout(()=>{ const b=document.querySelector('.card div[style*="overflow-y"]'); if(b)b.scrollTop=b.scrollHeight; },50);
+}
+function chatBack(){ CHAT=null; MS=null; render(); }
+function ctList(v){
+  const T=CT||{};
+  if(v==='sales') return T.sales||[];
+  if(v==='broker') return T.brokers||[];
+  if(v==='admins') return T.admins||[];
+  return [];
+}
+function ctChange(){
+  const el=$('#ct'); if(!el)return;
+  const v=el.value, L=ctList(v), w=$('#ctpw');
+  if(!L.length){ if(w)w.style.display='none'; return; }
+  const lbl=$('#ctpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':v==='sales'?'اختار السيلز':'اختار المدير';
+  $('#ctp').innerHTML=L.map(x=>`<option value="${x.id}">${e(x.name)}${x.office?' · '+e(x.office):''}</option>`).join('');
+  if(w)w.style.display='block';
+}
+function ctOpen(){
+  const el=$('#ct'); if(!el)return;
+  const v=el.value;
+  if(v==='all_sales'){ CHAT={grp:'work'}; chatOpen('work'); return; }
+  if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('مفيش بروكرات مسجلين',true); return; } CHAT={bc:true}; MS=null; render(); return; }
+  const p=$('#ctp'); const id=p?p.value:'';
+  if(!id){ flash('اختار مين الأول',true); return; }
+  chatOpen('u'+id);
+}
+async function chatLoad(){
+  if(!CHAT) return;
+  try{ MS=await api('aman_crm_msgs',{p_token:tok,p_grp:CHAT.grp||null,p_with:CHAT.with||null}); }catch(e){ MS=[]; }
+}
+async function chatSend(){
+  const b=val('cm'); if(!b||!b.trim()) return;
+  $('#cm').value='';
+  if(CHAT&&CHAT.bc){
+    const L=(CT&&CT.brokers)||[];
+    if(!L.length){ flash('مفيش بروكرات مسجلين',true); return; }
+    let n=0;
+    for(const x of L){ try{ await api('aman_crm_msg_send',{p_token:tok,p_body:b,p_to_user:x.id,p_grp:null}); n++; }catch(e){} }
+    try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){}
+    msg='اتبعتت لكل البروكرات المسجلين ('+n+')'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500);
+    return;
+  }
+  await call('aman_crm_msg_send',{p_body:b,p_to_user:CHAT.with||null,p_grp:CHAT.grp||null},'');
+  await chatLoad(); try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){}
+  render();
+  setTimeout(()=>{ const box=document.querySelector('.card div[style*="overflow-y"]'); if(box)box.scrollTop=box.scrollHeight; },50);
+}
+function fmtDT(s){ try{ const d=new Date(s); return d.toLocaleString('ar-EG',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(s||'').slice(0,16); } }
+function apptPage(r){
+  const rows=AP||[];
+  const open=rows.filter(a=>a.status==='open');
+  const up=open.filter(a=>!a.late), late=open.filter(a=>a.late), done=rows.filter(a=>a.status!=='open');
+  const row=a=>`<div class="nrow">
+     <span class="dot" style="background:${a.status==='done'?'#1f9d5b':a.status==='cancel'?'#9aa0b4':a.late?'#c0392b':'var(--gold)'}"></span>
+     <div style="flex:1"><b>${e(a.client_name||'بدون اسم')}${a.phone?' · '+e(a.phone):''}</b>
+       <div class="t">${fmtDT(a.at)}${a.project?' · '+e(a.project):''}${r==='admin'&&a.sales?' · '+e(a.sales):''}${a.note?' — '+e(a.note):''}</div></div>
+     ${a.status==='open'?`<div style="display:flex;gap:6px;flex:0 0 auto"><button class="ok sm" onclick="apptSet(${a.id},'done')">تم</button><button class="no sm" onclick="apptSet(${a.id},'cancel')">إلغاء</button></div>`
+       :`<span class="tag ${a.status==='done'?'':'n'}">${a.status==='done'?'تم':'ملغي'}</span>`}
+   </div>`;
+  const clients=(D.clients||[]);
+  return `<div class="card"><b id="af">موعد جديد</b>
+    <label>العميل (اختياري من عملائك)</label>
+    <select id="ac" onchange="apptPick()"><option value="">— اكتب الاسم تحت —</option>
+      ${clients.map(c=>`<option value="${c.id}" data-n="${e(c.name||'')}" data-p="${e(c.phone||'')}">${e(c.name||'')}${c.phone?' · '+e(c.phone):''}</option>`).join('')}</select>
+    <label>اسم العميل</label><input id="an" placeholder="اسم العميل">
+    <label>التليفون</label><input id="aph" placeholder="01xxxxxxxxx">
+    <label>المشروع</label><select id="apr"><option value="">— بدون —</option>${(D.projects||[]).map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}</select>
+    <label>الميعاد</label><input id="adt" type="datetime-local">
+    <label>ملاحظة</label><textarea id="ano" rows="2" placeholder="مثال: معاينة الوحدة / مكالمة متابعة"></textarea>
+    ${r==='admin'?`<label>السيلز المسؤول</label><select id="asl"><option value="">— أنا —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select>`:''}
+    <input type="hidden" id="aid" value="">
+    <button onclick="apptSave()">حفظ الموعد</button>
+    <button class="alt" onclick="apptReset()">جديد</button>
+    <div class="muted" style="margin-top:8px">التذكير بيوصلك جوه التطبيق (وإشعار متصفح لو مفعّل) قبل الموعد بنص ساعة.</div>
+  </div>`
+  +`<div class="card"><b>المواعيد الجاية (${num(up.length)})</b>${up.map(row).join('')||'<p class="muted">مفيش مواعيد جاية</p>'}</div>`
+  +(late.length?`<div class="card"><b>مواعيد فاتت ومحدش علّم عليها (${num(late.length)})</b>${late.map(row).join('')}</div>`:'')
+  +(done.length?`<div class="card"><b>تم / ملغي (${num(done.length)})</b>${done.map(row).join('')}</div>`:'');
+}
+function apptPick(){
+  const sel=$('#ac'); if(!sel)return;
+  const o=sel.options[sel.selectedIndex];
+  if(o&&o.value){ $('#an').value=o.dataset.n||''; $('#aph').value=o.dataset.p||''; }
+}
+function apptReset(){ ['aid','an','aph','adt','ano'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const a=$('#ac'); if(a)a.value=''; const pr=$('#apr'); if(pr)pr.value=''; const h=$('#af'); if(h)h.textContent='موعد جديد'; }
+async function apptSave(){
+  const dt=val('adt');
+  if(!dt){ flash('حدد تاريخ ووقت الموعد',true); return; }
+  const sel=$('#ac'); const cid=(sel&&sel.value)?Number(sel.value):null;
+  const id=val('aid');
+  await call('aman_crm_appt_save',{p_id:id?Number(id):null,p_client_id:cid,p_name:val('an'),p_phone:val('aph'),
+    p_project_id:val('apr')?Number(val('apr')):null,p_at:new Date(dt).toISOString(),p_note:val('ano'),
+    p_sales_id:($('#asl')&&$('#asl').value)?Number($('#asl').value):null},'تم حفظ الموعد');
+}
+async function apptSet(id,st){
+  await call('aman_crm_appt_set',{p_id:id,p_status:st},st==='done'?'تم تعليم الموعد':'تم إلغاء الموعد');
+}
+function apptRemind(){
+  if(!AP) return;
+  const now=Date.now(); let hit=null;
+  AP.filter(a=>a.status==='open').forEach(a=>{
+    const t=new Date(a.at).getTime(), diff=t-now;
+    if(diff>0 && diff<=30*60000){
+      const key='apR'+a.id;
+      try{ if(localStorage.getItem(key))return; localStorage.setItem(key,'1'); }catch(e){}
+      hit=a;
+      try{ if('Notification' in window && Notification.permission==='granted')
+        new Notification('تذكير موعد — '+(a.client_name||'عميل'),{body:fmtDT(a.at)+(a.project?' · '+a.project:'')}); }catch(e){}
+    }
+  });
+  if(hit) flash('تذكير: موعد '+(hit.client_name||'عميل')+' — '+fmtDT(hit.at));
+}
+function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} render(); }
+function bottomBar(){
+  const un=(NB&&NB.unread)?`<span class="nb">${NB.unread}</span>`:'';
+  return `<div class="botbar">
+    <button class="${view==='chat'?'':'alt'}" onclick="go('${D?"chat":"login"}')">${ICONS.chat}<span>الشات</span>${un}</button>
+    <button class="${view==='bot'?'':'alt'}" onclick="go('bot')">${ICONS.assist}<span>اسأل أمان</span></button></div>`;
+}
+function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`+bottomBar();
+  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
+setInterval(async()=>{ if(!tok)return;
+  if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
+  const before=(NB&&NB.unread)||0;
+  try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
+    if(nb.unread>before){ notifPing(); render(); }
+  }catch(e){}
+  if(D&&D.me.role!=='broker'){
+    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); if(view==='appts') render(); }catch(e){}
+  }
+  if(view==='chat'){
+    try{ TH=await api('aman_crm_threads',{p_token:tok}); if(CHAT){ await chatLoad(); } render(); }catch(e){}
+  } },30000);
+if(document.readyState!=='loading') setTimeout(splashMount,60); else document.addEventListener('DOMContentLoaded',()=>setTimeout(splashMount,60));
+
+/* ===== أفعال ===== */
+async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
+async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); } }
+function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
+  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
+function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
+function setStatus(id,s){ call('aman_crm_user_set_status',{p_id:id,p_status:s},'تم تحديث الحالة'); }
+function resetUser(){ ['un','uu','up','uh'].forEach(k=>{const el=$('#'+k); if(el) el.value='';}); const i=$('#uid'); if(i) i.value=''; const f=$('#uf'); if(f) f.textContent='إضافة مستخدم'; const r=$('#ur'); if(r){ r.value='sales'; } }
+function editUserFill(id){ const x=(D.users||[]).find(z=>z.id===id); if(!x) return;
+  const i=$('#uid'); if(i) i.value=x.id;
+  if($('#un')) $('#un').value=x.name||''; if($('#uu')) $('#uu').value=x.username||'';
+  if($('#up')) $('#up').value=''; if($('#uh')) $('#uh').value=x.phone||'';
+  const r=$('#ur'); if(r){ r.value=x.role==='broker'?'broker':'sales'; }
+  const f=$('#uf'); if(f) f.textContent='تعديل حساب: '+x.name;
+  try{ window.scrollTo(0,0); }catch(e){} }
+async function saveUser(){ const id=Number(val('uid'))||0;
+  if(!id){ return addUser(); }
+  call('aman_crm_user_update',{p_id:id,p_name:val('un'),p_phone:val('uh'),p_username:val('uu'),p_role:val('ur')==='admin'?'sales':val('ur'),p_password:val('up')||null},'تم حفظ التعديل'); }
+function delUser(id){ const x=(D.users||[]).find(z=>z.id===id);
+  if(!confirm('حذف حساب '+(x?x.name:'')+'؟ الحساب بيتقفل ومش بيرجع للقائمة.'))return;
+  call('aman_crm_user_delete',{p_id:id},'تم حذف الحساب'); }
+async function addUser(){
+  const nm=val('un');
+  if(val('ur')==='broker'){ flash('البروكرات بتتضاف من شاشة «البروكرات» عشان اسم المكتب وفحص التكرار',true); return; }
+  if(nm && nm.trim().length>1){
+    try{ const chk=await api('aman_crm_name_check',{p_token:tok,p_name:nm});
+      if(chk.taken){ flash('الاسم «'+chk.name+'» مسجل بالفعل في بيانات الشركة ('+(ROLE[chk.role]||chk.role)+')',true); return; }
+    }catch(e){}
+  }
+  call('aman_crm_user_add',{p_name:nm,p_username:val('uu'),p_password:val('up'),p_role:val('ur'),p_phone:val('uh')},'تمت الإضافة');
+}
+function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
+function addLog(id){ call('aman_crm_client_log_add',{p_client_id:id,p_body:val('log'+id)},'تم تسجيل الملاحظة'); }
+function setLevel(id,v){ call('aman_crm_client_set_seriousness',{p_id:id,p_level:v||null},'تم حفظ التقييم'); }
+function notify(id){ const b=val('br'+id); if(!b){ flash('اختر بروكر الأول',true); return; }
+  const c=(D.clients||[]).find(x=>x.id===id); call('aman_crm_note_send',{p_client_id:id,p_to_user:Number(b),p_project_id:c?c.project_id:null,p_body:'العميل جاهز للمعاينة'}); }
+function seen(id){ call('aman_crm_note_seen',{p_id:id}); }
+function saveDeal(){ call('aman_crm_deal_save',{p_id:null,p_project_id:Number(val('dp'))||null,p_client_id:Number(val('dc'))||null,p_unit:val('du'),p_price:Number(val('dpr'))||0,p_paid:Number(val('dpa'))||0,p_broker_id:Number(val('db'))||null,p_status:'open'},'تم حفظ البيع'); }
+function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
+  const np=prompt('السعر',d.price); if(np===null)return; const npd=prompt('المدفوع',d.paid); if(npd===null)return;
+  call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }
+function openProject(id){ PID=id; SALE=null; view='units'; msg=''; render(); }
+function openSale(id){ SALE={id:id}; render(); }
+async function setUnitStatus(id,v){ await call('aman_crm_unit_set_status',{p_id:id,p_status:v},'تم تحديث حالة الوحدة'); }
+async function saveSale(){ const u=((U&&U.units)||[]).find(x=>x.id===(SALE&&SALE.id));
+  await call('aman_crm_unit_sell',{p_id:u.id,p_client_id:Number(val('sc'))||null,p_broker_id:Number(val('sb'))||null,
+    p_price:Number(val('spr'))||null,p_paid:Number(val('spa'))||0,p_status:val('sst')||'reserved'},'تم حفظ البيع/الحجز');
+  SALE=null; render(); }
+function unitCalc(){
+  const n=id=>Number(val(id))||0;
+  const area=n('u_area'), pm2=n('u_pm2'), ga=n('u_ga'), gpm2=n('u_gpm2'), pct=n('u_down');
+  const total=area*pm2+ga*gpm2;
+  const el=$('#ucalc'); if(!el) return;
+  if(!total){ el.innerHTML='اكتب المساحة وسعر المتر عشان الحساب يظهر'; return; }
+  const parts=[];
+  if(area&&pm2) parts.push('الوحدة: '+num(area)+' م² × '+cur(pm2)+' = '+cur(area*pm2));
+  if(ga&&gpm2) parts.push('الحديقة/الأريا: '+num(ga)+' م² × '+cur(gpm2)+' = '+cur(ga*gpm2));
+  parts.push('<b>الإجمالي: '+cur(total)+'</b>');
+  if(val('u_pay')==='install'){
+    const yrs=n('u_years'), sys=val('u_sys');
+    const cnt=yrs*(sys==='semi'?2:4);
+    const down=total*pct/100, rem=total-down;
+    parts.push('المقدم '+num(pct)+'% = '+cur(down));
+    parts.push('الباقي: '+cur(rem));
+    parts.push(cnt?('عدد الأقساط: '+num(cnt)+' ('+(sys==='semi'?'نصف سنوي':'ربع سنوي')+') · القسط: '+cur(rem/cnt)):'اكتب عدد السنوات عشان القسط يتحسب');
+  } else {
+    parts.push('دفع كاش — مفيش أقساط');
+  }
+  el.innerHTML=parts.join('<br>');
+}
+async function saveUnit(){
+  const n=id=>Number(val(id))||0;
+  const pay=val('u_pay');
+  if(!val('u_no')){ flash('اكتب رقم الوحدة',true); return; }
+  await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
+    p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
+    p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
+    p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
+    p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
+}
+async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
+   p_kind:'resell',p_type:val('rt'),p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')},'تمت إضافة وحدة الريسيل'); }
+async function loadReport(){ try{ RPT=await api('aman_crm_daily_report',{p_token:tok}); render(); }catch(err){ flash(err.message,true); } }
+function copyReport(){ const pre=document.querySelectorAll('pre'); if(pre.length){ navigator.clipboard.writeText(pre[0].textContent); flash('اتنسخ'); } }
+function pw(){ const o=prompt('كلمة المرور الحالية (بتاعتك)'); if(o===null)return; const n=prompt('كلمة المرور الجديدة (٦ حروف على الأقل)'); if(!n)return;
+  call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }
+
+boot();
+</script>
+</body>
+</html>
