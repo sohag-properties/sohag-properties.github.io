@@ -54,10 +54,11 @@ body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
 #splash .lg{width:min(78vw,320px);height:auto;display:block;object-fit:contain;border-radius:16px;background:#fff;padding:7px;box-shadow:0 0 0 0 rgba(215,159,20,.45);
  animation:spPulse 1.9s ease-in-out infinite}
 @keyframes spPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(215,159,20,.45)}50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(215,159,20,0)}}
-#splash .nm{display:flex;gap:1px;font-size:40px;font-weight:800;letter-spacing:2px;margin-top:6px}
-#splash .nm span{display:inline-block;opacity:0;transform:translateY(14px) scale(.92);animation:spLetter .75s cubic-bezier(.22,1,.36,1) forwards}
+#splash .nm{display:block;font-size:40px;font-weight:800;letter-spacing:0;word-spacing:0;margin-top:6px;
+ font-family:"Noto Naskh Arabic","Noto Sans Arabic","Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+ opacity:0;transform:translateY(14px) scale(.96);animation:spLetter .8s cubic-bezier(.22,1,.36,1) .3s forwards}
 @keyframes spLetter{to{opacity:1;transform:none}}
-#splash .sb{color:#d9ddf0;font-size:14px;letter-spacing:1px;opacity:0;animation:spFade .9s .75s ease forwards}
+#splash .sb{color:#d9ddf0;font-size:14px;letter-spacing:0;opacity:0;animation:spFade .9s .75s ease forwards}
 #splash .gl{height:3px;width:150px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);
  opacity:0;animation:spFade .9s .9s ease forwards}
 #splash .bt{margin-top:14px;opacity:0;animation:spFade .8s 1.1s ease forwards}
@@ -75,7 +76,7 @@ a{color:var(--navy);text-decoration:none}
 header{background:linear-gradient(180deg,rgba(11,21,80,.97),rgba(11,21,80,.93));backdrop-filter:blur(10px);color:#fff;
  padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;
  box-shadow:0 6px 24px rgba(11,21,80,.18)}
-.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:.2px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:0}
 .brand img{height:40px;width:auto;object-fit:contain;border-radius:9px;background:#fff;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .brand small{font-weight:400;font-size:12px;opacity:.8}
 .wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;opacity:.06}
@@ -651,7 +652,7 @@ function splashDone(withSound){
 }
 function splashMount(){
   try{ if(sessionStorage.getItem('sp_done'))return; }catch(e){}
-  const nm=BRAND.name.split('').map((c,i)=>`<span style="animation-delay:${.25+i*.12}s">${c}</span>`).join('');
+  const nm=BRAND.name;
   const el=document.createElement('div'); el.id='splash';
   el.innerHTML=`<div class="in">
     <img class="lg" src="aman-logo.jpg" alt="أمان">
