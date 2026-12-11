@@ -1030,7 +1030,8 @@ function apptRemind(){
   if(hit) flash('تذكير: موعد '+(hit.client_name||'عميل')+' — '+fmtDT(hit.at));
 }
 function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} render(); }
-function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
+function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`;
+  if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); } }
 setInterval(async()=>{ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
