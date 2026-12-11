@@ -1060,7 +1060,8 @@ draw(); } catch (e) { } };
       (function () {
         var _sv = window.pmSvcFor ? window.pmSvcFor(hit.n) : null;
         if (_sv && _sv.length) { h += window.pmSvcHTML(_sv); return; }
-        if (window.pmSvcLoad && !_sv) window.pmSvcLoad().then(function () { if (spotZ === hit.n) { try { showZone(hit); } catch (e) { } } });
+        /* v420 (11 ديسمبر): منطقة مالهاش خدمات في zone-services.json كانت بتلفّ على نفسها للأبد: showZone -> pmSvcLoad -> showZone ... والتبويب يعلّق. التحميل مرة واحدة في عمر الصفحة، وبعدها مفيش إعادة استدعاء. */
+        if (window.pmSvcLoad && !_sv && !window.__pmSvcLoaded) { window.pmSvcLoad().then(function () { window.__pmSvcLoaded = 1; if (spotZ === hit.n) { try { showZone(hit); } catch (e) { } } }); }
       /* v412: كارت شريط المطار — ٨٢ وحدة مرقّمة، والدخول لأي وحدة بالضغط عليها */
       if (/^شريط المطار/.test(hit.n) && window.pmStripLoad) {
         h += '<div style="margin-top:12px;border-top:1px solid #2b4462;padding-top:10px"><div style="font-weight:900;font-size:13.5px;color:#7fe0a3;margin-bottom:6px">وحدات الشريط</div><div style="font-size:12.5px;color:#e8eef7;line-height:1.6">الشريط متقسّم <b>٨٢ وحدة مرقّمة</b> في المرجع — كل وحدة ليها رقم واسم ومساحة وقسم. اضغط على أي وحدة على الخريطة تشوف بياناتها.</div><button onclick="pmStripFit()" style="' + B2 + ';width:100%;margin-top:8px;padding:7px 8px">افتح الشريط وأظهر الأرقام</button></div>';
