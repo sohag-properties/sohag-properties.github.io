@@ -280,7 +280,7 @@ function header(){
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
-    :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs'],['الخطة المالية','finance']])
+    :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
   <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
@@ -552,8 +552,18 @@ function projExtras(pr,all,seeP){
    ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div>
      <div class="muted" style="margin-top:8px">ده تقسيم الوحدات من الداتا (نوع ومساحة وعدد). رسمة المخطط من المطوّر لسه مش مرفوعة.</div></div>
+   ${(D&&D.me&&D.me.role==='broker')?`<div class="card"><b>تحجز وحدة؟</b>
+     <div class="muted" style="margin:6px 0 8px">الحجز والتسعير مع السيلز المسؤول عن المشروع. دوس «احجز الآن» وهنفتحلك محادثة معاه جاهزة.</div>
+     <button onclick="bookNow(${pr.id})">احجز الآن</button></div>`:''}
    <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
      ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>`;
+}
+async function bookNow(pid){
+  const pr=(D.projects||[]).find(x=>x.id===pid)||{};
+  const salesId=pr.sales_id || (((CT&&CT.sales)||[])[0]||{}).id;
+  if(!salesId){ flash('مفيش سيلز مسؤول عن المشروع ده — كلّم الشركة',true); return; }
+  await chatOpen('u'+salesId);
+  setTimeout(()=>{ const el=$('#cm'); if(el){ el.value='عايز أحجز وحدة في مشروع '+(pr.name||'')+' — ممكن تفاصيل الحجز؟'; el.focus(); } }, 500);
 }
 function stats(){
   const us=((U&&U.units)||[]);
@@ -672,7 +682,7 @@ function body(){
   if(view==='pp') return pubProjPage();
   if(view==='dash') return m+stats()+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
-    ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · ${num((D.deals||[]).length)} عملية بيع</li>`:''}
+    ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
     </ul></div>`);
   if(view==='my') return m+myPage();
   if(view==='opps') return m+oppsPage(r);
@@ -827,7 +837,7 @@ function body(){
       <div class="muted" style="margin-top:8px">جاهز يتبعت واتساب للمالك أول ما رقمه يوصل — مش بيتبعت لحد دلوقتي.</div></div>
      <div class="card"><b>نص التقرير</b><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${e(txt)}</pre></div>`;
   }
-  if(view==='finance') return m+financeScreen();
+  if(view==='finance'){ if(r==='broker') return m+'<div class="card"><b>الخطة المالية مش متاحة للبروكر</b><div class="muted">الأرقام المحاسبية للشركة والسيلز بس. للتواصل بخصوص حجز وحدة كلّم السيلز من الشات.</div></div>'; return m+financeScreen(); }
   if(view==='deals'){
     const canEdit=r==='admin'||r==='sales';
     return m+(canEdit?`<div class="card"><b>بيع جديد</b>
