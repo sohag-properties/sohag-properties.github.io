@@ -315,7 +315,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
-let HIDDEN=[], OWNER_TOK='';
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -391,6 +391,74 @@ async function boot(){
 }
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
+
+
+/* ===== شاشة الموظفين (للمدير): حضور + موقع + عدادات + تغيير دور ===== */
+async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token:tok}); STAFF=(r&&r.items)||[]; }catch(e){ STAFF=[]; msg=e.message; } }
+function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
+  if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
+function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
+function staffPage(){
+  const list=STAFF||[];
+  if(!list.length) return '<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="loadStaff().then(render)">تحديث</button></div>';
+  const rows=list.map(function(u){
+    const pos=u.last_pos||null;
+    const att=u.check_in?('دخل '+dsp(u.check_in)+(u.check_out?' · خرج '+dsp(u.check_out):' · لسه شغال')):'مفيش بصمة النهاردة';
+    return '<div class="nrow" style="align-items:flex-start;cursor:pointer" onclick="staffOpen('+u.id+')">'+
+      '<span class="dot" style="background:'+(u.status==='approved'?'#1f9d5b':'#c9cbd4')+'"></span>'+
+      '<div style="flex:1"><b>'+e(u.name)+'</b>'+
+      '<div class="t">'+e(u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+      '<div class="t">'+att+'</div>'+
+      '<div class="t">عملاء '+num(u.clients_n)+' · تواصل النهاردة '+num(u.msgs_today)+' · مواعيد '+num(u.appts_today)+'</div>'+
+      (pos?'<div class="t">آخر موقع: '+dsp(pos.at)+' · '+Math.round(pos.dist||0)+'م من المكتب</div>':'<div class="t">مفيش موقع مسجل</div>')+
+      '</div><span style="font-size:20px;opacity:.5">›</span></div>';
+  }).join('');
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون</b>'+
+    '<button class="alt sm" onclick="loadStaff().then(render)">تحديث</button></div>'+
+    '<div class="muted" style="margin:6px 0">حضور اليوم، آخر موقع، وعدد العملاء والتواصل لكل موظف.</div>'+rows+'</div>';
+}
+async function staffOpen(id){
+  view='staffday'; SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
+  try{ const r=await api('aman_crm_emp_day',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
+  catch(e){ SD={user:SD&&SD.user,loading:false,err:e.message}; }
+  render();
+}
+function staffDayPage(){
+  const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
+  const last=tr.length?tr[tr.length-1]:null;
+  const map=last?('<iframe src="'+mapUrl(last.lat,last.lon)+'" style="width:100%;height:220px;border:0;border-radius:14px;margin-top:8px"></iframe>'):'<p class="muted">مفيش نقاط موقع لليوم ده.</p>';
+  const attLine=at?('<div class="t">دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+Math.round(at.in_dist)+'م من المكتب':'')+'</div>'):'<p class="muted">مفيش بصمة لليوم ده.</p>';
+  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
+  return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
+    '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
+    '<div class="t">'+e(u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+    attLine+
+    '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
+    '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
+    '<div class="amrow" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="alt sm" onclick="staffRole('+u.id+')">تغيير الدور</button>'+
+      '<button class="'+(u.status==='approved'?'no':'ok')+' sm" onclick="staffSuspend('+u.id+',\''+(u.status==='approved'?'pending':'approved')+'\')">'+(u.status==='approved'?'إيقاف':'تفعيل')+'</button>'+
+    '</div></div>';
+}
+function staffRole(id){
+  const roles=[['admin','مدير'],['sales_manager','مدير مبيعات'],['sales','سيلز'],['accountant','محاسب'],['broker','بروكر'],['client','عميل']];
+  amModal('<h3>تغيير الدور</h3><p>الدور الجديد للموظف ده.</p>'+
+    '<select id="srole">'+roles.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>';}).join('')+'</select>'+
+    '<div class="amrow" style="margin-top:12px"><button onclick="staffRoleDo('+id+')">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function staffRoleDo(id){
+  const el=document.getElementById('srole'); const role=el?el.value:'';
+  try{ await api('aman_crm_user_role_set',{p_token:tok,p_user_id:id,p_role:role}); amClose(); flash('اتغيّر الدور'); await loadStaff(); staffOpen(id); }
+  catch(e){ flash(e.message,true); }
+}
+async function staffSuspend(id,status){
+  amModal('<h3>'+(status==='approved'?'تفعيل':'إيقاف')+' الموظف</h3><p>'+(status==='approved'?'هيشتغل تاني عادي.':'هيتوقف عن الدخول لحد ما تفعّله.')+'</p>'+
+    '<div class="amrow"><button onclick="staffSuspendDo('+id+',\''+status+'\')">تأكيد</button><button class="alt" onclick="amClose()">رجوع</button></div>');
+}
+async function staffSuspendDo(id,status){
+  try{ await api('aman_crm_user_set_status',{p_token:tok,p_user_id:id,p_status:status}); amClose(); flash('اتحفظ'); await loadStaff(); staffOpen(id); }
+  catch(e){ flash(e.message,true); }
+}
 
 /* ===== لوحة المالك السرية: ضغطة ٥ ثواني تحت اللوجو ===== */
 let OWNER_PRESS=null, OWNER_AT=0;
@@ -577,7 +645,7 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats'],['الإشعارات','notifs']]
@@ -1295,7 +1363,7 @@ function body(){
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
-  if(view==='dash') return m+stats()+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
+  if(view==='dash') return m+stats()+(D.me.role!=='admin'?'<div class="card" style="border-inline-start:4px solid var(--gold)"><b>تنبيه خصوصية</b><div class="t">موقعك بيتسجل كل دقيقة وانت شغال على التطبيق، وبصمة الحضور بتسجل موقعك. التسجيل بيقف لما تقفل التطبيق.</div></div>':'')+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
     </ul></div>`);
@@ -1400,6 +1468,8 @@ function body(){
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>`:''}
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
+  if(view==='staff') return m+staffPage();
+  if(view==='staffday') return m+staffDayPage();
   if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
     const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
     const usage=(USG&&USG.length)?`<div class="card"><b>ساعات استخدام الفريق للتطبيق</b><div class="tw"><table>
@@ -1923,7 +1993,6 @@ const VCACHE={};
 function skeletonHTML(){ return '<div class="sk">'+'<div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div>'.repeat(3)+'</div>'; }
 function loadCard(){ return '<div class="sk"><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div><div class="skc"><div class="skl m"></div><div class="skl l"></div></div></div>'; }
 /* تحويل أي رقم عربي-هندي (٠١٢) لرقم غربي في أي نص معروض */
-function ar2en(t){ try{ return String(t).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}); }catch(e){ return t; } }
 function enDigitsIn(root){
   try{
     const re=/[\u0660-\u0669\u06F0-\u06F9]/;
