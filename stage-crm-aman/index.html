@@ -200,7 +200,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -229,7 +229,8 @@ async function api(fn,args){
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.role==='admin')?await api('aman_crm_admin_stats',{p_token:tok}):null; U=await api('aman_crm_units',{p_token:tok});
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
-  try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; } }
+  try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
+  try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; } }
 async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; } }
@@ -244,11 +245,12 @@ async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_t
 
 /* ===== الترويسة والقوايم ===== */
 ICONS.notifs='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
 function header(){
   const r=D?D.me.role:null;
-  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
-    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['البروكرات','brokers'],['الإشعارات','notifs'],['الخطة المالية','finance']]
+  const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['الخطة المالية','finance']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -531,6 +533,7 @@ function body(){
      <label>الدور</label><select id="ur"><option value="sales">سيلز</option><option value="admin">مدير</option></select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
      <button onclick="addUser()">إضافة</button></div>`; }
+  if(view==='appts') return m+apptPage(r);
   if(view==='notifs') return m+notifsPage(r);
   if(view==='brokers') return m+brokersPage(r);
   if(view==='clients'){
@@ -703,12 +706,80 @@ async function saveBroker(){
     await call('aman_crm_broker_add',{p_name:val('bn'),p_office:val('bo'),p_phone:val('bp'),p_username:val('bu'),p_password:val('bw')},'تم إضافة البروكر');
   }
 }
+function fmtDT(s){ try{ const d=new Date(s); return d.toLocaleString('ar-EG',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(s||'').slice(0,16); } }
+function apptPage(r){
+  const rows=AP||[];
+  const open=rows.filter(a=>a.status==='open');
+  const up=open.filter(a=>!a.late), late=open.filter(a=>a.late), done=rows.filter(a=>a.status!=='open');
+  const row=a=>`<div class="nrow">
+     <span class="dot" style="background:${a.status==='done'?'#1f9d5b':a.status==='cancel'?'#9aa0b4':a.late?'#c0392b':'var(--gold)'}"></span>
+     <div style="flex:1"><b>${e(a.client_name||'بدون اسم')}${a.phone?' · '+e(a.phone):''}</b>
+       <div class="t">${fmtDT(a.at)}${a.project?' · '+e(a.project):''}${r==='admin'&&a.sales?' · '+e(a.sales):''}${a.note?' — '+e(a.note):''}</div></div>
+     ${a.status==='open'?`<div style="display:flex;gap:6px;flex:0 0 auto"><button class="ok sm" onclick="apptSet(${a.id},'done')">تم</button><button class="no sm" onclick="apptSet(${a.id},'cancel')">إلغاء</button></div>`
+       :`<span class="tag ${a.status==='done'?'':'n'}">${a.status==='done'?'تم':'ملغي'}</span>`}
+   </div>`;
+  const clients=(D.clients||[]);
+  return `<div class="card"><b id="af">موعد جديد</b>
+    <label>العميل (اختياري من عملائك)</label>
+    <select id="ac" onchange="apptPick()"><option value="">— اكتب الاسم تحت —</option>
+      ${clients.map(c=>`<option value="${c.id}" data-n="${e(c.name||'')}" data-p="${e(c.phone||'')}">${e(c.name||'')}${c.phone?' · '+e(c.phone):''}</option>`).join('')}</select>
+    <label>اسم العميل</label><input id="an" placeholder="اسم العميل">
+    <label>التليفون</label><input id="aph" placeholder="01xxxxxxxxx">
+    <label>المشروع</label><select id="apr"><option value="">— بدون —</option>${(D.projects||[]).map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}</select>
+    <label>الميعاد</label><input id="adt" type="datetime-local">
+    <label>ملاحظة</label><textarea id="ano" rows="2" placeholder="مثال: معاينة الوحدة / مكالمة متابعة"></textarea>
+    ${r==='admin'?`<label>السيلز المسؤول</label><select id="asl"><option value="">— أنا —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select>`:''}
+    <input type="hidden" id="aid" value="">
+    <button onclick="apptSave()">حفظ الموعد</button>
+    <button class="alt" onclick="apptReset()">جديد</button>
+    <div class="muted" style="margin-top:8px">التذكير بيوصلك جوه التطبيق (وإشعار متصفح لو مفعّل) قبل الموعد بنص ساعة.</div>
+  </div>`
+  +`<div class="card"><b>المواعيد الجاية (${num(up.length)})</b>${up.map(row).join('')||'<p class="muted">مفيش مواعيد جاية</p>'}</div>`
+  +(late.length?`<div class="card"><b>مواعيد فاتت ومحدش علّم عليها (${num(late.length)})</b>${late.map(row).join('')}</div>`:'')
+  +(done.length?`<div class="card"><b>تم / ملغي (${num(done.length)})</b>${done.map(row).join('')}</div>`:'');
+}
+function apptPick(){
+  const sel=$('#ac'); if(!sel)return;
+  const o=sel.options[sel.selectedIndex];
+  if(o&&o.value){ $('#an').value=o.dataset.n||''; $('#aph').value=o.dataset.p||''; }
+}
+function apptReset(){ ['aid','an','aph','adt','ano'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const a=$('#ac'); if(a)a.value=''; const pr=$('#apr'); if(pr)pr.value=''; const h=$('#af'); if(h)h.textContent='موعد جديد'; }
+async function apptSave(){
+  const dt=val('adt');
+  if(!dt){ flash('حدد تاريخ ووقت الموعد',true); return; }
+  const sel=$('#ac'); const cid=(sel&&sel.value)?Number(sel.value):null;
+  const id=val('aid');
+  await call('aman_crm_appt_save',{p_id:id?Number(id):null,p_client_id:cid,p_name:val('an'),p_phone:val('aph'),
+    p_project_id:val('apr')?Number(val('apr')):null,p_at:new Date(dt).toISOString(),p_note:val('ano'),
+    p_sales_id:($('#asl')&&$('#asl').value)?Number($('#asl').value):null},'تم حفظ الموعد');
+}
+async function apptSet(id,st){
+  await call('aman_crm_appt_set',{p_id:id,p_status:st},st==='done'?'تم تعليم الموعد':'تم إلغاء الموعد');
+}
+function apptRemind(){
+  if(!AP) return;
+  const now=Date.now(); let hit=null;
+  AP.filter(a=>a.status==='open').forEach(a=>{
+    const t=new Date(a.at).getTime(), diff=t-now;
+    if(diff>0 && diff<=30*60000){
+      const key='apR'+a.id;
+      try{ if(localStorage.getItem(key))return; localStorage.setItem(key,'1'); }catch(e){}
+      hit=a;
+      try{ if('Notification' in window && Notification.permission==='granted')
+        new Notification('تذكير موعد — '+(a.client_name||'عميل'),{body:fmtDT(a.at)+(a.project?' · '+a.project:'')}); }catch(e){}
+    }
+  });
+  if(hit) flash('تذكير: موعد '+(hit.client_name||'عميل')+' — '+fmtDT(hit.at));
+}
 function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} render(); }
 function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
 setInterval(async()=>{ if(!tok)return; const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){ notifPing(); render(); }
-  }catch(e){} },30000);
+  }catch(e){}
+  if(D&&D.me.role!=='broker'){
+    try{ AP=await api('aman_crm_appts',{p_token:tok}); apptRemind(); if(view==='appts') render(); }catch(e){}
+  } },30000);
 if(document.readyState!=='loading') setTimeout(splashMount,60); else document.addEventListener('DOMContentLoaded',()=>setTimeout(splashMount,60));
 
 /* ===== أفعال ===== */
