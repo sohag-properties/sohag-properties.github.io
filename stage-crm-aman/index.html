@@ -286,7 +286,7 @@ body.dropopen{overflow:hidden;touch-action:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T2130Z-bc6e960">
+<meta name="aman-build" content="20261211T2135Z-dropmenu2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -373,7 +373,7 @@ function amModal(html){ try{ const o=document.createElement('div'); o.className=
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
-function dropToggle(){ const open=document.body.classList.toggle('dropopen'); if(open){ setTimeout(function(){ try{ const el=document.querySelector('#dropmenu .on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }catch(e){} },40); } }
+function dropToggle(){ try{ const m=document.getElementById('dropmenu'), hd=document.querySelector('header'); if(m&&hd){ const b=hd.getBoundingClientRect().bottom; m.style.top=Math.round(b+6)+'px'; } }catch(e){} const open=document.body.classList.toggle('dropopen'); if(open){ setTimeout(function(){ try{ const el=document.querySelector('#dropmenu .on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }catch(e){} },40); } }
 function dropClose(){ document.body.classList.remove('dropopen'); }
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
