@@ -206,7 +206,7 @@ ul{padding-right:18px;margin:8px 0}
 <div id="app"></div>
 <script>
 const SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, view='public', msg='', msgErr=false;
+let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
@@ -236,7 +236,11 @@ async function api(fn,args){
   return t?JSON.parse(t):null;
 }
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
-async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null; U=await api('aman_crm_units',{p_token:tok});
+async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
+  if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); }
+  ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
+  try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
+  if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
   try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
@@ -251,7 +255,7 @@ async function boot(){
 }
 function logout(){ tok=''; sessionStorage.removeItem('aman_tok'); D=null; ST=null; view='public'; render(); }
 function go(v){ view=v; msg=''; render(); }
-function startView(){ return D.me.role==='broker'?'projects':'dash'; }
+function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function demo(role){ try{ const r=await api('aman_crm_demo_login',{p_role:role}); tok=r.token; sessionStorage.setItem('aman_tok',tok); await refresh(); view=startView(); render(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
@@ -267,6 +271,7 @@ function header(){
   const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
   return `<div class="demo">ستيدج — نظام أمان تحت التجهيز (بيانات تجريبية)</div>
@@ -288,7 +293,8 @@ function publicPage(){
      <div class="chips">${(p.features||[]).map(f=>`<span>${e(f)}</span>`).join('')}</div>
      <div class="cta">
        ${wa?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a>`:''}
-       <a class="btn" style="background:rgba(255,255,255,.12)" href="#" onclick="go('reg');return false">سجّل كبروكر</a>
+       <a class="btn" style="background:rgba(255,255,255,.12)" href="#" onclick="REGT='client';go('reg');return false">سجّل كعميل</a>
+       <a class="btn" style="background:rgba(255,255,255,.12)" href="#" onclick="REGT='broker';go('reg');return false">سجّل كبروكر</a>
      </div>
    </div></div>
    ${(()=>{ const secs=(p.sections||[]); if(secs.length<2) return ''; const cur=PSECPUB||secs[0].key;
@@ -345,11 +351,92 @@ function loginBox(){
    <label>اسم المستخدم</label><input id="u" autocomplete="username">
    <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
    <button style="width:100%" onclick="doLogin()">دخول</button>
-   <div class="muted" style="margin-top:10px;text-align:center">بروكر جديد؟ <a href="#" onclick="go('reg');return false">سجّل حسابك</a> (بانتظار موافقة الشركة)</div></div>
+   <div class="muted" style="margin-top:10px;text-align:center">عميل جديد؟ <a href="#" onclick="REGT='client';go('reg');return false">سجّل كعميل</a> · بروكر جديد؟ <a href="#" onclick="REGT='broker';go('reg');return false">سجّل كبروكر</a> (الاثنين بانتظار موافقة الشركة)</div></div>
    <div class="card"><b>دخول تجريبي (ستيدج)</b><div class="muted" style="margin-bottom:8px">للمعاينة بس — يتقفل قبل التشغيل الحقيقي</div>
    <div class="row"><button class="alt" onclick="demo('admin')">كمدير</button><button class="alt" onclick="demo('sales')">كسيلز</button><button class="alt" onclick="demo('broker')">كبروكر</button></div></div>
    <div style="text-align:center"><a href="#" onclick="go('public');return false">رجوع لصفحة الشركة</a></div></div>`;
 }
+
+/* ===== دور عميل أمان ===== */
+function regPage(){
+  const c=REGT==='client';
+  return `<div class="login">${msgBox()}<div class="card"><h3 style="margin-top:0">تسجيل حساب</h3>
+   <div class="row" style="margin-bottom:10px"><button class="${c?'':'alt'}" onclick="REGT='client';render()">عميل أمان</button><button class="${c?'alt':''}" onclick="REGT='broker';render()">بروكر</button></div>
+   <label>الاسم</label><input id="rn"><label>اسم المستخدم</label><input id="ru"><label>كلمة المرور</label><input id="rp" type="password">
+   <label>الهاتف</label><input id="rh"><button style="width:100%" onclick="${c?'doRegClient()':'doReg()'}">إرسال الطلب</button>
+   <div class="muted" style="margin-top:8px;text-align:center">${c?'حساب العميل بيتبعت للشركة للموافقة، وبعدها بتشوف وحدتك والأقساط وبياناتك.':'الطلب بيتبعت للشركة، وبعد الموافقة بتوصلك تحديثات المشروعات.'}</div>
+   <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`;
+}
+async function doRegClient(){ try{ const r=await api('aman_crm_client_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg||'تم التسجيل — بانتظار موافقة الشركة'); }catch(err){ flash(err.message,true); } }
+function dtxt(s){ if(!s) return 'غير محدد'; try{ const d=new Date(s); if(isNaN(d)) return 'غير محدد'; return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return 'غير محدد'; } }
+function addMonths(iso,m){ const d=new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); return d.toISOString().slice(0,10); }
+function unitSched(u){
+  const cnt=Number(u.inst_count)||0, amt=Number(u.inst_amount)||0, step=(u.inst_system==='semi')?6:3;
+  if(!cnt||!amt) return [];
+  const rows=[]; for(let i=1;i<=cnt;i++) rows.push({no:i,amt:amt,due:u.contract_date?addMonths(u.contract_date,step*i):null});
+  return rows;
+}
+function unitCard(u){
+  const tot=Number(u.total)||0, down=Number(u.down_amount)||0, rem=(u.remaining==null?null:Number(u.remaining)), paid=Number(u.paid)||0;
+  const sched=unitSched(u);
+  const today=new Date().toISOString().slice(0,10);
+  const next=sched.find(x=>x.due&&x.due>=today);
+  const st=STL[u.status]||u.status||'';
+  return `<div class="card"><b>وحدة ${e(u.no||'-')}${u.type?' · '+e(u.type):''}</b>
+   <div class="muted" style="margin:2px 0 8px">${u.area?num(u.area)+' م²':''}${u.floor?' · دور '+e(u.floor):''}${st?' · '+e(st):''}${u.pay_type?' · '+(u.pay_type==='install'?'تقسيط':'كاش'):''}</div>
+   <div class="kpi">
+     <div><span class="muted">إجمالي الوحدة</span><b>${tot?cur(tot):'غير محدد'}</b></div>
+     <div><span class="muted">المقدم</span><b>${u.down_amount==null?'غير محدد':cur(down)}</b></div>
+     <div><span class="muted">المدفوع</span><b>${cur(paid)}</b></div>
+     <div><span class="muted">المتبقي</span><b>${rem==null?'غير محدد':cur(rem)}</b></div>
+     <div><span class="muted">قيمة القسط</span><b>${u.inst_amount==null?'غير محدد':cur(u.inst_amount)}</b></div>
+     <div><span class="muted">عدد الأقساط</span><b>${u.inst_count==null?'غير محدد':num(u.inst_count)}</b></div>
+   </div>
+   <div class="muted" style="margin:6px 0">تاريخ التعاقد: <b>${dtxt(u.contract_date)}</b> · نظام التقسيط: <b>${u.inst_system==='semi'?'نصف سنوي':(u.inst_system?'ربع سنوي':'غير محدد')}</b> · القسط الجاي: <b>${next?dtxt(next.due):'غير محدد'}</b></div>
+   ${sched.length?`<table><tr><th>القسط</th><th>التاريخ (مخطط)</th><th>المبلغ</th></tr>
+     ${sched.map(x=>`<tr><td>${num(x.no)}</td><td>${dtxt(x.due)}</td><td>${cur(x.amt)}</td></tr>`).join('')}</table>
+     <div class="muted" style="margin-top:6px">التواريخ محسوبة من تاريخ التعاقد على نظام التقسيط المسجل للوحدة — أي تعديل في العقد بيغيّرها.</div>`
+     :'<div class="muted">جدول الأقساط غير محدد — بيانات التقسيط للوحدة ناقصة عند الشركة.</div>'}
+  </div>`;
+}
+function myPage(){
+  const me=(MY&&MY.me)||{}, recs=(MY&&MY.records)||[];
+  const head=`<div class="card"><b>أهلاً ${e(me.name||'')}</b><div class="muted">${e(me.phone||'')}${me.username?' · '+e(me.username):''}</div></div>`;
+  if(!recs.length) return head+`<div class="card"><b>لسه مفيش بيانات مربوطة</b>
+    <p class="muted" style="margin:6px 0 0">حسابك متفعل، بس ملف العميل بتاعك لسه مش مربوط بالحساب عند الشركة. كلّم الشركة وهيتربط وبتشوف وحدتك والأقساط.</p></div>`;
+  return head+recs.map(r=>`<div class="card"><b>${e(r.name||'')}</b>
+    <div class="muted">${r.project?'مشروع: '+e(r.project):'مفيش مشروع محدد'}${r.phone?' · '+e(r.phone):''}</div></div>`
+    +((r.units||[]).length?(r.units||[]).map(unitCard).join(''):'<div class="card muted">مفيش وحدة مسجلة باسمك لحد دلوقتي</div>')).join('');
+}
+function clientProjectsPage(){
+  const ps=(CP&&CP.projects)||[];
+  if(!ps.length) return '<div class="card muted">لا يوجد مشروعات متاحة</div>';
+  return ps.map(p=>`<div class="card"><b>${e(p.name)}</b>
+    <div class="muted" style="margin:2px 0 6px">${e(p.location||'')}${p.section_name?' · '+e(p.section_name):''}${p.price_from?' · يبدأ من '+cur(p.price_from):''}${Number(p.available)?' · '+num(p.available)+' وحدة متاحة':''}</div>
+    ${p.descr?`<p style="margin:6px 0">${e(p.descr)}</p>`:''}
+    ${(p.unit_list||[]).length?`<table><tr><th>الوحدة</th><th>النوع</th><th>المساحة</th><th>السعر</th><th>القسط</th></tr>
+      ${(p.unit_list||[]).map(x=>`<tr><td>${e(x.no||'-')}</td><td>${e(x.type||'-')}</td><td>${x.area?num(x.area)+' م²':'-'}</td><td>${x.price?cur(x.price):'غير محدد'}</td><td>${x.inst_amount?num(x.inst_count)+' × '+cur(x.inst_amount):'-'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش وحدات متاحة معلنة</div>'}
+  </div>`).join('');
+}
+function clientAccountsCard(){
+  const acc=(CA&&CA.accounts)||[], links=(CA&&CA.links)||[];
+  if(!acc.length && !links.length) return '';
+  return `<div class="card"><b>حسابات العملاء</b>
+   <div class="muted" style="margin-bottom:8px">العميل بيسجل من «سجّل كعميل» في صفحة الشركة، والمدير بيوافق ويربط الحساب بملف العميل عشان يشوف بياناته وأقساطه.</div>
+   ${acc.map(a=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
+     <b style="flex:1">${e(a.name)}</b><span class="muted">${e(a.username||'')} · ${e(a.phone||'')}</span>
+     <span class="st">${a.status==='approved'?'متفعل':a.status==='pending'?'بانتظار الموافقة':'موقوف'}</span>
+     ${a.status==='approved'?`<button class="alt sm" onclick="setStatus(${a.id},'blocked')">إيقاف</button>`:`<button class="sm" onclick="setStatus(${a.id},'approved')">موافقة</button>`}
+   </div>`).join('')||'<div class="muted">مفيش حسابات عملاء</div>'}
+   ${links.map(l=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0">
+     <span style="flex:1">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
+     <select id="lnk${l.client_id}" style="max-width:190px"><option value="">— غير مربوط —</option>${acc.filter(a=>a.status==='approved').map(a=>`<option value="${a.id}" ${l.user_id===a.id?'selected':''}>${e(a.name)}</option>`).join('')}</select>
+     <button class="sm" onclick="linkClient(${l.client_id})">ربط</button>
+   </div>`).join('')}
+  </div>`;
+}
+function linkClient(cid){ const s=$('#lnk'+cid); const v=s&&s.value?Number(s.value):null; call('aman_crm_client_link',{p_client_id:cid,p_user_id:v},'تم حفظ الربط'); }
+
 function msgBox(){ return msg?`<div class="msg ${msgErr?'err':''}">${e(msg)}</div>`:''; }
 /* ===== الشاشات ===== */
 function projExtras(pr,all,seeP){
@@ -478,11 +565,7 @@ function teamPage(r){
 }
 function body(){
   const m=msgBox();
-  if(!D){ return view==='login'?loginBox():view==='reg'?`<div class="login">${m}<div class="card"><h3 style="margin-top:0">تسجيل بروكر</h3>
-    <label>الاسم</label><input id="rn"><label>اسم المستخدم</label><input id="ru"><label>كلمة المرور</label><input id="rp" type="password">
-    <label>الهاتف</label><input id="rh"><button style="width:100%" onclick="doReg()">إرسال الطلب</button>
-    <div class="muted" style="margin-top:8px;text-align:center">الطلب بيتبعت للشركة، وبعد الموافقة بتوصلك تحديثات المشروعات.</div>
-    <div style="text-align:center;margin-top:8px"><a href="#" onclick="go('public');return false">رجوع</a></div></div></div>`:(view==='pp'?pubProjPage():publicPage()); }
+  if(!D){ return view==='login'?loginBox():view==='reg'?regPage():(view==='pp'?pubProjPage():publicPage()); }
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
@@ -490,7 +573,9 @@ function body(){
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · ${num((D.deals||[]).length)} عملية بيع</li>`:''}
     </ul></div>`);
+  if(view==='my') return m+myPage();
   if(view==='projects'){
+    if(r==='client') return m+clientProjectsPage();
     const adm=(r==='admin'||r==='sales_manager');
     const canAdd=(r==='admin'||r==='sales'||r==='sales_manager');
     const secs=(D.sections||[]);
@@ -610,6 +695,7 @@ function body(){
       <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" style="flex:1"></div>
       <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
+      +(r==='admin'?clientAccountsCard():'')
       +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
   }
   if(view==='team') return m+teamPage(r);
