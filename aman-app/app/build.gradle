@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.aman.app'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'com.aman.app'
+    minSdk 26
+    targetSdk 34
+    versionCode 1
+    versionName '1.0'
+    def url = project.findProperty('amanWebUrl') ?: 'https://sohag-properties.github.io/aman/'
+    buildConfigField "String", "START_URL", "\"${url}\""
+  }
+  buildFeatures { buildConfig true }
+  signingConfigs {
+    debug {
+      def sf = project.findProperty('amanStoreFile')
+      if (sf) {
+        storeFile file(sf)
+        storePassword project.findProperty('amanStorePassword')
+        keyAlias project.findProperty('amanKeyAlias')
+        keyPassword project.findProperty('amanKeyPassword')
+      }
+      enableV1Signing true
+      enableV2Signing true
+    }
+  }
+  buildTypes { debug { signingConfig signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+
+dependencies {
+  implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+}
