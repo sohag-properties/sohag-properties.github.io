@@ -443,7 +443,11 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
        cl_all تحويل ناقص (١٠٬٨٣٢ رقم مش موجود فيه)، فالبحث بقى يقرا من الفهرس الكامل، والرسم يفضل على cl_all */
     /* فهرس الأرقام ملف ثابت في الريبو (مش من RPC الماب) — بيوصل مع الصفحة ويتكاش في المتصفح */
     var pIdx = (function () { try { return fetch('citymap/nidx.json?v=382', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
-    var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function () { return null; }) : Promise.resolve(null);
+    var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function (e) {
+      try { window.__mapDbg = window.__mapDbg || []; if (window.__mapDbg.length < 20) window.__mapDbg.push('cl_all: ' + String(e && (e.message || e)).slice(0, 40)); } catch (e2) { }
+      setTimeout(function () { try { draw(); } catch (e3) { } }, 10000);
+      return null;
+    }) : Promise.resolve(null);
     /* v268: مناطق عمارات أرقامها مش مسجّلة في الداتا — الأرقام من ليبلات الكاد اللي واقعة جوه حدود المنطقة نفسها (نقطة-داخل-مضلع) */
     var pSoc = (function () { try { return fetch('citymap/soc-areas.json?v=350', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     window.__pmCadP = Promise.all([pAll, pIdx, pSoc]).then(function (r) {
@@ -1373,7 +1377,15 @@ draw(); } catch (e) { } };
   /* plot picture from the city drawing (same vector chunks as the city map); area printed from the stored value */
   var CMB = null, CMM = null, CMC = {};
   function cmJSON(u) { return window.SPMapGet(u); }
-  function cmChunk(k) { return CMC[k] || (CMC[k] = cmJSON('citymap/c/' + k + '.json').catch(function () { return { f: [], t: [] }; })); }
+  function cmChunk(k) {
+    /* v450: الفشل ما بيتخزّنش كأنه نتيجة فاضية — الشريحة تتحاول تاني بعد ٨ ثواني */
+    if (CMC[k]) return CMC[k];
+    return cmJSON('citymap/c/' + k + '.json').then(function (d) { CMC[k] = d; return d; }).catch(function (e) {
+      try { window.__mapDbg = window.__mapDbg || []; if (window.__mapDbg.length < 20) window.__mapDbg.push('cm ' + k + ': ' + String(e && (e.message || e)).slice(0, 40)); } catch (e2) { }
+      setTimeout(function () { try { CMC[k] = null; } catch (e3) { } }, 8000);
+      throw e;
+    });
+  }
   /* coverage overview: zone outlines on satellite tiles. lit = zones in the app drawn from the city drawing; dim = zones labelled "مج N" in the drawing that are not done yet */
   var COVDIM = [["16",26.38935,31.64714],["17",26.38474,31.65281],["19",26.37398,31.62819],["20",26.37375,31.63384],["21",26.37413,31.64292],["22",26.38407,31.6627],["23",26.38052,31.65349],["24",26.37765,31.65682],["25",26.37938,31.66644],["26",26.39185,31.67777],["27",26.38836,31.67978],["28",26.38467,31.68268],["29",26.38058,31.68268],["30",26.37798,31.68598],["31",26.37749,31.68077],["32",26.37773,31.67565],["33",26.38092,31.6736],["34",26.38469,31.67233],["35",26.3892,31.67144],["36",26.38395,31.67647],["37",26.38418,31.64052],["38",26.38024,31.64191],["39",26.37903,31.635],["40",26.38194,31.63286],["41",26.3824,31.62943],["42",26.38491,31.62472],["43",26.37908,31.62156],["44",26.3783,31.62776],["45",26.37182,31.6861],["46",26.37314,31.68178],["47",26.37303,31.67485],["48",26.36524,31.67531],["50",26.39085,31.63298],["51",26.39772,31.64457]];
   var COVWS = [[31.678605, 26.425857], [31.679293, 26.426633], [31.680428, 26.427531], [31.684088, 26.422696], [31.683249, 26.422089], [31.681915, 26.42146]]; /* wholesale market outline: owner CAD shape fitted to 2 owner map points, unconfirmed */

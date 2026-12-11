@@ -7,7 +7,12 @@
   function idbGet(k){ return idb().then(function(db){ if(!db) return undefined; return new Promise(function(res){ try{ var r=db.transaction('k').objectStore('k').get(k); r.onsuccess=function(){ var v=r.result; res(v&&Date.now()-v.t<TTL?v.d:undefined); }; r.onerror=function(){res(undefined);}; }catch(e){res(undefined);} }); }); }
   function idbPut(k,d){ idb().then(function(db){ if(!db) return; try{ db.transaction('k','readwrite').objectStore('k').put({t:Date.now(),d:d},k); }catch(e){} }); }
   function net(key){
-    return fetch(URL_+'/rest/v1/rpc/map_get_stage',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:key})})
+    /* v450: مفيش مهلة كانت على الطلب — طلب معلّق كان بيقفل الشريحة للأبد من غير أي رسالة.
+       بقى ١٥ ثانية وبعدها خطأ 'timeout' عشان الطبقة تعيد المحاولة. */
+    var _ac = (typeof AbortController === 'function') ? new AbortController() : null;
+    var _to = setTimeout(function(){ try { if (_ac) _ac.abort(); } catch(e){} }, 15000);
+    return fetch(URL_+'/rest/v1/rpc/map_get_stage',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:key}),signal:_ac?_ac.signal:undefined})
+      .finally(function(){ clearTimeout(_to); })
       .then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error(/rate_limited/.test(t)?'rate_limited':'map '+r.status); }); return r.json(); })
       .then(function(d){ if(d===null) throw new Error('nokey'); return d; });
   }
