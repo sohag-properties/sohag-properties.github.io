@@ -688,4 +688,81 @@
     }
   } catch (_) {}
   window.addEventListener('load', function () { shDeepFromUrl(location.href); });
+
+  /* ================= v445 (اختيار المالك ١١ ديسمبر ٢٠٢٦): كارت الإشعار العريض ================= */
+  function nAr(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function nMoney(v) { if (v == null || v === '') return ''; var n = String(v).replace(/[^0-9]/g, ''); if (!n) return ''; return nAr(String(Number(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' ج.م'; }
+  function shNId(rec) {
+    var s = String((rec && (rec.url || rec.ref || '')) || '');
+    var m = /prop-(\d+)/.exec(s) || /[?&]sh_ad=(\d+)/.exec(s);
+    return m ? m[1] : null;
+  }
+  window.shNotifCard = function (rec) {
+    try {
+      var old = document.getElementById('shNC'); if (old) old.remove();
+      if (!rec) return;
+      var box = document.createElement('div');
+      box.id = 'shNC';
+      box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:2147483000;display:flex;flex-direction:row-reverse;gap:12px;background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #000a;direction:rtl;font-family:Cairo,Tahoma,Arial,sans-serif';
+      box.innerHTML = '<div style="width:132px;height:118px;flex:0 0 132px;background:#e2e8f0;overflow:hidden"><img id="shNImg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>' +
+        '<div style="padding:10px 10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1">' +
+          '<div style="min-width:0">' +
+            '<div id="shNT" style="font-size:13px;font-weight:900;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical"></div>' +
+            '<div id="shNM" style="font-size:11px;color:#475569;font-weight:700;margin-top:2px"></div>' +
+            '<div id="shNP" style="font-size:14px;font-weight:900;color:#0f766e;margin:4px 0 6px"></div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+            '<button id="shNB" style="background:#0b1729;color:#e6c36a;font-weight:900;font-size:12px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">شوف الإعلان</button>' +
+            '<button id="shNX" style="background:#f1f5f9;color:#334155;font-weight:900;font-size:15px;border:0;border-radius:10px;padding:6px 12px;cursor:pointer">×</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(box);
+      document.getElementById('shNT').textContent = rec.title || 'إعلان جديد';
+      document.getElementById('shNX').onclick = function () { try { localStorage.setItem('sh_notif_off', String((rec && rec.at) || Date.now())); } catch (e) { } box.remove(); };
+      var id = shNId(rec);
+      document.getElementById('shNB').onclick = function () { try { if (id) window.sohagDeepAd(id); } catch (e) { } box.remove(); };
+      /* لو الإشعار نفسه شايل بيانات الإعلان (img/name/price/meta) بنستخدمها من غير نداء شبكة */
+      if (rec.img || rec.name || rec.price || rec.meta) {
+        if (rec.img) document.getElementById('shNImg').src = rec.img;
+        if (rec.name) document.getElementById('shNT').textContent = rec.name;
+        if (rec.meta) document.getElementById('shNM').textContent = rec.meta;
+        if (rec.price) document.getElementById('shNP').textContent = nMoney(rec.price);
+      }
+      if (!id) return;
+      rpc('sohag_ads_list', { p_type: '', p_area: '' }).then(function (list) {
+        var a = (list || []).filter(function (x) { return String(x.id) === String(id); })[0];
+        if (!a) return;
+        var im = (a.images && a.images[0]) || '';
+        if (im) document.getElementById('shNImg').src = im;
+        document.getElementById('shNT').textContent = a.name || rec.title || '';
+        var meta = [a.location || a.area_name, (a.area_size ? nAr(a.area_size) + ' ' + (a.area_unit || 'م²') : '')].filter(Boolean).join(' · ');
+        document.getElementById('shNM').textContent = meta;
+        document.getElementById('shNP').textContent = nMoney(a.total_price || a.asking_price);
+      }).catch(function () { });
+    } catch (e) { }
+  };
+  /* إشعار وصل والتطبيق مفتوح */
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.sh_notif) { try { window.shNotifCard(e.data.sh_notif); } catch (er) { } }
+      });
+    }
+  } catch (_) { }
+  /* إشعار وصل والتطبيق مقفول: الكارت يظهر أول ما الصفحة تفتح — آخر ٢٤ ساعة، وما اتدفعش × */
+  window.addEventListener('load', function () {
+    try {
+      if (!window.caches) return;
+      caches.open('sh-push-log').then(function (c) { return c.keys(); }).then(function (keys) {
+        if (!keys || !keys.length) return;
+        var last = keys.map(function (k) { var m = /\/__push\/(\d+)/.exec(String(k.url)); return m ? Number(m[1]) : 0; }).sort(function (a, b) { return b - a; })[0];
+        if (!last || (Date.now() - last) > 86400000) return;
+        var off = Number(localStorage.getItem('sh_notif_off') || 0);
+        if (off >= last) return;
+        return caches.open('sh-push-log').then(function (c) { return c.match('/__push/' + last); })
+          .then(function (r) { return r ? r.json() : null; })
+          .then(function (rec) { if (rec) window.shNotifCard(rec); });
+      }).catch(function () { });
+    } catch (e) { }
+  });
 })();

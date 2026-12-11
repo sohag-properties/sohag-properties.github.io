@@ -12,9 +12,15 @@ self.addEventListener('push', function (e) {
     body: body, dir: 'rtl', lang: 'ar', tag: d.tag || 'sohag',
     icon: 'icon-192.png', badge: 'badge-96.png', data: { url: url }
   };
+  /* v445: الإشعار بيوصل للتطبيق المفتوح كمان عشان كارت الإشعار العريض يظهر جواه */
+  var _rec = { title: title, body: body, url: url, at: Date.now() };
+  var _tell = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { try { list[i].postMessage({ sh_notif: _rec }); } catch (_) { } }
+  }).catch(function () { });
   e.waitUntil(Promise.all([
     self.registration.showNotification(title, opts),
-    logPush({ title: title, body: body, url: url, at: Date.now() })
+    logPush(_rec),
+    _tell
   ]));
 });
 
