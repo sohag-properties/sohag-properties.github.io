@@ -1219,7 +1219,10 @@ draw(); } catch (e) { } };
       /* v462: العدد من قطع الداتا (الرقم اللي المالك راجعه)، والمدى من فهرس الكاد.
          لو الفهرس فيه أرقام أقل من عدد القطع، بنقول «أرقام مسجّلة» — عشان ما نكتبش «١١٨ قطعة (١–١١٧)». */
       var _cnt = (_baA0 && _baA0.p ? _baA0.p.length : 0) || (_ba && _ba.p.length ? _ba.p.length : 0) || _cadCnt0 || (((window.__pmCntOverride || {})[hit.n]) || ((window.pmBldg || {})[hit.n]) || 0); /* v399: نفس باج «عدد العمارات: ١» — الكارت التاني كان بيقرا pmBldg لوحده */
-      if (pmBldg(hit.n, cls)) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>';
+      /* v468 (بلاغ المراجع ١١ ديسمبر): الفرع بيتحدد من قسم المنطقة في الداتا (أراضي/مباني)
+         مش من وجود رقم في pmBldg — لأن pmBldg بيتملى لكل منطقة فيها قطع، فكان بيخفي سطر الأرقام عن كروت الأراضي. */
+      var _isLandSec = !!(_sec && /أراضي/.test(_sec.g || ''));
+      if (pmBldg(hit.n, cls) && !_isLandSec) { if (_cnt) h += '<div style="font-size:12.5px;color:#e6c36a;font-weight:800;margin-top:2px">عدد العمارات: ' + _cnt.toLocaleString('ar-EG') + '</div>';
         /* v460 (بلاغ المراجع ١١ ديسمبر): كارت «العائلي أول» (٦٦٠ قطعة) كان ناقصه سطر العدد والمتوسط لأنه مصنّف مباني.
            بنكتب العدد من فهرس الكاد + المتوسط من مساحات الداتا لو موجودة، من غير أي رقم منطقة تانية. */
         var _bcnt = _cnt || _cadCnt0 || 0, _bavg = '';
