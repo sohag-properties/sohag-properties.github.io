@@ -31,10 +31,17 @@ header{background:linear-gradient(180deg,rgba(11,21,80,.97),rgba(11,21,80,.93));
 .wm img{width:min(68vmin,500px);height:auto;border-radius:20px}
 main{position:relative;z-index:1}
 .lgwrap{display:flex;justify-content:center;margin:2px 0 10px}
-.lgwrap img{width:136px;height:auto;border-radius:14px;background:#fff;padding:6px;box-shadow:0 10px 26px rgba(11,21,80,.16)}
+.lgwrap img{width:186px;height:auto;border-radius:14px;background:#fff;padding:6px;box-shadow:0 10px 26px rgba(11,21,80,.16)}
 .ubadge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(11,21,80,.12);border-radius:12px;padding:5px 10px;box-shadow:0 4px 12px rgba(11,21,80,.07);font-size:12.5px;color:var(--navy)}
 .ubadge img{height:26px;width:auto;border-radius:6px}
 .ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal img{width:100%;height:110px;object-fit:cover;border-radius:10px;background:#eee}
+.hero-img{width:100%;max-height:230px;object-fit:cover;border-radius:14px}
+.split{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sp-item{background:#fff;border:1px solid rgba(11,21,80,.1);border-radius:12px;padding:10px;font-size:13px}
+.unit .uimg{width:100%;height:88px;object-fit:cover;border-radius:9px;margin-bottom:6px;background:#eee}
+.locrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 nav{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;max-width:100%;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -229,6 +236,29 @@ function loginBox(){
 }
 function msgBox(){ return msg?`<div class="msg ${msgErr?'err':''}">${e(msg)}</div>`:''; }
 /* ===== الشاشات ===== */
+function projExtras(pr,all,seeP){
+  const hero=pr.photo||'';
+  const imgs=[...new Set(all.map(x=>x.img).filter(Boolean))].slice(0,12);
+  const TL={'محل':'محلات','مكتب':'مكاتب','صيدلية':'صيدليات','سكني':'سكني','شقة':'شقق','residential':'سكني','apartment':'شقق'};
+  const g={};
+  all.forEach(x=>{const k=TL[x.type]||x.type||'غير محدد';(g[k]=g[k]||[]).push(x);});
+  const rows=Object.keys(g).map(k=>{
+    const a=g[k], ar=a.map(x=>Number(x.area)||0).filter(Boolean), pz=a.map(x=>Number(x.price)||0).filter(Boolean);
+    const mn=ar.length?Math.min(...ar):0, mx=ar.length?Math.max(...ar):0;
+    return `<div class="sp-item"><b>${e(k)}</b><div class="muted">${num(a.length)} وحدة${ar.length?' · مساحات '+num(mn)+(mx!==mn?'–'+num(mx):'')+' م²':''}</div>
+      <div class="muted">متاح ${num(a.filter(x=>x.status==='available').length)} · حجز ${num(a.filter(x=>x.status==='reserved').length)} · تم البيع ${num(a.filter(x=>x.status==='sold').length)}</div>
+      ${seeP&&pz.length?`<div class="pr">${cur(Math.min(...pz))}${Math.max(...pz)!==Math.min(...pz)?' – '+cur(Math.max(...pz)):''}</div>`:''}</div>`;
+  }).join('');
+  const addr=pr.location||'';
+  const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((pr.name||'')+' '+addr):'';
+  return `${hero?`<div class="card" style="padding:10px"><img class="hero-img" src="${e(hero)}" alt="${e(pr.name||'')}" loading="lazy"><div class="muted" style="margin-top:8px">${e(pr.descr||'')}</div></div>`:''}
+   ${pr.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(pr.video)}"></video></div>`:''}
+   ${imgs.length?`<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
+   <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div>
+     <div class="muted" style="margin-top:8px">ده تقسيم الوحدات من الداتا (نوع ومساحة وعدد). رسمة المخطط من المطوّر لسه مش مرفوعة.</div></div>
+   <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
+     ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>`;
+}
 function stats(){
   const us=((U&&U.units)||[]);
   const av=us.filter(x=>x.status==='available').length, rs=us.filter(x=>x.status==='reserved').length,
@@ -332,7 +362,7 @@ function body(){
     return m+(adm?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
       <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
-      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
+      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
      + `<div class="grid">${(D.projects||[]).map(x=>{
         const uu=us.filter(z=>z.project_id===x.id);
         const av=uu.filter(z=>z.status==='available').length, rs=uu.filter(z=>z.status==='reserved').length,
@@ -363,11 +393,10 @@ function body(){
         <input id="spa" type="number" placeholder="المدفوع" value="${sale.paid||''}" style="flex:1">
         <select id="sst" style="flex:1"><option value="reserved" ${sale.status==='reserved'?'selected':''}>حجز</option><option value="sold" ${sale.status==='sold'?'selected':''}>تم البيع</option></select></div>
         <div class="row"><button onclick="saveSale()">حفظ</button><button class="alt" onclick="SALE=null;render()">إلغاء</button></div></div>`:''}
-     ${pr.photo?`<div class="card" style="padding:10px"><img src="${e(pr.photo)}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">
-        <div class="muted" style="margin-top:8px">${e(pr.descr||'')}</div></div>`:''}
+     ${projExtras(pr,all,seeP)}
      ${!seeP?`<div class="note" style="margin-bottom:12px">الأسعار مش ظاهرة — السعر بيتم بالتواصل مع السيلز.</div>`:''}
      <div class="ugrid">${all.map(x=>`<div class="unit">
-        <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
+        ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
@@ -386,7 +415,7 @@ function body(){
         <input id="rn" placeholder="ملاحظات"><button onclick="addResell()">إضافة</button></div>`:''}
      ${!seeP?`<div class="note" style="margin-bottom:12px">السعر بيتم بالتواصل مع السيلز.</div>`:''}
      <div class="ugrid">${all.map(x=>`<div class="unit">
-        <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
+        ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.project||'')}<br>${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.note?'<br>'+e(x.note):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
@@ -446,13 +475,13 @@ function body(){
       +dealsTable(D.deals||[],canEdit); }
   return '';
 }
-function render(){ $('#app').innerHTML=(D?'<div class="wm"><img src="aman-logo.jpg" alt=""></div>':'')+header()+`<main>${body()}</main>`; }
+function render(){ $('#app').innerHTML=header()+`<main>${body()}</main>`; }
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
-function saveProj(){ const id=val('pid'); call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd')},'تم حفظ المشروع'); }
+async function saveProj(){ const id=val('pid'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd')},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid) await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); }
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
-  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; window.scrollTo(0,0); }
+  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
 function setStatus(id,s){ call('aman_crm_user_set_status',{p_id:id,p_status:s},'تم تحديث الحالة'); }
 function addUser(){ call('aman_crm_user_add',{p_name:val('un'),p_username:val('uu'),p_password:val('up'),p_role:val('ur'),p_phone:val('uh')},'تمت الإضافة'); }
