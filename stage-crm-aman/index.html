@@ -718,9 +718,9 @@ async function saveBroker(){
   }
 }
 function assistFacts(){
-  const P=D.projects||[], U=(U&&U.units)||[], DL=D.deals||[], CL=D.clients||[];
-  const av=U.filter(u=>u.status==='available').length, rs=U.filter(u=>u.status==='reserved').length,
-        sd=U.filter(u=>u.status==='sold').length, na=U.filter(u=>u.status==='unavailable').length;
+  const P=D.projects||[], UU=(U&&U.units)||[], DL=D.deals||[], CL=D.clients||[];
+  const av=UU.filter(u=>u.status==='available').length, rs=UU.filter(u=>u.status==='reserved').length,
+        sd=UU.filter(u=>u.status==='sold').length, na=UU.filter(u=>u.status==='unavailable').length;
   const today=new Date().toISOString().slice(0,10);
   const monthKey=today.slice(0,7);
   const mDeals=DL.filter(d=>String(d.at||'').slice(0,7)===monthKey);
@@ -733,7 +733,7 @@ function assistFacts(){
   const lateAppts=(AP||[]).filter(a=>a.late);
   const unread=(NB&&NB.unread)||0;
   const usage=(USG||[]).map(x=>x.name+': '+Math.round((x.today_seconds||0)/60)+' دقيقة النهاردة');
-  return {P,U,DL,CL,av,rs,sd,na,mDeals,mValue,collected,top,todayAppts,lateAppts,unread,usage};
+  return {P,U:UU,DL,CL,av,rs,sd,na,mDeals,mValue,collected,top,todayAppts,lateAppts,unread,usage};
 }
 function assistAnswer(q){
   const f=assistFacts(); const s=String(q||'').trim();
