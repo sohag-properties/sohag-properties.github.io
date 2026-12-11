@@ -262,7 +262,7 @@ main{padding-bottom:88px !important}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261211T203906Z-e8b902c">
+<meta name="aman-build" content="20261211T210459Z-669e2b4">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -611,17 +611,67 @@ async function botSend(){
 /* ===== قسم الريسيل (عام) + إدارة الطلبات ===== */
 async function loadResell(){ try{ RS=await api('aman_crm_resell_list',{p_token:(tok||null)}); }catch(e){ RS={items:[],can_moderate:false}; } }
 function rsKind(k){ return k==='commercial'?'تجاري':'سكني'; }
+let RSEID=null;
+function rsEditForm(it){
+  const prs=((P&&P.projects)||[]).map(x=>`<option value="${x.id}"${x.id===it.project_id?' selected':''}>${e(x.name)}</option>`).join('');
+  return `<div class="card"><b>تعديل إعلان الريسيل #${num(it.id)}</b>
+    <label>المشروع</label><select id="re_p">${prs}</select>
+    <div class="row"><div><label>رقم الوحدة</label><input id="re_no" value="${e(it.unit_no||'')}"></div>
+      <div><label>النوع</label><select id="re_k"><option value="commercial"${it.kind==='commercial'?' selected':''}>تجاري</option><option value="residential"${it.kind==='residential'?' selected':''}>سكني</option></select></div></div>
+    <div class="row"><div><label>المساحة (م²)</label><input id="re_a" inputmode="decimal" value="${it.area==null?'':e(String(it.area))}"></div>
+      <div><label>السعر (ج.م)</label><input id="re_pr" inputmode="decimal" value="${it.price==null?'':e(String(it.price))}"></div></div>
+    <label>الوصف</label><textarea id="re_n" rows="2">${e(it.note||'')}</textarea>
+    <label>تليفون التواصل</label><input id="re_ph" inputmode="tel" value="${e(it.seller_phone||'')}">
+    <div class="row" style="margin-top:10px"><button onclick="rsEditSave(${it.id})">حفظ التعديل</button><button class="alt" onclick="RSEID=null;render()">إلغاء</button></div></div>`;
+}
 function rsCard(it,mod){
+  if(mod&&RSEID===it.id) return rsEditForm(it);
   const wa=waNum(it.sales_phone);
+  const st=it.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':it.status==='rejected'?'<span class="tag w">مرفوض</span>':'<span class="tag">منشور · '+rsKind(it.kind)+'</span>';
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
     <b style="flex:1">${e(it.project||'وحدة')}${it.unit_no?' · وحدة '+e(it.unit_no):''}</b>
-    <span class="tag ${it.status==='pending'?'w':''}">${it.status==='pending'?'بانتظار الموافقة':rsKind(it.kind)}</span></div>
+    ${st}</div>
    <div class="muted">${it.area?num(it.area)+' م²':''}${it.seller_name?' · بائع: '+e(it.seller_name):''}${mod&&it.seller_phone?' · '+e(it.seller_phone):''}</div>
    <div style="margin:8px 0"><b>${it.price?cur(it.price):''}</b></div>
    ${it.note?`<p style="margin:6px 0">${e(it.note)}</p>`:''}
-   ${mod?`<div class="row" style="margin-top:8px">${it.status==='pending'?`<button class="ok sm" onclick="rsSet(${it.id},'approved')">موافقة ونشر</button><button class="no sm" onclick="rsSet(${it.id},'rejected')">رفض</button>`:'<span class="muted">منشور</span>'}</div>`
+   ${mod&&it.status==='rejected'&&it.reject_reason?`<div class="note" style="margin:6px 0">سبب الرفض: ${e(it.reject_reason)}${it.decided_by_name?' — '+e(it.decided_by_name):''}${it.decided_at?' · '+dsp(it.decided_at):''}</div>`:''}
+   ${mod?`<div class="row" style="margin-top:8px;flex-wrap:wrap">
+      ${it.status==='pending'?`<button class="ok sm" onclick="rsSet(${it.id},'approved')">موافق</button><button class="no sm" onclick="rsAskReject(${it.id})">مش موافق</button>`:''}
+      ${it.status==='rejected'?`<button class="ok sm" onclick="rsSet(${it.id},'approved')">موافق ونشر</button>`:''}
+      ${it.status!=='pending'?`<button class="alt sm" onclick="RSEID=${it.id};render()">تعديل</button>`:''}
+      ${(RS&&RS.can_delete)?`<button class="alt sm" onclick="rsAskDel(${it.id})" style="color:#b3261e">حذف</button>`:''}
+    </div>`
      :(wa?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بوحدة ريسيل في '+(it.project||''))}">كلّم السيلز واتساب</a>`:'')}
   </div>`;
+}
+function rsAskReject(id){
+  amModal('<h3>رفض إعلان الريسيل</h3><p>اكتب سبب الرفض — هيوصل للبائع في إشعار، ومش هيظهر للناس.</p>'+
+    '<textarea id="rjr" rows="3" placeholder="مثال: السعر مش مطابق للوحدة"></textarea>'+
+    '<div class="amrow"><button class="no" onclick="rsDoReject('+id+')">مش موافق</button><button class="alt" onclick="amClose()">رجوع</button></div>');
+}
+async function rsDoReject(id){
+  const el=document.getElementById('rjr'); const rs=el?el.value.trim():'';
+  if(!rs){ flash('اكتب سبب الرفض',true); return; }
+  amClose();
+  try{ await api('aman_crm_resell_decide',{p_token:tok,p_id:id,p_ok:false,p_reason:rs}); await loadResell(); flash('تم رفض الطلب — السبب اتبعت للبائع'); render(); }
+  catch(e){ flash(e.message,true); }
+}
+function rsAskDel(id){
+  amModal('<h3>حذف الإعلان</h3><p>الإعلان هيتشال من قسم الريسيل نهائياً، والبائع هيوصله إشعار. مفيش رجوع بعد الحذف.</p>'+
+    '<div class="amrow"><button class="no" onclick="rsDoDel('+id+')">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>');
+}
+async function rsDoDel(id){
+  amClose();
+  try{ await api('aman_crm_resell_del',{p_token:tok,p_id:id}); await loadResell(); flash('تم حذف الإعلان'); render(); }
+  catch(e){ flash(e.message,true); }
+}
+async function rsEditSave(id){
+  try{
+    await api('aman_crm_resell_edit',{p_token:tok,p_id:id,
+      p_price:Number(val('re_pr'))||null, p_note:val('re_n')||null, p_phone:val('re_ph')||null,
+      p_unit_no:val('re_no')||null, p_area:Number(val('re_a'))||null, p_kind:val('re_k')||null});
+    RSEID=null; await loadResell(); flash('تم حفظ التعديل'); render();
+  }catch(e){ flash(e.message,true); }
 }
 function resellPage(p){
   const canAdd=!!(D&&D.me);
@@ -662,8 +712,11 @@ function resellAdminPage(r){
    +(items.length?items.map(it=>rsCard(it,true)).join(''):'<div class="card muted">مفيش طلبات</div>');
 }
 async function rsSet(id,st){
-  try{ await api('aman_crm_resell_set',{p_token:tok,p_id:id,p_status:st}); await loadResell(); flash(st==='approved'?'تمت الموافقة — الإعلان بقى ظاهر':'تم رفض الطلب'); render(); }
-  catch(e){ flash(e.message,true); }
+  try{
+    if(st==='approved'){ await api('aman_crm_resell_decide',{p_token:tok,p_id:id,p_ok:true}); await loadResell(); flash('تمت الموافقة — الإعلان بقى ظاهر للناس'); }
+    else { await api('aman_crm_resell_set',{p_token:tok,p_id:id,p_status:st}); await loadResell(); flash('تم رفض الطلب'); }
+    render();
+  }catch(e){ flash(e.message,true); }
 }
 
 
