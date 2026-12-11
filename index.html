@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="410";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -128,8 +128,8 @@
       border-radius: 9999px !important;
     }
 
-    /* v19 (طلب المالك 2026-12-03): المولات التجارية مخفية من كل التطبيق مؤقتًا لحد ما نرجع لها — مخفية بالكود مش محذوفة */
-    #tab-malls, .section-managed-el[data-section-key="malls"] { display: none !important; }
+    /* 2026-12-06 (طلب المالك 1:00ص): إظهار قسم المولات التجارية — الستيجنج أولاً */
+    /* الإخفاء القديم (v19) موقوف على الستيجنج بس */
 
     /* ثيمات الألوان الكلية للتطبيق */
     body.theme-light { background-color: #f1f5f9; color: #0f172a; }
@@ -210,6 +210,7 @@
 </style><style id="logoGoldCss">/* ذهبي اللوجو — مسحوب من بيكسلات الشكل نفسه (وسيط #d39844، واللون المسطح المستخدم في الأيقونة #e9a73e). مقتصر على كلمة «سوهاج» زي طلب المالك، مش توحيد شامل. */
 h1.text-gold-400{color:#e9a73e!important}
 #splashScreen .spName{color:#e9a73e}
+@media(max-width:430px){#splashScreen .spName{font-size:18px;letter-spacing:1px;white-space:nowrap}}
 </style><style id="protectCss">
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
@@ -320,7 +321,7 @@ function sgEnterNew(){
 }
 window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(!g)return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
-<div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=3" alt="بوابة سوهاج العقارية"></div><div class="spName">سوهاج</div></div>
+<div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=3" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
 <script>(function(){
   /* دخلة اللوجو — نفس عيلة أنيميشن الدخول في التطبيق (pmIntro/pcPop): اللوجو بينط ويستقر،
      وراه ٣ حلقات إيكو بتتوسّع، وبعدها الاسم بيتكتب. CSS transforms/opacity بس، من غير أي مكتبة. */
@@ -419,13 +420,12 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <span id="headerPendingCountBadge" class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
         </button>
 
+        <!-- v367: أيقونة الخدمات الذهبية في صف الأزرار (بدل الشريط العريض) -->
         <button type="button" onclick="if(window.premOpen){window.premOpen();}" id="premBtn" title="الخدمات الذهبية — خرائط وأماكن المدينة كاملة للمشتركين" class="bg-gradient-to-br from-gold-500 to-gold-300 hover:from-gold-400 hover:to-gold-200 text-navy-950 text-xs font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer relative">
           <span style="font-size:15px;line-height:1">&#128081;</span>
           <span>الذهبية</span>
           <span style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:9999px;background:#dc2626;box-shadow:0 0 0 2px #0b1626"></span>
         </button>
-
-
 
         <!-- أيقونة تغيير الألوان الكلية للتطبيق -->
         <div class="relative">
@@ -544,6 +544,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <button type="button" onclick="switchTab('houses')" id="tab-houses" data-section-key="houses" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-house-chimney text-gold-400"></i> المنازل والفيلات
           </button>
+          <button type="button" onclick="switchTab('commercial')" id="tab-commercial" data-section-key="commercial" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-store text-gold-400"></i> الوحدات التجارية والإدارية
+          </button>
           <button type="button" onclick="switchTab('malls')" id="tab-malls" data-section-key="malls" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية
           </button>
@@ -589,6 +592,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <button type="button" data-section-key="apartments" onclick="selectSectionFromDrawer('apartments')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-building text-gold-400"></i> الوحدات السكنية</button>
               <button type="button" data-section-key="compounds" onclick="selectSectionFromDrawer('compounds')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-city text-gold-400"></i> وحدات الكمبوندات</button>
               <button type="button" data-section-key="houses" onclick="selectSectionFromDrawer('houses')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-house-chimney text-gold-400"></i> المنازل والفيلات</button>
+              <button type="button" data-section-key="commercial" onclick="selectSectionFromDrawer('commercial')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> الوحدات التجارية والإدارية</button>
               <button type="button" data-section-key="malls" onclick="selectSectionFromDrawer('malls')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية</button>
               <button type="button" data-section-key="factories" onclick="selectSectionFromDrawer('factories')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن</button>
               <button type="button" data-section-key="citymap" onclick="selectSectionFromDrawer('citymap')" class="section-managed-el bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-map"></i> خريطة المدينة</button>
@@ -692,6 +696,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         <div data-section-key="houses" onclick="switchTab('houses')" class="section-managed-el bg-slate-50 p-3 rounded-2xl border border-slate-200 hover:border-gold-500 cursor-pointer transition">
           <div class="text-[11px] font-bold text-slate-500">المنازل والفيلات</div>
           <div id="stat-houses" class="text-xl font-black text-navy-900 mt-0.5">0</div>
+        </div>
+        <div data-section-key="commercial" onclick="switchTab('commercial')" class="section-managed-el bg-slate-50 p-3 rounded-2xl border border-slate-200 hover:border-gold-500 cursor-pointer transition">
+          <div class="text-[11px] font-bold text-slate-500">الوحدات التجارية والإدارية</div>
+          <div id="stat-commercial" class="text-xl font-black text-navy-900 mt-0.5">1</div>
         </div>
         <div data-section-key="malls" onclick="switchTab('malls')" class="section-managed-el bg-slate-50 p-3 rounded-2xl border border-slate-200 hover:border-gold-500 cursor-pointer transition">
           <div class="text-[11px] font-bold text-slate-500">المولات التجارية</div>
@@ -957,6 +965,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="apartments">الوحدات السكنية</option>
               <option value="compounds">وحدات الكمبوندات</option>
               <option value="houses">المنازل والفيلات</option>
+              <option value="commercial">الوحدات التجارية والإدارية</option>
               <option value="malls">المولات التجارية</option>
               <option value="factories">المصانع والمخازن</option>
             </select>
@@ -1495,7 +1504,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             <div id="adminImagesPreview" class="flex flex-wrap gap-2 mt-2"></div>
           </div>
           <div>
-            <label class="block text-xs font-black text-slate-700 mb-1">فيديو معاينة العقار — ارفع ملف الفيديو، أو الصق رابط يوتيوب / فيسبوك / تيك توك (بيتشغل جوه التطبيق)، أو رابط mp4 مباشر</label>
+            <label class="block text-xs font-black text-slate-700 mb-1">فيديو معاينة العقار — ارفع ملف الفيديو (بيشتغل جوه التطبيق بس، من غير أي روابط خارجية) أو الصق رابط mp4 مباشر</label>
             <input type="file" id="adminVideoFileInput" accept="video/*" onchange="handleAdminVideoUpload(event)" class="w-full text-xs font-bold file:ml-2 file:rounded-xl file:border-0 file:bg-purple-700 file:text-white file:px-3 file:py-2 file:font-black bg-slate-50 border border-slate-300 rounded-xl cursor-pointer">
             <div id="adminVideoUploadMsg" class="text-[11px] font-bold mt-1"></div>
             <input type="url" id="propVideoUrl" placeholder="رابط الفيديو (بيتملى تلقائي بعد الرفع)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold mt-1.5">
@@ -1547,8 +1556,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="apartments">الوحدات السكنية</option>
               <option value="compounds">وحدات الكمبوندات</option>
               <option value="houses">المنازل والفيلات</option>
+              <option value="commercial">الوحدات التجارية والإدارية</option>
               <option value="malls">المولات التجارية</option>
               <option value="factories">المصانع والمخازن</option>
+              <option value="wholesale">سوق الجملة</option>
             </select>
           </div>
           <div>
@@ -1562,10 +1573,51 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           </div>
         </div>
 
-        <div id="clientMujWrap" class="hidden">
-          <label class="block text-xs font-black text-slate-700 mb-1">رقم المجاورة * <span class="text-slate-400 font-bold">(أرقام فقط)</span></label>
-          <input type="text" id="clientMujNo" inputmode="numeric" pattern="[0-9]*" maxlength="3" required="" placeholder="مثال: 32" oninput="this.value=this.value.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^0-9]/g,'')" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
-          <div id="clientMujNoErr" class="hidden text-[11px] font-black text-red-700 mt-1"></div>
+        <!-- سوق الجملة: إضافة من العميل — بتروح wholesale_submit وقيد المراجعة (قرار المالك ٦ ديسمبر) -->
+        <div id="clientWholesaleSection" class="hidden bg-amber-50/80 border-2 border-amber-400 p-3.5 rounded-2xl space-y-3">
+          <div class="text-xs font-black text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-store"></i> بيانات سوق الجملة</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">النوع *</label>
+              <select id="clientWsKind" onchange="clientWsKindChange()" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+                <option value="shop">محل</option>
+                <option value="fridge">تلاجة</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">المول (لو جوه مول)</label>
+              <input type="text" id="clientWsMall" placeholder="اسم المول — اختياري" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">رقم الوحدة / المحل *</label>
+              <input type="text" id="clientWsNum" inputmode="numeric" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">المساحة (م²) *</label>
+              <input type="text" id="clientWsArea" inputmode="decimal" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">النشاط</label>
+              <input type="text" id="clientWsAct" placeholder="فاكهة / كافيه / هايبر ماركت" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">السعر المطلوب (ج.م) *</label>
+              <input type="text" id="clientWsPrice" inputmode="numeric" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+            </div>
+            <div id="clientWsFinWrap">
+              <label class="block text-xs font-black text-slate-700 mb-1">التشطيب</label>
+              <select id="clientWsFin" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
+                <option value="1">متشطب</option>
+                <option value="0">غير متشطب</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">وصف الإعلان</label>
+            <textarea id="clientWsDesc" rows="2" class="w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold"></textarea>
+          </div>
+          <div id="clientWsErr" class="hidden text-[11px] font-black text-red-700"></div>
+          <div class="text-[11px] font-black text-amber-900">الإعلان هيتراجع من الإدارة قبل النشر.</div>
         </div>
         <div id="clientLocationHint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl"></div>
         <div id="clientPlotClassWrap" class="hidden bg-amber-50 border-2 border-amber-400 p-3 rounded-xl space-y-1.5">
@@ -2048,6 +2100,16 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         
           <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
             <div class="flex items-center gap-2 text-xs font-black text-navy-900">
+              <i class="fa-solid fa-store text-gold-600"></i>
+              <span>قسم الوحدات التجارية والإدارية</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ظاهر</span>
+            </div>
+            <button type="button" onclick="toggleSectionVisibility('commercial')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-black px-3 py-1.5 rounded-lg cursor-pointer transition">
+              إخفاء القسم
+            </button>
+          </div>
+          <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2 text-xs font-black text-navy-900">
               <i class="fa-solid fa-shop text-gold-600"></i>
               <span>قسم المولات التجارية</span>
               <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ظاهر</span>
@@ -2296,10 +2358,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       "مجاورة 15": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
       "مجاورة 16": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
       "مجاورة 17": { area: 600, hint: "متميز تحت الترفيق — مساحة 600م — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true },
-      "مجاورة 18": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
-      "مجاورة 19": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
-      "مجاورة 20": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
-      "مجاورة 21": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: false },
+      "مجاورة 18": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
+      "مجاورة 19": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
+      "مجاورة 20": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
+      "مجاورة 21": { area: 500, hint: "بيت الوطن أكثر تميزاً — مساحة 500م | غير مرفق | مدفوع 50% من ثمنها", nonServiced4Inst: true },
       "الحي الثامن - منطقة A": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
       "الحي الثامن - منطقة B": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
       "الحي الثامن - منطقة C": { area: 500, hint: "طرح بيت الوطن الحي الثامن — بنظام التقسيط", nonServiced4Inst: false },
@@ -2524,8 +2586,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       LOCATION_META[`مجاورة ${m}`] = { area: 500, hint: "أراضي متميز تحت الترفيق — مقسمة إلى 4 أقساط سنوية", nonServiced4Inst: true };
     }
 
-    var CAT_DB = null; /* قايمة الأقسام بتتدار من لوحة الإدارة (public_kv.abuelhamd_catalog) وبتتدمج فوق الافتراضي */
-    function getCatalogStatic() {
+    function getCatalog() {
       return {
         lands: {
           "أراضي متميز — مرفقة وخالصة الأقساط": [
@@ -2576,14 +2637,14 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             "المستثمر الصغير الجديد"
           ],
           "إسكان متميز فيلات": [
-            "فيلات الحي الأول",
-            "فيلات الحي الثالث",
-            "فيلات منطقة 55 فدان",
             "فيلات المجاورات",
             "فيلات شريط المطار",
             "فيلات منطقة 214 فدان",
             "فيلات 127 فدان",
-            "فيلات النخيل"
+            "فيلات النخيل",
+            "فيلات الحي الأول",
+            "فيلات الحي الثالث",
+            "فيلات 55 فدان"
           ],
           "وحدات الإسكان المتوسط بالمجاورات": [
             "مجاورة 26", "مجاورة 27", "مجاورة 28", "مجاورة 29", "مجاورة 30",
@@ -2663,38 +2724,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         }
       };
     }
-    /* دمج تعديلات اللوحة فوق الافتراضي: مفتاح القسم/النوع يتستبدل لو جاله مصفوفة غير فاضية؛ المولات بتفضل ديناميكية من localStorage */
-    function catMerge(base, over) {
-      if (!over || typeof over !== 'object') return base;
-      var out = {};
-      Object.keys(base).forEach(function (k) { out[k] = base[k]; });
-      Object.keys(over).forEach(function (cat) {
-        if (cat === 'malls' || !over[cat] || typeof over[cat] !== 'object') return;
-        out[cat] = Object.assign({}, out[cat] || {});
-        Object.keys(over[cat]).forEach(function (sub) {
-          var v = over[cat][sub];
-          if (Array.isArray(v) && v.length) out[cat][sub] = v.slice();
-        });
-      });
-      return out;
-    }
-    function getCatalog() { return catMerge(getCatalogStatic(), CAT_DB); }
-    (function loadCatDb() {
-      function go() {
-        try {
-          fetch(SUPABASE_URL + '/rest/v1/public_kv?key=eq.abuelhamd_catalog&select=value', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } })
-            .then(function (r) { return r.json(); })
-            .then(function (a) {
-              if (Array.isArray(a) && a[0] && a[0].value && typeof a[0].value === 'object') {
-                CAT_DB = a[0].value;
-                try { var c = document.getElementById('clientCategory'); if (c && c.value) onClientCategoryChange(); } catch (e) {}
-              }
-            })
-            .catch(function () {});
-        } catch (e) {}
-      }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); }); else setTimeout(go, 0);
-    })();
 
     function compInstFields(p) {
       const n = id => parseFloat(document.getElementById(p + id)?.value) || 0;
@@ -2869,6 +2898,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       { key: 'apartments', label: 'قسم الوحدات السكنية', icon: 'fa-building' },
       { key: 'compounds', label: 'قسم وحدات الكمبوندات', icon: 'fa-city' },
       { key: 'houses', label: 'قسم المنازل والفيلات', icon: 'fa-house-chimney' },
+      { key: 'commercial', label: 'قسم الوحدات التجارية والإدارية', icon: 'fa-store' },
       { key: 'malls', label: 'قسم المولات التجارية', icon: 'fa-shop' },
       { key: 'factories', label: 'قسم المصانع والمخازن', icon: 'fa-industry' },
       { key: 'citymap', label: 'قسم خريطة المدينة', icon: 'fa-map' },
@@ -3006,20 +3036,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
       const j = sub.toJSON();
       try { window.__pushCode = String(j.endpoint).slice(-8); localStorage.setItem('abuelhamd_push_code', window.__pushCode); } catch (_) {}
-      /* v275: جهاز الإدارة يتسجل بدور admin — قبل كده كل الأجهزة كانت بتتسجل visitor والإشعار الإداري مكان بيوصل للمالك */
-      const pushRole = (typeof isAdminMode !== 'undefined' && isAdminMode) ? 'admin' : 'visitor';
-      let r = await fetch(SUPABASE_URL + '/rest/v1/rpc/register_push', {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/push_subscriptions', {
         method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_role: pushRole })
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })
       });
-      if (!r.ok) {
-        r = await fetch(SUPABASE_URL + '/rest/v1/push_subscriptions', {
-          method: 'POST',
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })
-        });
-      }
       const okk = (r.ok || r.status === 409); if (okk) { try { localStorage.setItem('abuelhamd_push_registered', '1'); } catch (_) {} updateMobileNotifyUI(); }
       return okk ? 'ok' : 'save-failed';
     }
@@ -3140,13 +3161,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         if (key === 'abuelhamd_properties') {
           if (JSON.stringify(properties) === JSON.stringify(value)) return;
           properties = value;
-          lsCache(key, value);
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
           handleSearchFilter(); updateStats(); refreshLiveNewsTicker();
           window.__props = properties;
         } else if (key === 'abuelhamd_pending') {
           if (JSON.stringify(pendingSubmissions) === JSON.stringify(value)) return;
           pendingSubmissions = value;
-          lsCache(key, value);
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
           renderPendingSubmissions(); updatePendingBadges();
         } else if (key === 'abuelhamd_news') {
           if (JSON.stringify(newsItems) === JSON.stringify(value)) return;
@@ -3194,7 +3215,39 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function cloudHeaders(extra, tok) {
       return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || SUPABASE_ANON_KEY), 'Content-Type': 'application/json' }, extra || {});
     }
-    function cloudReadTable(tok) { return (tok || !CLOUD_STRICT) ? 'app_kv' : 'public_kv'; }
+    /* نداء RPC إداري بتوكن جلسة الأدمن (الدوال بتقرأ بريد الأدمن من الـJWT) */
+    async function adminRpc(fn, body) {
+      /* ستيدج: الموافقة/الرفض على نسخة معزولة — النسخة الحقيقية app_kv متلمسش */
+      const STAGE_MAP = { admin_approve_pending: 'admin_approve_pending_stage', admin_reject_pending: 'admin_reject_pending_stage' };
+      if (STAGE_MAP[fn]) fn = STAGE_MAP[fn];
+      if (fn === 'admin_unhold_pending') throw new Error('غير متاح في الستيدج');
+      const tok = await cloudToken();
+      if (!tok) throw new Error('مفيش جلسة أدمن');
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      const txt = await r.text();
+      let d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if (!r.ok) throw new Error((d && (d.message || d.hint || d.details)) || ('HTTP ' + r.status));
+      return d;
+    }
+
+    /* إعادة قراءة مفتاح من السيرفر بعد تغيير إداري */
+    async function cloudReloadKey(key) {
+      try {
+        const tok = await cloudToken();
+        const r = await fetch(SUPABASE_URL + '/rest/v1/app_kv?key=eq.' + encodeURIComponent(key) + '&select=value', { headers: cloudHeaders({}, tok || undefined) });
+        if (!r.ok) return null;
+        const rows = await r.json();
+        if (rows && rows[0]) { cloudAssignLocal(key, rows[0].value); return rows[0].value; }
+      } catch (e) { console.warn('reload failed', key, e); }
+      return null;
+    }
+
+
+    function cloudReadTable(tok) { /* ستيدج: القراءة من نسخة معزولة app_kv_stage — ممنوع أي كتابة على app_kv الحقيقي */ return tok ? 'app_kv_stage' : 'public_kv_stage'; }
     function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
     function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
     async function submitCloudLogin() {
@@ -3223,74 +3276,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       } catch (_) {}
       window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {}
     }
-    /* v275: إشعار فوري جوه اللوحة عن طريق Supabase Realtime — بيوصل حتى لو الـpush وقع أو الإشعارات مقفولة على الموبايل */
-    let adminRtClient = null, adminRtChannel = null, adminRtRetry = null, adminRtTries = 0;
-    function pendingIdList(list) { return (Array.isArray(list) ? list : []).map(function (s) { return s && s.id; }).filter(Boolean); }
-    function startAdminRealtime() {
-      try {
-        if (!window.supabase || !window.supabase.createClient) return;
-        if (window.__adminRtStarting) return;
-        window.__adminRtStarting = true;
-        cloudToken().then(function (tok) {
-          window.__adminRtStarting = false;
-          if (!tok) return;
-          if (!adminRtClient) {
-            adminRtClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-          }
-          try { adminRtClient.realtime.setAuth(tok); } catch (_) {}
-          if (adminRtChannel) { try { adminRtClient.removeChannel(adminRtChannel); } catch (_) {} adminRtChannel = null; }
-          adminRtChannel = adminRtClient.channel('admin_pending_rt')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'app_kv', filter: 'key=eq.abuelhamd_pending' }, function (payload) { onPendingRealtime(payload); })
-            .subscribe(function (status) {
-              if (status === 'SUBSCRIBED') { adminRtTries = 0; return; }
-              if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-                adminRtTries++;
-                if (adminRtTries > 12) return;
-                clearTimeout(adminRtRetry);
-                adminRtRetry = setTimeout(startAdminRealtime, Math.min(60000, 5000 * adminRtTries));
-              }
-            });
-        }).catch(function () { window.__adminRtStarting = false; });
-      } catch (_) {}
-    }
-    async function pullPendingNow() {
-      try {
-        const tok = await cloudToken(); if (!tok) return;
-        if (typeof cloudDirtyGet === 'function' && cloudDirtyGet().indexOf('abuelhamd_pending') !== -1) return;
-        const r = await fetch(SUPABASE_URL + '/rest/v1/app_kv?select=key,value,updated_at&key=eq.abuelhamd_pending', { headers: cloudHeaders(null, tok) });
-        if (!r.ok) return;
-        const rows = await r.json();
-        if (rows && rows[0]) { cloudAssignLocal('abuelhamd_pending', rows[0].value); syncMetaStamp('abuelhamd_pending', Date.parse(rows[0].updated_at) || Date.now()); }
-      } catch (_) {}
-    }
-    async function onPendingRealtime(payload) {
-      try {
-        const row = (payload && payload.new) || null;
-        if (!row || row.key !== 'abuelhamd_pending') return;
-        const incoming = Array.isArray(row.value) ? row.value : [];
-        const known = pendingIdList(pendingSubmissions);
-        const fresh = incoming.filter(function (s) { return s && s.id && known.indexOf(s.id) === -1; });
-        if (!fresh.length) return;
-        await pullPendingNow();
-        adminPendingAlert(fresh);
-      } catch (_) {}
-    }
-    function adminPendingAlert(fresh) {
-      try {
-        const n = fresh.length;
-        const first = fresh[0] || {};
-        const loc = first.location ? ' (' + first.location + ')' : '';
-        const who = first.ownerName ? ' — ' + first.ownerName : '';
-        showToast('🔔 طلب إعلان جديد وصل' + loc + who + (n > 1 ? ' (+' + (n - 1) + ')' : ''));
-        if (typeof playListingChime === 'function') playListingChime();
-        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-          try { new Notification('طلب إعلان جديد', { body: (first.title || 'طلب جديد') + loc, icon: 'icon-192.png', dir: 'rtl', tag: 'sohag-pending' }); } catch (_) {}
-        }
-        const baseTitle = document.title.replace(/^🔔 \(\d+\+?\) /, '');
-        document.title = '🔔 (' + n + ') ' + baseTitle;
-        window.addEventListener('focus', function () { document.title = baseTitle; }, { once: true });
-      } catch (_) {}
-    }
     function submitReasonAr(m) {
       m = String(m || '');
       if (/needs a price/.test(m)) return 'السعر الإجمالي ناقص أو صفر';
@@ -3308,7 +3293,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       for (let i = 0; i < 3; i++) {
         try {
           const tok = await cloudToken();
-          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending2', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending_stage', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
           if (!r.ok) { last = { ok: false, error: 'السيرفر رد بخطأ (' + r.status + ')', network: r.status >= 500 }; if (r.status < 500) return last; }
           else { const j = await r.json(); if (j && j.ok) return { ok: true }; return { ok: false, error: submitReasonAr(j && j.error), network: false }; }
         } catch (e) { last = { ok: false, error: 'الاتصال بالسيرفر فشل — اتأكد من الإنترنت', network: true }; }
@@ -3328,7 +3313,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (kind === 'err') { try { b.scrollIntoView({ block: 'center' }); } catch (_) {} }
     }
     function submitQueueGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_submit_queue') || '[]'); } catch (_) { return []; } }
-    function submitQueueSet(a) { try { const str = JSON.stringify(a); if (!lsSetSafe('abuelhamd_submit_queue', str)) { showToast('⚠ المساحة على جهازك ممتلئة — سيب الصفحة مفتوحة وجهّز النت، الطلب هيتبعت أول ما المساحة تفضى'); } } catch (_) {} }
+    function submitQueueSet(a) { try { localStorage.setItem('abuelhamd_submit_queue', JSON.stringify(a)); } catch (_) {} }
     let __queueBusy = false;
     async function submitQueueRetry() {
       if (__queueBusy) return; const q = submitQueueGet(); if (!q.length) return; __queueBusy = true;
@@ -3351,8 +3336,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     // بانر ثابت يفضل ظاهر طول ما فيه تعديلات ما اترفعتش — الفشل مستحيل يتفوت
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
-      /* v238: البانر للأدمن فقط — العميل العادي مش مسؤول عن رفع السحابة */
-      if (!isAdminMode) { if (b) b.classList.add('hidden'); return; }
       const dirty = cloudDirtyGet();
       if (!dirty.length) { if (b) b.classList.add('hidden'); return; }
       if (!b) {
@@ -3495,46 +3478,17 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
-    /* v-quota: حفظ محلي بيحمي نفسه من امتلاء المساحة — بينضّف النسخ المؤقتة (بترجع من السحابة لوحدها) ويعيد المحاولة بدل ما يفشل بصمت */
-    function lsFreeSpace() {
-      const gone = [];
-      ['abuelhamd_image_backups', 'abuelhamd_properties'].forEach(function (k) {
-        try { if (localStorage.getItem(k) !== null) { localStorage.removeItem(k); gone.push(k); } } catch (_) {}
-      });
-      return gone;
-    }
-    function lsSetSafe(key, str) {
-      try { localStorage.setItem(key, str); return true; } catch (e) {
-        lsFreeSpace();
-        try { localStorage.setItem(key, str); return true; } catch (e2) { return false; }
-      }
-    }
-    function lsCache(key, value) {
-      try {
-        const str = JSON.stringify(value);
-        /* قايمة العقارات بقت فوق 3 ميجا (صور base64) وكانت لوحدها بتملي مساحة المتصفح — بتفضل في الذاكرة وبتترجع من السحابة كل تحميل */
-        if (key === 'abuelhamd_properties' && str.length > 1500000) { try { localStorage.removeItem(key); } catch (_) {} return; }
-        lsSetSafe(key, str);
-      } catch (_) {}
-    }
     function safeSaveStorage(key, data) {
       if (CLOUD_SYNC_KEYS.indexOf(key) !== -1) syncMetaStamp(key);
       let ok = true;
       try {
-        const str = JSON.stringify(data);
-        if (key === 'abuelhamd_properties' && str.length > 1500000) {
-          try { localStorage.removeItem(key); } catch (_) {}
-          /* حماية: القايمة الكبيرة مش بتتخزن محلياً، فلازم الرفع للسحابة يقراها من الذاكرة وإلا التعديل بيتمسح من الطابور بدون ما يترفع */
-          cloudOverride[key] = str;
-        } else {
-          ok = lsSetSafe(key, str);
-          if (!ok) { showToast("تنبيه: مساحة التخزين على جهازك ممتلئة — قلّل عدد الصور في العقار، والطلب نفسه بيتبعت للسيرفر عادي"); try { cloudOverride[key] = str; } catch (_) {} }
-        }
+        localStorage.setItem(key, JSON.stringify(data));
       } catch (e) {
         ok = false;
-        showToast("تنبيه: مساحة التخزين على جهازك ممتلئة — قلّل عدد الصور في العقار، والطلب نفسه بيتبعت للسيرفر عادي");
+        showToast("تنبيه: مساحة التخزين ممتلئة، يرجى تقليل عدد الصور");
       }
       // الرفع للسحابة بعد الحفظ المحلي (بيقرا النسخة المحفوظة ويعيد المحاولة لو فشل)
+      if (!ok) { try { cloudOverride[key] = JSON.stringify(data); } catch (_) {} }
       cloudPush(key, data);
       return ok;
     }
@@ -3546,19 +3500,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
             const ctx = canvas.getContext('2d');
-            function enc(maxW, q) {
-              const scale = img.width > maxW ? maxW / img.width : 1;
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              return canvas.toDataURL('image/jpeg', q);
-            }
-            /* v-quota: صور أصغر بكتير قبل أي تخزين محلي — 800 بكسل بجودة 0.72 كانت بتوصل 200 كيلو للصورة والمساحة على الموبايل بتتملي */
-            let out = enc(1000, 0.66);
-            if (out.length > 130000) out = enc(900, 0.55);
-            if (out.length > 130000) out = enc(760, 0.5);
-            resolve(out);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
           };
           img.onerror = () => resolve(ev.target.result);
           img.src = ev.target.result;
@@ -3657,7 +3605,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function cadSwap(u) { return (u && CAD_MAP[u]) || u; }
     function normalizeExternalImageUrl(rawUrl) {
       if (!rawUrl || typeof rawUrl !== 'string') return '';
-      const url = cadSwap(rawUrl.trim());
+      const url = rawUrl.trim(); /* ممنوع تبديل صورة برابط من جدول CAD_MAP */
       if (!url) return '';
       if (url.startsWith('data:image/')) return url;
       const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
@@ -3721,6 +3669,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         apartments: 'الوحدات السكنية',
         compounds: 'وحدات الكمبوندات',
         houses: 'المنازل والفيلات',
+        commercial: 'الوحدات التجارية والإدارية',
+        wholesale: 'سوق الجملة',
         malls: 'المولات التجارية',
         factories: 'المصانع والمخازن',
         opportunity: 'فرص ٤٨ ساعة'
@@ -3896,9 +3846,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
-    function stageCat(p){ /* v197: اتشال تحويل الإسكان الاجتماعي/المتوسط لتاب المنازل والفيلات — التصنيف الجديد ٤ ديسمبر: الإسكان الاجتماعي عمود لوحده ومش مع المنازل */ return p && p.category; }
+    function stageCat(p){ /* 2026-12-06 طلب المالك: فصل «الوحدات التجارية والإدارية» عن «المولات التجارية» */ if(!p) return p; if(p.category==='malls' && ['محلات تجارية','مكاتب إدارية','عيادات طبية'].indexOf(String(p.subcategory||'').trim())>=0) return 'commercial'; if(p.category==='commercial') return 'commercial'; return p.category; }
     function handleSearchFilter() {
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      /* v402: توحيد الأرقام العربية/اللاتينية في البحث (٣٤ = 34) */
+      const __dg = t => String(t == null ? '' : t).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776);
+      const q = __dg(document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const subFilter = document.getElementById('filterSubcat')?.value || '';
       const statusFilter = document.getElementById('filterStatus')?.value || '';
       const sortBy = document.getElementById('sortSelect')?.value || 'newest';
@@ -3927,9 +3879,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             ...[pubItem(p)].map(q2 => [q2.title, q2.location, q2.notes]).flat(), p.subcategory,
             String(p.area || ''),
             isAdminMode ? (p.secretNumber || '') : '',
+            /* v402: رقم العمارة/الوحدة لوحدات الإسكان الاجتماعي (سري: للإدارة فقط) */
+            isAdminMode ? [p.apartmentUnitDetails && p.apartmentUnitDetails.buildingOrPlot, p.apartmentUnitDetails && p.apartmentUnitDetails.unitNo, p.smallInvestorDetails && p.smallInvestorDetails.buildingNo, p.smallInvestorDetails && p.smallInvestorDetails.unitNo].filter(Boolean).join(' ') : '',
             isAdminMode ? (p.ownerPhone || '') : ''
           ].join(' ').toLowerCase();
-          return hay.includes(q);
+          return __dg(hay).includes(q);
         });
       }
 
@@ -4023,26 +3977,27 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (item.mallDetails) {
         const m = item.mallDetails;
         const nf = v => Number(v || 0).toLocaleString('ar-EG');
+        const mcur = (m.currency === 'USD' ? '$' : '\u062C.\u0645');
         m.pricePerMeter = (Number(item.area) > 0 && Number(item.totalPrice) > 0) ? Math.round(item.totalPrice / item.area) : (m.pricePerMeter || 0);
-        const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ج.م${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
+        const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ${mcur}${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
         if (m.payMode) {
           extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-            <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ج.م</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
+            <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${nf(m.pricePerMeter)} ${mcur}</span> • الاستلام: <span class="font-black text-emerald-800">${m.deliveryTime || 'استلام فوري'}</span></div>
             ${totLine}
             ${m.payMode === 'installments' ? `
-              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ج.م</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ج.م</span>` : ''}</div>
+              <div>المقدم: <span class="font-black">${nf(m.downPayment)} ${mcur}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${nf(m.over)} ${mcur}</span>` : ''}</div>
               <div>الأقساط: مدفوع <span class="font-black">${nf(m.installmentsPaid)}</span> • متبقي <span class="font-black">${nf(m.installmentsRemaining)}</span> من <span class="font-black">${nf(m.installmentsTotal)}</span> (${m.freq || ''})</div>
-              <div class="text-navy-900 font-black">قيمة القسط: ${nf(m.installmentVal)} ج.م • المتبقي: ${nf(m.remaining)} ج.م</div>
-              <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${nf(m.cashNow)} ج.م</div>
+              <div class="text-navy-900 font-black">قيمة القسط: ${nf(m.installmentVal)} ${mcur} • المتبقي: ${nf(m.remaining)} ${mcur}</div>
+              <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${nf(m.cashNow)} ${mcur}</div>
             ` : `<div class="text-emerald-700 font-black">كاش بالكامل</div>`}
           </div>`;
         } else {
         extraSpecsHTML += `<div class="bg-amber-50 border border-amber-200 text-amber-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
-          <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span></div>
+          <div>الدور: <span class="font-black">${m.floor || '-'}</span> • سعر المتر: <span class="font-black">${Number(m.pricePerMeter || 0).toLocaleString('ar-EG')} ${mcur}</span></div>
           ${totLine}
           <div>المدفوع: <span class="font-black">${Number(m.paid || 0).toLocaleString('ar-EG')}</span>${Number(m.over) > 0 ? ` • الأوفر (إعادة بيع): <span class="font-black">${Number(m.over).toLocaleString('ar-EG')}</span>` : ''}</div>
-          <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ج.م</div>
-          <div>المتبقي: <span class="font-black">${Number(m.remaining || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(m.installmentVal || 0).toLocaleString('ar-EG')} (${m.freq || ''})</span></div>
+          <div class="text-emerald-800 font-black">المطلوب كاش الآن: ${Number(m.cashNow || 0).toLocaleString('ar-EG')} ${mcur}</div>
+          <div>المتبقي: <span class="font-black">${Number(m.remaining || 0).toLocaleString('ar-EG')} ${mcur}</span> • القسط: <span class="font-black">${Number(m.installmentVal || 0).toLocaleString('ar-EG')} (${m.freq || ''})</span></div>
           ${m.remYears ? `<div>المدة المتبقية: <span class="font-black">${m.remYears}</span></div>` : ''}
         </div>`;
         }
@@ -4123,17 +4078,17 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
                 : `<div class="text-center p-4">
                     <i class="fa-solid fa-building-columns text-3xl text-gold-400/80 mb-1.5"></i>
                     <div class="text-xs font-black text-gold-300">${item.location}</div>
-                    <div class="text-[10px] text-slate-300 mt-0.5">${getCategoryLabel(item.category)}</div>
+                    <div class="text-[10px] text-slate-300 mt-0.5">${getCategoryLabel(stageCat(item))}</div>
                   </div>`
               }
               <span class="absolute top-3 right-3 z-20 bg-navy-950/90 text-gold-400 border border-gold-500/40 text-[10px] font-black px-2.5 py-1 rounded-full">
-                ${getCategoryLabel(item.category)}
+                ${getCategoryLabel(stageCat(item))}
               </span>
             </div>
 
             <div class="p-4 space-y-2.5">
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
-                <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${item.location}</span>${item.mujawaraNo && String(item.location).indexOf('مجاورة ' + item.mujawaraNo) < 0 ? `<span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">مجاورة ${item.mujawaraNo}</span>` : ''}
+                <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${item.location}</span>
                 ${item.area ? `<span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${item.area} م²</span>` : ''}
               </div>
 
@@ -4142,7 +4097,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
               <div class="flex items-baseline justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
                 <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
-                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">ج.م</small></span>
+                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small></span>
               </div>
               ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
               ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
@@ -4320,14 +4275,14 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('propSubcategory');
-      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : [];
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : (cat === 'commercial' ? ['محلات تجارية', 'مكاتب إدارية', 'عيادات طبية'] : []);
       const _keys = Object.keys(catalog[cat] || {});
       _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
       subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
 
       document.getElementById('adminCompoundFields').classList.toggle('hidden', cat !== 'compounds');
       try { compSyncInst('admin'); } catch (_) {}
-      document.getElementById('adminMallFields').classList.toggle('hidden', cat !== 'malls');
+      document.getElementById('adminMallFields').classList.toggle('hidden', ['malls','commercial'].indexOf(cat) < 0);
       document.getElementById('adminFactoryFields').classList.toggle('hidden', cat !== 'factories');
       document.getElementById('adminUnifiedApartmentSection').classList.toggle('hidden', !isApt);
       { const pw = document.getElementById('adminPaymentStatusWrap'); if (pw) pw.classList.toggle('hidden', cat === 'malls'); if (cat === 'malls') mallSync('admin', 'area'); }
@@ -4566,7 +4521,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
     function pubItem(it) {
       try {
-        if (!it || it.category !== 'malls' || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
+        if (!it || ['malls','commercial'].indexOf(it.category) < 0 || (typeof isAdminMode !== 'undefined' && isAdminMode === true)) return it;
         const c = Object.assign({}, it);
         c.title = mallHideText(it.title, it.location);
         c.notes = mallHideText(it.notes, it.location);
@@ -4584,7 +4539,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function mallNum(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
     function mallCat(p) { return document.getElementById(p === 'admin' ? 'propCategory' : 'clientCategory')?.value; }
     function mallSync(p, src) {
-      if (mallCat(p) !== 'malls') return;
+      if (['malls','commercial'].indexOf(mallCat(p)) < 0) return;
       const aId = p === 'admin' ? 'propArea' : 'clientArea';
       const tId = p === 'admin' ? 'propTotalPrice' : 'clientTotalPrice';
       const area = mallNum(aId), total = mallNum(tId), ppm = mallNum(p + 'MallPricePerMeter');
@@ -4948,12 +4903,18 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       modal.classList.remove('flex');
     }
 
-    function confirmDeleteProperty() {
+    async function confirmDeleteProperty() {
       const id = pendingDeletePropertyId;
       if (!id) { closeDeleteConfirmModal(); return; }
       const item = properties.find(p => p.id === id);
+      try {
+        await adminRpc('admin_delete_listing', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش أحذف على السيرفر: ' + (e && e.message ? e.message : e) + ' — الإعلان لسه موجود');
+        return;
+      }
       properties = properties.filter(p => p.id !== id);
-      safeSaveStorage('abuelhamd_properties', properties);
+      try { localStorage.setItem('abuelhamd_properties', JSON.stringify(properties)); } catch (_) {}
       if (item) logAdminAction('حذف عرض', item.title);
       updateStats();
       handleSearchFilter();
@@ -4982,29 +4943,76 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
+    /* سوق الجملة — إضافة العميل: بتروح wholesale_submit وقيد المراجعة (قرار المالك ٦ ديسمبر) */
+    function clientWsKindChange() {
+      const k = (document.getElementById('clientWsKind') || {}).value;
+      const fin = document.getElementById('clientWsFinWrap');
+      if (fin) fin.classList.toggle('hidden', k === 'shop');
+      const act = document.getElementById('clientWsAct');
+      if (act) act.placeholder = k === 'shop' ? 'فاكهة / كافيه / هايبر ماركت' : 'نوع النشاط داخل التلاجة';
+    }
+    function clientWsNumVal(id) {
+      const el = document.getElementById(id);
+      const v = String((el && el.value) || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[^0-9.]/g, '');
+      return v ? Number(v) : null;
+    }
+    async function submitClientWholesale() {
+      const kind = (document.getElementById('clientWsKind') || {}).value || 'shop';
+      const num = String((document.getElementById('clientWsNum') || {}).value || '').trim();
+      const area = clientWsNumVal('clientWsArea');
+      const price = clientWsNumVal('clientWsPrice');
+      const mallName = String((document.getElementById('clientWsMall') || {}).value || '').trim();
+      const act = String((document.getElementById('clientWsAct') || {}).value || '').trim();
+      const desc = String((document.getElementById('clientWsDesc') || {}).value || '').trim();
+      const fin = (document.getElementById('clientWsFin') || {}).value === '1';
+      const er = document.getElementById('clientWsErr');
+      const bad = function (m, id) { if (er) { er.textContent = m; er.classList.remove('hidden'); } const el = document.getElementById(id || 'clientWsNum'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      if (!num) return bad('اكتب رقم الوحدة / المحل', 'clientWsNum');
+      if (!area || area <= 0) return bad('اكتب المساحة', 'clientWsArea');
+      if (!price || price <= 0) return bad('اكتب السعر المطلوب', 'clientWsPrice');
+      if (er) er.classList.add('hidden');
+      const name = String((document.getElementById('clientOwnerName') || {}).value || '').trim();
+      const phone = normEgPhone((document.getElementById('clientOwnerPhone') || {}).value || '');
+      const item = { kind: kind, section: mallName ? 'mall' : 'wholesale', mall_name: mallName || null, num: num, area: area, price: price, activity: act || null, description: desc || null, finished: kind === 'shop' ? null : fin, images: [], video: null, pay: 'cash', negotiable: false, name: name, phone: phone };
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/wholesale_submit', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_item: item }) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        showToast('تم إرسال إعلانك — هيتراجع من الإدارة قبل النشر ✓');
+        try { closeClientSubmitModal(); } catch (_) {}
+        ['clientWsNum', 'clientWsArea', 'clientWsPrice', 'clientWsAct', 'clientWsDesc', 'clientWsMall'].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ''; });
+      } catch (e) {
+        if (er) { er.textContent = 'تعذر إرسال الإعلان — جرب تاني'; er.classList.remove('hidden'); }
+      }
+    }
     function onClientCategoryChange() {
       const cat = document.getElementById('clientCategory').value;
       const isApt = (cat === 'apartments');
       const catalog = getCatalog();
       const subSelect = document.getElementById('clientSubcategory');
-      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : [];
+      const _mallSubs = cat === 'malls' ? ['محلات داخل مولات', 'أراضي المولات'] : (cat === 'commercial' ? ['محلات تجارية', 'مكاتب إدارية', 'عيادات طبية'] : (cat === 'wholesale' ? ['محلات سوق الجملة', 'تلاجات سوق الجملة'] : []));
       const _keys = Object.keys(catalog[cat] || {});
       _mallSubs.forEach(s => { if (_keys.indexOf(s) === -1) _keys.push(s); });
       subSelect.innerHTML = _keys.map(s => `<option value="${s}">${s}</option>`).join('');
 
       document.getElementById('clientCompoundFields').classList.toggle('hidden', cat !== 'compounds');
       try { compSyncInst('client'); } catch (_) {}
-      document.getElementById('clientMallFields').classList.toggle('hidden', cat !== 'malls');
+      document.getElementById('clientMallFields').classList.toggle('hidden', ['malls','commercial'].indexOf(cat) < 0);
       document.getElementById('clientFactoryFields').classList.toggle('hidden', cat !== 'factories');
       document.getElementById('clientUnifiedApartmentSection').classList.toggle('hidden', !isApt);
       if (cat === 'malls') mallRecalc('client');
 
+      const isWs = (cat === 'wholesale');
+      const _wsSec = document.getElementById('clientWholesaleSection');
+      if (_wsSec) _wsSec.classList.toggle('hidden', !isWs);
+      if (isWs) { try { clientWsKindChange(); } catch (_) {} }
+      const _notes = document.getElementById('clientNotes');
+      if (_notes) { _notes.required = !isWs; const _nb = _notes.closest('div'); if (_nb) _nb.classList.toggle('hidden', isWs); }
       const genRow = document.getElementById('clientGeneralFieldsRow');
       const genAreaInput = document.getElementById('clientArea');
       const genPriceInput = document.getElementById('clientTotalPrice');
-      if (genRow) genRow.classList.toggle('hidden', isApt);
-      if (genAreaInput) genAreaInput.required = !isApt;
-      if (genPriceInput) genPriceInput.required = !isApt;
+      if (genRow) genRow.classList.toggle('hidden', isApt || isWs);
+      if (genAreaInput) genAreaInput.required = !isApt && !isWs;
+      if (genPriceInput) genPriceInput.required = !isApt && !isWs;
 
       if (isApt) onClientAptPayModeChange();
 
@@ -5044,22 +5052,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
-    /* قرار الأستاذ ٦ ديسمبر ١٠:٠٨م: خانة «رقم المجاورة» تظهر وتكون إجبارية بس لما يختار قيمة من المجاورات، وتختفي وتبقى مش إجبارية في أي اختيار تاني */
-    function clientMujIsMuj(loc) {
-      loc = String(loc || '').trim();
-      if (/كمبوند/.test(loc)) return false;
-      return /^مجاورة\s*[0-9\u0660-\u0669]/.test(loc);
-    }
-    function clientMujSync() {
-      const locEl = document.getElementById('clientLocation'); if (!locEl) return;
-      const on = clientMujIsMuj(locEl.value);
-      const wrap = document.getElementById('clientMujWrap');
-      const inp = document.getElementById('clientMujNo');
-      const er = document.getElementById('clientMujNoErr');
-      if (wrap) wrap.classList.toggle('hidden', !on);
-      if (inp) { inp.required = on; if (!on) inp.value = ''; }
-      if (er && !on) er.classList.add('hidden');
-    }
     function onClientLocationChange() {
       const cat = document.getElementById('clientCategory').value;
       const sub = document.getElementById('clientSubcategory').value;
@@ -5092,7 +5084,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (inst4Wrap) {
         inst4Wrap.classList.toggle('hidden', !(meta && meta.nonServiced4Inst && cat === 'lands'));
       }
-      try { clientMujSync(); } catch (_) {}
       recalcClientAptInstallments();
     }
 
@@ -5242,10 +5233,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     async function submitClientProperty(e) {
       e.preventDefault();
       if (!validateClientContact()) return;
-      const __mjOn = clientMujIsMuj((document.getElementById('clientLocation') || {}).value);
-      const __mj = __mjOn ? String((document.getElementById('clientMujNo') || {}).value || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[^0-9]/g, '') : '';
-      if (__mjOn && !__mj) { const er = document.getElementById('clientMujNoErr'); if (er) { er.textContent = 'اكتب رقم المجاورة (أرقام فقط)'; er.classList.remove('hidden'); } const el = document.getElementById('clientMujNo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      { const er = document.getElementById('clientMujNoErr'); if (er) er.classList.add('hidden'); }
+      if ((document.getElementById('clientCategory') || {}).value === 'wholesale') { await submitClientWholesale(); return; }
       try {
         const cat = document.getElementById('clientCategory').value;
         const sub = document.getElementById('clientSubcategory').value;
@@ -5325,7 +5313,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           videoUrl: (document.getElementById('clientVideoUrl')?.value || '').trim(),
           ownerName: document.getElementById('clientOwnerName').value.trim(),
           ownerPhone: document.getElementById('clientOwnerPhone').value.trim(),
-          mujawaraNo: __mjOn ? __mj : '',
           category: cat,
           subcategory: sub,
           location: loc,
@@ -5406,8 +5393,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           return;
         }
         pendingSubmissions.unshift(subObj);
-        /* v238: طلب العميل بيتحفظ محلي مباشرة بدون تعليم مفتاح pending كـ dirty (الرفع للسحابة مش شغل العميل) */
-        try { lsCache('abuelhamd_pending', pendingSubmissions); } catch (_) {}
+        safeSaveStorage('abuelhamd_pending', pendingSubmissions);
         updatePendingBadges();
         clientSubmitStatus('clear');
         closeClientSubmitModal();
@@ -5429,7 +5415,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       grid.innerHTML = pendingSubmissions.map(sub => `
         <div class="bg-white rounded-2xl border border-amber-300 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between text-xs font-black">
-            <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${getCategoryLabel(sub.category)} • ${sub.location}${sub.mujawaraNo && String(sub.location).indexOf('مجاورة ' + sub.mujawaraNo) < 0 ? ' • مجاورة ' + sub.mujawaraNo : ''}</span>
+            <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">${getCategoryLabel(sub.category)} • ${sub.location}</span>
             <span class="bg-red-600 text-white px-2.5 py-0.5 rounded-md">${sub.secretNumber || 'غير مسجل'}</span>
           </div>
           <div class="text-sm font-black text-navy-900">${sub.title}</div>
@@ -5455,34 +5441,52 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       openPropertyModal(null, sub);
     }
 
-    function approvePending(id) {
+    async function approvePending(id) {
       const idx = pendingSubmissions.findIndex(s => s.id === id);
       if (idx === -1) return;
+      const title = pendingSubmissions[idx].title || '';
       if (pendingSubmissions[idx].hold) { showToast('⏸️ الطلب موقوف — بانتظار بيانات من المالك، اضغط "استئناف المراجعة" بعد استكمالها'); return; }
       { const bad = listingProblems(pendingSubmissions[idx], false); if (bad.length) { showToast('⚠ ما ينفعش الاعتماد: ' + bad.join(' • ') + ' — اضغط تعديل واستكمل البيانات'); return; } }
-      const approved = { ...pendingSubmissions[idx], id: 'prop-' + Date.now(), sold: false, createdAt: Date.now() };
-      properties.unshift(approved);
-      pendingSubmissions.splice(idx, 1);
-      safeSaveStorage('abuelhamd_properties', properties);
-      safeSaveStorage('abuelhamd_pending', pendingSubmissions);
-      logAdminAction('اعتماد طلب عميل', approved.title);
+      { const _z = String(pendingSubmissions[idx].location || '').trim(), _n = pendingSubmissions[idx].plotNo || pendingSubmissions[idx].plot || pendingSubmissions[idx].num; if (_z && _n && window.pmDescGate) { const _g = window.pmDescGate(_z, _n); if (!_g.ok) { showToast('⛔ مرفوض النشر: القطعة ' + _n + ' في ' + _z + ' ملهاش وصف محسوب من رسم الأوتوكاد'); return; } } }
+      try {
+        await adminRpc('admin_approve_pending', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش أعتمد على السيرفر: ' + (e && e.message ? e.message : e) + ' — الطلب لسه في القائمة');
+        return;
+      }
+      await cloudReloadKey('abuelhamd_properties');
+      await cloudReloadKey('abuelhamd_pending');
+      logAdminAction('اعتماد طلب عميل', title);
       updateStats();
       renderPendingSubmissions();
+      updatePendingBadges();
       showToast("تم اعتماد ونشر العرض بنجاح");
     }
 
-    function unholdPending(id) {
+    async function unholdPending(id) {
       const sub = pendingSubmissions.find(s => s.id === id);
       if (!sub) return;
+      try {
+        await adminRpc('admin_unhold_pending', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش ألغي الإيقاف على السيرفر: ' + (e && e.message ? e.message : e));
+        return;
+      }
       delete sub.hold; delete sub.holdReason;
-      safeSaveStorage('abuelhamd_pending', pendingSubmissions);
+      try { localStorage.setItem('abuelhamd_pending', JSON.stringify(pendingSubmissions)); } catch (_) {}
       renderPendingSubmissions();
       showToast("تم استئناف المراجعة — يمكنك الاعتماد الآن");
     }
 
-    function rejectPending(id) {
+    async function rejectPending(id) {
+      try {
+        await adminRpc('admin_reject_pending', { p_id: id });
+      } catch (e) {
+        showToast('مقدرتش أرفض على السيرفر: ' + (e && e.message ? e.message : e) + ' — الطلب لسه في القائمة');
+        return;
+      }
       pendingSubmissions = pendingSubmissions.filter(s => s.id !== id);
-      safeSaveStorage('abuelhamd_pending', pendingSubmissions);
+      try { localStorage.setItem('abuelhamd_pending', JSON.stringify(pendingSubmissions)); } catch (_) {}
       updatePendingBadges();
       renderPendingSubmissions();
       showToast("تم حذف الطلب");
@@ -5517,9 +5521,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       else if (chatsAfterAdminLogin) { chatsAfterAdminLogin = false; switchTab('chats'); }
       else handleSearchFilter();
       showToast('أهلاً بك ' + currentAdminUser.name);
-      try { startAdminRealtime(); } catch (_) {}
-      /* لو الإشعارات كانت مفعّلة قبل كده، نرفع دور الجهاز لـ admin من غير أي طلب إذن جديد */
-      try { if (localStorage.getItem('abuelhamd_push_registered') === '1') syncPushSubscription(false).catch(function () {}); } catch (_) {}
     }
 
     function closeAdminLoginModal() {
@@ -5568,41 +5569,21 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (ytMatch) return { type: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1` };
       const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (driveMatch) return { type: 'iframe', src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
-      /* تيك توك: المشغّل الرسمي player/v1 — embed/v2 القديم بقى بيقفل بكارت «Watch on TikTok».
-         الروابط القصيرة (vt./vm.tiktok.com) مالهاش رقم، فبتتحل عبر oEmbed جوه openVideoPlayer. */
-      const ttMatch = url.match(/tiktok\.com\/(?:@[^\/]+\/video|embed(?:\/v2)?|player\/v1|v)\/(\d{8,})/i);
-      if (ttMatch) return { type: 'iframe', src: `https://www.tiktok.com/player/v1/${ttMatch[1]}?autoplay=1&music_info=0&description=0` };
-      if (/tiktok\.com/i.test(url)) return { type: 'tiktok_short', src: url };
+      const ttMatch = url.match(/tiktok\.com\/(?:@[^\/]+\/video|embed(?:\/v2)?|v)\/(\d{8,})/i);
+      if (ttMatch) return { type: 'iframe', src: `https://www.tiktok.com/embed/v2/${ttMatch[1]}` };
+      if (/tiktok\.com/i.test(url)) return { type: 'external', src: url };
       if (/facebook\.com|fb\.watch/i.test(url)) {
         return { type: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1` };
       }
       return { type: 'iframe', src: url };
     }
 
-    /* رابط تيك توك قصير (vt./vm.tiktok.com) → بنجيبه من oEmbed الرسمي (مسموح CORS) ونطلع رقم الفيديو */
-    async function resolveTikTokShort(rawUrl) {
-      try {
-        const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(rawUrl));
-        if (!r.ok) return null;
-        const d = await r.json();
-        const html = (d && d.html) || '';
-        const m = html.match(/\/player\/v1\/(\d{8,})/) || html.match(/\/embed\/v2\/(\d{8,})/);
-        if (m) return 'https://www.tiktok.com/player/v1/' + m[1] + '?autoplay=1&music_info=0&description=0';
-      } catch (e) { console.warn('tiktok oembed failed', e); }
-      return null;
-    }
-
-    async function openVideoPlayer(propId) {
+    function openVideoPlayer(propId) {
       const item = properties.find(p => p.id === propId);
       if (!item || !item.videoUrl) return;
-      let resolved = resolveEmbedVideo(item.videoUrl);
+      const resolved = resolveEmbedVideo(item.videoUrl);
       if (!resolved) return;
-      if (resolved.type === 'tiktok_short') {
-        showToast('بجيب رابط تيك توك...');
-        const direct = await resolveTikTokShort(item.videoUrl);
-        if (!direct) { showToast('رابط تيك توك ده مش راضي يفتح — ابعت اللينك للمكتب يرفعه كملف'); return; }
-        resolved = { type: 'iframe', src: direct };
-      }
+      if (resolved.type === 'external') { showToast('الفيديو ده مش بيشتغل جوه التطبيق — الأفضل يرفعه المكتب كملف'); return; }
 
       document.getElementById('videoPlayerTitle').textContent = `فيديو: ${item.title}`;
 
@@ -6081,9 +6062,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     });
   </script>
 
-<script src="maprpc.js?v=452"></script><script src="adminin.js?v=4"></script><script src="citymap.js?v=3"></script>
-<script src="chat.js?v=23"></script>
-<script src="admin-chats.js"></script>
+<script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=410"></script>
+<script src="chat.js?v=410"></script>
+<script src="admin-chats.js?v=410"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script>
 (function(){try{
@@ -6449,7 +6430,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 /* sections-v2: custom sections + sub-sections (stored inside abuelhamd_hidden_sections.__custom) */
 (function(){
   if (window.__sec2) return; window.__sec2 = true;
-  var BUILTIN_SEL = ['lands','apartments','compounds','houses','malls','factories'];
+  var BUILTIN_SEL = ['lands','apartments','compounds','houses','commercial','malls','factories'];
   var EXPANDED = {};
   function H(){ if (typeof hiddenSections !== 'object' || !hiddenSections) hiddenSections = {}; return hiddenSections; }
   function C(){ var h=H(); if(!h.__custom) h.__custom={v:1,order:[],sections:{},cat:{},deleted:{}}; var c=h.__custom; c.order=c.order||[]; c.sections=c.sections||{}; c.cat=c.cat||{}; c.deleted=c.deleted||{}; return c; }
@@ -6536,6 +6517,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var s=document.getElementById(id); if(!s) return; var cur=s.value;
       var act=keys.filter(function(k){ return !isDeleted(k) && (BUILTIN_SEL.indexOf(k)>-1 || meta(k).custom); });
       if(cur && act.indexOf(cur)<0) act.push(cur);
+      if(id==='clientCategory' && act.indexOf('wholesale')<0) act.push('wholesale');
       var html=act.map(function(k){ var lab=getCategoryLabel(k); return '<option value="'+esc(k)+'">'+esc(lab)+'</option>'; }).join('');
       if(s.__sec2html!==html){ s.innerHTML=html; s.__sec2html=html; if(cur) s.value=cur; }
     });
@@ -6555,6 +6537,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
   function btn(cls,fn,txt,title){ return '<button type="button" onclick="'+fn+'" '+(title?'title="'+esc(title)+'" ':'')+'class="'+cls+' text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+txt+'</button>'; }
+  if (typeof window.HOME_LATEST_ONLY === 'undefined') window.HOME_LATEST_ONLY = true;
   function render(){
     var box=document.getElementById('sectionsVisibilityList'); if(!box) return;
     var keys=allKeys(), html='';
@@ -6684,6 +6667,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   +'.hb-tg i{transition:transform .3s}.hb.closed .hb-tg i{transform:rotate(180deg)}'
   +'.hb-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hb-row::-webkit-scrollbar{display:none}'
   +'.hb-card{flex:0 0 82%;max-width:320px;scroll-snap-align:center;cursor:pointer;transition:box-shadow .2s,transform .2s}.hb-card:active{transform:scale(.985)}@media(min-width:640px){.hb-card{flex-basis:300px}}'
+  +'.hb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:2px 2px 12px}@media(min-width:560px){.hb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:900px){.hb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}.hb-grid .hb-card{flex:none!important;max-width:none!important;width:100%!important;scroll-snap-align:none!important}'
   +'.hb-ph{position:relative;aspect-ratio:16/10;overflow:hidden}.hb-ph img{width:100%;height:100%;object-fit:cover;display:block;animation:hbFade .5s ease}@keyframes hbFade{from{opacity:0}to{opacity:1}}'
   +'.hb-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}'
   +'.hb-ar{position:absolute;top:30%;z-index:3;display:none}@media(hover:hover) and (min-width:640px){.hb-ar{display:flex}}.hb-ar.l{left:6px}.hb-ar.r{right:6px}'
@@ -6718,7 +6702,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   function subHead(x,cnt){ return '<div class="col-span-full flex items-center gap-2 pt-2"><span class="w-8 h-8 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid '+x.icon+' text-sm"></i></span><div class="min-w-0"><div class="text-sm sm:text-base font-black text-navy-900 truncate">'+esc(x.name)+'</div>'+(x.tag?'<div class="text-[10px] font-bold text-slate-500">'+x.tag+'</div>':'')+'</div><span class="mr-auto text-[11px] font-extrabold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-300">'+cnt+'</span><span class="flex-1 h-px bg-amber-300/70"></span></div>'; }
   function card(p,first){
-    p=pubItem(p); var im=cadSwap((p.images&&p.images[0])||''); var price=Number(p.totalPrice||0);
+    p=pubItem(p); /* قرار ٦ ديسمبر: ممنوع أي جدول يبدّل صورة إعلان منشور — بنعرض الصورة المرفوعة زي ما هي */ var im=(p.images&&p.images[0])||''; var price=Number(p.totalPrice||0);
     return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-pid="'+esc(p.id)+'" data-id="'+esc(p.id)+'" onclick="openImageGallery(\''+esc(p.id)+'\',0)">'
       +'<div class="hb-ph bg-slate-200">'+(im?'<img src="'+esc(im)+'" '+(first?'':'loading="lazy" ')+'decoding="async" referrerpolicy="no-referrer" alt="">':'')+'<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">'+esc(getCategoryLabel(p.category))+'</span>'+(p.sold?'<span class="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full">تم البيع</span>':'')+'</div>'
       +'<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">'+(p.location?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.location)+'</span>':'')+((p.mujawaraNo && String(p.mujawaraNo).trim() && String(p.mujawaraNo).trim()!=='0' && String(p.location||'').indexOf('مجاورة '+String(p.mujawaraNo).trim())<0)?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">مجاورة '+esc(String(p.mujawaraNo).trim())+'</span>':'')+(p.area?'<span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.area)+' م²</span>':'')+'</div>'
@@ -6730,9 +6714,10 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     return (list.length?'<button type="button" class="hb-ar r w-8 h-8 rounded-full bg-black/65 text-gold-400 items-center justify-center cursor-pointer" onclick="window.__home.step(\''+esc(rk)+'\',-1)"><i class="fa-solid fa-chevron-right text-xs"></i></button><button type="button" class="hb-ar l w-8 h-8 rounded-full bg-black/65 text-gold-400 items-center justify-center cursor-pointer" onclick="window.__home.step(\''+esc(rk)+'\',1)"><i class="fa-solid fa-chevron-left text-xs"></i></button>':'')
       +'<div class="hb-row" data-k="'+esc(rk)+'">'+list.slice(0,10).map(function(p,i){return card(p,i<2&&open);}).join('')+'</div><div class="hb-dots flex justify-center gap-1.5 pt-1 pb-1" data-k="'+esc(rk)+'">'+list.slice(0,10).map(function(_,i){return '<b class="w-1.5 h-1.5 rounded-full bg-slate-300'+(i===0?' on':'')+'"></b>';}).join('')+'</div>';
   }
-  function block(key,label,ic,list,extra){
+  function block(key,label,ic,list,extra,gridMode){
     var open=isOpen(key), body='';
-    if(GROUPED[key] && list.length){ groupList(list).forEach(function(g,gi){ body+='<div class="hb-in">'+subHead(g.info,g.list.length).replace('col-span-full','px-0.5 pb-2')+rowHtml(key+'#'+gi,g.list,open)+'</div>'; }); }
+    if(gridMode){ body='<div class="hb-in"><div class="hb-grid">'+list.map(function(p,i){return card(p,i<2);}).join('')+'</div></div>'; }
+    else if(GROUPED[key] && list.length){ groupList(list).forEach(function(g,gi){ body+='<div class="hb-in">'+subHead(g.info,g.list.length).replace('col-span-full','px-0.5 pb-2')+rowHtml(key+'#'+gi,g.list,open)+'</div>'; }); }
     else body='<div class="hb-in">'+rowHtml(key,list,open)+'</div>';
     return '<section class="hb'+(COMPACT?' hb-sm':'')+(open?'':' closed')+'" data-k="'+esc(key)+'"><div class="flex items-center justify-between gap-2 mb-2.5"><button type="button" class="flex items-center gap-2 text-base sm:text-lg font-black text-navy-900 cursor-pointer" onclick="window.__home.go(\''+esc(key)+'\')"><i class="fa-solid '+esc(ic)+' text-gold-600"></i><span>'+esc(label)+'</span></button><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">'+list.length+' عرض</span>'+(extra||'')+'<button type="button" class="hb-tg w-8 h-8 rounded-full bg-white border border-slate-200 text-gold-600 cursor-pointer flex items-center justify-center" aria-label="فتح/غلق" onclick="window.__home.tg(\''+esc(key)+'\')"><i class="fa-solid fa-chevron-up text-xs"></i></button></div></div>'
       +'<div class="hb-body"><div style="min-height:0;overflow:hidden">'+body+'</div></div></section>';
@@ -6753,8 +6738,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var all=vis(), keys=sectionKeys();
     var s=JSON.stringify([all.map(function(p){return [p.id,p._ts||'',p.category,p.subcategory,(p.images||[])[0]&&1,p.sold]}),keys,hiddenSections.__labels||null,hiddenSections.__custom||null,keys.map(isOpen),!!window.__homeAll]);
     if(s===sig && box.children.length) return; sig=s;
-    var h=block('latest','أحدث العروض','fa-fire',all,'<button type="button" class="text-[11px] font-black text-navy-900 bg-gold-500 hover:bg-gold-400 px-3 py-1.5 rounded-full cursor-pointer" onclick="window.__home.all()">'+(window.__homeAll?'إخفاء القائمة':'عرض الكل')+'</button>');
-    keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
+    var h=block('latest','أحدث العروض','fa-fire',all.slice(0,60),'',true);
+    /* قرار الأستاذ ٦ ديسمبر: الصفحة الأولى = أحدث العروض بس. صفوف الأقسام تتشال — اللي عايز قسم يدخل من «الأقسام والبحث» */
+    if(!window.HOME_LATEST_ONLY) keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
     box.innerHTML=h; wire(box);
   }
   function apply(){
@@ -6764,6 +6750,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     var q=((document.getElementById('searchInput')||{}).value||'').trim(), sub=(document.getElementById('filterSubcat')||{}).value||'', st=(document.getElementById('filterStatus')||{}).value||'';
     var home=(typeof currentTab!=='undefined'&&currentTab==='latest')&&!q&&!sub&&!st;
     var head=sec.children[1], grid=document.getElementById('propertiesGrid'); // children: homeBlocks, heading row, grid
+
     box.style.display=home?'':'none';
     if(head) head.style.display=(home&&!window.__homeAll)?'none':'';
     if(grid) grid.style.display=(home&&!window.__homeAll)?'none':'';
@@ -6856,7 +6843,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="premium.js?v=474"></script>
+<script src="cadfix.js?v=413"></script><script src="premium.js?v=474"></script><script src="cad-services-link.js?v=410"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -6869,7 +6856,7 @@ button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDro
 nav button[onclick="toggleFlexibleMenuDrawer()"] #flexMenuChevron{display:none!important}
 nav .no-scrollbar{display:contents!important}
 nav>div:not(#flexibleMenuDrawer){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;padding-top:8px!important;padding-bottom:8px!important}
-#premBtn{padding:4px 3px!important}
+#premBtn{width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:11px!important;font-weight:900!important;padding:4px 3px!important;box-sizing:border-box!important}
 nav .tab-btn{border:1px solid rgba(201,162,74,.35)!important}
 nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:calc((100% - 24px)/4)!important;min-width:0!important;max-width:none!important}
 nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{height:auto!important;aspect-ratio:1/1!important}
@@ -6909,16 +6896,17 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=84"></script><script src="stage-voice.js?v=8"></script><script src="compco.js?v=15"></script><script src="sohag.js?v=16"></script>
+<script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=447"></script>
 
-<script src="updategate.js?v=1"></script>
-<script src="views.js?v=1"></script>
-<script src="stage-diyar.js?v=5"></script><script src="companies.js?v=29"></script>
-<script src="installments.js?v=12"></script><script src="imgreview.js?v=2"></script>
-<script src="adminar.js?v=2"></script>
-<script src="numhint.js?v=1"></script>
-<script src="wholesale.js?v=20"></script>
-<script src="layout.js?v=3"></script>
+<script src="updategate.js?v=410"></script>
+<script src="views.js?v=410"></script>
+<script src="stage-diyar.js?v=410"></script><script src="companies.js?v=410"></script>
+<script src="installments.js?v=410"></script><script src="imgreview.js?v=410"></script>
+<script src="adminar.js?v=410"></script>
+<script src="numhint.js?v=410"></script>
+<script src="wholesale.js?v=410"></script>
+<script src="layout.js?v=410"></script>
+<script src="storage-fix.js?v=410"></script>
 <script>
 /* لوحة النشر داخل التطبيق (تجريبي على النسخة التجريبية، للأدمن فقط) */
 function openPubPanel(){
@@ -6960,4 +6948,407 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   ['onAdminLocationChange','onClientLocationChange','onAdminCategoryChange','onClientCategoryChange','onAdminSubcategoryChange','onClientSubcategoryChange'].forEach(wrap);
 })();
 </script>
+  <!-- ==================== لوحة المولات التجارية (بيع المولات وأراضي المولات) ==================== -->
+  <div id="mallSaleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-navy-900 flex items-center gap-2">
+          <i class="fa-solid fa-shop text-gold-600"></i> <span id="msFormTitle">إضافة مول للبيع</span>
+        </h3>
+        <button type="button" onclick="closeMallSalePanel()" class="text-slate-400 hover:text-slate-700 text-2xl font-black cursor-pointer">×</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">رقم المول *</label>
+          <input type="text" id="msNumber" placeholder="مثال: 12" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">اسم المول *</label>
+          <input type="text" id="msName" placeholder="اسم المول التجاري" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">المنطقة / الحي المصنف</label>
+          <select id="msZone" onchange="msRecalc()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">المساحة (م²) *</label>
+          <input type="number" id="msArea" oninput="msRecalc()" placeholder="500" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">السعر الإجمالي *</label>
+          <input type="number" id="msTotal" oninput="msRecalc()" placeholder="2500000" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-black">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">العملة *</label>
+          <select id="msCurrency" onchange="msRecalc()" class="w-full px-2.5 py-2 bg-white border-2 border-emerald-500 rounded-xl text-xs font-black text-navy-900">
+            <option value="EGP">جنيه مصري</option>
+            <option value="USD">دولار أمريكي</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">سعر المتر (تلقائي)</label>
+          <input type="text" id="msPPM" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">المدفوع</label>
+          <input type="number" id="msPaid" oninput="msRecalc()" placeholder="1000000" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">نسبة المدفوع (تلقائي)</label>
+          <input type="text" id="msPaidPct" readonly tabindex="-1" placeholder="٪" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">نظام السداد</label>
+          <select id="msPayMode" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            <option value="cash">كاش بالكامل</option>
+            <option value="installments">بالتقسيط</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">عدد الأقساط</label>
+          <input type="number" id="msCount" oninput="msRecalc()" placeholder="12" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">قيمة القسط (تلقائي)</label>
+          <input type="text" id="msInstVal" readonly tabindex="-1" placeholder="يتحسب تلقائي" class="w-full px-2.5 py-2 bg-white border border-emerald-400 rounded-xl text-xs font-black text-emerald-900">
+        </div>
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 mb-1">دورية القسط</label>
+          <select id="msFreq" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+            <option value="ربع سنوي">ربع سنوي</option>
+            <option value="نصف سنوي">نصف سنوي</option>
+            <option value="سنوي">سنوي</option>
+            <option value="شهري">شهري</option>
+          </select>
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">لوكيشن المول (رابط خرائط جوجل)</label>
+          <input type="url" id="msMap" placeholder="https://maps.google.com/..." class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold" dir="ltr">
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">فيديو المول (رابط يوتيوب / تيك توك / فيسبوك أو ملف مرفوع)</label>
+          <input type="url" id="msVideo" placeholder="https://..." class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold" dir="ltr">
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">صور المول (حتى 6 صور)</label>
+          <input type="file" id="msImagesInput" accept="image/*" multiple onchange="msPickImages(event)" class="hidden">
+          <button type="button" onclick="document.getElementById('msImagesInput').click()" class="bg-navy-900 text-white text-[11px] font-black px-3 py-2 rounded-xl">📷 اختيار صور من الجهاز (حتى 6)</button>
+          <div id="msImagesPreview" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+        <div class="col-span-2 sm:col-span-3">
+          <label class="block text-[11px] font-black text-slate-700 mb-1">وصف / ملاحظات</label>
+          <textarea id="msNotes" rows="2" placeholder="تفاصيل المول والموقع والخدمات..." class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea>
+        </div>
+      </div>
+
+      <div id="msSummary" class="bg-navy-900 text-gold-300 rounded-xl px-3 py-2 text-[11px] font-black leading-6"></div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="msSave()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-black">حفظ المول</button>
+        <button type="button" onclick="msReset()" class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2.5 rounded-xl text-xs font-black">جديد</button>
+      </div>
+
+      <div class="border-t border-slate-100 pt-3 space-y-2">
+        <div class="text-xs font-black text-navy-900"><i class="fa-solid fa-list text-gold-600"></i> المولات المحفوظة</div>
+        <div id="msList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ====== قسم المولات التجارية: بيع المولات نفسها وأراضي المولات (طلب المالك 2026-12-06 1:00ص) ====== */
+(function () {
+  var KEY = 'abuelhamd_malls_sale';
+  try { if (typeof CLOUD_SYNC_KEYS !== 'undefined' && CLOUD_SYNC_KEYS.indexOf(KEY) === -1) CLOUD_SYNC_KEYS.push(KEY); } catch (e) {}
+
+  var mallsSale = [];
+  try { mallsSale = JSON.parse(localStorage.getItem(KEY) || 'null') || []; } catch (e) { mallsSale = []; }
+  var editingId = null, formImages = [];
+
+  function save(arr) { try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {} if (typeof safeSaveStorage === 'function') safeSaveStorage(KEY, arr); }
+  function num(id) { var e = document.getElementById(id); var v = e ? parseFloat(String(e.value).replace(/,/g, '')) : 0; return isFinite(v) ? v : 0; }
+  function txt(id) { var e = document.getElementById(id); return e ? String(e.value).trim() : ''; }
+  function setv(id, v) { var e = document.getElementById(id); if (e) e.value = v; }
+  function nf(v) { return Number(v || 0).toLocaleString('ar-EG'); }
+  function curLabel(c) { return c === 'USD' ? 'دولار' : 'ج.م'; }
+  function ppm(m) { return (Number(m.area) > 0 && Number(m.total) > 0) ? Math.round(Number(m.total) / Number(m.area)) : 0; }
+  function paidPct(m) { return (Number(m.total) > 0 && Number(m.paid) > 0) ? Math.round(Number(m.paid) / Number(m.total) * 100) : 0; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  var ZONES = (typeof LOCATION_META === 'object' && LOCATION_META) ? Object.keys(LOCATION_META) : [];
+
+  /* ---------- الحسابات التلقائية ---------- */
+  function recalcForm() {
+    var area = num('msArea'), total = num('msTotal'), paid = num('msPaid'), n = Math.max(0, Math.round(num('msCount')));
+    var per = (area > 0 && total > 0) ? Math.round(total / area) : 0;
+    setv('msPPM', per ? per : '');
+    var pct = (total > 0 && paid > 0) ? Math.round(paid / total * 100) : 0;
+    setv('msPaidPct', pct ? pct + '٪' : '');
+    var inst = (n > 0 && total > paid) ? Math.round((total - paid) / n) : 0;
+    setv('msInstVal', inst ? inst : '');
+    var sum = document.getElementById('msSummary');
+    if (sum) {
+      var c = document.getElementById('msCurrency') ? document.getElementById('msCurrency').value : 'EGP';
+      sum.innerHTML = 'سعر المتر: <b>' + (per ? nf(per) + ' ' + curLabel(c) : '—') + '</b> • الإجمالي: <b>' + (total ? nf(total) + ' ' + curLabel(c) : '—') + '</b> • المدفوع: <b>' + (paid ? nf(paid) + ' ' + curLabel(c) + ' (' + pct + '٪)' : '—') + '</b>' + (inst ? ' • القسط: <b>' + nf(inst) + ' ' + curLabel(c) + '</b>' : '');
+    }
+  }
+  window.msRecalc = recalcForm;
+
+  /* ---------- الصور ---------- */
+  async function msUpload(blob) {
+    try {
+      var tok = (typeof cloudToken === 'function') ? await cloudToken() : null;
+      if (!tok || !blob) return null;
+      var name = 'mall-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      var r = await fetch(SUPABASE_URL + '/storage/v1/object/listing-photos/' + name, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
+      if (!r.ok) return null;
+      return SUPABASE_URL + '/storage/v1/object/public/listing-photos/' + name;
+    } catch (e) { return null; }
+  }
+
+  window.msPickImages = async function (e) {
+    var files = Array.from(e.target.files || []);
+    for (var i = 0; i < files.length && formImages.length < 6; i++) {
+      var f = files[i];
+      try {
+        var blob = f;
+        if (typeof cadLookBlob === 'function') blob = await cadLookBlob(f);
+        if (typeof compressImageBlob === 'function') blob = await compressImageBlob(blob);
+        var url = await msUpload(blob);
+        if (!url) { showToast('تعذر رفع الصورة للسحابة'); }
+        if (url) formImages.push(url);
+      } catch (_) {}
+    }
+    e.target.value = '';
+    renderFormImages();
+  };
+  function renderFormImages() {
+    var box = document.getElementById('msImagesPreview');
+    if (!box) return;
+    box.innerHTML = formImages.map(function (u, i) {
+      return '<div class="relative"><img src="' + esc(u) + '" class="w-16 h-16 object-cover rounded-lg border border-slate-300"><button type="button" onclick="msDelImage(' + i + ')" class="absolute -top-1 -left-1 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] font-black">×</button></div>';
+    }).join('') || '<span class="text-[11px] text-slate-500 font-bold">لسه مفيش صور</span>';
+  }
+  window.msDelImage = function (i) { formImages.splice(i, 1); renderFormImages(); };
+
+  /* ---------- فتح/إغلاق اللوحة ---------- */
+  window.openMallSalePanel = function () {
+    if (typeof isAdminMode !== 'undefined' && !isAdminMode) { if (typeof handleAdminAccess === 'function') handleAdminAccess(); return; }
+    var m = document.getElementById('mallSaleModal');
+    if (!m) return;
+    m.classList.remove('hidden'); m.classList.add('flex');
+    renderMallSaleList();
+    if (!editingId) resetMallForm();
+  };
+  window.closeMallSalePanel = function () {
+    var m = document.getElementById('mallSaleModal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  };
+  function resetMallForm() {
+    editingId = null; formImages = [];
+    ['msNumber', 'msName', 'msArea', 'msTotal', 'msPaid', 'msCount', 'msVideo', 'msMap', 'msNotes', 'msPPM', 'msPaidPct', 'msInstVal'].forEach(function (id) { setv(id, ''); });
+    var z = document.getElementById('msZone'); if (z) z.value = ZONES[0] || '';
+    var c = document.getElementById('msCurrency'); if (c) c.value = 'EGP';
+    var p = document.getElementById('msPayMode'); if (p) p.value = 'cash';
+    var t = document.getElementById('msFormTitle'); if (t) t.textContent = 'إضافة مول للبيع';
+    renderFormImages(); recalcForm();
+  }
+  window.msReset = resetMallForm;
+
+  window.msEdit = function (id) {
+    var m = mallsSale.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    editingId = id; formImages = (m.images || []).slice();
+    setv('msNumber', m.number || ''); setv('msName', m.name || ''); setv('msArea', m.area || ''); setv('msTotal', m.total || '');
+    setv('msPaid', m.paid || ''); setv('msCount', m.instCount || ''); setv('msVideo', m.video || ''); setv('msMap', m.mapLink || ''); setv('msNotes', m.notes || '');
+    var z = document.getElementById('msZone'); if (z) z.value = m.zone || '';
+    var c = document.getElementById('msCurrency'); if (c) c.value = m.currency || 'EGP';
+    var p = document.getElementById('msPayMode'); if (p) p.value = m.payMode || 'cash';
+    var f = document.getElementById('msFreq'); if (f) f.value = m.freq || 'ربع سنوي';
+    var t = document.getElementById('msFormTitle'); if (t) t.textContent = 'تعديل المول رقم ' + (m.number || '');
+    renderFormImages(); recalcForm();
+  };
+
+  window.msDelete = function (id) {
+    var m = mallsSale.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    if (!confirm('حذف «' + (m.name || 'مول') + '» من قسم المولات؟')) return;
+    mallsSale = mallsSale.filter(function (x) { return x.id !== id; });
+    save(mallsSale); renderMallSaleList(); renderMallCards(); showToast('اتحذف من قسم المولات');
+  };
+
+  window.msSave = function () {
+    var number = txt('msNumber'), name = txt('msName');
+    if (!number) { showToast('اكتب رقم المول'); return; }
+    if (!name) { showToast('اكتب اسم المول'); return; }
+    var area = num('msArea'), total = num('msTotal'), paid = num('msPaid');
+    if (!(area > 0)) { showToast('اكتب مساحة المول'); return; }
+    if (!(total > 0)) { showToast('اكتب السعر الإجمالي'); return; }
+    var n = Math.max(0, Math.round(num('msCount')));
+    var rec = {
+      id: editingId || ('mall-' + Date.now()),
+      number: number, name: name, zone: txt('msZone'),
+      area: area, total: total, currency: (document.getElementById('msCurrency') || {}).value || 'EGP',
+      payMode: (document.getElementById('msPayMode') || {}).value || 'cash',
+      paid: paid, paidPercent: paidPct({ total: total, paid: paid }),
+      instCount: n, instVal: (n > 0 && total > paid) ? Math.round((total - paid) / n) : 0,
+      freq: (document.getElementById('msFreq') || {}).value || 'ربع سنوي',
+      pricePerMeter: ppm({ area: area, total: total }),
+      images: formImages.slice(), video: txt('msVideo'), mapLink: txt('msMap'), notes: txt('msNotes'),
+      createdAt: editingId ? (mallsSale.filter(function (x) { return x.id === editingId; })[0] || {}).createdAt || Date.now() : Date.now()
+    };
+    if (editingId) {
+      mallsSale = mallsSale.map(function (x) { return x.id === editingId ? rec : x; });
+    } else {
+      mallsSale.unshift(rec);
+    }
+    save(mallsSale);
+    editingId = rec.id;
+    renderMallSaleList(); renderMallCards();
+    showToast('اتحفظ المول ✓');
+    if (typeof cloudSaveVerified === 'function') {
+      cloudSaveVerified(KEY).then(function (v) {
+        if (typeof showSaveBanner === 'function') showSaveBanner(v.ok, v.ok ? 'المول اتحفظ في السحابة ✓' : '⚠ المول اتحفظ على الجهاز بس — ' + (v.msg || ''));
+      }).catch(function () {});
+    }
+  };
+
+  function renderMallSaleList() {
+    var box = document.getElementById('msList');
+    if (!box) return;
+    if (!mallsSale.length) { box.innerHTML = '<div class="text-[11px] text-slate-500 font-bold text-center py-2">مفيش مولات مضافة لسه</div>'; return; }
+    box.innerHTML = mallsSale.map(function (m) {
+      return '<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">' +
+        '<div class="text-[11px] font-bold text-navy-900 leading-5">مول رقم <b>' + esc(m.number) + '</b> — ' + esc(m.name) +
+        '<div class="text-[10px] text-slate-500">' + esc(m.zone || '') + ' • ' + nf(m.area) + ' م² • ' + nf(m.total) + ' ' + curLabel(m.currency) + ' • المدفوع ' + (m.paidPercent || 0) + '٪</div></div>' +
+        '<div class="flex gap-1"><button type="button" onclick="msEdit(\'' + m.id + '\')" class="bg-sky-600 text-white text-[10px] font-black px-2 py-1 rounded-lg">تعديل</button>' +
+        '<button type="button" onclick="msDelete(\'' + m.id + '\')" class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded-lg">حذف</button></div></div>';
+    }).join('');
+  }
+
+  /* ---------- عرض البطاقات في القسم العام ---------- */
+  function mallCardHTML(m) {
+    var c = curLabel(m.currency), per = ppm(m), pct = paidPct(m);
+    var img = (m.images && m.images[0]) ? m.images[0] : '';
+    var payLine = m.payMode === 'installments' && m.instVal
+      ? '<div class="text-emerald-800 font-black">القسط: ' + nf(m.instVal) + ' ' + c + ' × ' + nf(m.instCount) + ' (' + esc(m.freq || '') + ')</div>'
+      : '<div class="text-emerald-800 font-black">كاش بالكامل</div>';
+    var media = '';
+    if (m.mapLink) media += '<a href="' + esc(m.mapLink) + '" target="_blank" rel="noopener" class="bg-navy-900 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">📍 اللوكيشن</a>';
+    if (m.video) media += '<a href="' + esc(m.video) + '" target="_blank" rel="noopener" class="bg-purple-700 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">▶ فيديو</a>';
+    var adminBtns = (typeof isAdminMode !== 'undefined' && isAdminMode)
+      ? '<button type="button" onclick="msEdit(\'' + m.id + '\')" class="bg-sky-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">تعديل</button><button type="button" onclick="msDelete(\'' + m.id + '\')" class="bg-red-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">حذف</button>' : '';
+    var wa = 'https://wa.me/201112303616?text=' + encodeURIComponent('السلام عليكم، أستفسر عن مول رقم ' + m.number + ' — ' + m.name + (m.zone ? ' (' + m.zone + ')' : ''));
+    return '<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">' +
+      (img ? '<img src="' + esc(img) + '" class="w-full h-40 object-cover" loading="lazy">' : '<div class="w-full h-24 bg-navy-900 flex items-center justify-center text-gold-400 text-3xl"><i class="fa-solid fa-shop"></i></div>') +
+      '<div class="p-3 space-y-1.5 flex-1 flex flex-col">' +
+      '<div class="flex items-center justify-between gap-2"><span class="bg-gold-500 text-navy-950 text-[11px] font-black px-2 py-0.5 rounded-full">مول رقم ' + esc(m.number) + '</span><span class="text-[10px] font-black text-slate-500">' + esc(m.currency === 'USD' ? 'بالدولار' : 'بالجنيه') + '</span></div>' +
+      '<div class="text-sm font-black text-navy-900">' + esc(m.name) + '</div>' +
+      '<div class="text-[11px] font-bold text-slate-600">' + esc(m.zone || '') + ' • ' + nf(m.area) + ' م²</div>' +
+      '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-[11px] font-bold text-amber-950 space-y-1">' +
+      '<div>سعر المتر: <span class="font-black">' + (per ? nf(per) + ' ' + c : '—') + '</span></div>' +
+      '<div>الإجمالي: <span class="font-black">' + nf(m.total) + ' ' + c + '</span></div>' +
+      '<div>المدفوع: <span class="font-black">' + (m.paid ? nf(m.paid) + ' ' + c : '—') + '</span>' + (pct ? ' <span class="bg-emerald-600 text-white px-1.5 rounded-full text-[10px]">' + pct + '٪</span>' : '') + '</div>' +
+      (pct ? '<div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-emerald-600 h-1.5 rounded-full" style="width:' + pct + '%"></div></div>' : '') +
+      payLine + '</div>' +
+      (m.notes ? '<div class="text-[11px] text-slate-600 font-bold">' + esc(m.notes) + '</div>' : '') +
+      '<div class="flex flex-wrap gap-1.5 pt-1 mt-auto">' +
+      '<a href="' + wa + '" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl">تواصل</a>' +
+      media + adminBtns + '</div></div></div>';
+  }
+
+  function renderMallCards() {
+    var host = document.getElementById('mallSaleGrid');
+    if (!host) return;
+    if (!mallsSale.length) { host.innerHTML = ''; host.classList.add('hidden'); syncMallsSectionChrome(); return; }
+    host.classList.remove('hidden');
+    host.innerHTML = '<div class="col-span-full flex items-center gap-2 pt-1"><i class="fa-solid fa-shop text-gold-600"></i><span class="text-sm font-black text-navy-900">مولات وأراضي مولات معروضة للبيع</span><span class="text-[11px] font-bold text-slate-500">(' + mallsSale.length + ')</span></div>' +
+      mallsSale.map(mallCardHTML).join('');
+    syncMallsSectionChrome();
+  }
+
+  /* عدّاد القسم + إخفاء رسالة «لا توجد عروض» لما يكون فيه بطاقات مولات ظاهرة */
+  function syncMallsSectionChrome() {
+    var pg = document.getElementById('propertiesGrid');
+    if (!pg) return;
+    var onMalls = (typeof currentTab !== 'undefined' && currentTab === 'malls');
+    var cards = 0, emptyEl = null, i, el;
+    for (i = 0; i < pg.children.length; i++) {
+      el = pg.children[i];
+      if (el.textContent && el.textContent.indexOf('لا توجد عروض مطابقة') !== -1) emptyEl = el; else cards++;
+    }
+    var total = cards + mallsSale.length;
+    var counter = document.getElementById('resultsCounter');
+    if (counter && onMalls) counter.textContent = total + ' عرض';
+    if (emptyEl) emptyEl.style.display = (onMalls && total > 0) ? 'none' : '';
+  }
+
+  function ensureMallHosts() {
+    var grid = document.getElementById('propertiesGrid');
+    if (!grid || !grid.parentNode) return null;
+    var host = document.getElementById('mallSaleGrid');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'mallSaleGrid';
+      host.className = 'hidden col-span-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-2';
+      grid.parentNode.insertBefore(host, grid);
+    }
+    var bar = document.getElementById('mallSaleBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'mallSaleBar';
+      bar.className = 'col-span-full';
+      grid.parentNode.insertBefore(bar, host);
+    }
+    return { host: host, bar: bar };
+  }
+
+  function renderMallBar() {
+    var el = ensureMallHosts();
+    if (!el) return;
+    var admin = (typeof isAdminMode !== 'undefined' && isAdminMode);
+    el.bar.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2">' +
+      '<div class="text-[12px] font-black text-navy-900"><i class="fa-solid fa-shop text-gold-600"></i> المولات التجارية — بيع المولات وأراضي المولات</div>' +
+      (admin ? '<button type="button" onclick="openMallSalePanel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black px-3 py-1.5 rounded-xl">➕ إضافة / تعديل مول</button>' : '') +
+      '</div>';
+  }
+
+  function fillZones() {
+    var z = document.getElementById('msZone');
+    if (!z || z.options.length) return;
+    z.innerHTML = ZONES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '<option value="خارج المجاورات">خارج المجاورات</option>';
+  }
+  document.addEventListener('DOMContentLoaded', fillZones);
+  setTimeout(fillZones, 800);
+
+  var _hsf = (typeof handleSearchFilter === 'function') ? handleSearchFilter : null;
+  if (_hsf) {
+    handleSearchFilter = function () {
+      var r = _hsf.apply(this, arguments);
+      try { if (typeof currentTab !== 'undefined' && currentTab === 'malls') { renderMallBar(); renderMallCards(); } } catch (e) {}
+      return r;
+    };
+  }
+  var _cal = (typeof cloudAssignLocal === 'function') ? cloudAssignLocal : null;
+  if (_cal) {
+    cloudAssignLocal = function (key, value) {
+      if (key === KEY) {
+        mallsSale = Array.isArray(value) ? value : [];
+        try { localStorage.setItem(KEY, JSON.stringify(mallsSale)); } catch (e) {}
+        renderMallSaleList(); renderMallCards();
+        return;
+      }
+      return _cal.apply(this, arguments);
+    };
+  }
+  window.__mallsSale = function () { return mallsSale; };
+})();
+
+</script>
+<script src="photo-guard.js?v=410"></script>
+<!-- ملفات الأقسام: كل مطوّر قسم يملك ملفه لوحده. لو الملف مش موجود مفيش حاجة بتتكسر. -->
+<script src="sections/land.js?v=410" defer onerror="this.remove()"></script>
+<script src="sections/homes.js?v=410" defer onerror="this.remove()"></script>
+<script src="sections/soc-buildings.js?v=410" defer onerror="this.remove()"></script>
 </body></html>
