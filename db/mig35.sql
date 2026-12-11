@@ -90,15 +90,16 @@ end $f$;
 create or replace function public.aman_crm_late_decide(p_token text, p_user_id bigint, p_date date,
   p_decision text, p_deduct_min int default 0, p_note text default null)
 returns jsonb language plpgsql security definer set search_path to 'public' as $f$
-declare me public.aman_crm_users; ws text; lm int; ex public.aman_crm_late_dec; act text;
+declare me public.aman_crm_users; ws text; lm int; ex public.aman_crm_late_dec; act text; dd date;
 begin
   me := public.aman_crm_auth(p_token, array['admin','sales_manager']);
   if p_decision not in ('forgive','deduct') then raise exception 'قرار غير معروف'; end if;
+  dd := coalesce(p_date, (now() at time zone 'Africa/Cairo')::date);
   ws := coalesce((select value from public.aman_crm_config where key='work_start'),'09:00');
   select greatest(0, round(coalesce(extract(epoch from ((min(s.enter_at) at time zone 'Africa/Cairo')::time - ws::time))/60,0)))
-    into lm from public.aman_crm_att_sessions s where s.user_id = p_user_id and s.work_date = p_date;
+    into lm from public.aman_crm_att_sessions s where s.user_id = p_user_id and s.work_date = dd;
   lm := coalesce(lm, 0);
-  select * into ex from public.aman_crm_late_dec where user_id = p_user_id and work_date = p_date;
+  select * into ex from public.aman_crm_late_dec where user_id = p_user_id and work_date = dd;
   if ex.user_id is not null and me.role <> 'admin' then
     raise exception 'القرار اتاخد خلاص (%) — التعديل محتاج صلاحية أعلى',
       case ex.decision when 'forgive' then 'سماح' else 'خصم' end;
@@ -109,13 +110,13 @@ begin
   end if;
   act := case when ex.user_id is null then 'set' else 'change' end;
   insert into public.aman_crm_late_dec(user_id,work_date,late_min,decision,deduct_min,note,decided_by,decided_at)
-  values (p_user_id, p_date, lm, p_decision, coalesce(p_deduct_min,0), p_note, me.id, now())
+  values (p_user_id, dd, lm, p_decision, coalesce(p_deduct_min,0), p_note, me.id, now())
   on conflict (user_id, work_date) do update set
     late_min = excluded.late_min, decision = excluded.decision, deduct_min = excluded.deduct_min,
     note = excluded.note, changed_by = me.id, changed_at = now(),
     change_count = aman_crm_late_dec.change_count + 1;
   insert into public.aman_crm_late_log(user_id,work_date,late_min,decision,deduct_min,note,actor_id,actor_name,action)
-  values (p_user_id, p_date, lm, p_decision, coalesce(p_deduct_min,0), p_note, me.id, me.name, act);
+  values (p_user_id, dd, lm, p_decision, coalesce(p_deduct_min,0), p_note, me.id, me.name, act);
   return jsonb_build_object('ok', true, 'msg',
     case when p_decision='forgive' then 'تم السماح عن التأخير' else 'تم تسجيل الخصم' end
     || case when act='change' then ' (تعديل قرار سابق)' else '' end);

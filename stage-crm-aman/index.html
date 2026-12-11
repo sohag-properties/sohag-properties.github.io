@@ -676,11 +676,11 @@ function lateDecPage(){
       <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(r.name)}</b>${decTag(r)}</div>
       <div class="muted" style="margin:4px 0">دخل <b>${e(r.in||'—')}</b> · تأخير <b>${num(r.late_min)}</b> دقيقة${r.note?' · '+e(r.note):''}</div>
       ${r.locked?`<div class="muted">قرّرها <b>${e(r.decided_by||'—')}</b>${r.decided_at?' · '+e(r.decided_at):''}${r.changed_by?' · اتغيّر بواسطة '+e(r.changed_by)+(r.changed_at?' · '+e(r.changed_at):''):''}</div>`:''}
-      ${a.can_decide?`<div class="row" style="margin-top:8px">
+      ${(a.can_decide&&(!r.locked||a.is_admin))?`<div class="row" style="margin-top:8px">
         <button class="ok sm" onclick="lateDecide(${r.user_id},'forgive')">${r.locked?'عدّل: سماح':'سماح'}</button>
         <input id="ded_${r.user_id}" type="number" min="1" max="${r.late_min}" placeholder="دقايق الخصم" style="width:120px" value="${r.deduct_min||''}">
-        <button class="no sm" onclick="lateDecide(${r.user_id},'deduct')">${r.locked?'عدّل: خصم':'خصم'}</button></div>
-        ${r.locked&&!a.is_admin?'<div class="muted" style="margin-top:6px">القرار النهائي عند المدير — التعديل محتاج صلاحية أعلى.</div>':''}`
+        <button class="no sm" onclick="lateDecide(${r.user_id},'deduct')">${r.locked?'عدّل: خصم':'خصم'}</button></div>`
+      :r.locked?(a.is_admin?'':'<div class="muted" style="margin-top:6px">القرار اتقفل — التعديل محتاج صلاحية المدير.</div>')
       :'<div class="muted" style="margin-top:6px">القرار عند المدير/مدير المبيعات — المحاسب بيشوف القرار النهائي بس.</div>'}
     </div>`).join(''):'<div class="card muted">مفيش تأخيرات في اليوم ده</div>';
   return `<div class="card"><b>تأخيرات اليوم</b>
