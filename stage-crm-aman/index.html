@@ -522,7 +522,9 @@ function geoPos(){ return new Promise((res,rej)=>{
     p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),
     e=>rej(new Error('لازم تسمح للمتصفح يعرف مكانك عشان تقدر تسجّل')),
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
-async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); }catch(e){ ATT={err:e.message}; } }
+let pingTimer=null;
+function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
+async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
