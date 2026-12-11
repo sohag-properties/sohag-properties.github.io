@@ -235,6 +235,7 @@ let tok=sessionStorage.getItem('aman_tok')||'', D=null, P=null, ST=null, RPT=nul
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n||0).toLocaleString('ar-EG');
+const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
@@ -568,6 +569,7 @@ async function attLeave(){ try{
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
 function lvStatus(s){ return s==='approved'?'<span class="tag">موافق عليها</span>':s==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'; }
 function myAttPage(){
+  const num=dnum;
   const a=ATT;
   if(!a) return '<div class="card muted">بيتحمّل…</div>';
   if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
@@ -602,6 +604,7 @@ function myAttPage(){
 }
 async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
 function attBoardPage(){
+  const num=dnum;
   const b=ATTB;
   if(!b) return '<div class="card muted">بيتحمّل…</div>';
   if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
@@ -630,6 +633,7 @@ async function loadAttMonth(){
   try{ ATTM=await api('aman_crm_att_month',{p_token:tok,p_year:y,p_month:m}); }catch(e){ ATTM={err:e.message}; }
 }
 function attMonthPage(){
+  const num=dnum;
   const a=ATTM;
   if(!a) return '<div class="card muted">بيتحمّل…</div>';
   if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)">حاول تاني</button></div>`;
@@ -663,6 +667,7 @@ function decTag(r){
   return r.decision==='forgive' ? '<span class="tag">سماح</span>' : '<span class="tag r">خصم '+num(r.deduct_min)+' د</span>';
 }
 function lateDecPage(){
+  const num=dnum;
   const a=LATD;
   if(!a) return '<div class="card muted">بيتحمّل…</div>';
   if(a.err) return `<div class="card"><b>تأخيرات اليوم</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
