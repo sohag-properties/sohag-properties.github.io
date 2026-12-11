@@ -2,10 +2,21 @@ plugins { id 'com.android.application' }
 android {
   namespace 'com.aman.tracker'
   compileSdk 34
-  defaultConfig { applicationId 'com.aman.tracker'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+  defaultConfig {
+    applicationId 'com.aman.tracker'
+    minSdk 26
+    targetSdk 34
+    versionCode 1
+    versionName '1.0'
+    // المشروع والمفتاح بييجوا من ~/.gradle/gradle.properties (مش متسجلين في الريبو)
+    def sbUrl = project.findProperty('amanSbUrl') ?: 'https://unset.supabase.co'
+    def sbKey = project.findProperty('amanSbKey') ?: 'unset'
+    buildConfigField "String", "SB_URL", "\"${sbUrl}\""
+    buildConfigField "String", "SB_KEY", "\"${sbKey}\""
+  }
+  buildFeatures { buildConfig true }
   signingConfigs {
     debug {
-      // مفتاح ثابت لكل بناء — القيم بتتقرأ من ~/.gradle/gradle.properties (مش متسجلة في الريبو)
       def sf = project.findProperty('amanStoreFile')
       if (sf) {
         storeFile file(sf)

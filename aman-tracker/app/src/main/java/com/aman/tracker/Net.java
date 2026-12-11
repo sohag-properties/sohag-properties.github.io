@@ -7,8 +7,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class Net {
-  public static final String BASE = "https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/";
-  public static final String KEY = "sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE";
+  // القيم بتيجي من إعدادات البناء المحلية (مش متسجلة في الريبو) — مكان واحد بس للمشروع والمفتاح
+  public static String BASE = BuildConfig.SB_URL + "/rest/v1/rpc/";
+  public static String KEY = BuildConfig.SB_KEY;
 
   public static String post(String fn, String body) throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL(BASE + fn).openConnection();

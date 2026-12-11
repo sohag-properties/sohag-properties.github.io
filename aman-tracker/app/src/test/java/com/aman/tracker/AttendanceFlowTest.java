@@ -2,6 +2,7 @@ package com.aman.tracker;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import org.json.JSONObject;
 import org.junit.Test;
@@ -15,8 +16,10 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 30)
 public class AttendanceFlowTest {
 
-  private static final String USER = "client1";
-  private static final String PASS = "123456";
+  private static String prop(String k) {
+    String v = System.getProperty(k);
+    return v == null ? "" : v.trim();
+  }
 
   private static String mask(String s) {
     if (s == null) return "null";
@@ -28,18 +31,27 @@ public class AttendanceFlowTest {
 
   @Test
   public void fullFlow() throws Exception {
+    // الشاشة لازم تفتح دايماً، حتى من غير بيانات اختبار
     ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
     MainActivity a = c.get();
     assertNotNull("MainActivity فتحت", a);
     System.out.println("[1] شاشة الدخول فتحت من غير انهيار: OK");
 
+    String url = prop("amanTestUrl");
+    String key = prop("amanTestKey");
+    String user = prop("amanTestUser");
+    String pass = prop("amanTestPass");
+    assumeTrue("مفيش حساب اختبار — تم تخطي نداءات الشبكة", !url.isEmpty() && !user.isEmpty());
+
+    Net.BASE = url.replaceAll("/+$", "") + "/rest/v1/rpc/";
+    Net.KEY = key;
+
     JSONObject o = new JSONObject();
-    o.put("p_username", USER);
-    o.put("p_password", PASS);
+    o.put("p_username", user);
+    o.put("p_password", pass);
     String r = Net.post("aman_crm_login", o.toString());
     System.out.println("[2] رد الدخول: " + mask(r));
-    JSONObject j = new JSONObject(r);
-    String token = j.optString("token", "");
+    String token = new JSONObject(r).optString("token", "");
     assertTrue("الدخول رجّع توكن", token.length() > 20);
 
     JSONObject p1 = new JSONObject();
