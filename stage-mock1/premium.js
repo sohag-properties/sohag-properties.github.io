@@ -2,6 +2,21 @@
 window.PM_SHOW_ADJ = false;
 /* Premium section: members-only. All access checks are server-side (RPCs). */
 (function () {
+  /* v456 (بلاغ المراجع ١١ ديسمبر): ar-EG في المتصفح بيطبع فاصلة الآلاف ٫ (U+066B) اللي هي نفس علامة العشرية،
+     فأرقام القطع بتتقرا كسور: «٣١٫٦٥٢» بدل «٣١٬٦٥٢». بنصلّحها مرة واحدة لكل الأرقام الصحيحة في التطبيق. */
+  try {
+    var _tls = Number.prototype.toLocaleString;
+    Number.prototype.toLocaleString = function (loc, opts) {
+      var out = _tls.call(this, loc, opts);
+      try {
+        var isAr = (typeof loc === 'string' && loc.indexOf('ar') === 0) || (Object.prototype.toString.call(loc) === '[object Array]' && String(loc).indexOf('ar') >= 0);
+        if (isAr && typeof out === 'string' && isFinite(this) && Math.floor(this) === Number(this)) out = out.replace(/\u066B/g, '\u066C');
+      } catch (e) { }
+      return out;
+    };
+  } catch (e0) { }
+})();
+(function () {
   'use strict';
   /* v253 stage: تسمية بالكود (مفيش لمس للداتا): الكمبوند اللي ملوش اسم في الرسم اسمه «كمبوند السراج» (طلب المالك ٦ ديسمبر) */
   window.__pmRN = { 'كمبوند بدون اسم': 'كمبوند السراج', 'كمبوند فيلات جديد': 'كمبوند بالم فيو' };
@@ -779,11 +794,18 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     function geo2cadX(lon, lat) { return ((lon - CADC) * CADE - CADB * (lat - CADF)) / CADDET; }
     function geo2cadY(lon, lat) { return (CADA * (lat - CADF) - (lon - CADC) * CADD) / CADDET; }
     function cadM(pts2) { var g0 = cad2lon(pts2[0], pts2[1]), g1 = cad2lat(pts2[0], pts2[1]); return px(g1, g0); }
-    var SAT = {};
+    var SAT = {}, _satTries = {};
     /* v227: كل صورة قمر صناعي كانت بتنادي draw() كامل لوحدها — عشرات الرسمات الكاملة ورا بعض = بطء أول فتح */
     var _dswPending = false;
     function drawSoon() { if (_dswPending) return; _dswPending = true; (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(function () { _dswPending = false; draw(); }); }
-    function satGet(Z, tx, ty) { var k = Z + '/' + tx + '/' + ty; if (SAT[k]) return SAT[k].ok ? SAT[k].im : null; var im = new Image(); im.crossOrigin = 'anonymous'; SAT[k] = { im: im, ok: false }; im.onload = function () { SAT[k].ok = 1; drawSoon(); }; im.onerror = function () { SAT[k] = { im: null, ok: true }; }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + ty + '/' + tx; return null; }
+    function satGet(Z, tx, ty) { var k = Z + '/' + tx + '/' + ty; if (SAT[k]) return SAT[k].ok ? SAT[k].im : null; var im = new Image(); im.crossOrigin = 'anonymous'; SAT[k] = { im: im, ok: false }; im.onload = function () { SAT[k].ok = 1; drawSoon(); }; im.onerror = function () {
+      /* v456 (بلاغ المراجع: خريطة سوداء): الفشل كان بيتخزن كأنه نجاح (ok:true بصورة فاضية) فما كانش بيتحاول تاني أبداً.
+         بقى يتشال من الكاش ويتعاد بعد ٤ ثواني (٣ محاولات) وبيتسجل في __mapDbg. */
+      try { _satTries[k] = (_satTries[k] || 0) + 1; } catch (e) { _satTries[k] = 1; }
+      try { window.__mapDbg = window.__mapDbg || []; if (window.__mapDbg.length < 20) window.__mapDbg.push('tile ' + k + ' #' + _satTries[k]); } catch (e2) { }
+      try { delete SAT[k]; } catch (e3) { }
+      if (_satTries[k] <= 3) setTimeout(function () { try { draw(); } catch (e4) { } }, 4000 * _satTries[k]);
+    }; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + ty + '/' + tx; return null; }
     var cadChunks = {}, cadLoading = {}, litCells = {}, litLoading = {};
     function prepCad(dd) { var ff = (dd.f || []).map(function (r) { var p2 = [], x = 0, y = 0; for (var i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p2.push(x / 10, y / 10); } var x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (var j = 0; j < p2.length; j += 2) { if (p2[j] < x0) x0 = p2[j]; if (p2[j] > x1) x1 = p2[j]; if (p2[j + 1] < y0) y0 = p2[j + 1]; if (p2[j + 1] > y1) y1 = p2[j + 1]; } p2.bb = [x0, y0, x1, y1]; return p2; }); var tt = (dd.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10 }; }); return { f: ff, t: tt }; }
     /* v442: لما الخادم يرد rate_limited الشرائح ما تتقفلش بسكوت — حالة ظاهرة + إعادة محاولة */
