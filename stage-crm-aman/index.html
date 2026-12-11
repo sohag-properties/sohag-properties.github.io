@@ -270,7 +270,7 @@ function header(){
   const r=D?D.me.role:null;
   const L=r?((r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الشات','chat'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الشات','chat'],['الإشعارات','notifs'],['الخطة المالية','finance']])
     .concat([['الموقع','public']])):[];
@@ -488,11 +488,18 @@ function missingChips(c){
 }
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
-  const canEdit=D.me.role==='sales'||D.me.role==='admin';
+  const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='sales_manager';
   const phone=String(c.phone||'').replace(/\D/g,'');
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
    <div class="muted">${e(c.phone||'—')} · مسؤول: ${e(c.owner||'-')}</div>
+   ${(()=>{ if(D.me.role!=='admin'&&D.me.role!=='sales_manager') return '';
+     const ds=(D.deals||[]).filter(x=>x.client_id===c.id);
+     if(!ds.length) return '<div class="muted" style="margin-top:6px">مفيش عمليات بيع مسجلة للعميل ده</div>';
+     const pr=ds.reduce((a,x)=>a+Number(x.price||0),0), pd=ds.reduce((a,x)=>a+Number(x.paid||0),0), cm=ds.reduce((a,x)=>a+Number(x.commission||0),0);
+     return `<div style="margin-top:8px"><table><tr><th>المشروع</th><th>الوحدة</th><th>السعر</th><th>المدفوع</th><th>المتبقي</th><th>العمولة</th></tr>
+       ${ds.map(x=>`<tr><td>${e(x.project||'-')}</td><td>${e(x.unit||'-')}</td><td>${cur(x.price)}</td><td>${cur(x.paid)}</td><td>${cur(Number(x.price||0)-Number(x.paid||0))}</td><td>${cur(x.commission)}</td></tr>`).join('')}
+       <tr><td colspan="2"><b>الإجمالي</b></td><td><b>${cur(pr)}</b></td><td><b>${cur(pd)}</b></td><td><b>${cur(pr-pd)}</b></td><td><b>${cur(cm)}</b></td></tr></table></div>`; })()}
    <div style="margin:6px 0">${missingChips(c)}</div>
    <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:${e(phone)}">اتصال</a><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/2${e(phone.replace(/^0/,''))}">واتساب</a>`:''}
    ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
