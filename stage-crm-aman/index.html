@@ -502,6 +502,25 @@ function body(){
       <b style="font-size:17px;color:var(--navy)">${e(pr.name||'')}</b>
       <span class="muted">${e(pr.location||'')}</span>${pr.sales?`<span class="muted">· السيلز المسؤول: ${e(pr.sales)}</span>`:''}</div>
      <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
+
+     ${canEdit?`<div class="card" oninput="unitCalc()" onchange="unitCalc()"><b>إضافة وحدة جديدة</b>
+       <div class="row"><div><label>رقم الوحدة</label><input id="u_no" placeholder="مثال: 12"></div>
+         <div><label>نوع الوحدة</label><input id="u_type" placeholder="محل / مكتب / شقة"></div></div>
+       <div class="row"><div><label>نوع الدفع</label><select id="u_pay"><option value="cash">كاش</option><option value="install">تقسيط</option></select></div>
+         <div><label>الدور</label><input id="u_floor" placeholder="أرضي / أول ..."></div></div>
+       <div class="row"><div><label>المساحة (م²)</label><input id="u_area" type="number" inputmode="decimal"></div>
+         <div><label>سعر المتر (ج.م)</label><input id="u_pm2" type="number" inputmode="decimal"></div></div>
+       <div class="row"><div><label>رقم القطعة</label><input id="u_plot"></div>
+         <div><label>رقم المجاورة</label><input id="u_jawar"></div></div>
+       <div class="row"><div><label>مساحة الحديقة / الأريا (م²)</label><input id="u_ga" type="number" inputmode="decimal"></div>
+         <div><label>سعر متر الحديقة / الأريا</label><input id="u_gpm2" type="number" inputmode="decimal"></div></div>
+       <div class="row"><div><label>مدة التقسيط (سنوات)</label><input id="u_years" type="number" inputmode="numeric"></div>
+         <div><label>نظام التقسيط</label><select id="u_sys"><option value="quarter">ربع سنوي</option><option value="semi">نصف سنوي</option></select></div>
+         <div><label>المقدم %</label><input id="u_down" type="number" inputmode="decimal"></div></div>
+       <div class="card" style="background:#f7f9ff;border-color:#dde5f6;margin:12px 0 0"><b style="color:var(--navy)">الحساب</b>
+         <div id="ucalc" class="muted" style="line-height:1.9;margin-top:6px">اكتب المساحة وسعر المتر عشان الحساب يظهر</div></div>
+       <div class="row" style="margin-top:12px"><button onclick="saveUnit()">حفظ الوحدة</button></div>
+     </div>`:''}
      ${sale&&canEdit?`<div class="card"><b>بيع / حجز — وحدة ${e(sale.no)}</b>
         <div class="row"><select id="sc" style="flex:1"><option value="">العميل</option>${(D.clients||[]).map(c=>`<option value="${c.id}" ${sale.client_id===c.id?'selected':''}>${e(c.name)}</option>`).join('')}</select>
         <select id="sb" style="flex:1"><option value="">البروكر</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}" ${sale.broker_id===b.id?'selected':''}>${e(b.name)}</option>`).join('')}</select></div>
@@ -513,7 +532,7 @@ function body(){
      ${!seeP?`<div class="note" style="margin-bottom:12px">الأسعار مش ظاهرة — السعر بيتم بالتواصل مع السيلز.</div>`:''}
      <div class="ugrid">${all.map(x=>`<div class="unit">
         ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
-        <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
+        <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>
@@ -1052,6 +1071,38 @@ async function saveSale(){ const u=((U&&U.units)||[]).find(x=>x.id===(SALE&&SALE
   await call('aman_crm_unit_sell',{p_id:u.id,p_client_id:Number(val('sc'))||null,p_broker_id:Number(val('sb'))||null,
     p_price:Number(val('spr'))||null,p_paid:Number(val('spa'))||0,p_status:val('sst')||'reserved'},'تم حفظ البيع/الحجز');
   SALE=null; render(); }
+function unitCalc(){
+  const n=id=>Number(val(id))||0;
+  const area=n('u_area'), pm2=n('u_pm2'), ga=n('u_ga'), gpm2=n('u_gpm2'), pct=n('u_down');
+  const total=area*pm2+ga*gpm2;
+  const el=$('#ucalc'); if(!el) return;
+  if(!total){ el.innerHTML='اكتب المساحة وسعر المتر عشان الحساب يظهر'; return; }
+  const parts=[];
+  if(area&&pm2) parts.push('الوحدة: '+num(area)+' م² × '+cur(pm2)+' = '+cur(area*pm2));
+  if(ga&&gpm2) parts.push('الحديقة/الأريا: '+num(ga)+' م² × '+cur(gpm2)+' = '+cur(ga*gpm2));
+  parts.push('<b>الإجمالي: '+cur(total)+'</b>');
+  if(val('u_pay')==='install'){
+    const yrs=n('u_years'), sys=val('u_sys');
+    const cnt=yrs*(sys==='semi'?2:4);
+    const down=total*pct/100, rem=total-down;
+    parts.push('المقدم '+num(pct)+'% = '+cur(down));
+    parts.push('الباقي: '+cur(rem));
+    parts.push(cnt?('عدد الأقساط: '+num(cnt)+' ('+(sys==='semi'?'نصف سنوي':'ربع سنوي')+') · القسط: '+cur(rem/cnt)):'اكتب عدد السنوات عشان القسط يتحسب');
+  } else {
+    parts.push('دفع كاش — مفيش أقساط');
+  }
+  el.innerHTML=parts.join('<br>');
+}
+async function saveUnit(){
+  const n=id=>Number(val(id))||0;
+  const pay=val('u_pay');
+  if(!val('u_no')){ flash('اكتب رقم الوحدة',true); return; }
+  await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'unit',p_type:val('u_type')||null,
+    p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
+    p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
+    p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
+    p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
+}
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
    p_kind:'resell',p_type:val('rt'),p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')},'تمت إضافة وحدة الريسيل'); }
 async function loadReport(){ try{ RPT=await api('aman_crm_daily_report',{p_token:tok}); render(); }catch(err){ flash(err.message,true); } }
