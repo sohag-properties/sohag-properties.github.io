@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1400Z-live">
+<meta name="aman-build" content="20261212T1405Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1828,7 +1828,7 @@ function body(){
           <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
             <p>${e(x.descr||'')}</p>
             <div class="stat-strip"><span>متاح ${num(av)}</span><span>حجز ${num(rs)}</span><span>تم البيع ${num(sd)}</span>${na?`<span>غير متاح ${num(na)}</span>`:''}</div>
-            <div class="go"><span class="btn">اعرض الوحدات</span></div></div></article>`;
+            <div class="go"><span class="btn">اعرض الوحدات</span>${canAdd?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();editProj(${x.id})">تعديل</button>`:''}</div></div></article>`;
       }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
   }
   if(view==='units'){
