@@ -131,6 +131,10 @@ header{background:linear-gradient(180deg,rgba(11,21,80,.97),rgba(11,21,80,.93));
  box-shadow:0 6px 24px rgba(11,21,80,.18)}
 .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:0}
 .brand img{height:40px;width:auto;object-fit:contain;border-radius:9px;background:#fff;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand-and-login{display:flex;align-items:center;gap:8px;min-width:0}
+#header-login{margin:0;display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:44px;padding:6px 11px;white-space:nowrap;background:#e6c65e;color:#211900;font-weight:800;border-radius:10px;line-height:1}
+#header-login:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:359px){.brand-and-login{gap:5px}.brand-and-login .brand{gap:5px}.brand-and-login .brand img{height:34px}.brand-and-login .brand small{font-size:10px}#header-login{padding-inline:8px}}
 .brand small{font-weight:400;font-size:12px;opacity:.8}
 .wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;opacity:.06}
 .wm img{width:min(68vmin,500px);height:auto;border-radius:20px}
@@ -414,7 +418,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1535Z-live">
+<meta name="aman-build" content="20261212T1615Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -991,7 +995,7 @@ const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
-  return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
+  return `  <header><div class="brand-and-login"><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}</div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
   ${D?`<button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" aria-label="الشات" title="الشات" onclick="go('chat')"></button>`:''}
   <div id="dropmask" onclick="dropClose()"></div>
@@ -1019,7 +1023,7 @@ function publicPage(){
      <p>${e(p.about||'')}</p>
      <div class="chips">${(p.features||[]).map(f=>`<span>${e(f)}</span>`).join('')}</div>
      <div class="cta">
-       <a class="btn" style="font-size:17px;padding:14px 26px" href="#" onclick="go('reg');return false">سجّل الآن في أمان</a>
+       <a class="btn" style="font-size:17px;padding:14px 26px" href="#" onclick="go('reg');return false">حساب جديد</a>
      </div>
    </div></div>
    ${(()=>{ const secs=(p.sections||[]); const cur=PSECPUB||(secs[0]&&secs[0].key);
