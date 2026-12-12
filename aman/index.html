@@ -414,7 +414,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1730Z-live">
+<meta name="aman-build" content="20261212T1522Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -618,23 +618,58 @@ let DEV=null, DEVKEY=null;
 function deviceKey(){
   try{ let k=localStorage.getItem('aman_dev'); if(!k){ k='d'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('aman_dev',k); } return k; }catch(e){ return 'd'+Date.now().toString(36); }
 }
+function trackRole(){ return ['sales','admin','general_manager','sales_manager'].includes(D?.me?.role); }
 async function registerDevice(){
   try{
-    if(!tok) return;
+    if(!tok||!trackRole()) return;
     const k=deviceKey();
     const ua=String((navigator&&navigator.userAgent)||'');
     const model=ua.indexOf('Android')>=0?'Android':(ua.indexOf('iPhone')>=0||ua.indexOf('iPad')>=0?'iPhone':'متصفح');
     await api('aman_crm_device_reg',{p_token:tok,p_platform:'web',p_app:(window.AndroidAman?'أمان أندرويد':'أمان ويب'),p_token_val:k,p_model:model});
   }catch(e){}
 }
+let SR={uid:null,mode:'att',report:null,date:'',seq:0};
+const staffReportModes={att:'الحضور',latedec:'التأخيرات',attmon:'تقرير الحضور',daily:'تقرير اليوم'};
+function staffReportUser(){ return (STAFF||[]).find(x=>Number(x.id)===SR.uid&&x.status==='approved'); }
+const staffMatch=x=>Number(x.user_id)===SR.uid;
+function staffChoose(v){ SR.uid=Number(v)||null; SR.report=null; staffReportLoad(); }
+function staffMode(v){ SR.mode=v; SR.report=null; staffReportLoad(); }
+function cairoDay(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+async function staffReportLoad(){
+  const q=++SR.seq, mode=SR.mode, uid=SR.uid;
+  render(); if(!staffReportUser()) return;
+  if(mode==='att') await loadAttBoard();
+  else if(mode==='latedec') await loadLateDay();
+  else if(mode==='attmon') await loadAttMonth();
+  else if(mode==='daily'){
+    let r; try{ r=await api('aman_crm_staff_daily',{p_token:tok,p_user_id:uid,p_day:SR.date||null}); }
+    catch(e){ r={err:e.message}; }
+    if(q===SR.seq) SR.report=r;
+  }
+  if(q===SR.seq&&view==='staffhub') render();
+}
+function staffDailyPage(){
+  const r=SR.report;
+  return `<div class="card"><b>تقرير اليوم</b><label for="staff-report-date">اليوم</label><input type="date" id="staff-report-date" value="${e(SR.date||cairoDay())}" onchange="SR.date=this.value;SR.report=null;staffReportLoad()">
+   ${!r?loadCard():r.err?`<p class="note" role="alert">${e(r.err)}</p><button onclick="staffReportLoad()">حاول تاني</button>`:`<p>${e(r.name)} · ${dsp(r.day)}</p><ul>
+   <li>عملاء جدد: ${num(r.new_clients)}</li><li>تواصلات مسجلة: ${num(r.contacts)}</li><li>رسائل مرسلة: ${num(r.chat_sent)}</li>
+   <li>مبيعات جديدة: ${num(r.deals)}</li><li>قيمة المبيعات: ${cur(r.deals_value)}</li></ul>`}</div>`;
+}
 function staffHubPage(){
-  const btn=(v,t,ic)=>`<button onclick="go('${v}')" style="display:flex;align-items:center;gap:8px;justify-content:flex-start">${ic||''}<span>${t}</span></button>`;
-  const ico='<svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  return `<div class="card"><b>الموظفون</b>
-    <div class="muted" style="margin:6px 0">اختار الموظف من تحت تشوف حضوره وتأخيراته وتقريره. والتقارير المجمّعة من الأزرار دي:</div>
-    <div class="toolbar" style="margin-bottom:4px">
-      ${btn('att','الحضور',ico)}${btn('latedec','التأخيرات',ico)}${btn('attmon','تقرير الحضور',ico)}${btn('daily','تقرير اليوم',ico)}${btn('devices','الأجهزة',ico)}
-    </div></div>`+staffPage();
+  const list=(STAFF||[]).filter(x=>STAFF_ROLES.includes(x.role)&&x.status==='approved');
+  const u=staffReportUser();
+  const label=(v,t)=>`<button type="button" class="${v===SR.mode?'':'alt'}" aria-pressed="${v===SR.mode}" onclick="staffMode('${v}')" ${u?'':'disabled'}>${t}</button>`;
+  let content='';
+  if(u){
+    if(SR.mode==='att') content=attBoardPage(true);
+    if(SR.mode==='latedec') content=lateDecPage(true);
+    if(SR.mode==='attmon') content=attMonthPage(true);
+    if(SR.mode==='daily') content=staffDailyPage();
+  }
+  return `<div class="card"><b>الموظفون</b><label for="staff-report-user">اختار الموظف لعرض تقاريره</label>
+    <select id="staff-report-user" onchange="staffChoose(this.value)"><option value="">${STAFF?'اختار موظف…':'بتحميل الموظفين…'}</option>${list.map(x=>`<option value="${Number(x.id)}" ${Number(x.id)===SR.uid?'selected':''}>${e(x.name)} · ${e(roleLabel(x))}</option>`).join('')}</select>
+    <div class="toolbar">${Object.entries(staffReportModes).map(([v,t])=>label(v,t)).join('')}</div>
+    <div class="toolbar"><button class="alt sm" onclick="go('devices')">الأجهزة</button><button class="alt sm" onclick="go('staff')">كروت الموظفين</button></div></div>`+content;
 }
 function finHubPage(){
   const btn=(v,t)=>`<button onclick="go('${v}')" style="display:flex;align-items:center;gap:8px;justify-content:flex-start">${t}</button>`;
@@ -851,7 +886,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+  if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -867,7 +902,7 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
     try{ localStorage.removeItem('aman_tok'); }catch(e){}
     try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
   }
-  await refresh(); view=startView(); startBadgePoll(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+  SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh(); view=startView(); startBadgePoll(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 /* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
 const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
@@ -1302,12 +1337,12 @@ function myAttPage(){
     ${lvs.length?`<div style="margin-top:10px">${lvs.map(x=>`<div class="muted">${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'} ${lvStatus(x.status)}</div>`).join('')}</div>`:''}</div>`;
 }
 async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
-function attBoardPage(){
+function attBoardPage(filtered=false){
   const num=dnum;
   const b=ATTB;
   if(!b) return loadCard();
   if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
-  const rows=b.rows||[], lvs=b.leaves||[], rp=b.report||[];
+  const rows=filtered?(b.rows||[]).filter(staffMatch):(b.rows||[]), lvs=filtered?[]:(b.leaves||[]), rp=filtered?[]:(b.report||[]);
   return `<div class="card"><b>حضور النهارده</b>
     <div class="muted">${e(b.office||'')} · النطاق المسموح ${b.radius} متر</div>
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
@@ -1315,28 +1350,28 @@ function attBoardPage(){
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'حضر '+e(x.in):'لسه مسجّلش'}</span></div>
      <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' متر من المكتب':''}</div>
      <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+x.last_dist+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
-     ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش موظفين</div>'}
+     ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
       <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
    <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
-     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`;
+     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`);
 }
 
 
 let ATTM=null;
 async function loadAttMonth(){
   const el=document.getElementById('attm');
-  let y=2026, m=12;
+  let [y,m]=cairoDay().split('-').map(Number);
   if(el&&el.value){ const p=el.value.split('-'); y=Number(p[0]); m=Number(p[1]); }
   try{ ATTM=await api('aman_crm_att_month',{p_token:tok,p_year:y,p_month:m}); }catch(e){ ATTM={err:e.message}; }
 }
-function attMonthPage(){
+function attMonthPage(filtered=false){
   const num=dnum;
   const a=ATTM;
   if(!a) return loadCard();
   if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)">حاول تاني</button></div>`;
-  const users=a.users||[];
+  const users=filtered?(a.users||[]).filter(staffMatch):(a.users||[]);
   const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل التتبع</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
   return `<div class="card"><b>تقرير الحضور الشهري</b>
     <div class="muted">مواعيد العمل: ${e(a.work_start)} – ${e(a.work_end)} · الشهر من ${isoHTML(a.from)} إلى ${isoHTML(a.to)}</div>
@@ -1349,7 +1384,7 @@ function attMonthPage(){
      <details><summary class="muted">تفاصيل الأيام</summary>
        <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
        ${(u.days||[]).map(d=>`<tr><td>${e((d.d||'').slice(8))}</td><td>${stTag(d.state)}</td><td>${d.in?e(d.in)+'–'+e(d.out||'…'):'—'}${d.mission_min?'<div class="muted" style="font-size:10px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.hours||'—'}</td><td>${d.late?num(d.late):'—'}${d.dec==='forgive'?'<div><span class="tag" style="font-size:10px">سماح</span></div>':d.dec==='deduct'?'<div><span class="tag r" style="font-size:10px">خصم '+num(d.ded_min)+'</span></div>':''}</td></tr>`).join('')}</table></div>
-     </details></div>`).join('')}`;
+     </details></div>`).join('')||'<div class="card muted">مفيش تقرير حضور للموظف المختار</div>'}`;
 }
 
 /* ===== تأخيرات اليوم (قرار المدير) + المهام ===== */
@@ -1365,15 +1400,15 @@ function decTag(r){
   if(!r.decision) return '<span class="tag w">محتاج قرار</span>';
   return r.decision==='forgive' ? '<span class="tag">سماح</span>' : '<span class="tag r">خصم '+num(r.deduct_min)+' د</span>';
 }
-function lateDecPage(){
+function lateDecPage(filtered=false){
   const num=dnum;
   const a=LATD;
   if(!a) return loadCard();
   if(a.err) return `<div class="card"><b>تأخيرات اليوم</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
     <button class="alt" onclick="loadLateDay().then(render)">حاول تاني</button></div>`;
-  const rows=(a.rows||[]).filter(r=>r.late_min>0);
-  const pend=(MSP&&MSP.rows)||[];
-  const logs=(LATL&&LATL.rows)||[];
+  const rows=(a.rows||[]).filter(r=>r.late_min>0&&(!filtered||staffMatch(r)));
+  const pend=filtered?[]:((MSP&&MSP.rows)||[]);
+  const logs=filtered?[]:((LATL&&LATL.rows)||[]);
   const open=rows.filter(r=>!r.locked).length;
   const totalLate=rows.reduce((s,r)=>s+(r.late_min||0),0);
   const body=rows.length?rows.map(r=>`<div class="card">
@@ -2071,6 +2106,7 @@ function body(){
       ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
   if(view==='daily'){
     const r=RPT;
+    if(r&&typeof r.text==='string') return m+`<div class="card"><b>تقرير الشركة · ${dsp(r.day)}</b><pre style="white-space:pre-wrap;font-family:inherit">${e(r.text)}</pre><button onclick="loadReport()">تحديث</button> <button class="alt" onclick="copyReport()">انسخ التقرير</button></div>`;
     if(!r) return m+'<div class="card"><button onclick="loadReport()">اعمل تقرير النهارده</button></div>';
     const txt='تقرير '+r.day+'\nعملاء جدد: '+r.new_clients+'\nتواصلات: '+r.contacts+'\nإشعارات للبروكرات: '+r.notes_sent+
       '\nمبيعات جديدة: '+r.new_deals+' (قيمة '+num(r.deals_value)+' ج.م)\nمحصّل: '+num(r.collected)+' ج.م'+
@@ -2692,7 +2728,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   kpiFold();
   enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
-  if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
+  if(document.visibilityState==='visible'&&trackRole()){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){
