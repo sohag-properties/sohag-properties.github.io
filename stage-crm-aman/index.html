@@ -320,7 +320,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0446Z-stage">
+<meta name="aman-build" content="20261212T0449Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -421,7 +421,7 @@ let GEO=null;
 async function loadGeo(){ try{ GEO=await api('aman_crm_geo_get',{p_token:tok}); }catch(e){ GEO=null; } }
 function geoCard(){
   const g=GEO||{};
-  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>نطاق العمل (Geofence)</b>'+
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>نطاق العمل (النطاق الجغرافي)</b>'+
     '<button class="alt sm" onclick="geoEdit()">تعديل</button></div>'+
     '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · '+Number(g.lat||0).toFixed(6)+', '+Number(g.lon||0).toFixed(6)+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
     '<div class="t">الخروج من النطاق بيتسجل، والإشعار للمدير عند الخروج والرجوع.</div></div>';
@@ -616,7 +616,7 @@ function statsPage(){
       <div class="muted">الفترة: من ${isoHTML(a.from)} إلى ${isoHTML(a.to)}</div>
       <div class="row" style="margin-top:10px"><input type="date" id="stf" value="${e(STF||a.from||'')}" style="flex:1"><input type="date" id="stt" value="${e(STT||a.to||'')}" style="flex:1">
         <button onclick="STF=val('stf');STT=val('stt');loadStats().then(render)">اعرض</button></div>
-      <div class="row" style="margin-top:8px"><button class="alt sm" onclick="statsCsv()">تنزيل Excel (CSV)</button><button class="alt sm" onclick="window.print()">طباعة / PDF</button></div></div>
+      <div class="row" style="margin-top:8px"><button class="alt sm" onclick="statsCsv()">تنزيل ملف إكسل</button><button class="alt sm" onclick="window.print()">طباعة / بي دي إف</button></div></div>
     <div class="card"><b>المستخدمون</b>
       <div class="muted">إجمالي الحسابات المفعّلة <b>${num(u.total)}</b> حساب · جديد في الفترة <b>${num(u.new)}</b> · بانتظار الموافقة <b>${num(u.pending)}</b></div>
       <div style="margin-top:8px">${roleRow('admin','مدير')}${roleRow('sales_manager','مدير مبيعات')}${roleRow('sales','سيلز')}${roleRow('broker','بروكر')}${roleRow('client','عميل')}${roleRow('accountant','محاسب')}</div></div>
