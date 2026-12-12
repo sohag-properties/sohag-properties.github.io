@@ -1240,7 +1240,7 @@ function clientFilePage(){
     +'<div class="nrow" style="margin-top:8px"><span>الاسم</span><b>'+e(c.name||'')+'</b></div>'
     +'<div class="nrow"><span>التليفون</span><b>'+e(c.phone||me.phone||'—')+'</b></div>'
     +'<div class="nrow"><span>المشروع</span><b>'+e(c.project||'مفيش مشروع محدد')+'</b></div>'
-    +'<div class="nrow"><span>تاريخ التسجيل عندنا</span><b>'+e(dtxt(c.registered_at)||'—')+'</b></div></div>';
+    +'<div class="nrow"><span>تاريخ التسجيل عندنا</span><b>'+(dtxt(c.registered_at)||'—')+'</b></div></div>';
   if(!us.length) return head+info+'<div class="card muted">مفيش وحدة مسجلة باسمك لحد دلوقتي</div>';
   return head+info+us.map(function(u){
     const inst=(u.installments||[]);
@@ -1261,9 +1261,9 @@ function clientFilePage(){
       +'<div class="nrow"><span>الاستلام المتوقع</span><b>'+(dtxt(u.delivery_date)||'غير محدد')+'</b></div>'
       +'<div class="nrow"><span>المتبقي على الوحدة</span><b>'+cur(Number(u.remaining)||0)+'</b></div>'
       +(paidRows.length?'<div style="margin-top:12px"><b>الأقساط المدفوعة</b></div><table><tr><th>القسط</th><th>تاريخ الدفع</th><th>المبلغ</th></tr>'
-          +paidRows.map(function(i){return '<tr><td>'+num(i.seq)+'</td><td>'+e(dtxt(i.paid_at)||dtxt(i.due_date))+'</td><td>'+cur(i.amount)+'</td></tr>';}).join('')+'</table>':'')
+          +paidRows.map(function(i){return '<tr><td>'+num(i.seq)+'</td><td>'+(dtxt(i.paid_at)||dtxt(i.due_date))+'</td><td>'+cur(i.amount)+'</td></tr>';}).join('')+'</table>':'')
       +(pendRows.length?'<div style="margin-top:12px"><b>الأقساط المتبقية</b></div><table><tr><th>القسط</th><th>الاستحقاق</th><th>المبلغ</th></tr>'
-          +pendRows.map(function(i){return '<tr><td>'+num(i.seq)+'</td><td>'+e(dtxt(i.due_date))+'</td><td>'+cur(i.amount)+'</td></tr>';}).join('')+'</table>':'')
+          +pendRows.map(function(i){return '<tr><td>'+num(i.seq)+'</td><td>'+dtxt(i.due_date)+'</td><td>'+cur(i.amount)+'</td></tr>';}).join('')+'</table>':'')
       +'</div>';
   }).join('');
 }
