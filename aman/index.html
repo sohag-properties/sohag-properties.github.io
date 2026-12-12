@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1705Z-live">
+<meta name="aman-build" content="20261212T1710Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3099,7 +3099,9 @@ function pubComposerPage(){if(!canOpenPublisher())return '<div class="card">لو
 }
 function pubImage(src){return new Promise((resolve,reject)=>{const u=new URL(src,location.href);if(!['https:','http:'].includes(u.protocol)){reject(new Error('Invalid image URL'));return;}const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=reject;img.src=u.href;});}
 async function pubRenderAd(){const p=pubSelected(), c=document.getElementById('pub-canvas'), n=pubContact(), status=document.getElementById('pub-status');if(!p||!c||!n||!canOpenPublisher())return;
- const area=p.area?num(p.area)+' م²':'',feature=p.feature||'التفاصيل بالتواصل',link='https://wa.me/'+n,specs=[area,feature].filter(Boolean).join(' · ');
+ const area=p.area?num(p.area)+' م²':'',link='https://wa.me/'+n;
+ const cleanSpecs=t=>String(t||'').split('·').map(v=>v.trim()).filter(v=>v&&!/سنة|سنوات|سنين|تقسيط|مقدم|%/.test(v)).join(' · ');
+ const feature=cleanSpecs(p.feature)||'التفاصيل بالتواصل',specs=[area,cleanSpecs(p.feature),'تقسيط ربع ونص سنوي'].filter(Boolean).join(' · ');
  document.getElementById('pub-text').value=[p.title+' — '+p.category_name,specs,'اعرف المساحات وخطة التقسيط من جوه تطبيق أمان: https://sohag-properties.github.io/aman/','أمان للتطوير العقاري','واتساب للتواصل مباشرة: '+link,...(p.kind==='opps'?[]:[adLink(p.kind,p.id)])].join('\n');
  if(!p.img){status.textContent='مفيش صورة مسجلة للعنصر. أضف صورة مسموح بنشرها الأول.';return;}
  try{const [mod,art,logo]=await Promise.all([import('./ad-templates.js'),pubImage(p.img),pubImage('aman-logo.jpg')]);await document.fonts.ready;if(!c.isConnected||pubSelected()!==p)return;mod.drawAmanAd(c,{title:p.title,category:p.category_name,area:area||'',feature,specs,phone:'+'+n},PUBKIT.template,art,logo);document.getElementById('pub-export').disabled=false;document.getElementById('pub-share').disabled=!navigator.canShare;status.textContent='الصورة جاهزة. راجعها قبل المشاركة.';}

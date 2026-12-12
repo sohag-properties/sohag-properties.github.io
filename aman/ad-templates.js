@@ -1,18 +1,22 @@
 const N='#0c1741',N2='#152449',G='#e5bf64',G2='#b8933f',C='#fbf3df',W='#fffaf0',MU='#ccd6ec',F="'Noto Kufi Arabic','Noto Sans Arabic',Arial";
 const CTA='التفاصيل عبر تطبيق أمان';
+const AR='٠١٢٣٤٥٦٧٨٩';
+const norm=v=>String(v==null?'':v).replace(/[٠-٩]/g,d=>String(AR.indexOf(d)));
+const noYears=v=>norm(v).split('·').map(p=>p.trim()).filter(p=>p&&!/سنة|سنوات|سنين|تقسيط|مقدم|%/.test(p)).join(' · ');
 export function drawAmanAd(canvas,d,t,art,logo){
  canvas.width=canvas.height=1080;const x=canvas.getContext('2d');
  const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  const box=(a,b,w,h,c,r=18)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
  const grad=(a,b,w,h,stops)=>{const g=x.createLinearGradient(0,b,0,b+h);for(const s of stops)g.addColorStop(s[0],s[1]);rect(a,b,w,h,g)};
  const gradH=(a,b,w,h,stops)=>{const g=x.createLinearGradient(a,0,a+w,0);for(const s of stops)g.addColorStop(s[0],s[1]);rect(a,b,w,h,g)};
- function txt(v,a,b,s,c=W,w=800,align='right',dir='rtl',max=0){x.save();x.direction=dir;x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${w} ${s}px ${F}`;max?x.fillText(v,a,b,max):x.fillText(v,a,b);x.restore()}
- function wrap(v,a,b,s,c,w,weight,maxw,lh,align='right'){x.save();x.direction='rtl';x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${weight} ${s}px ${F}`;const words=String(v).split(' ');const lines=[];let cur='';for(const word of words){const test=cur?cur+' '+word:word;if(x.measureText(test).width>maxw&&cur){lines.push(cur);cur=word}else cur=test}if(cur)lines.push(cur);lines.forEach((l,i)=>x.fillText(l,a,b+i*lh));x.restore();return lines.length}
+ function txt(v,a,b,s,c=W,w=800,align='right',dir='rtl',max=0){v=norm(v);x.save();x.direction=dir;x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${w} ${s}px ${F}`;max?x.fillText(v,a,b,max):x.fillText(v,a,b);x.restore()}
+ function wrap(v,a,b,s,c,w,weight,maxw,lh,align='right'){x.save();x.direction='rtl';x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${weight} ${s}px ${F}`;const words=norm(v).split(' ');const lines=[];let cur='';for(const word of words){const test=cur?cur+' '+word:word;if(x.measureText(test).width>maxw&&cur){lines.push(cur);cur=word}else cur=test}if(cur)lines.push(cur);lines.forEach((l,i)=>x.fillText(l,a,b+i*lh));x.restore();return lines.length}
  function img(src,a,b,w,h,rad=0,zoom=1.06,filt='contrast(1.1) saturate(1.08)'){if(!src)return;const nw=src.naturalWidth||src.width,nh=src.naturalHeight||src.height;const k=Math.max(w/nw,h/nh)*zoom;x.save();x.beginPath();x.roundRect(a,b,w,h,rad);x.clip();try{x.filter=filt}catch(err){}x.drawImage(src,a+(w-nw*k)/2,b+(h-nh*k)/2,nw*k,nh*k);x.restore()}
  const logoAt=(a,b,w=190,plate=W)=>{const h=w*logo.naturalHeight/logo.naturalWidth;box(a-7,b-7,w+14,h+14,plate,12);img(logo,a,b,w,h,6,1,'none')};
  const chip=(v,a,b,w,col=G,fg=N)=>{box(a,b,w,54,col,27);txt(v,a+w/2,b+28,23,fg,800,'center','rtl',w-18)};
  const cta=(a,b,w,h=96,size=42)=>{box(a,b,w,h,G,14);box(a,b,w,4,G2,2);txt(CTA,a+w/2,b+h/2+2,size,N,900,'center','rtl',w-30)};
- const specs=(a,b,s=34,col=MU,max=960)=>txt(d.specs||d.feature||'',a,b,s,col,600,'right','rtl',max);
+ const specs=(a,b,s=34,col=MU,max=960)=>txt(payLine(),a,b,s,col,600,'right','rtl',max);
+ const payLine=()=>{const base=noYears(d.specs||d.feature||'');return base?base+' · تقسيط ربع ونص سنوي':'تقسيط ربع ونص سنوي'};
  const wa=(a,b,w,{fg=G,nfg=W,label=26,num=42,dir='row'}={})=>{
   if(dir==='row'){txt('واتساب للتواصل',a+w,b,label,fg,700,'right','rtl',w*0.55);txt(d.phone,a,b,num,nfg,900,'left','ltr',w*0.45)}
   else{txt('واتساب للتواصل',a+w/2,b,label,fg,700,'center','rtl',w);txt(d.phone,a+w/2,b+label+18,num,nfg,900,'center','ltr',w)}
@@ -37,13 +41,12 @@ export function drawAmanAd(canvas,d,t,art,logo){
   txt(d.category,352,232,27,G,800,'right','rtl',320);
   const lines=wrap(d.title,352,300,62,W,300,900,300,74);
   const top=300+lines*74+26;
-  wrap(d.specs||d.feature||'',352,top,26,MU,320,600,318,40);
+  wrap(payLine(),352,top,26,MU,320,600,318,40);
   cta(34,632,318,140,33);
   box(34,796,318,124,'#0a1235',16);
   txt('واتساب للتواصل',328,830,22,G,700,'right','rtl',290);
   txt(d.phone,54,878,34,W,900,'left','ltr',280);
   brand(352,986,19,'#8fa0c6');
-  txt('أمان للتطوير العقاري',352,1026,17,'#7f90b8',600,'right','rtl',320);
  }else if(t===3){
   img(art,0,0,1080,636,0,1.12);
   grad(0,300,1080,336,[[0,'#0c174100'],[1,'#0c1741']]);
@@ -77,7 +80,7 @@ export function drawAmanAd(canvas,d,t,art,logo){
   logoAt(420,54,240);
   txt(d.category,540,232,30,G,800,'center','rtl',700);
   txt(d.title,540,346,100,W,900,'center','rtl',1000);
-  txt(d.specs||d.feature||'',540,452,36,G,600,'center','rtl',960);
+  txt(payLine(),540,452,34,G,600,'center','rtl',980);
   box(0,556,1080,124,G);box(0,556,1080,5,G2);
   txt(CTA,540,620,50,N,900,'center','rtl',1010);
   txt('واتساب للتواصل',540,760,28,W,700,'center','rtl',700);
