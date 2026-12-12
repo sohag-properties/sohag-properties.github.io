@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1910Z-live">
+<meta name="aman-build" content="20261212T1930Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1803,21 +1803,42 @@ function clientProjectsPage(){
       ${(p.unit_list||[]).map(x=>`<tr><td>${e(x.no||'-')}</td><td>${e(x.type||'-')}</td><td>${x.area?num(x.area)+' م²':'-'}</td><td>${x.price?cur(x.price):'غير محدد'}</td><td>${x.inst_amount?num(x.inst_count)+' × '+cur(x.inst_amount):'-'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش وحدات متاحة معلنة</div>'}
   </div>`).join('');
 }
+function lgrp(t){t=String(t||'');if(/مكتب/.test(t))return 'إداري';if(/شقة|سكن/.test(t))return 'سكني';return 'تجاري';}
+function lFill(cid){
+  const p=document.getElementById('lpk'+cid), t=document.getElementById('lty'+cid), u=document.getElementById('lun'+cid);
+  if(!p||!t||!u) return; const grp=t.value;
+  const list=((U&&U.units)||[]).filter(x=>String(x.project_id)===String(p.value)&&(!grp||lgrp(x.type)===grp));
+  u.innerHTML='<option value="">الوحدة…</option>'+list.map(x=>`<option value="${x.id}">${e(x.no||'')}${x.type?' · '+e(x.type):''}${x.price?' · '+cur(x.price):''}</option>`).join('');
+}
+async function linkUnitRow(cid){
+  const u=document.getElementById('lun'+cid); const uid=u&&u.value?Number(u.value):null;
+  if(!uid){ flash('اختار المشروع والقسم ورقم الوحدة',true); return; }
+  await call('aman_crm_client_link_unit',{p_client_id:cid,p_unit_id:uid},'تم ربط العميل بالوحدة');
+}
 function clientAccountsCard(){
+  if(!U){ api('aman_crm_units',{p_token:tok}).then(function(r){U=r;render();}).catch(function(){}); }
   const acc=(CA&&CA.accounts)||[], links=(CA&&CA.links)||[];
   if(!acc.length && !links.length) return '';
-  return `<div class="card"><b>حسابات الدخول (مش ربط الوحدات)</b>
+  return `<div class="card"><b>ربط العملاء بالمشروع والوحدة</b>
    <div class="muted" style="margin-bottom:8px">العميل بيسجل من «سجّل كعميل» في صفحة الشركة، والمدير بيوافق ويربط الحساب بملف العميل عشان يشوف بياناته وأقساطه.</div>
    ${acc.map(a=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
      <b style="flex:1">${e(a.name)}</b><span class="muted">${e(a.username||'')} · ${e(a.phone||'')}</span>
      <span class="st">${a.status==='approved'?'متفعل':a.status==='pending'?'بانتظار الموافقة':'موقوف'}</span>
      ${a.status==='approved'?`<button class="alt sm" onclick="setStatus(${a.id},'blocked')">إيقاف</button>`:`<button class="sm" onclick="setStatus(${a.id},'approved')">موافقة</button>`}
    </div>`).join('')||'<div class="muted">مفيش حسابات عملاء</div>'}
-   ${links.map(l=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0">
-     <span style="flex:1">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
-     <select id="lnk${l.client_id}" style="max-width:190px"><option value="">— غير مربوط —</option>${acc.filter(a=>a.status==='approved').map(a=>`<option value="${a.id}" ${l.user_id===a.id?'selected':''}>${e(a.name)}</option>`).join('')}</select>
-     <button class="sm" onclick="linkClient(${l.client_id})">ربط</button>
+   ${links.map(l=>`<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)">
+     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
+       <span style="flex:1;min-width:130px">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
+       ${l.unit_no?`<span class="tag">${e(l.project||'')}${l.unit_type?' · '+e(l.unit_type):''} · وحدة ${e(l.unit_no)}</span>`:'<span class="muted">مش مربوط بوحدة</span>'}
+     </div>
+     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
+       <select id="lpk${l.client_id}" onchange="lFill(${l.client_id})" style="flex:1;min-width:120px;margin:0"><option value="">المشروع…</option>${(D.projects||[]).map(pp=>`<option value="${pp.id}">${e(pp.name)}</option>`).join('')}</select>
+       <select id="lty${l.client_id}" onchange="lFill(${l.client_id})" style="width:auto;margin:0"><option value="">القسم…</option><option value="تجاري">تجاري</option><option value="إداري">إداري</option><option value="سكني">سكني</option></select>
+       <select id="lun${l.client_id}" style="flex:1;min-width:120px;margin:0"><option value="">الوحدة…</option></select>
+       <button class="sm" onclick="linkUnitRow(${l.client_id})">ربط</button>
+     </div>
    </div>`).join('')}
+   ${acc.filter(a=>a.status==='approved').length?`<div class="muted" style="margin-top:10px">حساب دخول العميل في التطبيق:</div>${links.map(l=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0"><span style="flex:1">${e(l.name)}</span><select id="lnk${l.client_id}" style="max-width:190px"><option value="">— غير مربوط —</option>${acc.filter(a=>a.status==='approved').map(a=>`<option value="${a.id}" ${l.user_id===a.id?'selected':''}>${e(a.name)}</option>`).join('')}</select><button class="alt sm" onclick="linkClient(${l.client_id})">ربط الحساب</button></div>`).join('')}`:''}
   </div>`;
 }
 async function instScan(){ const r=await call('aman_crm_installment_scan',{p_days:7}); if(r) flash(r.sent? ('اتبعت '+num(r.sent)+' تنبيه قسط'):'مفيش أقساط مستحقة في الـ٧ أيام الجاية'); }
