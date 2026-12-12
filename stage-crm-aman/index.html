@@ -32,6 +32,19 @@ body.dark .msg.err{background:#3a1614;border-color:#6b2a24;color:#ffb4ab}
 body.dark .stat-strip span{background:#1c2544;color:#c3cae2}
 body.dark .foot{background:#0d1533;color:#c3cae2}
 .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;margin-inline-start:5px}
+.nfb{position:fixed;top:8px;left:8px;right:8px;z-index:9999;background:var(--card);color:var(--ink);
+  border-radius:14px;border-top:3px solid var(--gold);box-shadow:0 16px 40px rgba(6,10,25,.42);
+  padding:10px 12px;cursor:pointer;animation:nfbIn .22s ease-out}
+@keyframes nfbIn{from{transform:translateY(-14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.nfb-h{display:flex;align-items:center;gap:7px}
+.nfb-h b{flex:1;font-size:14px;color:var(--navy);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nfb-ic{font-size:15px}
+.nfb-x{font-size:18px;line-height:1;color:var(--mut);padding:0 2px}
+.nfb-b{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.5}
+.nfb-f{margin-top:7px;display:flex;gap:6px}
+.nfb-f button{flex:1;padding:6px 10px;font-size:12.5px;border-radius:9px}
+body.dark .nfb{background:#141b36}
+body.dark .nfb-h b{color:var(--gold2)}
 .nrow{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
 .nrow:last-child{border-bottom:0}
 .nrow .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);margin-top:7px;flex:0 0 auto}
@@ -385,7 +398,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0524Z-stage">
+<meta name="aman-build" content="20261212T1120Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -668,6 +681,16 @@ function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) 
   return {tiles:kids.length-1,rows:rows,tileH:t,height:H,vh:vh,pct:Math.round(H/vh*100)}; }catch(x){ return null; } }
 function menuFit(){ try{ const m=document.getElementById('dropmenu'); if(!m) return; let h=parseInt(m.style.height)||0;
   for(let i=0;i<5 && m.scrollHeight>m.clientHeight;i++){ h+=(m.scrollHeight-m.clientHeight)+1; m.style.height=h+'px'; } }catch(e){} }
+/* زر الرجوع: يرجع خطوة جوه التطبيق بدل ما يخرج منه */
+try{ window.addEventListener('popstate', function(){
+  try{
+    if(document.getElementById('ammodal')){ amClose(); return; }
+    if(document.body.classList.contains('dropopen')||document.body.classList.contains('navopen')){ document.body.classList.remove('dropopen'); document.body.classList.remove('navopen'); return; }
+    const prev=VHIST.length?VHIST.pop():null;
+    view=prev||((typeof startView==='function'&&D&&D.me)?startView():'public');
+    msg=''; render();
+  }catch(e){}
+}); }catch(e){}
 function dropToggle(){ menuLayout(); document.body.classList.toggle('dropopen');
   if(document.body.classList.contains('dropopen')){ menuFit(); requestAnimationFrame(menuFit); } }
 function dropClose(){ document.body.classList.remove('dropopen'); }
@@ -722,7 +745,7 @@ function statsCsv(){
   document.body.appendChild(a2); a2.click(); a2.remove();
 }
 let VHIST=[];
-function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
+function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
   if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
@@ -1987,6 +2010,45 @@ async function markNotif(id){
   try{ await api('aman_crm_notif_read',{p_token:tok,p_id:id}); }catch(e){}
   await refresh(); render();
 }
+/* ===== وصول إشعار: صوت + شريط فوق + دوسة تفتح مصدره ===== */
+var _ac=null, NOTIF_PRIMED=false;
+function audioUnlock(){ try{ if(!_ac){ const C=window.AudioContext||window.webkitAudioContext; if(C) _ac=new C(); }
+  if(_ac&&_ac.state==='suspended') _ac.resume(); }catch(e){} }
+try{ document.addEventListener('pointerdown',audioUnlock,true); document.addEventListener('touchstart',audioUnlock,true); }catch(e){}
+function nChime(){ try{
+  if(!_ac){ audioUnlock(); }
+  if(!_ac) return;
+  if(_ac.state==='suspended'){ _ac.resume(); }
+  const ac=_ac, now=ac.currentTime;
+  [[880,0,.30],[1180,.13,.40]].forEach(function(pp){
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type='sine'; o.frequency.value=pp[0];
+    g.gain.setValueAtTime(0,now+pp[1]); g.gain.linearRampToValueAtTime(.25,now+pp[1]+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,now+pp[1]+pp[2]);
+    o.connect(g).connect(ac.destination); o.start(now+pp[1]); o.stop(now+pp[1]+pp[2]+.05);
+  });
+}catch(e){} }
+function notifBanner(it){
+  try{
+    const old=document.getElementById('nfb'); if(old) old.remove();
+    const d=document.createElement('div'); d.id='nfb'; d.className='nfb';
+    d.innerHTML='<div class="nfb-h"><span class="nfb-ic">🔔</span><b>'+e(it.title||'إشعار جديد')+'</b>'+
+      '<span class="nfb-x" role="button">×</span></div>'+
+      (it.body?'<div class="nfb-b">'+e(it.body)+'</div>':'')+
+      '<div class="nfb-f"><button class="sm" type="button">افتح</button></div>';
+    d.querySelector('.nfb-x').onclick=function(ev){ ev.stopPropagation(); try{d.remove();}catch(e){} };
+    d.onclick=function(ev){ ev.stopPropagation(); try{d.remove();}catch(e){} if(it.id) notifOpen(it.id, it.route||''); };
+    document.body.appendChild(d);
+    setTimeout(function(){ try{ d.remove(); }catch(e){} }, 12000);
+  }catch(e){}
+}
+function notifArrive(it){
+  if(!it) return;
+  nChime();
+  try{ if(navigator.vibrate) navigator.vibrate([120,70,120]); }catch(e){}
+  notifBanner(it);
+  notifPing();
+}
 function askNotifPerm(){
   if(!('Notification' in window)){ flash('المتصفح ده مش بيدعم إشعارات النظام',true); return; }
   Notification.requestPermission().then(p=>flash(p==='granted'?'تم تفعيل إشعارات المتصفح':'الإشعارات مرفوضة من إعدادات المتصفح'));
@@ -2390,7 +2452,10 @@ async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
-    if(nb.unread>before){ notifPing(); }
+    if(nb.unread>before){
+      if(NOTIF_PRIMED){ const fr=((nb&&nb.items)||[]).filter(function(x){return !x.is_read;})[0]; notifArrive(fr||{title:'عندك إشعار جديد'}); }
+      else { NOTIF_PRIMED=true; }
+    } else { NOTIF_PRIMED=true; }
     inPlaceTick();
   }catch(e){}
   if(D&&D.me.role!=='broker'){
