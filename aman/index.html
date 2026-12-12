@@ -186,11 +186,20 @@ nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
 #notifbtn .nb,#chatbtn .nb{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#241a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:0}
 #chatbtn .nb{background:#c0392b;color:#fff}
 #notifbtn.on,#chatbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
-header{flex-wrap:nowrap}
-#pubb{order:1;display:inline-flex;align-items:center;justify-content:center;height:42px;min-width:42px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-#pubb[disabled]{opacity:.45}
-.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
-@media(max-width:640px){#pubb{height:40px;padding:0 10px;font-size:12.5px}#navbtn{padding:0 9px;font-size:0;min-width:40px;justify-content:center}#navbtn::before{content:'\2630';font-size:18px;line-height:1}.brand small{max-width:30vw}}
+header{flex-wrap:nowrap;gap:8px;padding:8px 12px;min-height:56px;align-items:center}
+.hlogo{height:38px;width:auto;border-radius:9px;background:#fff;padding:2px;box-shadow:0 4px 14px rgba(0,0,0,.25);order:1}
+#header-login{order:2}
+.hwho{order:2;display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.hwho b{font-size:13px;font-weight:800;white-space:nowrap}
+.hwho small{font-size:11px;opacity:.82;white-space:nowrap}
+.hact{order:3;display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.hact .hic{order:0;width:40px;height:40px;min-width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12.5px;font-weight:800;line-height:1;box-shadow:none;transform:none}
+.hact .hic:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.16)}
+.hact .hic[disabled]{opacity:.45}
+.hact #navbtn{font-size:18px;font-weight:700}
+.toolbar button.alt{background:#e8ecf7;color:var(--navy);border:1.5px solid var(--navy);font-weight:800;box-shadow:0 2px 8px rgba(11,21,80,.12)}
+@media(max-width:640px){.hact .hic{width:38px;height:38px;min-width:38px}.hwho b{font-size:12px}.hwho small{font-size:10.5px}header{padding:7px 10px;min-height:52px}.hlogo{height:34px}}
+@media(max-width:379px){header{flex-wrap:wrap;row-gap:4px}.hwho{order:4;flex-basis:100%}}
 @media(max-width:640px){#notifbtn,#chatbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
@@ -438,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1840Z-live">
+<meta name="aman-build" content="20261212T1905Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1066,9 +1075,8 @@ const RLAB={admin:'مدير',general_manager:'مدير عام',sales:'سيلز',
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
-  return `  <header><div class="brand-and-login"><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?((RLAB[r]||'')+(D.me.name?' · '+e(D.me.name):'')):BRAND.line1}</small></span></div>${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}</div>
-  <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
-  ${D?`<button id="pubb" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>نشر</button><button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" aria-label="الشات" title="الشات" onclick="go('chat')"></button>`:''}
+  return `  <header><img class="hlogo" src="aman-logo.jpg" alt="أمان">${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}${D?`<span class="hwho"><b>${e(D.me.name||'')}</b><small>${RLAB[r]||''}</small></span>`:''}
+  <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">☰</button>${D?`<button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>نشر</button>`:''}</div>
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
