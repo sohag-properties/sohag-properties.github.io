@@ -443,11 +443,17 @@ body.dark .sect-h b{color:#eef1fb}
 #dropmenu button .lb{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 #dropmenu button.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:9px;font-size:12.5px;padding:9px 12px;min-height:44px}
 #dropmenu button.wide .lb{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvbar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2430;color:#fff;font-size:12px;border-bottom:2px solid #d4a437}
+.pvtag{background:#d4a437;color:#1b2430;font-weight:700;border-radius:999px;padding:3px 10px}
+.pvrole{background:#2c3a4c;color:#dfe6ef;border:1px solid #3d4d63;border-radius:999px;padding:4px 12px;font-size:12px}
+.pvrole.on{background:#fff;color:#1b2430;font-weight:700}
+.pvx{margin-inline-start:auto;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:12px}
+.pvwho{flex-basis:100%;color:#9fb0c4;font-size:11px;line-height:1.5}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1908Z-live">
+<meta name="aman-build" content="20261212T2020Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -497,6 +503,7 @@ const ICONS={
  public:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>'};
 const LEVEL={serious:'جاد',warm:'متردد',cold:'مش جاد'};
 async function api(fn,args){
+  if(typeof PV!=='undefined'&&PV&&PV.on&&fn!=='aman_crm_preview_data'&&fn!=='aman_crm_logout') throw new Error('وضع المعاينة — قراءة فقط');
   const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   const t=await r.text();
   if(!r.ok){let m=t;try{const j=JSON.parse(t);m=j.message||j.hint||t}catch(x){}throw new Error(m)}
@@ -546,7 +553,7 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); startBadgePoll(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
+  if(tok){ try{ await refresh(); view=startView(); startBadgePoll(); }catch(err){ if(/معاينة/.test(String(err&&err.message||''))){ await enterPreview('manager'); return render(); } tok=''; _st.del('aman_tok'); D=null; } }
   if(tok){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
   if(await adOpenFromUrl())return;
   render();
@@ -883,7 +890,7 @@ async function ownerToggle(key,hide){
 }
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
-function logout(){ amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function logout(){ if(PV&&PV.on){ pvExit(); return; } amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
   const kids=[...m.children], seq=[]; let c=0;
   for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
@@ -978,6 +985,7 @@ function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id
   document.body.appendChild(ov); }catch(x){} }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
   tok=r.token; BOTMS=[];
+  if(r.user&&r.user.preview_only){ _st.set('aman_tok',tok); await enterPreview('manager'); return; }
   const remEl=document.getElementById('rem'); const remember=remEl?!!remEl.checked:true;
   if(remember){ _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} }
   else{
@@ -2193,6 +2201,46 @@ function gmDash(){
     + gmSec('الموظفون والحضور',team)
     + gmSec('التقارير والإدارة',rep);
 }
+/* ===== وضع المعاينة (قراءة فقط) — بيفتح بس لحساب عليه علامة معاينة، والكتابة مرفوضة من السيرفر ===== */
+var PV={on:false,tok:'',role:'manager',acct:null,asUser:null};
+var PV_ROLES=[['manager','مدير'],['sales','سيلز'],['broker','بروكر'],['client','عميل']];
+function pvName(r){ for(var i=0;i<PV_ROLES.length;i++){ if(PV_ROLES[i][0]===r) return PV_ROLES[i][1]; } return r; }
+function pvBadge(){
+  var b='<div class="pvbar"><span class="pvtag">وضع المعاينة · قراءة فقط</span>';
+  PV_ROLES.forEach(function(x){ b+='<button class="pvrole'+(PV.role===x[0]?' on':'')+'" onclick="pvSwitch(\''+x[0]+'\')">'+x[1]+'</button>'; });
+  b+='<button class="pvx" onclick="pvExit()">خروج من المعاينة</button>';
+  b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' — البيانات من حساب حقيقي: '+((PV.asUser&&PV.asUser.name)||'الكتالوج العام')+' · أي محاولة كتابة مرفوضة من السيرفر</span></div>';
+  return b;
+}
+async function enterPreview(role){ PV.on=true; PV.tok=tok; await pvLoad(role||'manager'); }
+async function pvSwitch(role){ if(!PV.on||role===PV.role) return; await pvLoad(role); }
+async function pvLoad(role){
+  PV.role=role;
+  try{
+    var r=await api('aman_crm_preview_data',{p_token:PV.tok,p_role:role});
+    var p=(r&&r.payload)||{}; PV.acct=(r&&r.account)||null; PV.asUser=(r&&r.as_user)||null;
+    if(role==='client'){
+      P=(p.public)||P||{company:'شركة أمان',projects:[]};
+      D={me:{id:(PV.acct?PV.acct.id:0),name:((PV.acct&&PV.acct.name)||'معاينة'),role:'client',preview:true},config:{},sections:[],projects:[],users:[],clients:[],deals:[],notes:[],reminders:[]};
+      view='public'; msg=''; msgErr=false; render(); return;
+    }
+    var d=p.data||{}; d.me=d.me||{}; d.me.role=(role==='manager'?'admin':role); d.me.preview=true; D=d;
+    ST=p.stats||null; U=p.units||null; UT=p.units_totals||null; AP=p.appts||null; BR=p.brokers||null;
+    OPP=p.opps||null; TH=p.threads||null; NB=p.notifs||null;
+    if(Array.isArray(p.sections)) SECTIONS=p.sections;
+    ATT_TODAY=((p.late_day&&p.late_day.rows)||[]);
+    if(p.acc) ACC=p.acc;
+    view='dash'; msg=''; msgErr=false; render();
+  }catch(err){ flash(err.message,true); }
+}
+async function pvExit(){
+  var t=PV.tok;
+  try{ await api('aman_crm_logout',{p_token:t}); }catch(e){}
+  PV={on:false,tok:'',role:'manager',acct:null,asUser:null};
+  tok=''; _st.del('aman_tok'); D=null; ST=null; U=null; UT=null; AP=null; BR=null; OPP=null; TH=null; NB=null; ATT_TODAY=null; ACC=null;
+  try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
+  VHIST=[]; view='login'; msg='اتقفلت جلسة المعاينة — سجّل دخول بحسابك العادي.'; msgErr=false; render();
+}
 function body(){
   const m=msgBox();
   if(view==='adpublic') return adPublicPage();
@@ -2973,12 +3021,12 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
   if(shell&&m&&app.getAttribute('data-shell')===key){
-    const html=((D&&D.me)?remBanner():'')+body();
+    const html=(PV.on?pvBadge():'')+((D&&D.me)?remBanner():'')+body();
     if(m.innerHTML!==html) m.innerHTML=html;
     m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${body()}</main>`+bottomBar();
+    app.innerHTML=header()+(PV.on?pvBadge():'')+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
