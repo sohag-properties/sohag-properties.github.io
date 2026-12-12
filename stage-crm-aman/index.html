@@ -399,7 +399,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1337Z-live">
+<meta name="aman-build" content="20261212T1340Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -771,6 +771,35 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
   }
   await refresh(); view=startView(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
+/* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
+const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
+function projPick(selId){ const s=document.getElementById(selId), b=document.getElementById(PROJ_SEL[selId]); if(b) b.style.display=(s&&s.value==='__new')?'block':'none'; }
+async function projAdd(selId,inpId){
+  const i=document.getElementById(inpId), s=document.getElementById(selId), note=document.getElementById(selId+'_note');
+  const nm=i?String(i.value||'').trim():'';
+  if(!nm){ if(note) note.textContent='اكتب اسم المشروع الأول'; return null; }
+  const p0=((D&&D.projects)||[]).filter(x=>String(x.name||'').trim()===nm)[0];
+  let nid=p0?p0.id:null;
+  if(!p0){
+    const r=await api('aman_crm_project_save',{p_token:tok,p_id:null,p_name:nm,p_location:null,p_price_from:null,p_units:null,p_descr:null,p_section_id:null});
+    if(!r){ if(note) note.textContent='مش اتعمل — حاول تاني'; return null; }
+    await refresh();
+    const p1=((D&&D.projects)||[]).filter(x=>String(x.name||'').trim()===nm)[0];
+    nid=p1?p1.id:((r&&(r.id||r.project_id))||null);
+  }
+  if(s&&nid){ let f=null; for(let k=0;k<s.options.length;k++){ if(String(s.options[k].value)===String(nid)) f=s.options[k]; }
+    if(!f){ const o=document.createElement('option'); o.value=String(nid); o.textContent=nm; s.appendChild(o); }
+    s.value=String(nid); }
+  const b=document.getElementById(PROJ_SEL[selId]); if(b) b.style.display='none';
+  if(i) i.value='';
+  if(note) note.textContent=(p0?'المشروع موجود — اخترناه لك: ':'اتضاف واتختار: ')+nm;
+  return nid;
+}
+function projNewBox(selId){ return '<div id="'+PROJ_SEL[selId]+'" style="display:none;margin-top:6px">'
+  +'<input id="'+selId+'_in" placeholder="اسم المشروع الجديد">'
+  +'<button class="alt sm" style="margin-top:6px" onclick="projAdd(\''+selId+'\',\''+selId+'_in\')">إضافة واختيار</button>'
+  +'<div id="'+selId+'_note" class="muted" style="margin-top:4px"></div></div>'; }
+function isMgrRole(){ try{ return ['admin','general_manager','sales_manager'].indexOf((D&&D.me&&D.me.role)||'')>=0; }catch(e){ return false; } }
 
 /* ===== الترويسة والقوايم ===== */
 ICONS.opps='<svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 10.8l-5.8 2.2L12 19l-2.2-6L4 10.8l5.8-2.2z"/></svg>';
@@ -935,7 +964,7 @@ function oppsPage(r){
   const form=O.can_edit?`<div class="card"><b id="opf">إضافة فرصة استثمارية</b><input type="hidden" id="oid" value="">
    <label>العنوان</label><input id="ot">
    <label>النوع</label><select id="ok"><option value="residential">سكني</option><option value="commercial">تجاري</option><option value="admin">إداري</option></select>
-   <label>المشروع (اختياري)</label><select id="opr"><option value="">بدون مشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+   <label>المشروع (اختياري)</label><select id="opr" onchange="projPick('opr')"><option value="">بدون مشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('opr'):''}
    <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
    <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
    <label>تفاصيل</label><textarea id="on" rows="2"></textarea>
@@ -1399,7 +1428,7 @@ function unitAssignPage(){
     +'<p class="muted" style="margin:6px 0 10px">اختار عميل موجود أو سجّل عميل جديد، وحدد الوحدة والأقساط. الجدول بيتولّد في المحاسبة أوتوماتيك.</p>'
     +'<label class="muted">العميل</label><select id="ua_client" onchange="unitAssignClient()">'+clOpts+'</select>'
     +'<div id="ua_newbox" style="margin-top:8px"><input id="ua_name" placeholder="اسم العميل الجديد"><input id="ua_phone" placeholder="تليفونه" inputmode="numeric"></div>'
-    +'<label class="muted" style="margin-top:10px;display:block">المشروع</label><select id="ua_project">'+prOpts+'</select>'
+    +'<label class="muted" style="margin-top:10px;display:block">المشروع</label><select id="ua_project" onchange="projPick(\'ua_project\')">'+prOpts+(isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':'')+'</select>'+(isMgrRole()?projNewBox('ua_project'):'')
     +'<div class="amrow" style="margin-top:10px"><input id="ua_no" placeholder="رقم الوحدة"><input id="ua_type" placeholder="النوع (سكني/تجاري)"></div>'
     +'<div class="amrow"><input id="ua_area" placeholder="المساحة م²" inputmode="decimal"><input id="ua_floor" placeholder="الدور"></div>'
     +'<div class="amrow"><input id="ua_price" placeholder="سعر الوحدة" inputmode="decimal"><input id="ua_total" placeholder="الإجمالي (لو مختلف)" inputmode="decimal"></div>'
@@ -2339,7 +2368,7 @@ function apptPage(r){
       ${clients.map(c=>`<option value="${c.id}" data-n="${e(c.name||'')}" data-p="${e(c.phone||'')}">${e(c.name||'')}${c.phone?' · '+e(c.phone):''}</option>`).join('')}</select>
     <label>اسم العميل</label><input id="an" placeholder="اسم العميل">
     <label>التليفون</label><input id="aph" placeholder="01xxxxxxxxx">
-    <label>المشروع</label><select id="apr"><option value="">— بدون —</option>${(D.projects||[]).map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}</select>
+    <label>المشروع</label><select id="apr" onchange="projPick('apr')"><option value="">— بدون —</option>${(D.projects||[]).map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('apr'):''}
     <label>الميعاد</label><input id="adt" type="datetime-local">
     <label>ملاحظة</label><textarea id="ano" rows="2" placeholder="مثال: معاينة الوحدة / مكالمة متابعة"></textarea>
     ${r==='admin'?`<label>السيلز المسؤول</label><select id="asl"><option value="">— أنا —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select>`:''}
@@ -2783,7 +2812,8 @@ function accSales(){
   return `<div class="card"><b>بيعة جديدة / رصيد افتتاحي</b>
     <div class="muted" style="margin:4px 0 8px">البيعة الجديدة بتتولّد أقساطها تلقائيًا. الرصيد الافتتاحي للبيع القديم اللي قبل التطبيق: تكتب المدفوع، وعدد الأقساط اللي عدّت، والباقي بيتقسم على المدة.</div>
     <div class="row"><select id="acKind"><option value="new">بيعة جديدة</option><option value="opening">رصيد افتتاحي (بيع قديم)</option></select>
-      <select id="acPr"><option value="">المشروع</option>${pr.map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}</select></div>
+      <select id="acPr" onchange="projPick('acPr')"><option value="">المشروع</option>${pr.map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}<option value="__new">➕ إضافة مشروع جديد…</option></select></div>
+    ${projNewBox('acPr')}
     <div class="row"><input id="acUnit" placeholder="الوحدة / المحل"><input id="acName" placeholder="اسم العميل"></div>
     <div class="row"><input id="acPh" placeholder="تليفون العميل" inputmode="tel"><input id="acPh2" placeholder="تليفون تاني (اختياري)" inputmode="tel"></div>
     <div class="row"><input id="acTotal" type="number" placeholder="إجمالي القيمة"><input id="acPaid" type="number" placeholder="المدفوع / المقدم"></div>
