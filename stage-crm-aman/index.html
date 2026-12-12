@@ -311,7 +311,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0215Z-stage">
+<meta name="aman-build" content="20261212T0230Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -322,7 +322,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
-let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null;
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -356,7 +356,7 @@ async function api(fn,args){
 }
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
-  if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); }
+  if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
   ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
   if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
@@ -679,7 +679,7 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['تسجيل وحدة لعميل','unitassign'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الخصومات','accdec'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
@@ -1232,6 +1232,76 @@ function profPage(){
     +'<div class="amrow" style="margin-top:12px"><button class="alt" onclick="go(\'myatt\')">حضوري</button>'
     +'<button class="alt" onclick="go(\'clients\')">عملائي</button></div></div>';
 }
+function clientFilePage(){
+  const me=(MYF&&MYF.me)||(D&&D.me)||{}, c=(MYF&&MYF.client)||null, us=(MYF&&MYF.units)||[];
+  const head='<div class="card"><b>أهلاً '+e(me.name||'')+'</b><div class="muted">'+e(me.phone||'')+(me.username?' · '+e(me.username):'')+'</div></div>';
+  if(!c) return head+'<div class="card"><b>لسه مفيش ملف عند الشركة</b><p class="muted" style="margin:6px 0 0">حسابك متفعل، بس ملف العميل بتاعك لسه مش مربوط. كلّم الشركة وهيتربط وبتشوف وحدتك والأقساط.</p></div>';
+  const info='<div class="card"><b>ملفي</b>'
+    +'<div class="nrow" style="margin-top:8px"><span>الاسم</span><b>'+e(c.name||'')+'</b></div>'
+    +'<div class="nrow"><span>التليفون</span><b>'+e(c.phone||me.phone||'—')+'</b></div>'
+    +'<div class="nrow"><span>المشروع</span><b>'+e(c.project||'مفيش مشروع محدد')+'</b></div>'
+    +'<div class="nrow"><span>تاريخ التسجيل عندنا</span><b>'+e(dtxt(c.registered_at)||'—')+'</b></div></div>';
+  if(!us.length) return head+info+'<div class="card muted">مفيش وحدة مسجلة باسمك لحد دلوقتي</div>';
+  return head+info+us.map(function(u){
+    const inst=(u.installments||[]);
+    const paidRows=inst.filter(function(i){return ['received','paid','confirmed'].indexOf(i.status)>=0;});
+    const pendRows=inst.filter(function(i){return ['received','paid','confirmed'].indexOf(i.status)<0;});
+    const tot=Number(u.total)||0, down=Number(u.down_amount)||0, paidTot=Number(u.paid_total)||0, pendTot=Number(u.pending_total)||0;
+    return '<div class="card"><b>وحدتي '+e(u.no||'')+(u.type?' · '+e(u.type):'')+'</b>'
+      +'<div class="muted" style="margin:2px 0 8px">'+e(u.project||'')+(u.area?' · '+num(u.area)+' م²':'')+(u.floor?' · دور '+e(u.floor):'')+'</div>'
+      +'<div class="kpi">'
+      +'<div><span class="muted">إجمالي الوحدة</span><b>'+(tot?cur(tot):'غير محدد')+'</b></div>'
+      +'<div><span class="muted">المقدم</span><b>'+cur(down)+'</b></div>'
+      +'<div><span class="muted">أقساط مدفوعة</span><b>'+cur(paidTot)+'</b></div>'
+      +'<div><span class="muted">أقساط متبقية</span><b>'+cur(pendTot)+'</b></div>'
+      +'<div><span class="muted">عدد الأقساط</span><b>'+num(u.inst_count||inst.length||0)+'</b></div>'
+      +'<div><span class="muted">قيمة القسط</span><b>'+(u.inst_amount!=null?cur(u.inst_amount):'غير محدد')+'</b></div>'
+      +'</div>'
+      +'<div class="nrow" style="margin-top:10px"><span>تاريخ العقد</span><b>'+(dtxt(u.contract_date)||'غير محدد')+'</b></div>'
+      +'<div class="nrow"><span>الاستلام المتوقع</span><b>'+(dtxt(u.delivery_date)||'غير محدد')+'</b></div>'
+      +'<div class="nrow"><span>المتبقي على الوحدة</span><b>'+cur(Number(u.remaining)||0)+'</b></div>'
+      +(paidRows.length?'<div style="margin-top:12px"><b>الأقساط المدفوعة</b></div><table><tr><th>القسط</th><th>تاريخ الدفع</th><th>المبلغ</th></tr>'
+          +paidRows.map(function(i){return '<tr><td>'+num(i.seq)+'</td><td>'+e(dtxt(i.paid_at)||dtxt(i.due_date))+'</td><td>'+cur(i.amount)+'</td></tr>';}).join('')+'</table>':'')
+      +(pendRows.length?'<div style="margin-top:12px"><b>الأقساط المتبقية</b></div><table><tr><th>القسط</th><th>الاستحقاق</th><th>المبلغ</th></tr>'
+          +pendRows.map(function(i){return '<tr><td>'+num(i.seq)+'</td><td>'+e(dtxt(i.due_date))+'</td><td>'+cur(i.amount)+'</td></tr>';}).join('')+'</table>':'')
+      +'</div>';
+  }).join('');
+}
+function unitAssignPage(){
+  const cl=(D&&D.clients||[]), pr=(D&&D.projects||[]);
+  const clOpts='<option value="">— عميل جديد —</option>'+cl.map(function(c){return '<option value="'+c.id+'">'+e(c.name||'')+(c.phone?' · '+e(c.phone):'')+'</option>';}).join('');
+  const prOpts=pr.map(function(p){return '<option value="'+p.id+'">'+e(p.name||'')+'</option>';}).join('');
+  return '<div class="card"><b>تسجيل وحدة لعميل</b>'
+    +'<p class="muted" style="margin:6px 0 10px">اختار عميل موجود أو سجّل عميل جديد، وحدد الوحدة والأقساط. الجدول بيتولّد في المحاسبة أوتوماتيك.</p>'
+    +'<label class="muted">العميل</label><select id="ua_client" onchange="unitAssignClient()">'+clOpts+'</select>'
+    +'<div id="ua_newbox" style="margin-top:8px"><input id="ua_name" placeholder="اسم العميل الجديد"><input id="ua_phone" placeholder="تليفونه" inputmode="numeric"></div>'
+    +'<label class="muted" style="margin-top:10px;display:block">المشروع</label><select id="ua_project">'+prOpts+'</select>'
+    +'<div class="amrow" style="margin-top:10px"><input id="ua_no" placeholder="رقم الوحدة"><input id="ua_type" placeholder="النوع (سكني/تجاري)"></div>'
+    +'<div class="amrow"><input id="ua_area" placeholder="المساحة م²" inputmode="decimal"><input id="ua_floor" placeholder="الدور"></div>'
+    +'<div class="amrow"><input id="ua_price" placeholder="سعر الوحدة" inputmode="decimal"><input id="ua_total" placeholder="الإجمالي (لو مختلف)" inputmode="decimal"></div>'
+    +'<div class="amrow"><input id="ua_down" placeholder="المقدم" inputmode="decimal"><input id="ua_inst" placeholder="عدد الأقساط" inputmode="numeric"></div>'
+    +'<div class="amrow"><input id="ua_period" placeholder="كل كام شهر" inputmode="numeric" value="1"><input id="ua_first" type="date" title="أول استحقاق"></div>'
+    +'<div class="amrow"><input id="ua_contract" type="date" title="تاريخ العقد"><input id="ua_delivery" type="date" title="الاستلام المتوقع"></div>'
+    +'<input id="ua_note" placeholder="ملاحظات (اختياري)">'
+    +'<div class="amrow" style="margin-top:12px"><button onclick="unitAssignDo()">حفظ الوحدة</button><button class="alt" onclick="go(\'clients\')">رجوع</button></div>'
+    +'<div class="muted" style="margin-top:8px">التواريخ اختيارية، لكن أول استحقاق مطلوب لو فيه أقساط.</div></div>';
+}
+function unitAssignClient(){
+  const v=(document.getElementById('ua_client')||{}).value;
+  const b=document.getElementById('ua_newbox'); if(b) b.style.display = v? 'none':'block';
+}
+async function unitAssignDo(){
+  const g=function(id){ const el=document.getElementById(id); return el?el.value:''; };
+  const nn=function(v){ return v===''?null:Number(v); };
+  const args={ p_client_id: g('ua_client')?Number(g('ua_client')):null, p_client_name:g('ua_name'), p_client_phone:g('ua_phone'),
+    p_project_id: g('ua_project')?Number(g('ua_project')):null, p_unit_id:null,
+    p_no:g('ua_no'), p_type:g('ua_type'), p_area:nn(g('ua_area')), p_price:nn(g('ua_price')), p_floor:g('ua_floor'),
+    p_total:nn(g('ua_total')), p_down_amount:nn(g('ua_down'))||0, p_inst_count:nn(g('ua_inst'))||0,
+    p_period_months:nn(g('ua_period'))||1, p_first_due:g('ua_first')||null,
+    p_contract_date:g('ua_contract')||null, p_delivery_date:g('ua_delivery')||null, p_note:g('ua_note') };
+  const r=await call('aman_crm_unit_assign',args);
+  if(r){ msg=r.msg||'اتحفظ'; view='clients'; render(); }
+}
 function myPage(){
   const me=(MY&&MY.me)||{}, recs=(MY&&MY.records)||[];
   const head=`<div class="card"><b>أهلاً ${e(me.name||'')}</b><div class="muted">${e(me.phone||'')}${me.username?' · '+e(me.username):''}</div></div>`;
@@ -1425,7 +1495,8 @@ function body(){
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
     </ul></div>`);
-  if(view==='my') return m+myPage();
+  if(view==='my') return m+(MYF?clientFilePage():myPage());
+  if(view==='unitassign') return m+unitAssignPage();
   if(view==='prof') return m+profPage();
   if(view==='opps') return m+oppsPage(r);
   if(view==='reselladm') return m+resellAdminPage(r);
