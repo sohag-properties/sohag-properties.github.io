@@ -335,7 +335,8 @@ const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
 const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
 const val=id=>($('#'+id)||{}).value||'';
-const ROLE={general_manager:'مدير عام',admin:'مدير',sales:'سيلز',broker:'بروكر',sales_manager:'مدير المبيعات',accountant:'محاسب',client:'عميل أمان'};
+const ROLE={general_manager:'مدير عام',admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
+const STAFF_ROLES=['admin','general_manager','sales_manager','sales','accountant'];
 /* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -432,7 +433,7 @@ async function geoDo(){
   catch(e){ flash(e.message,true); }
 }
 function staffPage(){
-  const list=STAFF||[];
+  const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
   if(!list.length) return geoCard()+'<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>';
   const rows=list.map(function(u){
     const pos=u.last_pos||null;
@@ -440,7 +441,7 @@ function staffPage(){
     return '<div class="nrow" style="align-items:flex-start;cursor:pointer" onclick="staffOpen('+u.id+')">'+
       '<span class="dot" style="background:'+(u.status==='approved'?'#1f9d5b':'#c9cbd4')+'"></span>'+
       '<div style="flex:1"><b>'+e(u.name)+'</b>'+
-      '<div class="t">'+e(u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+      '<div class="t">'+e(ROLE[u.role]||u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
       '<div class="t">'+att+'</div>'+
       '<div class="t">عملاء '+num(u.clients_n)+' · تواصل النهاردة '+num(u.msgs_today)+' · مواعيد '+num(u.appts_today)+'</div>'+
       (pos?'<div class="t">آخر موقع: '+dsp(pos.at)+' · '+Math.round(pos.dist||0)+'م من المكتب</div>':'<div class="t">مفيش موقع مسجل</div>')+
@@ -464,7 +465,7 @@ function staffDayPage(){
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
   return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
     '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
-    '<div class="t">'+e(u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+    '<div class="t">'+e(ROLE[u.role]||u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
     attLine+
     '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
     '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
