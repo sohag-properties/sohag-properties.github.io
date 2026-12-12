@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1500Z-live">
+<meta name="aman-build" content="20261212T1510Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1868,7 +1868,7 @@ function body(){
             <span class="st">${num(uu.length)} وحدة</span></div>
           <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
             <p>${e(x.descr||'')}</p>
-            <div class="stat-strip"><span>متاح ${num(av)}</span><span>حجز ${num(rs)}</span><span>تم البيع ${num(sd)}</span>${na?`<span>غير متاح ${num(na)}</span>`:''}</div>
+            <div style="margin:4px 0">${pubBadge(x.pub_state,x.pub_reason)}</div><div class="stat-strip"><span>متاح ${num(av)}</span><span>حجز ${num(rs)}</span><span>تم البيع ${num(sd)}</span>${na?`<span>غير متاح ${num(na)}</span>`:''}</div>
             <div class="go"><span class="btn">اعرض الوحدات</span>${canAdd?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();editProj(${x.id})">تعديل</button>`:''}</div></div></article>`;
       }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
   }
@@ -1914,6 +1914,7 @@ function body(){
         ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${(()=>{const cc=((D&&D.clients)||[]).filter(function(cc){return String(cc.unit_id)===String(x.id);})[0]; return cc?' · عميل: '+e(cc.name):'';})()}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
+        <div style="margin:2px 0">${pubBadge(x.pub_state,x.pub_reason)}</div>
         ${canEdit?`<div class="row" style="margin-top:8px">${isMgr?'':`<select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>`}
           <button class="alt sm" onclick="openSale(${x.id})">بيع/حجز</button></div>`:''}
@@ -2563,7 +2564,7 @@ function kpiFold(){
     });
   }catch(e){}
 }
-function render(){
+function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
@@ -2718,15 +2719,30 @@ function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
   call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }
 function openProject(id){ PID=id; SALE=null; view='units'; msg=''; render(); }
 function openSale(id){ SALE={id:id}; render(); }
+/* ===== مؤشر حالة النشر ===== */
+function pubBadge(st,reason){
+  const m={publishing:['w','⏳ جاري النشر'],published:['','✓ تم النشر'],none:['n','✕ لم يتم النشر']};
+  const x=m[st]||m.none;
+  return '<span class="tag '+x[0]+'" style="font-size:11px">'+x[1]+(st==='none'&&reason?' · '+e(reason):'')+'</span>';
+}
+let PUBT=null;
+function pubWatch(){
+  try{
+    const projs=(D&&D.projects)||[], units=(U&&U.units)||[];
+    const busy=projs.some(function(x){return x.pub_state==='publishing';})||units.some(function(x){return x.pub_state==='publishing';});
+    if(PUBT){ clearTimeout(PUBT); PUBT=null; }
+    if(busy){ PUBT=setTimeout(async function(){ try{ await refresh(); render(); }catch(e){} },5000); }
+  }catch(e){}
+}
 /* ===== كارت الوحدة: صلاحيات المدير (تعديل السعر / حذف / تمييز مبيع-محجوز-متاح) ===== */
-function isMgrRole(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
+function isTopMgr(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
 function unitMgrRow(x){
   const isM=isMgrRole(), isS=((D&&D.me&&D.me.role)==='sales');
   if(!isM&&!isS) return '';
   const b=function(st,cls,label){ return '<button class="'+cls+'" '+(x.status===st?'disabled':'')+' onclick="markUnit('+x.id+',\''+st+'\')">'+label+'</button>'; };
   return '<div class="mrow">'+b('sold','ok sm','مبيع')+b('reserved','alt sm','محجوز')+b('available','alt sm','متاح')+
     '<button class="alt sm" onclick="unitEdit('+x.id+')">تعديل</button>'+
-    (isM?'<button class="no sm" onclick="unitDel('+x.id+')">حذف</button>':'')+'</div>';
+    (isTopMgr()?'<button class="no sm" onclick="unitDel('+x.id+')">حذف</button>':'')+'</div>';
 }
 function markUnit(id,st){ setUnitStatus(id,st); }
 function unitEdit(id){
