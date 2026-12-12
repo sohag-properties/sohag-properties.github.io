@@ -303,6 +303,7 @@ body.dropopen #dropmenu{display:grid}
 #dropmenu .nb{position:absolute;top:1px;inset-inline-end:3px;background:#d4af37;color:#241a00;border-radius:999px;padding:0 5px;font-size:9px;font-weight:800;line-height:14px}
 @media (pointer:coarse){ #dropmenu button:active{background:rgba(255,255,255,.18)} }
 body.dropopen{overflow:hidden;touch-action:none}
+html.dropopen,html.navopen{overflow:hidden;height:100%;touch-action:none;overscroll-behavior:none}
 
 .nrow .nndel{background:transparent;color:#b3261e;border:1px solid rgba(179,38,30,.35);border-radius:9px;width:28px;height:28px;padding:0;font-size:16px;line-height:1;flex:0 0 28px;align-self:center}
 .ambody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:start;margin-bottom:12px;padding-inline-end:2px}
@@ -398,7 +399,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1129Z-stage">
+<meta name="aman-build" content="20261212T1131Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -692,8 +693,9 @@ try{ window.addEventListener('popstate', function(){
   }catch(e){}
 }); }catch(e){}
 function dropToggle(){ menuLayout(); document.body.classList.toggle('dropopen');
+  try{ document.documentElement.classList.toggle('dropopen',document.body.classList.contains('dropopen')); }catch(e){}
   if(document.body.classList.contains('dropopen')){ menuFit(); requestAnimationFrame(menuFit); } }
-function dropClose(){ document.body.classList.remove('dropopen'); }
+function dropClose(){ document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('dropopen'); }catch(e){} }
 try{ window.addEventListener('resize',function(){ if(document.body.classList.contains('dropopen')) menuLayout(); }); }catch(e){}
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
@@ -745,7 +747,7 @@ function statsCsv(){
   document.body.appendChild(a2); a2.click(); a2.remove();
 }
 let VHIST=[];
-function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
+function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
   if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
