@@ -68,6 +68,78 @@ public class MainActivity extends Activity {
     } catch (Throwable t) { }
   }
 
+
+    /** أي رابط مش تابع للموقع يفتح برّه (واتساب/تليفون/بريد/متصفح) */
+    static boolean externalUrl(String url) {
+      try {
+        if (url == null) return false;
+        android.net.Uri u = android.net.Uri.parse(url);
+        String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+        if (scheme.equals("tel") || scheme.equals("mailto") || scheme.equals("sms")
+            || scheme.equals("whatsapp") || scheme.equals("intent") || scheme.equals("market")) return true;
+        if (!scheme.equals("http") && !scheme.equals("https")) return false;
+        String h = u.getHost() == null ? "" : u.getHost();
+        if (h.endsWith("sohag-properties.github.io") || h.endsWith("supabase.co")) return false;
+        return true;
+      } catch (Exception e) { return false; }
+    }
+
+    /** جسر المشاركة: الصفحة الموثوقة بس، نوع PNG وحجم محدود، والمقصد ملف محلي جوه التطبيق */
+    static final String TRUSTED_HOST = "sohag-properties.github.io";
+    static final int MAX_SHARE_BYTES = 6 * 1024 * 1024;
+
+    static boolean isTrustedPage(String url) {
+      try {
+        if (url == null) return false;
+        android.net.Uri u = android.net.Uri.parse(url);
+        if (!"https".equals(u.getScheme())) return false;
+        String h = u.getHost() == null ? "" : u.getHost();
+        String path = u.getPath() == null ? "" : u.getPath();
+        return (h.equals(TRUSTED_HOST) || h.endsWith("." + TRUSTED_HOST)) && path.startsWith("/aman");
+      } catch (Exception e) { return false; }
+    }
+
+    static String validateShare(String b64, byte[] png) {
+      if (b64 == null || b64.length() < 32) return "مفيش صورة للمشاركة";
+      if (png == null || png.length < 8) return "الصورة مش مقروءة";
+      if (png.length > MAX_SHARE_BYTES) return "الصورة أكبر من الحد المسموح";
+      boolean pngSig = (png[0] & 0xFF) == 0x89 && png[1] == 0x50 && png[2] == 0x4E && png[3] == 0x47;
+      if (!pngSig) return "نوع الصورة غير مدعوم";
+      return null;
+    }
+
+    android.content.Intent buildShareIntent(byte[] png, String text) throws Exception {
+      java.io.File dir = new java.io.File(getCacheDir(), "shared");
+      if (!dir.exists()) dir.mkdirs();
+      java.io.File f = new java.io.File(dir, "aman-ad.png");
+      java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+      try { fo.write(png); } finally { fo.close(); }
+      android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+      android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+      send.setType("image/png");
+      send.putExtra(android.content.Intent.EXTRA_STREAM, u);
+      send.putExtra(android.content.Intent.EXTRA_TEXT, text == null ? "" : text);
+      send.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      return android.content.Intent.createChooser(send, "مشاركة الإعلان");
+    }
+
+    @JavascriptInterface public void shareImage(final String b64, final String text) {
+      try {
+        final String page = web == null ? null : web.getUrl();
+        if (!isTrustedPage(page)) { logLine("SHARE", "رفض: صفحة غير موثوقة"); return; }
+        final byte[] png = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.DEFAULT);
+        String err = validateShare(b64, png);
+        if (err != null) { logLine("SHARE", "رفض: " + err); return; }
+        runOnUiThread(new Runnable() {
+          public void run() {
+            try { startActivity(buildShareIntent(png, text)); }
+            catch (Exception e) { logLine("SHARE", "فشل: " + e.getMessage()); }
+          }
+        });
+      } catch (Exception e) { logLine("SHARE", "فشل: " + e.getMessage()); }
+    }
+
+
   public class Bridge {
     @JavascriptInterface public String getToken() { return secure().getString("token", ""); }
     @JavascriptInterface public void saveToken(String t) {
@@ -78,6 +150,7 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void logJs(String msg) { logLine("JS", msg); }
     @JavascriptInterface public void screen(String v) { logLine("SCREEN", v); }
+
     @JavascriptInterface public void logout() {
       secure().edit().remove("token").apply();
       getSharedPreferences("aman", MODE_PRIVATE).edit().remove("token").apply();
@@ -227,8 +300,7 @@ public class MainActivity extends Activity {
       @Override
       public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
-        String host = u.getHost() == null ? "" : u.getHost();
-        if (host.endsWith("sohag-properties.github.io") || host.endsWith("supabase.co")) return false;
+        if (!externalUrl(u.toString())) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
         return true;
       }
