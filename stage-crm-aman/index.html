@@ -385,7 +385,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0518Z-stage">
+<meta name="aman-build" content="20261212T0519Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -436,6 +436,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; C
   ST=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } try{ await loadStaff(); }catch(e){} }
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
+  if(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='accountant'||D.me.role==='sales_manager'){ try{ UT=await api('aman_crm_units_totals',{p_token:tok}); }catch(e){ UT=null; } }
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
   await loadResell();
@@ -1600,6 +1601,9 @@ function gmDash(){
   const dl=((D.deals)||[]).filter(function(x){return String(x.created_at||'').slice(0,10)===today;}).length;
   const png=((ATT_TODAY)||[]).length;
   const move=ap+dl+png;
+  const ut=UT||{};
+  const soldVal=(ut.sold_value!=null)?Number(ut.sold_value):us.filter(function(x){return x.status==='sold';}).reduce(function(t,x){return t+Number(x.price||0);},0);
+  const remVal=(ut.remaining!=null)?Number(ut.remaining):soldVal;
   const mm=accMoney();
   const money=k=>ACC?cur(mm[k]||0):'—';
   const kpi='<div class="kpi">'
@@ -1607,9 +1611,10 @@ function gmDash(){
     +'<div><span class="muted">الوحدات المباعة</span><b>'+num(sd)+'</b></div>'
     +'<div><span class="muted">قيمة الوحدات</span><b>'+cur(val)+'</b></div>'
     +'<div><span class="muted">العملاء</span><b>'+num(clients)+'</b></div>'
-    +'<div><span class="muted">المبيعات</span><b>'+money('total_value')+'</b></div>'
+    +'<div><span class="muted">المبيعات</span><b>'+cur(soldVal)+'</b><small class="muted" style="display:block">قيمة الوحدات المبيعة</small></div>'
     +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b></div>'
     +'<div><span class="muted">المتأخرات</span><b>'+money('overdue')+'</b></div>'
+    +'<div><span class="muted">المتبقي من المبيعات</span><b>'+cur(remVal)+'</b><small class="muted" style="display:block">المبيع ناقص المدفوع</small></div>'
     +'<div><span class="muted">حركة النهاردة</span><b>'+num(move)+'</b><small class="muted" style="display:block">بصمات '+num(png)+' · مواعيد '+num(ap)+' · بيعات '+num(dl)+'</small></div>'
   +'</div>';
   const stS=(ST&&ST.sales)||[], stB=(ST&&ST.brokers)||[];
@@ -2608,6 +2613,7 @@ function accFixDigits(root){ try{ if(!root) return;
 }catch(e){} })();
 /* ===== موديول المحاسب (aman_acc) — مبني على دوال public.aman_acc_* ===== */
 var ACC=null, ACCERR='', ACCSALE=null, ACCPER='';
+var UT=null; /* إجمالي الوحدات من حالة الوحدة (aman_crm_units_totals) */
 const ACCROLE={admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 function accRole(r){ return ACCROLE[r]||r||''; }
 function accRoleU(u){ if(!u) return ''; return u.is_gm?'مدير عام':accRole(u.role); }
@@ -2660,6 +2666,11 @@ function accDash(){
     ${accKpi('المستحق لينا (برة)',cur(m.remaining||0),`متأخرات ${cur(m.overdue||0)}`)}
     ${accKpi('التزامات علينا',cur(m.payables_total||0),`مستحق الآن ${cur(m.payables_due||0)}`)}
     ${accKpi('صافي الموقف',cur(net),'اللي لينا ناقص اللي علينا')}
+  </div>
+  <div class="kpi">
+    ${accKpi('قيمة الوحدات المبيعة',cur((UT&&UT.sold_value)||0),'من حالة الوحدة مش من دفتر المحاسبة')}
+    ${accKpi('المدفوع من المبيع',cur((UT&&UT.collected)||0))}
+    ${accKpi('المتبقي من المبيع',cur((UT&&UT.remaining)||0))}
   </div>
   <div class="kpi">
     ${accKpi('أقساط مستحقة هذا الشهر',cur(m.due_month||0))}
