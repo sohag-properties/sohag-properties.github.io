@@ -358,7 +358,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0518Z-stage">
+<meta name="aman-build" content="20261212T0526Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -381,6 +381,7 @@ const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='
 const val=id=>($('#'+id)||{}).value||'';
 const ROLE={general_manager:'مدير عام',admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 const STAFF_ROLES=['admin','general_manager','sales_manager','sales','accountant'];
+const roleLabel=function(u){ if(!u) return ''; return u.is_gm?'مدير عام':(ROLE[u.role]||u.role||''); };
 /* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -485,7 +486,7 @@ function staffCard(u){
   const late=Number((L&&L.late_min)||0);
   const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):'غايب — مفيش بصمة النهاردة';
   return '<div class="scard">'+
-    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(ROLE[u.role]||u.role)+'</span></div>'+
+    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span></div>'+
     '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
     '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
     '<div class="scard-r"><span>آخر ظهور</span><b>'+(on?'متصل دلوقتي':agoText(u.last_seen))+'</b></div>'+
@@ -521,7 +522,7 @@ function staffDayPage(){
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
   return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
     '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
-    '<div class="t">'+e(ROLE[u.role]||u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
+    '<div class="t">'+e(roleLabel(u))+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
     attLine+
     '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
     '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
@@ -1583,7 +1584,7 @@ function gmDash(){
   const stS=(ST&&ST.sales)||[], stB=(ST&&ST.brokers)||[];
   const usr=((D.users)||[]);
   const byRole=function(rs){ return usr.filter(function(u){ return rs.indexOf(u.role)>=0; }); };
-  const gm=byRole(['general_manager']).map(function(u){ return deptCard('team',u.name,'مدير عام','openStaff('+u.id+')'); });
+  const gm=usr.filter(function(u){ return !!u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير عام','openStaff('+u.id+')'); });
   const admins=byRole(['admin']).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')'); });
   const sales=byRole(['sales','sales_manager']).map(function(u){
     const x=stS.find(function(z){return z.id===u.id;})||{};
@@ -1758,7 +1759,7 @@ function body(){
       ${USG.map(x=>`<tr><td>${e(x.name)}</td><td>${hm(x.today_seconds)}</td><td>${hm(x.yesterday_seconds)}</td><td>${hm(x.week_seconds)}</td></tr>`).join('')}
       </table></div><div class="muted" style="margin-top:8px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً (كل ٣٠ ثانية وهو شغال).</div></div>`:'';
     return m+usage+`<div class="card"><div class="tw" style="overflow-x:auto"><table style="min-width:540px"><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th class="hide-sm">المستخدم</th><th>إجراءات</th></tr>
-    ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
+    ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${roleLabel(x)}</td>
      <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
      <td class="muted hide-sm">${e(x.username)}</td>
      <td>${x.role==='admin'?'':`${adm?`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}`:''}${(x.role==='sales'||(adm&&x.role==='client'))?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button>`:''}${adm?`<button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div></div>
