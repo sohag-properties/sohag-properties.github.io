@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2100Z-live">
+<meta name="aman-build" content="20261212T2105Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -503,7 +503,7 @@ async function api(fn,args){
   return t?JSON.parse(t):null;
 }
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
-async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null; await loadSections();
+async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); try{ if(typeof remWatch==='function') remWatch(); }catch(e){} MY=null; CP=null; CA=null; await loadSections();
   if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
   ST=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } try{ await loadStaff(); }catch(e){} }
@@ -2940,6 +2940,16 @@ function kpiFold(){
       k.parentNode.insertBefore(w,k); w.appendChild(b); w.appendChild(k);
     });
   }catch(e){}
+}
+let REM_SEEN=0, REM_TIMER=null;
+function remWatch(){
+  if(REM_TIMER) return;
+  REM_TIMER=setInterval(function(){
+    try{ if(!tok||!D) return;
+      const od=((D&&D.reminders)||[]).filter(function(r){ return new Date(r.due_at).getTime()<=Date.now(); }).length;
+      if(od!==REM_SEEN){ REM_SEEN=od; if(od>0) render(); }
+    }catch(e){}
+  },60000);
 }
 function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
   const app=$('#app'); if(!app) return;
