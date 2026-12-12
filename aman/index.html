@@ -311,7 +311,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0200Z-live">
+<meta name="aman-build" content="20261212T0210Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -367,7 +367,8 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; C
   try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
   try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
-  try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; } }
+  try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
+  try{ if(D.me.role==='admin'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
 /* ===== تحديث ذاتي: لو الصفحة المخزّنة قديمة، نعيد تحميل النسخة الجديدة ===== */
 async function checkFresh(){
   try{
@@ -633,7 +634,7 @@ let VHIST=[];
 function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
   if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
-function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':'dash'; }
+function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':D.me.role==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
   const ov=document.createElement('div'); ov.className='welc-ov';
   ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
@@ -678,10 +679,10 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
-    :r==='accountant'?[['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats'],['الإشعارات','notifs']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الخصومات','accdec'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+    :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
    ; }
@@ -1076,7 +1077,7 @@ function attMonthPage(){
       <button onclick="loadAttMonth().then(render)">اعرض</button></div></div>
    ${users.map(u=>`<div class="card">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
-       <span class="muted">${e(ROLE[u.role]||u.role)}</span></div>
+       <span class="muted">${e(accRole(u.role))}</span></div>
      <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
        <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
@@ -1569,6 +1570,13 @@ function body(){
       <div class="muted" style="margin-top:8px">جاهز يتبعت واتساب للمالك أول ما رقمه يوصل — مش بيتبعت لحد دلوقتي.</div></div>
      <div class="card"><b>نص التقرير</b><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${e(txt)}</pre></div>`;
   }
+  if(view==='acc') return m+accDash();
+  if(view==='accsales') return m+accSales();
+  if(view==='accsale') return m+accSaleDetail();
+  if(view==='accpay') return m+accPayables();
+  if(view==='accpayroll') return m+accPayroll();
+  if(view==='accaudit') return m+accAudit();
+  if(view==='accdec') return m+accDec();
   if(view==='finance'){ if(r==='broker') return m+'<div class="card"><b>الخطة المالية مش متاحة للبروكر</b><div class="muted">الأرقام المحاسبية للشركة والسيلز بس. للتواصل بخصوص حجز وحدة كلّم السيلز من الشات.</div></div>'; return m+financeScreen(); }
   if(view==='deals'){
     const canEdit=r==='admin'||r==='sales';
@@ -2252,6 +2260,274 @@ async function loadReport(){ try{ RPT=await api('aman_crm_daily_report',{p_token
 function copyReport(){ const pre=document.querySelectorAll('pre'); if(pre.length){ navigator.clipboard.writeText(pre[0].textContent); flash('اتنسخ'); } }
 function pw(){ const o=prompt('كلمة المرور الحالية (بتاعتك)'); if(o===null)return; const n=prompt('كلمة المرور الجديدة (٦ حروف على الأقل)'); if(!n)return;
   call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }
+
+/* حارس الأرقام: أي رقم عربي-هندي في شاشات المحاسبة بيتحول لغربي (0-9) */
+function accFixDigits(root){ try{ if(!root) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null); let n;
+  while((n=w.nextNode())){ const t=n.nodeValue;
+    if(/[\u0660-\u0669\u06F0-\u06F9]/.test(t)) n.nodeValue=ar2en(t); } }catch(e){} }
+(function(){ try{ const r=window.render;
+  window.render=function(){ r.apply(null,arguments); try{ if(String(view).slice(0,3)==='acc') accFixDigits(document.getElementById('app')); }catch(e){} };
+}catch(e){} })();
+/* ===== موديول المحاسب (aman_acc) — مبني على دوال public.aman_acc_* ===== */
+var ACC=null, ACCERR='', ACCSALE=null, ACCPER='';
+const ACCROLE={admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
+function accRole(r){ return ACCROLE[r]||r||''; }
+function accD(s){ return s? String(s).slice(8,10)+'/'+String(s).slice(5,7) : ''; }
+function accErr(m){ const s=String(m||''); return /[\u0600-\u06FF]/.test(s)?s:'حصل خطأ في الاتصال بالسيرفر — جرّب تاني'; }
+async function accLoad(){ try{ ACC=await api('aman_acc_data',{p_token:tok}); ACCERR=''; }catch(e){ ACC=null; ACCERR=accErr(e.message); } }
+async function accCall(fn,args,okMsg){
+  try{ const r=await api(fn,Object.assign({p_token:tok},args||{}));
+    msg=(r&&r.msg)||okMsg||'تم'; msgErr=false; await accLoad(); await refresh(); render();
+    setTimeout(()=>{msg='';render()},3500); return r;
+  }catch(err){ flash(accErr(err.message),true); return null; }
+}
+function accKpi(l,v,sub){ return `<div><span class="muted">${l}</span><b>${v}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>`; }
+function accMoney(){ return (ACC&&ACC.money)||{}; }
+function accRows(){ return (ACC&&ACC.sales)||[]; }
+function accPend(){ return (ACC&&ACC.installments_pending)||[]; }
+function accDue(){ return (ACC&&ACC.due_soon)||[]; }
+function accPayList(){ return (ACC&&ACC.payables)||[]; }
+function accSalaries(){ return (ACC&&ACC.salaries)||[]; }
+function accPayrollRows(){ return (ACC&&ACC.payroll)||[]; }
+function accDeds(){ return (ACC&&ACC.deductions)||[]; }
+function accCan(k){ return !!(ACC&&ACC.can&&ACC.can[k]); }
+function accStTag(s){
+  if(s==='paid') return '<span class="tag">مدفوع</span>';
+  if(s==='pending') return '<span class="tag w">مستلم بانتظار التأكيد</span>';
+  return '<span class="tag n">مستحق</span>';
+}
+function accPayTag(s){
+  if(s==='paid'||s==='closed') return '<span class="tag">مسدّد</span>';
+  if(s==='approved') return '<span class="tag">معتمد</span>';
+  if(s==='applied') return '<span class="tag">منفّذ</span>';
+  if(s==='cancelled') return '<span class="tag w">ملغي</span>';
+  return '<span class="tag w">مسودة</span>';
+}
+function accGo(v,id){ ACCSALE=id||null; view=v; msg=''; render(); }
+function accNoData(){
+  if(!ACC && D && ['admin','accountant','sales_manager'].indexOf(D.me.role)<0)
+    return '<div class="card"><b>مش مسموح</b><div class="muted">شاشة المحاسبة للمحاسب والمدير ومدير المبيعات بس.</div></div>';
+  if(ACCERR) return `<div class="card"><b>تعذّر تحميل بيانات المحاسبة</b><div class="muted">${e(ACCERR)}</div><button class="alt" onclick="accLoad().then(render)">جرّب تاني</button></div>`;
+  if(!ACC) return loadCard();
+  return '';
+}
+/* ---------- لوحة المحاسب ---------- */
+function accDash(){
+  const nd=accNoData(); if(nd) return nd;
+  const m=accMoney(), pend=accPend(), due=accDue();
+  const net=(Number(m.remaining||0)-Number(m.payables_total||0));
+  return `<div class="kpi">
+    ${accKpi('إجمالي المبيعات',cur(m.total_value||0),`الواصل ${cur((Number(m.total_value||0)-Number(m.remaining||0)))}`)}
+    ${accKpi('المستحق لينا (برة)',cur(m.remaining||0),`متأخرات ${cur(m.overdue||0)}`)}
+    ${accKpi('التزامات علينا',cur(m.payables_total||0),`مستحق الآن ${cur(m.payables_due||0)}`)}
+    ${accKpi('صافي الموقف',cur(net),'اللي لينا ناقص اللي علينا')}
+  </div>
+  <div class="kpi">
+    ${accKpi('أقساط مستحقة هذا الشهر',cur(m.due_month||0))}
+    ${accKpi('أقساط بانتظار تأكيد المدير',cur(m.pending||0))}
+    ${accKpi('مرتبات الشهر',cur(m.payroll_net||0),`غير مصروف ${cur(m.payroll_unpaid||0)}`)}
+    ${accKpi('الشهر',(ACC.period||''),`تاريخ اليوم ${ACC.today||''}`)}
+  </div>
+  ${accCan('confirm')?`<div class="card"><b>تأكيد الأقساط المستلمة (${num(pend.length)})</b>
+    <div class="muted" style="margin:4px 0 8px">المحاسب سجّل إن الفلوس وصلت — التأكيد النهائي بيدك.</div>
+    ${pend.length?pend.map(i=>`<div class="nrow" style="display:block">
+      <div><b>${e(i.code)} — ${e(i.client_name||'')}</b> <span class="muted">· القسط ${num(i.seq)} · ${e(i.unit||'')}</span></div>
+      <div style="margin:4px 0 8px"><b>${cur(i.amount)}</b> <span class="muted">· سجّله ${e(i.received_by||'')} · ${e(i.received_at||'')}</span></div>
+      <button class="sm" style="width:100%" onclick="accConfirm(${i.id})">تأكيد إن الفلوس وصلت</button></div>`).join('')
+    :'<div class="muted">مفيش أقساط بانتظار تأكيد.</div>'}</div>`:''}
+  <div class="card"><b>أقساط مستحقة خلال 30 يوم (${num(due.length)})</b>
+    ${due.length?due.map(i=>`<div class="nrow" style="display:block">
+      <div><b>${e(i.code)} — ${e(i.client_name||'')}</b> <span class="muted">· القسط ${num(i.seq)} · ${e(i.unit||'')}</span></div>
+      <div style="margin:4px 0 8px"><b>${cur(i.amount)}</b> <span class="muted">· استحقاق ${accD(i.due_date)}</span> ${i.overdue?'<span class="tag n">متأخر</span>':''}</div>
+      <button class="alt sm" style="width:100%" onclick="accReceive(${i.id})">تسجيل استلام</button></div>`).join('')
+    :'<div class="muted">مفيش أقساط مستحقة قريب.</div>'}</div>
+  <div class="card"><b>اختصارات</b><div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="alt" onclick="accGo('accsales')">سجل المبيعات</button>
+    <button class="alt" onclick="accGo('accpay')">التزامات علينا</button>
+    <button class="alt" onclick="accGo('accpayroll')">المرتبات</button>
+    <button class="alt" onclick="accGo('accaudit')">سجل التدقيق</button></div></div>`;
+}
+/* ---------- سجل المبيعات ---------- */
+function accSales(){
+  const nd=accNoData(); if(nd) return nd;
+  const rows=accRows(), pr=(D&&D.projects)||[], us=((D&&D.users)||[]).filter(u=>u.role==='sales'||u.role==='sales_manager');
+  return `<div class="card"><b>بيعة جديدة / رصيد افتتاحي</b>
+    <div class="muted" style="margin:4px 0 8px">البيعة الجديدة بتتولّد أقساطها تلقائيًا. الرصيد الافتتاحي للبيع القديم اللي قبل التطبيق: تكتب المدفوع، وعدد الأقساط اللي عدّت، والباقي بيتقسم على المدة.</div>
+    <div class="row"><select id="acKind"><option value="new">بيعة جديدة</option><option value="opening">رصيد افتتاحي (بيع قديم)</option></select>
+      <select id="acPr"><option value="">المشروع</option>${pr.map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}</select></div>
+    <div class="row"><input id="acUnit" placeholder="الوحدة / المحل"><input id="acName" placeholder="اسم العميل"></div>
+    <div class="row"><input id="acPh" placeholder="تليفون العميل" inputmode="tel"><input id="acPh2" placeholder="تليفون تاني (اختياري)" inputmode="tel"></div>
+    <div class="row"><input id="acTotal" type="number" placeholder="إجمالي القيمة"><input id="acPaid" type="number" placeholder="المدفوع / المقدم"></div>
+    <div class="row"><input id="acCnt" type="number" placeholder="إجمالي عدد الأقساط"><input id="acPassed" type="number" placeholder="عدّى منها (افتتاحي)"></div>
+    <div class="row"><select id="acPer"><option value="1">كل شهر</option><option value="3">كل 3 شهور</option><option value="6">كل 6 شهور</option><option value="12">كل سنة</option></select>
+      <input id="acFirst" type="date" title="تاريخ أول قسط متبقٍ"></div>
+    <div class="row"><select id="acSales"><option value="">مندوب البيع</option>${us.map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select></div>
+    <input id="acNote" placeholder="ملاحظات (اختياري)">
+    <button onclick="accSaveSale()">حفظ البيعة</button>
+    <div class="muted">المبلغ المتبقي بيتقسم بالتساوي على الأقساط، والكسر بيتحط في آخر قسط.</div></div>
+  <div class="card"><b>سجل المبيعات (${num(rows.length)})</b>
+   ${rows.length?`<div class="tw"><table style="min-width:760px"><tr><th>الكود</th><th>المشروع / الوحدة</th><th>العميل</th><th>التليفون</th><th>الإجمالي</th><th>الواصل</th><th>المتبقي</th><th>القسط الجاي</th><th></th></tr>
+   ${rows.map(s=>`<tr><td>${e(s.code)}${s.kind==='opening'?' <span class="tag w">افتتاحي</span>':''}</td>
+     <td>${e(s.project||'—')} · ${e(s.unit||'')}</td><td>${e(s.client_name)}</td>
+     <td><span class="dtl">${e(s.client_phone||'—')}</span>${s.client_phone2?`<br><span class="dtl">${e(s.client_phone2)}</span>`:''}</td>
+     <td>${cur(s.total)}</td><td>${cur(s.paid_total)}</td>
+     <td>${cur(s.remaining)}${s.overdue_n?` <span class="tag n">متأخر ${num(s.overdue_n)}</span>`:''}${s.pending_n?` <span class="tag w">بانتظار ${num(s.pending_n)}</span>`:''}</td>
+     <td>${s.next_due?`${e(s.next_due)}<br><span class="muted">${cur(s.next_amount)}</span>`:'—'}</td>
+     <td><button class="alt sm" onclick="accGo('accsale',${s.id})">تفاصيل</button></td></tr>`).join('')}</table></div>`
+   :'<div class="muted">مفيش مبيعات مسجّلة لسه.</div>'}</div>`;
+}
+function accSaveSale(){
+  const kind=val('acKind'), total=Number(ar2en(val('acTotal'))||0), paid=Number(ar2en(val('acPaid'))||0);
+  const cnt=Number(ar2en(val('acCnt'))||0), passed=Number(ar2en(val('acPassed'))||0);
+  if(!val('acName').trim()){ flash('اكتب اسم العميل',true); return; }
+  if(total<=0){ flash('اكتب إجمالي قيمة الوحدة',true); return; }
+  accCall('aman_acc_sale_save',{p_id:null,p_kind:kind,p_project_id:Number(val('acPr'))||null,p_unit:val('acUnit'),
+    p_client_id:null,p_client_name:val('acName'),p_phone:val('acPh'),p_phone2:val('acPh2'),
+    p_total:total,p_paid_upfront:paid,p_installments_total:cnt,p_installments_passed:passed,
+    p_period_months:Number(val('acPer'))||1,p_first_due:val('acFirst')||null,
+    p_sales_id:Number(val('acSales'))||null,p_note:val('acNote')},'تم تسجيل البيعة');
+}
+/* ---------- تفاصيل بيعة ---------- */
+function accSaleDetail(){
+  const nd=accNoData(); if(nd) return nd;
+  const s=accRows().find(x=>x.id===ACCSALE);
+  if(!s) return '<div class="card"><b>البيعة مش موجودة</b><div class="muted">ارجع لسجل المبيعات واختار بيعة.</div><button class="alt" onclick="accGo(\'accsales\')">رجوع</button></div>';
+  const inst=(ACC&&ACC.all_installments)||[];
+  return `<div class="card"><b>${e(s.code)} — ${e(s.client_name)}</b>
+    <div class="muted" style="margin-top:4px">${e(s.project||'')} · ${e(s.unit||'')} · ${s.kind==='opening'?'رصيد افتتاحي':'بيعة جديدة'}</div>
+    <div class="kpi" style="margin-top:10px">
+      ${accKpi('إجمالي القيمة',cur(s.total))}${accKpi('الواصل',cur(s.paid_total))}
+      ${accKpi('المتبقي',cur(s.remaining))}${accKpi('الأقساط',`${num(s.passed)}/${num(s.installments_total)}`)}</div>
+    <div class="muted">تليفون: <span class="dtl">${e(s.client_phone||'—')}</span>${s.client_phone2?` · <span class="dtl">${e(s.client_phone2)}</span>`:''}${s.sales?` · مندوب: ${e(s.sales)}`:''}</div>
+    ${s.note?`<div class="note" style="margin-top:8px">${e(s.note)}</div>`:''}
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="accGo('accsales')">رجوع للسجل</button></div></div>
+  <div class="card"><b>الأقساط</b>
+    ${inst.length?`<div class="tw"><table><tr><th>#</th><th>الاستحقاق</th><th>المبلغ</th><th>الحالة</th><th>سجّله</th><th></th></tr>
+    ${inst.map(i=>`<tr><td>${num(i.seq)}</td><td>${e(i.due_date)}${i.overdue?' <span class="tag n">متأخر</span>':''}</td><td>${cur(i.amount)}</td>
+      <td>${accStTag(i.status)}</td><td>${e(i.received_by||'—')}</td>
+      <td>${i.status==='due'?`<button class="alt sm" onclick="accReceive(${i.id})">تسجيل استلام</button>`:''}${(i.status==='pending'&&accCan('confirm'))?`<button class="sm" onclick="accConfirm(${i.id})">تأكيد</button>`:''}</td></tr>`).join('')}</table></div>`
+    :'<div class="muted">مفيش أقساط على البيعة دي.</div>'}</div>`;
+}
+/* ---------- التزامات علينا ---------- */
+function accPayables(){
+  const nd=accNoData(); if(nd) return nd;
+  const rows=accPayList();
+  const tot=rows.reduce((a,x)=>a+Number(x.remaining||0),0);
+  return `<div class="kpi">${accKpi('إجمالي المتبقي علينا',cur(tot),`${num(rows.length)} التزام`)}
+    ${accKpi('مستحق خلال الشهر',cur(rows.filter(x=>x.days<=30&&x.remaining>0).reduce((a,x)=>a+Number(x.remaining||0),0)))}</div>
+  <div class="card"><b>التزام جديد</b>
+    <div class="row"><input id="apTitle" placeholder="اسم الالتزام (مثال: قسط أرض)"><input id="apCp" placeholder="الجهة / الطرف التاني"></div>
+    <div class="row"><input id="apCat" placeholder="النوع (أرض، مقاولات، تشغيل)"><input id="apAmt" type="number" placeholder="القيمة"></div>
+    <div class="row"><input id="apDue" type="date" title="تاريخ الاستحقاق"></div>
+    <input id="apCov" placeholder="هنغطيه إزاي؟ (من تحصيل إيه)">
+    <input id="apNote" placeholder="ملاحظات (اختياري)">
+    <button onclick="accSavePayable()">حفظ الالتزام</button></div>
+  <div class="card"><b>التزامات علينا</b>
+   ${rows.length?`<div class="tw"><table style="min-width:720px"><tr><th>الالتزام</th><th>الجهة</th><th>القيمة</th><th>المسدَّد</th><th>المتبقي</th><th>الاستحقاق</th><th>التغطية</th><th></th></tr>
+   ${rows.map(p=>`<tr><td>${e(p.title)}</td><td>${e(p.counterparty||'—')}</td><td>${cur(p.amount)}</td><td>${cur(p.paid)}</td>
+     <td>${cur(p.remaining)}</td><td>${e(p.due_date)}${p.overdue?' <span class="tag n">متأخر</span>':''}${p.status==='closed'?' <span class="tag">مسدّد</span>':''}</td>
+     <td class="muted">${e(p.coverage||'—')}</td>
+     <td>${p.remaining>0?`<button class="alt sm" onclick="accPayPayable(${p.id})">تسجيل سداد</button>`:''}</td></tr>`).join('')}</table></div>`
+   :'<div class="muted">مفيش التزامات مسجّلة.</div>'}</div>`;
+}
+function accSavePayable(){
+  if(!val('apTitle').trim()){ flash('اكتب اسم الالتزام',true); return; }
+  if(!(Number(ar2en(val('apAmt'))||0)>0)){ flash('اكتب قيمة الالتزام',true); return; }
+  if(!val('apDue')){ flash('اكتب تاريخ الاستحقاق',true); return; }
+  accCall('aman_acc_payable_save',{p_id:null,p_title:val('apTitle'),p_counterparty:val('apCp'),p_category:val('apCat'),
+    p_amount:Number(ar2en(val('apAmt'))),p_due_date:val('apDue'),p_coverage_note:val('apCov'),p_note:val('apNote')},'تم تسجيل الالتزام');
+}
+function accPayPayable(id){
+  const p=accPayList().find(x=>x.id===id); if(!p) return;
+  const v=prompt('مبلغ السداد (المتبقي '+num(p.remaining)+' ج.م)');
+  if(v===null) return; const amt=Number(ar2en(v)||0);
+  if(!(amt>0)){ flash('مبلغ غير صحيح',true); return; }
+  accCall('aman_acc_payable_pay',{p_id:id,p_amount:amt,p_paid_at:null,p_note:'سداد من شاشة المحاسب'},'تم تسجيل السداد');
+}
+/* ---------- المرتبات ---------- */
+function accPayroll(){
+  const nd=accNoData(); if(nd) return nd;
+  const sal=accSalaries(), emps=(ACC&&ACC.employees)||[], rows=accPayrollRows(), deds=accDeds();
+  const byUser={}; sal.forEach(s=>byUser[s.user_id]=s);
+  return `<div class="card"><b>مرتبات الموظفين</b>
+   <div class="muted" style="margin:4px 0 8px">المرتب بيتحدد يدوي لكل موظف حسب درجته. أي تعديل بيتسجل في سجل التدقيق.</div>
+   <div class="tw"><table style="min-width:640px"><tr><th>الموظف</th><th>الوظيفة</th><th>الدرجة</th><th>المرتب</th><th></th></tr>
+   ${emps.map(u=>{ const s=byUser[u.id]||{}; return `<tr><td>${e(u.name)}</td><td>${e(accRole(u.role))}</td>
+     <td><input id="gr${u.id}" value="${e(s.grade||'')}" placeholder="الدرجة" style="max-width:120px"></td>
+     <td><input id="bs${u.id}" type="number" value="${s.base!=null?Number(s.base):''}" placeholder="0" style="max-width:130px"></td>
+     <td><button class="alt sm" onclick="accSaveSalary(${u.id})">حفظ</button></td></tr>`; }).join('')}</table></div></div>
+  <div class="card"><b>مسير الشهر ${e(ACC.period||'')}</b>
+   <div class="row" style="margin:6px 0"><button onclick="accBuildPayroll()">بناء / تحديث المسير</button>
+     <span class="muted">التأخير بيتحسب من الحضور على موعد بداية العمل، والخصومات المقررة بتتنفّذ هنا.</span></div>
+   ${rows.length?`<div class="tw"><table style="min-width:700px"><tr><th>الموظف</th><th>الأساسي</th><th>حضور</th><th>غياب</th><th>تأخير (د)</th><th>خصم التأخير</th><th>خصومات مقررة</th><th>الصافي</th><th>الحالة</th><th></th></tr>
+   ${rows.map(y=>`<tr><td>${e(y.name)}</td><td>${cur(y.base)}</td><td>${num(y.days_present)}</td><td>${num(y.days_absent)}</td>
+     <td>${num(y.late_min)}</td><td>${cur(y.late_deduction)}</td><td>${cur(y.deductions_total)}</td>
+     <td><b>${cur(y.net)}</b></td><td>${accPayTag(y.status)}</td>
+     <td>${y.status==='draft'?`<button class="alt sm" onclick="accPayrollAdjust(${y.id})">تعديل</button>`:''}${(y.status==='draft'&&accCan('payroll_approve'))?`<button class="sm" onclick="accPayrollSet(${y.id},'approved')">اعتماد</button>`:''}${(y.status==='approved'&&accCan('pay'))?`<button class="sm" onclick="accPayrollSet(${y.id},'paid')">صرف</button>`:''}</td></tr>`).join('')}</table></div>`
+   :'<div class="muted">المسير لسه ما اتبناش. دوس «بناء / تحديث المسير».</div>'}</div>
+  <div class="card"><b>خصومات مقررة</b>
+   ${deds.length?`<div class="tw"><table><tr><th>الموظف</th><th>الشهر</th><th>المبلغ</th><th>السبب</th><th>القرار من</th><th>الحالة</th></tr>
+   ${deds.map(d=>`<tr><td>${e(d.name)}</td><td>${e(d.period)}</td><td>${cur(d.amount)}</td><td>${e(d.reason)}</td><td>${e(d.by||'—')}</td><td>${accPayTag(d.status)}</td></tr>`).join('')}</table></div>`
+   :'<div class="muted">مفيش خصومات.</div>'}</div>`;
+}
+function accSaveSalary(uid){
+  accCall('aman_acc_salary_save',{p_user_id:uid,p_grade:val('gr'+uid),p_base:Number(ar2en(val('bs'+uid))||0),
+    p_effective_from:null,p_active:true,p_note:'تحديث مرتب من شاشة المحاسب'},'تم حفظ المرتب');
+}
+function accBuildPayroll(){ accCall('aman_acc_payroll_build',{p_period:(ACC&&ACC.period)||''},'تم بناء المسير'); }
+function accPayrollSet(id,st){ accCall('aman_acc_payroll_set',{p_id:id,p_status:st},st==='approved'?'تم الاعتماد':'تم تسجيل الصرف'); }
+function accPayrollAdjust(id){
+  const y=accPayrollRows().find(x=>x.id===id); if(!y) return;
+  const v=prompt('قيمة التعديل بالجنيه (سالب للخصم، موجب للإضافة)');
+  if(v===null) return; const amt=Number(ar2en(v)||0);
+  const r=prompt('سبب التعديل (بيتسجل في سجل التدقيق)');
+  if(!r){ flash('لازم سبب للتعديل',true); return; }
+  accCall('aman_acc_payroll_adjust',{p_id:id,p_adjustment:amt,p_note:r},'تم تعديل المسير');
+}
+/* ---------- سجل التدقيق ---------- */
+function accAudit(){
+  const nd=accNoData(); if(nd) return nd;
+  const rows=(ACC&&ACC.audit)||[];
+  const lbl={create:'إنشاء',update:'تعديل',pay:'سداد',receive:'تسجيل استلام',confirm:'تأكيد',approve:'اعتماد',
+    adjust:'تعديل مسير',build:'بناء مسير',cancel:'إلغاء'};
+  const ent={sale:'بيعة',installment:'قسط',payable:'التزام',salary:'مرتب',deduction:'خصم',payroll:'مسير'};
+  return `<div class="card"><b>سجل التدقيق</b>
+   <div class="muted" style="margin:4px 0 8px">كل حركة في المحاسبة: مين عملها، إمتى، وإيه اللي اتغيّر. مفيش مسح ولا تعديل في السجل نفسه.</div>
+   ${rows.length?`<div class="tw"><table style="min-width:680px"><tr><th>الوقت</th><th>الموظف</th><th>العملية</th><th>على إيه</th><th>ملاحظة</th></tr>
+   ${rows.map(a=>`<tr><td><span class="dtl">${e(a.at)}</span></td><td>${e(a.user||'')}</td>
+     <td>${e(lbl[a.action]||a.action)}</td><td>${e(ent[a.entity]||a.entity)} ${a.entity_id?('#'+num(a.entity_id)):''}</td>
+     <td class="muted">${e(a.note||'')}</td></tr>`).join('')}</table></div>`
+   :'<div class="muted">السجل فاضي.</div>'}</div>`;
+}
+/* ---------- شاشة مدير المبيعات: الخصومات ---------- */
+function accDec(){
+  const nd=accNoData(); if(nd) return nd;
+  const emps=(ACC&&ACC.employees)||[], deds=accDeds();
+  return `<div class="card"><b>خصم على موظف</b>
+   <div class="muted" style="margin:4px 0 8px">الخصم تقديري بقرارك أو قرار المدير، وبيتبلّغ للمحاسب فورًا وينفّذه آخر الشهر.</div>
+   <div class="row"><select id="dcEmp"><option value="">الموظف</option>${emps.map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select>
+     <input id="dcPer" placeholder="الشهر 2026-12" value="${e((ACC&&ACC.period)||'')}"></div>
+   <div class="row"><input id="dcAmt" type="number" placeholder="قيمة الخصم"><input id="dcRsn" placeholder="السبب"></div>
+   <button onclick="accSaveDeduction()">تسجيل الخصم</button></div>
+  <div class="card"><b>الخصومات (${num(deds.length)})</b>
+   ${deds.length?`<div class="tw"><table><tr><th>الموظف</th><th>الشهر</th><th>المبلغ</th><th>السبب</th><th>القرار من</th><th>الحالة</th></tr>
+   ${deds.map(d=>`<tr><td>${e(d.name)}</td><td>${e(d.period)}</td><td>${cur(d.amount)}</td><td>${e(d.reason)}</td><td>${e(d.by||'—')}</td><td>${accPayTag(d.status)}</td></tr>`).join('')}</table></div>`
+   :'<div class="muted">مفيش خصومات مسجّلة.</div>'}</div>`;
+}
+function accSaveDeduction(){
+  if(!val('dcEmp')){ flash('اختار الموظف',true); return; }
+  if(!(Number(ar2en(val('dcAmt'))||0)>0)){ flash('اكتب قيمة الخصم',true); return; }
+  if(!val('dcRsn').trim()){ flash('اكتب سبب الخصم',true); return; }
+  accCall('aman_acc_deduction_save',{p_user_id:Number(val('dcEmp')),p_period:val('dcPer'),
+    p_amount:Number(ar2en(val('dcAmt'))),p_reason:val('dcRsn')},'تم تسجيل الخصم');
+}
+/* ---------- أفعال الأقساط ---------- */
+function accReceive(id){
+  const n=prompt('ملاحظة استلام (اختياري) — مثال: تحويل بنكي / كاش');
+  accCall('aman_acc_installment_receive',{p_id:id,p_note:n||''},'تم تسجيل الاستلام — بانتظار تأكيد المدير');
+}
+function accConfirm(id){ accCall('aman_acc_installment_confirm',{p_id:id},'تم تأكيد القسط'); }
 
 boot();
 </script>
