@@ -2229,13 +2229,26 @@ function pvBadge(){
   b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' · أرقام حقيقية من قاعدة أمان · من غير أي حساب موظف ومن غير أي كتابة · أي محاولة كتابة مرفوضة من السيرفر</span></div>';
   return b;
 }
+function pvLeadsCard(){
+  var L=PV.leads||[]; if(!L.length) return '<div class="card"><b>ليدز مساعد أمان</b><div class="muted" style="margin-top:4px">مفيش ليدز مسجلة لحد دلوقتي.</div></div>';
+  var st=function(x){ return x.follow_status==='done'?'تمت المتابعة':(x.follow_status==='pending'?'متابعة مفتوحة':'مفيش متابعة مسجلة'); };
+  var first=L[0], en=first.entries||[];
+  var rows=L.map(function(x){ return '<div class="nrow"><span class="dot" style="background:'+(x.follow_status==='done'?'#1f9d5b':'var(--gold)')+'"></span><div style="flex:1"><b>'+e(x.name||'بدون اسم')+'</b><div class="t">'+e(x.phone||'')+' · '+st(x)+(x.sales?' · '+e(x.sales):'')+'</div><div class="t">'+e(String(x.last||'').slice(0,70))+'</div></div><span class="t">'+(x.at?fmtDT(x.at):'')+'</span></div>'; }).join('');
+  var thread='<div style="border-top:1px solid #e7e7ef;margin-top:10px;padding-top:10px"><b>المحادثة المفتوحة: '+e(first.name||'')+'</b>'
+    +en.map(function(x){ var mine=x.who==='me'; return '<div style="margin:8px 0;text-align:'+(mine?'left':'right')+'"><div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;background:'+(mine?'var(--navy)':'#eef0f6')+';color:'+(mine?'#fff':'#12172b')+'">'+e(x.body||'(بدون نص)')+'</div><div class="t" style="font-size:11px">'+e(x.by||'')+(x.status?' · '+(x.status==='done'?'تم':'لسه'):'')+(x.at?' · '+fmtDT(x.at):'')+'</div></div>'; }).join('')
+    +'<div class="muted">حالة المتابعة: '+st(first)+(first.follow_at?' · '+fmtDT(first.follow_at):'')+'</div>'
+    +'<label>ملاحظة المتابعة</label><textarea rows="2" placeholder="مثال: كلمته وحدد معاد معاينة" disabled></textarea>'
+    +'<div class="row"><button class="ok" disabled>تمت المتابعة</button><button class="alt" disabled>لسه</button></div>'
+    +'<div class="muted" style="margin-top:6px">الأزرار معطّلة هنا لأن وضع المعاينة للقراءة فقط — السيلز بيسجلها من حسابه في التطبيق.</div></div>';
+  return '<div class="card"><b>ليدز مساعد أمان ('+num(L.length)+')</b><div class="muted" style="margin-top:4px">دي طلبات التواصل اللي مساعد أمان سجّلها — مفيش حساب للزائر، الاسم والتليفون ونص الطلب بس.</div>'+rows+thread+'</div>';
+}
 function pvPage(){
   var k=PV.k||{}, ps=PV.projects||[];
   var head='<div class="card"><b>شاشة '+pvName(PV.role)+'</b><div class="muted" style="margin-top:4px">معاينة للقراءة فقط — الأرقام من قاعدة أمان نفسها، ومن غير أي حساب موظف ومن غير أي كتابة.</div></div>';
   var units=pvKpi([['إجمالي الوحدات',num(k.units_total||0)],['متاح',num(k.units_available||0)],['محجوز',num(k.units_reserved||0)],['مباع',num(k.units_sold||0)],['قيمة الوحدات',pvMoney(k.units_value)]]);
   var plist='<div class="card"><b>المشاريع ('+num(k.projects||0)+')</b>'+(ps.length?'<table><tr><th>المشروع</th><th>القسم</th><th>وحدات متاحة</th><th>يبدأ من</th></tr>'+ps.map(function(p){ return '<tr><td>'+e(p.name||'')+'</td><td>'+e(p.section||'—')+'</td><td>'+num(p.available||0)+'</td><td>'+(p.price_from?pvMoney(p.price_from):'—')+'</td></tr>'; }).join('')+'</table>':'<div class="muted">مفيش مشاريع</div>')+'</div>';
   if(PV.role==='manager'){
-    return head+units+pvKpi([['العملاء',num(k.clients||0)],['عمليات البيع',num(k.deals||0)],['قيمة المبيعات',pvMoney(k.deals_value)],['مواعيد النهاردة',num(k.appts_today||0)]])+plist;
+    return head+units+pvKpi([['العملاء',num(k.clients||0)],['عمليات البيع',num(k.deals||0)],['قيمة المبيعات',pvMoney(k.deals_value)],['مواعيد النهاردة',num(k.appts_today||0)]])+pvLeadsCard()+plist;
   }
   if(PV.role==='sales'){
     return head+units+pvKpi([['مواعيد النهاردة',num(k.appts_today||0)],['عملاء الحساب','0']])
@@ -2254,7 +2267,7 @@ async function pvLoad(role){
   PV.role=role;
   try{
     var r=await api('aman_crm_preview_data',{p_token:PV.tok,p_role:role});
-    PV.acct=(r&&r.account)||null; PV.k=(r&&r.kpis)||{}; PV.projects=(r&&r.projects)||[]; PV.pub=(r&&r.public)||null;
+    PV.acct=(r&&r.account)||null; PV.k=(r&&r.kpis)||{}; PV.projects=(r&&r.projects)||[]; PV.pub=(r&&r.public)||null; PV.leads=(r&&r.leads)||[];
     view='dash'; msg=''; msgErr=false; render();
   }catch(err){ flash(err.message,true); }
 }
