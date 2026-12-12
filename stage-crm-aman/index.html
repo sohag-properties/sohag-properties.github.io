@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1540Z-live">
+<meta name="aman-build" content="20261212T1645Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2391,14 +2391,21 @@ function chatPage(r){
       : r==='broker'
       ? [['sales','سيلز']]
       : r==='client'
-      ? [['admins','إدارة الشركة']]
+      ? [['mysales','السيلز المسؤول عني']]
       : [['admins','المدير'],['managers','مدير المبيعات'],['broker','بروكر'],['all_brokers','كل البروكر']];
+    const cliSales=((CT&&CT.sales)||[]);
+    if(r==='client' && !cliSales.length){
+      return `<div class="card"><b>محادثة جديدة</b>
+        <div class="note" style="margin:8px 0">مفيش سيلز مسند ليك لحد دلوقتي — جاري تحويلك لأول سيلز متاح.</div>
+        <button onclick="autoAssignSales()">جرّب التحويل دلوقتي</button></div>`
+        +`<div class="card"><b>المحادثات</b>${rows.length?rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')"><div style="flex:1"><b>${e(x.title)}</b></div></div>`).join(''):'<p class="muted">مفيش محادثات</p>'}</div>`;
+    }
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
       <select id="ct" onchange="ctChange()">${kinds.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
       <div id="ctpw" style="display:none"><label id="ctpl">اختار</label><select id="ctp"></select></div>
       <button onclick="ctOpen()">فتح المحادثة</button>
-      <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':r==='client'?'محادثة خاصة مع إدارة الشركة.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
+      <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':r==='client'?'محادثة خاصة مع السيلز المسؤول عنك بس — مش مع الإدارة.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
     return picker+`<div class="card"><b>المحادثات</b>
       ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
         <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
@@ -2437,14 +2444,21 @@ function ctList(v){
   if(v==='broker') return T.brokers||[];
   if(v==='admins') return T.admins||[];
   if(v==='managers') return T.managers||[];
+  if(v==='mysales') return (T.sales||[]).slice(0,1);
   if(v==='accountants') return T.accountants||[];
   return [];
+}
+async function autoAssignSales(){
+  try{ const r=await api('aman_crm_client_assign_sales',{p_token:tok});
+    if(r&&r.ok){ flash('تم تحويلك لـ '+(r.name||'السيلز')); CT=await api('aman_crm_chat_targets',{p_token:tok}); TH=await api('aman_crm_threads',{p_token:tok}); render(); }
+    else flash((r&&r.msg)||'مفيش سيلز متاح دلوقتي',true);
+  }catch(e){ flash(e.message,true); }
 }
 function ctChange(){
   const el=$('#ct'); if(!el)return;
   const v=el.value, L=ctList(v), w=$('#ctpw');
   if(!L.length){ if(w)w.style.display='none'; return; }
-  const lbl=$('#ctpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':v==='sales'?'اختار السيلز':v==='managers'?'اختار مدير المبيعات':v==='accountants'?'اختار المحاسب':'اختار المدير';
+  const lbl=$('#ctpl'); if(lbl) lbl.textContent = v==='broker'?'اختار البروكر المسجل':v==='mysales'?'السيلز المسؤول عنك':v==='sales'?'اختار السيلز':v==='managers'?'اختار مدير المبيعات':v==='accountants'?'اختار المحاسب':'اختار المدير';
   $('#ctp').innerHTML=L.map(x=>`<option value="${x.id}">${e(x.name)}${x.office?' · '+e(x.office):''}</option>`).join('');
   if(w)w.style.display='block';
 }
