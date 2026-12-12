@@ -310,11 +310,17 @@ body.dark .sk .skl{background:linear-gradient(90deg,#1b2340 25%,#243055 37%,#1b2
 body.dark .welc-n{color:var(--gold2)}
 .welc-card p{font-size:14px;line-height:1.8;color:var(--ink);margin:0 0 18px}
 .welc-card button{background:var(--gold);color:#241a00;border:0;border-radius:10px;padding:11px 26px;font-weight:800;font-size:15px;cursor:pointer}
+
+/* كروت الأرقام: ارتفاع واحد في كل صف والرقم في سطر واحد (لوحة التحكم، ملف العميل، المحاسبة) */
+.kpi{grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.kpi div{display:flex;flex-direction:column;justify-content:flex-start;min-height:86px}
+.kpi b{white-space:nowrap;word-break:normal;overflow-wrap:normal;font-size:15.5px;letter-spacing:-.2px;max-width:100%}
+@media(max-width:430px){.kpi{grid-template-columns:1fr}.kpi div{min-height:78px}.kpi b{font-size:15px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0245Z-stage">
+<meta name="aman-build" content="20261212T0446Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
