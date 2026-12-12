@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T0013Z-live">
+<meta name="aman-build" content="20261213T0015Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -763,7 +763,7 @@ function salesCardPage(r){
       '<span><b>'+num(c.clients||0)+'</b> عميل مسجل</span>'+
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
-      '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span></div>'+
+      '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span><b>'+num(c.leads_total||0)+'</b> ليد في الوارد</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
     (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>حساب في التطبيق</th><th>حالة المتابعة</th></tr>'+
       cl.map(function(x){return '<tr><td>'+e(x.name||'')+'</td><td>'+e(x.phone||'')+'</td><td>'+(x.has_account?'أيوه':'لأ')+'</td><td>'+st(x)+'</td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
@@ -2267,6 +2267,7 @@ function pvLeadsCard(){
     +'<div class="muted">حالة المتابعة: '+st(first)+(first.follow_at?' · '+fmtDT(first.follow_at):'')+'</div>'
     +'<label>ملاحظة المتابعة</label><textarea rows="2" placeholder="مثال: كلمته وحدد معاد معاينة" disabled></textarea>'
     +'<div class="row"><button class="ok" disabled>تمت المتابعة</button><button class="alt" disabled>لسه</button></div>'
+    +'<div class="row" style="margin-top:8px"><button disabled>تحويل إلى عميل</button></div>'
     +'<div class="muted" style="margin-top:6px">الأزرار معطّلة هنا لأن وضع المعاينة للقراءة فقط — السيلز بيسجلها من حسابه في التطبيق.</div></div>';
   return '<div class="card"><b>ليدز مساعد أمان ('+num(L.length)+')</b><div class="muted" style="margin-top:4px">دي طلبات التواصل اللي مساعد أمان سجّلها — مفيش حساب للزائر، الاسم والتليفون ونص الطلب بس.</div>'+rows+thread+'</div>';
 }
@@ -2279,7 +2280,8 @@ function pvSalesCards(){
       +'<div class="t">'+e(x.phone||'')+(x.office?' · '+e(x.office):'')+'</div>'
       +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">'
       +'<span><b>'+num(x.clients||0)+'</b> عميل مسجل</span><span><b>'+num(x.accounts||0)+'</b> ليهم حساب في التطبيق</span>'
-      +'<span><b>'+num(x.conv_messages||0)+'</b> رسالة محادثة</span><span><b>'+num(x.follow_done||0)+'</b> متابعة مسجلة</span></div>'
+      +'<span><b>'+num(x.conv_messages||0)+'</b> رسالة محادثة</span><span><b>'+num(x.follow_done||0)+'</b> متابعة مسجلة</span>'
+      +'<span><b>'+num(x.leads_total||0)+'</b> ليد في الوارد</span><span><b>'+num(x.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'
       +(cl.length?'<table><tr><th>العميل</th><th>التليفون</th><th>حساب</th><th>المتابعة</th></tr>'+cl.map(function(c){return '<tr><td>'+e(c.name||'')+'</td><td>'+e(c.phone||'')+'</td><td>'+(c.has_account?'أيوه':'لأ')+'</td><td>'+st(c)+'</td></tr>';}).join('')+'</table>':'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')
       +(x.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(x.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')
       +'</div>';
@@ -2869,6 +2871,13 @@ async function leadOpen(id){
   render();
 }
 function leadBack(){ LCHAT=null; render(); }
+async function leadToClient(id){
+  try{
+    const r=await api('aman_crm_lead_to_client',{p_token:tok,p_lead_id:id});
+    flash((r&&r.message)||'تم', !(r&&r.ok));
+    await leadOpen(id);
+  }catch(err){ flash('مقدرتش أحوّله: '+((err&&err.message)||''),true); }
+}
 async function leadFollow(id,st){
   const n=val('lf');
   try{ await api('aman_crm_lead_follow',{p_token:tok,p_id:id,p_status:st,p_note:n||null}); }
@@ -2888,6 +2897,8 @@ function leadPage(){
     <label>ملاحظة المتابعة</label><textarea id="lf" rows="2" placeholder="مثال: كلمته وحدد معاد معاينة"></textarea>
     <div class="row"><button class="ok" onclick="leadFollow(${l.id},'done')">تمت المتابعة</button>
       <button class="alt" onclick="leadFollow(${l.id},'pending')">لسه</button></div>
+    <div class="row" style="margin-top:8px"><button onclick="leadToClient(${l.id})">تحويل إلى عميل</button></div>
+    ${l.client_id?'<div class="muted">الليد ده اتحول لعميل بالفعل.</div>':''}
     ${l.phone?`<a class="btn alt" href="tel:${e(l.phone)}" style="margin-top:8px">اتصال</a>`:''}
   </div>`;
 }
