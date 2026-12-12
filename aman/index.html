@@ -433,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1742Z-live">
+<meta name="aman-build" content="20261212T1750Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3167,6 +3167,7 @@ function pubComposerPage(){if(!canOpenPublisher())return '<div class="card">لو
 function pubSetProj(v){PUBKIT.proj=v||'';PUBKIT.grp='';PUBKIT.id='';const it=(PUBKIT.items||[]).find(x=>x.kind==='project'&&x.proj===PUBKIT.proj);if(v!=='__other'&&it){PUBKIT.grp='__proj';PUBKIT.id='project:'+it.id;}render();if(PUBKIT.id)setTimeout(function(){pubRenderAd();},0);}
 function pubSetGrp(v){PUBKIT.grp=v||'';PUBKIT.id='';if(v==='__proj'){const it=(PUBKIT.items||[]).find(x=>x.kind==='project'&&x.proj===PUBKIT.proj);if(it)PUBKIT.id='project:'+it.id;}render();if(PUBKIT.id)setTimeout(function(){pubRenderAd();},0);}
 
+function pubImage(src){return new Promise((resolve,reject)=>{const u=new URL(src,location.href);if(!['https:','http:'].includes(u.protocol)){reject(new Error('Invalid image URL'));return;}const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=reject;img.src=u.href;});}
 async function pubRenderAd(){const p=pubSelected(), c=document.getElementById('pub-canvas'), n=pubContact(), status=document.getElementById('pub-status');if(!p||!c||!n||!canOpenPublisher())return;
  const area=p.area?num(p.area)+' م²':'',feature=pubClean(p.feature)||'التفاصيل بالتواصل',specs=[area,pubClean(p.feature),'تقسيط ربع ونص سنوي'].filter(Boolean).join(' · ');
  document.getElementById('pub-text').value=pubCaption(p,pubVariant(PUBKIT.category));
