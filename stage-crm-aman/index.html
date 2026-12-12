@@ -398,7 +398,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1120Z-stage">
+<meta name="aman-build" content="20261212T1129Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2730,6 +2730,7 @@ function accDash(){
   const net=(Number(m.remaining||0)-Number(m.payables_total||0));
   return `<div class="kpi">
     ${accKpi('إجمالي المبيعات',cur(m.total_value||0),`الواصل ${cur((Number(m.total_value||0)-Number(m.remaining||0)))}`)}
+    ${accKpi('الإيراد',cur((Number(m.total_value||0)-Number(m.remaining||0))),'الواصل فعليًا من الدفتر')}
     ${accKpi('المستحق لينا (برة)',cur(m.remaining||0),`متأخرات ${cur(m.overdue||0)}`)}
     ${accKpi('التزامات علينا',cur(m.payables_total||0),`مستحق الآن ${cur(m.payables_due||0)}`)}
     ${accKpi('صافي الموقف',cur(net),'اللي لينا ناقص اللي علينا')}
