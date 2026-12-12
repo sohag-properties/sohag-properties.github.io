@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أمان للتطوير العقاري">
+<meta property="og:title" content="أمان للتطوير العقاري">
+<meta property="og:description" content="مشروعات سكنية وتجارية ووحدات وفرص استثمارية. التفاصيل والمساحات وخطة التقسيط داخل تطبيق أمان.">
+<meta property="og:image" content="https://sohag-properties.github.io/aman/og-aman.jpg">
+<meta property="og:image:secure_url" content="https://sohag-properties.github.io/aman/og-aman.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:url" content="https://sohag-properties.github.io/aman/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="أمان للتطوير العقاري">
+<meta name="twitter:description" content="مشروعات سكنية وتجارية ووحدات وفرص استثمارية. التفاصيل داخل تطبيق أمان.">
+<meta name="twitter:image" content="https://sohag-properties.github.io/aman/og-aman.jpg">
 <title>شركة أمان للتطوير العقاري</title>
 <style>
 *{box-sizing:border-box}
@@ -419,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1712Z-live">
+<meta name="aman-build" content="20261212T1726Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3068,15 +3082,35 @@ function gmChatPage(){
  if(!x)return `<div class="card"><div class="row" style="justify-content:space-between"><h3>محادثات الشركة</h3><button class="alt sm" onclick="gmChatExit()">رجوع</button></div><p class="muted">محادثاتك، محادثات الموظفين مع بعض ومع العملاء والبروكرات، وجروب العمل. فتح المحادثة لا يغيّر علامات القراءة.</p>${status}<button class="alt" onclick="gmChatRead({work:true})" ${GCHAT.busy?'disabled':''}>جروب العمل</button>${GCHAT.threads.map((t,i)=>`<div class="nrow"><div style="flex:1"><b>${e(t.a_name)} · ${e(t.b_name)}</b><div class="muted">${fmtDT(t.created_at)}</div></div><button class="alt sm" onclick="gmChatRead(GCHAT.threads[${i}])" ${GCHAT.busy?'disabled':''}>فتح</button></div>`).join('')}${GCHAT.nextThread?`<button class="alt" onclick="gmChatList(true)" ${GCHAT.busy?'disabled':''}>محادثات أقدم</button>`:''}</div>`;
  return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${x.work?'جروب العمل':e(x.a_name)+' · '+e(x.b_name)}</h3><button class="alt sm" onclick="gmChatList()" ${GCHAT.busy?'disabled':''}>قائمة المحادثات</button></div>${status}${GCHAT.nextMessage?`<button class="alt" onclick="gmChatRead(GCHAT.selected,true)" ${GCHAT.busy?'disabled':''}>رسائل أقدم</button>`:''}${GCHAT.messages.slice().reverse().map(m=>`<div class="nrow" style="display:block"><b>${e(m.from_name)}</b><div class="muted">${fmtDT(m.created_at)}</div><p>${e(m.body)}</p>${gmButtons('message',m.id,m.body)}</div>`).join('')||(!GCHAT.busy&&!GCHAT.error?'<p class="muted">مفيش رسائل.</p>':'')}</div>`;
 }
-let PUBKIT={category:'',id:'',template:1,categories:[],items:[],phone:'',error:'',busy:false,version:0}, PUB_MODEL=null;
+let PUBKIT={category:'',id:'',template:1,categories:[],items:[],phone:'',error:'',busy:false,version:0,mode:'text'}, PUB_MODEL=null;
 const pubContact=()=>{const n=waNum(PUBKIT.phone);return /^201[0125]\d{8}$/.test(n)?n:'';};
 function canOpenPublisher(){return D?.me?.role==='sales'||gmCanModerate();}
-function adLink(kind,id){const u=new URL('https://sohag-properties.github.io/aman/');u.searchParams.set('ad',kind+':'+id);return u.href;}
+function amanBuild(){try{return (document.querySelector('meta[name=aman-build]')?.content||'').trim()}catch(e){return ''}}
+function amanAppLink(){const u=new URL('https://sohag-properties.github.io/aman/');const b=amanBuild();if(b)u.searchParams.set('v',b);return u.href;}
+function adLink(kind,id){const u=new URL(amanAppLink());u.searchParams.set('ad',kind+':'+id);return u.href;}
 function adShare(kind,id,title,unitNo=null){if(!['project','unit','resell'].includes(kind)||!Number.isSafeInteger(Number(id))||Number(id)<1)return ''; if(unitNo!==null&&(!unitNo||String(unitNo).length>80))return '';
  const ad=new URL(adLink(kind,id));if(unitNo!==null)ad.searchParams.set('unit',unitNo);const l=ad.href,text=(title?title+'\n':'')+l;
  return `<div class="row" style="gap:7px;margin-top:8px" onclick="event.stopPropagation()"><a class="btn alt sm" rel="noopener noreferrer" target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">مشاركة واتساب</a><a class="btn alt sm" rel="noopener noreferrer" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(l)}">مشاركة فيسبوك</a></div>`;
 }
 function adUnitShare(project,no){return adShare('project',project,'وحدة '+String(no||''),String(no||''));}
+const PUB_FMT=4;
+function pubVKey(cat){return 'aman_pubv_'+(cat||'all');}
+function pubVariant(cat){try{const v=Number(localStorage.getItem(pubVKey(cat))||0);return ((v%PUB_FMT)+PUB_FMT)%PUB_FMT}catch(e){return 0}}
+function pubBump(cat){try{localStorage.setItem(pubVKey(cat),String((pubVariant(cat)+1)%PUB_FMT))}catch(e){}}
+function pubClean(t){const bad=/سنة|سنوات|سنين|مقدم|%|ج\.م|جنيه|سعر|السعر/;return String(t||'').split(/[·—\n]/).map(v=>v.split('.').map(q=>q.trim()).filter(q=>q&&!bad.test(q)).join(' ')).filter(Boolean).join(' · ')}
+function pubCaption(p,variant){
+ const v=((variant%PUB_FMT)+PUB_FMT)%PUB_FMT, cat=p.category_name||'عرض';
+ const app=amanAppLink(), wa='https://wa.me/'+pubContact(), ad=p.kind==='opps'?'':adLink(p.kind,p.id);
+ const specs=[p.area?num(p.area)+' م²':'',pubClean(p.feature)].filter(Boolean).join(' · ');
+ const pay='تقسيط ربع ونص سنوي.';
+ const lines=[
+  ['بتدور على '+cat+' في مكان حيوي؟','«'+p.title+'» — '+cat+'.',specs+'.',pay],
+  ['فرصة في «'+p.title+'» 🎯','مواصفات تستاهل تشوفها قبل غيرك.',specs+'.','تقسيط مرن ربع ونص سنوي.'],
+  ['مش كل '+cat+' بيبقى فرصة.','«'+p.title+'» — '+specs+'.','اعرف المتاح والمساحات من جوه التطبيق.'],
+  ['«'+p.title+'» في مكان حيوي.',specs+'.',pay]
+ ][v];
+ return [...lines.filter(Boolean),'التفاصيل عبر تطبيق أمان: '+app,'واتساب للتواصل: '+wa,...(ad?[ad]:[])].join('\n');
+}
 let PUB_DETAIL=null;
 async function adOpenFromUrl(){const q=new URL(location.href).searchParams.get('ad'),m=/^(project|unit|resell):(\d{1,14})$/.exec(q||'');if(!m)return false;
  view='adpublic';PUB_DETAIL=null;render();try{PUB_DETAIL=await api('aman_publishing_public_item',{p_kind:m[1],p_id:Number(m[2]),p_unit:new URL(location.href).searchParams.get('unit')})||false;}catch(e){PUB_DETAIL=false;}if(view==='adpublic')render();return true;
@@ -3095,25 +3129,26 @@ function pubComposerPage(){if(!canOpenPublisher())return '<div class="card">لو
  const p=pubSelected(), n=pubContact(), selects=PUBKIT.categories.map(x=>`<option value="${e(x.key)}" ${x.key===PUBKIT.category?'selected':''}>${e(x.name)}</option>`).join('');
  const opts=PUBKIT.items.map(x=>`<option value="${e(x.kind+':'+x.id)}" ${x.kind+':'+x.id===PUBKIT.id?'selected':''}>${e(x.title)}</option>`).join('');
  const empty=!PUBKIT.busy&&!PUBKIT.error&&!PUBKIT.categories.length;
- return `<div class="card"><h3>لوحة النشر</h3><p class="muted">جهز صورة ونص، والمشاركة بتبدأ لما تدوس الزر.</p>${PUBKIT.error?`<p class="msg err">${e(PUBKIT.error)}</p>`:''}${PUBKIT.busy?'<p class="muted">جاري التحميل…</p>':''}${empty?'<p class="muted">مفيش أقسام مسجلة في أمان.</p>':''}<label for="pub-cat">القسم</label><select id="pub-cat" onchange="pubComposerLoad(this.value)"><option value="">اختار القسم…</option>${selects}</select>${empty?'':'<label for="pub-item">المشروع أو الوحدة أو الإعلان</label><select id="pub-item" onchange="PUBKIT.id=this.value;render();pubRenderAd()"><option value="">اختار الإعلان…</option>'+opts+'</select>'}${PUBKIT.category&&!PUBKIT.busy&&!opts?'<p class="muted">مفيش عناصر متاحة في القسم ده.</p>':''}<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:10px">${[1,2,3,4,5].map(i=>`<button class="${PUBKIT.template===i?'':'alt'} sm" aria-pressed="${PUBKIT.template===i}" onclick="PUBKIT.template=${i};render();pubRenderAd()">نموذج ${i}</button>`).join('')}</div></div>${p?`<div class="card"><h3>معاينة الإعلان</h3><p id="pub-status" role="status">${n?'':'رقم واتساب الحساب مش بصيغة موبايل مصري سليمة.'}</p>${n?`<a class="btn alt sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${n}">واتساب للتواصل: <bdi>+${n}</bdi></a>`:''}<canvas id="pub-canvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:10px;margin-top:8px"></canvas><label for="pub-text">النص المصاحب</label><textarea id="pub-text" rows="6" readonly></textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button id="pub-export" onclick="pubDownload()" disabled>تنزيل الصورة</button><button class="alt" onclick="pubCopy()">نسخ النص</button><button id="pub-share" class="alt" onclick="pubShareImage()" disabled>مشاركة الصورة</button></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button onclick="pubShareText()">واتساب</button><button class="alt" onclick="pubShareFacebook()">فيسبوك</button></div>${p.kind==='opps'?'<p class="muted">الفرصة لا تظهر للزائر. رابط الإعلان هيفتح أمان.</p>':'<p class="muted">فيسبوك يفتح مشاركة الرابط. نزّل الصورة وانسخ النص لو عايز ترفعهم بنفسك.</p>'}</div>`:''}`;
+ return `<div class="card"><h3>لوحة النشر</h3><p class="muted">جهز صورة ونص، والمشاركة بتبدأ لما تدوس الزر.</p>${PUBKIT.error?`<p class="msg err">${e(PUBKIT.error)}</p>`:''}${PUBKIT.busy?'<p class="muted">جاري التحميل…</p>':''}${empty?'<p class="muted">مفيش أقسام مسجلة في أمان.</p>':''}<label for="pub-cat">القسم</label><select id="pub-cat" onchange="pubComposerLoad(this.value)"><option value="">اختار القسم…</option>${selects}</select>${empty?'':'<label for="pub-item">المشروع أو الوحدة أو الإعلان</label><select id="pub-item" onchange="PUBKIT.id=this.value;render();pubRenderAd()"><option value="">اختار الإعلان…</option>'+opts+'</select>'}${PUBKIT.category&&!PUBKIT.busy&&!opts?'<p class="muted">مفيش عناصر متاحة في القسم ده.</p>':''}<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:10px">${[1,2,3,4,5].map(i=>`<button class="${PUBKIT.template===i?'':'alt'} sm" aria-pressed="${PUBKIT.template===i}" onclick="PUBKIT.template=${i};render();pubRenderAd()">نموذج ${i}</button>`).join('')}</div></div>${p?`<div class="card"><h3>معاينة الإعلان</h3><p id="pub-status" role="status">${n?'':'رقم واتساب الحساب مش بصيغة موبايل مصري سليمة.'}</p>${n?`<a class="btn alt sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${n}">واتساب للتواصل: <bdi>+${n}</bdi></a>`:''}<canvas id="pub-canvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:10px;margin-top:8px"></canvas><label for="pub-text">النص المصاحب</label><textarea id="pub-text" rows="6" readonly></textarea><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="${PUBKIT.mode==='text'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='text'}" onclick="pubMode('text')">نص + لينك</button><button class="${PUBKIT.mode==='image'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='image'}" onclick="pubMode('image')">صورة + نص</button></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button id="pub-share" onclick="pubShare()">مشاركة واتساب</button><button class="alt" onclick="pubCopy()">نسخ النص</button><button id="pub-export" class="alt" onclick="pubDownload()" disabled>تنزيل الصورة</button></div><p class="muted" style="margin:8px 0 0">${PUBKIT.mode==='text'?'المشاركة بتطلع نص + لينك بس، من غير صورة مرفقة.':'المشاركة بتطلع الصورة مع النص.'} · <button class="alt sm" onclick="pubNextVariant()">صياغة تانية</button> صياغة ${pubVariant(PUBKIT.category)+1} من ${PUB_FMT}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="alt sm" onclick="pubShareFacebook()">فيسبوك</button></div>${p.kind==='opps'?'<p class="muted">الفرصة لا تظهر للزائر. رابط الإعلان هيفتح أمان.</p>':'<p class="muted">فيسبوك يفتح مشاركة الرابط. نزّل الصورة وانسخ النص لو عايز ترفعهم بنفسك.</p>'}</div>`:''}`;
 }
 function pubImage(src){return new Promise((resolve,reject)=>{const u=new URL(src,location.href);if(!['https:','http:'].includes(u.protocol)){reject(new Error('Invalid image URL'));return;}const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=reject;img.src=u.href;});}
 async function pubRenderAd(){const p=pubSelected(), c=document.getElementById('pub-canvas'), n=pubContact(), status=document.getElementById('pub-status');if(!p||!c||!n||!canOpenPublisher())return;
- const area=p.area?num(p.area)+' م²':'',link='https://wa.me/'+n;
- const cleanSpecs=t=>String(t||'').split('·').map(v=>v.trim()).filter(v=>v&&!/سنة|سنوات|سنين|تقسيط|مقدم|%/.test(v)).join(' · ');
- const feature=cleanSpecs(p.feature)||'التفاصيل بالتواصل',specs=[area,cleanSpecs(p.feature),'تقسيط ربع ونص سنوي'].filter(Boolean).join(' · ');
- document.getElementById('pub-text').value=[p.title+' — '+p.category_name,specs,'اعرف المساحات وخطة التقسيط من جوه تطبيق أمان: https://sohag-properties.github.io/aman/','أمان للتطوير العقاري','واتساب للتواصل مباشرة: '+link,...(p.kind==='opps'?[]:[adLink(p.kind,p.id)])].join('\n');
+ const area=p.area?num(p.area)+' م²':'',feature=pubClean(p.feature)||'التفاصيل بالتواصل',specs=[area,pubClean(p.feature),'تقسيط ربع ونص سنوي'].filter(Boolean).join(' · ');
+ document.getElementById('pub-text').value=pubCaption(p,pubVariant(PUBKIT.category));
  if(!p.img){status.textContent='مفيش صورة مسجلة للعنصر. أضف صورة مسموح بنشرها الأول.';return;}
- try{const [mod,art,logo]=await Promise.all([import('./ad-templates.js'),pubImage(p.img),pubImage('aman-logo.jpg')]);await document.fonts.ready;if(!c.isConnected||pubSelected()!==p)return;mod.drawAmanAd(c,{title:p.title,category:p.category_name,area:area||'',feature,specs,phone:'+'+n},PUBKIT.template,art,logo);document.getElementById('pub-export').disabled=false;document.getElementById('pub-share').disabled=!navigator.canShare;status.textContent='الصورة جاهزة. راجعها قبل المشاركة.';}
+ try{const [mod,art,logo]=await Promise.all([import('./ad-templates.js'),pubImage(p.img),pubImage('aman-logo.jpg')]);await document.fonts.ready;if(!c.isConnected||pubSelected()!==p)return;mod.drawAmanAd(c,{title:p.title,category:p.category_name,area:area||'',feature,specs,phone:'+'+n},PUBKIT.template,art,logo);document.getElementById('pub-export').disabled=false;const sh=document.getElementById('pub-share');if(sh)sh.disabled=false;status.textContent='الصورة جاهزة. راجعها قبل المشاركة.';}
  catch(err){if(c.isConnected)status.textContent='الصورة مش متاحة للتصدير. جرّب صورة معتمدة مرفوعة على أمان.';}
 }
-function pubDownload(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;c.toBlob(b=>{if(!b)return;const l=URL.createObjectURL(b),a=document.createElement('a');a.href=l;a.download='aman-'+PUBKIT.template+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(l),1200);},'image/png');}
+function pubDownload(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;pubBump(PUBKIT.category);c.toBlob(b=>{if(!b)return;const l=URL.createObjectURL(b),a=document.createElement('a');a.href=l;a.download='aman-'+PUBKIT.template+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(l),1200);},'image/png');}
 async function pubCopy(){const x=document.getElementById('pub-text');if(!x?.value)return;try{await navigator.clipboard.writeText(x.value);document.getElementById('pub-status').textContent='اتنسخ نص الإعلان.';}catch{x.select();}}
-async function pubShareImage(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return;const files=[new File([b],'aman.png',{type:'image/png'})];if(!navigator.canShare?.({files})){document.getElementById('pub-status').textContent='الموبايل ده مش بيدعم مشاركة الصورة من الصفحة. نزّلها وارفعها يدوي.';return;}
+async function pubShareImage(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;pubBump(PUBKIT.category);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return;const files=[new File([b],'aman.png',{type:'image/png'})];if(!navigator.canShare?.({files})){document.getElementById('pub-status').textContent='الموبايل ده مش بيدعم مشاركة الصورة من الصفحة. نزّلها وارفعها يدوي.';return;}
  try{await navigator.share({files,text:document.getElementById('pub-text').value});}catch(err){if(err.name!=='AbortError')document.getElementById('pub-status').textContent='المشاركة ما فتحتش. نزّل الصورة وارفعها يدوي.';}}
 
-function pubShareText(){const text=document.getElementById('pub-text')?.value;if(!text||!canOpenPublisher())return;window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');}
-function pubShareFacebook(){const p=pubSelected();if(!p||!pubContact()||!canOpenPublisher())return;const url=p.kind==='opps'?'https://sohag-properties.github.io/aman/':adLink(p.kind,p.id);window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener,noreferrer');}
+function pubMode(m){PUBKIT.mode=(m==='image'?'image':'text');render();}
+function pubNextVariant(){pubBump(PUBKIT.category);render();setTimeout(()=>pubRenderAd(),0);}
+async function pubShare(){if(!canOpenPublisher())return;if(PUBKIT.mode==='image'){await pubShareImage();}else{pubShareText();}}
+function pubShareText(){const text=document.getElementById('pub-text')?.value;if(!text||!canOpenPublisher())return;pubBump(PUBKIT.category);window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');}
+function pubShareFacebook(){const p=pubSelected();if(!p||!pubContact()||!canOpenPublisher())return;const url=p.kind==='opps'?amanAppLink():adLink(p.kind,p.id);window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener,noreferrer');}
 
 function isTopMgr(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
 function unitMgrRow(x){
