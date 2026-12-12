@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1643Z-live">
+<meta name="aman-build" content="20261212T1647Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -841,7 +841,7 @@ async function ownerToggle(key,hide){
 }
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
-function logout(){ amClose(); BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function logout(){ amClose(); gmChatExit(false); BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
   const kids=[...m.children], seq=[]; let c=0;
   for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
@@ -2561,6 +2561,7 @@ function copyReport(){
   catch(e){ flash('انسخه يدوي من النص',true); }
 }
 function chatPage(r){
+  if(gmCanModerate()&&GCHAT.active)return gmChatPage();
   const th=TH||{group:null,threads:[]};
   if(!CHAT){
     const g=th.group;
@@ -2599,7 +2600,7 @@ function chatPage(r){
       <div id="ctpw" style="display:none"><label id="ctpl">اختار</label><select id="ctp"></select></div>
       <button onclick="ctOpen()">فتح المحادثة</button>
       <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':r==='client'?'محادثة خاصة مع السيلز المسؤول عنك بس — مش مع الإدارة.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
-    return picker+`<div class="card"><b>المحادثات</b>
+    return (gmCanModerate()?'<div class="card"><button onclick="gmChatOpen()">محادثات الشركة</button></div>':'')+picker+`<div class="card"><b>المحادثات</b>
       ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
         <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
         <div style="flex:1"><b>${e(x.title)}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
@@ -3002,7 +3003,7 @@ async function gmApply(btn,kind,id,operation){
  try{await api('aman_gm_moderate',{p_token:tok,p_kind:kind,p_id:id,p_operation:operation,p_body:body});}
  catch(err){output.textContent=err.message;btn.disabled=false;return;}
  amClose();
- try{if(kind==='message'){await chatLoad();TH=await api('aman_crm_threads',{p_token:tok});render();}else{await refresh();flash(operation==='delete'?'اتحذفت الملاحظة':'اتحفظ التعديل');}}
+ try{if(kind==='message'&&GCHAT.active&&GCHAT.selected){await gmChatRead(GCHAT.selected);return;}if(kind==='message'){await chatLoad();TH=await api('aman_crm_threads',{p_token:tok});render();}else{await refresh();flash(operation==='delete'?'اتحذفت الملاحظة':'اتحفظ التعديل');}}
  catch(e){flash('العملية تمت. حدّث الصفحة عشان تشوف النتيجة.',true);}
 }
 async function gmSectionsLoad(){
@@ -3025,6 +3026,28 @@ async function gmSectionApply(btn,id,del){
  try{await api(del?'aman_gm_section_delete':'aman_gm_section_save',del?{p_token:tok,p_id:id}:{p_token:tok,p_id:id||null,p_name:val('gm-n'),p_key:null,p_sort:Number(val('gm-order'))||100,p_active:document.getElementById('gm-active').checked});}
  catch(e){output.textContent=e.message;btn.disabled=false;return;}
  amClose(); GM_SECTIONS=null;gmSectionsFetch();
+}
+let GCHAT={active:false,selected:null,threads:[],messages:[],nextThread:null,nextMessage:null,busy:false,error:'',version:0};
+function gmChatExit(redraw=true){GCHAT={active:false,selected:null,threads:[],messages:[],nextThread:null,nextMessage:null,busy:false,error:'',version:GCHAT.version+1};if(redraw)render();}
+function gmChatOpen(){if(!gmCanModerate())return;gmChatExit(false);GCHAT.active=true;gmChatList();}
+async function gmChatList(more=false){
+ if(!gmCanModerate()||GCHAT.busy)return;
+ const request=++GCHAT.version;GCHAT.busy=true;GCHAT.error='';GCHAT.selected=null;render();
+ try{const r=await api('aman_gm_chat_threads',{p_token:tok,p_before:more?GCHAT.nextThread:null});if(request!==GCHAT.version)return;GCHAT.threads=more?[...GCHAT.threads,...(r.threads||[])]:r.threads||[];GCHAT.nextThread=r.next;}
+ catch(e){if(request===GCHAT.version)GCHAT.error=e.message;}
+ finally{if(request===GCHAT.version){GCHAT.busy=false;render();}}
+}
+async function gmChatRead(x,more=false){
+ if(!gmCanModerate()||GCHAT.busy)return;
+ const request=++GCHAT.version;GCHAT.busy=true;GCHAT.error='';GCHAT.selected=x;if(!more){GCHAT.messages=[];GCHAT.nextMessage=null;}render();
+ try{const r=await api('aman_gm_chat_read',{p_token:tok,p_a:x.work?null:x.a,p_b:x.work?null:x.b,p_work:!!x.work,p_before:more?GCHAT.nextMessage:null});if(request!==GCHAT.version)return;GCHAT.messages=more?[...GCHAT.messages,...(r.messages||[])]:r.messages||[];GCHAT.nextMessage=r.next;}
+ catch(e){if(request===GCHAT.version)GCHAT.error=e.message;}
+ finally{if(request===GCHAT.version){GCHAT.busy=false;render();}}
+}
+function gmChatPage(){
+ const x=GCHAT.selected, status=GCHAT.error?`<p class="msg err" role="alert">${e(GCHAT.error)}</p>`:GCHAT.busy?'<p class="muted">جاري التحميل…</p>':'';
+ if(!x)return `<div class="card"><div class="row" style="justify-content:space-between"><h3>محادثات الشركة</h3><button class="alt sm" onclick="gmChatExit()">رجوع</button></div><p class="muted">محادثاتك، محادثات الموظفين مع بعض، وجروب العمل. فتح المحادثة لا يغيّر علامات القراءة.</p>${status}<button class="alt" onclick="gmChatRead({work:true})" ${GCHAT.busy?'disabled':''}>جروب العمل</button>${GCHAT.threads.map((t,i)=>`<div class="nrow"><div style="flex:1"><b>${e(t.a_name)} · ${e(t.b_name)}</b><div class="muted">${fmtDT(t.created_at)}</div></div><button class="alt sm" onclick="gmChatRead(GCHAT.threads[${i}])" ${GCHAT.busy?'disabled':''}>فتح</button></div>`).join('')}${GCHAT.nextThread?`<button class="alt" onclick="gmChatList(true)" ${GCHAT.busy?'disabled':''}>محادثات أقدم</button>`:''}</div>`;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${x.work?'جروب العمل':e(x.a_name)+' · '+e(x.b_name)}</h3><button class="alt sm" onclick="gmChatList()" ${GCHAT.busy?'disabled':''}>قائمة المحادثات</button></div>${status}${GCHAT.nextMessage?`<button class="alt" onclick="gmChatRead(GCHAT.selected,true)" ${GCHAT.busy?'disabled':''}>رسائل أقدم</button>`:''}${GCHAT.messages.slice().reverse().map(m=>`<div class="nrow" style="display:block"><b>${e(m.from_name)}</b><div class="muted">${fmtDT(m.created_at)}</div><p>${e(m.body)}</p>${gmButtons('message',m.id,m.body)}</div>`).join('')||(!GCHAT.busy&&!GCHAT.error?'<p class="muted">مفيش رسائل.</p>':'')}</div>`;
 }
 function isTopMgr(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
 function unitMgrRow(x){
