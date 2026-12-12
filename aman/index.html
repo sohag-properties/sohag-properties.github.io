@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2022Z-live">
+<meta name="aman-build" content="20261212T2026Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2202,15 +2202,36 @@ function gmDash(){
     + gmSec('التقارير والإدارة',rep);
 }
 /* ===== وضع المعاينة (قراءة فقط) — بيفتح بس لحساب عليه علامة معاينة، والكتابة مرفوضة من السيرفر ===== */
-var PV={on:false,tok:'',role:'manager',acct:null,asUser:null};
+var PV={on:false,tok:'',role:'manager',acct:null,k:null,projects:null,pub:null};
 var PV_ROLES=[['manager','مدير'],['sales','سيلز'],['broker','بروكر'],['client','عميل']];
 function pvName(r){ for(var i=0;i<PV_ROLES.length;i++){ if(PV_ROLES[i][0]===r) return PV_ROLES[i][1]; } return r; }
+function pvMoney(n){ return num(Number(n||0))+' ج.م'; }
+function pvKpi(list){ return '<div class="kpi">'+list.map(function(x){ return '<div><span class="muted">'+x[0]+'</span><b>'+x[1]+'</b></div>'; }).join('')+'</div>'; }
 function pvBadge(){
   var b='<div class="pvbar"><span class="pvtag">وضع المعاينة · قراءة فقط</span>';
   PV_ROLES.forEach(function(x){ b+='<button class="pvrole'+(PV.role===x[0]?' on':'')+'" onclick="pvSwitch(\''+x[0]+'\')">'+x[1]+'</button>'; });
   b+='<button class="pvx" onclick="pvExit()">خروج من المعاينة</button>';
-  b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' — البيانات من حساب حقيقي: '+((PV.asUser&&PV.asUser.name)||'الكتالوج العام')+' · أي محاولة كتابة مرفوضة من السيرفر</span></div>';
+  b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' · أرقام حقيقية من قاعدة أمان · من غير أي حساب موظف ومن غير أي كتابة · أي محاولة كتابة مرفوضة من السيرفر</span></div>';
   return b;
+}
+function pvPage(){
+  var k=PV.k||{}, ps=PV.projects||[];
+  var head='<div class="card"><b>شاشة '+pvName(PV.role)+'</b><div class="muted" style="margin-top:4px">معاينة للقراءة فقط — الأرقام من قاعدة أمان نفسها، ومن غير أي حساب موظف ومن غير أي كتابة.</div></div>';
+  var units=pvKpi([['إجمالي الوحدات',num(k.units_total||0)],['متاح',num(k.units_available||0)],['محجوز',num(k.units_reserved||0)],['مباع',num(k.units_sold||0)],['قيمة الوحدات',pvMoney(k.units_value)]]);
+  var plist='<div class="card"><b>المشاريع ('+num(k.projects||0)+')</b>'+(ps.length?'<table><tr><th>المشروع</th><th>القسم</th><th>وحدات متاحة</th><th>يبدأ من</th></tr>'+ps.map(function(p){ return '<tr><td>'+e(p.name||'')+'</td><td>'+e(p.section||'—')+'</td><td>'+num(p.available||0)+'</td><td>'+(p.price_from?pvMoney(p.price_from):'—')+'</td></tr>'; }).join('')+'</table>':'<div class="muted">مفيش مشاريع</div>')+'</div>';
+  if(PV.role==='manager'){
+    return head+units+pvKpi([['العملاء',num(k.clients||0)],['عمليات البيع',num(k.deals||0)],['قيمة المبيعات',pvMoney(k.deals_value)],['مواعيد النهاردة',num(k.appts_today||0)]])+plist;
+  }
+  if(PV.role==='sales'){
+    return head+units+pvKpi([['مواعيد النهاردة',num(k.appts_today||0)],['عملاء الحساب','0']])
+      +'<div class="card"><b>عملاء الحساب</b><div class="muted" style="margin-top:4px">حساب المعاينة مش مربوط بعملاء، وأرقام أي سيلز الشخصية مش بتظهر هنا — الشاشة دي بتوريك شكل دور السيلز بس.</div></div>'+plist;
+  }
+  if(PV.role==='broker'){
+    return head+units+'<div class="card"><b>دور البروكر</b><div class="muted" style="margin-top:4px">حساب المعاينة مش مربوط بوحدات ولا عمولات، فمفيش أرقام شخصية تخص بروكر هنا.</div></div>'+plist;
+  }
+  var pub=PV.pub||{}, pj=(pub.projects||[]);
+  return head+'<div class="card"><b>'+e(pub.company||'شركة أمان')+'</b><div class="muted">'+e(pub.tagline||'')+'</div><p style="margin:6px 0">'+e(pub.about||'')+'</p></div>'
+    +'<div class="card"><b>المشاريع المتاحة للعميل</b>'+(pj.length?'<table><tr><th>المشروع</th><th>الموقع</th><th>وحدات</th><th>الحالة</th></tr>'+pj.map(function(p){ return '<tr><td>'+e(p.name||'')+'</td><td>'+e(p.location||'')+'</td><td>'+num(p.units||0)+'</td><td>'+e(p.status||'')+'</td></tr>'; }).join('')+'</table>':'<div class="muted">مفيش مشاريع معلنة</div>')+'</div>';
 }
 async function enterPreview(role){ PV.on=true; PV.tok=tok; await pvLoad(role||'manager'); }
 async function pvSwitch(role){ if(!PV.on||role===PV.role) return; await pvLoad(role); }
@@ -2218,25 +2239,14 @@ async function pvLoad(role){
   PV.role=role;
   try{
     var r=await api('aman_crm_preview_data',{p_token:PV.tok,p_role:role});
-    var p=(r&&r.payload)||{}; PV.acct=(r&&r.account)||null; PV.asUser=(r&&r.as_user)||null;
-    if(role==='client'){
-      P=(p.public)||P||{company:'شركة أمان',projects:[]};
-      D={me:{id:(PV.acct?PV.acct.id:0),name:((PV.acct&&PV.acct.name)||'معاينة'),role:'client',preview:true},config:{},sections:[],projects:[],users:[],clients:[],deals:[],notes:[],reminders:[]};
-      view='public'; msg=''; msgErr=false; render(); return;
-    }
-    var d=p.data||{}; d.me=d.me||{}; d.me.role=(role==='manager'?'admin':role); d.me.preview=true; D=d;
-    ST=p.stats||null; U=p.units||null; UT=p.units_totals||null; AP=p.appts||null; BR=p.brokers||null;
-    OPP=p.opps||null; TH=p.threads||null; NB=p.notifs||null;
-    if(Array.isArray(p.sections)) SECTIONS=p.sections;
-    ATT_TODAY=((p.late_day&&p.late_day.rows)||[]);
-    if(p.acc) ACC=p.acc;
+    PV.acct=(r&&r.account)||null; PV.k=(r&&r.kpis)||{}; PV.projects=(r&&r.projects)||[]; PV.pub=(r&&r.public)||null;
     view='dash'; msg=''; msgErr=false; render();
   }catch(err){ flash(err.message,true); }
 }
 async function pvExit(){
   var t=PV.tok;
   try{ await api('aman_crm_logout',{p_token:t}); }catch(e){}
-  PV={on:false,tok:'',role:'manager',acct:null,asUser:null};
+  PV={on:false,tok:'',role:'manager',acct:null,k:null,projects:null,pub:null};
   tok=''; _st.del('aman_tok'); D=null; ST=null; U=null; UT=null; AP=null; BR=null; OPP=null; TH=null; NB=null; ATT_TODAY=null; ACC=null;
   try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
   VHIST=[]; view='login'; msg='اتقفلت جلسة المعاينة — سجّل دخول بحسابك العادي.'; msgErr=false; render();
@@ -3017,6 +3027,7 @@ function remWatch(){
   },60000);
 }
 function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
+  try{ if(PV&&PV.on){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
@@ -3026,7 +3037,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
     m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+(PV.on?pvBadge():'')+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${body()}</main>`+bottomBar();
+    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
