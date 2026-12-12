@@ -15,14 +15,19 @@ import sys
 LIVE = 'aman/index.html'
 
 
-def changed_files():
-    r = subprocess.run(['git', 'diff', '--name-only', 'origin/main...HEAD'],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        # لو أوريجين مش متاح، نقارن بالـ HEAD السابق بدل ما نعدّي على العميان
-        r = subprocess.run(['git', 'diff', '--name-only', 'HEAD~1...HEAD'],
-                           capture_output=True, text=True)
+def git(*args):
+    r = subprocess.run(('git',) + args, capture_output=True, text=True)
     return [x.strip() for x in r.stdout.splitlines() if x.strip()]
+
+
+def changed_files():
+    files = set()
+    # اللي هيتدفع فعلًا: كوميتات مش على origin/main
+    files.update(git('diff', '--name-only', 'origin/main...HEAD'))
+    # وكمان أي تعديل لسه متسجّلش في الوركينج تري
+    files.update(git('diff', '--name-only', 'HEAD'))
+    files.update(git('diff', '--cached', '--name-only', 'HEAD'))
+    return sorted(files)
 
 
 def main():
