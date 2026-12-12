@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1420Z-live">
+<meta name="aman-build" content="20261212T1425Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1189,7 +1189,7 @@ function geoPos(){ return new Promise((res,rej)=>{
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
 function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
-async function loadAttMe(){ try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; }
+async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'التتبع للسيلز بس'}; return; } try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
