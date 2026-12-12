@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1450Z-live">
+<meta name="aman-build" content="20261212T1500Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1520,7 +1520,7 @@ function clientProjectsPage(){
 function clientAccountsCard(){
   const acc=(CA&&CA.accounts)||[], links=(CA&&CA.links)||[];
   if(!acc.length && !links.length) return '';
-  return `<div class="card"><b>حسابات العملاء</b>
+  return `<div class="card"><b>حسابات الدخول (مش ربط الوحدات)</b>
    <div class="muted" style="margin-bottom:8px">العميل بيسجل من «سجّل كعميل» في صفحة الشركة، والمدير بيوافق ويربط الحساب بملف العميل عشان يشوف بياناته وأقساطه.</div>
    ${acc.map(a=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
      <b style="flex:1">${e(a.name)}</b><span class="muted">${e(a.username||'')} · ${e(a.phone||'')}</span>
@@ -1536,6 +1536,35 @@ function clientAccountsCard(){
 }
 async function instScan(){ const r=await call('aman_crm_installment_scan',{p_days:7}); if(r) flash(r.sent? ('اتبعت '+num(r.sent)+' تنبيه قسط'):'مفيش أقساط مستحقة في الـ٧ أيام الجاية'); }
 function linkClient(cid){ const s=$('#lnk'+cid); const v=s&&s.value?Number(s.value):null; call('aman_crm_client_link',{p_client_id:cid,p_user_id:v},'تم حفظ الربط'); }
+/* ===== ربط العميل بمشروع ووحدة ===== */
+function clUnits(cid){
+  const p=document.getElementById('cpj'+cid), u=document.getElementById('cun'+cid), box=document.getElementById('cpjn'+cid), uf=document.getElementById('cunf'+cid);
+  if(!p||!u) return;
+  if(p.value==='__new'){ if(box) box.style.display='block'; if(uf) uf.style.display='none'; u.innerHTML='<option value="">الوحدة…</option>'; return; }
+  if(box) box.style.display='none';
+  const list=((U&&U.units)||[]).filter(function(x){ return String(x.project_id)===String(p.value); });
+  u.innerHTML='<option value="">الوحدة…</option>'+list.map(function(x){ return '<option value="'+x.id+'">'+e(x.no||'')+(x.type?' · '+e(x.type):'')+(x.price?' · '+cur(x.price):'')+'</option>'; }).join('');
+  if(uf) uf.style.display='block';
+}
+async function clLink(cid){
+  const u=document.getElementById('cun'+cid); const uid=u&&u.value?Number(u.value):null;
+  if(!uid){ flash('اختار المشروع والوحدة الأول',true); return; }
+  await call('aman_crm_client_link_unit',{p_client_id:cid,p_unit_id:uid},'تم ربط العميل بالوحدة');
+}
+async function clNewProj(cid){
+  const i=document.getElementById('cpjn_in'+cid); const nm=i?String(i.value||'').trim():'';
+  if(!nm){ flash('اكتب اسم المشروع',true); return; }
+  const id=await quickProject(nm,null);
+  if(id){ await refresh(); render(); flash('اتضاف المشروع — اختاره من القايمة'); }
+}
+async function clNewUnit(cid){
+  const g=function(k){ const el=document.getElementById('cu_'+k+cid); return el?el.value:''; };
+  const p=document.getElementById('cpj'+cid); const pid=p&&p.value&&p.value!=='__new'?Number(p.value):null;
+  if(!pid){ flash('اختار المشروع الأول',true); return; }
+  if(!String(g('no')||'').trim()){ flash('اكتب رقم الوحدة',true); return; }
+  await call('aman_crm_unit_save',{p_id:null,p_project_id:pid,p_no:g('no'),p_kind:'primary',p_type:g('ty')||null,p_floor:g('fl')||null,p_area:Number(g('ar'))||null,p_price:Number(g('pr'))||null,p_status:'available'},'اتضافت الوحدة');
+  await refresh(); render();
+}
 
 function msgBox(){ return msg?`<div class="msg ${msgErr?'err':''}">${e(msg)}</div>`:''; }
 /* ===== الشاشات ===== */
@@ -1611,6 +1640,19 @@ function clientCard(c){
        ${ds.map(x=>`<tr><td>${e(x.project||'-')}</td><td>${e(x.unit||'-')}</td><td>${cur(x.price)}</td><td>${cur(x.paid)}</td><td>${cur(Number(x.price||0)-Number(x.paid||0))}</td><td>${cur(x.commission)}</td></tr>`).join('')}
        <tr><td colspan="2"><b>الإجمالي</b></td><td><b>${cur(pr)}</b></td><td><b>${cur(pd)}</b></td><td><b>${cur(pr-pd)}</b></td><td><b>${cur(cm)}</b></td></tr></table></div>`; })()}
    <div style="margin:6px 0">${missingChips(c)}</div>
+   ${(c.unit_no||c.project)?`<div class="row" style="margin:4px 0;gap:6px;flex-wrap:wrap"><span class="tag">${e(c.project||'بدون مشروع')}${c.unit_no?' · وحدة '+e(c.unit_no):''}</span>${c.unit_price?`<span class="tag w">${cur(c.unit_price)}</span>`:''}</div>`:''}
+   ${canEdit?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap">
+     <select id="cpj${c.id}" style="flex:1;min-width:130px;margin:0" onchange="clUnits(${c.id})">
+       <option value="">المشروع…</option>${(D.projects||[]).map(pp=>`<option value="${pp.id}" ${String(c.project_id)===String(pp.id)?'selected':''}>${e(pp.name)}</option>`).join('')}
+       <option value="__new">➕ مشروع جديد…</option></select>
+     <select id="cun${c.id}" style="flex:1;min-width:130px;margin:0"><option value="">الوحدة…</option></select>
+     <button class="sm" onclick="clLink(${c.id})">ربط</button></div>
+   <div id="cpjn${c.id}" style="display:none;margin:4px 0"><input id="cpjn_in${c.id}" placeholder="اسم المشروع/المول الجديد"><button class="alt sm" onclick="clNewProj(${c.id})">إضافة المشروع</button></div>
+   <div id="cunf${c.id}" style="display:none;margin:4px 0">
+     <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_no${c.id}" placeholder="رقم الوحدة"><input id="cu_ty${c.id}" placeholder="النوع"></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_fl${c.id}" placeholder="الدور"><input id="cu_ar${c.id}" placeholder="المساحة م²" inputmode="decimal"></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_pr${c.id}" placeholder="سعر المتر" inputmode="decimal"><button class="alt sm" onclick="clNewUnit(${c.id})">إضافة الوحدة</button></div>
+   </div>`:''}
    <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:${e(phone)}">اتصال</a><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/2${e(phone.replace(/^0/,''))}">واتساب</a>`:''}
    ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
      <option value="">تقييم الجدية…</option>
@@ -1870,7 +1912,7 @@ function body(){
      ${!seeP?`<div class="note" style="margin-bottom:12px">الأسعار مش ظاهرة — السعر بيتم بالتواصل مع السيلز.</div>`:''}
      <div class="ugrid">${all.map(x=>`<div class="unit">
         ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
-        <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
+        <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${(()=>{const cc=((D&&D.clients)||[]).filter(function(cc){return String(cc.unit_id)===String(x.id);})[0]; return cc?' · عميل: '+e(cc.name):'';})()}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         ${canEdit?`<div class="row" style="margin-top:8px">${isMgr?'':`<select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>`}
