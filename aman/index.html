@@ -313,7 +313,7 @@ body.dropopen #dropmenu{display:grid}
 body.dropopen{position:fixed;left:0;right:0;width:100%;overflow:hidden;touch-action:none}
 html.dropopen,html.navopen{overflow:hidden;overscroll-behavior:none}
 
-.nrow .nndel{background:transparent;color:#b3261e;border:1px solid rgba(179,38,30,.35);border-radius:9px;width:28px;height:28px;padding:0;font-size:16px;line-height:1;flex:0 0 28px;align-self:center}
+.nrow .nndel{background:transparent;color:#8a8f9c;border:0;border-radius:9px;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
 .ambody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:start;margin-bottom:12px;padding-inline-end:2px}
 .amfoot{flex:0 0 auto}
 /* ===== سكيليتون التحميل: مفيش شاشة بيضا ===== */
@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1430Z-live">
+<meta name="aman-build" content="20261212T1445Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2040,9 +2040,9 @@ function notifsPage(r){
   return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>الإشعارات</b>${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
-      <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
+      <div style="flex:1"><b>${e(fmtNums(ntxt(n.title)))}</b>${n.body?`<div class="bd">${e(fmtNums(ntxt(n.body)))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
-      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">×</button>
+      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
@@ -2052,7 +2052,7 @@ function notifDelAll(){ amModal('<h3>حذف كل الإشعارات</h3><p>كل 
 async function notifDelDo(ids){ try{ const r=await api('aman_crm_notif_del',{p_token:tok,p_ids:ids}); flash('اتحذف '+num(r||0)+' إشعار'); await notifRefresh(); }catch(err){ flash(err.message||'مقدرناش نحذف',true); } }
 function notifOpen(id,route){
   markNotif(id);
-  if(!route) return;
+  if(!route){ flash('الإشعار ده مش مربوط بشاشة في التطبيق — مفيش مصدر يتفتح',true); return; }
   setTimeout(function(){ routeOpen(route); }, 350);
 }
 /* الراوت: projects/12 · chat/u14 · chat/work · clients/7 · resell/requests · resellpub · appts · missions/3 · notifs */
@@ -2068,9 +2068,12 @@ function routeOpen(r){
     if(head==='appts'){ go('appts'); return; }
     if(head==='missions'){ go(D&&D.me&&D.me.role==='sales'?'myatt':'att'); return; }
     if(head==='stats'){ go('stats'); return; }
+    if(head==='accsales'||head==='acc'||head==='installment'||head==='sale'){ go('accsales'); return; }
+    if(head==='notifs'){ go('notifs'); return; }
     go('notifs');
   }catch(e){ flash('مش قادر أفتح القسم ده',true); }
 }
+function fmtNums(t){ try{ return String(t==null?'':t).replace(/(\d{4,})(?:\.(\d+))?/g,function(m,ip,dp){ const g=ip.replace(/\B(?=(\d{3})+(?!\d))/g,','); return dp? g+'.'+dp : g; }); }catch(e){ return t; } }
 function ntChange(){
   const k=$('#ntk'); if(!k)return;
   const v=k.value, L=ctList(v), w=$('#ntpw');
