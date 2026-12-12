@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2105Z-live">
+<meta name="aman-build" content="20261212T2115Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3611,15 +3611,15 @@ function accPayroll(){
      <td><input id="gr${u.id}" value="${e(s.grade||'')}" placeholder="الدرجة" style="max-width:120px"></td>
      <td><input id="bs${u.id}" type="number" value="${s.base!=null?Number(s.base):''}" placeholder="0" style="max-width:130px"></td>
      <td><button class="alt sm" onclick="accSaveSalary(${u.id})">حفظ</button></td></tr>`; }).join('')}</table></div></div>
-  <div class="card"><b>مسير الشهر ${e(ACC.period||'')}</b>
-   <div class="row" style="margin:6px 0"><button onclick="accBuildPayroll()">بناء / تحديث المسير</button>
+  <div class="card"><b>كشف مرتبات الشهر ${e(ACC.period||'')}</b>
+   <div class="row" style="margin:6px 0"><button onclick="accBuildPayroll()">جهّز أو حدّث كشف المرتبات</button>
      <span class="muted">التأخير بيتحسب من الحضور على موعد بداية العمل، والخصومات المقررة بتتنفّذ هنا.</span></div>
    ${rows.length?`<div class="tw"><table style="min-width:700px"><tr><th>الموظف</th><th>الأساسي</th><th>حضور</th><th>غياب</th><th>تأخير (د)</th><th>خصم التأخير</th><th>خصومات مقررة</th><th>الصافي</th><th>الحالة</th><th></th></tr>
    ${rows.map(y=>`<tr><td>${e(y.name)}</td><td>${cur(y.base)}</td><td>${num(y.days_present)}</td><td>${num(y.days_absent)}</td>
      <td>${num(y.late_min)}</td><td>${cur(y.late_deduction)}</td><td>${cur(y.deductions_total)}</td>
      <td><b>${cur(y.net)}</b></td><td>${accPayTag(y.status)}</td>
      <td>${y.status==='draft'?`<button class="alt sm" onclick="accPayrollAdjust(${y.id})">تعديل</button>`:''}${(y.status==='draft'&&accCan('payroll_approve'))?`<button class="sm" onclick="accPayrollSet(${y.id},'approved')">اعتماد</button>`:''}${(y.status==='approved'&&accCan('pay'))?`<button class="sm" onclick="accPayrollSet(${y.id},'paid')">صرف</button>`:''}</td></tr>`).join('')}</table></div>`
-   :'<div class="muted">المسير لسه ما اتبناش. دوس «بناء / تحديث المسير».</div>'}</div>
+   :'<div class="muted">كشف المرتبات لسه ما اتعملش. دوس «جهّز أو حدّث كشف المرتبات».</div>'}</div>
   <div class="card"><b>خصومات مقررة</b>
    ${deds.length?`<div class="tw"><table><tr><th>الموظف</th><th>الشهر</th><th>المبلغ</th><th>السبب</th><th>القرار من</th><th>الحالة</th></tr>
    ${deds.map(d=>`<tr><td>${e(d.name)}</td><td>${e(d.period)}</td><td>${cur(d.amount)}</td><td>${e(d.reason)}</td><td>${e(d.by||'—')}</td><td>${accPayTag(d.status)}</td></tr>`).join('')}</table></div>`
