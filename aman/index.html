@@ -68,6 +68,7 @@ body.dark b,body.dark strong{color:#eef1fb}
 body.dark #ucalc,body.dark #ucalc b,body.dark #ucalc span{color:#eef1fb}
 .amov{position:fixed;inset:0;z-index:9998;background:rgba(6,10,25,.62);display:flex;align-items:center;justify-content:center;padding:22px}
 .amcard{background:var(--card);color:var(--ink);border-radius:18px;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);padding:22px 20px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;max-height:86vh;overflow:hidden}
+.owner-pw-label{display:block;text-align:start;margin:8px 0 4px}.owner-login-status{padding:10px 12px;margin:10px 0;border-radius:9px;text-align:start;font-size:14px;line-height:1.5;font-weight:700}.owner-login-status:empty{display:none}.owner-login-status[data-tone=error]{background:#ffe5e5;color:#731923}.owner-login-status[data-tone=progress]{background:#e5edff;color:#17294f}.owner-login-status[data-tone=ok]{background:#e1f5e7;color:#195e31}
 .amcard h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
 .amcard p{margin:0 0 18px;font-size:13.5px;line-height:1.85;color:var(--mut)}
 .amrow{display:flex;gap:10px;justify-content:center}
@@ -418,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1615Z-live">
+<meta name="aman-build" content="20261212T1619Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -750,35 +751,61 @@ document.addEventListener('touchend',ownerPressEnd,true);
 document.addEventListener('touchcancel',ownerPressEnd,true);
 document.addEventListener('mouseup',ownerPressEnd,true);
 function ownerAsk(){
+  if(document.querySelector('#ammodal [data-owner-login]')) return;
   if(OWNER_TOK){ ownerPanel(); return; }
   amModal('<h3>لوحة المالك</h3><p>اكتب باسورد اللوحة (مش باسورد الأدمن).</p>'+
-    '<input id="opw" type="password" autocomplete="off" placeholder="باسورد اللوحة" style="margin-bottom:14px">'+
-    '<div class="amrow"><button onclick="ownerLogin()">دخول اللوحة</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+    '<form data-owner-login onsubmit="event.preventDefault();ownerLogin(this)">'+
+    '<label for="opw" class="owner-pw-label">باسورد اللوحة</label>'+
+    '<input id="opw" type="password" autocomplete="current-password" aria-describedby="owner-login-status" placeholder="باسورد اللوحة">'+
+    '<div id="owner-login-status" class="owner-login-status" role="status" aria-live="polite" aria-atomic="true"></div>'+
+    '<div class="amrow"><button type="submit">دخول اللوحة</button><button class="alt" type="button" onclick="amClose()">إلغاء</button></div></form>');
   setTimeout(function(){ const i=document.getElementById('opw'); if(i) i.focus(); },150);
 }
-async function ownerLogin(){
-  const el=document.getElementById('opw'); const pw=el?el.value:'';
-  if(!pw){ flash('اكتب الباسورد',true); return; }
-  const btn=document.querySelector('.amrow button');
+function ownerFeedback(form,message,tone){
+  const status=form.querySelector('#owner-login-status');
+  status.textContent=message; status.dataset.tone=tone;
+}
+function ownerError(result){
+  const code=String(result?.code||result?.error_code||'').toLowerCase();
+  const message=String(result?.error||result?.message||'');
+  if(['account_disabled','account_inactive','email_not_confirmed','user_banned','user_not_found'].includes(code)||/الحساب (?:مش|غير) مفعّل|الحساب موقوف|الحساب غير موجود|email not confirmed|user is banned/i.test(message)) return 'حساب لوحة المالك مش مفعّل أو مش متاح.';
+  if(['invalid_credentials','invalid_password'].includes(code)||/الباسورد غلط|كلمة (?:المرور|السر) (?:غلط|غير صحيحة)|invalid (?:login credentials|credentials|password)/i.test(message)) return 'باسورد اللوحة غلط.';
+  if(['over_request_rate_limit','rate_limit'].includes(code)||/محاولات كتير|rate limit|too many/i.test(message)) return 'في محاولات دخول كتير. استنى شوية وجرّب تاني.';
+  if(['verification_unavailable','timeout','service_unavailable'].includes(code)||/التحقق.*(?:مش متاح|غير متاح|واخد وقت)|مش قادر أوصل|انتهت مهلة|timed? ?out|unavailable|failed to fetch|networkerror/i.test(message)) return 'التحقق من الدخول مش متاح حاليًا. جرّب تاني بعد شوية.';
+  return 'حصل خطأ في السيرفر وماتمش الدخول. جرّب تاني بعد شوية.';
+}
+async function ownerAuthApi(fn,args,signal){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal,cache:'no-store'});
+  let j; try{j=await r.json()}catch(e){if(e.name==='AbortError')throw e;return {ok:false,code:r.status===503||r.status===504?'verification_unavailable':'bad_response'};}
+  if(!r.ok) return {ok:false,code:r.status===429?'rate_limit':r.status===503||r.status===504?'verification_unavailable':j?.error_code||j?.code,error:j?.error||j?.message};
+  return j;
+}
+async function ownerLogin(form){
+  if(!form||form.dataset.busy==='1') return;
+  const el=form.querySelector('#opw'),pw=el.value,btn=form.querySelector('button[type=submit]');
+  if(!pw){ownerFeedback(form,'اكتب باسورد اللوحة الأول.','error');el.focus();return;}
+  form.dataset.busy='1'; btn.disabled=true; btn.textContent='بيتحقق…';
+  ownerFeedback(form,'جاري التحقق من باسورد اللوحة…','progress');
+  const ctrl=new AbortController(),deadline=setTimeout(()=>ctrl.abort(),18000);
   try{
-    let r=await api('aman_crm_owner_login',{p_password:pw});
-    if(r&&r.pending){
-      if(btn){ btn.disabled=true; btn.textContent='بيتحقق…'; }
-      let q=null;
+    let r=await ownerAuthApi('aman_crm_owner_login',{p_password:pw},ctrl.signal);
+    if(r?.pending===true){
+      if(!r.req||typeof r.key!=='string'||!r.key){ownerFeedback(form,ownerError(null),'error');return;}
+      let q;
       for(let i=0;i<40;i++){
-        await new Promise(function(z){ setTimeout(z,350); });
-        q=await api('aman_crm_owner_auth_poll',{p_req:r.req,p_key:r.key});
-        if(q&&q.pending) continue;
-        break;
+        await new Promise(z=>setTimeout(z,350));
+        if(!form.isConnected) return;
+        q=await ownerAuthApi('aman_crm_owner_auth_poll',{p_req:r.req,p_key:r.key},ctrl.signal);
+        if(q?.pending!==true) break;
       }
-      if(btn){ btn.disabled=false; btn.textContent='دخول اللوحة'; }
-      if(!q||q.pending){ flash('التحقق واخد وقت — جرّب تاني',true); return; }
-      r=q;
+      r=q?.pending===true?{ok:false,code:'timeout'}:q;
     }
-    if(!r||!r.ok){ flash((r&&r.error)||'الباسورد غلط',true); return; }
-    OWNER_TOK=r.token; try{ sessionStorage.setItem('aman_owner_tok',r.token); }catch(e){}
-    amClose(); ownerPanel();
-  }catch(e){ flash(e.message,true); }
+    if(!form.isConnected) return;
+    if(r?.ok!==true||typeof r.token!=='string'||!r.token){ownerFeedback(form,ownerError(r),'error');return;}
+    el.value=''; OWNER_TOK=r.token; try{sessionStorage.setItem('aman_owner_tok',r.token)}catch(e){}
+    amClose(); ownerPanel(true);
+  }catch(e){if(form.isConnected)ownerFeedback(form,ownerError({code:e.name==='AbortError'||e instanceof TypeError?'verification_unavailable':'server_error'}),'error');}
+  finally{clearTimeout(deadline);if(form.isConnected){form.dataset.busy='0';btn.disabled=false;btn.textContent='دخول اللوحة';}}
 }
 function ownerAllSections(){
   const all=[]; const add=function(x){ if(!all.find(function(y){return y[1]===x[1];})) all.push(x); };
@@ -786,15 +813,15 @@ function ownerAllSections(){
   add(['المشروعات','public']);
   return all;
 }
-async function ownerPanel(){
-  try{ const r=await api('aman_crm_hidden_sections'); HIDDEN=Array.isArray(r)?r:HIDDEN; }catch(e){}
+async function ownerPanel(signedIn=false){
+  if(!signedIn){try{ const r=await api('aman_crm_hidden_sections'); HIDDEN=Array.isArray(r)?r:HIDDEN; }catch(e){}}
   const rows=ownerAllSections().map(function(x){
     const hid=HIDDEN.indexOf(x[1])>=0;
     return '<div class="nrow" style="align-items:center"><span class="dot" style="background:'+(hid?'#c9cbd4':'var(--gold)')+'"></span>'+
       '<div style="flex:1"><b>'+e(x[0])+'</b><div class="t">'+(hid?'مخفي':'ظاهر')+'</div></div>'+
       '<button class="'+(hid?'ok':'alt')+' sm" onclick="ownerToggle(\''+x[1]+'\','+(hid?'false':'true')+')">'+(hid?'إظهار':'إخفاء')+'</button></div>';
   }).join('');
-  amModal('<h3>لوحة المالك — الأقسام</h3><p>إخفاء أي قسم بيشيله من القائمة لكل المستخدمين. مفيش حذف نهائي للبيانات.</p>'+
+  amModal('<h3>لوحة المالك — الأقسام</h3>'+(signedIn?'<div class="owner-login-status" data-tone="ok" role="status">دخلت لوحة المالك بنجاح.</div>':'')+'<p>إخفاء أي قسم بيشيله من القائمة لكل المستخدمين. مفيش حذف نهائي للبيانات.</p>'+
     '<div class="ambody">'+rows+'</div>'+
     '<div class="amrow amfoot"><button class="alt" onclick="ownerLogout()">خروج من اللوحة</button><button class="alt" onclick="amClose()">قفل</button></div>');
 }
