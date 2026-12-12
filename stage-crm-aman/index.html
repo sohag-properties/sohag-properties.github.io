@@ -321,6 +321,12 @@ body.dark .welc-n{color:var(--gold2)}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
 .scard-h .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.stchip{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(31,157,91,.12);color:#177a47;white-space:nowrap}
+.stchip.off{background:rgba(214,69,69,.12);color:#b03030}
+.dept .stchip{margin-top:2px}
+.dept small.mut{font-size:10.5px;color:var(--mut);white-space:nowrap}
+body.dark .stchip{background:rgba(31,157,91,.2);color:#5fd39b}
+body.dark .stchip.off{background:rgba(214,69,69,.2);color:#ff9a9a}
 .scard-h b{font-size:16px;color:var(--navy)}
 .scard-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:1px dashed rgba(11,21,80,.08);padding-bottom:5px}
 .scard-r span{color:var(--mut);white-space:nowrap}
@@ -358,7 +364,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0529Z-stage">
+<meta name="aman-build" content="20261212T0533Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -407,7 +413,7 @@ function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render(
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
   if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
   ST=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
-  if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } }
+  if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } try{ await loadStaff(); }catch(e){} }
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
@@ -457,6 +463,7 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
   try{ const L=await api('aman_crm_late_day',{p_token:tok}); LATMAP={}; ((L&&L.rows)||[]).forEach(function(x){ LATMAP[x.user_id]=x; }); }catch(e){ LATMAP={}; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
+function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
 function isOnline(ts){ try{ return !!ts && (Date.now()-new Date(ts).getTime()) < 6*60*1000; }catch(e){ return false; } }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
 let GEO=null;
@@ -480,16 +487,17 @@ async function geoDo(){
   try{ await api('aman_crm_geo_set',{p_token:tok,p_lat:Number(document.getElementById('glat').value),p_lon:Number(document.getElementById('glon').value),p_radius:Number(document.getElementById('grad').value||300)}); amClose(); await loadGeo(); render(); flash('اتحفظ النطاق'); }
   catch(e){ flash(e.message,true); }
 }
+function stateChip(on){ return '<span class="stchip'+(on?'':' off')+'">'+(on?'متصل':'غير متصل')+'</span>'; }
 function staffCard(u){
   const on=isOnline(u.last_seen), L=(LATMAP||{})[u.id]||null;
   const sv=((D&&D.deals)||[]).filter(function(x){return x.sales_id===u.id;}).reduce(function(a,x){return a+Number(x.price||0);},0);
   const late=Number((L&&L.late_min)||0);
   const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):'غايب — مفيش بصمة النهاردة';
   return '<div class="scard">'+
-    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span></div>'+
+    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span>'+stateChip(on)+'</div>'+
     '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
     '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
-    '<div class="scard-r"><span>آخر ظهور</span><b>'+(on?'متصل دلوقتي':agoText(u.last_seen))+'</b></div>'+
+    '<div class="scard-r"><span>آخر ظهور</span><b>'+(u.last_seen?clockTime(u.last_seen):'لسه ما دخلش')+'</b></div>'+
     '<div class="scard-r"><span>حضور النهاردة</span><b style="white-space:normal">'+att+'</b></div>'+
     '<div class="scard-g">'+
       '<div><span>عملاء</span><b>'+num(u.clients_n)+'</b></div>'+
@@ -1550,8 +1558,10 @@ function teamPage(r){
 }
 
 function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo()]).then(function(){ staffOpen(id); }); }
-function deptCard(icon,label,sub,onclick){
-  return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+function deptCard(icon,label,sub,onclick,uid){
+  let chip='';
+  if(uid!=null){ const st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st.last_seen); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
+  return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
 }
 function gmSec(title,items,fallback){
   return '<div class="sect"><div class="sect-h"><b>'+e(title)+'</b><span class="ln"></span></div><div class="depts">'
@@ -1584,15 +1594,15 @@ function gmDash(){
   const stS=(ST&&ST.sales)||[], stB=(ST&&ST.brokers)||[];
   const usr=((D.users)||[]);
   const byRole=function(rs){ return usr.filter(function(u){ return rs.indexOf(u.role)>=0; }); };
-  const gm=usr.filter(function(u){ return !!u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير عام','openStaff('+u.id+')'); });
-  const admins=byRole(['admin']).filter(function(u){ return !u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')'); });
+  const gm=usr.filter(function(u){ return !!u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير عام','openStaff('+u.id+')',u.id); });
+  const admins=byRole(['admin']).filter(function(u){ return !u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')',u.id); });
   const sales=byRole(['sales','sales_manager']).map(function(u){
     const x=stS.find(function(z){return z.id===u.id;})||{};
-    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','openStaff('+u.id+')');
+    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','openStaff('+u.id+')',u.id);
   });
   const brokers=byRole(['broker']).map(function(b){
     const x=stB.find(function(z){return z.id===b.id;})||{};
-    return deptCard('brokers',b.name,num(x.deals||0)+' بيعة · '+cur(x.value||0),"go('brokers')");
+    return deptCard('brokers',b.name,num(x.deals||0)+' بيعة · '+cur(x.value||0),"go('brokers')",b.id);
   });
   const accs=byRole(['accountant']).map(function(u){ return deptCard('acc',u.name,'محاسب',"go('acc')"); });
   accs.push(deptCard('acc','مراجعة الحسابات',money('remaining')+' مستحق',"go('acc')"));
