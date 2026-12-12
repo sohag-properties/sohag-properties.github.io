@@ -358,7 +358,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0512Z-stage">
+<meta name="aman-build" content="20261212T0518Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -405,19 +405,19 @@ async function api(fn,args){
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
   if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
-  ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
+  ST=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } }
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
-  if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
+  if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
   await loadResell();
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
-  try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
-  try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
+  try{ BR=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
+  try{ AP=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
   try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
-  try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
-  try{ if(D.me.role==='admin'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
+  try{ USG=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
+  try{ if(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
 /* ===== تحديث ذاتي: لو الصفحة المخزّنة قديمة، نعيد تحميل النسخة الجديدة ===== */
 async function checkFresh(){
   try{
@@ -1465,7 +1465,7 @@ function missingChips(c){
 }
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
-  const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='sales_manager';
+  const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager';
   const phone=String(c.phone||'').replace(/\D/g,'');
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
