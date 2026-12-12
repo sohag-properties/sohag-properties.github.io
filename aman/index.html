@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1930Z-live">
+<meta name="aman-build" content="20261212T1940Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1803,6 +1803,7 @@ function clientProjectsPage(){
       ${(p.unit_list||[]).map(x=>`<tr><td>${e(x.no||'-')}</td><td>${e(x.type||'-')}</td><td>${x.area?num(x.area)+' م²':'-'}</td><td>${x.price?cur(x.price):'غير محدد'}</td><td>${x.inst_amount?num(x.inst_count)+' × '+cur(x.inst_amount):'-'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش وحدات متاحة معلنة</div>'}
   </div>`).join('');
 }
+function clById(id){const a=((D&&D.clients)||[]);for(let i=0;i<a.length;i++){if(String(a[i].id)===String(id))return a[i];}return {};}
 function lgrp(t){t=String(t||'');if(/مكتب/.test(t))return 'إداري';if(/شقة|سكن/.test(t))return 'سكني';return 'تجاري';}
 function lFill(cid){
   const p=document.getElementById('lpk'+cid), t=document.getElementById('lty'+cid), u=document.getElementById('lun'+cid);
@@ -1829,7 +1830,7 @@ function clientAccountsCard(){
    ${links.map(l=>`<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)">
      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
        <span style="flex:1;min-width:130px">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
-       ${l.unit_no?`<span class="tag">${e(l.project||'')}${l.unit_type?' · '+e(l.unit_type):''} · وحدة ${e(l.unit_no)}</span>`:'<span class="muted">مش مربوط بوحدة</span>'}
+       ${clById(l.client_id).unit_no?`<span class="tag">${e(clById(l.client_id).project||'')}${clById(l.client_id).unit_type?' · '+e(clById(l.client_id).unit_type):''} · وحدة ${e(clById(l.client_id).unit_no)}</span>`:'<span class="muted">مش مربوط بوحدة</span>'}
      </div>
      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
        <select id="lpk${l.client_id}" onchange="lFill(${l.client_id})" style="flex:1;min-width:120px;margin:0"><option value="">المشروع…</option>${(D.projects||[]).map(pp=>`<option value="${pp.id}">${e(pp.name)}</option>`).join('')}</select>
