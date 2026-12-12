@@ -311,7 +311,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0210Z-live">
+<meta name="aman-build" content="20261212T0220Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -634,7 +634,7 @@ let VHIST=[];
 function go(v){ document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
   if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
-function startView(){ return D.me.role==='broker'?'projects':D.me.role==='client'?'my':D.me.role==='accountant'?'acc':'dash'; }
+function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
   const ov=document.createElement('div'); ov.className='welc-ov';
   ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
@@ -680,7 +680,7 @@ const NGRP=[
   ['الحساب',['login']]
 ];
 function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
-    :r==='sales'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
+    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['حضوري','myatt']]
     :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الخصومات','accdec'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
@@ -1212,6 +1212,26 @@ function unitCard(u){
      :'<div class="muted">جدول الأقساط غير محدد — بيانات التقسيط للوحدة ناقصة عند الشركة.</div>'}
   </div>`;
 }
+function profPage(){
+  const me=(D&&D.me)||{};
+  const rl={admin:'مدير',general_manager:'مدير عام',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'}[me.role]||me.role||'';
+  const myClients=(D&&D.clients||[]).length, myDeals=(D&&D.deals||[]).length;
+  const att=(typeof ATT!=='undefined'&&ATT)||null;
+  const attTxt=att&&att.check_in?('دخل '+dsp(att.check_in)+(att.check_out?' · خرج '+dsp(att.check_out):' · لسه شغال')):'مفيش بصمة النهاردة';
+  return '<div class="card"><b>بياناتي</b>'
+    +'<div style="margin-top:8px"><div class="nrow"><span>الاسم</span><b>'+e(me.name||'')+'</b></div>'
+    +'<div class="nrow"><span>الدور</span><b>'+e(rl)+'</b></div>'
+    +'<div class="nrow"><span>اسم الدخول</span><b>'+e(me.username||'—')+'</b></div>'
+    +'<div class="nrow"><span>التليفون</span><b>'+e(me.phone||'—')+'</b></div>'
+    +'<div class="nrow"><span>الحالة</span><b>'+(me.status==='approved'?'نشط':'موقوف')+'</b></div></div>'
+    +'<div class="amrow" style="margin-top:12px"><button class="alt" onclick="pw()">تغيير كلمة المرور</button></div></div>'
+    +'<div class="card"><b>شغلي</b>'
+    +'<div class="nrow" style="margin-top:8px"><span>عملائي</span><b>'+num(myClients)+'</b></div>'
+    +'<div class="nrow"><span>عمليات البيع باسمي</span><b>'+num(myDeals)+'</b></div>'
+    +'<div class="nrow"><span>حضور النهاردة</span><b>'+e(attTxt)+'</b></div>'
+    +'<div class="amrow" style="margin-top:12px"><button class="alt" onclick="go(\'myatt\')">حضوري</button>'
+    +'<button class="alt" onclick="go(\'clients\')">عملائي</button></div></div>';
+}
 function myPage(){
   const me=(MY&&MY.me)||{}, recs=(MY&&MY.records)||[];
   const head=`<div class="card"><b>أهلاً ${e(me.name||'')}</b><div class="muted">${e(me.phone||'')}${me.username?' · '+e(me.username):''}</div></div>`;
@@ -1406,6 +1426,7 @@ function body(){
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
     </ul></div>`);
   if(view==='my') return m+myPage();
+  if(view==='prof') return m+profPage();
   if(view==='opps') return m+oppsPage(r);
   if(view==='reselladm') return m+resellAdminPage(r);
   if(view==='resellpub'){ PSECPUB='__resell'; return publicPage(); }
