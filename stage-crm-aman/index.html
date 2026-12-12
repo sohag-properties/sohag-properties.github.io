@@ -1665,6 +1665,9 @@ function clientCard(c){
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
    <div class="muted">${e(c.phone||'—')} · مسؤول: ${e(c.owner||'-')}</div>
+   ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
+     return sl.length?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><select id="csl${c.id}" style="flex:1;min-width:150px;margin:0"><option value="">السيلز المسؤول…</option>${sl.map(u=>`<option value="${u.id}" ${String(c.owner_id)===String(u.id)?'selected':''}>${e(u.name)}</option>`).join('')}</select><button class="alt sm" onclick="clSetSales(${c.id})">إسناد</button></div>`
+     :'<div class="muted" style="color:#b3261e">مفيش ولا سيلز في الشركة — أضف سيلز من «المستخدمون» الأول.</div>';})():''}
    ${(()=>{ if(D.me.role!=='admin'&&D.me.role!=='sales_manager') return '';
      const ds=(D.deals||[]).filter(x=>x.client_id===c.id);
      if(!ds.length) return '<div class="muted" style="margin-top:6px">مفيش عمليات بيع مسجلة للعميل ده</div>';
@@ -1839,7 +1842,9 @@ function gmDash(){
     deptCard('assist','مساعد أمان','',"go('assist')"),
     deptCard('users','المستخدمون',num(usr.length)+' حساب',"go('users')")
   ];
-  return m+kpi
+  const salesWarn=(function(){ const n=((D.users)||[]).filter(function(u){return u.role==='sales'&&u.status==='approved';}).length;
+    return n?'':'<div class="card" style="border:2px solid #b3261e"><b style="color:#b3261e">مفيش ولا سيلز في الشركة</b><div class="muted" style="margin-top:6px">العملاء مش هيقدروا يفتحوا محادثة لحد ما تضيف سيلز من «المستخدمون»، وبعدها أسند كل عميل لسيلز من كارت العميل في شاشة «العملاء».</div></div>'; })();
+  return m+salesWarn+kpi
     + gmSec('المدير العام',gm,'مفيش حساب بدور «مدير عام» — الحساب اللي بيدخل دلوقتي دوره «مدير»')
     + gmSec('المدير',admins,'مفيش حسابات مديرين')
     + gmSec('السيلز',sales,'مفيش حسابات سيلز')
@@ -2394,11 +2399,19 @@ function chatPage(r){
       ? [['mysales','السيلز المسؤول عني']]
       : [['admins','المدير'],['managers','مدير المبيعات'],['broker','بروكر'],['all_brokers','كل البروكر']];
     const cliSales=((CT&&CT.sales)||[]);
-    if(r==='client' && !cliSales.length){
-      return `<div class="card"><b>محادثة جديدة</b>
-        <div class="note" style="margin:8px 0">مفيش سيلز مسند ليك لحد دلوقتي — جاري تحويلك لأول سيلز متاح.</div>
-        <button onclick="autoAssignSales()">جرّب التحويل دلوقتي</button></div>`
-        +`<div class="card"><b>المحادثات</b>${rows.length?rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')"><div style="flex:1"><b>${e(x.title)}</b></div></div>`).join(''):'<p class="muted">مفيش محادثات</p>'}</div>`;
+    if(r==='client'){
+      if(!cliSales.length){
+        return `<div class="card"><b>محادثاتي</b>
+          <div class="note" style="margin:8px 0">مفيش سيلز مسند ليك لحد دلوقتي — الشركة هتسندلك سيلز في أقرب وقت. لو محتاج حاجة دلوقتي كلّم الشركة على أرقام التواصل.</div></div>`;
+      }
+      return `<div class="card"><b>محادثاتي</b>
+        ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
+          <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
+          <div style="flex:1"><b>${e(x.title)}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
+            <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
+          <span class="t">${x.at?fmtDT(x.at):''}</span>
+        </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
+        <div class="muted" style="margin-top:8px">بيكلم السيلز المسؤول عنك بس — ممنوع التواصل مع الإدارة أو أي سيلز تاني.</div></div>`;
     }
     const picker=`<div class="card"><b>محادثة جديدة</b>
       <label>لمين؟</label>
@@ -2448,12 +2461,7 @@ function ctList(v){
   if(v==='accountants') return T.accountants||[];
   return [];
 }
-async function autoAssignSales(){
-  try{ const r=await api('aman_crm_client_assign_sales',{p_token:tok});
-    if(r&&r.ok){ flash('تم تحويلك لـ '+(r.name||'السيلز')); CT=await api('aman_crm_chat_targets',{p_token:tok}); TH=await api('aman_crm_threads',{p_token:tok}); render(); }
-    else flash((r&&r.msg)||'مفيش سيلز متاح دلوقتي',true);
-  }catch(e){ flash(e.message,true); }
-}
+/* الإسناد بقى تلقائي على السيرفر — العميل مش بيشغّل تحويل بنفسه */
 function ctChange(){
   const el=$('#ct'); if(!el)return;
   const v=el.value, L=ctList(v), w=$('#ctpw');
@@ -2761,6 +2769,9 @@ async function addUser(){
 function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
 function addLog(id){ call('aman_crm_client_log_add',{p_client_id:id,p_body:val('log'+id)},'تم تسجيل الملاحظة'); }
 function setLevel(id,v){ call('aman_crm_client_set_seriousness',{p_id:id,p_level:v||null},'تم حفظ التقييم'); }
+function clSetSales(cid){ const el=document.getElementById('csl'+cid); const v=el&&el.value?Number(el.value):null;
+  if(!v){ flash('اختار السيلز الأول',true); return; }
+  call('aman_crm_client_set_sales',{p_client_id:cid,p_sales_id:v},'تم إسناد العميل للسيلز'); }
 function notify(id){ const b=val('br'+id); if(!b){ flash('اختر بروكر الأول',true); return; }
   const c=(D.clients||[]).find(x=>x.id===id); call('aman_crm_note_send',{p_client_id:id,p_to_user:Number(b),p_project_id:c?c.project_id:null,p_body:'العميل جاهز للمعاينة'}); }
 function seen(id){ call('aman_crm_note_seen',{p_id:id}); }
