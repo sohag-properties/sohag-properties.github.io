@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2035Z-live">
+<meta name="aman-build" content="20261212T2100Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1822,6 +1822,44 @@ async function linkUnitRow(cid){
   if(!uid){ flash('اختار المشروع والقسم ورقم الوحدة',true); return; }
   await call('aman_crm_client_link_unit',{p_client_id:cid,p_unit_id:uid},'تم ربط العميل بالوحدة');
 }
+function remWhen(iso){ try{ const d=new Date(iso); return d.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(iso||''); } }
+function remList(){ return ((D&&D.reminders)||[]).slice(); }
+function remOverdue(){ const n=Date.now(); return remList().filter(function(r){ return new Date(r.due_at).getTime()<=n; }); }
+function remBanner(){
+  const od=remOverdue(); if(!od.length) return '';
+  const r=od[0];
+  return `<div class="card" style="border:2px solid #c0392b;background:#fff5f4">
+    <b style="color:#b3261e">تذكير مستحق</b>
+    <div style="margin-top:4px">بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b></div>
+    <div class="muted">الموعد كان ${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}${od.length>1?' · وفيه '+(od.length-1)+' تذكير كمان':''}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+      ${r.phone?`<a class="btn alt sm" target="_blank" rel="noopener" href="tel:+${e(r.phone)}">اتصال</a>`:''}
+      ${r.whatsapp?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
+      <button class="sm" onclick="remDone(${r.id})">تم التواصل</button>
+      <button class="alt sm" onclick="go('clients')">كل التذكيرات</button></div></div>`;
+}
+function remindersCard(){
+  const rs=remList(); if(!rs.length) return '';
+  const now=Date.now();
+  return `<div class="card"><b>تذكيراتي</b><div class="muted" style="margin:4px 0 6px">التذكيرات دي بتظهر جوه التطبيق لما تفتحه أو تعمل تحديث. مفيش إشعار وانت بره التطبيق.</div>
+   ${rs.map(function(r){ const late=new Date(r.due_at).getTime()<=now;
+     return `<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
+       <span style="flex:1;min-width:150px">${late?'⏰ ':''}بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b>
+         <div class="muted">${late?'الموعد حل: ':'الموعد: '}${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}</div></span>
+       ${r.phone?`<a class="btn alt sm" target="_blank" rel="noopener" href="tel:+${e(r.phone)}">اتصال</a>`:''}
+       ${r.whatsapp?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
+       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button></div>`; }).join('')}</div>`;
+}
+function remAdd(cid,kind){
+  const now=Date.now(); let t=null;
+  if(kind==='2h') t=new Date(now+2*3600*1000);
+  else if(kind==='tomorrow'){ t=new Date(now+24*3600*1000); t.setHours(10,0,0,0); }
+  else if(kind==='3d'){ t=new Date(now+3*24*3600*1000); t.setHours(10,0,0,0); }
+  else { const v=window.prompt('وقت التذكير (مثال 2026-12-13 10:00)'); if(!v) return; t=new Date(String(v).replace(' ','T')); }
+  if(!t||isNaN(t.getTime())){ flash('وقت التذكير مش صحيح',true); return; }
+  call('aman_crm_reminder_add',{p_client_id:cid,p_due_at:t.toISOString(),p_note:null},'تم ضبط التذكير');
+}
+function remDone(id){ call('aman_crm_reminder_done',{p_id:id},'تم إغلاق التذكير'); }
 function clientAccountsCard(){
   if(!U){ api('aman_crm_units',{p_token:tok}).then(function(r){U=r;render();}).catch(function(){}); }
   const acc=(CA&&CA.accounts)||[], links=(CA&&CA.links)||[];
@@ -1947,6 +1985,7 @@ function clientCard(c){
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
    <div class="muted">${e(c.phone||'—')}${c.profession?' · '+e(c.profession):''}${c.whatsapp?' · واتساب '+e('+'+c.whatsapp):''} · مسؤول: ${e(c.owner||'-')}</div>
    ${c.request_note?`<div class="muted" style="margin-top:2px">عايز: ${e(c.request_note)}</div>`:''}
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><span class="muted">تذكير:</span><button class="alt sm" onclick="remAdd(${c.id},'2h')">بعد ساعتين</button><button class="alt sm" onclick="remAdd(${c.id},'tomorrow')">بكرة</button><button class="alt sm" onclick="remAdd(${c.id},'3d')">بعد 3 أيام</button><button class="alt sm" onclick="remAdd(${c.id},'custom')">وقت مخصص</button></div>
    ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
      return sl.length?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><select id="csl${c.id}" style="flex:1;min-width:150px;margin:0"><option value="">السيلز المسؤول…</option>${sl.map(u=>`<option value="${u.id}" ${String(c.owner_id)===String(u.id)?'selected':''}>${e(u.name)}</option>`).join('')}</select><button class="alt sm" onclick="clSetSales(${c.id})">إسناد</button></div>`
      :'<div class="muted" style="color:#b3261e">مفيش ولا سيلز في الشركة — أضف سيلز من «المستخدمون» الأول.</div>';})():''}
@@ -2308,7 +2347,7 @@ function body(){
       <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
       <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
-      +((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
+      +((r==='admin'||r==='sales'||r==='sales_manager')?remindersCard():'')+((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
         <div class="muted" style="margin-bottom:8px">بيبحث على القسط الجاي لكل عميل مربوط ويبعتله إشعار لو فاضل له ٧ أيام أو أقل. التواريخ محسوبة من تاريخ التعاقد على نظام تقسيط الوحدة — الوحدات اللي مالها تاريخ تعاقد أو بيانات تقسيط ناقصة مبتاخدش تنبيه.</div>
         <button onclick="instScan()">ابعت تنبيهات الأقساط (٧ أيام)</button></div>`:'')
       +(r==='admin'?clientAccountsCard():'')
@@ -2907,12 +2946,12 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
   if(shell&&m&&app.getAttribute('data-shell')===key){
-    const html=body();
+    const html=((D&&D.me)?remBanner():'')+body();
     if(m.innerHTML!==html) m.innerHTML=html;
     m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${body()}</main>`+bottomBar();
+    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
