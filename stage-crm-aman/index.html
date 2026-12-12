@@ -333,11 +333,31 @@ body.dark .scard{background:#141b36;color:var(--ink)}
 body.dark .scard-h b,body.dark .scard-g b{color:var(--gold2)}
 body.dark .scard-g div{background:rgba(255,255,255,.06)}
 @media(max-width:430px){.scards{grid-template-columns:1fr}.scard-g b{font-size:13.5px}.scard-r b{max-width:62%}}
+
+.sect{margin-bottom:14px}
+.sect-h{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.sect-h b{font-size:15px;color:var(--navy);white-space:nowrap}
+.sect-h .ln{flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.55),transparent)}
+.depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dept{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;background:var(--card);border:0;border-top:3px solid var(--gold);border-radius:14px;padding:14px 10px;box-shadow:var(--sh);cursor:pointer;min-height:104px;width:100%}
+.dept .ic{width:38px;height:38px;border-radius:12px;background:rgba(11,21,80,.06);display:flex;align-items:center;justify-content:center;color:var(--navy)}
+.dept .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dept b{font-size:12.5px;color:var(--navy);text-align:center;line-height:1.3}
+.dept small{font-size:11px;color:var(--mut);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+body.dark .dept{background:#141b36}
+body.dark .dept .ic{background:rgba(255,255,255,.07);color:var(--gold2)}
+body.dark .dept b{color:#eef1fb}
+body.dark .sect-h b{color:#eef1fb}
+@media(max-width:430px){.depts{grid-template-columns:repeat(2,1fr)}.dept{min-height:98px;padding:12px 8px}.dept b{font-size:12px}}
+#dropmenu button{min-height:56px;height:auto;padding:6px 3px}
+#dropmenu button .lb{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+#dropmenu button.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:9px;font-size:12.5px;padding:9px 12px;min-height:44px}
+#dropmenu button.wide .lb{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0457Z-stage">
+<meta name="aman-build" content="20261212T0505Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -348,7 +368,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
-let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null;
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -385,6 +405,7 @@ function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render(
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
   if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
   ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
+  if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } }
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
   if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
@@ -706,6 +727,9 @@ ICONS.assist='<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12
 ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
+ICONS.unitassign='<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M12 10v6M9 13h6"/></svg>';
+ICONS.acc='<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/><path d="M15 17.5l1.5 1.5 2.5-2.5"/></svg>';
+ICONS.staff='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l1.8 1.8L21 9.5"/><path d="M16 20h5"/></svg>';
 const NGRP=[
   ['الرئيسية',['dash','my']],
   ['المشاريع',['projects']],
@@ -734,8 +758,8 @@ function header(){
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
     const dk=document.body.classList.contains('dark');
     let u=`<button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lb">${dk?'الوضع النهاري':'الوضع الليلي'}</span></button>`;
-    if(D){ u+=`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
-           u+=`<button onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
+    if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
+           u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
     return L.filter(function(x){return HIDDEN.indexOf(x[1])<0;}).map(tile).join('')+'<span class="nsep"></span>'+u;
   })()}</div></header>`;
@@ -1522,6 +1546,86 @@ function teamPage(r){
    <div style="margin-top:10px"><button class="alt sm" onclick="loadReport()">تحديث تقرير النهارده</button></div>
   </div>`;
 }
+
+function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo()]).then(function(){ staffOpen(id); }); }
+function deptCard(icon,label,sub,onclick){
+  return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+}
+function gmSec(title,items){
+  if(!items.length) return '';
+  return '<div class="sect"><div class="sect-h"><b>'+e(title)+'</b><span class="ln"></span></div><div class="depts">'+items.join('')+'</div></div>';
+}
+function gmDash(){
+  const m=msgBox();
+  const us=(U&&U.units)||[];
+  const av=us.filter(function(x){return x.status==='available';}).length;
+  const sd=us.filter(function(x){return x.status==='sold';}).length;
+  const val=us.filter(function(x){return x.price;}).reduce(function(t,x){return t+Number(x.price||0);},0);
+  const clients=(D.clients||[]).length;
+  const today=new Date().toISOString().slice(0,10);
+  const ap=((AP&&AP.items)||[]).filter(function(a){return String(a.at||'').slice(0,10)===today;}).length;
+  const dl=((D.deals)||[]).filter(function(x){return String(x.created_at||'').slice(0,10)===today;}).length;
+  const png=((ATT_TODAY)||[]).length;
+  const move=ap+dl+png;
+  const mm=accMoney();
+  const money=k=>ACC?cur(mm[k]||0):'—';
+  const kpi='<div class="kpi">'
+    +'<div><span class="muted">الوحدات المتاحة</span><b>'+num(av)+'</b></div>'
+    +'<div><span class="muted">الوحدات المباعة</span><b>'+num(sd)+'</b></div>'
+    +'<div><span class="muted">قيمة الوحدات</span><b>'+cur(val)+'</b></div>'
+    +'<div><span class="muted">العملاء</span><b>'+num(clients)+'</b></div>'
+    +'<div><span class="muted">المبيعات</span><b>'+money('total_value')+'</b></div>'
+    +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b></div>'
+    +'<div><span class="muted">المتأخرات</span><b>'+money('overdue')+'</b></div>'
+    +'<div><span class="muted">حركة النهاردة</span><b>'+num(move)+'</b><small class="muted" style="display:block">بصمات '+num(png)+' · مواعيد '+num(ap)+' · بيعات '+num(dl)+'</small></div>'
+  +'</div>';
+  const sales=((ST&&ST.sales)||[]).map(function(x){
+    return deptCard('team',x.name,num(x.clients)+' عميل · '+num(x.deals)+' بيعة','openStaff('+x.id+')');
+  });
+  const brokers=((ST&&ST.brokers)||[]).map(function(b){
+    return deptCard('brokers',b.name,num(b.deals)+' بيعة · '+cur(b.value),"go('brokers')");
+  });
+  const accs=((D.users)||[]).filter(function(u){return u.role==='accountant';}).map(function(u){
+    return deptCard('acc',u.name,'محاسب',"go('acc')");
+  });
+  accs.push(deptCard('acc','مراجعة الحسابات',money('remaining')+' مستحق',"go('acc')"));
+  accs.push(deptCard('finance','المرتبات والخصومات','','accGo(\'accpayroll\')'));
+  accs.push(deptCard('finance','التزامات علينا',money('payables_total'),"accGo('accpay')"));
+  const cl=[
+    deptCard('clients','كل العملاء',num(clients)+' عميل',"go('clients')"),
+    deptCard('unitassign','تسجيل وحدة لعميل','','go(\'unitassign\')'),
+    deptCard('appts','المواعيد',num(((AP&&AP.items)||[]).length)+' موعد',"go('appts')")
+  ];
+  const prj=[
+    deptCard('projects','المشاريع',num(((D.projects)||[]).length)+' مشروع',"go('projects')"),
+    deptCard('dash','الوحدات',num(us.length)+' وحدة',"go('projects')"),
+    deptCard('opps','فرص استثمارية','',"go('opps')"),
+    deptCard('resell','ريسيل','',"go('resell')"),
+    deptCard('reselladm','طلبات الريسيل','',"go('reselladm')")
+  ];
+  const team=[
+    deptCard('staff','الموظفون','حضور وتتبع',"go('staff')"),
+    deptCard('att','الحضور','',"go('att')"),
+    deptCard('latedec','تأخيرات اليوم','',"go('latedec')"),
+    deptCard('attmon','تقرير الحضور','',"go('attmon')")
+  ];
+  const rep=[
+    deptCard('daily','تقرير اليوم','',"go('daily')"),
+    deptCard('stats','تقرير الأرقام','',"go('stats')"),
+    deptCard('finance','الخطة المالية','',"go('finance')"),
+    deptCard('notifs','الإشعارات',(NB&&NB.unread?num(NB.unread):''),"go('notifs')"),
+    deptCard('assist','مساعد أمان','',"go('assist')"),
+    deptCard('users','المستخدمون',num(((D.users)||[]).length)+' حساب',"go('users')")
+  ];
+  return m+kpi
+    + gmSec('السيلز',sales)
+    + gmSec('البروكرات',brokers)
+    + gmSec('المحاسب',accs)
+    + gmSec('العملاء',cl)
+    + gmSec('المشاريع والوحدات',prj)
+    + gmSec('الموظفون والحضور',team)
+    + gmSec('التقارير والإدارة',rep);
+}
 function body(){
   const m=msgBox();
   if(view==='bot') return m+botPage();
@@ -1529,6 +1633,7 @@ function body(){
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
+  if(view==='dash'&&(r==='admin'||r==='general_manager')) return gmDash();
   if(view==='dash') return m+stats()+(D.me.role!=='admin'?'<div class="card" style="border-inline-start:4px solid var(--gold)"><b>تنبيه خصوصية</b><div class="t">موقعك بيتسجل كل دقيقة وانت شغال على التطبيق، وبصمة الحضور بتسجل موقعك. التسجيل بيقف لما تقفل التطبيق.</div></div>':'')+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
