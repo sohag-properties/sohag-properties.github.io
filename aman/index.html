@@ -186,6 +186,11 @@ nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
 #notifbtn .nb,#chatbtn .nb{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#241a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:0}
 #chatbtn .nb{background:#c0392b;color:#fff}
 #notifbtn.on,#chatbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
+header{flex-wrap:nowrap}
+#pubb{order:1;display:inline-flex;align-items:center;justify-content:center;height:42px;min-width:42px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+#pubb[disabled]{opacity:.45}
+.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+@media(max-width:640px){#pubb{height:40px;padding:0 10px;font-size:12.5px}#navbtn{padding:0 9px;font-size:0;min-width:40px;justify-content:center}#navbtn::before{content:'\2630';font-size:18px;line-height:1}.brand small{max-width:30vw}}
 @media(max-width:640px){#notifbtn,#chatbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
@@ -433,7 +438,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1830Z-live">
+<meta name="aman-build" content="20261212T1840Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
