@@ -317,6 +317,27 @@ body.dark .welc-n{color:var(--gold2)}
 .kpi b{white-space:nowrap;word-break:normal;overflow-wrap:normal;font-size:15.5px;letter-spacing:-.2px;max-width:100%}
 @media(max-width:430px){.kpi{grid-template-columns:1fr}.kpi div{min-height:78px}.kpi b{font-size:15px}}
 
+/* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
+.kf-h{display:none}
+@media(max-width:600px){
+  .kf{background:var(--card);border-radius:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);margin-bottom:12px;overflow:hidden}
+  .kf-h{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:9px 12px;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:13.5px;font-weight:800;color:var(--navy);cursor:pointer;text-align:right;border-radius:0}
+  .kf-h .kf-n{margin-inline-start:auto;font-size:11.5px;font-weight:600;color:var(--mut)}
+  .kf-h .kf-ch{font-size:11px;color:var(--mut);transition:transform .18s;display:inline-block}
+  .kf.open .kf-ch{transform:rotate(180deg)}
+  .kf>.kpi{display:none;margin:0;padding:8px;gap:6px;grid-template-columns:repeat(2,1fr);grid-auto-rows:auto}
+  .kf.open>.kpi{display:grid}
+  .kf .kpi>div{padding:6px 8px;border-radius:10px;min-height:0;box-shadow:none;border-top-width:2px;background:rgba(11,21,80,.05)}
+  body.dark .kf .kpi>div{background:rgba(255,255,255,.07)}
+  .kf .kpi span{font-size:10.5px;line-height:1.3;display:block}
+  .kf .kpi b{font-size:13px;margin-top:1px;letter-spacing:0}
+  .kf .kpi small{font-size:9.5px;line-height:1.25;margin-top:1px}
+  body.dark .kf{background:#141b36}
+}
+
+.unit .mrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.unit .mrow button{flex:1 1 auto;padding:5px 7px;font-size:11.5px;border-radius:8px;white-space:nowrap}
+.unit .mrow button[disabled]{opacity:.45;box-shadow:inset 0 0 0 2px rgba(11,21,80,.25)}
 .scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
@@ -364,7 +385,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0508Z-live">
+<meta name="aman-build" content="20261212T0522Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -415,6 +436,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; C
   ST=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } try{ await loadStaff(); }catch(e){} }
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
+  if(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='accountant'||D.me.role==='sales_manager'){ try{ UT=await api('aman_crm_units_totals',{p_token:tok}); }catch(e){ UT=null; } }
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
   await loadResell();
@@ -1579,6 +1601,9 @@ function gmDash(){
   const dl=((D.deals)||[]).filter(function(x){return String(x.created_at||'').slice(0,10)===today;}).length;
   const png=((ATT_TODAY)||[]).length;
   const move=ap+dl+png;
+  const ut=UT||{};
+  const soldVal=(ut.sold_value!=null)?Number(ut.sold_value):us.filter(function(x){return x.status==='sold';}).reduce(function(t,x){return t+Number(x.price||0);},0);
+  const remVal=(ut.remaining!=null)?Number(ut.remaining):soldVal;
   const mm=accMoney();
   const money=k=>ACC?cur(mm[k]||0):'—';
   const kpi='<div class="kpi">'
@@ -1586,9 +1611,10 @@ function gmDash(){
     +'<div><span class="muted">الوحدات المباعة</span><b>'+num(sd)+'</b></div>'
     +'<div><span class="muted">قيمة الوحدات</span><b>'+cur(val)+'</b></div>'
     +'<div><span class="muted">العملاء</span><b>'+num(clients)+'</b></div>'
-    +'<div><span class="muted">المبيعات</span><b>'+money('total_value')+'</b></div>'
+    +'<div><span class="muted">المبيعات</span><b>'+cur(soldVal)+'</b><small class="muted" style="display:block">قيمة الوحدات المبيعة</small></div>'
     +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b></div>'
     +'<div><span class="muted">المتأخرات</span><b>'+money('overdue')+'</b></div>'
+    +'<div><span class="muted">المتبقي على المبيعات</span><b>'+cur(remVal)+'</b><small class="muted" style="display:block">المبيع ناقص المدفوع</small></div>'
     +'<div><span class="muted">حركة النهاردة</span><b>'+num(move)+'</b><small class="muted" style="display:block">بصمات '+num(png)+' · مواعيد '+num(ap)+' · بيعات '+num(dl)+'</small></div>'
   +'</div>';
   const stS=(ST&&ST.sales)||[], stB=(ST&&ST.brokers)||[];
@@ -1698,7 +1724,7 @@ function body(){
   if(view==='units'){
     const pr=(D.projects||[]).find(x=>x.id===PID)||{};
     const all=((U&&U.units)||[]).filter(x=>x.project_id===PID);
-    const canEdit=r!=='broker', seeP=(U&&U.see_price);
+    const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
     const f=(st)=>all.filter(x=>x.status===st).length;
     const sale=all.find(x=>SALE&&x.id===SALE.id);
     return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
@@ -1737,14 +1763,15 @@ function body(){
         ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
-        ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
-          ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>
+        ${canEdit?`<div class="row" style="margin-top:8px">${isMgr?'':`<select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
+          ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>`}
           <button class="alt sm" onclick="openSale(${x.id})">بيع/حجز</button></div>`:''}
+        ${isMgr?unitMgrRow(x):''}
       </div>`).join('')||'<div class="card muted">لا توجد وحدات</div>'}</div>`;
   }
   if(view==='resell'){
     const all=((U&&U.units)||[]).filter(x=>x.kind==='resell');
-    const canEdit=r!=='broker', seeP=(U&&U.see_price);
+    const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
     return m+`<div class="card"><b>وحدات الريسيل</b><div class="muted">وحدات معروضة للبيع من ملاكها — غير وحدات المشروع الأساسية.</div></div>
      ${canEdit?`<div class="card"><b>إضافة وحدة ريسيل</b>
         <div class="row"><select id="rp" style="flex:1"><option value="">المشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
@@ -1756,8 +1783,9 @@ function body(){
         ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.project||'')}<br>${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.note?'<br>'+e(x.note):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
-        ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
-          ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>`:''}
+        ${canEdit?`<div class="row" style="margin-top:8px">${isMgr?'':`<select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
+          ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>`}</div>`:''}
+        ${isMgr?unitMgrRow(x):''}
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
   if(view==='staff') return m+staffPage();
@@ -2321,6 +2349,24 @@ function enDigitsIn(root){
     hits.forEach(function(t){ t.nodeValue=ar2en(t.nodeValue); });
   }catch(e){}
 }
+/* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
+let KFSTATE={};
+function kpiFold(){
+  try{
+    if(!window.matchMedia||!window.matchMedia('(max-width:600px)').matches) return;
+    let i=0;
+    [...document.querySelectorAll('.kpi')].forEach(function(k){
+      if(k.parentNode&&k.parentNode.classList&&k.parentNode.classList.contains('kf')) return;
+      const idx=i++;
+      const w=document.createElement('div'); w.className='kf'+(KFSTATE[idx]?' open':'');
+      const b=document.createElement('button'); b.type='button'; b.className='kf-h';
+      b.innerHTML='<span>الأرقام</span><span class="kf-n">'+k.children.length+'</span><span class="kf-ch">▾</span>';
+      b.setAttribute('aria-expanded',KFSTATE[idx]?'true':'false');
+      b.onclick=function(){ KFSTATE[idx]=!KFSTATE[idx]; w.classList.toggle('open',!!KFSTATE[idx]); b.setAttribute('aria-expanded',KFSTATE[idx]?'true':'false'); };
+      k.parentNode.insertBefore(w,k); w.appendChild(b); w.appendChild(k);
+    });
+  }catch(e){}
+}
 function render(){
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
@@ -2336,6 +2382,7 @@ function render(){
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
+  kpiFold();
   enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
@@ -2471,6 +2518,47 @@ function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
   call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }
 function openProject(id){ PID=id; SALE=null; view='units'; msg=''; render(); }
 function openSale(id){ SALE={id:id}; render(); }
+/* ===== كارت الوحدة: صلاحيات المدير (تعديل السعر / حذف / تمييز مبيع-محجوز-متاح) ===== */
+function isMgrRole(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
+function unitMgrRow(x){
+  if(!isMgrRole()) return '';
+  const b=function(st,cls,label){ return '<button class="'+cls+'" '+(x.status===st?'disabled':'')+' onclick="markUnit('+x.id+',\''+st+'\')">'+label+'</button>'; };
+  return '<div class="mrow">'+b('sold','ok sm','مبيع')+b('reserved','alt sm','محجوز')+b('available','alt sm','متاح')+
+    '<button class="alt sm" onclick="unitEdit('+x.id+')">تعديل</button>'+
+    '<button class="no sm" onclick="unitDel('+x.id+')">حذف</button></div>';
+}
+function markUnit(id,st){ setUnitStatus(id,st); }
+function unitEdit(id){
+  const x=((U&&U.units)||[]).find(function(u){ return u.id===id; });
+  if(!x){ flash('الوحدة مش موجودة',true); return; }
+  const v=function(k){ return (x[k]===null||x[k]===undefined)?'':String(x[k]); };
+  amModal('<h3>تعديل '+e(x.no||'الوحدة')+'</h3>'+
+    '<div style="text-align:right;max-height:52vh;overflow:auto;padding:0 2px">'+
+    '<label>رقم الوحدة</label><input id="eu_no" value="'+e(v('no'))+'">'+
+    '<label>النوع</label><input id="eu_type" value="'+e(v('type'))+'">'+
+    '<div class="row"><div><label>المساحة (م²)</label><input id="eu_area" type="number" inputmode="decimal" value="'+e(v('area'))+'"></div>'+
+    '<div><label>الأريا / الحديقة (م²)</label><input id="eu_ga" type="number" inputmode="decimal" value="'+e(v('garden_area'))+'"></div></div>'+
+    '<div class="row"><div><label>السعر الإجمالي (ج.م)</label><input id="eu_price" type="number" inputmode="decimal" value="'+e(v('price'))+'"></div>'+
+    '<div><label>سعر المتر (ج.م)</label><input id="eu_pm2" type="number" inputmode="decimal" value="'+e(v('price_m2'))+'"></div></div>'+
+    '<div class="row"><div><label>الدور</label><input id="eu_floor" value="'+e(v('floor'))+'"></div>'+
+    '<div><label>الحالة</label><select id="eu_status">'+Object.keys(STL).map(function(k){ return '<option value="'+k+'"'+(x.status===k?' selected':'')+'>'+STL[k]+'</option>'; }).join('')+'</select></div></div>'+
+    '<label>ملاحظة</label><input id="eu_note" value="'+e(v('note'))+'">'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><button onclick="saveUnitEdit('+id+')">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function saveUnitEdit(id){
+  const n=function(k){ const s=val(k); return s===''?null:Number(s); };
+  const r=await call('aman_crm_unit_edit',{p_id:id,p_no:val('eu_no'),p_type:val('eu_type'),
+    p_area:n('eu_area'),p_garden_area:n('eu_ga'),p_price:n('eu_price'),p_price_m2:n('eu_pm2'),
+    p_floor:val('eu_floor'),p_note:val('eu_note'),p_status:val('eu_status')},'اتحفظت بيانات الوحدة');
+  if(r) amClose();
+}
+function unitDel(id){
+  const x=((U&&U.units)||[]).find(function(u){ return u.id===id; })||{};
+  amModal('<h3>حذف '+e(x.no||'الوحدة')+'</h3><p>الحذف نهائي ومش بيرجع. الوحدة اللي عليها عميل أو بيع مش هتتحذف.</p>'+
+    '<div class="row"><button class="no" onclick="doUnitDel('+id+')">احذف</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function doUnitDel(id){ const r=await call('aman_crm_unit_del',{p_id:id},'اتحذفت الوحدة'); if(r) amClose(); }
 async function setUnitStatus(id,v){ await call('aman_crm_unit_set_status',{p_id:id,p_status:v},'تم تحديث حالة الوحدة'); }
 async function saveSale(){ const u=((U&&U.units)||[]).find(x=>x.id===(SALE&&SALE.id));
   await call('aman_crm_unit_sell',{p_id:u.id,p_client_id:Number(val('sc'))||null,p_broker_id:Number(val('sb'))||null,
@@ -2525,6 +2613,7 @@ function accFixDigits(root){ try{ if(!root) return;
 }catch(e){} })();
 /* ===== موديول المحاسب (aman_acc) — مبني على دوال public.aman_acc_* ===== */
 var ACC=null, ACCERR='', ACCSALE=null, ACCPER='';
+var UT=null; /* إجمالي الوحدات من حالة الوحدة (aman_crm_units_totals) */
 const ACCROLE={admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 function accRole(r){ return ACCROLE[r]||r||''; }
 function accRoleU(u){ if(!u) return ''; return u.is_gm?'مدير عام':accRole(u.role); }
@@ -2577,6 +2666,11 @@ function accDash(){
     ${accKpi('المستحق لينا (برة)',cur(m.remaining||0),`متأخرات ${cur(m.overdue||0)}`)}
     ${accKpi('التزامات علينا',cur(m.payables_total||0),`مستحق الآن ${cur(m.payables_due||0)}`)}
     ${accKpi('صافي الموقف',cur(net),'اللي لينا ناقص اللي علينا')}
+  </div>
+  <div class="kpi">
+    ${accKpi('قيمة الوحدات المبيعة',cur((UT&&UT.sold_value)||0),'من حالة الوحدة مش من دفتر المحاسبة')}
+    ${accKpi('المدفوع من المبيع',cur((UT&&UT.collected)||0))}
+    ${accKpi('المتبقي على المبيعات',cur((UT&&UT.remaining)||0),'المبيع ناقص المدفوع')}
   </div>
   <div class="kpi">
     ${accKpi('أقساط مستحقة هذا الشهر',cur(m.due_month||0))}
