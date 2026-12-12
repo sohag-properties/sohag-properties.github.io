@@ -433,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1815Z-live">
+<meta name="aman-build" content="20261212T1825Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1057,12 +1057,13 @@ function syncBell(){ const b=document.getElementById('notifbtn'), c=document.get
   if(b){ b.innerHTML=BELLICON+(n?`<span class="nb">${n>99?'99+':n}</span>`:''); b.classList.toggle('on', view==='notifs'); }
   if(c){ c.innerHTML=ICONS.chat+(m?`<span class="nb">${m>99?'99+':m}</span>`:''); c.classList.toggle('on', view==='chat'); } }
 const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
+const RLAB={admin:'مدير',general_manager:'مدير عام',sales:'سيلز',sales_manager:'مدير مبيعات',accountant:'محاسب',client:'عميل',broker:'بروكر'};
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
-  return `  <header><div class="brand-and-login"><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}</div>
+  return `  <header><div class="brand-and-login"><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?((RLAB[r]||'')+(D.me.name?' · '+e(D.me.name):'')):BRAND.line1}</small></span></div>${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}</div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
-  ${D?`<button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" aria-label="الشات" title="الشات" onclick="go('chat')"></button>`:''}
+  ${D?`<button id="pubb" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>نشر</button><button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" aria-label="الشات" title="الشات" onclick="go('chat')"></button>`:''}
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
