@@ -7,6 +7,14 @@
 <title>شركة أمان للتطوير العقاري</title>
 <style>
 *{box-sizing:border-box}
+/* أرقام غربية دائمًا حتى لو الخط العربي بيحوّلها */
+body,button,input,select,textarea,table,.t,.dtl{font-feature-settings:"locl" 0}
+/* خريطة نظيفة بترخيص صغير */
+.mapbox{position:relative;width:100%;overflow:hidden;border-radius:14px;margin-top:8px;background:#e9e7e0}
+.mapbox img.tl{position:absolute;width:256px;height:256px;max-width:none;border:0;display:block}
+.mapbox .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);font-size:24px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.mapbox .mapatt{position:absolute;bottom:2px;left:4px;font-size:9px;line-height:1.2;color:#7d8391;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:5px;direction:ltr;letter-spacing:0}
+.mapbox iframe{width:100%;height:100%;border:0;display:block}
 :root{
  --navy:#0b1550;--navy2:#141e5c;--navy3:#1d2a78;--gold:#d79f14;--gold2:#f0c14b;
  --bg:#f6f4ee;--card:#ffffff;--ink:#12172b;--mut:#6b7080;--line:#e7e3d8;
@@ -399,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1340Z-live">
+<meta name="aman-build" content="20261212T1346Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -502,6 +510,42 @@ function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.
 function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
 function isOnline(ts){ try{ return !!ts && (Date.now()-new Date(ts).getTime()) < 6*60*1000; }catch(e){ return false; } }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
+/* ===== أنواع الحركة بالعربي ===== */
+const KINDAR={check_in:'تسجيل حضور',check_out:'تسجيل انصراف',in:'دخول النطاق',out:'خروج من النطاق',
+ ping:'نقطة متابعة',track:'نقطة متابعة',heartbeat:'نبضة اتصال',move:'تحرك',move_detected:'تحرك',
+ visit:'زيارة عميل',client_visit:'زيارة عميل',client:'زيارة عميل',site_visit:'زيارة موقع',
+ geo:'نقطة موقع',location:'نقطة موقع',break_in:'بداية راحة',break_out:'نهاية راحة',
+ leave:'إذن خروج',return:'رجوع من إذن',manual:'تسجيل يدوي'};
+function kindAr(k){ const v=String(k==null?'':k).trim(); if(!v) return 'حركة مسجّلة';
+  return KINDAR[v]||KINDAR[v.toLowerCase()]||'حركة مسجّلة'; }
+/* ===== تاريخ بالعرض المفهوم: 12/12/2026 ===== */
+function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]):t; }
+function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})( \d{2}:\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]+m[4]):t; }
+/* ===== خريطة نقطية نظيفة بترخيص صغير (بدون نص OpenStreetMap الكبير) ===== */
+function tileMapHtml(lat,lon,h,id){
+  try{
+    lat=Number(lat); lon=Number(lon); h=Number(h)||210;
+    if(!isFinite(lat)||!isFinite(lon)) return '<p class="muted">مفيش إحداثيات للنقطة دي.</p>';
+    const z=16,n=Math.pow(2,z),W=390;
+    const fx=(lon+180)/360*n;
+    const fy=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n;
+    const cx=Math.floor(fx),cy=Math.floor(fy),px=Math.round((fx-cx)*256),py=Math.round((fy-cy)*256);
+    let imgs='';
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){
+      const tx=cx+i, ty=cy+j; if(ty<0||ty>=n) continue;
+      const left=Math.round(W/2-px+i*256), top=Math.round(h/2-py+j*256);
+      imgs+='<img class="tl" src="https://tile.openstreetmap.org/'+z+'/'+((tx%n)+n)%n+'/'+ty+'.png" '+
+        'style="left:'+left+'px;top:'+top+'px" alt="" loading="lazy"'+
+        (i===-1&&j===-1?' onerror="mapFallback(\''+id+'\','+lat+','+lon+')"':'')+'>';
+    }
+    return '<div class="mapbox" id="'+id+'" style="height:'+h+'px">'+imgs+
+      '<div class="pin">📍</div><div class="mapatt">&copy; OpenStreetMap contributors</div></div>';
+  }catch(e){ return '<p class="muted">الخريطة مش متاحة دلوقتي.</p>'; }
+}
+function mapFallback(id,lat,lon){
+  try{ const el=document.getElementById(id); if(!el) return;
+    el.innerHTML='<iframe src="'+mapUrl(lat,lon)+'" title="الخريطة"></iframe>'; }catch(e){}
+}
 let GEO=null;
 async function loadGeo(){ try{ GEO=await api('aman_crm_geo_get',{p_token:tok}); }catch(e){ GEO=null; } }
 function geoCard(){
@@ -561,9 +605,9 @@ async function staffOpen(id){
 function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
-  const map=last?('<iframe src="'+mapUrl(last.lat,last.lon)+'" style="width:100%;height:220px;border:0;border-radius:14px;margin-top:8px"></iframe>'):'<p class="muted">مفيش نقاط موقع لليوم ده.</p>';
-  const attLine=at?('<div class="t">دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+Math.round(at.in_dist)+'م من المكتب':'')+'</div>'):'<p class="muted">مفيش بصمة لليوم ده.</p>';
-  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
+  const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<p class="muted">مفيش نقاط موقع لليوم ده.</p>';
+  const attLine=at?('<div class="t">دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':'')+'</div>'):'<p class="muted">مفيش بصمة لليوم ده.</p>';
+  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+kindAr(p.kind)+' · '+num(Math.round(p.dist||0))+' متر من المكتب · '+dsp(p.at)+'</div>'; }).join('')||'<div class="t">—</div>';
   return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
     '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
     '<div class="t">'+e(roleLabel(u))+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
@@ -1199,7 +1243,7 @@ function attBoardPage(){
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
    ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'حضر '+e(x.in):'لسه مسجّلش'}</span></div>
-     <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+x.in_dist+' م من المكتب':''}</div>
+     <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' متر من المكتب':''}</div>
      <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+x.last_dist+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش موظفين</div>'}
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
@@ -1329,12 +1373,12 @@ function dISO(s){ if(s===null||s===undefined||s==='') return ''; try{
 }catch(e){ return String(s); } }
 function dtISO(s){ if(s===null||s===undefined||s==='') return ''; try{ const d=new Date(s); if(isNaN(d)) return dISO(s); return dISO(d)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }catch(e){ return dISO(s); } }
 const todayISO=()=>dISO(new Date());
-function isoHTML(s){ return s? '<span class="dtl">'+dISO(s)+'</span>' : 'غير محدد'; }
+function isoHTML(s){ return s? '<span class="dtl">'+dSh(s)+'</span>' : 'غير محدد'; }
 function dsp(s){ if(s===null||s===undefined||s==='') return ''; const t=String(s);
-  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+t+'</span>';
-  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+dtISO(t)+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+dSh(t)+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+dShT(t)+'</span>';
   return e(t); }
-function dtxt(s){ return s? '<span class="dtl">'+dISO(s)+'</span>' : 'غير محدد'; }
+function dtxt(s){ return s? '<span class="dtl">'+dSh(s)+'</span>' : 'غير محدد'; }
 function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function unitSched(u){
   const cnt=Number(u.inst_count)||0, amt=Number(u.inst_amount)||0, step=(u.inst_system==='semi')?6:3;
