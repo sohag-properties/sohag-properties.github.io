@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1638Z-live">
+<meta name="aman-build" content="20261212T1641Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -438,7 +438,17 @@ const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 const num=n=>{const v=Number(ar2en(n==null?0:n));return isNaN(v)?'0':v.toLocaleString('en-US',{maximumFractionDigits:2});};
 const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
-const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d;};
+function waNum(raw){
+  const value=String(raw??'').trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<='٩'?0x660:0x6f0)));
+  if(!value||!/^\+?[0-9 ()\u00a0\u202f.\-]+$/.test(value)) return '';
+  const compact=value.replace(/[ ()\u00a0\u202f.\-]/g,'');
+  const number=compact.replace(/^(?:\+|00)/,'');
+  if(/^01[0125]\d{8}$/.test(compact)) return '20'+compact.slice(1);
+  if(/^1[0125]\d{8}$/.test(compact)) return '20'+compact;
+  if(/^201[0125]\d{8}$/.test(number)) return number;
+  if(/^974[3567]\d{7}$/.test(number)) return number;
+  return '';
+}
 const val=id=>($('#'+id)||{}).value||'';
 const ROLE={general_manager:'مدير عام',admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 const STAFF_ROLES=['admin','general_manager','sales_manager','sales','accountant'];
@@ -1040,7 +1050,7 @@ function header(){
 function publicPage(){
   const p=P||{};
   if(PSECPUB==='__resell') return resellPage(p);
-  const wa=String(p.whatsapp||'').replace(/\D/g,'');
+  const wa=waNum(p.whatsapp);
   const ph=String(p.phone||'');
   const pr=(p.projects||[]);
   return `<div class="hero rv">
@@ -1343,7 +1353,7 @@ async function rsEditSave(id){
 function resellPage(p){
   const canAdd=!!(D&&D.me);
   const items=((RS&&RS.items)||[]).filter(x=>x.status==='approved');
-  const wa=String(p.whatsapp||'').replace(/\D/g,'');
+  const wa=waNum(p.whatsapp);
   const form=(RSFORM&&canAdd)?`<div class="card"><b>أضف بيع (ريسيل)</b>
     <div class="muted" style="margin-bottom:8px">لو عندك محل تجاري أو وحدة سكنية وعايز تعرضها للبيع. الطلب بيتعرض على الشركة الأول، وبعد الموافقة بيظهر هنا.</div>
     <label>المشروع</label><select id="rsp"><option value="">بدون مشروع</option>${(p.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
@@ -1837,7 +1847,7 @@ function missingChips(c){
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
   const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager';
-  const phone=String(c.phone||'').replace(/\D/g,'');
+  const phone=waNum(c.phone);
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
    <div class="muted">${e(c.phone||'—')} · مسؤول: ${e(c.owner||'-')}</div>
@@ -1865,7 +1875,7 @@ function clientCard(c){
      <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_fl${c.id}" placeholder="الدور"><input id="cu_ar${c.id}" placeholder="المساحة م²" inputmode="decimal"></div>
      <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_pr${c.id}" placeholder="سعر المتر" inputmode="decimal"><button class="alt sm" onclick="clNewUnit(${c.id})">إضافة الوحدة</button></div>
    </div>`:''}
-   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:${e(phone)}">اتصال</a><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/2${e(phone.replace(/^0/,''))}">واتساب</a>`:''}
+   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:+${e(phone)}">اتصال</a><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/${e(phone)}">واتساب</a>`:c.phone?'<span class="muted">رقم التواصل محتاج مراجعة</span>':''}
    ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
      <option value="">تقييم الجدية…</option>
      <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
