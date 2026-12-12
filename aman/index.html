@@ -414,7 +414,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1725Z-live">
+<meta name="aman-build" content="20261212T1730Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -851,7 +851,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='att'){ loadAttBoard().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+  if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
