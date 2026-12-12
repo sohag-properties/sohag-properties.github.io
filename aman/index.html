@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2130Z-live">
+<meta name="aman-build" content="20261212T1908Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1208,7 +1208,7 @@ function pubProjPage(){
      <h2 style="margin:10px 0 4px;color:var(--navy)">${e(d.name)}</h2>
      <div class="muted">${e(d.status||'')}${addr?' · '+e(addr):''}</div>
      <p style="margin:8px 0 0">${e(d.descr||'')}</p>${adShare('project',d.id,d.name)}
-     ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
+     ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
    </div>
    ${payTerms(d)}
    ${projectPhotoGallery(d.photos)}
@@ -1222,14 +1222,14 @@ function pubProjPage(){
    <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
      ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>
    <div class="note">السعر وخطة الأقساط بالتواصل مع السيلز${s.name?' ('+e(s.name)+')':''} على واتساب.</div>
-   ${wa?`<div style="margin:14px 0 4px"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a></div>`:''}`;
+   ${wa?`<div style="margin:14px 0 4px"><a class="btn wa" style="display:block;text-align:center" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a></div>`:''}`;
 }
 function unitBookBtn(d,x,TYP){
  const to=waNum(x&&x.sales_phone)||waNum(((d&&d.sales)||{}).phone);
  if(!to)return '';
  const lk=new URL(adLink('project',d.id));if(x.no!==undefined&&x.no!==null&&x.no!=='')lk.searchParams.set('unit',String(x.no));
  const msg='عايز أحجز: '+((d&&d.name)||'')+' · '+((TYP&&(TYP[x.type]||x.type))||'وحدة')+(x.no?' · وحدة '+x.no:'')+'\n'+lk.href;
- return `<a class="btn wa sm" style="display:inline-flex;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e(to)}?text=${encodeURIComponent(msg)}">احجز الآن</a>`;
+ return `<a class="btn wa sm" style="display:inline-flex;margin-top:8px" href="https://wa.me/${e(to)}?text=${encodeURIComponent(msg)}">احجز الآن</a>`;
 }
 function openPub(id){ view='pp'; PPID=id; PD=null; render(); Promise.all([api('aman_crm_public_project',{p_id:id}),api('aman_crm_project_photos',{p_id:id}).catch(()=>[])]).then(([d,photos])=>{if(PPID===id){PD={...d,photos};render();}}).catch(err=>{if(PPID===id){flash(err.message,true);view='public';render();}}); }
 let PD=null, PPID=null;
@@ -1385,7 +1385,7 @@ function rsCard(it,mod){
       ${it.status!=='pending'?`<button class="alt sm" onclick="RSEID=${it.id};render()">تعديل</button>`:''}
       ${(RS&&RS.can_delete)?`<button class="alt sm" onclick="rsAskDel(${it.id})" style="color:#b3261e">حذف</button>`:''}
     </div>`
-     :(wa?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بوحدة ريسيل في '+(it.project||''))}">كلّم السيلز واتساب</a>`:'')}${it.status==='approved'?adShare('resell',it.id,it.project||'وحدة ريسيل'):''}
+     :(wa?`<a class="btn wa" href="https://wa.me/${e(wa)}?text=${encodeURIComponent('مهتم بوحدة ريسيل في '+(it.project||''))}">كلّم السيلز واتساب</a>`:'')}${it.status==='approved'?adShare('resell',it.id,it.project||'وحدة ريسيل'):''}
   </div>`;
 }
 function rsAskReject(id){
@@ -1436,7 +1436,7 @@ function resellPage(p){
      ${canAdd?'<button onclick="RSFORM=true;render()">أضف بيع</button>':'<button onclick="go(\'login\')">سجّل دخول عشان تضيف وحدتك</button>'}<div class="muted" style="margin-top:8px">الإضافة لأصحاب الحسابات بس — القائمة ظاهرة للجميع.</div></div>
    ${form}
    ${items.length?items.map(it=>rsCard(it,false)).join(''):'<div class="card muted">مفيش وحدات ريسيل معلنة دلوقتي — تقدر تكون أول واحد يضيف.</div>'}
-   ${wa?`<div style="margin:14px 0"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a></div>`:''}`;
+   ${wa?`<div style="margin:14px 0"><a class="btn wa" style="display:block;text-align:center" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a></div>`:''}`;
 }
 async function rsSubmit(){
   try{
@@ -1850,8 +1850,8 @@ function remBanner(){
     <div style="margin-top:4px">بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b></div>
     <div class="muted">الموعد كان ${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}${od.length>1?' · وفيه '+(od.length-1)+' تذكير كمان':''}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
-      ${r.phone?`<a class="btn alt sm" target="_blank" rel="noopener" href="tel:+${e(r.phone)}">اتصال</a>`:''}
-      ${r.whatsapp?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
+      ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
+      ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button>
       <button class="alt sm" onclick="go('clients')">كل التذكيرات</button></div></div>`;
 }
@@ -1863,8 +1863,8 @@ function remindersCard(){
      return `<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
        <span style="flex:1;min-width:150px">${late?'⏰ ':''}بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b>
          <div class="muted">${late?'الموعد حل: ':'الموعد: '}${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}</div></span>
-       ${r.phone?`<a class="btn alt sm" target="_blank" rel="noopener" href="tel:+${e(r.phone)}">اتصال</a>`:''}
-       ${r.whatsapp?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
+       ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
+       ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
        <button class="sm" onclick="remDone(${r.id})">تم التواصل</button></div>`; }).join('')}</div>`;
 }
 function remAdd(cid,kind){
@@ -2027,7 +2027,7 @@ function clientCard(c){
      <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_fl${c.id}" placeholder="الدور"><input id="cu_ar${c.id}" placeholder="المساحة م²" inputmode="decimal"></div>
      <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_pr${c.id}" placeholder="سعر المتر" inputmode="decimal"><button class="alt sm" onclick="clNewUnit(${c.id})">إضافة الوحدة</button></div>
    </div>`:''}
-   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:+${e(phone)}">اتصال</a><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/${e(phone)}">واتساب</a>`:c.phone?'<span class="muted">رقم التواصل محتاج مراجعة</span>':''}
+   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:+${e(phone)}">اتصال</a><a class="btn alt sm" href="https://wa.me/${e(phone)}">واتساب</a>`:c.phone?'<span class="muted">رقم التواصل محتاج مراجعة</span>':''}
    ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
      <option value="">تقييم الجدية…</option>
      <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
@@ -3233,13 +3233,14 @@ function gmChatPage(){
 }
 let PUBKIT={category:'',proj:'',grp:'',id:'',template:1,categories:[],items:[],phone:'',error:'',busy:false,version:0,mode:'image'}, PUB_MODEL=null;
 const pubContact=()=>{const n=waNum(PUBKIT.phone);return /^201[0125]\d{8}$/.test(n)?n:'';};
+function goExternal(url){try{const u=new URL(url,location.href);if(!/^https?:$/.test(u.protocol))return false;location.href=u.href;return true;}catch(e){return false;}}
 function canOpenPublisher(){return D?.me?.role==='sales'||gmCanModerate();}
 function amanBuild(){try{return (document.querySelector('meta[name=aman-build]')?.content||'').trim()}catch(e){return ''}}
 function amanAppLink(){return 'https://sohag-properties.github.io/aman/';}
 function adLink(kind,id){const u=new URL(amanAppLink());u.searchParams.set('ad',kind+':'+id);return u.href;}
 function adShare(kind,id,title,unitNo=null){if(!['project','unit','resell'].includes(kind)||!Number.isSafeInteger(Number(id))||Number(id)<1)return ''; if(unitNo!==null&&(!unitNo||String(unitNo).length>80))return '';
  const ad=new URL(adLink(kind,id));if(unitNo!==null)ad.searchParams.set('unit',unitNo);const l=ad.href,text=(title?title+'\n':'')+l;
- return `<div class="row" style="gap:7px;margin-top:8px" onclick="event.stopPropagation()"><a class="btn alt sm" rel="noopener noreferrer" target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">مشاركة واتساب</a><a class="btn alt sm" rel="noopener noreferrer" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(l)}">مشاركة فيسبوك</a></div>`;
+ return `<div class="row" style="gap:7px;margin-top:8px" onclick="event.stopPropagation()"><a class="btn alt sm" href="https://wa.me/?text=${encodeURIComponent(text)}">مشاركة واتساب</a><a class="btn alt sm" rel="noopener noreferrer" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(l)}">مشاركة فيسبوك</a></div>`;
 }
 function adUnitShare(project,no){return adShare('project',project,'وحدة '+String(no||''),String(no||''));}
 const PUB_FMT=4;
@@ -3295,7 +3296,7 @@ function pubComposerPage(){if(!canOpenPublisher())return '<div class="card">لو
   ${PUBKIT.proj?`<label for="pub-grp">النوع</label><select id="pub-grp" onchange="pubSetGrp(this.value)"><option value="">اختار التجاري أو الإداري…</option>${grpOpts}</select>`:''}
   ${(PUBKIT.grp&&PUBKIT.grp!=='__proj')?`<label for="pub-item">${PUBKIT.proj==='__other'?'العنصر':'رقم الوحدة'}</label><select id="pub-item" onchange="PUBKIT.id=this.value;render();pubRenderAd()"><option value="">اختار…</option>${unitOpts}</select>`:''}`;
  const card1=`<div class="card"><h3>لوحة النشر</h3><p class="muted">جهز صورة ونص، والمشاركة بتبدأ لما تدوس الزر.</p>${PUBKIT.error?`<p class="msg err">${e(PUBKIT.error)}</p>`:''}${PUBKIT.busy?'<p class="muted">جاري التحميل…</p>':''}${(!PUBKIT.categories||!PUBKIT.categories.length)?'<p class="muted">مفيش أقسام مسجلة في أمان.</p>':''}${steps}${(PUBKIT.proj&&PUBKIT.grp&&PUBKIT.grp!=='__proj'&&!units.length)?'<p class="muted">مفيش عناصر متاحة تحت الاختيار ده.</p>':''}<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:10px">${[1,2,3,4,5].map(i=>`<button class="${PUBKIT.template===i?'':'alt'} sm" aria-pressed="${PUBKIT.template===i}" onclick="PUBKIT.template=${i};render();pubRenderAd()">نموذج ${i}</button>`).join('')}</div></div>`;
- const card2=`<div class="card"><h3>معاينة الإعلان</h3><p id="pub-status" role="status">${n?'':'رقم واتساب الحساب مش بصيغة موبايل مصري سليمة.'}</p>${n?`<a class="btn alt sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${n}">واتساب للتواصل: <bdi>+${n}</bdi></a>`:''}<canvas id="pub-canvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:10px;margin-top:8px"></canvas><label for="pub-text">النص المصاحب</label><textarea id="pub-text" rows="6" readonly></textarea><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="${PUBKIT.mode==='image'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='image'}" onclick="pubMode('image')">صورة + نص</button><button class="${PUBKIT.mode==='text'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='text'}" onclick="pubMode('text')">نص + لينك</button></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button id="pub-share" onclick="pubShare()">مشاركة واتساب</button><button class="alt" onclick="pubCopy()">نسخ النص</button><button id="pub-export" class="alt" onclick="pubDownload()" disabled>تنزيل الصورة</button></div><p class="muted" style="margin:8px 0 0">${hint} · <button class="alt sm" onclick="pubNextVariant()">صياغة تانية</button> صياغة ${pubVariant(PUBKIT.category)+1} من ${PUB_FMT}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="alt sm" onclick="pubShareFacebook()">فيسبوك</button></div>${p&&p.kind==='opps'?'<p class="muted">الفرصة لا تظهر للزائر. رابط الإعلان هيفتح أمان.</p>':''}${p?'<p class="muted">فيسبوك يفتح مشاركة الرابط. نزّل الصورة وانسخ النص لو عايز ترفعهم بنفسك.</p>':''}</div>`;
+ const card2=`<div class="card"><h3>معاينة الإعلان</h3><p id="pub-status" role="status">${n?'':'رقم واتساب الحساب مش بصيغة موبايل مصري سليمة.'}</p>${n?`<a class="btn alt sm" href="https://wa.me/${n}">واتساب للتواصل: <bdi>+${n}</bdi></a>`:''}<canvas id="pub-canvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:10px;margin-top:8px"></canvas><label for="pub-text">النص المصاحب</label><textarea id="pub-text" rows="6" readonly></textarea><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="${PUBKIT.mode==='image'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='image'}" onclick="pubMode('image')">صورة + نص</button><button class="${PUBKIT.mode==='text'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='text'}" onclick="pubMode('text')">نص + لينك</button></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button id="pub-share" onclick="pubShare()">مشاركة واتساب</button><button class="alt" onclick="pubCopy()">نسخ النص</button><button id="pub-export" class="alt" onclick="pubDownload()" disabled>تنزيل الصورة</button></div><p class="muted" style="margin:8px 0 0">${hint} · <button class="alt sm" onclick="pubNextVariant()">صياغة تانية</button> صياغة ${pubVariant(PUBKIT.category)+1} من ${PUB_FMT}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="alt sm" onclick="pubShareFacebook()">فيسبوك</button></div>${p&&p.kind==='opps'?'<p class="muted">الفرصة لا تظهر للزائر. رابط الإعلان هيفتح أمان.</p>':''}${p?'<p class="muted">فيسبوك يفتح مشاركة الرابط. نزّل الصورة وانسخ النص لو عايز ترفعهم بنفسك.</p>':''}</div>`;
  return card1+(p?card2:'');
 }
 function pubSetProj(v){PUBKIT.proj=v||'';PUBKIT.grp='';PUBKIT.id='';const it=(PUBKIT.items||[]).find(x=>x.kind==='project'&&x.proj===PUBKIT.proj);if(v!=='__other'&&it){PUBKIT.grp='__proj';PUBKIT.id='project:'+it.id;}render();if(PUBKIT.id)setTimeout(function(){pubRenderAd();},0);}
@@ -3311,7 +3312,7 @@ async function pubRenderAd(){const p=pubSelected(), c=document.getElementById('p
 }
 function pubDownload(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;pubBump(PUBKIT.category);c.toBlob(b=>{if(!b)return;const l=URL.createObjectURL(b),a=document.createElement('a');a.href=l;a.download='aman-'+PUBKIT.template+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(l),1200);},'image/png');}
 async function pubCopy(){const x=document.getElementById('pub-text');if(!x?.value)return;try{await navigator.clipboard.writeText(x.value);document.getElementById('pub-status').textContent='اتنسخ نص الإعلان.';}catch{x.select();}}
-async function pubShareImage(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;if(!document.getElementById('pub-text')?.value)await pubRenderAd();pubBump(PUBKIT.category);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return;const files=[new File([b],'aman.png',{type:'image/png'})];const say=t=>{const h=document.getElementById('pub-hint');if(h)h.innerHTML='<b style="color:#b3261e">'+t+'</b>';const s=document.getElementById('pub-status');if(s)s.textContent=t;};
+async function pubShareImage(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;if(!document.getElementById('pub-text')?.value)await pubRenderAd();pubBump(PUBKIT.category);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return;const say0=t=>{const h=document.getElementById('pub-hint');if(h)h.innerHTML='<b style="color:#b3261e">'+t+'</b>';const s=document.getElementById('pub-status');if(s)s.textContent=t;};if(window.AndroidAman&&AndroidAman.shareImage){try{AndroidAman.shareImage(c.toDataURL('image/png').split(',')[1],document.getElementById('pub-text').value);say0('اتفتحت قائمة المشاركة — اختار واتساب.');return;}catch(e){}}const files=[new File([b],'aman.png',{type:'image/png'})];const say=t=>{const h=document.getElementById('pub-hint');if(h)h.innerHTML='<b style="color:#b3261e">'+t+'</b>';const s=document.getElementById('pub-status');if(s)s.textContent=t;};
  if(!navigator.canShare?.({files})){say('المتصفح ده مش بيدعم مشاركة الصورة من الصفحة. اضغط «تنزيل الصورة»، ارفعها في واتساب من معرض الصور، وانسخ النص وابعته معاها.');return;}
  try{await navigator.share({files,text:document.getElementById('pub-text').value});}catch(err){if(err.name!=='AbortError')say('المشاركة ما فتحتش. اضغط «تنزيل الصورة»، ارفعها في واتساب، وانسخ النص وابعته معاها.');}}
 
@@ -3319,8 +3320,8 @@ function pubImgSupport(){try{const f=new File([new Blob(['x'],{type:'image/png'}
 function pubMode(m){PUBKIT.mode=(m==='image'?'image':'text');render();}
 function pubNextVariant(){pubBump(PUBKIT.category);render();setTimeout(()=>pubRenderAd(),0);}
 async function pubShare(){if(!canOpenPublisher())return;if(PUBKIT.mode==='image'){await pubShareImage();}else{pubShareText();}}
-function pubShareText(){const text=document.getElementById('pub-text')?.value;if(!text||!canOpenPublisher())return;pubBump(PUBKIT.category);window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');}
-function pubShareFacebook(){const p=pubSelected();if(!p||!pubContact()||!canOpenPublisher())return;const url=p.kind==='opps'?amanAppLink():adLink(p.kind,p.id);window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener,noreferrer');}
+function pubShareText(){const text=document.getElementById('pub-text')?.value;if(!text||!canOpenPublisher())return;pubBump(PUBKIT.category);goExternal('https://wa.me/?text='+encodeURIComponent(text));}
+function pubShareFacebook(){const p=pubSelected();if(!p||!pubContact()||!canOpenPublisher())return;const url=p.kind==='opps'?amanAppLink():adLink(p.kind,p.id);goExternal('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url));}
 
 function isTopMgr(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
 function unitMgrRow(x){
