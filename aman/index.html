@@ -321,6 +321,12 @@ body.dark .welc-n{color:var(--gold2)}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
 .scard-h .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.stchip{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(31,157,91,.12);color:#177a47;white-space:nowrap}
+.stchip.off{background:rgba(214,69,69,.12);color:#b03030}
+.dept .stchip{margin-top:2px}
+.dept small.mut{font-size:10.5px;color:var(--mut);white-space:nowrap}
+body.dark .stchip{background:rgba(31,157,91,.2);color:#5fd39b}
+body.dark .stchip.off{background:rgba(214,69,69,.2);color:#ff9a9a}
 .scard-h b{font-size:16px;color:var(--navy)}
 .scard-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:1px dashed rgba(11,21,80,.08);padding-bottom:5px}
 .scard-r span{color:var(--mut);white-space:nowrap}
@@ -333,11 +339,32 @@ body.dark .scard{background:#141b36;color:var(--ink)}
 body.dark .scard-h b,body.dark .scard-g b{color:var(--gold2)}
 body.dark .scard-g div{background:rgba(255,255,255,.06)}
 @media(max-width:430px){.scards{grid-template-columns:1fr}.scard-g b{font-size:13.5px}.scard-r b{max-width:62%}}
+
+.sect{margin-bottom:14px}
+.sect-h{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.sect-h b{font-size:15px;color:var(--navy);white-space:nowrap}
+.sect-h .ln{flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.55),transparent)}
+.depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dept{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;background:var(--card);border:0;border-top:3px solid var(--gold);border-radius:14px;padding:14px 10px;box-shadow:var(--sh);cursor:pointer;min-height:104px;width:100%}
+.dept .ic{width:38px;height:38px;border-radius:12px;background:rgba(11,21,80,.06);display:flex;align-items:center;justify-content:center;color:var(--navy)}
+.dept .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dept b{font-size:12.5px;color:var(--navy);text-align:center;line-height:1.3}
+.dept.empty{grid-column:1/-1;cursor:default;box-shadow:none;background:rgba(11,21,80,.03);border-top-color:rgba(11,21,80,.12);color:var(--mut);font-size:12.5px;font-weight:600;justify-content:center;min-height:56px;text-align:center;padding:12px}
+.dept small{font-size:11px;color:var(--mut);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+body.dark .dept{background:#141b36}
+body.dark .dept .ic{background:rgba(255,255,255,.07);color:var(--gold2)}
+body.dark .dept b{color:#eef1fb}
+body.dark .sect-h b{color:#eef1fb}
+@media(max-width:430px){.depts{grid-template-columns:repeat(2,1fr)}.dept{min-height:98px;padding:12px 8px}.dept b{font-size:12px}}
+#dropmenu button{min-height:56px;height:auto;padding:6px 3px}
+#dropmenu button .lb{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+#dropmenu button.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:9px;font-size:12.5px;padding:9px 12px;min-height:44px}
+#dropmenu button.wide .lb{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0459Z-live">
+<meta name="aman-build" content="20261212T0508Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -348,7 +375,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
-let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null;
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -360,6 +387,7 @@ const waNum=ph=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('0'))d='
 const val=id=>($('#'+id)||{}).value||'';
 const ROLE={general_manager:'مدير عام',admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 const STAFF_ROLES=['admin','general_manager','sales_manager','sales','accountant'];
+const roleLabel=function(u){ if(!u) return ''; return u.is_gm?'مدير عام':(ROLE[u.role]||u.role||''); };
 /* اسم الشركة في مكان واحد — أي تعديل على الاسم من هنا بس */
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
@@ -384,18 +412,19 @@ async function api(fn,args){
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; CP=null; CA=null;
   if(D.me.role==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
-  ST=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
+  ST=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_admin_stats',{p_token:tok}):null;
+  if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ const L0=await api('aman_crm_late_day',{p_token:tok}); ATT_TODAY=(L0&&L0.rows)||[]; }catch(e){ ATT_TODAY=null; } try{ await loadStaff(); }catch(e){} }
   try{ U=await api('aman_crm_units',{p_token:tok}); }catch(e){ U={units:[],see_price:false}; }
-  if(D.me.role==='admin'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
+  if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
   await loadResell();
   try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
-  try{ BR=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
-  try{ AP=(D.me.role==='admin'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
+  try{ BR=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
+  try{ AP=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
   try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
-  try{ USG=(D.me.role==='admin'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
-  try{ if(D.me.role==='admin'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
+  try{ USG=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
+  try{ if(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
 /* ===== تحديث ذاتي: لو الصفحة المخزّنة قديمة، نعيد تحميل النسخة الجديدة ===== */
 async function checkFresh(){
   try{
@@ -434,6 +463,7 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
   try{ const L=await api('aman_crm_late_day',{p_token:tok}); LATMAP={}; ((L&&L.rows)||[]).forEach(function(x){ LATMAP[x.user_id]=x; }); }catch(e){ LATMAP={}; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
+function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
 function isOnline(ts){ try{ return !!ts && (Date.now()-new Date(ts).getTime()) < 6*60*1000; }catch(e){ return false; } }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
 let GEO=null;
@@ -457,16 +487,17 @@ async function geoDo(){
   try{ await api('aman_crm_geo_set',{p_token:tok,p_lat:Number(document.getElementById('glat').value),p_lon:Number(document.getElementById('glon').value),p_radius:Number(document.getElementById('grad').value||300)}); amClose(); await loadGeo(); render(); flash('اتحفظ النطاق'); }
   catch(e){ flash(e.message,true); }
 }
+function stateChip(on){ return '<span class="stchip'+(on?'':' off')+'">'+(on?'متصل':'غير متصل')+'</span>'; }
 function staffCard(u){
   const on=isOnline(u.last_seen), L=(LATMAP||{})[u.id]||null;
   const sv=((D&&D.deals)||[]).filter(function(x){return x.sales_id===u.id;}).reduce(function(a,x){return a+Number(x.price||0);},0);
   const late=Number((L&&L.late_min)||0);
   const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):'غايب — مفيش بصمة النهاردة';
   return '<div class="scard">'+
-    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(ROLE[u.role]||u.role)+'</span></div>'+
+    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span>'+stateChip(on)+'</div>'+
     '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
     '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
-    '<div class="scard-r"><span>آخر ظهور</span><b>'+(on?'متصل دلوقتي':agoText(u.last_seen))+'</b></div>'+
+    '<div class="scard-r"><span>آخر ظهور</span><b>'+(u.last_seen?clockTime(u.last_seen):'لسه ما دخلش')+'</b></div>'+
     '<div class="scard-r"><span>حضور النهاردة</span><b style="white-space:normal">'+att+'</b></div>'+
     '<div class="scard-g">'+
       '<div><span>عملاء</span><b>'+num(u.clients_n)+'</b></div>'+
@@ -499,7 +530,7 @@ function staffDayPage(){
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
   return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
     '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
-    '<div class="t">'+e(ROLE[u.role]||u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
+    '<div class="t">'+e(roleLabel(u))+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
     attLine+
     '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
     '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
@@ -706,6 +737,9 @@ ICONS.assist='<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12
 ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
 ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
+ICONS.unitassign='<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M12 10v6M9 13h6"/></svg>';
+ICONS.acc='<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/><path d="M15 17.5l1.5 1.5 2.5-2.5"/></svg>';
+ICONS.staff='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l1.8 1.8L21 9.5"/><path d="M16 20h5"/></svg>';
 const NGRP=[
   ['الرئيسية',['dash','my']],
   ['المشاريع',['projects']],
@@ -734,8 +768,8 @@ function header(){
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
     const dk=document.body.classList.contains('dark');
     let u=`<button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lb">${dk?'الوضع النهاري':'الوضع الليلي'}</span></button>`;
-    if(D){ u+=`<button onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
-           u+=`<button onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
+    if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
+           u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
     return L.filter(function(x){return HIDDEN.indexOf(x[1])<0;}).map(tile).join('')+'<span class="nsep"></span>'+u;
   })()}</div></header>`;
@@ -1115,7 +1149,7 @@ function attMonthPage(){
       <button onclick="loadAttMonth().then(render)">اعرض</button></div></div>
    ${users.map(u=>`<div class="card">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
-       <span class="muted">${e(accRole(u.role))}</span></div>
+       <span class="muted">${e(accRoleU(u))}</span></div>
      <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
        <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
@@ -1440,7 +1474,7 @@ function missingChips(c){
 }
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
-  const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='sales_manager';
+  const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager';
   const phone=String(c.phone||'').replace(/\D/g,'');
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
@@ -1522,6 +1556,95 @@ function teamPage(r){
    <div style="margin-top:10px"><button class="alt sm" onclick="loadReport()">تحديث تقرير النهارده</button></div>
   </div>`;
 }
+
+function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo()]).then(function(){ staffOpen(id); }); }
+function deptCard(icon,label,sub,onclick,uid){
+  let chip='';
+  if(uid!=null){ const st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st.last_seen); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
+  return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
+}
+function gmSec(title,items,fallback){
+  return '<div class="sect"><div class="sect-h"><b>'+e(title)+'</b><span class="ln"></span></div><div class="depts">'
+    +(items.length?items.join(''):'<div class="dept empty">'+e(fallback||'مفيش حسابات في القسم ده')+'</div>')+'</div></div>';
+}
+function gmDash(){
+  const m=msgBox();
+  const us=(U&&U.units)||[];
+  const av=us.filter(function(x){return x.status==='available';}).length;
+  const sd=us.filter(function(x){return x.status==='sold';}).length;
+  const val=us.filter(function(x){return x.price;}).reduce(function(t,x){return t+Number(x.price||0);},0);
+  const clients=(D.clients||[]).length;
+  const today=new Date().toISOString().slice(0,10);
+  const ap=((AP&&AP.items)||[]).filter(function(a){return String(a.at||'').slice(0,10)===today;}).length;
+  const dl=((D.deals)||[]).filter(function(x){return String(x.created_at||'').slice(0,10)===today;}).length;
+  const png=((ATT_TODAY)||[]).length;
+  const move=ap+dl+png;
+  const mm=accMoney();
+  const money=k=>ACC?cur(mm[k]||0):'—';
+  const kpi='<div class="kpi">'
+    +'<div><span class="muted">الوحدات المتاحة</span><b>'+num(av)+'</b></div>'
+    +'<div><span class="muted">الوحدات المباعة</span><b>'+num(sd)+'</b></div>'
+    +'<div><span class="muted">قيمة الوحدات</span><b>'+cur(val)+'</b></div>'
+    +'<div><span class="muted">العملاء</span><b>'+num(clients)+'</b></div>'
+    +'<div><span class="muted">المبيعات</span><b>'+money('total_value')+'</b></div>'
+    +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b></div>'
+    +'<div><span class="muted">المتأخرات</span><b>'+money('overdue')+'</b></div>'
+    +'<div><span class="muted">حركة النهاردة</span><b>'+num(move)+'</b><small class="muted" style="display:block">بصمات '+num(png)+' · مواعيد '+num(ap)+' · بيعات '+num(dl)+'</small></div>'
+  +'</div>';
+  const stS=(ST&&ST.sales)||[], stB=(ST&&ST.brokers)||[];
+  const usr=((D.users)||[]);
+  const byRole=function(rs){ return usr.filter(function(u){ return rs.indexOf(u.role)>=0; }); };
+  const gm=usr.filter(function(u){ return !!u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير عام','openStaff('+u.id+')',u.id); });
+  const admins=byRole(['admin']).filter(function(u){ return !u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')',u.id); });
+  const sales=byRole(['sales','sales_manager']).map(function(u){
+    const x=stS.find(function(z){return z.id===u.id;})||{};
+    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','openStaff('+u.id+')',u.id);
+  });
+  const brokers=byRole(['broker']).map(function(b){
+    const x=stB.find(function(z){return z.id===b.id;})||{};
+    return deptCard('brokers',b.name,num(x.deals||0)+' بيعة · '+cur(x.value||0),"go('brokers')",b.id);
+  });
+  const accs=byRole(['accountant']).map(function(u){ return deptCard('acc',u.name,'محاسب',"go('acc')"); });
+  accs.push(deptCard('acc','مراجعة الحسابات',money('remaining')+' مستحق',"go('acc')"));
+  accs.push(deptCard('finance','المرتبات والخصومات','',"accGo('accpayroll')"));
+  accs.push(deptCard('finance','التزامات علينا',money('payables_total'),"accGo('accpay')"));
+  const cl=[
+    deptCard('clients','كل العملاء',num(clients)+' عميل',"go('clients')"),
+    deptCard('unitassign','تسجيل وحدة لعميل','',"go('unitassign')"),
+    deptCard('appts','المواعيد',num(((AP&&AP.items)||[]).length)+' موعد',"go('appts')")
+  ];
+  const prj=[
+    deptCard('projects','المشاريع',num(((D.projects)||[]).length)+' مشروع',"go('projects')"),
+    deptCard('dash','الوحدات',num(us.length)+' وحدة',"go('projects')"),
+    deptCard('opps','فرص استثمارية','',"go('opps')"),
+    deptCard('resell','ريسيل','',"go('resell')"),
+    deptCard('reselladm','طلبات الريسيل','',"go('reselladm')")
+  ];
+  const team=[
+    deptCard('staff','الموظفون','حضور وتتبع',"go('staff')"),
+    deptCard('att','الحضور','',"go('att')"),
+    deptCard('latedec','تأخيرات اليوم','',"go('latedec')"),
+    deptCard('attmon','تقرير الحضور','',"go('attmon')")
+  ];
+  const rep=[
+    deptCard('daily','تقرير اليوم','',"go('daily')"),
+    deptCard('stats','تقرير الأرقام','',"go('stats')"),
+    deptCard('finance','الخطة المالية','',"go('finance')"),
+    deptCard('notifs','الإشعارات',(NB&&NB.unread?num(NB.unread):''),"go('notifs')"),
+    deptCard('assist','مساعد أمان','',"go('assist')"),
+    deptCard('users','المستخدمون',num(usr.length)+' حساب',"go('users')")
+  ];
+  return m+kpi
+    + gmSec('المدير العام',gm,'مفيش حساب بدور «مدير عام» — الحساب اللي بيدخل دلوقتي دوره «مدير»')
+    + gmSec('المدير',admins,'مفيش حسابات مديرين')
+    + gmSec('السيلز',sales,'مفيش حسابات سيلز')
+    + gmSec('المحاسب',accs)
+    + gmSec('العملاء',cl)
+    + gmSec('البروكر',brokers,'مفيش حسابات بروكر')
+    + gmSec('المشاريع والوحدات',prj)
+    + gmSec('الموظفون والحضور',team)
+    + gmSec('التقارير والإدارة',rep);
+}
 function body(){
   const m=msgBox();
   if(view==='bot') return m+botPage();
@@ -1529,6 +1652,7 @@ function body(){
   const r=D.me.role;
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
+  if(view==='dash'&&(r==='admin'||r==='general_manager')) return gmDash();
   if(view==='dash') return m+stats()+(D.me.role!=='admin'?'<div class="card" style="border-inline-start:4px solid var(--gold)"><b>تنبيه خصوصية</b><div class="t">موقعك بيتسجل كل دقيقة وانت شغال على التطبيق، وبصمة الحضور بتسجل موقعك. التسجيل بيقف لما تقفل التطبيق.</div></div>':'')+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
@@ -1645,7 +1769,7 @@ function body(){
       ${USG.map(x=>`<tr><td>${e(x.name)}</td><td>${hm(x.today_seconds)}</td><td>${hm(x.yesterday_seconds)}</td><td>${hm(x.week_seconds)}</td></tr>`).join('')}
       </table></div><div class="muted" style="margin-top:8px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً (كل ٣٠ ثانية وهو شغال).</div></div>`:'';
     return m+usage+`<div class="card"><div class="tw" style="overflow-x:auto"><table style="min-width:540px"><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th class="hide-sm">المستخدم</th><th>إجراءات</th></tr>
-    ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${ROLE[x.role]||x.role}</td>
+    ${u.map(x=>`<tr><td>${e(x.name)}</td><td>${roleLabel(x)}</td>
      <td>${x.status==='approved'?'<span class="tag">مفعّل</span>':x.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>'}</td>
      <td class="muted hide-sm">${e(x.username)}</td>
      <td>${x.role==='admin'?'':`${adm?`${x.status!=='approved'?`<button class="ok sm" onclick="setStatus(${x.id},'approved')">موافقة</button>`:`<button class="no sm" onclick="setStatus(${x.id},'blocked')">إيقاف</button>`}`:''}${(x.role==='sales'||(adm&&x.role==='client'))?`<button class="alt sm" onclick="editUserFill(${x.id})">تعديل</button>`:''}${adm?`<button class="no sm" onclick="delUser(${x.id})">حذف</button>`:''}`}</td></tr>`).join('')}</table></div></div>
@@ -2403,6 +2527,7 @@ function accFixDigits(root){ try{ if(!root) return;
 var ACC=null, ACCERR='', ACCSALE=null, ACCPER='';
 const ACCROLE={admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 function accRole(r){ return ACCROLE[r]||r||''; }
+function accRoleU(u){ if(!u) return ''; return u.is_gm?'مدير عام':accRole(u.role); }
 function accD(s){ return s? String(s).slice(8,10)+'/'+String(s).slice(5,7) : ''; }
 function accErr(m){ const s=String(m||''); return /[\u0600-\u06FF]/.test(s)?s:'حصل خطأ في الاتصال بالسيرفر — جرّب تاني'; }
 async function accLoad(){ try{ ACC=await api('aman_acc_data',{p_token:tok}); ACCERR=''; }catch(e){ ACC=null; ACCERR=accErr(e.message); } }
@@ -2583,7 +2708,7 @@ function accPayroll(){
   return `<div class="card"><b>مرتبات الموظفين</b>
    <div class="muted" style="margin:4px 0 8px">المرتب بيتحدد يدوي لكل موظف حسب درجته. أي تعديل بيتسجل في سجل التدقيق.</div>
    <div class="tw"><table style="min-width:640px"><tr><th>الموظف</th><th>الوظيفة</th><th>الدرجة</th><th>المرتب</th><th></th></tr>
-   ${emps.map(u=>{ const s=byUser[u.id]||{}; return `<tr><td>${e(u.name)}</td><td>${e(accRole(u.role))}</td>
+   ${emps.map(u=>{ const s=byUser[u.id]||{}; return `<tr><td>${e(u.name)}</td><td>${e(accRoleU(u))}</td>
      <td><input id="gr${u.id}" value="${e(s.grade||'')}" placeholder="الدرجة" style="max-width:120px"></td>
      <td><input id="bs${u.id}" type="number" value="${s.base!=null?Number(s.base):''}" placeholder="0" style="max-width:130px"></td>
      <td><button class="alt sm" onclick="accSaveSalary(${u.id})">حفظ</button></td></tr>`; }).join('')}</table></div></div>
