@@ -385,7 +385,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0519Z-stage">
+<meta name="aman-build" content="20261212T0521Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1614,7 +1614,7 @@ function gmDash(){
     +'<div><span class="muted">المبيعات</span><b>'+cur(soldVal)+'</b><small class="muted" style="display:block">قيمة الوحدات المبيعة</small></div>'
     +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b></div>'
     +'<div><span class="muted">المتأخرات</span><b>'+money('overdue')+'</b></div>'
-    +'<div><span class="muted">المتبقي من المبيعات</span><b>'+cur(remVal)+'</b><small class="muted" style="display:block">المبيع ناقص المدفوع</small></div>'
+    +'<div><span class="muted">المتبقي على المبيعات</span><b>'+cur(remVal)+'</b><small class="muted" style="display:block">المبيع ناقص المدفوع</small></div>'
     +'<div><span class="muted">حركة النهاردة</span><b>'+num(move)+'</b><small class="muted" style="display:block">بصمات '+num(png)+' · مواعيد '+num(ap)+' · بيعات '+num(dl)+'</small></div>'
   +'</div>';
   const stS=(ST&&ST.sales)||[], stB=(ST&&ST.brokers)||[];
@@ -2670,7 +2670,7 @@ function accDash(){
   <div class="kpi">
     ${accKpi('قيمة الوحدات المبيعة',cur((UT&&UT.sold_value)||0),'من حالة الوحدة مش من دفتر المحاسبة')}
     ${accKpi('المدفوع من المبيع',cur((UT&&UT.collected)||0))}
-    ${accKpi('المتبقي من المبيع',cur((UT&&UT.remaining)||0))}
+    ${accKpi('المتبقي على المبيعات',cur((UT&&UT.remaining)||0),'المبيع ناقص المدفوع')}
   </div>
   <div class="kpi">
     ${accKpi('أقساط مستحقة هذا الشهر',cur(m.due_month||0))}
