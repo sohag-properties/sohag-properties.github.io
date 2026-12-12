@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1619Z-live">
+<meta name="aman-build" content="20261212T1638Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1872,7 +1872,7 @@ function clientCard(c){
      <option value="warm" ${c.seriousness==='warm'?'selected':''}>متردد</option>
      <option value="cold" ${c.seriousness==='cold'?'selected':''}>مش جاد</option></select>`:''}</div>
    <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${dsp(l.at)}</span></li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
-   ${canEdit?`<div class="row"><input id="log${c.id}" placeholder="سجّل تواصل جديد" style="flex:1;margin:0"><button class="sm" onclick="addLog(${c.id})">حفظ</button></div>`:''}
+   ${canEdit?`<div class="row"><input id="log${c.id}" placeholder="سجّل تواصل جديد" style="flex:1;margin:0"><button class="sm" id="logsave${c.id}" onclick="addLog(${c.id})" ${LOG_SAVES.get(c.id)?.busy?'disabled':''}>حفظ</button></div>`:''}
    ${canEdit&&brokers.length?`<div class="row" style="margin-top:8px">
      <select id="br${c.id}" style="flex:1;margin:0"><option value="">بروكر…</option>${brokers.map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
      <button class="alt sm" onclick="notify(${c.id})">إشعار للبروكر</button></div>`:''}</div>`;
@@ -2928,7 +2928,20 @@ async function addUser(){
   else { umMsg('الإضافة ما تمتش — شوف رسالة الخطأ فوق.',true); }
 }
 function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
-function addLog(id){ call('aman_crm_client_log_add',{p_client_id:id,p_body:val('log'+id)},'تم تسجيل الملاحظة'); }
+const LOG_SAVES=new Map();
+async function addLog(id){
+  const body=val('log'+id).trim();
+  if(!body){flash('اكتب نص الملاحظة الأول',true);return;}
+  let state=LOG_SAVES.get(id);
+  if(state?.busy) return;
+  if(!state||state.body!==body){state={id:globalThis.crypto?.randomUUID?.(),body,busy:false};LOG_SAVES.set(id,state);}
+  state.busy=true;const btn=document.getElementById('logsave'+id);if(btn)btn.disabled=true;
+  try{
+    const r=await call(state.id?'aman_crm_client_log_add_once':'aman_crm_client_log_add',{p_client_id:id,p_body:body,...(state.id?{p_request_id:state.id}:{})},'تم تسجيل الملاحظة');
+    if(r?.ok)LOG_SAVES.delete(id);
+    else {const field=document.getElementById('log'+id);if(field&&!field.value)field.value=body;}
+  }finally{state.busy=false;const b=document.getElementById('logsave'+id);if(b)b.disabled=false;}
+}
 function setLevel(id,v){ call('aman_crm_client_set_seriousness',{p_id:id,p_level:v||null},'تم حفظ التقييم'); }
 function clSetSales(cid){ const el=document.getElementById('csl'+cid); const v=el&&el.value?Number(el.value):null;
   if(!v){ flash('اختار السيلز الأول',true); return; }
