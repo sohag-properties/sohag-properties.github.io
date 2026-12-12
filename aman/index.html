@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1645Z-live">
+<meta name="aman-build" content="20261212T1650Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2413,7 +2413,7 @@ function chatPage(r){
           <div class="t">${e(x.sub||'')}${x.last?' — '+e(String(x.last).slice(0,60)):''}</div></div>
         <span class="t">${x.at?fmtDT(x.at):''}</span>
       </div>`).join('')||'<p class="muted">مفيش محادثات لسه</p>'}
-      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':r==='client'?'العميل بيكلم إدارة الشركة بس.':r==='accountant'?'المحاسب بيكلم المدير ومدير المبيعات.':r==='sales_manager'?'مدير المبيعات بيكلم المدير والمحاسب والسيلز.':'المدير بيكلم مدير المبيعات والمحاسب والسيلز والبروكرات. جروب العمل للمدير والسيلز بس.'}</div>
+      <div class="muted" style="margin-top:8px">${r==='broker'?'البروكر بيكلم السيلز بس — مفيش محادثة مع المدير ولا مع بروكر تاني.':r==='client'?'العميل بيكلم السيلز المسؤول عنه بس — ممنوع التواصل مع الإدارة أو أي سيلز تاني.':r==='accountant'?'المحاسب بيكلم المدير ومدير المبيعات.':r==='sales_manager'?'مدير المبيعات بيكلم المدير والمحاسب والسيلز.':'المدير بيكلم مدير المبيعات والمحاسب والسيلز والبروكرات. جروب العمل للمدير والسيلز بس.'}</div>
     </div>`;
   }
   const msgs=(MS||[]).slice().reverse();
