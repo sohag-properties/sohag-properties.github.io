@@ -433,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1735Z-live">
+<meta name="aman-build" content="20261212T1736Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3139,7 +3139,7 @@ async function pubRenderAd(){const p=pubSelected(), c=document.getElementById('p
  const area=p.area?num(p.area)+' م²':'',feature=pubClean(p.feature)||'التفاصيل بالتواصل',specs=[area,pubClean(p.feature),'تقسيط ربع ونص سنوي'].filter(Boolean).join(' · ');
  document.getElementById('pub-text').value=pubCaption(p,pubVariant(PUBKIT.category));
  if(!p.img){status.textContent='مفيش صورة مسجلة للعنصر. أضف صورة مسموح بنشرها الأول.';return;}
- try{const [mod,art,logo]=await Promise.all([import('./ad-templates.js'),pubImage(p.img),pubImage('aman-logo.jpg')]);await document.fonts.ready;if(!c.isConnected||pubSelected()!==p)return;mod.drawAmanAd(c,{title:p.title,category:p.category_name,area:area||'',feature,specs,phone:'+'+n},PUBKIT.template,art,logo);document.getElementById('pub-export').disabled=false;const sh=document.getElementById('pub-share');if(sh)sh.disabled=false;status.textContent='الصورة جاهزة. راجعها قبل المشاركة.';}
+ try{const [mod,art,logo]=await Promise.all([import('./ad-templates.js?v='+amanBuild()),pubImage(p.img),pubImage('aman-logo.jpg')]);await document.fonts.ready;if(!c.isConnected||pubSelected()!==p)return;mod.drawAmanAd(c,{title:p.title,category:p.category_name,area:area||'',feature,specs,phone:'+'+n},PUBKIT.template,art,logo);document.getElementById('pub-export').disabled=false;const sh=document.getElementById('pub-share');if(sh)sh.disabled=false;status.textContent='الصورة جاهزة. راجعها قبل المشاركة.';}
  catch(err){if(c.isConnected)status.textContent='الصورة مش متاحة للتصدير. جرّب صورة معتمدة مرفوعة على أمان.';}
 }
 function pubDownload(){const c=document.getElementById('pub-canvas');if(!c||!canOpenPublisher())return;pubBump(PUBKIT.category);c.toBlob(b=>{if(!b)return;const l=URL.createObjectURL(b),a=document.createElement('a');a.href=l;a.download='aman-'+PUBKIT.template+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(l),1200);},'image/png');}

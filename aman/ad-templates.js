@@ -1,9 +1,28 @@
 const N='#0c1741',N2='#152449',G='#e5bf64',G2='#b8933f',C='#fbf3df',W='#fffaf0',MU='#ccd6ec',F="'Noto Kufi Arabic','Noto Sans Arabic',Arial";
 const CTA='التفاصيل عبر تطبيق أمان';
+/* قص نظيف على المبنى: أي صورة مشروع جاية من بروشور فيها نصوص تصميم، بناخد منها المبنى بس.
+   x0,y0,x1,y1 كنِسَب من أبعاد الصورة الأصلية. */
+const CROPS=[
+ ['co/aman/flyer.jpg',282/1000,22/704,833/1000,462/704],
+ ['co/aman/about1.jpg',70/1000,232/667,560/1000,545/667],
+ ['co/diyar/hero-ground.jpg',4/900,160/900,896/900,850/900]
+];
+function cleanArt(src){
+ const u=String((src&&src.src)||'');
+ const c=CROPS.find(x=>u.indexOf(x[0])>=0);
+ if(!c)return src;
+ const nw=src.naturalWidth||src.width, nh=src.naturalHeight||src.height;
+ const sx=Math.round(nw*c[1]), sy=Math.round(nh*c[2]);
+ const sw=Math.max(1,Math.round(nw*c[3])-sx), sh=Math.max(1,Math.round(nh*c[4])-sy);
+ const cv=document.createElement('canvas'); cv.width=sw; cv.height=sh;
+ cv.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
+ return cv;
+}
 const AR='٠١٢٣٤٥٦٧٨٩';
 const norm=v=>String(v==null?'':v).replace(/[٠-٩]/g,d=>String(AR.indexOf(d)));
 const noYears=v=>norm(v).split('·').map(p=>p.trim()).filter(p=>p&&!/سنة|سنوات|سنين|تقسيط|مقدم|%/.test(p)).join(' · ');
 export function drawAmanAd(canvas,d,t,art,logo){
+ art=cleanArt(art);
  canvas.width=canvas.height=1080;const x=canvas.getContext('2d');
  const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  const box=(a,b,w,h,c,r=18)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
@@ -11,6 +30,14 @@ export function drawAmanAd(canvas,d,t,art,logo){
  const gradH=(a,b,w,h,stops)=>{const g=x.createLinearGradient(a,0,a+w,0);for(const s of stops)g.addColorStop(s[0],s[1]);rect(a,b,w,h,g)};
  function txt(v,a,b,s,c=W,w=800,align='right',dir='rtl',max=0){v=norm(v);x.save();x.direction=dir;x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${w} ${s}px ${F}`;max?x.fillText(v,a,b,max):x.fillText(v,a,b);x.restore()}
  function wrap(v,a,b,s,c,w,weight,maxw,lh,align='right'){x.save();x.direction='rtl';x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${weight} ${s}px ${F}`;const words=norm(v).split(' ');const lines=[];let cur='';for(const word of words){const test=cur?cur+' '+word:word;if(x.measureText(test).width>maxw&&cur){lines.push(cur);cur=word}else cur=test}if(cur)lines.push(cur);lines.forEach((l,i)=>x.fillText(l,a,b+i*lh));x.restore();return lines.length}
+ function wrapN(v,a,b,s,c,w,weight,maxw,lh,align,maxLines){
+  x.save();x.direction='rtl';x.textAlign=align;x.textBaseline='middle';x.fillStyle=c;x.font=`${weight} ${s}px ${F}`;
+  const words=norm(v).split(' ');const lines=[];let cur='';
+  for(const word of words){const test=cur?cur+' '+word:word;if(x.measureText(test).width>maxw&&cur){lines.push(cur);cur=word}else cur=test}
+  if(cur)lines.push(cur);
+  let out=lines;
+  if(maxLines&&lines.length>maxLines){out=lines.slice(0,maxLines);out[maxLines-1]=out[maxLines-1].replace(/[ ·,،]+$/,'')+'…';}
+  out.forEach((l,i)=>x.fillText(l,a,b+i*lh));x.restore();return out.length}
  function img(src,a,b,w,h,rad=0,zoom=1.06,filt='contrast(1.1) saturate(1.08)'){if(!src)return;const nw=src.naturalWidth||src.width,nh=src.naturalHeight||src.height;const k=Math.max(w/nw,h/nh)*zoom;x.save();x.beginPath();x.roundRect(a,b,w,h,rad);x.clip();try{x.filter=filt}catch(err){}x.drawImage(src,a+(w-nw*k)/2,b+(h-nh*k)/2,nw*k,nh*k);x.restore()}
  const logoAt=(a,b,w=190,plate=W)=>{const h=w*logo.naturalHeight/logo.naturalWidth;box(a-7,b-7,w+14,h+14,plate,12);img(logo,a,b,w,h,6,1,'none')};
  const chip=(v,a,b,w,col=G,fg=N)=>{box(a,b,w,54,col,27);txt(v,a+w/2,b+28,23,fg,800,'center','rtl',w-18)};
@@ -41,7 +68,9 @@ export function drawAmanAd(canvas,d,t,art,logo){
   txt(d.category,352,232,27,G,800,'right','rtl',320);
   const lines=wrap(d.title,352,300,62,W,300,900,300,74);
   const top=300+lines*74+26;
-  wrap(payLine(),352,top,26,MU,320,600,318,40);
+  txt('تقسيط ربع ونص سنوي',352,top,26,G,800,'right','rtl',318);
+  const loc=noYears(d.specs||d.feature||'');
+  if(loc)wrapN(loc,352,top+40,24,MU,320,600,318,34,'right',Math.max(0,Math.floor((614-top-40)/34)));
   cta(34,632,318,140,33);
   box(34,796,318,124,'#0a1235',16);
   txt('واتساب للتواصل',328,830,22,G,700,'right','rtl',290);
