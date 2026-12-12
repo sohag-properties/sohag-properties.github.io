@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2115Z-live">
+<meta name="aman-build" content="20261212T2130Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1516,6 +1516,21 @@ function myAttPage(){
     ${lvs.length?`<div style="margin-top:10px">${lvs.map(x=>`<div class="muted">${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'} ${lvStatus(x.status)}</div>`).join('')}</div>`:''}</div>`;
 }
 async function lvSet(id,st){ try{ await api('aman_crm_leave_set',{p_token:tok,p_id:id,p_status:st}); flash(st==='approved'?'اتوافق على الإجازة':'اترفضت الإجازة'); await loadAttBoard(); render(); }catch(e){ flash(e.message,true); } }
+function shiftState(start,end){
+  try{
+    const now=new Date();
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now);
+    const get=function(t){ const f=parts.filter(function(p){return p.type===t})[0]; return f?f.value:''; };
+    const wd=get('weekday');
+    if(wd==='Fri') return 'الجمعة إجازة';
+    const m=Number(get('hour'))*60+Number(get('minute'));
+    const a=String(start||'10:00').split(':'), b=String(end||'18:00').split(':');
+    const s=Number(a[0])*60+Number(a[1]||0), e=Number(b[0])*60+Number(b[1]||0);
+    if(m<s) return 'قبل بداية الدوام';
+    if(m>e) return 'بعد نهاية الدوام';
+    return 'داخل وقت الدوام';
+  }catch(err){ return ''; }
+}
 function attBoardPage(filtered=false){
   const num=dnum;
   const b=ATTB;
@@ -1526,8 +1541,10 @@ function attBoardPage(filtered=false){
     <div class="muted">${e(b.office||'')} · النطاق المسموح ${b.radius} متر</div>
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
    ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
-      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'حضر '+e(x.in):'لسه مسجّلش'}</span></div>
-     <div class="muted">انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' متر من المكتب':''}</div>
+      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'مفيش بصمة مسجلة'}</span></div>
+     <div class="muted">بصمة انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' متر من المكتب':''}</div>
+     <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
+     <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
      <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+x.last_dist+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
