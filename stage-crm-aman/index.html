@@ -675,7 +675,7 @@ function finHubPage(){
   const btn=(v,t)=>`<button onclick="go('${v}')" style="display:flex;align-items:center;gap:8px;justify-content:flex-start">${t}</button>`;
   return `<div class="card"><b>المالية</b>
     <div class="muted" style="margin:6px 0">كل حسابات الشركة في مكان واحد.</div>
-    <div class="toolbar" style="margin-bottom:4px">${btn('acc','المحاسبة ومراجعة الحسابات')}${btn('finance','الخطة المالية')}${btn('accdec','الخصومات')}${btn('stats','تقرير الأرقام')}</div></div>`;
+    <div class="toolbar" style="margin-bottom:4px">${btn('acc','المحاسبة ومراجعة الحسابات')}${btn('finance','الخطة المالية')}${btn('accdec','الخصومات')}${btn('stats','تقرير الأرقام')}${btn('daily','تقرير الشركة اليومي')}</div></div>`;
 }
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
@@ -886,7 +886,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ notifMarkAll(true); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ notifMarkAll(true); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -1966,7 +1966,7 @@ function gmDash(){
     deptCard('attmon','تقرير الحضور','',"go('attmon')")
   ];
   const rep=[
-    deptCard('daily','تقرير اليوم','',"go('daily')"),
+    deptCard('daily','تقرير الشركة اليومي','',"go('daily')"),
     deptCard('stats','تقرير الأرقام','',"go('stats')"),
     deptCard('finance','الخطة المالية','',"go('finance')"),
     deptCard('notifs','الإشعارات',(NB&&NB.unread?num(NB.unread):''),"go('notifs')"),
@@ -2162,30 +2162,7 @@ function body(){
   if(view==='notes'){ const n=D.notes||[];
     return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${dsp(x.at)})</span>
       ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
-  if(view==='daily'){
-    const r=RPT;
-    if(r&&typeof r.text==='string') return m+`<div class="card"><b>تقرير الشركة · ${dsp(r.day)}</b><pre style="white-space:pre-wrap;font-family:inherit">${e(r.text)}</pre><button onclick="loadReport()">تحديث</button> <button class="alt" onclick="copyReport()">انسخ التقرير</button></div>`;
-    if(!r) return m+'<div class="card"><button onclick="loadReport()">اعمل تقرير النهارده</button></div>';
-    const txt='تقرير '+r.day+'\nعملاء جدد: '+r.new_clients+'\nتواصلات: '+r.contacts+'\nإشعارات للبروكرات: '+r.notes_sent+
-      '\nمبيعات جديدة: '+r.new_deals+' (قيمة '+num(r.deals_value)+' ج.م)\nمحصّل: '+num(r.collected)+' ج.م'+
-      '\nمستخدمون جدد: '+r.new_users+' · بانتظار الموافقة: '+r.pending_users+'\nنواقص داتا مفتوحة: '+r.open_gaps+
-      '\n'+r.per_sales.map(x=>'- '+x.name+': تواصل '+x.contacts+' · عملاء '+x.new_clients+' · مبيعات '+x.deals).join('\n')+
-      (STATS&&!STATS.err?'\n\n— الأرقام —\nمستخدمون مفعّلون: '+num(STATS.users.total)+' (جديد في الفترة '+num(STATS.users.new)+')'+
-        '\nعملاء بحسابات: '+num(STATS.clients.accounts)+' · ملفات عملاء: '+num(STATS.clients.files)+
-        '\nزوار فريدين (30 يوم): '+num(STATS.visitors.unique)+' · زيارات: '+num(STATS.visitors.visits):'');
-    return m+`<div class="kpi">
-      <div><span class="muted">عملاء جدد</span><b>${num(r.new_clients)}</b></div>
-      <div><span class="muted">تواصلات</span><b>${num(r.contacts)}</b></div>
-      <div><span class="muted">مبيعات جديدة</span><b>${num(r.new_deals)}</b></div>
-      <div><span class="muted">قيمة جديدة</span><b>${cur(r.deals_value)}</b></div>
-      <div><span class="muted">محصّل</span><b>${cur(r.collected)}</b></div>
-      <div><span class="muted">نواقص داتا</span><b>${num(r.open_gaps)}</b></div></div>
-     <div class="card"><b>تقرير ${e(r.day)}</b><table><tr><th>السيلز</th><th>تواصل</th><th>عملاء جدد</th><th>مبيعات</th></tr>
-      ${(r.per_sales||[]).map(x=>`<tr><td>${e(x.name)}</td><td>${num(x.contacts)}</td><td>${num(x.new_clients)}</td><td>${num(x.deals)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا يوجد سيلز</td></tr>'}</table>
-      <div class="row" style="margin-top:10px"><button onclick="loadReport()">تحديث</button><button class="alt" onclick="copyReport()">انسخ التقرير كنص</button></div>
-      <div class="muted" style="margin-top:8px">جاهز يتبعت واتساب للمالك أول ما رقمه يوصل — مش بيتبعت لحد دلوقتي.</div></div>
-     <div class="card"><b>نص التقرير</b><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${e(txt)}</pre></div>`;
-  }
+  if(view==='daily') return m+companyDailyPage();
   if(view==='acc') return m+accDash();
   if(view==='accsales') return m+accSales();
   if(view==='accsale') return m+accSaleDetail();
@@ -3016,8 +2993,24 @@ async function saveUnit(){
 }
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
    p_kind:'resell',p_type:val('rt'),p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')},'تمت إضافة وحدة الريسيل'); }
-async function loadReport(){ try{ RPT=await api('aman_crm_daily_report',{p_token:tok}); render(); }catch(err){ flash(err.message,true); } }
-function copyReport(){ const pre=document.querySelectorAll('pre'); if(pre.length){ navigator.clipboard.writeText(pre[0].textContent); flash('اتنسخ'); } }
+let REPORT_DATE='', REPORT_SEQ=0;
+function companyDailyPage(){
+ const r=RPT;
+ const intro=`<div class="card"><b>تقرير الشركة اليومي</b><p class="muted">البيانات بتوقيت القاهرة. التقرير بيتولّد هنا، ومش بيتبعت تلقائيًا.</p>
+  <label for="company-day">التاريخ</label><input id="company-day" type="date" max="${cairoDay()}" value="${e(REPORT_DATE||cairoDay())}" onchange="REPORT_DATE=this.value;RPT=null;loadReport()">
+  <button onclick="loadReport()">توليد التقرير</button> ${r&&!r.err?'<button class="alt" onclick="copyReport()">انسخ التقرير</button>':''}</div>`;
+ if(!r) return intro+'<div class="card muted">اختار التاريخ لتوليد التقرير.</div>';
+ if(r.err) return intro+`<div class="card note" role="alert">${e(r.err)}</div>`;
+ const lines=[`تقرير الشركة ${dsp(r.day)}`,`الزيارات: ${num(r.visits)} · زوار فريدون: ${num(r.visitors)}`,`العملاء الجدد: ${num(r.clients)} · المبيعات: ${num(r.deals)} بقيمة ${cur(r.deals_value)}`,`الأقساط المؤكدة: ${cur(r.confirmed_installments)}`,'حركة السيلز',...(r.sales||[]).map(x=>`${x.name}: عملاء ${num(x.clients)}، تواصل مسجل ${num(x.logs)}، رسائل للعملاء ${num(x.client_messages)}، مواعيد ${num(x.appointments)}، مبيعات ${num(x.deals)} بقيمة ${cur(x.deals_value)}`),`مساعد أمان: ${num(r.bot_sessions)} جلسة آخر نشاطها اليوم، ${num(r.bot_leads)} إحالة مسجلة.`];
+ return intro+`<div class="card"><b>الزيارات والمعاملات · ${dsp(r.day)}</b><p>الزيارات: ${num(r.visits)} · زوار فريدون: ${num(r.visitors)}</p><p>العملاء الجدد: ${num(r.clients)} · المبيعات: ${num(r.deals)} بقيمة ${cur(r.deals_value)}</p><p>الأقساط المؤكدة: ${cur(r.confirmed_installments)}</p></div>
+ <div class="card"><b>حركة كل سيلز</b>${(r.sales||[]).map(x=>`<div class="nrow"><div><b>${e(x.name)}</b><div class="t">عملاء ${num(x.clients)} · تواصل مسجل ${num(x.logs)} · رسائل للعملاء ${num(x.client_messages)} · مواعيد ${num(x.appointments)} · مبيعات ${num(x.deals)} بقيمة ${cur(x.deals_value)}</div></div></div>`).join('')||'<p class="muted">مفيش سيلز نشط</p>'}</div>
+ <div class="card"><b>مساعد أمان</b><p>${num(r.bot_sessions)} جلسة آخر نشاطها في اليوم ده · ${num(r.bot_leads)} إحالة مسجلة</p>${(r.bot_referrals||[]).map(x=>`<p class="t">${e(x.time)} · السيلز: ${e(x.sales)}</p>`).join('')}<p class="muted">ده نشاط وإحالات مسجّلة، مش نص كل المحادثات.</p></div><pre id="company-report-copy" hidden>${e(lines.join('\n'))}</pre>`;
+}
+async function loadReport(){ const q=++REPORT_SEQ, token=tok; let r;
+ try{ r=await api('aman_crm_company_day',{p_token:token,p_day:REPORT_DATE||null}); }catch(e){r={err:e.message};}
+ if(q===REPORT_SEQ&&token===tok){RPT=r;if(view==='daily')render();} }
+async function copyReport(){ const pre=document.getElementById('company-report-copy'); if(!pre)return;
+ try{ await navigator.clipboard.writeText(pre.textContent); flash('اتنسخ'); }catch(e){flash('ما قدرناش ننسخ التقرير على الجهاز ده',true);} }
 function pw(){ const o=prompt('كلمة المرور الحالية (بتاعتك)'); if(o===null)return; const n=prompt('كلمة المرور الجديدة (٦ حروف على الأقل)'); if(!n)return;
   call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }
 
