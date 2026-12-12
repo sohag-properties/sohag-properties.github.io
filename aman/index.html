@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1647Z-live">
+<meta name="aman-build" content="20261212T1650Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3046,7 +3046,7 @@ async function gmChatRead(x,more=false){
 }
 function gmChatPage(){
  const x=GCHAT.selected, status=GCHAT.error?`<p class="msg err" role="alert">${e(GCHAT.error)}</p>`:GCHAT.busy?'<p class="muted">جاري التحميل…</p>':'';
- if(!x)return `<div class="card"><div class="row" style="justify-content:space-between"><h3>محادثات الشركة</h3><button class="alt sm" onclick="gmChatExit()">رجوع</button></div><p class="muted">محادثاتك، محادثات الموظفين مع بعض، وجروب العمل. فتح المحادثة لا يغيّر علامات القراءة.</p>${status}<button class="alt" onclick="gmChatRead({work:true})" ${GCHAT.busy?'disabled':''}>جروب العمل</button>${GCHAT.threads.map((t,i)=>`<div class="nrow"><div style="flex:1"><b>${e(t.a_name)} · ${e(t.b_name)}</b><div class="muted">${fmtDT(t.created_at)}</div></div><button class="alt sm" onclick="gmChatRead(GCHAT.threads[${i}])" ${GCHAT.busy?'disabled':''}>فتح</button></div>`).join('')}${GCHAT.nextThread?`<button class="alt" onclick="gmChatList(true)" ${GCHAT.busy?'disabled':''}>محادثات أقدم</button>`:''}</div>`;
+ if(!x)return `<div class="card"><div class="row" style="justify-content:space-between"><h3>محادثات الشركة</h3><button class="alt sm" onclick="gmChatExit()">رجوع</button></div><p class="muted">محادثاتك، محادثات الموظفين مع بعض ومع العملاء والبروكرات، وجروب العمل. فتح المحادثة لا يغيّر علامات القراءة.</p>${status}<button class="alt" onclick="gmChatRead({work:true})" ${GCHAT.busy?'disabled':''}>جروب العمل</button>${GCHAT.threads.map((t,i)=>`<div class="nrow"><div style="flex:1"><b>${e(t.a_name)} · ${e(t.b_name)}</b><div class="muted">${fmtDT(t.created_at)}</div></div><button class="alt sm" onclick="gmChatRead(GCHAT.threads[${i}])" ${GCHAT.busy?'disabled':''}>فتح</button></div>`).join('')}${GCHAT.nextThread?`<button class="alt" onclick="gmChatList(true)" ${GCHAT.busy?'disabled':''}>محادثات أقدم</button>`:''}</div>`;
  return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${x.work?'جروب العمل':e(x.a_name)+' · '+e(x.b_name)}</h3><button class="alt sm" onclick="gmChatList()" ${GCHAT.busy?'disabled':''}>قائمة المحادثات</button></div>${status}${GCHAT.nextMessage?`<button class="alt" onclick="gmChatRead(GCHAT.selected,true)" ${GCHAT.busy?'disabled':''}>رسائل أقدم</button>`:''}${GCHAT.messages.slice().reverse().map(m=>`<div class="nrow" style="display:block"><b>${e(m.from_name)}</b><div class="muted">${fmtDT(m.created_at)}</div><p>${e(m.body)}</p>${gmButtons('message',m.id,m.body)}</div>`).join('')||(!GCHAT.busy&&!GCHAT.error?'<p class="muted">مفيش رسائل.</p>':'')}</div>`;
 }
 function isTopMgr(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
