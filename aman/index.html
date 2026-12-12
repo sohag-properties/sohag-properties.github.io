@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1530Z-live">
+<meta name="aman-build" content="20261212T1540Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -589,6 +589,8 @@ function staffCard(u){
     '<button class="alt sm" onclick="staffOpen('+u.id+')">تفاصيل الموظف ›</button>'+
   '</div>';
 }
+function hardReload(){ try{ const u=new URL(location.href); u.searchParams.set('v',String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(true); } }
+function umMsg(t,err){ const d=document.getElementById('umsg'); if(!d) return; d.style.display='block'; d.className='note'; d.style.borderInlineStart='4px solid '+(err?'#b3261e':'#0a7a3d'); d.textContent=t; }
 function devicesPage(){
   const r=(D&&D.me&&D.me.role)||'';
   if(['admin','general_manager','sales_manager'].indexOf(r)<0) return '<div class="card"><b>الأجهزة</b><div class="note">مش مسموح — الشاشة دي للإدارة بس.</div></div>';
@@ -1450,7 +1452,8 @@ function profPage(){
     +'<div class="nrow"><span>اسم الدخول</span><b>'+e(me.username||'—')+'</b></div>'
     +'<div class="nrow"><span>التليفون</span><b>'+e(me.phone||'—')+'</b></div>'
     +'<div class="nrow"><span>الحالة</span><b>'+(me.status==='approved'?'نشط':'موقوف')+'</b></div></div>'
-    +'<div class="amrow" style="margin-top:12px"><button class="alt" onclick="pw()">تغيير كلمة المرور</button></div></div>'
+    +'<div class="nrow"><span>إصدار التطبيق</span><b style="font-size:12px">'+e((document.querySelector('meta[name=aman-build]')||{}).content||'—')+'</b></div></div>'
+    +'<div class="amrow" style="margin-top:12px"><button class="alt" onclick="pw()">تغيير كلمة المرور</button><button class="alt" onclick="hardReload()">تحديث النسخة</button></div></div>'
     +'<div class="card"><b>شغلي</b>'
     +'<div class="nrow" style="margin-top:8px"><span>عملائي</span><b>'+num(myClients)+'</b></div>'
     +'<div class="nrow"><span>عمليات البيع باسمي</span><b>'+num(myDeals)+'</b></div>'
@@ -1987,6 +1990,7 @@ function body(){
     ${(r==='admin'||r==='sales_manager'||r==='general_manager')?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
      <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
      <label>كلمة المرور</label><input id="up" type="password"><label>الهاتف</label><input id="uh">
+     <div id="umsg" class="note" style="display:none;margin:6px 0"></div>
      <label>الدور</label><select id="ur"><option value="general_manager">مدير عام</option><option value="admin">مدير</option><option value="sales_manager">مدير مبيعات</option><option value="sales">سيلز</option><option value="broker">بروكر</option><option value="accountant">محاسب</option><option value="client">عميل</option></select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
      <div class="muted" style="margin:-4px 0 8px">مدير المبيعات بيضيف السيلز ويعدل بياناتهم، ومش بيقدر يحذف حساب — الحذف والموافقة/الإيقاف للمدير بس.</div>
@@ -2729,15 +2733,16 @@ function delUser(id){ const x=(D.users||[]).find(z=>z.id===id);
   call('aman_crm_user_delete',{p_id:id},'تم حذف الحساب'); }
 async function addUser(){
   const nm=val('un');
-  if(val('ur')==='broker'){ flash('البروكرات بتتضاف من شاشة «البروكرات» عشان اسم المكتب وفحص التكرار',true); return; }
+  if(val('ur')==='broker'){ umMsg('البروكرات بتتضاف من شاشة «البروكرات» عشان اسم المكتب وفحص التكرار',true); flash('البروكرات من شاشة البروكرات',true); return; }
   if(nm && nm.trim().length>1){
     try{ const chk=await api('aman_crm_name_check',{p_token:tok,p_name:nm});
-      if(chk.taken){ flash('الاسم «'+chk.name+'» مسجل بالفعل كـ'+(ROLE[chk.role]||chk.role)+' — لو ده نفس الشخص غيّر دوره من القائمة تحت بدل ما تضيفه من جديد.',true); return; }
+      if(chk.taken){ umMsg('الاسم «'+chk.name+'» مسجل بالفعل كـ'+(ROLE[chk.role]||chk.role)+' — لو ده نفس الشخص غيّر دوره من القائمة تحت بدل ما تضيفه من جديد.',true); flash('الاسم مسجل بالفعل',true); return; }
     }catch(e){}
   }
-  if(!(await phoneFree(val('uh')))) return;
+  if(!(await phoneFree(val('uh')))){ umMsg('رقم التليفون ده مسجل بالفعل لحساب تاني — جرّب رقم مختلف أو عدّل الحساب الموجود.',true); return; }
   const r=await call('aman_crm_user_add',{p_name:nm,p_username:val('uu'),p_password:val('up'),p_role:val('ur'),p_phone:val('uh')},'تمت الإضافة');
-  if(r){ ['un','uu','up','uh'].forEach(k=>{const el=$('#'+k); if(el) el.value=''}); await refresh(); render(); window.scrollTo(0,0); }
+  if(r){ ['un','uu','up','uh'].forEach(k=>{const el=$('#'+k); if(el) el.value=''}); await refresh(); render(); window.scrollTo(0,0); umMsg('تمت إضافة '+nm+' — ظاهر في القايمة تحت.',false); }
+  else { umMsg('الإضافة ما تمتش — شوف رسالة الخطأ فوق.',true); }
 }
 function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
 function addLog(id){ call('aman_crm_client_log_add',{p_client_id:id,p_body:val('log'+id)},'تم تسجيل الملاحظة'); }
