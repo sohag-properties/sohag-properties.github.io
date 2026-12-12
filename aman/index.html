@@ -414,7 +414,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1532Z-live">
+<meta name="aman-build" content="20261212T1535Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -800,7 +800,7 @@ async function ownerToggle(key,hide){
 }
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
-function logout(){ amClose(); tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function logout(){ amClose(); BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
   const kids=[...m.children], seq=[]; let c=0;
   for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
@@ -894,7 +894,7 @@ function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id
   ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
   document.body.appendChild(ov); }catch(x){} }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
-  tok=r.token;
+  tok=r.token; BOTMS=[];
   const remEl=document.getElementById('rem'); const remember=remEl?!!remEl.checked:true;
   if(remember){ _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} }
   else{
@@ -1207,27 +1207,41 @@ function oppSort(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o)r
 
 
 /* ===== شات بوت «اسأل أمان» — ردود من بيانات التطبيق بس ===== */
-function botSess(){ let s=null; try{ s=sessionStorage.getItem('aman_bot_sess'); }catch(e){}
-  if(!s){ s='s'+Math.random().toString(36).slice(2)+Date.now().toString(36); try{ sessionStorage.setItem('aman_bot_sess',s); }catch(e){} } return s; }
+let BOT_BUSY=false;
+function botSess(){
+  const key='aman_bot_sess_v2_'+(D?.me?.id||'guest');
+  let s; try{s=sessionStorage.getItem(key);}catch(e){}
+  if(!s){s='s'+crypto.randomUUID();try{sessionStorage.setItem(key,s);}catch(e){}}
+  return s;
+}
+async function botOpenSales(id){
+  if(!tok||D?.me?.role!=='client') return;
+  try{CT=await api('aman_crm_chat_targets',{p_token:tok}); if(!(CT.sales||[]).some(x=>Number(x.id)===id)) throw Error('السيلز ده مش مسند ليك دلوقتي');
+    TH=await api('aman_crm_threads',{p_token:tok});go('chat');await chatOpen('u'+id);
+  }catch(e){flash(e.message,true);}
+}
 function botPage(){
   return `<div class="card"><b>اسأل أمان</b>
    <div class="muted" style="margin-bottom:8px">مساعد بيجاوب من بيانات التطبيق بس: المشروعات، الوحدات، المساحات، أنظمة الدفع، والفرص الاستثمارية. الأسعار وخطة السداد مع فريق السيلز — ولو سألت عن سعر أو حبيت تكمل، بياخد اسمك ورقمك ويحوّل المحادثة لفريق السيلز.</div>
    <div id="botlog" style="max-height:52vh;overflow-y:auto;margin:8px 0">
-     ${BOTMS.map(m=>`<div style="margin:6px 0;text-align:${m.me?'left':'right'}"><div style="display:inline-block;max-width:84%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;background:${m.me?'var(--navy)':'#eef0f6'};color:${m.me?'#fff':'#12172b'}">${e(m.t)}</div></div>`).join('')
+     ${BOTMS.map(m=>`<div style="margin:6px 0;text-align:${m.me?'left':'right'}"><div style="display:inline-block;max-width:84%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;background:${m.me?'var(--navy)':'#eef0f6'};color:${m.me?'#fff':'#12172b'}">${e(m.t)}${m.sales?`<div style="margin-top:8px"><button onclick="botOpenSales(${m.sales})">افتح محادثة السيلز</button></div>`:''}</div></div>`).join('')
        ||'<p class="muted">اسألني: «عندكم مشاريع إيه؟» أو «مول الجامعة فيه إيه؟» أو «فيه فرص استثمارية؟»</p>'}
    </div>
    <div class="row"><input id="botm" placeholder="اكتب سؤالك..." style="flex:1" onkeydown="if(event.key==='Enter')botSend()">
-     <button onclick="botSend()">إرسال</button></div>
+     <button onclick="botSend()" ${BOT_BUSY?'disabled':''}>إرسال</button></div><button class="alt sm" style="margin-top:8px" onclick="botSend('تواصل مع السيلز')" ${BOT_BUSY?'disabled':''}>تواصل مع السيلز</button>
   </div>`;
 }
-async function botSend(){
-  const t=val('botm'); if(!t) return;
+async function botSend(text){
+  const t=text||val('botm'); if(!t.trim()||BOT_BUSY) return;
+  const token=tok; BOT_BUSY=true;
   BOTMS.push({me:true,t:t}); render();
   const l=$('#botlog'); if(l) l.scrollTop=l.scrollHeight;
-  try{ const r=await api('aman_crm_bot_ask',{p_sess:botSess(),p_msg:t}); BOTMS.push({me:false,t:r.reply||'—'}); }
-  catch(e){ BOTMS.push({me:false,t:'مش قادر أرد دلوقتي — جرّب تاني.'}); }
-  render(); const l2=$('#botlog'); if(l2) l2.scrollTop=l2.scrollHeight;
+  try{ const r=await api('aman_crm_bot_chat',{p_sess:botSess(),p_msg:t,p_token:token||null});
+    if(tok===token) BOTMS.push({me:false,t:r.reply||'—',sales:Number(r.chat_sales_id)||null}); }
+  catch(e){ if(tok===token) BOTMS.push({me:false,t:'مش قادر أرد دلوقتي. جرّب تاني.'}); }
+  finally{BOT_BUSY=false;if(view==='bot'){render(); const box=$('#botlog');if(box)box.scrollTop=box.scrollHeight;}}
 }
+
 
 
 /* ===== قسم الريسيل (عام) + إدارة الطلبات ===== */
@@ -2998,7 +3012,7 @@ function companyDailyPage(){
  const r=RPT;
  const intro=`<div class="card"><b>تقرير الشركة اليومي</b><p class="muted">البيانات بتوقيت القاهرة. التقرير بيتولّد هنا، ومش بيتبعت تلقائيًا.</p>
   <label for="company-day">التاريخ</label><input id="company-day" type="date" max="${cairoDay()}" value="${e(REPORT_DATE||cairoDay())}" onchange="REPORT_DATE=this.value;RPT=null;loadReport()">
-  <button onclick="loadReport()">توليد التقرير</button> ${r&&!r.err?'<button class="alt" onclick="copyReport()">انسخ التقرير</button>':''}</div>`;
+  <button onclick="loadReport()">توليد التقرير</button> ${r&&!r.err?'<button class="alt" onclick="copyCompanyReport()">انسخ التقرير</button>':''}</div>`;
  if(!r) return intro+'<div class="card muted">اختار التاريخ لتوليد التقرير.</div>';
  if(r.err) return intro+`<div class="card note" role="alert">${e(r.err)}</div>`;
  const lines=[`تقرير الشركة ${dsp(r.day)}`,`الزيارات: ${num(r.visits)} · زوار فريدون: ${num(r.visitors)}`,`العملاء الجدد: ${num(r.clients)} · المبيعات: ${num(r.deals)} بقيمة ${cur(r.deals_value)}`,`الأقساط المؤكدة: ${cur(r.confirmed_installments)}`,'حركة السيلز',...(r.sales||[]).map(x=>`${x.name}: عملاء ${num(x.clients)}، تواصل مسجل ${num(x.logs)}، رسائل للعملاء ${num(x.client_messages)}، مواعيد ${num(x.appointments)}، مبيعات ${num(x.deals)} بقيمة ${cur(x.deals_value)}`),`مساعد أمان: ${num(r.bot_sessions)} جلسة آخر نشاطها اليوم، ${num(r.bot_leads)} إحالة مسجلة.`];
@@ -3009,7 +3023,7 @@ function companyDailyPage(){
 async function loadReport(){ const q=++REPORT_SEQ, token=tok; let r;
  try{ r=await api('aman_crm_company_day',{p_token:token,p_day:REPORT_DATE||null}); }catch(e){r={err:e.message};}
  if(q===REPORT_SEQ&&token===tok){RPT=r;if(view==='daily')render();} }
-async function copyReport(){ const pre=document.getElementById('company-report-copy'); if(!pre)return;
+async function copyCompanyReport(){ const pre=document.getElementById('company-report-copy'); if(!pre)return;
  try{ await navigator.clipboard.writeText(pre.textContent); flash('اتنسخ'); }catch(e){flash('ما قدرناش ننسخ التقرير على الجهاز ده',true);} }
 function pw(){ const o=prompt('كلمة المرور الحالية (بتاعتك)'); if(o===null)return; const n=prompt('كلمة المرور الجديدة (٦ حروف على الأقل)'); if(!n)return;
   call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }
