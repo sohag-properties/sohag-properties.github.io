@@ -382,7 +382,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0514Z-stage">
+<meta name="aman-build" content="20261212T0515Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2340,17 +2340,19 @@ function enDigitsIn(root){
   }catch(e){}
 }
 /* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
-let KFOPEN=false;
+let KFSTATE={};
 function kpiFold(){
   try{
     if(!window.matchMedia||!window.matchMedia('(max-width:600px)').matches) return;
+    let i=0;
     [...document.querySelectorAll('.kpi')].forEach(function(k){
       if(k.parentNode&&k.parentNode.classList&&k.parentNode.classList.contains('kf')) return;
-      const w=document.createElement('div'); w.className='kf'+(KFOPEN?' open':'');
+      const idx=i++;
+      const w=document.createElement('div'); w.className='kf'+(KFSTATE[idx]?' open':'');
       const b=document.createElement('button'); b.type='button'; b.className='kf-h';
       b.innerHTML='<span>الأرقام</span><span class="kf-n">'+k.children.length+'</span><span class="kf-ch">▾</span>';
-      b.setAttribute('aria-expanded',KFOPEN?'true':'false');
-      b.onclick=function(){ KFOPEN=!KFOPEN; w.classList.toggle('open',KFOPEN); b.setAttribute('aria-expanded',KFOPEN?'true':'false'); };
+      b.setAttribute('aria-expanded',KFSTATE[idx]?'true':'false');
+      b.onclick=function(){ KFSTATE[idx]=!KFSTATE[idx]; w.classList.toggle('open',!!KFSTATE[idx]); b.setAttribute('aria-expanded',KFSTATE[idx]?'true':'false'); };
       k.parentNode.insertBefore(w,k); w.appendChild(b); w.appendChild(k);
     });
   }catch(e){}
