@@ -335,6 +335,9 @@ body.dark .welc-n{color:var(--gold2)}
   body.dark .kf{background:#141b36}
 }
 
+.unit .mrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.unit .mrow button{flex:1 1 auto;padding:5px 7px;font-size:11.5px;border-radius:8px;white-space:nowrap}
+.unit .mrow button[disabled]{opacity:.45;box-shadow:inset 0 0 0 2px rgba(11,21,80,.25)}
 .scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
@@ -382,7 +385,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0515Z-stage">
+<meta name="aman-build" content="20261212T0517Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1716,7 +1719,7 @@ function body(){
   if(view==='units'){
     const pr=(D.projects||[]).find(x=>x.id===PID)||{};
     const all=((U&&U.units)||[]).filter(x=>x.project_id===PID);
-    const canEdit=r!=='broker', seeP=(U&&U.see_price);
+    const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
     const f=(st)=>all.filter(x=>x.status===st).length;
     const sale=all.find(x=>SALE&&x.id===SALE.id);
     return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
@@ -1758,11 +1761,12 @@ function body(){
         ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select>
           <button class="alt sm" onclick="openSale(${x.id})">بيع/حجز</button></div>`:''}
+        ${isMgr?unitMgrRow(x):''}
       </div>`).join('')||'<div class="card muted">لا توجد وحدات</div>'}</div>`;
   }
   if(view==='resell'){
     const all=((U&&U.units)||[]).filter(x=>x.kind==='resell');
-    const canEdit=r!=='broker', seeP=(U&&U.see_price);
+    const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
     return m+`<div class="card"><b>وحدات الريسيل</b><div class="muted">وحدات معروضة للبيع من ملاكها — غير وحدات المشروع الأساسية.</div></div>
      ${canEdit?`<div class="card"><b>إضافة وحدة ريسيل</b>
         <div class="row"><select id="rp" style="flex:1"><option value="">المشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
@@ -1776,6 +1780,7 @@ function body(){
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         ${canEdit?`<div class="row" style="margin-top:8px"><select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
           ${Object.keys(STL).map(k=>`<option value="${k}" ${x.status===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>`:''}
+        ${isMgr?unitMgrRow(x):''}
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
   if(view==='staff') return m+staffPage();
@@ -2508,6 +2513,47 @@ function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
   call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }
 function openProject(id){ PID=id; SALE=null; view='units'; msg=''; render(); }
 function openSale(id){ SALE={id:id}; render(); }
+/* ===== كارت الوحدة: صلاحيات المدير (تعديل السعر / حذف / تمييز مبيع-محجوز-متاح) ===== */
+function isMgrRole(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
+function unitMgrRow(x){
+  if(!isMgrRole()) return '';
+  const b=function(st,cls,label){ return '<button class="'+cls+'" '+(x.status===st?'disabled':'')+' onclick="markUnit('+x.id+',\''+st+'\')">'+label+'</button>'; };
+  return '<div class="mrow">'+b('sold','ok sm','مبيع')+b('reserved','alt sm','محجوز')+b('available','alt sm','متاح')+
+    '<button class="alt sm" onclick="unitEdit('+x.id+')">تعديل</button>'+
+    '<button class="no sm" onclick="unitDel('+x.id+')">حذف</button></div>';
+}
+function markUnit(id,st){ setUnitStatus(id,st); }
+function unitEdit(id){
+  const x=((U&&U.units)||[]).find(function(u){ return u.id===id; });
+  if(!x){ flash('الوحدة مش موجودة',true); return; }
+  const v=function(k){ return (x[k]===null||x[k]===undefined)?'':String(x[k]); };
+  amModal('<h3>تعديل '+e(x.no||'الوحدة')+'</h3>'+
+    '<div style="text-align:right;max-height:52vh;overflow:auto;padding:0 2px">'+
+    '<label>رقم الوحدة</label><input id="eu_no" value="'+e(v('no'))+'">'+
+    '<label>النوع</label><input id="eu_type" value="'+e(v('type'))+'">'+
+    '<div class="row"><div><label>المساحة (م²)</label><input id="eu_area" type="number" inputmode="decimal" value="'+e(v('area'))+'"></div>'+
+    '<div><label>الأريا / الحديقة (م²)</label><input id="eu_ga" type="number" inputmode="decimal" value="'+e(v('garden_area'))+'"></div></div>'+
+    '<div class="row"><div><label>السعر الإجمالي (ج.م)</label><input id="eu_price" type="number" inputmode="decimal" value="'+e(v('price'))+'"></div>'+
+    '<div><label>سعر المتر (ج.م)</label><input id="eu_pm2" type="number" inputmode="decimal" value="'+e(v('price_m2'))+'"></div></div>'+
+    '<div class="row"><div><label>الدور</label><input id="eu_floor" value="'+e(v('floor'))+'"></div>'+
+    '<div><label>الحالة</label><select id="eu_status">'+Object.keys(STL).map(function(k){ return '<option value="'+k+'"'+(x.status===k?' selected':'')+'>'+STL[k]+'</option>'; }).join('')+'</select></div></div>'+
+    '<label>ملاحظة</label><input id="eu_note" value="'+e(v('note'))+'">'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><button onclick="saveUnitEdit('+id+')">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function saveUnitEdit(id){
+  const n=function(k){ const s=val(k); return s===''?null:Number(s); };
+  const r=await call('aman_crm_unit_edit',{p_id:id,p_no:val('eu_no'),p_type:val('eu_type'),
+    p_area:n('eu_area'),p_garden_area:n('eu_ga'),p_price:n('eu_price'),p_price_m2:n('eu_pm2'),
+    p_floor:val('eu_floor'),p_note:val('eu_note'),p_status:val('eu_status')},'اتحفظت بيانات الوحدة');
+  if(r) amClose();
+}
+function unitDel(id){
+  const x=((U&&U.units)||[]).find(function(u){ return u.id===id; })||{};
+  amModal('<h3>حذف '+e(x.no||'الوحدة')+'</h3><p>الحذف نهائي ومش بيرجع. الوحدة اللي عليها عميل أو بيع مش هتتحذف.</p>'+
+    '<div class="row"><button class="no" onclick="doUnitDel('+id+')">احذف</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function doUnitDel(id){ const r=await call('aman_crm_unit_del',{p_id:id},'اتحذفت الوحدة'); if(r) amClose(); }
 async function setUnitStatus(id,v){ await call('aman_crm_unit_set_status',{p_id:id,p_status:v},'تم تحديث حالة الوحدة'); }
 async function saveSale(){ const u=((U&&U.units)||[]).find(x=>x.id===(SALE&&SALE.id));
   await call('aman_crm_unit_sell',{p_id:u.id,p_client_id:Number(val('sc'))||null,p_broker_id:Number(val('sb'))||null,
