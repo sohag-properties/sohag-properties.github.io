@@ -317,6 +317,23 @@ body.dark .welc-n{color:var(--gold2)}
 .kpi b{white-space:nowrap;word-break:normal;overflow-wrap:normal;font-size:15.5px;letter-spacing:-.2px;max-width:100%}
 @media(max-width:430px){.kpi{grid-template-columns:1fr}.kpi div{min-height:78px}.kpi b{font-size:15px}}
 
+/* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
+.kf-h{display:none}
+@media(max-width:600px){
+  .kf{background:var(--card);border-radius:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);margin-bottom:12px;overflow:hidden}
+  .kf-h{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:9px 12px;background:none;border:0;font:inherit;font-size:13.5px;font-weight:800;color:var(--navy);cursor:pointer;text-align:right;border-radius:0}
+  .kf-h .kf-n{margin-inline-start:auto;font-size:11.5px;font-weight:600;color:var(--mut)}
+  .kf-h .kf-ch{font-size:11px;color:var(--mut);transition:transform .18s;display:inline-block}
+  .kf.open .kf-ch{transform:rotate(180deg)}
+  .kf>.kpi{display:none;margin:0;padding:0 8px 8px;gap:6px;grid-template-columns:repeat(2,1fr);grid-auto-rows:auto}
+  .kf.open>.kpi{display:grid}
+  .kf .kpi>div{padding:6px 8px;border-radius:10px;min-height:0;box-shadow:none;border-top-width:2px}
+  .kf .kpi span{font-size:10.5px;line-height:1.3;display:block}
+  .kf .kpi b{font-size:13px;margin-top:1px;letter-spacing:0}
+  .kf .kpi small{font-size:9.5px;line-height:1.25;margin-top:1px}
+  body.dark .kf{background:#141b36}
+}
+
 .scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
@@ -2321,6 +2338,22 @@ function enDigitsIn(root){
     hits.forEach(function(t){ t.nodeValue=ar2en(t.nodeValue); });
   }catch(e){}
 }
+/* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
+let KFOPEN=false;
+function kpiFold(){
+  try{
+    if(!window.matchMedia||!window.matchMedia('(max-width:600px)').matches) return;
+    [...document.querySelectorAll('.kpi')].forEach(function(k){
+      if(k.parentNode&&k.parentNode.classList&&k.parentNode.classList.contains('kf')) return;
+      const w=document.createElement('div'); w.className='kf'+(KFOPEN?' open':'');
+      const b=document.createElement('button'); b.type='button'; b.className='kf-h';
+      b.innerHTML='<span>الأرقام</span><span class="kf-n">'+k.children.length+'</span><span class="kf-ch">▾</span>';
+      b.setAttribute('aria-expanded',KFOPEN?'true':'false');
+      b.onclick=function(){ KFOPEN=!KFOPEN; w.classList.toggle('open',KFOPEN); b.setAttribute('aria-expanded',KFOPEN?'true':'false'); };
+      k.parentNode.insertBefore(w,k); w.appendChild(b); w.appendChild(k);
+    });
+  }catch(e){}
+}
 function render(){
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
@@ -2336,6 +2369,7 @@ function render(){
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
+  kpiFold();
   enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
