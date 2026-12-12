@@ -433,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1736Z-live">
+<meta name="aman-build" content="20261212T1740Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1161,6 +1161,19 @@ async function projectPhotoUpload(){
   catch(e){ if(!PHOTO_ERR) PHOTO_ERR='اتحفظ الرفع، بس القائمة ما اتحدّثتش. افتح صور المشروع تاني.'; }
   finally{ PHOTO_BUSY=false; if(view==='projectphotos') render(); }
 }
+function payTerms(d){
+  const pct=v=>(v==null||v==='')?'':num(v)+'%';
+  const ev={'1':'شهري','3':'ربع سنوي','6':'نصف سنوي','12':'سنوي'}[String(d.installment_every_months||'')]||'';
+  const m=d.maintenance_after_months;
+  const after=(m==null||m==='')?'':(m%12===0?(num(m/12)+(m===12?' سنة':m===24?' سنتين':' سنين')):(num(m)+' شهر'));
+  const rows=[];
+  if(pct(d.down_pct))rows.push(['المقدم',pct(d.down_pct)]);
+  if(ev)rows.push(['دورية القسط',ev]);
+  if(d.installment_years)rows.push(['مدة التقسيط',num(d.installment_years)+' سنين']);
+  if(pct(d.maintenance_pct))rows.push(['وديعة الصيانة',pct(d.maintenance_pct)+(after?' — مستحقة بعد '+after+' من بداية الأقساط':'')]);
+  if(!rows.length)return '';
+  return '<div class="card"><b>نظام الأقساط</b><div style="margin-top:8px">'+rows.map(function(r){return '<div class="locrow" style="margin:5px 0"><span class="muted">'+e(r[0])+'</span><b>'+e(r[1])+'</b></div>';}).join('')+'</div></div>';
+}
 function pubProjPage(){
   const d=PD;
   if(!d) return '<div class="login"><div class="card muted">بيتحمّل…</div></div>';
@@ -1183,6 +1196,7 @@ function pubProjPage(){
      <p style="margin:8px 0 0">${e(d.descr||'')}</p>${adShare('project',d.id,d.name)}
      ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
    </div>
+   ${payTerms(d)}
    ${projectPhotoGallery(d.photos)}
    ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
    ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(planImg)}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
