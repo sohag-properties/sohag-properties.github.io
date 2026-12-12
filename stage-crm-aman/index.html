@@ -399,7 +399,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1133Z-stage">
+<meta name="aman-build" content="20261212T1334Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1708,6 +1708,10 @@ function body(){
   if(view==='bot') return m+botPage();
   if(!D){ return view==='login'?loginBox():view==='reg'?regPage():(view==='pp'?pubProjPage():publicPage()); }
   const r=D.me.role;
+  /* شاشات الإدارة: مقفولة على غير المدير/المدير العام/مدير المبيعات حتى لو اتفتحت بالكود */
+  const MGRONLY=['users','staff','staffday','team','latedec','attmon','stats','daily','acc','accsales','accpay','accpayroll','accaudit','accdec','reselladm','finance'];
+  if(MGRONLY.indexOf(view)>=0 && ['admin','general_manager','sales_manager'].indexOf(r)<0)
+    return m+'<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>';
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
   if(view==='dash'&&(r==='admin'||r==='general_manager')) return gmDash();
@@ -1729,7 +1733,7 @@ function body(){
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
     const adm=(r==='admin'||r==='sales_manager');
-    const canAdd=(r==='admin'||r==='sales'||r==='sales_manager');
+    const canAdd=(r==='admin'||r==='general_manager'||r==='sales_manager');
     const secs=(D.sections||[]);
     const skey=PSEC||(secs[0]&&secs[0].key)||null;
     const us=(U&&U.units)||[];
