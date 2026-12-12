@@ -414,7 +414,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1522Z-live">
+<meta name="aman-build" content="20261212T1524Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -650,7 +650,7 @@ async function staffReportLoad(){
 }
 function staffDailyPage(){
   const r=SR.report;
-  return `<div class="card"><b>تقرير اليوم</b><label for="staff-report-date">اليوم</label><input type="date" id="staff-report-date" value="${e(SR.date||cairoDay())}" onchange="SR.date=this.value;SR.report=null;staffReportLoad()">
+  return `<div class="card"><b>تقرير اليوم</b><label style="display:block;margin-top:8px" for="staff-report-date">اليوم</label><input type="date" id="staff-report-date" value="${e(SR.date||cairoDay())}" onchange="SR.date=this.value;SR.report=null;staffReportLoad()">
    ${!r?loadCard():r.err?`<p class="note" role="alert">${e(r.err)}</p><button onclick="staffReportLoad()">حاول تاني</button>`:`<p>${e(r.name)} · ${dsp(r.day)}</p><ul>
    <li>عملاء جدد: ${num(r.new_clients)}</li><li>تواصلات مسجلة: ${num(r.contacts)}</li><li>رسائل مرسلة: ${num(r.chat_sent)}</li>
    <li>مبيعات جديدة: ${num(r.deals)}</li><li>قيمة المبيعات: ${cur(r.deals_value)}</li></ul>`}</div>`;
@@ -666,7 +666,7 @@ function staffHubPage(){
     if(SR.mode==='attmon') content=attMonthPage(true);
     if(SR.mode==='daily') content=staffDailyPage();
   }
-  return `<div class="card"><b>الموظفون</b><label for="staff-report-user">اختار الموظف لعرض تقاريره</label>
+  return `<div class="card"><b>الموظفون</b><label style="display:block;margin-top:8px" for="staff-report-user">اختار الموظف لعرض تقاريره</label>
     <select id="staff-report-user" onchange="staffChoose(this.value)"><option value="">${STAFF?'اختار موظف…':'بتحميل الموظفين…'}</option>${list.map(x=>`<option value="${Number(x.id)}" ${Number(x.id)===SR.uid?'selected':''}>${e(x.name)} · ${e(roleLabel(x))}</option>`).join('')}</select>
     <div class="toolbar">${Object.entries(staffReportModes).map(([v,t])=>label(v,t)).join('')}</div>
     <div class="toolbar"><button class="alt sm" onclick="go('devices')">الأجهزة</button><button class="alt sm" onclick="go('staff')">كروت الموظفين</button></div></div>`+content;
