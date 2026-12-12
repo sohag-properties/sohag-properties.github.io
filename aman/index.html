@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2020Z-live">
+<meta name="aman-build" content="20261212T2022Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3021,7 +3021,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
   if(shell&&m&&app.getAttribute('data-shell')===key){
-    const html=(PV.on?pvBadge():'')+((D&&D.me)?remBanner():'')+body();
+    const html=((D&&D.me)?remBanner():'')+body();
     if(m.innerHTML!==html) m.innerHTML=html;
     m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
