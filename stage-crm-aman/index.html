@@ -886,7 +886,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ notifMarkAll(true); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -2272,11 +2272,11 @@ function notifsPage(r){
   </div>`;
 }
 async function notifRefresh(){ try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){} render(); }
-async function notifMarkAll(silent){ const before=Number((NB&&NB.unread)||0); if(!before) return;
-  try{ await api('aman_crm_notifs_read_all',{p_token:tok}); }catch(e){}
-  try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){}
-  render(); try{ syncBell(); }catch(e){}
-  if(!silent) flash('اتعلّم الكل كمقروء'); }
+async function notifMarkAll(silent){ if(!tok) return; const token=tok;
+  try{ await api('aman_crm_notifs_read_all',{p_token:token}); const n=await api('aman_crm_notifs',{p_token:token});
+    if(tok!==token) return; NB=n; if(view==='notifs') render(); else syncBell();
+    if(!silent) flash('اتعلّم الكل كمقروء');
+  }catch(e){ if(!silent&&tok===token) flash('تعليم الإشعارات ما تمّش. حاول تاني.',true); } }
 function notifDelOne(id){ amModal('<h3>حذف الإشعار</h3><p>هيتشال من قايمة إشعاراتك بس — الطلب أو الرسالة الأصلية مش هتتأثر خالص.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(['+id+'])">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function notifDelAll(){ amModal('<h3>حذف كل الإشعارات</h3><p>كل الإشعارات هتتشال من قايمتك بس. الطلبات والرسائل الأصلية مش هتتأثر.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(null)">حذف الكل</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 async function notifDelDo(ids){ try{ const r=await api('aman_crm_notif_del',{p_token:tok,p_ids:ids}); flash('اتحذف '+num(r||0)+' إشعار'); await notifRefresh(); }catch(err){ flash(err.message||'مقدرناش نحذف',true); } }
@@ -2858,14 +2858,7 @@ function inPlaceChat(){
   }catch(e){}
 }
 /* تحديث رقم الإشعارات بس — من غير إعادة رسم القائمة */
-function updateUnread(){
-  try{
-    const n=(NB&&NB.unread)||0;
-    document.querySelectorAll('.nb').forEach(function(el){ el.textContent=n; });
-    const navBtn=[...document.querySelectorAll('nav button')].find(b=>b.innerText.indexOf('الإشعارات')>=0);
-    if(navBtn){ let b=navBtn.querySelector('.nb'); if(!b){ b=document.createElement('span'); b.className='nb'; navBtn.appendChild(b); } b.textContent=n; }
-  }catch(e){}
-}
+function updateUnread(){ syncBell(); }
 function pollSchedule(){ try{ clearTimeout(POLLT); }catch(e){}
   const d=(document.visibilityState==='visible')?10000:45000;
   POLLT=setTimeout(async function(){ try{ await pollTick(); }catch(e){} pollSchedule(); }, d); }
