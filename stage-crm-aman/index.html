@@ -161,11 +161,13 @@ nav .ngrp:first-child{border-inline-start:0;padding-inline-start:0}
 nav .ngl{font-size:10.5px;opacity:.6;color:#fff;white-space:nowrap;margin-inline-end:2px}
 nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
 #navbtn{display:none;align-items:center;gap:6px;order:2}
-#notifbtn{order:1;position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
-#notifbtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#notifbtn .nb{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#241a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:0}
-#notifbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
-@media(max-width:640px){#notifbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
+#notifbtn,#chatbtn{order:1;position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
+#chatbtn{order:1}
+#notifbtn svg,#chatbtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#notifbtn .nb,#chatbtn .nb{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#241a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:0}
+#chatbtn .nb{background:#c0392b;color:#fff}
+#notifbtn.on,#chatbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
+@media(max-width:640px){#notifbtn,#chatbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
 button.ok{background:#1f9d5b}button.no{background:#c0392b}
@@ -500,7 +502,7 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
+  if(tok){ try{ await refresh(); view=startView(); startBadgePoll(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
   if(tok){ setTimeout(function(){ registerDevice(); },1200); }
   render();
 }
@@ -834,7 +836,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='att'){ loadAttBoard().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+  if(v==='att'){ loadAttBoard().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -850,7 +852,7 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
     try{ localStorage.removeItem('aman_tok'); }catch(e){}
     try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
   }
-  await refresh(); view=startView(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+  await refresh(); view=startView(); startBadgePoll(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 /* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
 const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
@@ -920,17 +922,24 @@ function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
    ; }
-function syncBell(){ const b=document.getElementById('notifbtn'); if(!b) return;
-  const n=Number((NB&&NB.unread)||0);
-  b.innerHTML=BELLICON+(n?`<span class="nb">${n>99?'99+':n}</span>`:'');
-  b.classList.toggle('on', view==='notifs'); }
+let BP=null;
+function startBadgePoll(){ try{ if(BP) return; BP=setInterval(async function(){ try{ if(!tok||!D) return;
+  const th=await api('aman_crm_threads',{p_token:tok}); TH=th;
+  const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
+  syncBell(); }catch(e){} },60000); }catch(e){} }
+function chatUnreadN(){ try{ const th=TH||{}; let n=Number((th.group&&th.group.unread)||0);
+  (th.threads||[]).forEach(function(t){ n+=Number(t.unread||0); }); return n; }catch(e){ return 0; } }
+function syncBell(){ const b=document.getElementById('notifbtn'), c=document.getElementById('chatbtn');
+  const n=Number((NB&&NB.unread)||0), m=chatUnreadN();
+  if(b){ b.innerHTML=BELLICON+(n?`<span class="nb">${n>99?'99+':n}</span>`:''); b.classList.toggle('on', view==='notifs'); }
+  if(c){ c.innerHTML=ICONS.chat+(m?`<span class="nb">${m>99?'99+':m}</span>`:''); c.classList.toggle('on', view==='chat'); } }
 const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r).concat([['المشروعات','public']]):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
-  ${D?`<button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button>`:''}
+  ${D?`<button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" aria-label="الشات" title="الشات" onclick="go('chat')"></button>`:''}
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
@@ -2131,7 +2140,7 @@ function notifsPage(r){
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
     <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
-  return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>الإشعارات</b>${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</div>
+  return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(fmtNums(ntxt(n.title)))}</b>${n.body?`<div class="bd">${e(fmtNums(ntxt(n.body)))}</div>`:''}
@@ -2141,6 +2150,11 @@ function notifsPage(r){
   </div>`;
 }
 async function notifRefresh(){ try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){} render(); }
+async function notifMarkAll(silent){ const before=Number((NB&&NB.unread)||0); if(!before) return;
+  try{ await api('aman_crm_notifs_read_all',{p_token:tok}); }catch(e){}
+  try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){}
+  render(); try{ syncBell(); }catch(e){}
+  if(!silent) flash('اتعلّم الكل كمقروء'); }
 function notifDelOne(id){ amModal('<h3>حذف الإشعار</h3><p>هيتشال من قايمة إشعاراتك بس — الطلب أو الرسالة الأصلية مش هتتأثر خالص.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(['+id+'])">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function notifDelAll(){ amModal('<h3>حذف كل الإشعارات</h3><p>كل الإشعارات هتتشال من قايمتك بس. الطلبات والرسائل الأصلية مش هتتأثر.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(null)">حذف الكل</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 async function notifDelDo(ids){ try{ const r=await api('aman_crm_notif_del',{p_token:tok,p_ids:ids}); flash('اتحذف '+num(r||0)+' إشعار'); await notifRefresh(); }catch(err){ flash(err.message||'مقدرناش نحذف',true); } }
@@ -2578,9 +2592,7 @@ function apptRemind(){
 }
 function themeToggle(){ const d=document.body.classList.toggle('dark'); try{localStorage.setItem('aman_theme',d?'dark':'light')}catch(e){} document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); render(); }
 function bottomBar(){
-  const un=(NB&&NB.unread)?`<span class="nb">${NB.unread}</span>`:'';
   return `<div class="botbar">
-    <button class="${view==='chat'?'':'alt'}" onclick="go('${D?"chat":"login"}')">${ICONS.chat}<span>الشات</span>${un}</button>
     <button class="${view==='bot'?'':'alt'}" onclick="go('bot')">${ICONS.assist}<span>اسأل أمان</span></button></div>`;
 }
 const VCACHE={};
