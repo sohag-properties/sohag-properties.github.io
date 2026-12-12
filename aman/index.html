@@ -414,7 +414,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1715Z-live">
+<meta name="aman-build" content="20261212T1720Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -626,6 +626,21 @@ async function registerDevice(){
     const model=ua.indexOf('Android')>=0?'Android':(ua.indexOf('iPhone')>=0||ua.indexOf('iPad')>=0?'iPhone':'متصفح');
     await api('aman_crm_device_reg',{p_token:tok,p_platform:'web',p_app:(window.AndroidAman?'أمان أندرويد':'أمان ويب'),p_token_val:k,p_model:model});
   }catch(e){}
+}
+function staffHubPage(){
+  const btn=(v,t,ic)=>`<button onclick="go('${v}')" style="display:flex;align-items:center;gap:8px;justify-content:flex-start">${ic||''}<span>${t}</span></button>`;
+  const ico='<svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  return `<div class="card"><b>الموظفون</b>
+    <div class="muted" style="margin:6px 0">اختار الموظف من تحت تشوف حضوره وتأخيراته وتقريره. والتقارير المجمّعة من الأزرار دي:</div>
+    <div class="toolbar" style="margin-bottom:4px">
+      ${btn('att','الحضور',ico)}${btn('latedec','التأخيرات',ico)}${btn('attmon','تقرير الحضور',ico)}${btn('daily','تقرير اليوم',ico)}${btn('devices','الأجهزة',ico)}
+    </div></div>`+staffPage();
+}
+function finHubPage(){
+  const btn=(v,t)=>`<button onclick="go('${v}')" style="display:flex;align-items:center;gap:8px;justify-content:flex-start">${t}</button>`;
+  return `<div class="card"><b>المالية</b>
+    <div class="muted" style="margin:6px 0">كل حسابات الشركة في مكان واحد.</div>
+    <div class="toolbar" style="margin-bottom:4px">${btn('acc','المحاسبة ومراجعة الحسابات')}${btn('finance','الخطة المالية')}${btn('accdec','الخصومات')}${btn('stats','تقرير الأرقام')}</div></div>`;
 }
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
@@ -915,9 +930,9 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['تسجيل وحدة لعميل','unitassign'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الأجهزة','devices'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
-    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['الأجهزة','devices'],['المبيعات','deals'],['الخصومات','accdec'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['تسجيل وحدة لعميل','unitassign'],['العملاء','clients'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist'],['الخطة المالية','finance']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clients'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
@@ -937,7 +952,7 @@ function syncBell(){ const b=document.getElementById('notifbtn'), c=document.get
 const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
 function header(){
   const r=D?D.me.role:null;
-  const L=r?navFor(r).concat([['المشروعات','public']]):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
+  const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
   ${D?`<button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" aria-label="الشات" title="الشات" onclick="go('chat')"></button>`:''}
@@ -1882,7 +1897,7 @@ function body(){
   if(!D){ return view==='login'?loginBox():view==='reg'?regPage():(view==='pp'?pubProjPage():publicPage()); }
   const r=D.me.role;
   /* شاشات الإدارة: مقفولة على غير المدير/المدير العام/مدير المبيعات حتى لو اتفتحت بالكود */
-  const MGRONLY=['users','staff','staffday','team','latedec','attmon','stats','daily','acc','accsales','accpay','accpayroll','accaudit','accdec','reselladm','finance'];
+  const MGRONLY=['users','staff','staffhub','finhub','staffday','team','latedec','attmon','stats','daily','acc','accsales','accpay','accpayroll','accaudit','accdec','reselladm','finance'];
   const ACCOK=['acc','accsales','accpay','accpayroll','accaudit','latedec','attmon'];
   if(MGRONLY.indexOf(view)>=0 && ['admin','general_manager','sales_manager'].indexOf(r)<0 && !(r==='accountant' && ACCOK.indexOf(view)>=0))
     return m+'<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>';
@@ -1913,7 +1928,7 @@ function body(){
     const us=(U&&U.units)||[];
     const shown=(D.projects||[]).filter(x=>!skey||x.section===skey);
     const secTabs=secs.length>1?`<div class="toolbar" style="margin-bottom:12px">${secs.map(sc=>`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
-    return m+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
+    return m+`<div class="toolbar" style="margin-bottom:10px"><button class="alt sm" onclick="go('public')">معاينة الصفحة العامة (زي ما العميل بيشوفها)</button></div>`+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
       <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
       <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
@@ -1932,6 +1947,13 @@ function body(){
       }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
   }
   if(view==='units'){
+    if(!PID){
+      const prj=(D.projects||[]);
+      return m+`<div class="card"><b>الوحدات</b><div class="muted" style="margin:6px 0">اختار المشروع عشان تشوف وحداته.</div>
+        <div class="grid">${prj.map(x=>{const uu=((U&&U.units)||[]).filter(z=>z.project_id===x.id);
+          return `<article class="pcard click" onclick="openProject(${x.id})"><div class="bd"><b>${e(x.name)}</b>
+            <div class="loc">${e(x.location||'')}</div><div class="stat-strip"><span>${num(uu.length)} وحدة</span><span>متاح ${num(uu.filter(z=>z.status==='available').length)}</span></div></div></article>`;}).join('')||'<div class="card muted">مفيش مشاريع لسه</div>'}</div></div>`;
+    }
     const pr=(D.projects||[]).find(x=>x.id===PID)||{};
     const all=((U&&U.units)||[]).filter(x=>x.project_id===PID);
     const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
@@ -2001,6 +2023,8 @@ function body(){
   }
   if(view==='devices') return m+devicesPage();
   if(view==='staff') return m+staffPage();
+  if(view==='staffhub') return m+staffHubPage();
+  if(view==='finhub') return m+finHubPage();
   if(view==='staffday') return m+staffDayPage();
   if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
     const hm=sec=>{ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?`${h} س ${mn} د`:`${mn} د`; };
