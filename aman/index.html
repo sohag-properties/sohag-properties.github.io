@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1510Z-live">
+<meta name="aman-build" content="20261212T1520Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -496,6 +496,7 @@ async function boot(){
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
   if(tok){ try{ await refresh(); view=startView(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
+  if(tok){ setTimeout(function(){ registerDevice(); },1200); }
   render();
 }
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
@@ -587,6 +588,35 @@ function staffCard(u){
     '</div>'+
     '<button class="alt sm" onclick="staffOpen('+u.id+')">تفاصيل الموظف ›</button>'+
   '</div>';
+}
+function devicesPage(){
+  const r=(D&&D.me&&D.me.role)||'';
+  if(['admin','general_manager','sales_manager'].indexOf(r)<0) return '<div class="card"><b>الأجهزة</b><div class="note">مش مسموح — الشاشة دي للإدارة بس.</div></div>';
+  const items=(DEV&&DEV.items)||[];
+  return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>الأجهزة المسجلة</b>'+
+    '<button class="alt sm" onclick="loadDevices().then(render)">تحديث</button></div>'+
+    '<div class="muted" style="margin:4px 0 8px">كل جهاز بيدخل عليه سيلز بيتسجل هنا تلقائي — والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
+    (items.length?items.map(function(x){
+      return '<div class="nrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">'+
+        '<b>'+e(x.name)+' <span class="muted">('+e(x.username||'')+')</span></b>'+
+        '<span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
+        '<div class="t">'+e(x.app||x.platform||'')+(x.model?' · '+e(x.model):'')+'</div>'+
+        '<div class="t">أول تسجيل: '+e(x.first_seen||'')+' · آخر ظهور: '+e(x.last_seen||'')+'</div></div>';
+    }).join(''):'<div class="muted">مفيش أجهزة مسجلة لحد دلوقتي</div>')+'</div>';
+}
+async function loadDevices(){ try{ DEV=await api('aman_crm_devices_list',{p_token:tok}); }catch(e){ DEV={items:[],err:e.message}; } return DEV; }
+let DEV=null, DEVKEY=null;
+function deviceKey(){
+  try{ let k=localStorage.getItem('aman_dev'); if(!k){ k='d'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('aman_dev',k); } return k; }catch(e){ return 'd'+Date.now().toString(36); }
+}
+async function registerDevice(){
+  try{
+    if(!tok) return;
+    const k=deviceKey();
+    const ua=String((navigator&&navigator.userAgent)||'');
+    const model=ua.indexOf('Android')>=0?'Android':(ua.indexOf('iPhone')>=0||ua.indexOf('iPad')>=0?'iPhone':'متصفح');
+    await api('aman_crm_device_reg',{p_token:tok,p_platform:'web',p_app:(window.AndroidAman?'أمان أندرويد':'أمان ويب'),p_token_val:k,p_model:model});
+  }catch(e){}
 }
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
@@ -876,9 +906,9 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['تسجيل وحدة لعميل','unitassign'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['تسجيل وحدة لعميل','unitassign'],['المواعيد','appts'],['البروكرات','brokers'],['المستخدمون','users'],['الموظفون','staff'],['الأجهزة','devices'],['مراجعة الحسابات','acc'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['فرص استثمارية','opps'],['عملائي','clients'],['المواعيد','appts'],['البروكرات','brokers'],['الإشعارات','notifs'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['المبيعات','deals'],['الخصومات','accdec'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['طلبات الريسيل','reselladm'],['فرص استثمارية','opps'],['العملاء','clients'],['المواعيد','appts'],['البروكرات','brokers'],['السيلز','team'],['المستخدمون','users'],['الأجهزة','devices'],['المبيعات','deals'],['الخصومات','accdec'],['الإشعارات','notifs'],['الخطة المالية','finance'],['تقرير اليوم','daily'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['تقرير الأرقام','stats']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
@@ -1940,6 +1970,7 @@ function body(){
         ${(isMgr||r==='sales')?unitMgrRow(x):''}
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
+  if(view==='devices') return m+devicesPage();
   if(view==='staff') return m+staffPage();
   if(view==='staffday') return m+staffDayPage();
   if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
@@ -2115,6 +2146,7 @@ function routeOpen(r){
       go('accsales');
       if(arg){ setTimeout(function(){ try{ const rows=(typeof accRows==='function')?accRows():[]; const hit=rows.filter(function(x){return String(x.code)===String(arg);})[0]; if(!hit) flash('البيعة '+arg+' مش موجودة في السجل — يمكن اتحذفت أو اتأرشفت',true); }catch(e){} },700); }
       return; }
+    if(head==='devices'){ go('devices'); loadDevices().then(render); return; }
     if(head==='notifs'){ go('notifs'); return; }
     go('notifs');
   }catch(e){ flash('مش قادر أفتح القسم ده',true); }
