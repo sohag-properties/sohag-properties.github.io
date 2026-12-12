@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1652Z-live">
+<meta name="aman-build" content="20261212T1656Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -518,7 +518,7 @@ async function boot(){
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
   if(tok){ try{ await refresh(); view=startView(); startBadgePoll(); }catch(err){ tok=''; _st.del('aman_tok'); D=null; } }
-  if(tok){ setTimeout(function(){ registerDevice(); },1200); }
+  if(tok){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
   if(await adOpenFromUrl())return;
   render();
 }
@@ -532,7 +532,18 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
 function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
-function isOnline(ts){ try{ return !!ts && (Date.now()-new Date(ts).getTime()) < 6*60*1000; }catch(e){ return false; } }
+function isOnline(x){ try{ return !!(x&&typeof x==='object'&&x.online===true); }catch(e){ return false; } }
+let PRS=null,PRS_AT=0;
+function presencePulse(){
+  try{ if(!tok) return; if(document.visibilityState!=='visible') return; if(Date.now()-PRS_AT<45000) return; PRS_AT=Date.now();
+    api('aman_crm_presence_pulse',{p_token:tok,p_platform:(window.AndroidAman?'android':'web')}).catch(function(){});
+  }catch(e){}
+}
+function startPresence(){ if(PRS) return; PRS_AT=0; presencePulse(); PRS=setInterval(presencePulse,60000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ PRS_AT=0; presencePulse(); } });
+  document.addEventListener('pointerdown',function(){ if(Date.now()-PRS_AT>=45000) presencePulse(); },{passive:true});
+}
+function stopPresence(){ try{ if(PRS) clearInterval(PRS); }catch(e){} PRS=null; PRS_AT=0; }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
 /* ===== أنواع الحركة بالعربي ===== */
 const KINDAR={check_in:'تسجيل حضور',check_out:'تسجيل انصراف',in:'دخول النطاق',out:'خروج من النطاق',
@@ -593,7 +604,7 @@ async function geoDo(){
 }
 function stateChip(on){ return '<span class="stchip'+(on?'':' off')+'">'+(on?'متصل':'غير متصل')+'</span>'; }
 function staffCard(u){
-  const on=isOnline(u.last_seen), L=(LATMAP||{})[u.id]||null;
+  const on=isOnline(u), L=(LATMAP||{})[u.id]||null;
   const sv=((D&&D.deals)||[]).filter(function(x){return x.sales_id===u.id;}).reduce(function(a,x){return a+Number(x.price||0);},0);
   const late=Number((L&&L.late_min)||0);
   const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):'غايب — مفيش بصمة النهاردة';
@@ -601,8 +612,9 @@ function staffCard(u){
     '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span>'+stateChip(on)+'</div>'+
     '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
     '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
-    '<div class="scard-r"><span>آخر ظهور</span><b>'+(u.last_seen?clockTime(u.last_seen):'لسه ما دخلش')+'</b></div>'+
-    '<div class="scard-r"><span>حضور النهاردة</span><b style="white-space:normal">'+att+'</b></div>'+
+    '<div class="scard-r"><span>الحضور بالبصمة</span><b style="white-space:normal">'+att+'</b></div>'+
+    '<div class="scard-r"><span>الحضور اللحظي</span><b>'+(on?'متصل الآن':(u.last_seen?'آخر ظهور '+clockTime(u.last_seen):'لسه ما دخلش'))+'</b></div>'+
+    (on&&!L?.in?'<div class="scard-r"><span>ملاحظة</span><b style="white-space:normal">فاتح التطبيق من غير بصمة</b></div>':'')+
     '<div class="scard-g">'+
       '<div><span>عملاء</span><b>'+num(u.clients_n)+'</b></div>'+
       '<div><span>مواعيد</span><b>'+num(u.appts_today)+'</b></div>'+
@@ -715,7 +727,7 @@ function staffDayPage(){
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+kindAr(p.kind)+' · '+num(Math.round(p.dist||0))+' متر من المكتب · '+dsp(p.at)+'</div>'; }).join('')||'<div class="t">—</div>';
   return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
     '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
-    '<div class="t">'+e(roleLabel(u))+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
+    '<div class="t">'+e(roleLabel(u))+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
     attLine+
     '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
     '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
@@ -842,7 +854,7 @@ async function ownerToggle(key,hide){
 }
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
-function logout(){ amClose(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function logout(){ amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
   const kids=[...m.children], seq=[]; let c=0;
   for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
@@ -944,7 +956,7 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
     try{ localStorage.removeItem('aman_tok'); }catch(e){}
     try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
   }
-  PHOTO_IDS=[]; SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh(); view=startView(); startBadgePoll(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+  PHOTO_IDS=[]; SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh(); view=startView(); startBadgePoll(); startPresence(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 /* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
 const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
@@ -1949,7 +1961,7 @@ function teamPage(r){
 function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo()]).then(function(){ staffOpen(id); }); }
 function deptCard(icon,label,sub,onclick,uid){
   let chip='';
-  if(uid!=null){ const st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st.last_seen); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
+  if(uid!=null){ const st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
   return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
 }
 function gmSec(title,items,fallback){
