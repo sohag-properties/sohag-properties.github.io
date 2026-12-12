@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1350Z-live">
+<meta name="aman-build" content="20261212T1355Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1783,7 +1783,8 @@ function body(){
   const r=D.me.role;
   /* شاشات الإدارة: مقفولة على غير المدير/المدير العام/مدير المبيعات حتى لو اتفتحت بالكود */
   const MGRONLY=['users','staff','staffday','team','latedec','attmon','stats','daily','acc','accsales','accpay','accpayroll','accaudit','accdec','reselladm','finance'];
-  if(MGRONLY.indexOf(view)>=0 && ['admin','general_manager','sales_manager'].indexOf(r)<0)
+  const ACCOK=['acc','accsales','accpay','accpayroll','accaudit','latedec','attmon'];
+  if(MGRONLY.indexOf(view)>=0 && ['admin','general_manager','sales_manager'].indexOf(r)<0 && !(r==='accountant' && ACCOK.indexOf(view)>=0))
     return m+'<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>';
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
