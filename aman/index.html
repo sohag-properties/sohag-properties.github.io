@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1940Z-live">
+<meta name="aman-build" content="20261212T1950Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1804,11 +1804,17 @@ function clientProjectsPage(){
   </div>`).join('');
 }
 function clById(id){const a=((D&&D.clients)||[]);for(let i=0;i<a.length;i++){if(String(a[i].id)===String(id))return a[i];}return {};}
-function lgrp(t){t=String(t||'');if(/مكتب/.test(t))return 'إداري';if(/شقة|سكن/.test(t))return 'سكني';return 'تجاري';}
+function lFillP(cid){
+  const sc=document.getElementById('lsc'+cid), pj=document.getElementById('lpj'+cid), u=document.getElementById('lun'+cid);
+  if(!sc||!pj||!u) return;
+  const list=(D.projects||[]).filter(x=>!sc.value||String(x.section)===String(sc.value));
+  pj.innerHTML='<option value="">المشروع…</option>'+list.map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('');
+  u.innerHTML='<option value="">الوحدة…</option>';
+}
 function lFill(cid){
-  const p=document.getElementById('lpk'+cid), t=document.getElementById('lty'+cid), u=document.getElementById('lun'+cid);
-  if(!p||!t||!u) return; const grp=t.value;
-  const list=((U&&U.units)||[]).filter(x=>String(x.project_id)===String(p.value)&&(!grp||lgrp(x.type)===grp));
+  const pj=document.getElementById('lpj'+cid), u=document.getElementById('lun'+cid);
+  if(!pj||!u) return;
+  const list=((U&&U.units)||[]).filter(x=>String(x.project_id)===String(pj.value));
   u.innerHTML='<option value="">الوحدة…</option>'+list.map(x=>`<option value="${x.id}">${e(x.no||'')}${x.type?' · '+e(x.type):''}${x.price?' · '+cur(x.price):''}</option>`).join('');
 }
 async function linkUnitRow(cid){
@@ -1833,9 +1839,9 @@ function clientAccountsCard(){
        ${clById(l.client_id).unit_no?`<span class="tag">${e(clById(l.client_id).project||'')}${clById(l.client_id).unit_type?' · '+e(clById(l.client_id).unit_type):''} · وحدة ${e(clById(l.client_id).unit_no)}</span>`:'<span class="muted">مش مربوط بوحدة</span>'}
      </div>
      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
-       <select id="lpk${l.client_id}" onchange="lFill(${l.client_id})" style="flex:1;min-width:120px;margin:0"><option value="">المشروع…</option>${(D.projects||[]).map(pp=>`<option value="${pp.id}">${e(pp.name)}</option>`).join('')}</select>
-       <select id="lty${l.client_id}" onchange="lFill(${l.client_id})" style="width:auto;margin:0"><option value="">القسم…</option><option value="تجاري">تجاري</option><option value="إداري">إداري</option><option value="سكني">سكني</option></select>
-       <select id="lun${l.client_id}" style="flex:1;min-width:120px;margin:0"><option value="">الوحدة…</option></select>
+       <select id="lsc${l.client_id}" onchange="lFillP(${l.client_id})" style="flex:1;min-width:110px;margin:0"><option value="">القسم…</option>${secOpts(null)}</select>
+       <select id="lpj${l.client_id}" onchange="lFill(${l.client_id})" style="flex:1;min-width:110px;margin:0"><option value="">المشروع…</option></select>
+       <select id="lun${l.client_id}" style="flex:1;min-width:110px;margin:0"><option value="">الوحدة…</option></select>
        <button class="sm" onclick="linkUnitRow(${l.client_id})">ربط</button>
      </div>
    </div>`).join('')}
