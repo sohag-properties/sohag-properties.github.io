@@ -38,13 +38,17 @@
     handleClientImageUpload = async function (e) {
       var files = Array.from((e && e.target && e.target.files) || []).slice(0, 4);
       tempClientImages = [];
-      tempClientPending = [];
+      window.tempClientPending = [];
       for (var i = 0; i < files.length; i++) {
-        var dataUrl = await compressImageFile(files[i]);
-        var url = await uploadDataUrl(dataUrl);
+        var dataUrl = '';
+        try { dataUrl = await compressImageFile(files[i]); } catch (e1) { dataUrl = ''; }
+        if (!dataUrl) continue;
+        var url = null;
+        try { url = await uploadDataUrl(dataUrl); } catch (e2) { url = null; }
         tempClientImages.push(url || dataUrl);
-        if (!url) tempClientPending.push(tempClientImages.length - 1);
+        if (!url) window.tempClientPending.push(tempClientImages.length - 1);
       }
+      try { if (tempClientImages.length) showToast('✓ تم إرفاق الصور — جاهزة للإرسال'); } catch (e3) { }
       return tempClientImages;
     };
   }
