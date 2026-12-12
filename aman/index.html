@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2205Z-live">
+<meta name="aman-build" content="20261213T0010Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -465,7 +465,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
 let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null;
-let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
+let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -524,6 +524,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); try{ if(ty
   try{ BR=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
+  try{ if(['admin','sales','sales_manager'].indexOf((D&&D.me&&D.me.role)||'')>=0) LT=await api('aman_crm_lead_threads',{p_token:tok}); }catch(e){ LT=null; }
   try{ CT=await api('aman_crm_chat_targets',{p_token:tok}); }catch(e){ CT=null; }
   try{ USG=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
   try{ if(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
@@ -2788,7 +2789,52 @@ function copyReport(){
   try{ navigator.clipboard.writeText(t).then(()=>flash('تم نسخ التقرير')).catch(()=>flash('انسخه يدوي من النص',true)); }
   catch(e){ flash('انسخه يدوي من النص',true); }
 }
+function leadsAllowed(){ const rr=(D&&D.me&&D.me.role)||''; return rr==='admin'||rr==='sales'||rr==='sales_manager'; }
+function leadCard(){
+  if(!leadsAllowed()) return '';
+  const L=(LT&&LT.threads)||[]; const un=(LT&&LT.unread)||0;
+  const st=x=>x.follow_status==='done'?'تمت المتابعة':(x.follow_status==='pending'?'متابعة مفتوحة':'مفيش متابعة مسجلة');
+  return `<div class="card"><b>ليدز مساعد أمان${un?` <span class="nb">${un}</span>`:''}</b>
+    ${L.map(x=>`<div class="nrow" onclick="leadOpen(${x.id})">
+      <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
+      <div style="flex:1"><b>${e(x.name||'بدون اسم')}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
+        <div class="t">${e(x.phone||'')} · ${st(x)}${x.sales&&(D&&D.me&&D.me.role==='admin')?' · '+e(x.sales):''}</div>
+        <div class="t">${e(String(x.last||'').slice(0,70))}</div></div>
+      <span class="t">${x.at?fmtDT(x.at):''}</span></div>`).join('')||'<p class="muted">مفيش ليدز لسه</p>'}
+    <div class="muted" style="margin-top:8px">دي طلبات التواصل اللي مساعد أمان سجّلها. مفيش حساب للزائر — الاسم والتليفون ونص الطلب بس.</div></div>`;
+}
+async function leadOpen(id){
+  LCHAT={id:id,data:null}; render();
+  try{ LCHAT.data=await api('aman_crm_lead_thread',{p_token:tok,p_id:id}); }catch(e){ LCHAT.data=null; }
+  try{ await api('aman_crm_lead_read',{p_token:tok,p_id:id}); }catch(e){}
+  try{ LT=await api('aman_crm_lead_threads',{p_token:tok}); }catch(e){}
+  render();
+}
+function leadBack(){ LCHAT=null; render(); }
+async function leadFollow(id,st){
+  const n=val('lf');
+  try{ await api('aman_crm_lead_follow',{p_token:tok,p_id:id,p_status:st,p_note:n||null}); }
+  catch(err){ flash('مقدرتش أسجل المتابعة: '+((err&&err.message)||''),true); return; }
+  await leadOpen(id); flash(st==='done'?'اتسجلت المتابعة: تم':'اتسجلت المتابعة: لسه');
+}
+function leadPage(){
+  const d=LCHAT&&LCHAT.data; const l=(d&&d.lead)||{}; const en=(d&&d.entries)||[];
+  const st=l.follow_status==='done'?'تمت':(l.follow_status==='pending'?'لسه':'مفيش متابعة مسجلة');
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <b>${e(l.name||'ليد')}</b><button class="alt sm" onclick="leadBack()">رجوع</button></div>
+    <div class="t">${e(l.phone||'')}${l.at?' · '+fmtDT(l.at):''}${l.sales?' · السيلز: '+e(l.sales):''}</div>
+    <div style="margin-top:8px">${en.map(x=>`<div style="margin:8px 0;text-align:${x.who==='me'?'left':'right'}">
+        <div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;background:${x.who==='me'?'var(--navy)':'#eef0f6'};color:${x.who==='me'?'#fff':'#12172b'}">${e(x.body||'(بدون نص)')}</div>
+        <div class="t" style="font-size:11px">${e(x.by||'')}${x.status?' · '+(x.status==='done'?'تم':'لسه'):''}${x.at?' · '+fmtDT(x.at):''}</div></div>`).join('')||'<p class="muted">مفيش نص محفوظ</p>'}</div>
+    <div class="muted">حالة المتابعة: ${st}${l.follow_at?' · '+fmtDT(l.follow_at):''}</div>
+    <label>ملاحظة المتابعة</label><textarea id="lf" rows="2" placeholder="مثال: كلمته وحدد معاد معاينة"></textarea>
+    <div class="row"><button class="ok" onclick="leadFollow(${l.id},'done')">تمت المتابعة</button>
+      <button class="alt" onclick="leadFollow(${l.id},'pending')">لسه</button></div>
+    ${l.phone?`<a class="btn alt" href="tel:${e(l.phone)}" style="margin-top:8px">اتصال</a>`:''}
+  </div>`;
+}
 function chatPage(r){
+  if(LCHAT) return leadPage();
   if(gmCanModerate()&&GCHAT.active)return gmChatPage();
   const th=TH||{group:null,threads:[]};
   if(!CHAT){
@@ -2828,7 +2874,7 @@ function chatPage(r){
       <div id="ctpw" style="display:none"><label id="ctpl">اختار</label><select id="ctp"></select></div>
       <button onclick="ctOpen()">فتح المحادثة</button>
       <div class="muted" style="margin-top:8px">${r==='broker'?'محادثة خاصة مع السيلز المسؤول.':r==='client'?'محادثة خاصة مع السيلز المسؤول عنك بس — مش مع الإدارة.':'«كل السيلز» = جروب العمل (المدير وكل السيلز). «كل البروكر» = رسالة لكل بروكر مسجل في محادثة خاصة.'}</div></div>`;
-    return (gmCanModerate()?'<div class="card"><button onclick="gmChatOpen()">محادثات الشركة</button></div>':'')+picker+`<div class="card"><b>المحادثات</b>
+    return (gmCanModerate()?'<div class="card"><button onclick="gmChatOpen()">محادثات الشركة</button></div>':'')+leadCard()+picker+`<div class="card"><b>المحادثات</b>
       ${rows.map(x=>`<div class="nrow" onclick="chatOpen('${x.key}')">
         <span class="dot" style="background:${x.unread?'var(--gold)':'#c9cbd4'}"></span>
         <div style="flex:1"><b>${e(x.title)}${x.unread?` <span class="nb">${x.unread}</span>`:''}</b>
