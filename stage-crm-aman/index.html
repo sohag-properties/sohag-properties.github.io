@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1520Z-live">
+<meta name="aman-build" content="20261212T1530Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -598,7 +598,7 @@ function devicesPage(){
     '<div class="muted" style="margin:4px 0 8px">كل جهاز بيدخل عليه سيلز بيتسجل هنا تلقائي — والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
     (items.length?items.map(function(x){
       return '<div class="nrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">'+
-        '<b>'+e(x.name)+' <span class="muted">('+e(x.username||'')+')</span></b>'+
+        '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span></b>'+
         '<span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
         '<div class="t">'+e(x.app||x.platform||'')+(x.model?' · '+e(x.model):'')+'</div>'+
         '<div class="t">أول تسجيل: '+e(x.first_seen||'')+' · آخر ظهور: '+e(x.last_seen||'')+'</div></div>';
