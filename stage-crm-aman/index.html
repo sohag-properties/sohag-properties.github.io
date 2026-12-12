@@ -469,7 +469,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); MY=null; C
   if(D.me.role==='admin'||D.me.role==='general_manager'){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } }
   try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; }
   await loadResell();
-  try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
+  try{ NB=await api('aman_crm_general_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; }
   try{ BR=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; }
   try{ AP=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; }
   try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; }
@@ -978,7 +978,7 @@ function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['
 let BP=null;
 function startBadgePoll(){ try{ if(BP) return; BP=setInterval(async function(){ try{ if(!tok||!D) return;
   const th=await api('aman_crm_threads',{p_token:tok}); TH=th;
-  const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
+  const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
   syncBell();
   if(view==='notifs'&&Number(nb&&nb.unread||0)>0){ notifMarkAll(true); } }catch(e){} },60000); }catch(e){} }
 function chatUnreadN(){ try{ const th=TH||{}; let n=Number((th.group&&th.group.unread)||0);
@@ -2271,9 +2271,9 @@ function notifsPage(r){
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
-async function notifRefresh(){ try{ NB=await api('aman_crm_notifs',{p_token:tok}); }catch(e){} render(); }
+async function notifRefresh(){ try{ NB=await api('aman_crm_general_notifs',{p_token:tok}); }catch(e){} render(); }
 async function notifMarkAll(silent){ if(!tok) return; const token=tok;
-  try{ await api('aman_crm_notifs_read_all',{p_token:token}); const n=await api('aman_crm_notifs',{p_token:token});
+  try{ await api('aman_crm_notifs_read_all',{p_token:token}); const n=await api('aman_crm_general_notifs',{p_token:token});
     if(tok!==token) return; NB=n; if(view==='notifs') render(); else syncBell();
     if(!silent) flash('اتعلّم الكل كمقروء');
   }catch(e){ if(!silent&&tok===token) flash('تعليم الإشعارات ما تمّش. حاول تاني.',true); } }
@@ -2788,7 +2788,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'&&trackRole()){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
   const before=(NB&&NB.unread)||0;
-  try{ const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
+  try{ const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){
       if(NOTIF_PRIMED){ const fr=((nb&&nb.items)||[]).filter(function(x){return !x.is_read;})[0]; notifArrive(fr||{title:'عندك إشعار جديد'}); }
       else { NOTIF_PRIMED=true; }
