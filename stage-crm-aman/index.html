@@ -320,7 +320,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0449Z-stage">
+<meta name="aman-build" content="20261212T0452Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -416,6 +416,7 @@ function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.rem
 async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token:tok}); STAFF=(r&&r.items)||[]; }catch(e){ STAFF=[]; msg=e.message; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
+function isOnline(ts){ try{ return !!ts && (Date.now()-new Date(ts).getTime()) < 6*60*1000; }catch(e){ return false; } }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
 let GEO=null;
 async function loadGeo(){ try{ GEO=await api('aman_crm_geo_get',{p_token:tok}); }catch(e){ GEO=null; } }
@@ -445,9 +446,9 @@ function staffPage(){
     const pos=u.last_pos||null;
     const att=u.check_in?('دخل '+dsp(u.check_in)+(u.check_out?' · خرج '+dsp(u.check_out):' · لسه شغال')):'مفيش بصمة النهاردة';
     return '<div class="nrow" style="align-items:flex-start;cursor:pointer" onclick="staffOpen('+u.id+')">'+
-      '<span class="dot" style="background:'+(u.status==='approved'?'#1f9d5b':'#c9cbd4')+'"></span>'+
+      '<span class="dot" style="background:'+(isOnline(u.last_seen)?'#1f9d5b':'#d64545')+'"></span>'+
       '<div style="flex:1"><b>'+e(u.name)+'</b>'+
-      '<div class="t">'+e(ROLE[u.role]||u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+      '<div class="t">'+e(ROLE[u.role]||u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
       '<div class="t">'+att+'</div>'+
       '<div class="t">عملاء '+num(u.clients_n)+' · تواصل النهاردة '+num(u.msgs_today)+' · مواعيد '+num(u.appts_today)+'</div>'+
       (pos?'<div class="t">آخر موقع: '+dsp(pos.at)+' · '+Math.round(pos.dist||0)+'م من المكتب</div>':'<div class="t">مفيش موقع مسجل</div>')+
@@ -455,7 +456,7 @@ function staffPage(){
   }).join('');
   return geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون</b>'+
     '<button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>'+
-    '<div class="muted" style="margin:6px 0">حضور اليوم، آخر موقع، وعدد العملاء والتواصل لكل موظف.</div>'+rows+'</div>';
+    '<div class="muted" style="margin:6px 0">حضور اليوم، آخر ظهور، وعدد العملاء والتواصل لكل موظف. النقطة الخضراء = متصل دلوقتي، الحمراء = مش متصل.</div>'+rows+'</div>';
 }
 async function staffOpen(id){
   view='staffday'; SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
@@ -471,7 +472,7 @@ function staffDayPage(){
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+dsp(p.at)+' · '+Math.round(p.dist||0)+'م · '+e(p.kind||'')+'</div>'; }).join('')||'<div class="t">—</div>';
   return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
     '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
-    '<div class="t">'+e(ROLE[u.role]||u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · آخر دخول: '+agoText(u.last_seen)+'</div>'+
+    '<div class="t">'+e(ROLE[u.role]||u.role||'')+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
     attLine+
     '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
     '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
