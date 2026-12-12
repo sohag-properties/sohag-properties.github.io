@@ -926,7 +926,8 @@ let BP=null;
 function startBadgePoll(){ try{ if(BP) return; BP=setInterval(async function(){ try{ if(!tok||!D) return;
   const th=await api('aman_crm_threads',{p_token:tok}); TH=th;
   const nb=await api('aman_crm_notifs',{p_token:tok}); NB=nb;
-  syncBell(); }catch(e){} },60000); }catch(e){} }
+  syncBell();
+  if(view==='notifs'&&Number(nb&&nb.unread||0)>0){ notifMarkAll(true); } }catch(e){} },60000); }catch(e){} }
 function chatUnreadN(){ try{ const th=TH||{}; let n=Number((th.group&&th.group.unread)||0);
   (th.threads||[]).forEach(function(t){ n+=Number(t.unread||0); }); return n; }catch(e){ return 0; } }
 function syncBell(){ const b=document.getElementById('notifbtn'), c=document.getElementById('chatbtn');
