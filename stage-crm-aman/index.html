@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1346Z-live">
+<meta name="aman-build" content="20261212T1350Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1841,7 +1841,7 @@ function body(){
       <span class="muted">${e(pr.location||'')}</span>${pr.sales?`<span class="muted">· السيلز المسؤول: ${e(pr.sales)}</span>`:''}</div>
      <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
 
-     ${isMgr?`<div class="card" oninput="unitCalc()" onchange="unitCalc()"><b>إضافة وحدة جديدة</b>
+     ${canEdit?`<div class="card" oninput="unitCalc()" onchange="unitCalc()"><b>إضافة وحدة جديدة</b>
        <div class="row"><div><label>رقم الوحدة</label><input id="u_no" placeholder="مثال: 12"></div>
          <div><label>نوع الوحدة</label><input id="u_type" placeholder="محل / مكتب / شقة"></div></div>
        <div class="row"><div><label>نوع الدفع</label><select id="u_pay"><option value="cash">كاش</option><option value="install">تقسيط</option></select></div>
