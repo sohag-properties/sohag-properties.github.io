@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T2000Z-live">
+<meta name="aman-build" content="20261212T2035Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1945,7 +1945,8 @@ function clientCard(c){
   const phone=waNum(c.phone);
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(c.name)}</b>
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
-   <div class="muted">${e(c.phone||'—')} · مسؤول: ${e(c.owner||'-')}</div>
+   <div class="muted">${e(c.phone||'—')}${c.profession?' · '+e(c.profession):''}${c.whatsapp?' · واتساب '+e('+'+c.whatsapp):''} · مسؤول: ${e(c.owner||'-')}</div>
+   ${c.request_note?`<div class="muted" style="margin-top:2px">عايز: ${e(c.request_note)}</div>`:''}
    ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
      return sl.length?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><select id="csl${c.id}" style="flex:1;min-width:150px;margin:0"><option value="">السيلز المسؤول…</option>${sl.map(u=>`<option value="${u.id}" ${String(c.owner_id)===String(u.id)?'selected':''}>${e(u.name)}</option>`).join('')}</select><button class="alt sm" onclick="clSetSales(${c.id})">إسناد</button></div>`
      :'<div class="muted" style="color:#b3261e">مفيش ولا سيلز في الشركة — أضف سيلز من «المستخدمون» الأول.</div>';})():''}
@@ -2303,6 +2304,8 @@ function body(){
     const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
     return m+(canAdd?`<div class="card"><b>إضافة عميل</b>
       <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" style="flex:1"></div>
+      <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1"></div>
+      <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
       <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
       +((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
@@ -3038,7 +3041,22 @@ async function addUser(){
   if(r){ ['un','uu','up','uh'].forEach(k=>{const el=$('#'+k); if(el) el.value=''}); await refresh(); render(); window.scrollTo(0,0); umMsg('تمت إضافة '+nm+' — ظاهر في القايمة تحت.',false); }
   else { umMsg('الإضافة ما تمتش — شوف رسالة الخطأ فوق.',true); }
 }
-function addClient(){ call('aman_crm_client_add',{p_name:val('cn'),p_phone:val('cp'),p_project_id:Number(val('cpr'))||null},'تمت إضافة العميل'); }
+function waNorm(raw){
+  let w=String(raw||'').replace(/[^0-9]/g,'');
+  if(!w) return '';
+  if(w.slice(0,2)==='00') w=w.slice(2);
+  if(w.charAt(0)==='0') w='20'+w.slice(1);
+  if(w.slice(0,2)!=='20') w='20'+w;
+  return w;
+}
+function addClient(){
+  const name=val('cn'), phone=val('cp'), job=val('cjob'), reqNote=val('creq');
+  if(!String(name||'').trim()){ flash('اكتب اسم العميل',true); return; }
+  const w=waNorm(val('cwa'));
+  if(!w){ flash('رقم واتساب العميل مطلوب',true); return; }
+  if(!/^20(10|11|12|15)[0-9]{8}$/.test(w)){ flash('رقم الواتساب مش صحيح — اكتبه زي 01012345678',true); return; }
+  call('aman_crm_client_add',{p_name:name,p_phone:phone,p_project_id:Number(val('cpr'))||null,p_profession:job||null,p_whatsapp:w,p_request_note:reqNote||null},'تمت إضافة العميل');
+}
 const LOG_SAVES=new Map();
 async function addLog(id){
   const body=val('log'+id).trim();
