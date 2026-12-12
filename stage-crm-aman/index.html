@@ -311,7 +311,7 @@ body.dark .welc-n{color:var(--gold2)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0235Z-stage">
+<meta name="aman-build" content="20261212T0240Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1239,7 +1239,7 @@ function clientFilePage(){
   const info='<div class="card"><b>ملفي</b>'
     +'<div class="nrow" style="margin-top:8px"><span>الاسم</span><b>'+e(c.name||'')+'</b></div>'
     +'<div class="nrow"><span>التليفون</span><b>'+e(c.phone||me.phone||'—')+'</b></div>'
-    +'<div class="nrow"><span>المشروع</span><b>'+e(c.project||'مفيش مشروع محدد')+'</b></div>'
+    +'<div class="nrow"><span>المشروع</span><b>'+e(c.project||((us[0]&&us[0].project)||'مفيش مشروع محدد'))+'</b></div>'
     +'<div class="nrow"><span>تاريخ التسجيل عندنا</span><b>'+(dtxt(c.registered_at)||'—')+'</b></div></div>';
   if(!us.length) return head+info+'<div class="card muted">مفيش وحدة مسجلة باسمك لحد دلوقتي</div>';
   return head+info+us.map(function(u){

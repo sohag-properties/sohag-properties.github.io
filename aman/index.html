@@ -1239,7 +1239,7 @@ function clientFilePage(){
   const info='<div class="card"><b>ملفي</b>'
     +'<div class="nrow" style="margin-top:8px"><span>الاسم</span><b>'+e(c.name||'')+'</b></div>'
     +'<div class="nrow"><span>التليفون</span><b>'+e(c.phone||me.phone||'—')+'</b></div>'
-    +'<div class="nrow"><span>المشروع</span><b>'+e(c.project||'مفيش مشروع محدد')+'</b></div>'
+    +'<div class="nrow"><span>المشروع</span><b>'+e(c.project||((us[0]&&us[0].project)||'مفيش مشروع محدد'))+'</b></div>'
     +'<div class="nrow"><span>تاريخ التسجيل عندنا</span><b>'+(dtxt(c.registered_at)||'—')+'</b></div></div>';
   if(!us.length) return head+info+'<div class="card muted">مفيش وحدة مسجلة باسمك لحد دلوقتي</div>';
   return head+info+us.map(function(u){
