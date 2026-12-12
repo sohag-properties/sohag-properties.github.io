@@ -35,20 +35,42 @@
   /* ١) مسار الزائر: نحاول الرفع قبل التخزين المحلي */
   if (typeof handleClientImageUpload === 'function') {
     var origClient = handleClientImageUpload;
+    /* الصورة مقبولة بس لو فعلاً بتتفتح كصورة — الملف التعبان ما يتحسبش صورة */
+    function usableImage(u) {
+      return new Promise(function (res) {
+        if (!u || typeof u !== 'string' || u.indexOf('data:image/') !== 0) { res(false); return; }
+        var i = new Image(), done = false;
+        function fin(v) { if (!done) { done = true; res(v); } }
+        i.onload = function () { fin(true); };
+        i.onerror = function () { fin(false); };
+        setTimeout(function () { fin(false); }, 6000);
+        i.src = u;
+      });
+    }
     handleClientImageUpload = async function (e) {
       var files = Array.from((e && e.target && e.target.files) || []).slice(0, 4);
-      tempClientImages = [];
-      window.tempClientPending = [];
+      if (!files.length) return tempClientImages; /* لغى الاختيار: الصورة اللي مرفوعة تفضل زي ما هي */
+      var got = [], pend = [], rejected = 0;
       for (var i = 0; i < files.length; i++) {
         var dataUrl = '';
         try { dataUrl = await compressImageFile(files[i]); } catch (e1) { dataUrl = ''; }
-        if (!dataUrl) continue;
+        if (!(await usableImage(dataUrl))) { rejected++; continue; }
         var url = null;
         try { url = await uploadDataUrl(dataUrl); } catch (e2) { url = null; }
-        tempClientImages.push(url || dataUrl);
-        if (!url) window.tempClientPending.push(tempClientImages.length - 1);
+        got.push(url || dataUrl);
+        if (!url) pend.push(got.length - 1);
       }
-      try { if (tempClientImages.length) showToast('✓ تم إرفاق الصور — جاهزة للإرسال'); } catch (e3) { }
+      /* بنستبدل الصور بس لو الاختيار الجديد فيه صورة صالحة — غير كده القديمة بتفضل */
+      if (got.length) { tempClientImages = got; window.tempClientPending = pend; }
+      try {
+        if (got.length) {
+          showToast(got.length === 1
+            ? '✓ تم إرفاق الصورة — جاهزة للإرسال'
+            : '✓ تم إرفاق ' + got.length + ' صور — جاهزة للإرسال');
+        } else if (rejected) {
+          showToast('⚠ الملف ده مش صورة صالحة — اختار صورة JPG أو PNG');
+        }
+      } catch (e3) { }
       return tempClientImages;
     };
   }
