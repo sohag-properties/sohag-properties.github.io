@@ -447,7 +447,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1905Z-live">
+<meta name="aman-build" content="20261212T1910Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1076,7 +1076,7 @@ function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `  <header><img class="hlogo" src="aman-logo.jpg" alt="أمان">${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}${D?`<span class="hwho"><b>${e(D.me.name||'')}</b><small>${RLAB[r]||''}</small></span>`:''}
-  <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">☰</button>${D?`<button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>نشر</button>`:''}</div>
+  <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">☰</button>${D?`<button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>نشر</button>`:''}</div>
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
