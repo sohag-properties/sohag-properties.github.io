@@ -160,7 +160,12 @@ nav .ngrp{display:flex;align-items:center;gap:5px;padding-inline-start:9px;borde
 nav .ngrp:first-child{border-inline-start:0;padding-inline-start:0}
 nav .ngl{font-size:10.5px;opacity:.6;color:#fff;white-space:nowrap;margin-inline-end:2px}
 nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
-#navbtn{display:none;align-items:center;gap:6px}
+#navbtn{display:none;align-items:center;gap:6px;order:2}
+#notifbtn{order:1;position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
+#notifbtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#notifbtn .nb{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#241a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:0}
+#notifbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
+@media(max-width:640px){#notifbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
 button.ok{background:#1f9d5b}button.no{background:#c0392b}
@@ -407,7 +412,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1655Z-live">
+<meta name="aman-build" content="20261212T1700Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -915,11 +920,17 @@ function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
    ; }
+function syncBell(){ const b=document.getElementById('notifbtn'); if(!b) return;
+  const n=Number((NB&&NB.unread)||0);
+  b.innerHTML=BELLICON+(n?`<span class="nb">${n>99?'99+':n}</span>`:'');
+  b.classList.toggle('on', view==='notifs'); }
+const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r).concat([['المشروعات','public']]):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `  <header><div class="brand"><img src="aman-logo.jpg" alt="أمان"><span>${BRAND.name}<small style="display:block">${D?'إدارة العملاء':BRAND.line1}</small></span></div>
   <button id="navbtn" onclick="dropToggle()">☰ القائمة</button>
+  ${D?`<button id="notifbtn" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button>`:''}
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
@@ -928,7 +939,7 @@ function header(){
     if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
            u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
-    return L.filter(function(x){return HIDDEN.indexOf(x[1])<0;}).map(tile).join('')+'<span class="nsep"></span>'+u;
+    return L.filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';}).map(tile).join('')+'<span class="nsep"></span>'+u;
   })()}</div></header>`;
 }
 /* ===== الصفحة العامة ===== */
@@ -2637,6 +2648,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
+  try{ syncBell(); }catch(e){}
   kpiFold();
   enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
