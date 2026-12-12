@@ -433,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1750Z-live">
+<meta name="aman-build" content="20261212T1800Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1203,11 +1203,18 @@ function pubProjPage(){
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
    <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
       <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]||''}</span></div>
-      <div class="meta"><b>النشاط:</b> ${e(TYP[x.type]||x.type||'غير محدد')}${x.area?`<br><b>المساحة:</b> ${num(x.area)} م²`:''}${x.pay_type?`<br><b>نظام الدفع:</b> ${x.pay_type==='install'?('تقسيط'+(x.years?' '+num(x.years)+' سنين':'')):'كاش'}`:''}</div>${x.status==='available'?adUnitShare(d.id,x.no):''}</div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
+      <div class="meta"><b>النشاط:</b> ${e(TYP[x.type]||x.type||'غير محدد')}${x.area?`<br><b>المساحة:</b> ${num(x.area)} م²`:''}${x.pay_type?`<br><b>نظام الدفع:</b> ${x.pay_type==='install'?('تقسيط'+(x.years?' '+num(x.years)+' سنين':'')):'كاش'}`:''}</div>${x.status==='available'?(adUnitShare(d.id,x.no)+unitBookBtn(d,x,TYP)):''}</div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
    <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
      ${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">الملاحة على الخريطة</a>`:''}</div></div>
    <div class="note">السعر وخطة الأقساط بالتواصل مع السيلز${s.name?' ('+e(s.name)+')':''} على واتساب.</div>
    ${wa?`<div style="margin:14px 0 4px"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a></div>`:''}`;
+}
+function unitBookBtn(d,x,TYP){
+ const to=waNum(x&&x.sales_phone)||waNum(((d&&d.sales)||{}).phone);
+ if(!to)return '';
+ const lk=new URL(adLink('project',d.id));if(x.no!==undefined&&x.no!==null&&x.no!=='')lk.searchParams.set('unit',String(x.no));
+ const msg='عايز أحجز: '+((d&&d.name)||'')+' · '+((TYP&&(TYP[x.type]||x.type))||'وحدة')+(x.no?' · وحدة '+x.no:'')+'\n'+lk.href;
+ return `<a class="btn wa sm" style="display:inline-flex;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e(to)}?text=${encodeURIComponent(msg)}">احجز الآن</a>`;
 }
 function openPub(id){ view='pp'; PPID=id; PD=null; render(); Promise.all([api('aman_crm_public_project',{p_id:id}),api('aman_crm_project_photos',{p_id:id}).catch(()=>[])]).then(([d,photos])=>{if(PPID===id){PD={...d,photos};render();}}).catch(err=>{if(PPID===id){flash(err.message,true);view='public';render();}}); }
 let PD=null, PPID=null;
@@ -3101,7 +3108,7 @@ let PUBKIT={category:'',proj:'',grp:'',id:'',template:1,categories:[],items:[],p
 const pubContact=()=>{const n=waNum(PUBKIT.phone);return /^201[0125]\d{8}$/.test(n)?n:'';};
 function canOpenPublisher(){return D?.me?.role==='sales'||gmCanModerate();}
 function amanBuild(){try{return (document.querySelector('meta[name=aman-build]')?.content||'').trim()}catch(e){return ''}}
-function amanAppLink(){const u=new URL('https://sohag-properties.github.io/aman/');const b=amanBuild();if(b)u.searchParams.set('v',b);return u.href;}
+function amanAppLink(){return 'https://sohag-properties.github.io/aman/';}
 function adLink(kind,id){const u=new URL(amanAppLink());u.searchParams.set('ad',kind+':'+id);return u.href;}
 function adShare(kind,id,title,unitNo=null){if(!['project','unit','resell'].includes(kind)||!Number.isSafeInteger(Number(id))||Number(id)<1)return ''; if(unitNo!==null&&(!unitNo||String(unitNo).length>80))return '';
  const ad=new URL(adLink(kind,id));if(unitNo!==null)ad.searchParams.set('unit',unitNo);const l=ad.href,text=(title?title+'\n':'')+l;
