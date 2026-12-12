@@ -414,7 +414,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1524Z-live">
+<meta name="aman-build" content="20261212T1526Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -886,7 +886,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
+  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ setTimeout(function(){ notifMarkAll(true); },300); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT={err:'الحضور والتتبع الميداني بقى في تطبيق السيلز فقط — التطبيق ده مش بيسجّل موقع.'}; } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadStats().then(render); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':r==='sales'?'prof':r==='broker'?'projects':r==='accountant'?'acc':'dash'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -902,7 +902,7 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
     try{ localStorage.removeItem('aman_tok'); }catch(e){}
     try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
   }
-  SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh(); view=startView(); startBadgePoll(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+  PHOTO_IDS=[]; SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh(); view=startView(); startBadgePoll(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 /* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
 const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
@@ -1036,6 +1036,62 @@ function publicPage(){
    <div class="note" style="margin-top:16px">الأسعار وخطة الأقساط بيتم الاتفاق عليها بالتواصل مع السيلز على واتساب. البروكرات المسجلين بيشوفوا تفاصيل الوحدات والمساحات بعد موافقة الشركة.</div>
    <div class="foot"><img src="aman-logo.jpg" alt="أمان"><div>${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')}</div><div style="margin-top:4px">${e(ph)}</div></div>`;
 }
+function projectPhotoGallery(photos){
+  if(!photos?.length) return '';
+  return `<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${photos.map((x,i)=>`<a href="${e(x.url)}" target="_blank" rel="noopener"><img src="${e(x.url)}" alt="صورة المشروع ${i+1}" loading="lazy"></a>`).join('')}</div></div>`;
+}
+let PHOTO_IDS=[], PHOTO_PROJ=null, PHOTO_LIST=[], PHOTO_ERR='', PHOTO_BUSY=false;
+async function projectPhotoOpen(id){
+  if(PHOTO_BUSY) return;
+  PHOTO_PROJ=id; PHOTO_LIST=[]; PHOTO_ERR=''; go('projectphotos');
+  try{ const pics=await api('aman_crm_project_photos',{p_id:id}); if(PHOTO_PROJ===id) PHOTO_LIST=pics||[]; }
+  catch(e){ if(PHOTO_PROJ===id) PHOTO_ERR=e.message; }
+  if(view==='projectphotos'&&PHOTO_PROJ===id) render();
+}
+function projectPhotoPage(){
+  const p=(D.projects||[]).find(x=>x.id===PHOTO_PROJ);
+  if(!p) return '<div class="card">المشروع مش متاح</div>';
+  return `<div class="card"><button class="alt sm" onclick="go('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
+    <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
+    <label for="project-images">اختيار الصور</label><input id="project-images" type="file" accept="image/jpeg,image/png,image/webp" multiple ${PHOTO_BUSY?'disabled':''}>
+    <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
+    <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
+    ${PHOTO_ERR?`<div class="note" role="alert">${e(PHOTO_ERR)}</div>`:''}</div>`+projectPhotoGallery(PHOTO_LIST);
+}
+async function projectPhotoJpeg(file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>25*1024*1024) throw Error('اختار صورة JPG أو PNG أو WebP أقل من 25 ميجابايت');
+  const bmp=await createImageBitmap(file);
+  try{
+    const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height)), canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bmp.width*scale)); canvas.height=Math.max(1,Math.round(bmp.height*scale));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
+    if(!blob||blob.size>3145728) throw Error('الصورة لسه أكبر من 3 ميجابايت بعد التصغير');
+    return blob;
+  }finally{bmp.close();}
+}
+async function projectPhotoUpload(){
+  const files=[...(document.getElementById('project-images')?.files||[])];
+  if(!files.length||PHOTO_BUSY) return;
+  if(files.length>12-PHOTO_LIST.length){PHOTO_ERR='عدد الصور أكبر من الأماكن المتبقية للمشروع';render();return;}
+  const id=PHOTO_PROJ, token=tok; let count=0;
+  PHOTO_BUSY=true; PHOTO_ERR=''; render();
+  try{
+    for(const file of files){
+      const blob=await projectPhotoJpeg(file);
+      if(tok!==token) break;
+      const path='project/'+id+'/'+crypto.randomUUID()+'.jpg';
+      const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':token,'Content-Type':'image/jpeg'},body:blob});
+      if(!r.ok) throw Error('رفع الصورة ما تمّش. راجع صلاحيتك للمشروع واتصال الإنترنت.');
+      await api('aman_crm_project_photo_add',{p_token:token,p_id:id,p_path:path});
+      count++;
+    }
+  }catch(e){ PHOTO_ERR=(count?'اترفع '+count+' قبل ما يحصل الخطأ. ':'')+e.message; }
+  try{ if(tok===token){ PHOTO_LIST=await api('aman_crm_project_photos',{p_id:id}); if(count){const [p,d]=await Promise.all([api('aman_crm_public'),api('aman_crm_data',{p_token:token})]); if(tok===token){P=p;D=d;} } } }
+  catch(e){ if(!PHOTO_ERR) PHOTO_ERR='اتحفظ الرفع، بس القائمة ما اتحدّثتش. افتح صور المشروع تاني.'; }
+  finally{ PHOTO_BUSY=false; if(view==='projectphotos') render(); }
+}
 function pubProjPage(){
   const d=PD;
   if(!d) return '<div class="login"><div class="card muted">بيتحمّل…</div></div>';
@@ -1058,6 +1114,7 @@ function pubProjPage(){
      <p style="margin:8px 0 0">${e(d.descr||'')}</p>
      ${wa?`<a class="btn wa" style="display:inline-flex;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a>`:''}
    </div>
+   ${projectPhotoGallery(d.photos)}
    ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
    ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(planImg)}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
@@ -1069,7 +1126,7 @@ function pubProjPage(){
    <div class="note">السعر وخطة الأقساط بالتواصل مع السيلز${s.name?' ('+e(s.name)+')':''} على واتساب.</div>
    ${wa?`<div style="margin:14px 0 4px"><a class="btn wa" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${e(wa)}?text=${encodeURIComponent(msgTxt)}">تواصل مع السيلز على واتساب</a></div>`:''}`;
 }
-function openPub(id){ view='pp'; PPID=id; PD=null; render(); api('aman_crm_public_project',{p_id:id}).then(d=>{PD=d;render();}).catch(err=>{flash(err.message,true);view='public';render();}); }
+function openPub(id){ view='pp'; PPID=id; PD=null; render(); Promise.all([api('aman_crm_public_project',{p_id:id}),api('aman_crm_project_photos',{p_id:id}).catch(()=>[])]).then(([d,photos])=>{if(PPID===id){PD={...d,photos};render();}}).catch(err=>{if(PPID===id){flash(err.message,true);view='public';render();}}); }
 let PD=null, PPID=null;
 
 function loginBox(){
@@ -1957,9 +2014,10 @@ function body(){
   if(view==='latedec') return m+lateDecPage();
   if(view==='stats') return m+statsPage();
   if(view==='myatt') return m+myAttPage();
+  if(view==='projectphotos'){ return m+(trackRole()?projectPhotoPage():'<div class="card">مش مسموح</div>'); }
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
-    const adm=(r==='admin'||r==='sales_manager');
+    const adm=(r==='admin'||r==='sales_manager'||r==='general_manager');
     const canAdd=(r==='admin'||r==='general_manager'||r==='sales_manager'||r==='sales');
     const secs=(D.sections||[]);
     const skey=PSEC||(secs[0]&&secs[0].key)||null;
@@ -1981,7 +2039,7 @@ function body(){
           <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
             <p>${e(x.descr||'')}</p>
             <div style="margin:4px 0">${pubBadge(x.pub_state,x.pub_reason)}</div><div class="stat-strip"><span>متاح ${num(av)}</span><span>حجز ${num(rs)}</span><span>تم البيع ${num(sd)}</span>${na?`<span>غير متاح ${num(na)}</span>`:''}</div>
-            <div class="go"><span class="btn">اعرض الوحدات</span>${canAdd?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();editProj(${x.id})">تعديل</button>`:''}</div></div></article>`;
+            <div class="go"><span class="btn">اعرض الوحدات</span>${(adm||(r==='sales'&&PHOTO_IDS.includes(x.id)))?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();projectPhotoOpen(${x.id})">صور المشروع</button>`:''}${canAdd?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();editProj(${x.id})">تعديل</button>`:''}</div></div></article>`;
       }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
   }
   if(view==='units'){
