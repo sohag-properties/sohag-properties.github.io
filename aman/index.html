@@ -433,7 +433,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1825Z-live">
+<meta name="aman-build" content="20261212T1830Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1203,6 +1203,7 @@ function pubProjPage(){
    ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(planImg)}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
    <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
+      ${(x.img||d.photo)?`<img class="uimg" src="${e(x.img||d.photo)}" alt="${e((d.name||'')+(x.no?' · وحدة '+x.no:''))}" loading="lazy">`:''}
       <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]||''}</span></div>
       <div class="meta"><b>النشاط:</b> ${e(TYP[x.type]||x.type||'غير محدد')}${x.area?`<br><b>المساحة:</b> ${num(x.area)} م²`:''}${x.pay_type?`<br><b>نظام الدفع:</b> ${x.pay_type==='install'?('تقسيط'+(x.years?' '+num(x.years)+' سنين':'')):'كاش'}`:''}</div>${x.status==='available'?(adUnitShare(d.id,x.no)+unitBookBtn(d,x,TYP)):''}</div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
    <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
