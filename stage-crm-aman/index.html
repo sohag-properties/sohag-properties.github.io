@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1445Z-live">
+<meta name="aman-build" content="20261212T1450Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2068,7 +2068,10 @@ function routeOpen(r){
     if(head==='appts'){ go('appts'); return; }
     if(head==='missions'){ go(D&&D.me&&D.me.role==='sales'?'myatt':'att'); return; }
     if(head==='stats'){ go('stats'); return; }
-    if(head==='accsales'||head==='acc'||head==='installment'||head==='sale'){ go('accsales'); return; }
+    if(head==='accsales'||head==='acc'||head==='installment'||head==='sale'){
+      go('accsales');
+      if(arg){ setTimeout(function(){ try{ const rows=(typeof accRows==='function')?accRows():[]; const hit=rows.filter(function(x){return String(x.code)===String(arg);})[0]; if(!hit) flash('البيعة '+arg+' مش موجودة في السجل — يمكن اتحذفت أو اتأرشفت',true); }catch(e){} },700); }
+      return; }
     if(head==='notifs'){ go('notifs'); return; }
     go('notifs');
   }catch(e){ flash('مش قادر أفتح القسم ده',true); }
