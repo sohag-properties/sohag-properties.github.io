@@ -419,7 +419,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1641Z-live">
+<meta name="aman-build" content="20261212T1643Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1043,7 +1043,7 @@ function header(){
     if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
            u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
-    return L.filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';}).map(tile).join('')+'<span class="nsep"></span>'+u;
+    return (gmCanModerate()?[...L,['إدارة الأقسام','gmsections']]:L).filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';}).map(tile).join('')+'<span class="nsep"></span>'+u;
   })()}</div></header>`;
 }
 /* ===== الصفحة العامة ===== */
@@ -1881,7 +1881,7 @@ function clientCard(c){
      <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
      <option value="warm" ${c.seriousness==='warm'?'selected':''}>متردد</option>
      <option value="cold" ${c.seriousness==='cold'?'selected':''}>مش جاد</option></select>`:''}</div>
-   <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${dsp(l.at)}</span></li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
+   <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${dsp(l.at)}</span> ${gmButtons('client_note',l.id,l.body)}</li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
    ${canEdit?`<div class="row"><input id="log${c.id}" placeholder="سجّل تواصل جديد" style="flex:1;margin:0"><button class="sm" id="logsave${c.id}" onclick="addLog(${c.id})" ${LOG_SAVES.get(c.id)?.busy?'disabled':''}>حفظ</button></div>`:''}
    ${canEdit&&brokers.length?`<div class="row" style="margin-top:8px">
      <select id="br${c.id}" style="flex:1;margin:0"><option value="">بروكر…</option>${brokers.map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
@@ -2051,6 +2051,7 @@ function body(){
   const ACCOK=['acc','accsales','accpay','accpayroll','accaudit','latedec','attmon'];
   if(MGRONLY.indexOf(view)>=0 && ['admin','general_manager','sales_manager'].indexOf(r)<0 && !(r==='accountant' && ACCOK.indexOf(view)>=0))
     return m+'<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>';
+  if(view==='gmsections') return m+(gmCanModerate()?gmSectionsPage():'<div class="card">الشاشة دي للمدير العام فقط.</div>');
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
   if(view==='dash'&&(r==='admin'||r==='general_manager')) return gmDash();
@@ -2618,6 +2619,7 @@ function chatPage(r){
         <div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;
           background:${mm.mine?'var(--navy)':'#eef0f6'};color:${mm.mine?'#fff':'#12172b'}">${e(mm.body)}</div>
         <div class="t" style="font-size:11px">${e(mm.from_name)} · ${fmtDT(mm.created_at)}${mm.mine?' · '+(mm.readers?'تم الفتح ✓':'لم يُفتح بعد'):''}</div>
+        ${gmButtons('message',mm.id,mm.body)}
       </div>`).join('')||'<p class="muted">مفيش رسايل لسه</p>'}
     </div>
     <div class="row chatbar"><input id="cm" placeholder="اكتب رسالة..." style="flex:1" onkeydown="if(event.key==='Enter')chatSend()">
@@ -2981,6 +2983,49 @@ function pubWatch(){
   }catch(e){}
 }
 /* ===== كارت الوحدة: صلاحيات المدير (تعديل السعر / حذف / تمييز مبيع-محجوز-متاح) ===== */
+let GM_SECTIONS=null, GM_SECTION_ERROR='';
+function gmCanModerate(){return !!(D?.me?.is_gm===true&&['admin','general_manager'].includes(D.me.role));}
+function gmButtons(kind,id,body){
+ if(!gmCanModerate()||!Number.isSafeInteger(Number(id))||!id)return '';
+ return `<span class="row" style="gap:5px;margin:5px 0"><button class="alt sm" data-body="${e(body)}" onclick="gmAsk('${kind}',${Number(id)},'edit',this.dataset.body)">تعديل</button><button class="alt sm" onclick="gmAsk('${kind}',${Number(id)},'delete','')">حذف</button></span>`;
+}
+function gmAsk(kind,id,operation,body){
+ if(!gmCanModerate())return;
+ const isNote=kind==='client_note', label=isNote?'الملاحظة':'الرسالة';
+ amModal('<h3>'+(operation==='edit'?'تعديل ':'حذف ')+label+'</h3>'+(operation==='edit'?'<textarea id="gm-body" rows="4" maxlength="4000">'+e(body)+'</textarea>':'<p>تأكيد حذف '+label+'؟</p>')+'<p id="gm-result" role="alert"></p><div class="amrow"><button type="button" onclick="gmApply(this,\''+kind+'\','+id+',\''+operation+'\')">تأكيد</button><button type="button" class="alt" onclick="amClose()">إلغاء</button></div>');
+}
+async function gmApply(btn,kind,id,operation){
+ if(!gmCanModerate()||btn.disabled)return;
+ const output=document.getElementById('gm-result'), body=operation==='edit'?document.getElementById('gm-body')?.value.trim():null;
+ if(operation==='edit'&&!body){output.textContent='اكتب النص الأول.';return;}
+ btn.disabled=true;
+ try{await api('aman_gm_moderate',{p_token:tok,p_kind:kind,p_id:id,p_operation:operation,p_body:body});}
+ catch(err){output.textContent=err.message;btn.disabled=false;return;}
+ amClose();
+ try{if(kind==='message'){await chatLoad();TH=await api('aman_crm_threads',{p_token:tok});render();}else{await refresh();flash(operation==='delete'?'اتحذفت الملاحظة':'اتحفظ التعديل');}}
+ catch(e){flash('العملية تمت. حدّث الصفحة عشان تشوف النتيجة.',true);}
+}
+async function gmSectionsLoad(){
+ if(!gmCanModerate())return;
+ GM_SECTIONS=null;GM_SECTION_ERROR='';go('gmsections');
+ try{GM_SECTIONS=await api('aman_gm_sections',{p_token:tok});}catch(e){GM_SECTION_ERROR=e.message;}
+ if(view==='gmsections')render();
+}
+function gmSectionsPage(){
+ if(GM_SECTION_ERROR)return '<div class="card">'+e(GM_SECTION_ERROR)+' <button onclick="gmSectionsLoad()">جرّب تاني</button></div>';
+ if(!GM_SECTIONS){setTimeout(()=>{if(view==='gmsections'&&!GM_SECTIONS&&!GM_SECTION_ERROR)gmSectionsFetch()},0);return '<div class="card">جاري تحميل الأقسام…</div>';}
+ return `<div class="card"><h3>إدارة الأقسام</h3><button onclick="gmSectionForm(0)">قسم جديد</button><p class="muted">لو القسم فيه مشاريع، انقلها لقسم تاني قبل الحذف.</p>${GM_SECTIONS.map(x=>`<div class="nrow"><div style="flex:1"><b>${e(x.name)}</b><div class="muted">${x.active?'ظاهر':'مخفي'}</div></div><button class="alt sm" onclick="gmSectionForm(${Number(x.id)})">تعديل</button><button class="alt sm" onclick="gmSectionDeleteAsk(${Number(x.id)})">حذف</button></div>`).join('')}</div>`;
+}
+let GM_SECTION_FETCH=false;
+async function gmSectionsFetch(){if(GM_SECTION_FETCH||!gmCanModerate())return;GM_SECTION_FETCH=true;try{GM_SECTIONS=await api('aman_gm_sections',{p_token:tok});}catch(e){GM_SECTION_ERROR=e.message;}finally{GM_SECTION_FETCH=false;if(view==='gmsections')render();}}
+function gmSectionForm(id){const x=(GM_SECTIONS||[]).find(r=>Number(r.id)===id)||{};amModal(`<h3>${id?'تعديل القسم':'قسم جديد'}</h3><label for="gm-n">الاسم</label><input id="gm-n" value="${e(x.name||'')}"><label for="gm-order">الترتيب</label><input id="gm-order" type="number" value="${Number(x.sort??100)}"><label><input type="checkbox" id="gm-active" ${x.active===false?'':'checked'}> ظاهر</label><p id="gm-result" role="alert"></p><div class="amrow"><button onclick="gmSectionApply(this,${id},false)">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>`);}
+function gmSectionDeleteAsk(id){amModal(`<h3>حذف القسم</h3><p>تأكيد حذف القسم؟ لازم يكون فاضي من المشاريع.</p><p id="gm-result" role="alert"></p><div class="amrow"><button onclick="gmSectionApply(this,${id},true)">حذف القسم</button><button class="alt" onclick="amClose()">إلغاء</button></div>`);}
+async function gmSectionApply(btn,id,del){
+ if(!gmCanModerate()||btn.disabled)return;const output=document.getElementById('gm-result');btn.disabled=true;
+ try{await api(del?'aman_gm_section_delete':'aman_gm_section_save',del?{p_token:tok,p_id:id}:{p_token:tok,p_id:id||null,p_name:val('gm-n'),p_key:null,p_sort:Number(val('gm-order'))||100,p_active:document.getElementById('gm-active').checked});}
+ catch(e){output.textContent=e.message;btn.disabled=false;return;}
+ amClose(); GM_SECTIONS=null;gmSectionsFetch();
+}
 function isTopMgr(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
 function unitMgrRow(x){
   const isM=isMgrRole(), isS=((D&&D.me&&D.me.role)==='sales');
