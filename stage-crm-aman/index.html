@@ -316,11 +316,27 @@ body.dark .welc-n{color:var(--gold2)}
 .kpi div{display:flex;flex-direction:column;justify-content:flex-start;min-height:86px}
 .kpi b{white-space:nowrap;word-break:normal;overflow-wrap:normal;font-size:15.5px;letter-spacing:-.2px;max-width:100%}
 @media(max-width:430px){.kpi{grid-template-columns:1fr}.kpi div{min-height:78px}.kpi b{font-size:15px}}
+
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
+.scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
+.scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.scard-h b{font-size:16px;color:var(--navy)}
+.scard-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:1px dashed rgba(11,21,80,.08);padding-bottom:5px}
+.scard-r span{color:var(--mut);white-space:nowrap}
+.scard-r b{font-weight:700;text-align:left;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scard-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
+.scard-g div{background:rgba(11,21,80,.045);border-radius:10px;padding:8px 6px;text-align:center}
+.scard-g span{display:block;font-size:11.5px;color:var(--mut);margin-bottom:2px}
+.scard-g b{font-size:14px;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
+body.dark .scard{background:#141b36;color:var(--ink)}
+body.dark .scard-h b,body.dark .scard-g b{color:var(--gold2)}
+body.dark .scard-g div{background:rgba(255,255,255,.06)}
+@media(max-width:430px){.scards{grid-template-columns:1fr}.scard-g b{font-size:13.5px}.scard-r b{max-width:62%}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0452Z-stage">
+<meta name="aman-build" content="20261212T0455Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -331,7 +347,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
-let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null;
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -413,7 +429,8 @@ function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.rem
 
 
 /* ===== شاشة الموظفين (للمدير): حضور + موقع + عدادات + تغيير دور ===== */
-async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token:tok}); STAFF=(r&&r.items)||[]; }catch(e){ STAFF=[]; msg=e.message; } }
+async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token:tok}); STAFF=(r&&r.items)||[]; }catch(e){ STAFF=[]; msg=e.message; }
+  try{ const L=await api('aman_crm_late_day',{p_token:tok}); LATMAP={}; ((L&&L.rows)||[]).forEach(function(x){ LATMAP[x.user_id]=x; }); }catch(e){ LATMAP={}; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
 function isOnline(ts){ try{ return !!ts && (Date.now()-new Date(ts).getTime()) < 6*60*1000; }catch(e){ return false; } }
@@ -439,24 +456,33 @@ async function geoDo(){
   try{ await api('aman_crm_geo_set',{p_token:tok,p_lat:Number(document.getElementById('glat').value),p_lon:Number(document.getElementById('glon').value),p_radius:Number(document.getElementById('grad').value||300)}); amClose(); await loadGeo(); render(); flash('اتحفظ النطاق'); }
   catch(e){ flash(e.message,true); }
 }
+function staffCard(u){
+  const on=isOnline(u.last_seen), L=(LATMAP||{})[u.id]||null;
+  const sv=((D&&D.deals)||[]).filter(function(x){return x.sales_id===u.id;}).reduce(function(a,x){return a+Number(x.price||0);},0);
+  const late=Number((L&&L.late_min)||0);
+  const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):'غايب — مفيش بصمة النهاردة';
+  return '<div class="scard">'+
+    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(ROLE[u.role]||u.role)+'</span></div>'+
+    '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
+    '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
+    '<div class="scard-r"><span>آخر ظهور</span><b>'+(on?'متصل دلوقتي':agoText(u.last_seen))+'</b></div>'+
+    '<div class="scard-r"><span>حضور النهاردة</span><b style="white-space:normal">'+att+'</b></div>'+
+    '<div class="scard-g">'+
+      '<div><span>عملاء</span><b>'+num(u.clients_n)+'</b></div>'+
+      '<div><span>مواعيد</span><b>'+num(u.appts_today)+'</b></div>'+
+      '<div><span>تواصل النهاردة</span><b>'+num(u.msgs_today)+'</b></div>'+
+      '<div><span>مبيعاته</span><b>'+cur(sv)+'</b></div>'+
+    '</div>'+
+    '<button class="alt sm" onclick="staffOpen('+u.id+')">تفاصيل الموظف ›</button>'+
+  '</div>';
+}
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
   if(!list.length) return geoCard()+'<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>';
-  const rows=list.map(function(u){
-    const pos=u.last_pos||null;
-    const att=u.check_in?('دخل '+dsp(u.check_in)+(u.check_out?' · خرج '+dsp(u.check_out):' · لسه شغال')):'مفيش بصمة النهاردة';
-    return '<div class="nrow" style="align-items:flex-start;cursor:pointer" onclick="staffOpen('+u.id+')">'+
-      '<span class="dot" style="background:'+(isOnline(u.last_seen)?'#1f9d5b':'#d64545')+'"></span>'+
-      '<div style="flex:1"><b>'+e(u.name)+'</b>'+
-      '<div class="t">'+e(ROLE[u.role]||u.role)+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u.last_seen)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
-      '<div class="t">'+att+'</div>'+
-      '<div class="t">عملاء '+num(u.clients_n)+' · تواصل النهاردة '+num(u.msgs_today)+' · مواعيد '+num(u.appts_today)+'</div>'+
-      (pos?'<div class="t">آخر موقع: '+dsp(pos.at)+' · '+Math.round(pos.dist||0)+'م من المكتب</div>':'<div class="t">مفيش موقع مسجل</div>')+
-      '</div><span style="font-size:20px;opacity:.5">›</span></div>';
-  }).join('');
-  return geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون</b>'+
+  return geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون ('+num(list.length)+')</b>'+
     '<button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>'+
-    '<div class="muted" style="margin:6px 0">حضور اليوم، آخر ظهور، وعدد العملاء والتواصل لكل موظف. النقطة الخضراء = متصل دلوقتي، الحمراء = مش متصل.</div>'+rows+'</div>';
+    '<div class="muted" style="margin:6px 0">كارت لكل موظف: حالته دلوقتي، آخر ظهور، حضوره النهاردة، وعدّاد شغله. النقطة الخضراء = متصل، الحمراء = مش متصل.</div>'+
+    '<div class="scards">'+list.map(staffCard).join('')+'</div></div>';
 }
 async function staffOpen(id){
   view='staffday'; SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
