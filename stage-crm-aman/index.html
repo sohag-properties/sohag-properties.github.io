@@ -358,7 +358,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T0526Z-stage">
+<meta name="aman-build" content="20261212T0529Z-stage">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1141,7 +1141,7 @@ function attMonthPage(){
       <button onclick="loadAttMonth().then(render)">اعرض</button></div></div>
    ${users.map(u=>`<div class="card">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
-       <span class="muted">${e(accRole(u.role))}</span></div>
+       <span class="muted">${e(accRoleU(u))}</span></div>
      <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
        <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
@@ -1585,7 +1585,7 @@ function gmDash(){
   const usr=((D.users)||[]);
   const byRole=function(rs){ return usr.filter(function(u){ return rs.indexOf(u.role)>=0; }); };
   const gm=usr.filter(function(u){ return !!u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير عام','openStaff('+u.id+')'); });
-  const admins=byRole(['admin']).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')'); });
+  const admins=byRole(['admin']).filter(function(u){ return !u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')'); });
   const sales=byRole(['sales','sales_manager']).map(function(u){
     const x=stS.find(function(z){return z.id===u.id;})||{};
     return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','openStaff('+u.id+')');
@@ -2517,6 +2517,7 @@ function accFixDigits(root){ try{ if(!root) return;
 var ACC=null, ACCERR='', ACCSALE=null, ACCPER='';
 const ACCROLE={admin:'مدير',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'};
 function accRole(r){ return ACCROLE[r]||r||''; }
+function accRoleU(u){ if(!u) return ''; return u.is_gm?'مدير عام':accRole(u.role); }
 function accD(s){ return s? String(s).slice(8,10)+'/'+String(s).slice(5,7) : ''; }
 function accErr(m){ const s=String(m||''); return /[\u0600-\u06FF]/.test(s)?s:'حصل خطأ في الاتصال بالسيرفر — جرّب تاني'; }
 async function accLoad(){ try{ ACC=await api('aman_acc_data',{p_token:tok}); ACCERR=''; }catch(e){ ACC=null; ACCERR=accErr(e.message); } }
@@ -2697,7 +2698,7 @@ function accPayroll(){
   return `<div class="card"><b>مرتبات الموظفين</b>
    <div class="muted" style="margin:4px 0 8px">المرتب بيتحدد يدوي لكل موظف حسب درجته. أي تعديل بيتسجل في سجل التدقيق.</div>
    <div class="tw"><table style="min-width:640px"><tr><th>الموظف</th><th>الوظيفة</th><th>الدرجة</th><th>المرتب</th><th></th></tr>
-   ${emps.map(u=>{ const s=byUser[u.id]||{}; return `<tr><td>${e(u.name)}</td><td>${e(accRole(u.role))}</td>
+   ${emps.map(u=>{ const s=byUser[u.id]||{}; return `<tr><td>${e(u.name)}</td><td>${e(accRoleU(u))}</td>
      <td><input id="gr${u.id}" value="${e(s.grade||'')}" placeholder="الدرجة" style="max-width:120px"></td>
      <td><input id="bs${u.id}" type="number" value="${s.base!=null?Number(s.base):''}" placeholder="0" style="max-width:130px"></td>
      <td><button class="alt sm" onclick="accSaveSalary(${u.id})">حفظ</button></td></tr>`; }).join('')}</table></div></div>
