@@ -407,7 +407,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261212T1355Z-live">
+<meta name="aman-build" content="20261212T1400Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1807,7 +1807,7 @@ function body(){
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
     const adm=(r==='admin'||r==='sales_manager');
-    const canAdd=(r==='admin'||r==='general_manager'||r==='sales_manager');
+    const canAdd=(r==='admin'||r==='general_manager'||r==='sales_manager'||r==='sales');
     const secs=(D.sections||[]);
     const skey=PSEC||(secs[0]&&secs[0].key)||null;
     const us=(U&&U.units)||[];
@@ -2673,11 +2673,12 @@ function openSale(id){ SALE={id:id}; render(); }
 /* ===== كارت الوحدة: صلاحيات المدير (تعديل السعر / حذف / تمييز مبيع-محجوز-متاح) ===== */
 function isMgrRole(){ return !!(D&&D.me&&(D.me.role==='admin'||D.me.role==='general_manager')); }
 function unitMgrRow(x){
-  if(!isMgrRole()) return '';
+  const isM=isMgrRole(), isS=((D&&D.me&&D.me.role)==='sales');
+  if(!isM&&!isS) return '';
   const b=function(st,cls,label){ return '<button class="'+cls+'" '+(x.status===st?'disabled':'')+' onclick="markUnit('+x.id+',\''+st+'\')">'+label+'</button>'; };
   return '<div class="mrow">'+b('sold','ok sm','مبيع')+b('reserved','alt sm','محجوز')+b('available','alt sm','متاح')+
     '<button class="alt sm" onclick="unitEdit('+x.id+')">تعديل</button>'+
-    '<button class="no sm" onclick="unitDel('+x.id+')">حذف</button></div>';
+    (isM?'<button class="no sm" onclick="unitDel('+x.id+')">حذف</button>':'')+'</div>';
 }
 function markUnit(id,st){ setUnitStatus(id,st); }
 function unitEdit(id){
