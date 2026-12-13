@@ -2724,6 +2724,12 @@ draw(); } catch (e) { } };
   /* v488: تجهيز كروت الكمبوندات في دالة واحدة — شاشة الكمبوندات وعدّاد كارت «كمبوندات» في شاشة الأقسام
      بيستخدموا نفس الحساب، عشان الرقم على الكارت (كان ٢٧) يساوي اللي جوّه فعلاً (٣٣ في ٥ شركات). */
   function pmCmpPlan(zo, ptsIn) {
+    /* v490: تسمية الكمبوندين بالكود بتتم هنا مرة واحدة — قبل كده كانت في شاشة الكمبوندات بس،
+       فالعدّاد كان يعدّ نقطة زيادة قبل ما الشاشة تفتح (٣٤ على الكارت و٣٣ جوّه). */
+    try {
+      (zo || []).forEach(function (z) { var _n = (window.__pmRN || {})[z.n]; if (_n) z.n = _n; });
+      (ptsIn || []).forEach(function (p) { var _n = (window.__pmRN || {})[p.n]; if (_n) p.n = _n; });
+    } catch (eRN) { }
     var seen = {}, zones = [];
     (zo || []).forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
     /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
@@ -2775,9 +2781,6 @@ draw(); } catch (e) { } };
       });
       return;
     }
-    /* v257 stage: تسمية الكمبوندين بالكود على مسار القايمة الخفيف كمان — عشان مفيش مدخل مكرر ولا «بدون اسم» */
-    (window.pmZo || []).forEach(function (z) { var _n = (window.__pmRN || {})[z.n]; if (_n) z.n = _n; });
-    (window.pmPts || []).forEach(function (p) { var _n = (window.__pmRN || {})[p.n]; if (_n) p.n = _n; });
     var zo = window.pmZo;
     /* v488: نفس تجهيز الكروت اللي عدّاد الأقسام بيستخدمه — رقم واحد في الاتنين */
     var _plan = pmCmpPlan(zo, window.pmPts || []);
