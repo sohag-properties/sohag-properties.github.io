@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1315Z-stage-clients">
+<meta name="aman-build" content="20261213T1330Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -698,6 +698,7 @@ function trackRole(){ return ['sales','admin','general_manager','sales_manager']
 async function registerDevice(){
   try{
     if(!tok||!trackRole()) return;
+    if(!window.AndroidAman) return; /* متصفح عادي مش جهاز تتبع: مفيش تسجيل جهاز */
     const k=deviceKey();
     const ua=String((navigator&&navigator.userAgent)||'');
     const model=ua.indexOf('Android')>=0?'Android':(ua.indexOf('iPhone')>=0||ua.indexOf('iPad')>=0?'iPhone':'متصفح');
