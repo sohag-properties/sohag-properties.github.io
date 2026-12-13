@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1525Z-stage-clients">
+<meta name="aman-build" content="20261213T1535Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -529,9 +529,9 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); try{ if(ty
   try{ USG=(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?await api('aman_crm_usage_report',{p_token:tok,p_days:7}):null; }catch(e){ USG=null; }
   try{ if(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='accountant'||D.me.role==='sales_manager'){ await accLoad(); } }catch(e){} }
 /* ===== تحديث ذاتي: لو الصفحة المخزّنة قديمة، نعيد تحميل النسخة الجديدة ===== */
-async function checkFresh(){
+async function checkFresh(force){
   try{
-    if(sessionStorage.getItem('aman_fresh')==='1') return;
+    if(!force && sessionStorage.getItem('aman_fresh')==='1') return;
     const meta=document.querySelector('meta[name="aman-build"]');
     const mine=meta?meta.content:'';
     if(!mine) return;
@@ -577,7 +577,8 @@ function presencePulse(){
   }catch(e){}
 }
 function startPresence(){ if(PRS) return; PRS_AT=0; presencePulse(); PRS=setInterval(presencePulse,60000);
-  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ PRS_AT=0; presencePulse(); } });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ PRS_AT=0; presencePulse();
+    try{ sessionStorage.removeItem('aman_fresh'); }catch(e){} checkFresh(true); } });
   document.addEventListener('pointerdown',function(){ if(Date.now()-PRS_AT>=45000) presencePulse(); },{passive:true});
 }
 function stopPresence(){ try{ if(PRS) clearInterval(PRS); }catch(e){} PRS=null; PRS_AT=0; }
@@ -2148,6 +2149,20 @@ function cdbRows(){
   rows.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
   return {rows,canAll};
 }
+let CDB_EDIT_ID=null;
+const WAGLYPH='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-left:5px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.6 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.1.2-.3.2-.4 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>';
+function waBtn(n,id){
+  if(n) return '<a href="https://wa.me/'+n+'" target="_blank" rel="noopener" onclick="cdbLog('+id+')" style="display:inline-flex;align-items:center;background:#25D366;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">'+WAGLYPH+'واتساب</a>';
+  return '<span style="display:inline-flex;align-items:center;background:#eceff1;color:#9aa0a6;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;cursor:not-allowed">'+WAGLYPH+'واتساب</span>';
+}
+function cdbCanEdit(c){
+  const r=(D&&D.me&&D.me.role)||'';
+  if(r==='admin'||r==='general_manager'||r==='sales_manager') return true;
+  if(r==='sales') return String(c.owner_id)===String(D.me.id);
+  return false;
+}
+function cdbEditOpen(id){ CDB_EDIT_ID=String(id); render(); try{ document.getElementById('cdbEditCard').scrollIntoView({block:'start'}); }catch(e){} }
+function cdbEditCancel(){ CDB_EDIT_ID=null; render(); }
 function clientsDbList(){
   const rr=cdbRows(), rows=rr.rows, canAll=rr.canAll;
   if(!rows.length) return '<div class="card muted">مفيش عملاء مطابقين للبحث</div>';
@@ -2155,9 +2170,9 @@ function clientsDbList(){
     const pp=cdbParse(c.whatsapp||c.phone||''), n=pp.ok?pp.num:'', last=cdbLast(c);
     const st=CSTLAB[c.status]||c.status||'—';
     const own=canAll?'<td>'+e(c.owner||'—')+'</td>':'';
-    const btn=n
-      ? '<a class="btn sm" style="display:inline-block;text-decoration:none" href="https://wa.me/'+n+'" target="_blank" rel="noopener" onclick="cdbLog('+c.id+')">تواصل مع العميل</a>'
-      : '<button class="alt sm" disabled>تواصل مع العميل</button><div class="muted" style="font-size:11px">'+e(pp.note)+'</div>';
+    const act='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+waBtn(n,c.id)
+      +(cdbCanEdit(c)?'<button class="alt sm" onclick="cdbEditOpen('+c.id+')">تعديل</button>':'')+'</div>'
+      +(n?'':'<div class="muted" style="font-size:11px;margin-top:2px">'+e(pp.note)+'</div>');
     return '<tr>'
       +'<td><b>'+e(c.name||'—')+'</b><div class="muted" style="font-size:11px">'+e(c.profession||'')+'</div></td>'
       +'<td dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
@@ -2166,9 +2181,53 @@ function clientsDbList(){
       +'<td>'+e(c.project||'—')+(c.unit_no?' · وحدة '+e(c.unit_no):'')+'</td>'
       +own
       +'<td>'+(last?e(last.at)+(last.by?'<div class="muted" style="font-size:11px">'+e(last.by)+'</div>':''):'<span class="muted">لسه ما اتواصلش</span>')+'</td>'
-      +'<td>'+btn+'</td></tr>';
+      +'<td>'+act+'</td></tr>';
   }).join('');
-  return '<div class="card" style="overflow:auto"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع / الوحدة</th>'+(canAll?'<th>السيلز المسؤول</th>':'')+'<th>آخر متابعة</th><th>واتساب</th></tr>'+body+'</table></div>';
+  return '<div class="card" style="overflow:auto"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع / الوحدة</th>'+(canAll?'<th>السيلز المسؤول</th>':'')+'<th>آخر متابعة</th><th>إجراءات</th></tr>'+body+'</table></div>';
+}
+function cdbUnitOpts(pid,sel){
+  const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
+  return '<option value="">— بدون وحدة —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
+}
+function cdbEditCard(){
+  if(!CDB_EDIT_ID) return '';
+  const c=(D.clients||[]).filter(x=>String(x.id)===String(CDB_EDIT_ID))[0];
+  if(!c){ CDB_EDIT_ID=null; return ''; }
+  const r=(D&&D.me&&D.me.role)||'';
+  const canOwner=(r==='admin'||r==='general_manager'||r==='sales_manager');
+  const sales=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
+  const projs=(D.projects||[]);
+  const stOpts=['new','contacted','interested','reserved','sold','lost','follow'];
+  const seOpts=['serious','warm','cold'];
+  return '<div class="card" id="cdbEditCard"><b>تعديل بيانات: '+e(c.name||'')+'</b>'
+    +'<div class="muted" style="margin:4px 0 8px">التعديل بيتسجل باسمك ووقته، ومالوش علاقة بـ«آخر متابعة».</div>'
+    +'<label>الاسم</label><input id="ce_name" value="'+e(c.name||'')+'">'
+    +'<label>التليفون</label><input id="ce_phone" inputmode="tel" value="'+e(c.phone||'')+'" oninput="phoneHint(\'ce_phone\')"><div class="muted" id="ce_phone_msg" style="font-size:11px"></div>'
+    +'<label>رقم الواتساب</label><input id="ce_wa" inputmode="tel" value="'+e(c.whatsapp||'')+'" oninput="phoneHint(\'ce_wa\')"><div class="muted" id="ce_wa_msg" style="font-size:11px"></div>'
+    +'<div class="row" style="gap:8px;flex-wrap:wrap">'
+    +'<div style="flex:1;min-width:150px"><label>الحالة</label><select id="ce_status"><option value="">— بدون —</option>'+stOpts.map(x=>'<option value="'+x+'" '+(c.status===x?'selected':'')+'>'+e(CSTLAB[x]||x)+'</option>').join('')+'</select></div>'
+    +'<div style="flex:1;min-width:150px"><label>الجدية</label><select id="ce_ser"><option value="">— بدون —</option>'+seOpts.map(x=>'<option value="'+x+'" '+(c.seriousness===x?'selected':'')+'>'+e(LEVEL[x]||x)+'</option>').join('')+'</select></div>'
+    +'</div>'
+    +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون مشروع —</option>'+projs.map(x=>'<option value="'+x.id+'" '+(String(c.project_id)===String(x.id)?'selected':'')+'>'+e(x.name)+'</option>').join('')+'</select>'
+    +'<label>الوحدة</label><select id="ce_unit">'+cdbUnitOpts(c.project_id,c.unit_id)+'</select>'
+    +'<label>ملاحظات</label><textarea id="ce_note" rows="2">'+e(c.request_note||'')+'</textarea>'
+    +(canOwner?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
+    +'<div class="row" style="margin-top:10px;gap:8px"><button class="ok" onclick="cdbSave('+c.id+')">حفظ التعديل</button><button class="alt" onclick="cdbEditCancel()">إلغاء</button></div></div>';
+}
+async function cdbSave(id){
+  const nm=val('ce_name').trim();
+  if(!nm){ flash('اسم العميل مطلوب',true); return; }
+  const ph=String(val('ce_phone')||'').trim(), wa=String(val('ce_wa')||'').trim();
+  if(ph){ const p=cdbParse(ph); if(!p.ok){ flash(p.note,true); phoneHint('ce_phone'); return; } }
+  if(wa){ const w=cdbParse(wa); if(!w.ok){ flash(w.note,true); phoneHint('ce_wa'); return; } }
+  const ownerSel=document.getElementById('ce_owner');
+  try{
+    const res=await api('aman_crm_client_update',{p_token:tok,p_client_id:Number(id),p_name:nm,p_phone:ph||null,p_whatsapp:wa||null,
+      p_status:val('ce_status')||null,p_seriousness:val('ce_ser')||null,
+      p_project_id:Number(val('ce_proj'))||null,p_unit_id:Number(val('ce_unit'))||null,
+      p_request_note:val('ce_note')||null,p_owner_id:ownerSel&&ownerSel.value?Number(ownerSel.value):null});
+    if(res&&res.ok){ CDB_EDIT_ID=null; flash((res.note==='مفيش تغيير')?'مفيش تغيير اتحفظ':'تم حفظ التعديل'); await refresh(); render(); }
+  }catch(e){ flash(e.message||'مقدرتش أحفظ التعديل',true); }
 }
 function clientsDbPage(r){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
@@ -2180,6 +2239,7 @@ function clientsDbPage(r){
     +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون" style="flex:1;min-width:180px;margin:0" oninput="CDBQ=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length">'
     +(canAll?'<select style="flex:1;min-width:170px;margin:0" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
     +'</div><div class="muted" style="margin-top:6px">النتايج: <b id="cdbCount">'+n0+'</b> عميل</div></div>'
+    +cdbEditCard()
     +'<div id="cdbList">'+clientsDbList()+'</div>';
 }
 function cdbLog(id){
