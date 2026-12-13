@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1555Z-stage-clients">
+<meta name="aman-build" content="20261213T1240Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1929,23 +1929,57 @@ function clientProjectsPage(){
   </div>`).join('');
 }
 function clById(id){const a=((D&&D.clients)||[]);for(let i=0;i<a.length;i++){if(String(a[i].id)===String(id))return a[i];}return {};}
+/* ===== قوايم القسم/المشروع/الوحدة — من نفس بيانات شاشات المشاريع والوحدات ===== */
+function clSecs(){ const a=(D&&D.sections&&D.sections.length)?D.sections:((typeof SECTIONS!=='undefined'&&SECTIONS.length)?SECTIONS:[]); return a||[]; }
+function clProjOf(id){ return ((D&&D.projects)||[]).filter(function(p){return String(p.id)===String(id);})[0]||null; }
+function clDefSec(c){
+  const pj=clProjOf(c&&c.project_id); if(pj&&pj.section) return pj.section;
+  const secs=clSecs(), prs=(D&&D.projects)||[];
+  for(let i=0;i<secs.length;i++){ if(prs.some(function(p){return p.section===secs[i].key;})) return secs[i].key; }
+  return secs.length?secs[0].key:'';
+}
+function clSecOpts(sel){
+  const secs=clSecs();
+  if(!secs.length) return '<option value="">مفيش أقسام مسجلة في أمان</option>';
+  return secs.map(function(s){ return '<option value="'+e(s.key)+'" '+(String(s.key)===String(sel)?'selected':'')+'>'+e(s.name)+'</option>'; }).join('');
+}
+function clProjOpts(secKey,selId){
+  const list=((D&&D.projects)||[]).filter(function(p){ return !secKey || p.section===secKey; });
+  if(!list.length) return '<option value="" disabled>مفيش مشاريع في القسم ده</option>';
+  return '<option value="">المشروع…</option>'+list.map(function(p){ return '<option value="'+p.id+'" '+(String(p.id)===String(selId)?'selected':'')+'>'+e(p.name)+(p.active===false?' (موقوف)':'')+'</option>'; }).join('');
+}
+function clUnitOpts(pid,selId,cid){
+  const list=((U&&U.units)||[]).filter(function(x){ return String(x.project_id)===String(pid); });
+  if(!pid) return '<option value="" disabled>اختار المشروع الأول</option>';
+  if(!list.length) return '<option value="" disabled>مفيش وحدات في المشروع ده</option>';
+  return '<option value="">الوحدة…</option>'+list.map(function(x){
+    const st=x.status==='available'?'متاح':x.status==='reserved'?'محجوز':x.status==='sold'?'متباع':'غير متاح';
+    const mine=!!(x.client_id&&String(x.client_id)===String(cid));
+    const busy=(!!x.client_id&&!mine)||x.status==='sold';
+    return '<option value="'+x.id+'" '+(String(x.id)===String(selId)?'selected':'')+(busy?' disabled':'')+'>'+e(x.no||'')+(x.type?' · '+e(x.type):'')+(x.price?' · '+cur(x.price):'')+' · '+st+(busy&&!mine?' — مربوط بعميل تاني':'')+'</option>';
+  }).join('');
+}
 function lFillP(cid){
   const sc=document.getElementById('lsc'+cid), pj=document.getElementById('lpj'+cid), u=document.getElementById('lun'+cid);
   if(!sc||!pj||!u) return;
-  const list=(D.projects||[]).filter(x=>!sc.value||String(x.section)===String(sc.value));
-  pj.innerHTML='<option value="">المشروع…</option>'+list.map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('');
-  u.innerHTML='<option value="">الوحدة…</option>';
+  const sec=sc.value;
+  const keep=(pj.value&&((D&&D.projects)||[]).some(function(p){return String(p.id)===String(pj.value)&&(!sec||p.section===sec);}))?pj.value:'';
+  pj.innerHTML=clProjOpts(sec,keep);
+  u.innerHTML=clUnitOpts(keep,'',cid);
 }
 function lFill(cid){
   const pj=document.getElementById('lpj'+cid), u=document.getElementById('lun'+cid);
   if(!pj||!u) return;
-  const list=((U&&U.units)||[]).filter(x=>String(x.project_id)===String(pj.value));
-  u.innerHTML='<option value="">الوحدة…</option>'+list.map(x=>`<option value="${x.id}">${e(x.no||'')}${x.type?' · '+e(x.type):''}${x.price?' · '+cur(x.price):''}</option>`).join('');
+  u.innerHTML=clUnitOpts(pj.value,'',cid);
 }
 async function linkUnitRow(cid){
   const u=document.getElementById('lun'+cid); const uid=u&&u.value?Number(u.value):null;
-  if(!uid){ flash('اختار المشروع والقسم ورقم الوحدة',true); return; }
+  if(!uid){ flash('اختار القسم والمشروع والوحدة الأول',true); return; }
   await call('aman_crm_client_link_unit',{p_client_id:cid,p_unit_id:uid},'تم ربط العميل بالوحدة');
+}
+async function unlinkUnitRow(cid){
+  if(!window.confirm('فك ربط العميل بالوحدة؟')) return;
+  await call('aman_crm_client_link_unit',{p_client_id:cid,p_unit_id:null},'اتفك ربط العميل بالوحدة');
 }
 function remWhen(iso){ try{ const d=new Date(iso); return d.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(iso||''); } }
 function remList(){ return ((D&&D.reminders)||[]).slice(); }
@@ -1985,6 +2019,24 @@ function remAdd(cid,kind){
   call('aman_crm_reminder_add',{p_client_id:cid,p_due_at:t.toISOString(),p_note:null},'تم ضبط التذكير');
 }
 function remDone(id){ call('aman_crm_reminder_done',{p_id:id},'تم إغلاق التذكير'); }
+function clUnitRow(l){
+  const c=clById(l.client_id)||{};
+  const cid=l.client_id, sec=clDefSec(c), pj=clProjOf(c.project_id);
+  const selPj=(pj&&String(pj.section)===String(sec))?c.project_id:'';
+  const cur=c.unit_id||'';
+  return `<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)">
+     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
+       <span style="flex:1;min-width:130px">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
+       ${c.unit_no?`<span class="tag">${e(c.project||'')}${c.unit_type?' · '+e(c.unit_type):''} · وحدة ${e(c.unit_no)}${c.unit_price?' · '+cur(c.unit_price):''}</span><button class="alt sm" onclick="unlinkUnitRow(${cid})">فك الربط</button>`:'<span class="muted">مش مربوط بوحدة</span>'}
+     </div>
+     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
+       <select id="lsc${cid}" onchange="lFillP(${cid})" style="flex:1;min-width:110px;margin:0"><option value="">القسم…</option>${clSecOpts(sec)}</select>
+       <select id="lpj${cid}" onchange="lFill(${cid})" style="flex:1;min-width:110px;margin:0">${clProjOpts(sec,selPj)}</select>
+       <select id="lun${cid}" style="flex:1;min-width:110px;margin:0">${clUnitOpts(selPj,cur,cid)}</select>
+       <button class="sm" onclick="linkUnitRow(${cid})">ربط</button>
+     </div>
+   </div>`;
+}
 function clientAccountsCard(){
   if(!U){ api('aman_crm_units',{p_token:tok}).then(function(r){U=r;render();}).catch(function(){}); }
   const acc=(CA&&CA.accounts)||[], links=(CA&&CA.links)||[];
@@ -1996,18 +2048,7 @@ function clientAccountsCard(){
      <span class="st">${a.status==='approved'?'متفعل':a.status==='pending'?'بانتظار الموافقة':'موقوف'}</span>
      ${a.status==='approved'?`<button class="alt sm" onclick="setStatus(${a.id},'blocked')">إيقاف</button>`:`<button class="sm" onclick="setStatus(${a.id},'approved')">موافقة</button>`}
    </div>`).join('')||'<div class="muted">مفيش حسابات عملاء</div>'}
-   ${links.map(l=>`<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)">
-     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
-       <span style="flex:1;min-width:130px">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
-       ${clById(l.client_id).unit_no?`<span class="tag">${e(clById(l.client_id).project||'')}${clById(l.client_id).unit_type?' · '+e(clById(l.client_id).unit_type):''} · وحدة ${e(clById(l.client_id).unit_no)}</span>`:'<span class="muted">مش مربوط بوحدة</span>'}
-     </div>
-     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
-       <select id="lsc${l.client_id}" onchange="lFillP(${l.client_id})" style="flex:1;min-width:110px;margin:0"><option value="">القسم…</option>${secOpts(null)}</select>
-       <select id="lpj${l.client_id}" onchange="lFill(${l.client_id})" style="flex:1;min-width:110px;margin:0"><option value="">المشروع…</option></select>
-       <select id="lun${l.client_id}" style="flex:1;min-width:110px;margin:0"><option value="">الوحدة…</option></select>
-       <button class="sm" onclick="linkUnitRow(${l.client_id})">ربط</button>
-     </div>
-   </div>`).join('')}
+   ${links.map(clUnitRow).join('')}
    ${acc.filter(a=>a.status==='approved').length?`<div class="muted" style="margin-top:10px">حساب دخول العميل في التطبيق:</div>${links.map(l=>`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0"><span style="flex:1">${e(l.name)}</span><select id="lnk${l.client_id}" style="max-width:190px"><option value="">— غير مربوط —</option>${acc.filter(a=>a.status==='approved').map(a=>`<option value="${a.id}" ${l.user_id===a.id?'selected':''}>${e(a.name)}</option>`).join('')}</select><button class="alt sm" onclick="linkClient(${l.client_id})">ربط الحساب</button></div>`).join('')}`:''}
   </div>`;
 }
