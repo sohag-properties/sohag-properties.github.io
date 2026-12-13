@@ -3277,6 +3277,16 @@ draw(); } catch (e) { } };
 ;window.premPlotMode=function(m){window.__premMode=m;var c=document.getElementById('mPlot');if(c&&window.__premSel){c.getContext('2d').clearRect(0,0,c.width,c.height);window.__premRedraw&&window.__premRedraw();}var a=document.getElementById('mvPlan'),b=document.getElementById('mvMap');if(a&&b){a.style.outline=m==='plan'?'2px solid #e6c36a':'none';b.style.outline=m==='map'?'2px solid #e6c36a':'none';}};
   /* ستيدج ١٣ ديسمبر (فرضية تجميد الموبايل): scrollIntoView جوه حاوية fixed وقت فتح الكيبورد.
      pmk=0: مفيش تمرير خالص | pmk=1 (الافتراضي): تمرير بـscrollTop بدل scrollIntoView | pmk=2: مفيش تمرير + content-visibility على محتوى الموقع ورا المودال */
+  /* ستيدج فقط: لينك جاهز يفتح القسم الذهبي ← الخريطة ← منطقة النخيل */
+  (function pmGoNakhil() {
+    try {
+      if (!/[?&]pmgo=nakhil/.test(String(location.search || ''))) return;
+      setTimeout(function () { try { window.premOpen(); } catch (e) { } }, 600);
+      setTimeout(function () { try { window.premGateIn(); } catch (e) { } }, 1600);
+      setTimeout(function () { try { window.premMap('soc_build'); } catch (e) { } }, 2600);
+      setTimeout(function () { try { window.premGoZone(0, 'منطقة النخيل'); } catch (e) { } }, 4200);
+    } catch (e) { }
+  })();
   window.pmFocusScroll = function () {
     try {
       var pmk = (String(location.search || '').match(/[?&]pmk=(\d)/) || [])[1] || '1';
