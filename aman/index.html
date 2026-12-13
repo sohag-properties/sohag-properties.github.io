@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1308Z-live">
+<meta name="aman-build" content="20261213T1310Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -795,6 +795,7 @@ function salesCardPage(r){
   +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="ok sm" onclick="clientsExport('+c.id+')">تصدير عملاء '+e(c.name||'')+' (إكسل)</button>'
   +'<button class="alt sm" onclick="clientsCopy()">نسخ البيانات</button></div>'
   +(CEXP&&CEXP.ok?'<div class="muted" style="margin-top:6px">آخر تصدير: '+num(CEXP.count||0)+' عميل</div>':'')
+  +'<div class="note" style="margin-top:10px">قبل ما تختار الملف: الشيت لازم يكون فيه <b>اسم العميل + رقم التليفون + حالة العميل أو تفاصيله</b>. أي صف ناقص مش هيتضاف، وهينزل في تقرير «بيانات ناقصة» بالحقول الناقصة بالظبط.</div>'
   +'<label style="margin-top:10px">رفع شيت إكسل أو CSV</label>'
   +'<input type="file" id="impf" accept=".xlsx,.csv" onchange="clientsImport('+c.id+',this)">'
   +(CIMP?'<div class="note" style="margin-top:8px">آخر رفع: اتضاف '+num(CIMP.added||0)+' · اترفض '+num(CIMP.rejected||0)+' من '+num(CIMP.total||0)+' صف'
@@ -1563,10 +1564,16 @@ function myAttPage(){
     <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
     ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
+      <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>
     <div class="row" style="margin-top:10px"><button class="alt sm" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور يدوي</button>
       <button class="alt sm" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف يدوي</button>
       <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
     <div class="muted" style="margin-top:6px">الأزرار اليدوية للطوارئ بس (لو الموقع مش شغال).</div></div>
+   <div class="card"><b>رفع شيت عملائي</b>
+    <div class="note" style="margin:8px 0">الشيت لازم يكون فيه <b>اسم العميل + رقم التليفون + حالة العميل أو تفاصيله</b>. الصف الناقص مش هيتضاف وهينزل في تقرير «بيانات ناقصة» بالحقول الناقصة. الرقم المسجل عند أي سيلز مش هيتكرر.</div>
+    <input type="file" id="impself" accept=".xlsx,.csv" onchange="clientsImport(null,this)">
+    <div class="muted" style="margin-top:6px">الرفع بيتسجل على اسمك انت بس.</div></div>
    <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
      ${ds.map(x=>`<tr><td>${dsp(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
    <div class="card"><b>مهمة خارج المكتب</b>
@@ -4162,6 +4169,29 @@ function hdrIndex(hdr, names){
   }
   return -1;
 }
+function openTracker(path, qs){
+  var direct='aman://'+path+(qs?('?'+qs):'');
+  var ua=navigator.userAgent||'';
+  if(/Android/i.test(ua)){
+    var it='intent://'+path+(qs?('?'+qs):'')+'#Intent;scheme=aman;package=com.aman.tracker;end';
+    try{ window.location.href=it; return; }catch(e){}
+  }
+  window.location.href=direct;
+}
+async function trackEnable(){
+  flash('بجهز كود الربط…');
+  try{
+    var r=await api('aman_crm_link_code',{p_token:tok});
+    if(!r||!r.code) throw new Error('مفيش كود');
+    flash('افتح التطبيق ووافق على الصلاحيات (الكود صالح ٥ دقايق)');
+    openTracker('track','code='+encodeURIComponent(r.code));
+  }catch(e){ flash(e.message||'مقدرتش أعمل كود الربط',true); }
+}
+async function endDay(){
+  try{ await attPunch('out'); }catch(e){}
+  openTracker('stop');
+  flash('اتسجل الانصراف واتوقف التتبع');
+}
 async function clientsImport(salesId, inp){
   var f=inp && inp.files && inp.files[0];
   if(!f){ return; }
@@ -4173,7 +4203,8 @@ async function clientsImport(salesId, inp){
     var iName=hdrIndex(hdr,['اسم','الاسم','name']);
     var iPhone=hdrIndex(hdr,['تليفون','التليفون','موبايل','رقم','phone','mobile']);
     if(iName<0||iPhone<0) throw new Error('لازم عمودين على الأقل: «الاسم» و«التليفون»');
-    var iNote=hdrIndex(hdr,['ملاحظ','note']);
+    var iStatus=hdrIndex(hdr,['حالة','status']);
+    var iNote=hdrIndex(hdr,['ملاحظ','تفاصيل','note']);
     var iWa=hdrIndex(hdr,['واتس','whatsapp']);
     var iProf=hdrIndex(hdr,['مهنة','وظيفة','profession']);
     var iSer=hdrIndex(hdr,['جاد','جدي','serious']);
@@ -4185,6 +4216,7 @@ async function clientsImport(salesId, inp){
       if(!nm && !ph) continue;
       rows.push({
         name:nm, phone:ph,
+        status:iStatus>=0?String(r0[iStatus]||'').trim():'',
         note:iNote>=0?String(r0[iNote]||'').trim():'',
         whatsapp:iWa>=0?String(r0[iWa]||'').trim():'',
         profession:iProf>=0?String(r0[iProf]||'').trim():'',
@@ -4195,11 +4227,11 @@ async function clientsImport(salesId, inp){
     var res=await api('aman_crm_clients_import',{p_token:tok,p_sales_id:salesId,p_rows:rows,p_filename:f.name});
     CIMP=res;
     if((res.rejected||0)>0){
-      var rej=[['الصف','الاسم','التليفون','سبب الرفض','صاحب الرقم']];
-      (res.rejected_rows||[]).forEach(function(x){ rej.push([x.row,x.name,x.phone,x.reason,x.owner||'']); });
+      var rej=[['الصف','الاسم','التليفون','سبب الرفض','الحقول الناقصة','صاحب الرقم']];
+      (res.rejected_rows||[]).forEach(function(x){ rej.push([x.row,x.name,x.phone,x.reason,((x.missing&&x.missing.length)?x.missing.join('، '):''),x.owner||'']); });
       saveBlob(xlsxBytes('مرفوض — مكرر', rej), 'مرفوض-مكرر.xlsx');
     }
-    flash('اتضاف '+(res.added||0)+' عميل · اترفض '+(res.rejected||0)+' صف');
+    flash('اتضاف '+(res.added||0)+' عميل · اترفض '+(res.rejected||0)+' صف'+((res.incomplete||0)>0?(' — منهم '+(res.incomplete||0)+' صف بياناتهم ناقصة'):''));
   }catch(e){ flash(e.message||'الملف مش مقروء',true); }
   if(inp) inp.value='';
   render();
