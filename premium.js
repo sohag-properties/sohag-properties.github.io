@@ -1121,6 +1121,8 @@ draw(); } catch (e) { } };
     }
 
     function info(it) {
+      /* v488: أي كارت قطعة بيتعرض = البحث نجح — نمسح رسالة «مفيش قطعة» القديمة (كانت بتفضل تحت الكارت) */
+      try { var _mC = document.getElementById('mMsg'); if (_mC) _mC.textContent = ''; } catch (eMC) { }
       clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; window.__pmSpotZ = spotZ; lockArea(it.area); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
       /* v397: أي مبنى له بصمة في fp بيتعامل كعمارة، مش حسب تصنيف المنطقة */
@@ -1378,6 +1380,10 @@ draw(); } catch (e) { } };
         return;
       }
       window.__pmFizT = 0;
+      /* v488: رسالة البحث القديمة بتتمسح في أول أي بحث جديد، والرقم الفاضي مش بيدوّر ومش بيطبع «مفيش قطعة رقم» */
+      try { var _mZ = document.getElementById('mMsg'); if (_mZ) _mZ.textContent = ''; } catch (eMZ) { }
+      var _numZ = String(num == null ? '' : num).trim();
+      if (!_numZ) return;
       fx.style.display = ''; fx.textContent = zn; n.value = String(num);
       /* v354: مساحة القطعة وواجهتها من سجل المنطقة، والمكان من مركز مضلع القطعة نفسها */
       var _meta = (function () { try {
@@ -1453,7 +1459,7 @@ draw(); } catch (e) { } };
       try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e5) { }
       try { var _eM = document.getElementById('mMsg'); if (_eM) _eM.textContent = 'مفيش قطعة رقم ' + num + ' في ' + zn; } catch (e6) { }
     };
-    window.premMapFind = function () { var _fx0 = document.getElementById('mAFixed'); if (_fx0 && _fx0.style.display !== 'none' && String(_fx0.textContent || '').trim() && !window.__pmFizBusy) { window.__pmFizBusy = 1; try { return window.premFindInZone(String(_fx0.textContent).trim(), document.getElementById('mN').value); } finally { window.__pmFizBusy = 0; } } var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
+    window.premMapFind = function () { var _fx0 = document.getElementById('mAFixed'); if (_fx0 && _fx0.style.display !== 'none' && String(_fx0.textContent || '').trim() && String((document.getElementById('mN') || {}).value || '').trim() && !window.__pmFizBusy) { window.__pmFizBusy = 1; try { return window.premFindInZone(String(_fx0.textContent).trim(), document.getElementById('mN').value); } finally { window.__pmFizBusy = 0; } } var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       /* v371: البحث في مناطق العمارات (ابني بيتك، عثمان، 138...) — القائمة المنسدلة فيها المجاورات بس،
          فبناخد المنطقة من قايمة المناطق الكاملة بدل ما نقع على أول اختيار في القائمة */
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0] || (typeof pmAreaByName === 'function' ? pmAreaByName(_lkn) : null)) : areas[+document.getElementById('mA').value];
@@ -2019,10 +2025,12 @@ draw(); } catch (e) { } };
       var setCnt = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
       /* v374: عدّاد القسم = عدد الكروت اللي القسم بيعرضها فعلاً — من نفس مصدر القوائم (pmZo) وبنفس الفلاتر */
       setCnt('pmCnt-lands', pmSecCards('lands').toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-villa', pmSecCards('villa').toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-home', pmSecCards('home').toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-soc', pmSecCards('soc').toLocaleString('ar-EG') + ' منطقة');
-      var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); setCnt('pmCnt-compounds', Object.keys(cs).length + ' كمبوند');
+      /* v488: عدّاد كل قسم = مجموع اللي القسم بيعرضه جوّه فعلاً (نفس الحساب اللي شاشة القسم بتستخدمه) */
+      var _byC = pmLandByClass(zo);
+      setCnt('pmCnt-villa', pmGroupCount('g_villa', _byC).toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-home', pmGroupCount('g_home', _byC).toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-soc', pmGroupCount('g_soc', _byC).toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-compounds', pmCmpPlan(zo, window.pmPts || []).total + ' كمبوند');
       var malls = {}; zo.forEach(function (z) { var gg = pmGroupOf(z.n); if ((gg === 'malls' || gg === 'malls_future') && !malls[z.n]) malls[z.n] = 1; }); setCnt('pmCnt-malls', Object.keys(malls).length + ' منطقة');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
   };
@@ -2711,6 +2719,40 @@ draw(); } catch (e) { } };
     return '<div style="' + C + ';padding:6px 10px"><div class="pmSk" style="height:16px;width:45%;margin:6px 0 12px"></div>' + h + '</div>';
   }
   window.pmSkel = pmSkel;
+  /* v488: تجهيز كروت الكمبوندات في دالة واحدة — شاشة الكمبوندات وعدّاد كارت «كمبوندات» في شاشة الأقسام
+     بيستخدموا نفس الحساب، عشان الرقم على الكارت (كان ٢٧) يساوي اللي جوّه فعلاً (٣٣ في ٥ شركات). */
+  function pmCmpPlan(zo, ptsIn) {
+    var seen = {}, zones = [];
+    (zo || []).forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
+    /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
+    var ALIAS = { 'كمبوند جاردن سيتي 3': 1, 'كمبوند بي جاردن': 1, 'كمبوند جوانا (شركة سيدرا)': 1, 'كمبوند ريتاج فيلات - ريتاج ١': 1 };
+    var pts = (ptsIn || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
+    /* دمج التكرار: أي نقطة اسمها بيطابق منطقة موجودة أو نقطة تانية تتشال — كارت واحد لكل كمبوند */
+    var _pn = function (t) {
+      var a = pmCmpNorm(t).replace(/^كمبوند /, '').replace(/^مدينه /, '').replace(/^نادي /, '').replace(/\(.*?\)/g, '').replace(/\s*-\s*.*$/, '').replace(/^شركه /, '').replace(/\s+/g, '');
+      var V = { 'سوكابيتل': 'سوكابيتال', 'ريتاجفيلات': 'ريتاج1', 'ريتاجتشانس': 'ريتاج3' };
+      return V[a] || a;
+    };
+    pts = pts.filter(function (p) { var a = _pn(p.n); return !zones.some(function (z) { var b = _pn(z.n); return b.indexOf(a) > -1 || a.indexOf(b) > -1; }); });
+    var _ps = {}; pts = pts.filter(function (p) { var a = _pn(p.n); if (_ps[a]) return false; _ps[a] = 1; return true; });
+    var grouped = {}, groups = [];
+    PM_DEV_GROUPS.forEach(function (g) {
+      var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
+      if (g.rx) zones.forEach(function (z) { if (g.rx.test(z.n) && g.zones.indexOf(z.n) < 0 && gz.indexOf(z) < 0) gz.push(z); });
+      var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
+      if (g.rx) pts.forEach(function (p) { if (g.rx.test(p.n) && (g.pts || []).indexOf(p.n) < 0 && gp.indexOf(p) < 0) gp.push(p); });
+      if (/سيدرا/.test(g.dev)) gp.push({ n: 'لونا دي جوانا', _luna: 1 });
+      gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
+      if (!gz.length && !gp.length) return;
+      groups.push({ dev: g.dev, logo: g.logo, fit: g.fit, z: gz, p: gp });
+    });
+    var oz = zones.filter(function (z) { return !grouped[z.n]; });
+    oz.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
+    var op = pts.filter(function (p) { return !grouped[p.n]; });
+    if (oz.length || op.length) groups.push({ dev: 'كمبوندات أخرى', z: oz, p: op, others: true });
+    var total = 0; groups.forEach(function (g) { total += g.z.length + g.p.length; });
+    return { groups: groups, total: total };
+  }
   window.pmCompoundsView = function (di) {
     pmReg(function () { window.pmCompoundsView(); });
     premCss(); pmHomeCss(); window.premSnd('chime');
@@ -2735,19 +2777,8 @@ draw(); } catch (e) { } };
     (window.pmZo || []).forEach(function (z) { var _n = (window.__pmRN || {})[z.n]; if (_n) z.n = _n; });
     (window.pmPts || []).forEach(function (p) { var _n = (window.__pmRN || {})[p.n]; if (_n) p.n = _n; });
     var zo = window.pmZo;
-    var seen = {}, zones = [];
-    zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
-    /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
-    var ALIAS = { 'كمبوند جاردن سيتي 3': 1, 'كمبوند بي جاردن': 1, 'كمبوند جوانا (شركة سيدرا)': 1, 'كمبوند ريتاج فيلات - ريتاج ١': 1 };
-    var pts = (window.pmPts || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
-    /* دمج التكرار: أي نقطة اسمها بيطابق منطقة موجودة أو نقطة تانية تتشال — كارت واحد لكل كمبوند */
-    var _pn = function (t) {
-      var a = pmCmpNorm(t).replace(/^كمبوند /, '').replace(/^مدينه /, '').replace(/^نادي /, '').replace(/\(.*?\)/g, '').replace(/\s*-\s*.*$/, '').replace(/^شركه /, '').replace(/\s+/g, '');
-      var V = { 'سوكابيتل': 'سوكابيتال', 'ريتاجفيلات': 'ريتاج1', 'ريتاجتشانس': 'ريتاج3' };
-      return V[a] || a;
-    };
-    pts = pts.filter(function (p) { var a = _pn(p.n); return !zones.some(function (z) { var b = _pn(z.n); return b.indexOf(a) > -1 || a.indexOf(b) > -1; }); });
-    var _ps = {}; pts = pts.filter(function (p) { var a = _pn(p.n); if (_ps[a]) return false; _ps[a] = 1; return true; });
+    /* v488: نفس تجهيز الكروت اللي عدّاد الأقسام بيستخدمه — رقم واحد في الاتنين */
+    var _plan = pmCmpPlan(zo, window.pmPts || []);
     if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmCompoundsView(); } catch (e0) { } }); }
     function card(z, i, showDev) {
       var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
@@ -2761,22 +2792,7 @@ draw(); } catch (e) { } };
       var dev = showDev ? pmCompDev(p.n) : '';
       var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(null, p.pt, p.n) + '</div>';
     }
-    var grouped = {}, groups = [];
-    PM_DEV_GROUPS.forEach(function (g) {
-      var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
-      if (g.rx) zones.forEach(function (z) { if (g.rx.test(z.n) && g.zones.indexOf(z.n) < 0 && gz.indexOf(z) < 0) gz.push(z); });
-      var gp = (g.pts || []).map(function (n) { return pts.filter(function (p) { return p.n === n; })[0]; }).filter(Boolean);
-      if (g.rx) pts.forEach(function (p) { if (g.rx.test(p.n) && (g.pts || []).indexOf(p.n) < 0 && gp.indexOf(p) < 0) gp.push(p); });
-      if (/سيدرا/.test(g.dev)) gp.push({ n: 'لونا دي جوانا', _luna: 1 });
-      gz.forEach(function (z) { grouped[z.n] = 1; }); gp.forEach(function (p) { grouped[p.n] = 1; });
-      if (!gz.length && !gp.length) return;
-      groups.push({ dev: g.dev, logo: g.logo, fit: g.fit, z: gz, p: gp });
-    });
-    var oz = zones.filter(function (z) { return !grouped[z.n]; });
-    oz.sort(function (a, b) { if (/بدون اسم/.test(a.n)) return 1; if (/بدون اسم/.test(b.n)) return -1; return a.n.localeCompare(b.n, 'ar'); });
-    var op = pts.filter(function (p) { return !grouped[p.n]; });
-    if (oz.length || op.length) groups.push({ dev: 'كمبوندات أخرى', z: oz, p: op, others: true });
-    var total = 0; groups.forEach(function (g) { total += g.z.length + g.p.length; });
+    var groups = _plan.groups, total = _plan.total;
     /* المستوى الأول: كارت لكل شركة */
     if (typeof di !== 'number' || !groups[di]) {
       var coCards = groups.map(function (g, i) {
@@ -3057,6 +3073,19 @@ draw(); } catch (e) { } };
       return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.06).toFixed(2) + 's,.6s" onclick="' + oc + '"><div class="pmRing2c">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + h.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + (cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : 'مساحة غير محسوبة') + '</div></div>';
     }).join('') + '</div>';
   };
+  /* v488: دالة واحدة لحساب كروت أي قسم — شاشة الأقسام وشاشة القسم بيستخدموا نفس الحساب،
+     عشان الرقم على كارت القسم يساوي مجموع اللي جوّه فعلاً (كان: فيلات ٥ وجوّه ٤، منازل ٣ وجوّه ١٣، إسكان ١٣ وجوّه ١٩). */
+  function pmLandByClass(zo) {
+    var byC = {}, seenN = {};
+    (zo || []).forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
+    return byC;
+  }
+  function pmGroupCount(gk, byC) {
+    byC = byC || {};
+    if (gk === 'g_soc') return (byC['soc_build'] || []).length + (byC['prem_housing'] || []).length + 2; /* +2 كارتي المستثمر الصغير */
+    var G = PM_GROUPS.filter(function (g) { return g.k === gk; })[0]; if (!G) return 0;
+    var n = 0; G.cls.forEach(function (c) { n += (byC[c] || []).length; }); return n;
+  }
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
     window.premSnd('chime');
@@ -3065,8 +3094,7 @@ draw(); } catch (e) { } };
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', G.t);
     pmZonesLight().then(function (D) {
-      var zo = (D && D.zo) || [], byC = {}, seenN = {};
-      zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
+      var zo = (D && D.zo) || [], byC = pmLandByClass(zo);
       var e = document.getElementById('pmZList'); if (!e) return;
       /* v311: قرار المالك ٨ ديسمبر ١١:٥٨م — «وحدات الإسكان» كارت أب: الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير (كارتين) */
       if (gk === 'g_soc') {
