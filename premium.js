@@ -3040,14 +3040,27 @@ draw(); } catch (e) { } };
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'مولات تجارية');
     pmZonesLight().then(function (D) {
       var zo = (D && D.zo) || [], e = document.getElementById('pmZList'); if (!e) return;
-      var list = pmMallZones(zo);
+      var list = pmMallZones(zo).filter(function (z) { return !/رقم ناقص|تجاري مستقبلي/.test(z.n); });
       if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmMallsView(); } catch (e0) { } }); }
-      var html = list.map(function (z, i) {
+      var _card = function (z, i) {
         var a = (z.a !== null && z.a !== undefined && z.a !== '' && isFinite(+z.a) && +z.a > 0) ? (Math.round(+z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
         var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div>' + window.pmNavHTML(z.P, null, z.n) + '</div>';
-      }).join('');
-      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
+      };
+      var _grid = function (arr) { return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + arr.map(_card).join('') + '</div>'; };
+      /* v495 (ملاحظات المراجعة ١٤ ديسمبر): المولات كانت ١٢٢ كارت خام مرة واحدة، وفيهم أسماء كاد داخلية للعميل.
+         بنخفي «رقم ناقص» و«تجاري مستقبلي»، ونجمّع بالحي (اسم المنطقة فيه الحي أصلاً)، وشريط المطار يفضل الأول. */
+      var _ORD = ['الاول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+      var _bk = {}, _free = [];
+      list.forEach(function (z) {
+        var m = /الحي (الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر)/.exec(z.n);
+        if (!m) { _free.push(z); return; }
+        (_bk[m[1]] = _bk[m[1]] || []).push(z);
+      });
+      var _hdr = function (t, n) { return '<div style="font-size:12px;font-weight:900;color:#e6c36a;margin:12px 2px 2px">' + t + ' <span style="font-size:11px;color:#93a7c2;font-weight:400">— ' + n + ' مول</span></div>'; };
+      var html = _free.length ? _grid(_free) : '';
+      _ORD.forEach(function (d) { if (_bk[d] && _bk[d].length) html += _hdr('الحي ' + d, _bk[d].length) + _grid(_bk[d]); });
+      e.innerHTML = html;
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
   };
   /* v301: القسم الحقيقي للمنطقة من شجرة الأراضي (مرفق / غير مرفق) — عشان وصف المنطقة على الخريطة مايخالفش الكارت اللي المستخدم دخل منه */
