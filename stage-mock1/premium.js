@@ -922,7 +922,7 @@ draw(); } catch (e) { } };
     var pmxOpts = PMX.length ? '<optgroup label="مناطق العمارات">' + PMX.map(function (nm, k) { return '<option value="x' + k + '">' + esc(nm) + '</option>'; }).join('') + '</optgroup>' : '';
     var DIVB = ';flex:0 0 44px;padding:8px 0;border-radius:10px;border:1px solid #c9a24a88;font-weight:900;font-size:14px;cursor:pointer';
     var divRow = '<div id="mDiv" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span style="font-size:12px;color:#cbd5e1;font-weight:800">التقسيم:</span>' + ['A', 'B', 'C', 'D'].map(function (k) { return '<button type="button" data-d="' + k + '" onclick="premDiv(\'' + k + '\')" style="background:linear-gradient(160deg,#16294a,#0f1d33);color:#e6c36a' + DIVB + '">' + k + '</button>'; }).join('') + '<button type="button" data-d="all" onclick="premDiv(\'all\')" style="background:linear-gradient(160deg,#16294a,#0f1d33);color:#e6c36a' + DIVB + ';flex:0 0 64px">الكل</button></div>';
-    document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="mA" style="' + I + ';flex:1 1 100%">' + opts + '</select><span id="mAFixed" style="display:none;' + I + ';flex:1 1 100%;align-items:center;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><input id="mN" autocomplete="off" placeholder="رقم القطعة / العمارة" inputmode="numeric" onfocus="setTimeout(function(){var w=document.getElementById(\'mapWrap\');if(w)w.scrollIntoView({block:\'start\'})},350)" style="' + I + ';flex:1 1 120px;min-width:0"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div>' + divRow + '<div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
+    document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="mA" style="' + I + ';flex:1 1 100%">' + opts + '</select><span id="mAFixed" style="display:none;' + I + ';flex:1 1 100%;align-items:center;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><input id="mN" autocomplete="off" placeholder="رقم القطعة / العمارة" inputmode="numeric" onfocus="pmFocusScroll()" style="' + I + ';flex:1 1 120px;min-width:0"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div>' + divRow + '<div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
       '<div id="mWrap" style="position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e"><canvas id="mC" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button onclick="premMapZ(1.5)" style="' + B2 + '">+</button><button onclick="premMapZ(1/1.5)" style="' + B2 + '">-</button><button onclick="premMapFit()" style="' + B2 + '">⤢</button></div></div>' +
       '<div style="' + C + ';font-size:12px;color:#cbd5e1;line-height:1.9"><span style="color:#4f8fe0">●</span> متميز &nbsp; <span style="color:#86efac">●</span> متوسط &nbsp; <span style="color:#d4a93c">●</span> فيلات &nbsp; <span style="color:#10b981">●</span> المستثمر الصغير &nbsp; <span style="color:#94a3b8">●</span> غير مصنفة بعد &nbsp; <span style="color:#f43f5e">┅</span> حدود المدينة (تقريبية)</div>' +
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
@@ -3275,6 +3275,27 @@ draw(); } catch (e) { } };
 
 ;window.premEye=function(){var i=document.getElementById('pp'),b=document.getElementById('ppEye');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';b.style.color=show?'#fff':'#c9a24a';b.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');};
 ;window.premPlotMode=function(m){window.__premMode=m;var c=document.getElementById('mPlot');if(c&&window.__premSel){c.getContext('2d').clearRect(0,0,c.width,c.height);window.__premRedraw&&window.__premRedraw();}var a=document.getElementById('mvPlan'),b=document.getElementById('mvMap');if(a&&b){a.style.outline=m==='plan'?'2px solid #e6c36a':'none';b.style.outline=m==='map'?'2px solid #e6c36a':'none';}};
+  /* ستيدج ١٣ ديسمبر (فرضية تجميد الموبايل): scrollIntoView جوه حاوية fixed وقت فتح الكيبورد.
+     pmk=0: مفيش تمرير خالص | pmk=1 (الافتراضي): تمرير بـscrollTop بدل scrollIntoView | pmk=2: مفيش تمرير + content-visibility على محتوى الموقع ورا المودال */
+  window.pmFocusScroll = function () {
+    try {
+      var pmk = (String(location.search || '').match(/[?&]pmk=(\d)/) || [])[1] || '1';
+      if (pmk === '0' || pmk === '2') return;
+      setTimeout(function () {
+        var m = document.getElementById('premModal'), w = document.getElementById('mapWrap');
+        if (!m || !w) return;
+        m.style.scrollBehavior = 'auto';
+        var r = w.getBoundingClientRect(), mr = m.getBoundingClientRect();
+        m.scrollTop = m.scrollTop + (r.top - mr.top) - 4;
+      }, 350);
+    } catch (e) { }
+  };
+  (function pmKbFix() {
+    try {
+      var pmk = (String(location.search || '').match(/[?&]pmk=(\d)/) || [])[1] || '1';
+      if (pmk === '2') { var hb = document.getElementById('homeBlocks'); if (hb) { hb.style.contentVisibility = 'auto'; hb.style.containIntrinsicSize = '1px 20000px'; } }
+    } catch (e) { }
+  })();
 ;window.premDeepLink=function(){var h=(location.hash||'').replace(/^#/,'');var m=/^h8([a-d])(?:\/(\d{1,3}))?$/i.exec(h);if(!m)return false;var z='بيت الوطن الحي الثامن - بلوك '+m[1].toUpperCase(),n=m[2]||'',k=m[1].toUpperCase();window.premGoZone(0,z);setTimeout(function(){try{window.premDiv(k);}catch(e){}},1500);if(n){setTimeout(function(){var i=document.getElementById('mN');if(i){i.value=n;try{window.premMapFind();}catch(e){}}},4200);}return true;};
 ;setTimeout(function(){try{if(/^#h8[a-d]/i.test(location.hash||'')&&window.premOpen){window.premOpen();}}catch(e){}},1200);
 
