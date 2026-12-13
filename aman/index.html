@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T0015Z-live">
+<meta name="aman-build" content="20261213T0219Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -465,7 +465,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
 let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null;
-let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
+let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -742,6 +742,26 @@ function finHubPage(){
     <div class="muted" style="margin:6px 0">كل حسابات الشركة في مكان واحد.</div>
     <div class="toolbar" style="margin-bottom:4px">${btn('acc','المحاسبة ومراجعة الحسابات')}${btn('finance','الخطة المالية')}${btn('accdec','الخصومات')}${btn('stats','تقرير الأرقام')}${btn('daily','تقرير الشركة اليومي')}</div></div>`;
 }
+async function leadsByOpen(id,name){
+  LS={sales:id,name:name||'',threads:null,loading:true}; view='leadsby'; render();
+  try{ const r=await api('aman_crm_lead_threads',{p_token:tok,p_sales_id:id}); LS={sales:id,name:name||'',threads:(r&&r.threads)||[],loading:false}; }
+  catch(err){ LS={sales:id,name:name||'',threads:[],loading:false,err:err.message}; }
+  render();
+}
+function leadsByPage(r){
+  const L=(LS&&LS.threads)||[];
+  const back='<div class="card"><button class="alt sm" onclick="LS=null;go(\'team\')">رجوع</button></div>';
+  if(LS&&LS.err) return back+'<div class="card"><b>ليدز '+e(LS.name||'')+'</b><div class="note">'+e(LS.err)+'</div></div>';
+  return back+'<div class="card"><b>ليدز '+e((LS&&LS.name)||'')+' ('+num(L.length)+')</b>'+
+    '<div class="muted" style="margin:4px 0 8px">الدوس على أي ليد بيفتح المحادثة كاملة مع المتابعة والتحويل لعميل.</div>'+
+    (L.map(x=>'<div class="nrow" onclick="leadOpen('+x.id+')">'+
+      '<span class="dot" style="background:'+(x.unread?'var(--gold)':(x.follow_status==='done'?'#1f9d5b':'#c9cbd4'))+'"></span>'+
+      '<div style="flex:1"><b>'+e(x.name||'بدون اسم')+(x.unread?' <span class="nb">'+x.unread+'</span>':'')+'</b>'+
+        '<div class="t">'+e(x.phone||'')+' · '+(x.follow_status==='done'?'تمت المتابعة':(x.follow_status==='pending'?'متابعة مفتوحة':'مفيش متابعة مسجلة'))+(x.client_id?' · اتحول لعميل':'')+'</div>'+
+        '<div class="t">'+e(String(x.last||'').slice(0,70))+'</div></div>'+
+      '<span class="t">'+(x.at?fmtDT(x.at):'')+'</span></div>').join('')||'<p class="muted">مفيش ليدز مسندة للسيلز ده.</p>')+
+    '</div>';
+}
 async function salesCardOpen(id){
   SC={loading:true,card:null,err:null}; view='salescard'; render();
   try{ const r=await api('aman_crm_sales_card',{p_token:tok,p_user_id:id});
@@ -763,7 +783,7 @@ function salesCardPage(r){
       '<span><b>'+num(c.clients||0)+'</b> عميل مسجل</span>'+
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
-      '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span><b>'+num(c.leads_total||0)+'</b> ليد في الوارد</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
+      '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
     (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>حساب في التطبيق</th><th>حالة المتابعة</th></tr>'+
       cl.map(function(x){return '<tr><td>'+e(x.name||'')+'</td><td>'+e(x.phone||'')+'</td><td>'+(x.has_account?'أيوه':'لأ')+'</td><td>'+st(x)+'</td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
@@ -2245,7 +2265,7 @@ function gmDash(){
     + gmSec('التقارير والإدارة',rep);
 }
 /* ===== وضع المعاينة (قراءة فقط) — بيفتح بس لحساب عليه علامة معاينة، والكتابة مرفوضة من السيرفر ===== */
-var PV={on:false,tok:'',role:'manager',acct:null,k:null,projects:null,pub:null};
+var PV={on:false,tok:'',role:'manager',acct:null,k:null,projects:null,pub:null,leads:[],scards:[],leadFilter:'',leadSel:null};
 var PV_ROLES=[['manager','مدير'],['sales','سيلز'],['broker','بروكر'],['client','عميل']];
 function pvName(r){ for(var i=0;i<PV_ROLES.length;i++){ if(PV_ROLES[i][0]===r) return PV_ROLES[i][1]; } return r; }
 function pvMoney(n){ return num(Number(n||0))+' ج.م'; }
@@ -2258,10 +2278,13 @@ function pvBadge(){
   return b;
 }
 function pvLeadsCard(){
-  var L=PV.leads||[]; if(!L.length) return '<div class="card"><b>ليدز مساعد أمان</b><div class="muted" style="margin-top:4px">مفيش ليدز مسجلة لحد دلوقتي.</div></div>';
+  var ALL=PV.leads||[];
+  var L=PV.leadFilter? ALL.filter(function(x){return (x.sales||'')===PV.leadFilter;}) : ALL;
+  if(!ALL.length) return '<div class="card"><b>ليدز مساعد أمان</b><div class="muted" style="margin-top:4px">مفيش ليدز مسجلة لحد دلوقتي.</div></div>';
+  if(PV.leadFilter&&!L.length) return '<div class="card"><b>ليدز '+e(PV.leadFilter)+'</b><div class="muted" style="margin-top:4px">مفيش ليدز مسندة للسيلز ده.</div><button class="alt sm" style="margin-top:8px" onclick="PV.leadFilter=\'\';PV.leadSel=null;render()">كل الليدز</button></div>';
   var st=function(x){ return x.follow_status==='done'?'تمت المتابعة':(x.follow_status==='pending'?'متابعة مفتوحة':'مفيش متابعة مسجلة'); };
-  var first=L[0], en=first.entries||[];
-  var rows=L.map(function(x){ return '<div class="nrow"><span class="dot" style="background:'+(x.follow_status==='done'?'#1f9d5b':'var(--gold)')+'"></span><div style="flex:1"><b>'+e(x.name||'بدون اسم')+'</b><div class="t">'+e(x.phone||'')+' · '+st(x)+(x.sales?' · '+e(x.sales):'')+'</div><div class="t">'+e(String(x.last||'').slice(0,70))+'</div></div><span class="t">'+(x.at?fmtDT(x.at):'')+'</span></div>'; }).join('');
+  var first=(PV.leadSel? (L.filter(function(z){return z.id===PV.leadSel;})[0]||L[0]) : L[0]); var en=first.entries||[];
+  var rows=L.map(function(x){ return '<div class="nrow" onclick="PV.leadSel='+x.id+';render()" style="cursor:pointer"><span class="dot" style="background:'+(x.follow_status==='done'?'#1f9d5b':'var(--gold)')+'"></span><div style="flex:1"><b>'+e(x.name||'بدون اسم')+'</b><div class="t">'+e(x.phone||'')+' · '+st(x)+(x.sales?' · '+e(x.sales):'')+'</div><div class="t">'+e(String(x.last||'').slice(0,70))+'</div></div><span class="t">'+(x.at?fmtDT(x.at):'')+'</span></div>'; }).join('');
   var thread='<div style="border-top:1px solid #e7e7ef;margin-top:10px;padding-top:10px"><b>المحادثة المفتوحة: '+e(first.name||'')+'</b>'
     +en.map(function(x){ var mine=x.who==='me'; return '<div style="margin:8px 0;text-align:'+(mine?'left':'right')+'"><div style="display:inline-block;max-width:82%;padding:8px 12px;border-radius:12px;background:'+(mine?'var(--navy)':'#eef0f6')+';color:'+(mine?'#fff':'#12172b')+'">'+e(x.body||'(بدون نص)')+'</div><div class="t" style="font-size:11px">'+e(x.by||'')+(x.status?' · '+(x.status==='done'?'تم':'لسه'):'')+(x.at?' · '+fmtDT(x.at):'')+'</div></div>'; }).join('')
     +'<div class="muted">حالة المتابعة: '+st(first)+(first.follow_at?' · '+fmtDT(first.follow_at):'')+'</div>'
@@ -2269,7 +2292,7 @@ function pvLeadsCard(){
     +'<div class="row"><button class="ok" disabled>تمت المتابعة</button><button class="alt" disabled>لسه</button></div>'
     +'<div class="row" style="margin-top:8px"><button disabled>تحويل إلى عميل</button></div>'
     +'<div class="muted" style="margin-top:6px">الأزرار معطّلة هنا لأن وضع المعاينة للقراءة فقط — السيلز بيسجلها من حسابه في التطبيق.</div></div>';
-  return '<div class="card"><b>ليدز مساعد أمان ('+num(L.length)+')</b><div class="muted" style="margin-top:4px">دي طلبات التواصل اللي مساعد أمان سجّلها — مفيش حساب للزائر، الاسم والتليفون ونص الطلب بس.</div>'+rows+thread+'</div>';
+  return '<div class="card"><b>'+(PV.leadFilter?'ليدز '+e(PV.leadFilter):'ليدز مساعد أمان')+' ('+num(L.length)+')</b>'+(PV.leadFilter?'<button class="alt sm" style="margin-inline-start:8px" onclick="PV.leadFilter=\'\';PV.leadSel=null;render()">كل الليدز</button>':'')+'<div class="muted" style="margin-top:4px">دي طلبات التواصل اللي مساعد أمان سجّلها — مفيش حساب للزائر، الاسم والتليفون ونص الطلب بس.</div>'+rows+thread+'</div>';
 }
 function pvSalesCards(){
   var L=PV.scards||[]; if(!L.length) return '<div class="card"><b>كروت السيلز</b><div class="muted" style="margin-top:4px">مفيش سيلز مسجلين.</div></div>';
@@ -2281,7 +2304,7 @@ function pvSalesCards(){
       +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">'
       +'<span><b>'+num(x.clients||0)+'</b> عميل مسجل</span><span><b>'+num(x.accounts||0)+'</b> ليهم حساب في التطبيق</span>'
       +'<span><b>'+num(x.conv_messages||0)+'</b> رسالة محادثة</span><span><b>'+num(x.follow_done||0)+'</b> متابعة مسجلة</span>'
-      +'<span><b>'+num(x.leads_total||0)+'</b> ليد في الوارد</span><span><b>'+num(x.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'
+      +'<span onclick="PV.leadFilter='+JSON.stringify(x.name||'')+';PV.leadSel=null;render()" style="cursor:pointer;text-decoration:underline"><b>'+num(x.leads_total||0)+'</b> ليد في الوارد ›</span><span><b>'+num(x.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'
       +(cl.length?'<table><tr><th>العميل</th><th>التليفون</th><th>حساب</th><th>المتابعة</th></tr>'+cl.map(function(c){return '<tr><td>'+e(c.name||'')+'</td><td>'+e(c.phone||'')+'</td><td>'+(c.has_account?'أيوه':'لأ')+'</td><td>'+st(c)+'</td></tr>';}).join('')+'</table>':'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')
       +(x.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(x.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')
       +'</div>';
@@ -2503,6 +2526,8 @@ function body(){
       +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
   }
   if(view==='salescard') return m+salesCardPage(r);
+  if(view==='leadsby') return m+leadsByPage(r);
+  if(view==='leadthread') return m+leadPage(r);
   if(view==='team') return m+teamPage(r);
   if(view==='notes'){ const n=D.notes||[];
     return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${dsp(x.at)})</span>
@@ -2864,13 +2889,13 @@ function leadCard(){
     <div class="muted" style="margin-top:8px">دي طلبات التواصل اللي مساعد أمان سجّلها. مفيش حساب للزائر — الاسم والتليفون ونص الطلب بس.</div></div>`;
 }
 async function leadOpen(id){
-  LCHAT={id:id,data:null}; render();
+  LCHAT={id:id,data:null}; view='leadthread'; render();
   try{ LCHAT.data=await api('aman_crm_lead_thread',{p_token:tok,p_id:id}); }catch(e){ LCHAT.data=null; }
   try{ await api('aman_crm_lead_read',{p_token:tok,p_id:id}); }catch(e){}
   try{ LT=await api('aman_crm_lead_threads',{p_token:tok}); }catch(e){}
   render();
 }
-function leadBack(){ LCHAT=null; render(); }
+function leadBack(){ LCHAT=null; view=(LS?'leadsby':'chat'); render(); }
 async function leadToClient(id){
   try{
     const r=await api('aman_crm_lead_to_client',{p_token:tok,p_lead_id:id});
