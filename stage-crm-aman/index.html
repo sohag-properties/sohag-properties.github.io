@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1305Z-stage-clients">
+<meta name="aman-build" content="20261213T1310Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1554,7 +1554,10 @@ function geoPos(){ return new Promise((res,rej)=>{
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
 function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
-async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'التتبع للسيلز بس'}; return; } try{ const g=await geoPos(); ATT=await api('aman_crm_att_me',{p_token:tok,p_lat:g.lat,p_lon:g.lon}); startPings(); }catch(e){ ATT={err:e.message}; }
+async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'التتبع للسيلز بس'}; return; }
+  try{ let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
+    const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
+    ATT=await api('aman_crm_att_me',args); ATT.geo=!!g; startPings(); }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
@@ -1590,6 +1593,7 @@ function myAttPage(){
   return `<div class="card"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر · مواعيد العمل ${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':a.dist+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
+    ${a.geo===false?'<div class="muted" style="margin:4px 0">المتصفح مش عارف مكانك دلوقتي — الأزرار اللي تحت هتطلب الموقع لما تدوس عليها.</div>':''}
     <div style="margin:8px 0">${t?`أول دخول <b>${e(t.in||'—')}</b> · آخر خروج <b>${e(t.out||'—')}</b>${t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
     <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
     ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
