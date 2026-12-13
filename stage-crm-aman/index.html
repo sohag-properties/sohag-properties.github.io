@@ -474,7 +474,7 @@ button.ok{background:#1f9d5b;color:#fff}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0210Z-stage-clients">
+<meta name="aman-build" content="20261214T0215Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2921,7 +2921,7 @@ function body(){
   if(view==='brokers') return m+brokersPage(r);
   if(view==='clients'){
     const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
-    if(!SIL){ setTimeout(function(){ silLoad(false); },0); }
+    if(!SIL){ setTimeout(function(){ silLoad(r!=='sales'); },0); }
     const canSearch=(r==='admin'||r==='general_manager'||r==='sales_manager');
     return m+(canSearch?clSearchCard():'')+(canAdd?`<div class="card"><b>إضافة عميل</b>
       <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" inputmode="tel" style="flex:1" oninput="phoneHint('cp')"></div>
