@@ -474,7 +474,7 @@ button.ok{background:#1f9d5b;color:#fff}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0132Z-stage-clients">
+<meta name="aman-build" content="20261214T0200Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2412,6 +2412,41 @@ function cdbLog(id){
       .catch(function(){});
   }catch(e){}
 }
+let FOLLOW=null;
+async function followOpen(id){
+  try{ FOLLOW=await api('aman_crm_client_follow',{p_token:tok,p_client_id:id}); }catch(e){ flash(e.message||'مش قادر أجيب سجل المتابعة',true); return; }
+  amModal(followHtml());
+}
+function followHtml(){
+  const f=FOLLOW||{}, c=f.client||{}, log=f.log||[];
+  return `<h3>سجل متابعة — ${e(c.name||'')}</h3>
+    <div class="muted" style="margin-bottom:6px">${e(c.phone||'')} · عدد مرات التواصل: <b>${num(f.count||0)}</b>${c.seriousness?(' · '+(c.seriousness==='serious'?'جاد':'غير جاد')):''}${c.interest?(' · اهتمامه: '+e(c.interest)):''}</div>
+    ${c.owns?`<div class="muted">عنده: ${e(c.owns)}</div>`:''}
+    ${c.needs?`<div class="muted">محتاج: ${e(c.needs)}</div>`:''}
+    <div style="max-height:240px;overflow:auto;margin:8px 0;border-top:1px solid rgba(0,0,0,.08)">
+      ${log.length?log.map(function(x){return `<div style="padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)">
+        <div><b>${e(x.at)}</b>${x.channel?` · <span class="tag n">${e(x.channel)}</span>`:''}<span class="muted"> · ${e(x.by||'')}</span></div>
+        ${x.note?`<div>${e(x.note)}</div>`:''}
+        ${x.interest?`<div class="muted">اهتمام: ${e(x.interest)}</div>`:''}</div>`;}).join(''):'<div class="muted" style="padding:8px 0">لسه مفيش تواصل مسجل</div>'}
+    </div>
+    <div style="border-top:1px solid rgba(0,0,0,.08);padding-top:8px">
+      <b>تسجيل تواصل جديد</b>
+      <div class="row" style="gap:6px;margin-top:6px">
+        <select id="fwch" style="flex:1"><option value="مكالمة">مكالمة</option><option value="واتساب">واتساب</option><option value="مقابلة">مقابلة</option><option value="زيارة موقع">زيارة موقع</option></select>
+        <select id="fwsr" style="flex:1"><option value="">التقييم…</option><option value="serious">جاد</option><option value="not_serious">غير جاد</option></select>
+      </div>
+      <input id="fwnote" placeholder="إيه اللي حصل في التواصل ده؟">
+      <input id="fwint" placeholder="اهتمامه إيه؟ (اختياري)">
+      <div class="amrow"><button onclick="followSave(${c.id||0})">حفظ التواصل</button><button class="alt" onclick="amClose()">إغلاق</button></div>
+    </div>`;
+}
+async function followSave(id){
+  const ch=val('fwch'), sr=val('fwsr'), nt=val('fwnote'), it=val('fwint');
+  if(!nt){ flash('اكتب اللي حصل في التواصل',true); return; }
+  try{ const r=await api('aman_crm_client_log',{p_token:tok,p_client_id:id,p_channel:ch,p_note:nt,p_seriousness:sr,p_interest:it}); flash(r.msg||'اتسجل'); }
+  catch(e){ flash(e.message||'مش قادر أسجل',true); return; }
+  await followOpen(id); render();
+}
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
   const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager';
@@ -2420,7 +2455,10 @@ function clientCard(c){
    <span>${c.seriousness?`<span class="tag ${c.seriousness==='serious'?'':'w'}">${LEVEL[c.seriousness]}</span>`:''} <span class="tag n">${e(c.project||'بدون مشروع')}</span></span></div>
    <div class="muted">${e(c.phone||'—')}${c.profession?' · '+e(c.profession):''}${c.whatsapp?' · واتساب '+e('+'+c.whatsapp):''} · مسؤول: ${e(c.owner||'-')}</div>
    ${c.request_note?`<div class="muted" style="margin-top:2px">عايز: ${e(c.request_note)}</div>`:''}
-   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><span class="muted">تذكير:</span><button class="alt sm" onclick="remAdd(${c.id},'2h')">بعد ساعتين</button><button class="alt sm" onclick="remAdd(${c.id},'tomorrow')">بكرة</button><button class="alt sm" onclick="remAdd(${c.id},'3d')">بعد 3 أيام</button><button class="alt sm" onclick="remAdd(${c.id},'custom')">وقت مخصص</button></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center">
+     <span class="tag n">تواصل: ${num(c.contacted_n||0)} مرة</span>
+     <button class="sm" onclick="followOpen(${c.id})">سجل المتابعة</button>
+     <span class="muted">تذكير:</span><button class="alt sm" onclick="remAdd(${c.id},'2h')">بعد ساعتين</button><button class="alt sm" onclick="remAdd(${c.id},'tomorrow')">بكرة</button><button class="alt sm" onclick="remAdd(${c.id},'3d')">بعد 3 أيام</button><button class="alt sm" onclick="remAdd(${c.id},'custom')">وقت مخصص</button></div>
    ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
      return sl.length?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><select id="csl${c.id}" style="flex:1;min-width:150px;margin:0"><option value="">السيلز المسؤول…</option>${sl.map(u=>`<option value="${u.id}" ${String(c.owner_id)===String(u.id)?'selected':''}>${e(u.name)}</option>`).join('')}</select><button class="alt sm" onclick="clSetSales(${c.id})">إسناد</button></div>`
      :'<div class="muted" style="color:#b3261e">مفيش ولا سيلز في الشركة — أضف سيلز من «المستخدمون» الأول.</div>';})():''}
