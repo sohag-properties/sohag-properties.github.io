@@ -453,8 +453,9 @@ body.dark .sect-h b{color:#eef1fb}
 /* ===== شريط تنقّل سطح المكتب ===== */
 .dnav{display:none}
 @media(min-width:641px){
- .dnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0e1630;padding:8px 16px;border-top:1px solid rgba(212,175,55,.25);box-shadow:0 8px 20px rgba(11,21,80,.15)}
- .dnav button{background:rgba(255,255,255,.09);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+ header{position:static}
+ .dnav{display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:#0e1630;padding:7px 14px;border-top:1px solid rgba(212,175,55,.25);box-shadow:0 8px 20px rgba(11,21,80,.15);position:sticky;top:0;z-index:19}
+ .dnav button{background:rgba(255,255,255,.09);color:#fff;border:0;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
  .dnav button:hover{background:rgba(255,255,255,.2)}
  .dnav button.on{background:linear-gradient(180deg,#e8c65a,#d4af37);color:#241a00}
 }
@@ -462,7 +463,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1400Z-stage-clients">
+<meta name="aman-build" content="20261213T1405Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
