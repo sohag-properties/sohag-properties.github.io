@@ -1428,7 +1428,8 @@ draw(); } catch (e) { } };
          وpremMapFind بينادي premFindInZone — فأي رقم مش في فهرس الكاد كان بيعمل لوب لا نهائي
          ويجمّد الصفحة كلها. دلوقتي بنقفل على منطقة القطعة نفسها وبنقول «مفيش» بدل اللوب. */
       try {
-        var _A3 = (typeof pmAreaByName === 'function') ? pmAreaByName(zn) : null;
+        /* إصلاح ١٣ ديسمبر (بلاغ المالك): pmAreaByName مش معرّفة على window فالحته دي كانت بترجع null دايمًا، وأي رقم موجود في الداتا ومش في فهرس الكاد كان بيطلع «مفيش قطعة». دلوقتي بناخد القطعة من __premAreasAll (سجل المناطق نفسه) الأول. */
+        var _A3 = ((window.__premAreasAll || []).filter(function (x) { return x.name === zn; })[0]) || ((typeof pmAreaByName === 'function') ? pmAreaByName(zn) : null);
         if (_A3 && _A3.p) {
           var _q3 = _A3.p.filter(function (x) { return String(x[0]) === String(num); })[0];
           if (_q3 && isFinite(+_q3[1]) && isFinite(+_q3[2])) {
