@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1310Z-live">
+<meta name="aman-build" content="20261213T1315Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1555,7 +1555,10 @@ function myAttPage(){
   const num=dnum;
   const a=ATT;
   if(!a) return loadCard();
-  if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div></div>`;
+  if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
+      <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>
+    <div class="muted" style="margin-top:6px">الزرارين دول بيفتحوا تطبيق أمان سيلز على الموبايل: الأول بيعمل كود ربط صالح ٥ دقايق، والتاني بيسجّل الانصراف ويوقف التتبع.</div></div>`;
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   return `<div class="card"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر · مواعيد العمل ${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</div>
