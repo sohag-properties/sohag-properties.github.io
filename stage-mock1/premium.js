@@ -1424,7 +1424,25 @@ draw(); } catch (e) { } };
           }
         }
       } catch (e3) { }
-      try { window.premMapFind(); } catch (e) { }
+      /* إصلاح ١٣ ديسمبر (بلاغ المالك: «مجابش بحث»): قبل كده كان بينادي premMapFind تاني،
+         وpremMapFind بينادي premFindInZone — فأي رقم مش في فهرس الكاد كان بيعمل لوب لا نهائي
+         ويجمّد الصفحة كلها. دلوقتي بنقفل على منطقة القطعة نفسها وبنقول «مفيش» بدل اللوب. */
+      try {
+        var _A3 = (typeof pmAreaByName === 'function') ? pmAreaByName(zn) : null;
+        if (_A3 && _A3.p) {
+          var _q3 = _A3.p.filter(function (x) { return String(x[0]) === String(num); })[0];
+          if (_q3 && isFinite(+_q3[1]) && isFinite(+_q3[2])) {
+            var _pv3 = px(+_q3[1], +_q3[2]); v.x = _pv3[0]; v.y = _pv3[1]; v.lat = +_q3[1]; v.lon = +_q3[2]; v.s = Math.max(v.s || 1, 4);
+            window.__pmNoGeom = '';
+            window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num };
+            draw();
+            info({ area: zn, sec: (_A3.sub || ''), num: String(num), lat: v.lat, lon: v.lon, ar: (_q3[3] || _meta.ar), x: (isFinite(+_q3[4]) ? +_q3[4] : 0), y: (isFinite(+_q3[5]) ? +_q3[5] : 0), sp: (_q3[6] || _meta.sp) });
+            return;
+          }
+        }
+      } catch (e4) { }
+      try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e5) { }
+      try { var _eM = document.getElementById('mMsg'); if (_eM) _eM.textContent = 'مفيش قطعة رقم ' + num + ' في ' + zn; } catch (e6) { }
     };
     window.premMapFind = function () { var _fx0 = document.getElementById('mAFixed'); if (_fx0 && _fx0.style.display !== 'none' && String(_fx0.textContent || '').trim() && !window.__pmFizBusy) { window.__pmFizBusy = 1; try { return window.premFindInZone(String(_fx0.textContent).trim(), document.getElementById('mN').value); } finally { window.__pmFizBusy = 0; } } var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       /* v371: البحث في مناطق العمارات (ابني بيتك، عثمان، 138...) — القائمة المنسدلة فيها المجاورات بس،
@@ -3202,6 +3220,9 @@ draw(); } catch (e) { } };
     window.premSnd('whoosh'); premMap();
     /* v461: premMap() بيعيد بناء البانل، فالبلاصة اللي بنكتب فيها لازم تتكتب بعديه وإلا ترجع للنص الافتراضي */
     try { var _mi0z = document.getElementById('mInfo'); if (_mi0z) _mi0z.innerHTML = '<div style="font-weight:900;color:#e6c36a;font-size:14px">بيتم تحميل بيانات المنطقة…</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">الأرقام بتظهر بعد ما البيانات توصل.</div>'; } catch (e0z) { }
+    /* إصلاح ١٣ ديسمبر (بلاغ المالك: «الأول جابت التالتة»): القفل على المنطقة يتثبت فورًا بعد بناء البانل —
+       قبل كده كان بيتأخر لحد ما قايمة المناطق تتجهز، فأول بحث كان بيتم على المنطقة الافتراضية (مجاورة ٣). */
+    try { window.premLockName(nm); } catch (e0l) { }
     var tries = 0; var iv = setInterval(function () {
       var s = document.getElementById('mA'); tries++;
       if (s && s.options.length > 1) {
