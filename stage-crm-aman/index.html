@@ -459,11 +459,18 @@ body.dark .sect-h b{color:#eef1fb}
  .dnav button:hover{background:rgba(255,255,255,.2)}
  .dnav button.on{background:linear-gradient(180deg,#e8c65a,#d4af37);color:#241a00}
 }
+
+/* ===== كروت وبانرات قابلة للطي ===== */
+.fold>.foldh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fold>.foldh>b{flex:1;min-width:120px}
+.fold.closed>.foldb{display:none}
+.fold>.foldh .foldbtn{background:rgba(11,21,80,.08);border:0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:#0b1550}
+.fold>.foldh .foldbtn:hover{background:rgba(11,21,80,.16)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0120Z-stage-clients">
+<meta name="aman-build" content="20261214T0135Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -559,6 +566,7 @@ async function checkFresh(force){
     const m=t.match(/name="aman-build" content="([^"]+)"/);
     if(m&&m[1]&&m[1]!==mine){
       sessionStorage.setItem('aman_fresh','1');
+      try{ NAVINT=true; }catch(e){}
       const u=new URL(location.href); u.searchParams.set('v',m[1]);
       location.replace(u.toString());
     }
@@ -682,7 +690,7 @@ function staffCard(u){
     (u.role==='sales'||u.role==='sales_manager'?'<button class="ok sm" onclick="salesCardOpen('+u.id+')">كارت السيلز ›</button> ':'')+'<button class="alt sm" onclick="staffOpen('+u.id+')">تفاصيل الموظف ›</button>'+
   '</div>';
 }
-function hardReload(){ try{ const u=new URL(location.href); u.searchParams.set('v',String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(true); } }
+function hardReload(){ try{ NAVINT=true; }catch(e){} try{ const u=new URL(location.href); u.searchParams.set('v',String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(true); } }
 function umMsg(t,err){ const d=document.getElementById('umsg'); if(!d) return; d.style.display='block'; d.className='note'; d.style.borderInlineStart='4px solid '+(err?'#b3261e':'#0a7a3d'); d.textContent=t; }
 function devicesPage(){
   const r=(D&&D.me&&D.me.role)||'';
@@ -971,7 +979,8 @@ async function ownerToggle(key,hide){
   catch(e){ flash(e.message,true); }
 }
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
-function askLogout(){ amModal('<h3>تسجيل الخروج</h3><p>هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();logout()">تسجيل الخروج</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
+function askLogout(){ amModal('<h3>انت عايز تخرج؟</h3><p>لو خرجت هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();leaveApp()">أيوه، خروج</button><button class="alt" onclick="amClose()">لأ، رجوع</button></div>'); }
+function leaveApp(){ NAVINT=1; logout(); }
 function logout(){ if(PV&&PV.on){ pvExit(); return; } amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
   const kids=[...m.children], seq=[]; let c=0;
@@ -996,6 +1005,12 @@ try{ window.addEventListener('popstate', function(){
     view=prev||((typeof startView==='function'&&D&&D.me)?startView():'public');
     msg=''; render();
   }catch(e){}
+}); }catch(e){}
+/* حارس الخروج: أي محاولة تطلع من الصفحة (قفل التاب/التطبيق) بتطلب تأكيد — إلا التحديثات الداخلية */
+var NAVINT=false;
+try{ window.addEventListener('beforeunload', function(ev){
+  if(!tok||NAVINT) return;
+  ev.preventDefault(); ev.returnValue='انت عايز تخرج؟'; return 'انت عايز تخرج؟';
 }); }catch(e){}
 var _dropY=0;
 function dropToggle(){ menuLayout();
@@ -2017,30 +2032,37 @@ async function unlinkUnitRow(cid){
 function remWhen(iso){ try{ const d=new Date(iso); return d.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(iso||''); } }
 function remList(){ return ((D&&D.reminders)||[]).slice(); }
 function remOverdue(){ const n=Date.now(); return remList().filter(function(r){ return new Date(r.due_at).getTime()<=n; }); }
+let FOLD={};
+try{ FOLD=JSON.parse(localStorage.getItem('aman_fold')||'{}')||{}; }catch(e){ FOLD={}; }
+function foldOn(k,def){ return (typeof FOLD[k]==='boolean')?FOLD[k]:!!def; }
+function foldToggle(k){ FOLD[k]=!foldOn(k,false); try{ localStorage.setItem('aman_fold',JSON.stringify(FOLD)); }catch(e){} render(); }
 function remBanner(){
   const od=remOverdue(); if(!od.length) return '';
   const r=od[0];
-  return `<div class="card" style="border:2px solid #c0392b;background:#fff5f4">
-    <b style="color:#b3261e">تذكير مستحق</b>
+  const op=foldOn('rem',false);
+  return `<div class="card fold${op?'':' closed'}" style="border:2px solid #c0392b;background:#fff5f4">
+    <div class="foldh"><b style="color:#b3261e">تذكير مستحق${od.length>1?' ('+od.length+')':''}</b><button class="foldbtn" onclick="foldToggle('rem')">${op?'اقفل':'افتح'}</button></div>
+    <div class="foldb">
     <div style="margin-top:4px">بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b></div>
     <div class="muted">الموعد كان ${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}${od.length>1?' · وفيه '+(od.length-1)+' تذكير كمان':''}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
       ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
       ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button>
-      <button class="alt sm" onclick="go('clients')">كل التذكيرات</button></div></div>`;
+      <button class="alt sm" onclick="go('clients')">كل التذكيرات</button></div></div></div>`;
 }
 function remindersCard(){
   const rs=remList(); if(!rs.length) return '';
   const now=Date.now();
-  return `<div class="card"><b>تذكيراتي</b><div class="muted" style="margin:4px 0 6px">التذكيرات دي بتظهر جوه التطبيق لما تفتحه أو تعمل تحديث. مفيش إشعار وانت بره التطبيق.</div>
+  const op=foldOn('rems',true);
+  return `<div class="card fold${op?'':' closed'}"><div class="foldh"><b>تذكيراتي</b><button class="foldbtn" onclick="foldToggle('rems')">${op?'اقفل':'افتح'}</button></div><div class="foldb"><div class="muted" style="margin:4px 0 6px">التذكيرات دي بتظهر جوه التطبيق لما تفتحه أو تعمل تحديث. مفيش إشعار وانت بره التطبيق.</div>
    ${rs.map(function(r){ const late=new Date(r.due_at).getTime()<=now;
      return `<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
        <span style="flex:1;min-width:150px">${late?'⏰ ':''}بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b>
          <div class="muted">${late?'الموعد حل: ':'الموعد: '}${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}</div></span>
        ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
        ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
-       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button></div>`; }).join('')}</div>`;
+       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button></div>`; }).join('')}</div></div>`;
 }
 function remAdd(cid,kind){
   const now=Date.now(); let t=null;
