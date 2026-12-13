@@ -449,11 +449,20 @@ body.dark .sect-h b{color:#eef1fb}
 .pvrole.on{background:#fff;color:#1b2430;font-weight:700}
 .pvx{margin-inline-start:auto;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:12px}
 .pvwho{flex-basis:100%;color:#9fb0c4;font-size:11px;line-height:1.5}
+
+/* ===== شريط تنقّل سطح المكتب ===== */
+.dnav{display:none}
+@media(min-width:641px){
+ .dnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0e1630;padding:8px 16px;border-top:1px solid rgba(212,175,55,.25);box-shadow:0 8px 20px rgba(11,21,80,.15)}
+ .dnav button{background:rgba(255,255,255,.09);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+ .dnav button:hover{background:rgba(255,255,255,.2)}
+ .dnav button.on{background:linear-gradient(180deg,#e8c65a,#d4af37);color:#241a00}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1345Z-stage-clients">
+<meta name="aman-build" content="20261213T1400Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1167,8 +1176,10 @@ function header(){
            u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
     return [...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';}).map(tile).join('')+'<span class="nsep"></span>'+u;
-  })()}</div></header>`;
+  })()}</div></header>${D?(()=>{ const items=[...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';});
+    return `<div class="dnav" id="dnav">${items.map(function(x){return `<button class="${view===x[1]?'on':''}" data-v="${x[1]}" onclick="go('${x[1]}')">${e(x[0])}</button>`;}).join('')}</div>`; })():''}`;
 }
+function dnavSync(){ try{ const d=document.getElementById('dnav'); if(!d) return; Array.prototype.forEach.call(d.querySelectorAll('button'),function(b){ b.classList.toggle('on', b.getAttribute('data-v')===view); }); }catch(e){} }
 /* ===== الصفحة العامة ===== */
 function publicPage(){
   const p=P||{};
@@ -3487,6 +3498,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
   try{ syncBell(); }catch(e){}
+  dnavSync();
   if(view==='publisher'&&PUBKIT&&PUBKIT.id){ const tx=document.getElementById('pub-text'); if(tx&&!tx.value) setTimeout(function(){pubRenderAd();},0); }
   kpiFold();
   enDigitsIn(document.body); }
