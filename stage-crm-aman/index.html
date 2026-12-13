@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1545Z-stage-clients">
+<meta name="aman-build" content="20261213T1550Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2169,19 +2169,18 @@ function clientsDbList(){
   const body=rows.map(c=>{
     const pp=cdbParse(c.whatsapp||c.phone||''), n=pp.ok?pp.num:'', last=cdbLast(c);
     const st=CSTLAB[c.status]||c.status||'—';
-    const own=canAll?'<td>'+e(c.owner||'—')+'</td>':'';
     const act='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+waBtn(n,c.id)
       +(cdbCanEdit(c)?'<button class="alt sm" onclick="cdbEditOpen('+c.id+')">تعديل</button>':'')+'</div>'
       +(n?'':'<div class="muted" style="font-size:11px;margin-top:2px">'+e(pp.note)+'</div>');
     return '<tr>'
-      +'<td><b>'+e(c.name||'—')+'</b><div class="muted" style="font-size:11px">'+e(c.profession||'')+'</div></td>'
-      +'<td dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
-      +'<td>'+e(st)+'</td>'
-      +'<td>'+(c.seriousness?'<span class="tag '+(c.seriousness==='serious'?'':'w')+'">'+e(LEVEL[c.seriousness]||c.seriousness)+'</span>':'—')+'</td>'
-      +'<td>'+e(c.project||'—')+(c.unit_no?' · وحدة '+e(c.unit_no):'')+'</td>'
-      +own
-      +'<td>'+(last?e(last.at)+(last.by?'<div class="muted" style="font-size:11px">'+e(last.by)+'</div>':''):'<span class="muted">لسه ما اتواصلش</span>')+'</td>'
-      +'<td>'+act+'</td></tr>';
+      +'<td data-l="العميل"><b>'+e(c.name||'—')+'</b><div class="muted" style="font-size:11px">'+e(c.profession||'')+'</div></td>'
+      +'<td data-l="التليفون" dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
+      +'<td data-l="الحالة">'+e(st)+'</td>'
+      +'<td data-l="الجدية">'+(c.seriousness?'<span class="tag '+(c.seriousness==='serious'?'':'w')+'">'+e(LEVEL[c.seriousness]||c.seriousness)+'</span>':'—')+'</td>'
+      +'<td data-l="المشروع">'+e(c.project||'—')+(c.unit_no?' · وحدة '+e(c.unit_no):'')+'</td>'
+      +(canAll?'<td data-l="المسؤول">'+e(c.owner||'—')+'</td>':'')
+      +'<td data-l="آخر متابعة">'+(last?e(last.at)+(last.by?'<div class="muted" style="font-size:11px">'+e(last.by)+'</div>':''):'<span class="muted">لسه ما اتواصلش</span>')+'</td>'
+      +'<td data-l="إجراءات">'+act+'</td></tr>';
   }).join('');
   return '<div class="card" style="overflow:auto"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع / الوحدة</th>'+(canAll?'<th>السيلز المسؤول</th>':'')+'<th>آخر متابعة</th><th>إجراءات</th></tr>'+body+'</table></div>';
 }
@@ -2243,7 +2242,16 @@ const CDB_STYLE='<style>'
  +'#cdbList table{border-collapse:separate;border-spacing:0;min-width:640px}'
  +'#cdbList th{position:sticky;top:0;background:#fff;z-index:3;box-shadow:0 1px 0 #e7e9f2}'
  +'#cdbList th:first-child,#cdbList td:first-child{position:sticky;right:0;background:#fff;z-index:2;box-shadow:-1px 0 0 #eef0f7}'
- +'@media(max-width:520px){#cdbList table{min-width:560px}}'
+ +'@media(max-width:560px){'
+ +'#cdbList{background:transparent;max-height:calc(var(--vvh,100vh) - 150px)}'
+ +'#cdbList table{min-width:0;width:100%}'
+ +'#cdbList tr:first-child{display:none}'
+ +'#cdbList tr{display:block;background:#fff;border:1px solid #e7e9f2;border-radius:12px;margin:0 0 8px;padding:6px 10px}'
+ +'#cdbList td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:5px 2px;position:static!important;box-shadow:none!important;background:transparent!important}'
+ +'#cdbList td::before{content:attr(data-l);color:#6b7080;font-size:12px;flex:none}'
+ +'#cdbList td:first-child{font-size:16px;padding-bottom:6px}'
+ +'#cdbList td:first-child::before{content:""}'
+ +'}'
  +'</style>';
 function clientsDbPage(r){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
