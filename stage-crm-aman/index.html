@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1240Z-stage-clients">
+<meta name="aman-build" content="20261213T1245Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2023,7 +2023,7 @@ function clUnitRow(l){
   const c=clById(l.client_id)||{};
   const cid=l.client_id, sec=clDefSec(c), pj=clProjOf(c.project_id);
   const selPj=(pj&&String(pj.section)===String(sec))?c.project_id:'';
-  const cur=c.unit_id||'';
+  const curU=c.unit_id||'';
   return `<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)">
      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
        <span style="flex:1;min-width:130px">عميل: <b>${e(l.name)}</b> <span class="muted">${e(l.phone||'')}</span></span>
@@ -2032,7 +2032,7 @@ function clUnitRow(l){
      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
        <select id="lsc${cid}" onchange="lFillP(${cid})" style="flex:1;min-width:110px;margin:0"><option value="">القسم…</option>${clSecOpts(sec)}</select>
        <select id="lpj${cid}" onchange="lFill(${cid})" style="flex:1;min-width:110px;margin:0">${clProjOpts(sec,selPj)}</select>
-       <select id="lun${cid}" style="flex:1;min-width:110px;margin:0">${clUnitOpts(selPj,cur,cid)}</select>
+       <select id="lun${cid}" style="flex:1;min-width:110px;margin:0">${clUnitOpts(selPj,curU,cid)}</select>
        <button class="sm" onclick="linkUnitRow(${cid})">ربط</button>
      </div>
    </div>`;
