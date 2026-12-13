@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1345Z-stage-clients">
+<meta name="aman-build" content="20261213T1505Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1552,6 +1552,20 @@ async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
 function lvStatus(s){ return s==='approved'?'<span class="tag">موافق عليها</span>':s==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'; }
+let LINKCODE='';
+function linkCodeBox(){
+  if(!LINKCODE) return '';
+  return `<div style="margin-top:10px;border:1px dashed #c9a227;border-radius:10px;padding:10px;text-align:center">
+    <div class="muted" style="margin-bottom:4px">كود الربط — صالح ٥ دقايق</div>
+    <div style="font-size:26px;font-weight:800;letter-spacing:4px;direction:ltr" id="linkcode">${e(LINKCODE)}</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="alt sm" onclick="copyLinkCode()">انسخ الكود</button>
+      <button class="alt sm" onclick="LINKCODE='';render()">إخفاء</button></div>
+    <div class="muted" style="margin-top:6px">افتح تطبيق «أمان سيلز» → اكتب الكود في خانة «كود الربط» → دوس «ربط».</div></div>`;
+}
+function copyLinkCode(){ const c=LINKCODE||'';
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(c).then(function(){flash('اتنسخ الكود')},function(){fallbackCopy(c)}); return; } }catch(e){}
+  fallbackCopy(c); }
+function fallbackCopy(c){ try{ const t=document.createElement('textarea'); t.value=c; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); flash('اتنسخ الكود'); }catch(e){ flash('انسخ الكود يدوي: '+c,true); } }
 function myAttPage(){
   const num=dnum;
   const a=ATT;
@@ -1559,7 +1573,7 @@ function myAttPage(){
   if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
     <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
       <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>
-    <div class="muted" style="margin-top:6px">الزرارين دول بيفتحوا تطبيق أمان سيلز على الموبايل: الأول بيعمل كود ربط صالح ٥ دقايق، والتاني بيسجّل الانصراف ويوقف التتبع.</div></div>`;
+    <div class="muted" style="margin-top:6px">الزرارين دول بيفتحوا تطبيق أمان سيلز على الموبايل: الأول بيعمل كود ربط صالح ٥ دقايق، والتاني بيسجّل الانصراف ويوقف التتبع.</div>${linkCodeBox()}</div>`;
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   return `<div class="card"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر · مواعيد العمل ${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</div>
@@ -1569,7 +1583,7 @@ function myAttPage(){
     ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
     <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
-      <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>
+      <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>${linkCodeBox()}
     <div class="row" style="margin-top:10px"><button class="alt sm" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور يدوي</button>
       <button class="alt sm" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف يدوي</button>
       <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
@@ -2091,7 +2105,7 @@ function missingChips(c){
 let CDB_OK=false, CDB={}, CDBQ='', CDBSALES='';
 const CSTLAB={new:'جديد',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم',follow:'متابعة'};
 async function cdbLoad(){ try{ CDB=await api('aman_crm_client_contacts_map',{p_token:tok})||{}; }catch(e){ CDB={}; } CDB_OK=true; render(); }
-function cdbNum(c){ const n=waNum(c.whatsapp)||waNum(c.phone); return /^20(10|11|12|15)[0-9]{8}$/.test(n)?n:''; }
+function cdbNum(c){ return waNum(c.whatsapp)||waNum(c.phone); }
 function cdbLast(c){ const k=String(c.id); const m=CDB&&CDB[k]; const lg=(c.logs&&c.logs[0]&&c.logs[0].at)||''; const a=(m&&m.at)||'';
   if(a&&(!lg||a>lg)) return {at:a,by:(m&&m.by)||''};
   if(lg) return {at:lg,by:''};
@@ -4252,6 +4266,8 @@ async function trackEnable(){
     var r=await api('aman_crm_link_code',{p_token:tok});
     if(!r||!r.code) throw new Error('مفيش كود');
     flash('افتح التطبيق ووافق على الصلاحيات (الكود صالح ٥ دقايق)');
+    LINKCODE=String(r.code).toUpperCase(); render();
+    flash('الكود جاهز — لو التطبيق ما فتحش لوحده، انسخ الكود واكتبه في التطبيق');
     openTracker('track','code='+encodeURIComponent(r.code));
   }catch(e){ flash(e.message||'مقدرتش أعمل كود الربط',true); }
 }
