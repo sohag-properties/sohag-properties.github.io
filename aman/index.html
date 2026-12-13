@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1258Z-live">
+<meta name="aman-build" content="20261213T1308Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -4123,18 +4123,37 @@ async function clientsExport(salesId){
     (r.rows||[]).forEach(function(x){
       rows.push([x.name,x.phone,x.status,x.seriousness,x.created,x.project,x.unit,x.profession,x.whatsapp,x.note,(x.has_account?'أيوه':'لأ'),x.follow]);
     });
-    var bytes=xlsxBytes('عملاء '+(r.sales||''), rows);
-    var ok=saveBlob(bytes,'عملاء '+(r.sales||'سيلز')+'.xlsx');
-    CEXP={rows:rows,name:r.sales,count:r.count||0,ok:ok};
-    flash(ok?('تم تنزيل ملف «'+r.sales+'» — '+(r.count||0)+' عميل'):'مقدرتش أنزّل الملف — استخدم «نسخ البيانات»', !ok);
+    var isAndroid=(typeof window!=='undefined' && window.AndroidAman);
+    var ok=false;
+    if(!isAndroid){
+      var bytes=xlsxBytes('عملاء '+(r.sales||''), rows);
+      ok=saveBlob(bytes,'عملاء '+(r.sales||'سيلز')+'.xlsx');
+    }
+    var csv=rows.map(function(rr){ return rr.map(function(c){ return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+    CEXP={rows:rows,name:r.sales,count:r.count||0,ok:ok,csv:csv,isAndroid:isAndroid};
+    if(isAndroid) flash('التطبيق على الموبايل مش بينزّل ملفات — استخدم «نسخ البيانات» والصقها في إكسل');
+    else flash(ok?('تم تنزيل ملف «'+r.sales+'» — '+(r.count||0)+' عميل'):'مقدرتش أنزّل الملف — استخدم «نسخ البيانات»', !ok);
   }catch(e){ flash(e.message||'حصل خطأ',true); }
   render();
 }
 function clientsCopy(){
   if(!CEXP||!CEXP.rows) { flash('اعمل تصدير الأول',true); return; }
-  var t=CEXP.rows.map(function(r){ return r.join('\t'); }).join('\n');
-  try{ navigator.clipboard.writeText(t).then(function(){ flash('اتنسخ — الصقه في إكسل'); }).catch(function(){ flash('مقدرتش أنسخ',true); }); }
-  catch(e){ flash('مقدرتش أنسخ',true); }
+  var t=CEXP.csv || CEXP.rows.map(function(r){ return r.join('\t'); }).join('\n');
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ flash('اتنسخ — الصقه في إكسل'); }).catch(function(){ clientsCopyBox(t); });
+    } else clientsCopyBox(t);
+  } catch(e){ clientsCopyBox(t); }
+}
+function clientsCopyBox(t){
+  try{
+    var old=document.getElementById('ccbox'); if(old) old.remove();
+    var ta=document.createElement('textarea'); ta.id='ccbox'; ta.value=t;
+    ta.style.cssText='width:100%;height:160px;direction:rtl;font-size:12px;margin-top:8px';
+    var host=document.querySelector('main')||document.body; host.appendChild(ta);
+    ta.focus(); ta.select();
+    flash('حدد الكل وانسخ (Ctrl+C / نسخ)'); 
+  }catch(e){ flash('مقدرتش أعرض البيانات',true); }
 }
 function hdrIndex(hdr, names){
   for(var i=0;i<hdr.length;i++){
