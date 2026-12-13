@@ -466,11 +466,15 @@ body.dark .sect-h b{color:#eef1fb}
 .fold.closed>.foldb{display:none}
 .fold>.foldh .foldbtn{background:rgba(11,21,80,.08);border:0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:#0b1550}
 .fold>.foldh .foldbtn:hover{background:rgba(11,21,80,.16)}
+
+button.danger{background:#c0392b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer}
+button.danger:hover{background:#a93226}
+button.ok{background:#1f9d5b;color:#fff}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0135Z-stage-clients">
+<meta name="aman-build" content="20261214T0140Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -716,7 +720,7 @@ function trackRole(){ return ['sales','admin','general_manager','sales_manager']
 async function registerDevice(){
   try{
     if(!tok||!trackRole()) return;
-    if(!window.AndroidAman) return; /* متصفح عادي مش جهاز تتبع: مفيش تسجيل جهاز */
+    if(!window.AndroidAman) return; /* متصفح عادي مش جهاز حضور: مفيش تسجيل جهاز */
     const k=deviceKey();
     const ua=String((navigator&&navigator.userAgent)||'');
     const model=ua.indexOf('Android')>=0?'Android':(ua.indexOf('iPhone')>=0||ua.indexOf('iPad')>=0?'iPhone':'متصفح');
@@ -1055,7 +1059,7 @@ function statsPage(){
       <div class="muted">حسابات عملاء مفعّلة <b>${num(c.accounts)}</b> · ملفات عملاء <b>${num(c.files)}</b> · مربوطة بحساب <b>${num(c.linked)}</b> · جديد في الفترة <b>${num(c.new)}</b></div></div>
     <div class="card"><b>الزوار</b>
       <div class="muted">زيارات <b>${num(v.visits)}</b> · زوار فريدين <b>${num(v.unique)}</b> · النهارده <b>${num(v.today)}</b> زائر</div>
-      <div class="muted" style="margin-top:4px;font-size:12px">عدّاد مجهول: وقت الزيارة + معرّف عشوائي في المتصفح + الصفحة اللي جيت منها. مفيش أي بيانات شخصية ومفيش تتبع موقع.</div>
+      <div class="muted" style="margin-top:4px;font-size:12px">عدّاد مجهول: وقت الزيارة + معرّف عشوائي في المتصفح + الصفحة اللي جيت منها. مفيش أي بيانات شخصية، ومكانك بيتستخدم بس لتسجيل الحضور والانصراف.</div>
       <div style="display:flex;gap:3px;align-items:flex-end;margin-top:12px;height:100px">${bars}</div></div>`;
 }
 function statsCsv(){
@@ -1582,14 +1586,14 @@ function geoPos(){ return new Promise((res,rej)=>{
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
 function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
-async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'التتبع للسيلز بس'}; return; }
+async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'تسجيل الحضور والانصراف للسيلز بس'}; return; }
   try{ let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
     ATT=await api('aman_crm_att_me',args); ATT.geo=!!g; startPings(); }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
-async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
-async function attCheckout(){ try{ const r=await api('aman_crm_att_checkout_manual',{p_token:tok}); flash(r.msg||'اتسجل الانصراف'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
+async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(k==='in'?('تم تسجيل الحضور الساعة '+(r&&r.at?r.at:new Date().toTimeString().slice(0,5))):'تم تسجيل المغادرة'); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
+async function attCheckout(){ try{ const g=await geoPos(); const r=await api('aman_crm_att_checkout_manual',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم تسجيل المغادرة'); }catch(e){ flash(e.message||'مش قادر أسجل المغادرة',true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
@@ -1630,10 +1634,10 @@ function myAttPage(){
       ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+e(a.device.last_seen):''}</span></div>
          <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
            ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
-           ${openS?'<button class="alt" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
+           ${openS?'<button class="danger" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
            <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
          <div class="muted" style="margin-top:6px">الحضور بيتسجل تلقائي أول ما تدخل النطاق، وزرار «تسجيل انصراف» بيقفل الجلسة المفتوحة على طول.</div>`
-      : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
+      : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل تسجيل الحضور على الجهاز</button>
            ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="alt sm" onclick="attPunch(\'in\')">تسجيل حضور يدوي</button>'}
            <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>${linkCodeBox()}`}
    </div>
@@ -1718,7 +1722,7 @@ function attMonthPage(filtered=false){
    ${users.map(u=>`<div class="card">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${e(u.name)}</b>
        <span class="muted">${e(accRoleU(u))}</span></div>
-     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_holiday?' · إجازة أسبوعية <b>'+num(u.days_holiday)+'</b>':''}${u.days_pre?' · قبل التتبع <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
+     <div class="muted" style="margin:6px 0">حضور <b>${num(u.days_present)}</b> يوم · غياب <b>${num(u.days_absent)}</b> · إذن <b>${num(u.days_leave)}</b>${u.days_holiday?' · إجازة أسبوعية <b>'+num(u.days_holiday)+'</b>':''}${u.days_pre?' · قبل تشغيل الحضور <b>'+num(u.days_pre)+'</b>':''} · تحتاج مراجعة <b>${num(u.days_review)}</b> · ساعات <b>${u.hours==null?'—':u.hours}</b> · تأخير <b>${num(u.late_min)}</b> دقيقة · مسموح <b>${num(u.late_forgiven)}</b> · مخصوم <b>${num(u.late_deducted)}</b> · بدري <b>${num(u.early_min)}</b> دقيقة</div>
      <details><summary class="muted">تفاصيل الأيام</summary>
        <div style="overflow-x:auto"><table style="min-width:0;font-size:11px"><tr><th>يوم</th><th>الحالة</th><th>من–إلى</th><th>ساعات</th><th>تأخير / القرار</th></tr>
        ${(u.days||[]).map(d=>`<tr><td>${e((d.d||'').slice(8))}</td><td>${stTag(d.state)}</td><td>${d.in?e(d.in)+'–'+e(d.out||'…'):'—'}${d.mission_min?'<div class="muted" style="font-size:10px">منها '+num(d.mission_min)+' د مهمة</div>':''}</td><td>${d.hours||'—'}</td><td>${d.late?num(d.late):'—'}${d.dec==='forgive'?'<div><span class="tag" style="font-size:10px">سماح</span></div>':d.dec==='deduct'?'<div><span class="tag r" style="font-size:10px">خصم '+num(d.ded_min)+'</span></div>':''}</td></tr>`).join('')}</table></div>
@@ -2581,7 +2585,7 @@ function gmDash(){
     deptCard('reselladm','طلبات الريسيل','',"go('reselladm')")
   ];
   const team=[
-    deptCard('staff','الموظفون','حضور وتتبع',"go('staff')"),
+    deptCard('staff','الموظفون','حضور وانصراف',"go('staff')"),
     deptCard('att','الحضور','',"go('att')"),
     deptCard('latedec','تأخيرات اليوم','',"go('latedec')"),
     deptCard('attmon','تقرير الحضور','',"go('attmon')")
@@ -4525,7 +4529,7 @@ async function trackEnable(){
 async function endDay(){
   try{ await attPunch('out'); }catch(e){}
   openTracker('stop');
-  flash('اتسجل الانصراف واتوقف التتبع');
+  flash('تم تسجيل المغادرة');
 }
 async function clientsImport(salesId, inp){
   var f=inp && inp.files && inp.files[0];
