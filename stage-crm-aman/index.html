@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1535Z-stage-clients">
+<meta name="aman-build" content="20261213T1545Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2229,16 +2229,34 @@ async function cdbSave(id){
     if(res&&res.ok){ CDB_EDIT_ID=null; flash((res.note==='مفيش تغيير')?'مفيش تغيير اتحفظ':'تم حفظ التعديل'); await refresh(); render(); }
   }catch(e){ flash(e.message||'مقدرتش أحفظ التعديل',true); }
 }
+function cdbFit(){
+  try{
+    const h=(window.visualViewport?window.visualViewport.height:window.innerHeight);
+    document.documentElement.style.setProperty('--vvh', Math.round(h)+'px');
+  }catch(e){}
+}
+try{ if(window.visualViewport){ window.visualViewport.addEventListener('resize',cdbFit); window.visualViewport.addEventListener('scroll',cdbFit); } window.addEventListener('resize',cdbFit); }catch(e){}
+const CDB_STYLE='<style>'
+ +'#cdbBar{position:sticky;top:0;z-index:7;background:#fff;border-radius:12px;box-shadow:0 1px 8px rgba(11,21,80,.10);padding:8px;display:flex;gap:6px;align-items:center;margin-bottom:8px}'
+ +'#cdbBar input,#cdbBar select{margin:0;height:38px}'
+ +'#cdbList{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(var(--vvh,100vh) - 168px);border-radius:12px;background:#fff}'
+ +'#cdbList table{border-collapse:separate;border-spacing:0;min-width:640px}'
+ +'#cdbList th{position:sticky;top:0;background:#fff;z-index:3;box-shadow:0 1px 0 #e7e9f2}'
+ +'#cdbList th:first-child,#cdbList td:first-child{position:sticky;right:0;background:#fff;z-index:2;box-shadow:-1px 0 0 #eef0f7}'
+ +'@media(max-width:520px){#cdbList table{min-width:560px}}'
+ +'</style>';
 function clientsDbPage(r){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
   const sales=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
   const n0=cdbRows().rows.length;
-  return '<div class="card"><b>العملاء</b>'
-    +'<div class="muted" style="margin:4px 0 8px">العملاء اللي جايين من الشيت أو اللي اتضافوا. '+(canAll?'بتشوف كل عملاء الشركة.':'بتشوف عملاءك انت بس.')+'</div>'
-    +'<div class="row" style="gap:8px;flex-wrap:wrap">'
-    +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون" style="flex:1;min-width:180px;margin:0" oninput="CDBQ=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length">'
-    +(canAll?'<select style="flex:1;min-width:170px;margin:0" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
-    +'</div><div class="muted" style="margin-top:6px">النتايج: <b id="cdbCount">'+n0+'</b> عميل</div></div>'
+  setTimeout(cdbFit,0);
+  return CDB_STYLE
+    +'<div id="cdbBar">'
+    +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون" style="flex:1;min-width:120px" oninput="CDBQ=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length">'
+    +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
+    +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
+    +'</div>'
+    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+'</div>'
     +cdbEditCard()
     +'<div id="cdbList">'+clientsDbList()+'</div>';
 }
