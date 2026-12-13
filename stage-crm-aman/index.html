@@ -470,11 +470,32 @@ body.dark .sect-h b{color:#eef1fb}
 button.danger{background:#c0392b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer}
 button.danger:hover{background:#a93226}
 button.ok{background:#1f9d5b;color:#fff}
+
+/* ===== نسختين ألوان للمراجعة: ?pal=a (هادية) / ?pal=b (أقوى) ===== */
+body.pal-a{--card:#ffffff;--line:#e3ddcd;--bg:#f7f5f0}
+body.pal-a .card{border:1px solid #e8e2d2;border-radius:16px;box-shadow:0 6px 18px rgba(11,21,80,.07)}
+body.pal-a .card>b:first-child{color:#0b1550}
+body.pal-a nav.dnav button.on,body.pal-a .dnav button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);color:#241a00;box-shadow:0 3px 10px rgba(215,159,20,.35)}
+body.pal-b{--card:#ffffff;--line:#dcd5c0;--bg:#f2efe6}
+body.pal-b .card{border:2px solid rgba(215,159,20,.45);border-radius:14px;box-shadow:0 10px 26px rgba(11,21,80,.12)}
+body.pal-b .card>b:first-child{color:#0b1550;font-size:15px}
+body.pal-b .dnav button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);color:#241a00;box-shadow:0 3px 12px rgba(215,159,20,.45)}
+body.pal-b .tag{border:1px solid rgba(215,159,20,.5)}
+body.pal-b button.ok{background:#17824a}
+body.pal-b button.danger{background:#b3261e}
+/* القسم الحالي في قائمة الموبايل */
+body.pal-a #dropmenu button.on,body.pal-b #dropmenu button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);color:#241a00;font-weight:800}
+body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#241a00}
+/* شريط حالة الصفحة الحالية (موبايل) */
+.pagetag{display:none}
+@media(max-width:640px){
+ body.pal-a .pagetag,body.pal-b .pagetag{display:block;background:linear-gradient(90deg,rgba(215,159,20,.18),rgba(215,159,20,.02));border-inline-start:4px solid #d79f14;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:12.5px;font-weight:800;color:#0b1550}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0215Z-stage-clients">
+<meta name="aman-build" content="20261214T0220Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2036,6 +2057,12 @@ async function unlinkUnitRow(cid){
 function remWhen(iso){ try{ const d=new Date(iso); return d.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(iso||''); } }
 function remList(){ return ((D&&D.reminders)||[]).slice(); }
 function remOverdue(){ const n=Date.now(); return remList().filter(function(r){ return new Date(r.due_at).getTime()<=n; }); }
+/* اختيار نسخة الألوان: ?pal=a أو ?pal=b (بيتحفظ) */
+try{ var _u=new URL(location.href), _p=_u.searchParams.get('pal');
+  if(_p==='a'||_p==='b'){ localStorage.setItem('aman_pal',_p); }
+  var _cur=localStorage.getItem('aman_pal')||'';
+  if(_cur){ document.body.classList.add('pal-'+_cur); }
+}catch(e){}
 let FOLD={};
 try{ FOLD=JSON.parse(localStorage.getItem('aman_fold')||'{}')||{}; }catch(e){ FOLD={}; }
 function foldOn(k,def){ return (typeof FOLD[k]==='boolean')?FOLD[k]:!!def; }
