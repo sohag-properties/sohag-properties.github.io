@@ -2026,11 +2026,13 @@ draw(); } catch (e) { } };
       /* v374: عدّاد القسم = عدد الكروت اللي القسم بيعرضها فعلاً — من نفس مصدر القوائم (pmZo) وبنفس الفلاتر */
       setCnt('pmCnt-lands', pmSecCards('lands').toLocaleString('ar-EG') + ' منطقة');
       /* v488: عدّاد كل قسم = مجموع اللي القسم بيعرضه جوّه فعلاً (نفس الحساب اللي شاشة القسم بتستخدمه) */
-      var _byC = pmLandByClass(zo);
+      /* v489: العدّاد بيقرأ من window.pmZo — نفس الكائن اللي شاشات الأقسام بترسم منه، مش نسخة قديمة */
+      var _zoc = window.pmZo || zo;
+      var _byC = pmLandByClass(_zoc);
       setCnt('pmCnt-villa', pmGroupCount('g_villa', _byC).toLocaleString('ar-EG') + ' منطقة');
       setCnt('pmCnt-home', pmGroupCount('g_home', _byC).toLocaleString('ar-EG') + ' منطقة');
       setCnt('pmCnt-soc', pmGroupCount('g_soc', _byC).toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-compounds', pmCmpPlan(zo, window.pmPts || []).total + ' كمبوند');
+      setCnt('pmCnt-compounds', pmCmpPlan(_zoc, window.pmPts || []).total + ' كمبوند');
       var malls = {}; zo.forEach(function (z) { var gg = pmGroupOf(z.n); if ((gg === 'malls' || gg === 'malls_future') && !malls[z.n]) malls[z.n] = 1; }); setCnt('pmCnt-malls', Object.keys(malls).length + ' منطقة');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
   };
