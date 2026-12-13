@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1550Z-stage-clients">
+<meta name="aman-build" content="20261213T1555Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2251,6 +2251,7 @@ const CDB_STYLE='<style>'
  +'#cdbList td::before{content:attr(data-l);color:#6b7080;font-size:12px;flex:none}'
  +'#cdbList td:first-child{font-size:16px;padding-bottom:6px}'
  +'#cdbList td:first-child::before{content:""}'
+ +'#cdbList td[data-l="الجدية"],#cdbList td[data-l="المشروع"]{display:none}'
  +'}'
  +'</style>';
 function clientsDbPage(r){
