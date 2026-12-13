@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1255Z-stage-clients">
+<meta name="aman-build" content="20261213T1300Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1558,6 +1558,7 @@ async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sale
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
+async function attCheckout(){ try{ const r=await api('aman_crm_att_checkout_manual',{p_token:tok}); flash(r.msg||'اتسجل الانصراف'); }catch(e){ flash(e.message,true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
@@ -1581,10 +1582,11 @@ function myAttPage(){
   const a=ATT;
   if(!a) return loadCard();
   if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
-    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
-      <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>
-    <div class="muted" style="margin-top:6px">الزرارين دول بيفتحوا تطبيق أمان سيلز على الموبايل: الأول بيعمل كود ربط صالح ٥ دقايق، والتاني بيسجّل الانصراف ويوقف التتبع.</div>${linkCodeBox()}</div>`;
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="alt sm" onclick="loadAttMe().then(render)">حاول تاني</button>
+      <button class="alt sm" onclick="trackEnable()">محتاج تربط جهاز؟</button></div>${linkCodeBox()}</div>`;
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
+  const reg=!!(a.device&&a.device.registered);
+  const openS=ss.filter(function(x){return !x.out;})[0]||null;
   return `<div class="card"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر · مواعيد العمل ${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':a.dist+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
@@ -1592,12 +1594,17 @@ function myAttPage(){
     <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
     ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
-    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
-      <button class="alt sm" onclick="endDay()">إنهاء يوم العمل</button></div>${linkCodeBox()}
-    <div class="row" style="margin-top:10px"><button class="alt sm" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور يدوي</button>
-      <button class="alt sm" onclick="attPunch('out')" ${(!t||!t.in||t.out)?'disabled':''}>تسجيل انصراف يدوي</button>
-      <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
-    <div class="muted" style="margin-top:6px">الأزرار اليدوية للطوارئ بس (لو الموقع مش شغال).</div></div>
+    ${reg
+      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+e(a.device.last_seen):''}</span></div>
+         <div class="row" style="margin-top:10px;flex-wrap:wrap">
+           <button class="ok" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>${t&&t.in?'مسجّل حضور '+e(t.in):'تسجيل حضور'}</button>
+           <button class="alt" onclick="attCheckout()" ${openS?'':'disabled'}>${openS?'تسجيل انصراف':'مفيش جلسة مفتوحة'}</button>
+           <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
+         <div class="muted" style="margin-top:6px">الحضور بيتسجل تلقائي أول ما تدخل النطاق، وزرار «تسجيل انصراف» بيقفل الجلسة المفتوحة على طول.</div>`
+      : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
+           <button class="alt sm" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور يدوي</button>
+           <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>${linkCodeBox()}`}
+   </div>
    <div class="card"><b>رفع شيت عملائي</b>
     <div class="note" style="margin:8px 0">الشيت لازم يكون فيه <b>اسم العميل + رقم التليفون + حالة العميل أو تفاصيله</b>. الصف الناقص مش هيتضاف وهينزل في تقرير «بيانات ناقصة» بالحقول الناقصة. الرقم المسجل عند أي سيلز مش هيتكرر.</div>
     <input type="file" id="impself" accept=".xlsx,.csv" onchange="clientsImport(null,this)">
