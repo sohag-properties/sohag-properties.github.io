@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1330Z-stage-clients">
+<meta name="aman-build" content="20261213T1345Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -680,7 +680,7 @@ function devicesPage(){
   const items=(DEV&&DEV.items)||[];
   return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>الأجهزة المسجلة</b>'+
     '<button class="alt sm" onclick="loadDevices().then(render)">تحديث</button></div>'+
-    '<div class="muted" style="margin:4px 0 8px">كل جهاز بيدخل عليه سيلز بيتسجل هنا تلقائي — والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
+    '<div class="muted" style="margin:4px 0 8px">الأجهزة اللي عليها تطبيق أمان سيلز بس هي اللي بتتسجل هنا — المتصفح مش بيسجّل جهاز. والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
     (items.length?items.map(function(x){
       return '<div class="nrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">'+
         '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span></b>'+
