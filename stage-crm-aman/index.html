@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1515Z-stage-clients">
+<meta name="aman-build" content="20261213T1525Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2123,6 +2123,16 @@ function cdbParse(raw){
   return {ok:false,note:'الرقم مش صالح للواتساب: '+d};
 }
 function cdbNum(c){ const p=cdbParse(c.whatsapp||c.phone||''); return p.ok?p.num:''; }
+function phoneHint(id){
+  const el=document.getElementById(id), m=document.getElementById(id+'_msg');
+  if(!el||!m) return null;
+  const raw=String(el.value||'').trim();
+  if(!raw){ m.textContent=''; el.style.borderColor=''; return null; }
+  const p=cdbParse(raw);
+  if(p.ok){ m.textContent='رقم صحيح ✓ — هيتحوّل لـ '+p.num; m.style.color='#1E8E4A'; el.style.borderColor='#1E8E4A'; }
+  else { m.textContent='رقم غلط — '+p.note; m.style.color='#C0392B'; el.style.borderColor='#C0392B'; }
+  return p;
+}
 function cdbLast(c){ const k=String(c.id); const m=CDB&&CDB[k]; const lg=(c.logs&&c.logs[0]&&c.logs[0].at)||''; const a=(m&&m.at)||'';
   if(a&&(!lg||a>lg)) return {at:a,by:(m&&m.by)||''};
   if(lg) return {at:lg,by:''};
@@ -2631,8 +2641,10 @@ function body(){
   if(view==='clients'){
     const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
     return m+(canAdd?`<div class="card"><b>إضافة عميل</b>
-      <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" style="flex:1"></div>
-      <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1"></div>
+      <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" inputmode="tel" style="flex:1" oninput="phoneHint('cp')"></div>
+      <div class="muted" id="cp_msg" style="font-size:11px;margin:-4px 0 4px"></div>
+      <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1" oninput="phoneHint('cwa')"></div>
+      <div class="muted" id="cwa_msg" style="font-size:11px;margin:-4px 0 4px"></div>
       <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
       <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
@@ -3449,9 +3461,12 @@ function waNorm(raw){
 function addClient(){
   const name=val('cn'), phone=val('cp'), job=val('cjob'), reqNote=val('creq');
   if(!String(name||'').trim()){ flash('اكتب اسم العميل',true); return; }
-  const w=waNorm(val('cwa'));
-  if(!w){ flash('رقم واتساب العميل مطلوب',true); return; }
-  if(!/^20(10|11|12|15)[0-9]{8}$/.test(w)){ flash('رقم الواتساب مش صحيح — اكتبه زي 01012345678',true); return; }
+  const phRaw=String(val('cp')||'').trim(), waRaw=String(val('cwa')||'').trim();
+  if(!waRaw){ flash('رقم واتساب العميل مطلوب',true); return; }
+  const pw=cdbParse(waRaw);
+  if(!pw.ok){ flash(pw.note,true); phoneHint('cwa'); return; }
+  if(phRaw){ const pp=cdbParse(phRaw); if(!pp.ok){ flash(pp.note,true); phoneHint('cp'); return; } }
+  const w=pw.num;
   call('aman_crm_client_add',{p_name:name,p_phone:phone,p_project_id:Number(val('cpr'))||null,p_profession:job||null,p_whatsapp:w,p_request_note:reqNote||null},'تمت إضافة العميل');
 }
 const LOG_SAVES=new Map();
@@ -4332,7 +4347,11 @@ async function clientsImport(salesId, inp){
       (res.rejected_rows||[]).forEach(function(x){ rej.push([x.row,x.name,x.phone,x.reason,((x.missing&&x.missing.length)?x.missing.join('، '):''),x.owner||'']); });
       saveBlob(xlsxBytes('مرفوض — مكرر', rej), 'مرفوض-مكرر.xlsx');
     }
-    flash('اتضاف '+(res.added||0)+' عميل · اترفض '+(res.rejected||0)+' صف'+((res.incomplete||0)>0?(' — منهم '+(res.incomplete||0)+' صف بياناتهم ناقصة'):''));
+    var _bp=(res.rejected_phone||0), _bo=(res.rejected_other||0);
+    flash('اتضاف '+(res.added||0)+' عميل · اترفض '+(res.rejected||0)+' صف'
+      +(_bp>0?(' — '+_bp+' منهم رقمهم غلط'):'')
+      +((res.incomplete||0)>0?(' — '+res.incomplete+' صف بياناتهم ناقصة'):'')
+      +((_bo-(res.incomplete||0))>0?(' — '+((_bo-(res.incomplete||0)))+' مكرر'):''));
   }catch(e){ flash(e.message||'الملف مش مقروء',true); }
   if(inp) inp.value='';
   render();
