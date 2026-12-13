@@ -3368,7 +3368,9 @@ draw(); } catch (e) { } };
     if (isNaN(cur) || Math.abs(cur - want) > 0.5) e.textContent = Number(want).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
   }
   try {
-    var mo = new MutationObserver(function () { fixArea(); });
+    /* v487 (عطل ١٣ ديسمبر): المراقب كان بيرصد تغييرات الصفحة كلها، وfixArea بيكتب في #mAreaInf
+       فكل كتابة كانت بتولّد تغيير جديد يرصد نفسه — لوب تعديلات DOM لا نهائي بيقفل الـmain thread. */
+    var mo = new MutationObserver(function () { mo.disconnect(); try { fixArea(); } catch (e0) { } mo.observe(document.body, { childList: true, subtree: true }); });
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
     else document.addEventListener('DOMContentLoaded', function () { mo.observe(document.body, { childList: true, subtree: true }); });
   } catch (e) { }
