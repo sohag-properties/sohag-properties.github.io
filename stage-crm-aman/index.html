@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1310Z-stage-clients">
+<meta name="aman-build" content="20261213T1315Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1600,13 +1600,13 @@ function myAttPage(){
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
     ${reg
       ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+e(a.device.last_seen):''}</span></div>
-         <div class="row" style="margin-top:10px;flex-wrap:wrap">
-           <button class="ok" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>${t&&t.in?'مسجّل حضور '+e(t.in):'تسجيل حضور'}</button>
-           <button class="alt" onclick="attCheckout()" ${openS?'':'disabled'}>${openS?'تسجيل انصراف':'مفيش جلسة مفتوحة'}</button>
+         <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
+           ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
+           ${openS?'<button class="alt" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
            <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
          <div class="muted" style="margin-top:6px">الحضور بيتسجل تلقائي أول ما تدخل النطاق، وزرار «تسجيل انصراف» بيقفل الجلسة المفتوحة على طول.</div>`
       : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل التتبع على الجهاز</button>
-           <button class="alt sm" onclick="attPunch('in')" ${t&&t.in?'disabled':''}>تسجيل حضور يدوي</button>
+           ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="alt sm" onclick="attPunch(\'in\')">تسجيل حضور يدوي</button>'}
            <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>${linkCodeBox()}`}
    </div>
    <div class="card"><b>رفع شيت عملائي</b>
