@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T0219Z-live">
+<meta name="aman-build" content="20261213T0221Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2277,6 +2277,7 @@ function pvBadge(){
   b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' · أرقام حقيقية من قاعدة أمان · من غير أي حساب موظف ومن غير أي كتابة · أي محاولة كتابة مرفوضة من السيرفر</span></div>';
   return b;
 }
+function pvFilterLead(el){ PV.leadFilter=(el&&el.getAttribute('data-s'))||''; PV.leadSel=null; render(); }
 function pvLeadsCard(){
   var ALL=PV.leads||[];
   var L=PV.leadFilter? ALL.filter(function(x){return (x.sales||'')===PV.leadFilter;}) : ALL;
@@ -2304,7 +2305,7 @@ function pvSalesCards(){
       +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">'
       +'<span><b>'+num(x.clients||0)+'</b> عميل مسجل</span><span><b>'+num(x.accounts||0)+'</b> ليهم حساب في التطبيق</span>'
       +'<span><b>'+num(x.conv_messages||0)+'</b> رسالة محادثة</span><span><b>'+num(x.follow_done||0)+'</b> متابعة مسجلة</span>'
-      +'<span onclick="PV.leadFilter='+JSON.stringify(x.name||'')+';PV.leadSel=null;render()" style="cursor:pointer;text-decoration:underline"><b>'+num(x.leads_total||0)+'</b> ليد في الوارد ›</span><span><b>'+num(x.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'
+      +'<span onclick="pvFilterLead(this)" data-s="'+e(x.name||'')+'" style="cursor:pointer;text-decoration:underline"><b>'+num(x.leads_total||0)+'</b> ليد في الوارد ›</span><span><b>'+num(x.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'
       +(cl.length?'<table><tr><th>العميل</th><th>التليفون</th><th>حساب</th><th>المتابعة</th></tr>'+cl.map(function(c){return '<tr><td>'+e(c.name||'')+'</td><td>'+e(c.phone||'')+'</td><td>'+(c.has_account?'أيوه':'لأ')+'</td><td>'+st(c)+'</td></tr>';}).join('')+'</table>':'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')
       +(x.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(x.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')
       +'</div>';
