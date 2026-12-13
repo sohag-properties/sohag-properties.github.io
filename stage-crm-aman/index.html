@@ -474,7 +474,7 @@ button.ok{background:#1f9d5b;color:#fff}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0140Z-stage-clients">
+<meta name="aman-build" content="20261214T0142Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1714,7 +1714,7 @@ function attMonthPage(filtered=false){
   if(!a) return loadCard();
   if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)">حاول تاني</button></div>`;
   const users=filtered?(a.users||[]).filter(staffMatch):(a.users||[]);
-  const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل التتبع</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='holiday'?'<span class="tag n">إجازة أسبوعية</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
+  const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل تشغيل الحضور</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='holiday'?'<span class="tag n">إجازة أسبوعية</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
   return `<div class="card"><b>تقرير الحضور الشهري</b>
     <div class="muted">مواعيد العمل: ${e(a.work_start)} – ${e(a.work_end)} · الشهر من ${isoHTML(a.from)} إلى ${isoHTML(a.to)}</div>
     <div class="row" style="margin-top:10px"><input id="attm" type="month" value="${e((a.from||'2026-12-01').slice(0,7))}" style="flex:1">
