@@ -2029,9 +2029,9 @@ draw(); } catch (e) { } };
       /* v489: العدّاد بيقرأ من window.pmZo — نفس الكائن اللي شاشات الأقسام بترسم منه، مش نسخة قديمة */
       var _zoc = window.pmZo || zo;
       var _byC = pmLandByClass(_zoc);
-      setCnt('pmCnt-villa', pmGroupCount('g_villa', _byC).toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-home', pmGroupCount('g_home', _byC).toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-soc', pmGroupCount('g_soc', _byC).toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-villa', pmGroupCount('g_villa', _byC, _zoc).toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-home', pmGroupCount('g_home', _byC, _zoc).toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-soc', pmGroupCount('g_soc', _byC, _zoc).toLocaleString('ar-EG') + ' منطقة');
       setCnt('pmCnt-compounds', pmCmpPlan(_zoc, window.pmPts || []).total + ' كمبوند');
       var malls = {}; zo.forEach(function (z) { var gg = pmGroupOf(z.n); if ((gg === 'malls' || gg === 'malls_future') && !malls[z.n]) malls[z.n] = 1; }); setCnt('pmCnt-malls', Object.keys(malls).length + ' منطقة');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
@@ -3085,11 +3085,18 @@ draw(); } catch (e) { } };
     (zo || []).forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
     return byC;
   }
-  function pmGroupCount(gk, byC) {
+  function pmGroupCount(gk, byC, zo) {
     byC = byC || {};
     if (gk === 'g_soc') return (byC['soc_build'] || []).length + (byC['prem_housing'] || []).length + 2; /* +2 كارتي المستثمر الصغير */
     var G = PM_GROUPS.filter(function (g) { return g.k === gk; })[0]; if (!G) return 0;
-    var n = 0; G.cls.forEach(function (c) { n += (byC[c] || []).length; }); return n;
+    var n = 0; G.cls.forEach(function (c) { n += (byC[c] || []).length; });
+    /* v493: قسم الفيلات بيعرض مجاورات ٣ و٦–١٠ كمان (قرار المالك ٨ ديسمبر) — العدّاد لازم يعدّهم */
+    if (gk === 'g_villa') {
+      var have = {}; (byC['villas'] || []).forEach(function (z) { have[z.n] = 1; });
+      var _zo = zo || window.pmZo || [];
+      PMV_COPIES.forEach(function (nm) { if (have[nm]) return; if (_zo.some(function (z) { return z.n === nm; })) { have[nm] = 1; n++; } });
+    }
+    return n;
   }
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
