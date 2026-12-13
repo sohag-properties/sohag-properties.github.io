@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1505Z-stage-clients">
+<meta name="aman-build" content="20261213T1515Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2105,7 +2105,24 @@ function missingChips(c){
 let CDB_OK=false, CDB={}, CDBQ='', CDBSALES='';
 const CSTLAB={new:'جديد',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم',follow:'متابعة'};
 async function cdbLoad(){ try{ CDB=await api('aman_crm_client_contacts_map',{p_token:tok})||{}; }catch(e){ CDB={}; } CDB_OK=true; render(); }
-function cdbNum(c){ return waNum(c.whatsapp)||waNum(c.phone); }
+function cdbParse(raw){
+  let v=String(raw==null?'':raw).trim()
+    .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660))
+    .replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x6f0))
+    .replace(/[^0-9+]/g,'');
+  if(!v) return {ok:false,note:'مفيش رقم مسجل'};
+  if(v.charAt(0)==='+') v=v.slice(1);
+  else if(v.indexOf('00')===0) v=v.slice(2);
+  if(/^01[0125][0-9]{8}$/.test(v)) return {ok:true,num:'20'+v.slice(1)};
+  if(/^1[0125][0-9]{8}$/.test(v)) return {ok:true,num:'20'+v};
+  if(/^201[0125][0-9]{8}$/.test(v)) return {ok:true,num:v};
+  if(/^[1-9][0-9]{7,14}$/.test(v)) return {ok:true,num:v};
+  const d=v.replace(/[^0-9]/g,'');
+  if(/^0?1[0125]/.test(d) && d.length>11) return {ok:false,note:'الرقم فيه أرقام زيادة ('+d.length+' رقم بدل ١١): '+d};
+  if(d.charAt(0)==='0' && d.length!==11) return {ok:false,note:'الرقم ناقص ('+d.length+' رقم): '+d};
+  return {ok:false,note:'الرقم مش صالح للواتساب: '+d};
+}
+function cdbNum(c){ const p=cdbParse(c.whatsapp||c.phone||''); return p.ok?p.num:''; }
 function cdbLast(c){ const k=String(c.id); const m=CDB&&CDB[k]; const lg=(c.logs&&c.logs[0]&&c.logs[0].at)||''; const a=(m&&m.at)||'';
   if(a&&(!lg||a>lg)) return {at:a,by:(m&&m.by)||''};
   if(lg) return {at:lg,by:''};
@@ -2125,12 +2142,12 @@ function clientsDbList(){
   const rr=cdbRows(), rows=rr.rows, canAll=rr.canAll;
   if(!rows.length) return '<div class="card muted">مفيش عملاء مطابقين للبحث</div>';
   const body=rows.map(c=>{
-    const n=cdbNum(c), last=cdbLast(c);
+    const pp=cdbParse(c.whatsapp||c.phone||''), n=pp.ok?pp.num:'', last=cdbLast(c);
     const st=CSTLAB[c.status]||c.status||'—';
     const own=canAll?'<td>'+e(c.owner||'—')+'</td>':'';
     const btn=n
       ? '<a class="btn sm" style="display:inline-block;text-decoration:none" href="https://wa.me/'+n+'" target="_blank" rel="noopener" onclick="cdbLog('+c.id+')">تواصل مع العميل</a>'
-      : '<button class="alt sm" disabled>تواصل مع العميل</button><div class="muted" style="font-size:11px">الرقم مش موبايل مصري صحيح: '+e(c.whatsapp||c.phone||'مفيش رقم')+'</div>';
+      : '<button class="alt sm" disabled>تواصل مع العميل</button><div class="muted" style="font-size:11px">'+e(pp.note)+'</div>';
     return '<tr>'
       +'<td><b>'+e(c.name||'—')+'</b><div class="muted" style="font-size:11px">'+e(c.profession||'')+'</div></td>'
       +'<td dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
