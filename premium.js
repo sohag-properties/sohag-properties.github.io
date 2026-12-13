@@ -3369,12 +3369,16 @@ draw(); } catch (e) { } };
     try { var f = window.CADFIX && window.CADFIX[area]; if (!f) return null; var v = f[String(num)]; return (v && v[2]) ? v[2] : null; } catch (e) { return null; }
   };
   function fixArea() {
-    var e = document.getElementById('mAreaInf'); if (!e) return;
     var s = window.__premSel; if (!s || !s.area || s.num == null) return;
     var a = window.pmCadArea(s.area, s.num); if (!a) return;
-    var cur = parseFloat(toAscii(e.textContent));
-    var want = Math.round(a * 10) / 10;
-    if (isNaN(cur) || Math.abs(cur - want) > 0.5) e.textContent = Number(want).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
+    var want = Math.round(a * 10) / 10, txt = Number(want).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
+    /* v492: القطعة كانت بتطلع بمساحتين — #mAreaInf كانت بتتحدث بالكاد و#pcAr (بانر القطعة) بيفضل على الرقم المخزّن.
+       المصدر واحد (الكاد، قرار المالك ١٠ ديسمبر) والاتنين بيتكتبوا بنفس الرقم. */
+    ['mAreaInf', 'pcAr'].forEach(function (id) {
+      var e = document.getElementById(id); if (!e) return;
+      var cur = parseFloat(toAscii(e.textContent));
+      if (isNaN(cur) || Math.abs(cur - want) > 0.5) e.textContent = txt;
+    });
   }
   try {
     /* v487 (عطل ١٣ ديسمبر): المراقب كان بيرصد تغييرات الصفحة كلها، وfixArea بيكتب في #mAreaInf
