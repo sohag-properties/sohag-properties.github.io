@@ -896,7 +896,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         f.parentNode.appendChild(bar);
       } catch (e) { }
     }
-    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; /* v309: الترتيب العنوان ← الوصف ← الصور ← الخريطة */ try { var _dz = document.getElementById('mDesc'); if (!_dz) { _dz = document.createElement('div'); _dz.id = 'mDesc'; _dz.style.cssText = 'flex:1 1 100%;margin-top:2px'; f.parentNode.appendChild(_dz); } } catch (eD) { } zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); var _d0 = document.getElementById('mDesc'); if (_d0) _d0.remove(); } }
+    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; window.__pmLockZone = nm || null; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; /* v309: الترتيب العنوان ← الوصف ← الصور ← الخريطة */ try { var _dz = document.getElementById('mDesc'); if (!_dz) { _dz = document.createElement('div'); _dz.id = 'mDesc'; _dz.style.cssText = 'flex:1 1 100%;margin-top:2px'; f.parentNode.appendChild(_dz); } } catch (eD) { } zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); var _d0 = document.getElementById('mDesc'); if (_d0) _d0.remove(); } }
     window.premAreaChg = function () { }; window.premLockName = function (nm) { setLock(nm); }; window.premZoomPoly = function (P) { try { var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; P.forEach(function (q) { var m = px(q[1], q[0]); bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8);/* v315: المناطق اللي مالهاش طبقة قطع (منازل اجتماعي ٢ و٣ وغيرها) — بنرسم حدود مضلعها فوق الخريطة عشان تبان */
 window.__pmZoomPoly = P;
 if (!draw.__pmZH) { draw.__pmZH = 1; window.__pmZoomHook = 1; var _d0 = draw; draw = function () { _d0.apply(null, arguments); try { var Q = window.__pmZoomPoly; if (Q && Q.length > 2 && !Q.__hidden) { ctx.beginPath(); Q.forEach(function (q, i) { var s2 = toS(px(q[1], q[0])); if (!i) ctx.moveTo(s2[0], s2[1]); else ctx.lineTo(s2[0], s2[1]); }); ctx.closePath(); ctx.fillStyle = '#e6c36a22'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 2.5; ctx.stroke(); } } catch (eQ) { } }; }
@@ -3223,6 +3223,19 @@ draw(); } catch (e) { } };
     /* إصلاح ١٣ ديسمبر (بلاغ المالك: «الأول جابت التالتة»): القفل على المنطقة يتثبت فورًا بعد بناء البانل —
        قبل كده كان بيتأخر لحد ما قايمة المناطق تتجهز، فأول بحث كان بيتم على المنطقة الافتراضية (مجاورة ٣). */
     try { window.premLockName(nm); } catch (e0l) { }
+    /* البانل بيتعاد بناؤه بعد التحميل الكامل للخريطة، والقفل كان بيضيع معاه (الكارت يفضى والقايمة ترجع لمجاورة ٣).
+       بنثبته لحد ١٥ ثانية أو لحد ما المستخدم يرجع للخريطة كاملة. */
+    window.__pmLockZone = nm;
+    (function () {
+      var _lk = setInterval(function () {
+        try {
+          if (window.__pmLockZone !== nm) { clearInterval(_lk); return; }
+          var f = document.getElementById('mAFixed'); if (!f) return;
+          if (f.style.display === 'none') window.premLockName(nm);
+        } catch (e0) { }
+      }, 500);
+      setTimeout(function () { clearInterval(_lk); }, 15000);
+    })();
     var tries = 0; var iv = setInterval(function () {
       var s = document.getElementById('mA'); tries++;
       if (s && s.options.length > 1) {
