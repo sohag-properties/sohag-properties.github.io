@@ -453,7 +453,7 @@ body.dark .sect-h b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261213T1250Z-stage-clients">
+<meta name="aman-build" content="20261213T1255Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -649,19 +649,19 @@ async function geoDo(){
   try{ await api('aman_crm_geo_set',{p_token:tok,p_lat:Number(document.getElementById('glat').value),p_lon:Number(document.getElementById('glon').value),p_radius:Number(document.getElementById('grad').value||300)}); amClose(); await loadGeo(); render(); flash('اتحفظ النطاق'); }
   catch(e){ flash(e.message,true); }
 }
-function stateChip(on){ return '<span class="stchip'+(on?'':' off')+'">'+(on?'متصل':'غير متصل')+'</span>'; }
+function stateChip(on,tracker){ if(tracker===false) return '<span class="stchip off">مفيش تطبيق متابعة</span>'; return '<span class="stchip'+(on?'':' off')+'">'+(on?'متصل':'غير متصل')+'</span>'; }
 function staffCard(u){
-  const on=isOnline(u), L=(LATMAP||{})[u.id]||null;
+  const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
   const sv=((D&&D.deals)||[]).filter(function(x){return x.sales_id===u.id;}).reduce(function(a,x){return a+Number(x.price||0);},0);
   const late=Number((L&&L.late_min)||0);
   const isFri=(new Date().getDay()===5);
   const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):(isFri?'إجازة أسبوعية (الجمعة) — مفيش بصمة':'غايب — مفيش بصمة النهاردة');
   return '<div class="scard">'+
-    '<div class="scard-h"><span class="dot" style="background:'+(on?'#1f9d5b':'#d64545')+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span>'+stateChip(on)+'</div>'+
+    '<div class="scard-h"><span class="dot" style="background:'+(!hasTr?'#9aa0a6':(on?'#1f9d5b':'#d64545'))+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span>'+stateChip(on,u.tracker)+'</div>'+
     '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
     '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
     '<div class="scard-r"><span>الحضور بالبصمة</span><b style="white-space:normal">'+att+'</b></div>'+
-    '<div class="scard-r"><span>الحضور اللحظي</span><b>'+(on?'متصل الآن':(u.last_seen?'آخر ظهور '+clockTime(u.last_seen):'لسه ما دخلش'))+'</b></div>'+
+    '<div class="scard-r"><span>الحضور اللحظي</span><b>'+(!hasTr?'مفيش تطبيق متابعة':(on?'متصل الآن':(u.last_seen?'آخر ظهور '+clockTime(u.last_seen):'لسه ما دخلش')))+'</b></div>'+
     (on&&!L?.in?'<div class="scard-r"><span>ملاحظة</span><b style="white-space:normal">فاتح التطبيق من غير بصمة</b></div>':'')+
     '<div class="scard-g">'+
       '<div><span>عملاء</span><b>'+num(u.clients_n)+'</b></div>'+
