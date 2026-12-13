@@ -2091,7 +2091,7 @@ function missingChips(c){
 let CDB_OK=false, CDB={}, CDBQ='', CDBSALES='';
 const CSTLAB={new:'جديد',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم',follow:'متابعة'};
 async function cdbLoad(){ try{ CDB=await api('aman_crm_client_contacts_map',{p_token:tok})||{}; }catch(e){ CDB={}; } CDB_OK=true; render(); }
-function cdbNum(c){ return waNum(c.whatsapp)||waNum(c.phone); }
+function cdbNum(c){ const n=waNum(c.whatsapp)||waNum(c.phone); return /^20(10|11|12|15)[0-9]{8}$/.test(n)?n:''; }
 function cdbLast(c){ const k=String(c.id); const m=CDB&&CDB[k]; const lg=(c.logs&&c.logs[0]&&c.logs[0].at)||''; const a=(m&&m.at)||'';
   if(a&&(!lg||a>lg)) return {at:a,by:(m&&m.by)||''};
   if(lg) return {at:lg,by:''};
