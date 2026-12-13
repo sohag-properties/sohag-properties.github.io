@@ -903,7 +903,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
 window.__pmZoomPoly = P;
 if (!draw.__pmZH) { draw.__pmZH = 1; window.__pmZoomHook = 1; var _d0 = draw; draw = function () { _d0.apply(null, arguments); try { var Q = window.__pmZoomPoly; if (Q && Q.length > 2 && !Q.__hidden) { ctx.beginPath(); Q.forEach(function (q, i) { var s2 = toS(px(q[1], q[0])); if (!i) ctx.moveTo(s2[0], s2[1]); else ctx.lineTo(s2[0], s2[1]); }); ctx.closePath(); ctx.fillStyle = '#e6c36a22'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 2.5; ctx.stroke(); } } catch (eQ) { } }; }
 draw(); } catch (e) { } };
-    function lockArea(nm) { pmTr('lockArea:start '+nm); setLock(nm); pmTr('lockArea:post-setLock'); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
+    function lockArea(nm, _noFire) { pmTr('lockArea:start '+nm); setLock(nm); pmTr('lockArea:post-setLock'); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; if (_noFire) return; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
     function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
     var grp = {}, order = [], majs = [];
     areas.forEach(function (a, i) {
@@ -1115,7 +1115,7 @@ draw(); } catch (e) { } };
     }
 
     function info(it) { pmTr('info:start');
-      clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; window.__pmSpotZ = spotZ; pmTr('info:pre-lock'); lockArea(it.area); pmTr('info:post-lock'); var la = it.lat, lo = it.lon;
+      clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; window.__pmSpotZ = spotZ; pmTr('info:pre-lock'); lockArea(it.area, 1); pmTr('info:post-lock'); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
       /* v397: أي مبنى له بصمة في fp بيتعامل كعمارة، مش حسب تصنيف المنطقة */
       var _isB = pmBldg(it.area, pmLandClass(it.area)) || !!(D && D.fp && D.fp[it.area] && pmFootArea(it.area, it.num) > 0);
@@ -1468,7 +1468,7 @@ draw(); } catch (e) { } };
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       window.__pmNoGeom = '';
       var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قاعدة المالك ٩ ديسمبر: البحث مقفول على المنطقة — ممنوع نسمّي منطقة تانية أو نحرّك الخريطة */
-        var _miss = function () { try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e1) { } e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; };
+        var _miss = function () { try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e1) { } e.textContent = n ? ('مفيش قطعة رقم ' + n + ' في ' + a.name) : ''; };
         if (!window.pmCadFind || (window.pmCadBadGeom && window.pmCadBadGeom(a.name))) { _miss(); return; }
         window.pmCadFind(n, a.name).then(function (r) {
           var pt = (r && r.inZone && r.pt) ? { lat: cad2lat(r.pt[0], r.pt[1]), lon: cad2lon(r.pt[0], r.pt[1]) } : (window.pmCadPoint ? window.pmCadPoint(a.name, n) : null);
