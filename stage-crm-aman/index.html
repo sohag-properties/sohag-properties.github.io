@@ -838,7 +838,7 @@ body.dark{
 .fchip:disabled,.fchip[disabled],.fchip.disabled{background:var(--am-disabled-bg);border:1px dashed var(--am-disabled-line);
   color:var(--am-disabled-ink);cursor:not-allowed;box-shadow:none;transform:none;opacity:.9}
 /* شبكة أقسام كارت العملاء: مربّع واحد منسّق، ٣ في السطر، كل خانة بنفس المقاس */
-.chgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.chgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px;position:sticky;top:var(--hh,56px);z-index:19;background:var(--bg);padding:6px 0 8px}
 .chgrid .chcell{width:100%;min-height:46px;height:100%;padding:6px 6px;border-radius:var(--am-radius-sm);
   font-size:12.5px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word;
   display:flex;align-items:center;justify-content:center}
@@ -866,7 +866,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0149Z-stage-ui25">
+<meta name="aman-build" content="20261215T0151Z-stage-ui26">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1707,7 +1707,9 @@ try{ window.addEventListener('resize',function(){ if(document.body.classList.con
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=Math.round((window.visualViewport&&window.visualViewport.height)||window.innerHeight); if(h===LASTVVH) return; LASTVVH=h; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 var LASTVVH=-1;
-try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); } }catch(e){}
+var LASTHH=-1;
+function setHH(){ try{ var h=document.querySelector('#app header')||document.querySelector('header'); if(!h) return; var v=Math.round(h.getBoundingClientRect().height); if(v===LASTHH) return; LASTHH=v; document.documentElement.style.setProperty('--hh',v+'px'); }catch(e){} }
+try{ setHH(); window.addEventListener('resize',setHH); window.addEventListener('load',setHH); setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); } }catch(e){}
 document.addEventListener('focusin',function(ev){ try{ if(ev.target&&ev.target.matches&&ev.target.matches('input,textarea,select')) setTimeout(function(){ ev.target.scrollIntoView({block:'center'}); },350); }catch(e){} });
 
 function visitSid(){ try{ let v=localStorage.getItem('aman_sid'); if(!v){ v='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('aman_sid',v); } return v; }catch(e){ return 'v'+Math.random().toString(36).slice(2); } }
@@ -3174,10 +3176,11 @@ const CDB_ICONS={
 let CDB_LAYOUT=(function(){ try{ var q=new URLSearchParams(location.search).get('layout'); if(q&&/^[abc]$/.test(q)) return q; var v=localStorage.getItem('aman_cdblayout'); return (v&&/^[abc]$/.test(v))?v:'b'; }catch(e){ return 'b'; } })();
 function cdbSetLayout(l){
   if(!/^[abc]$/.test(l)) return;
-  CDB_LAYOUT=l; CDB_SHOWN=12;
+  CDB_LAYOUT=l; CDB_SHOWN=4;
   try{ localStorage.setItem('aman_cdblayout',l); }catch(e){}
   try{
     var el=document.getElementById('cdbList'); if(el) el.innerHTML=clientsDbList();
+    cdbAfterRender();
     var b=document.querySelectorAll('.cdblay');
     for(var i=0;i<b.length;i++){ b[i].classList.toggle('on', b[i].getAttribute('data-l')===l); b[i].setAttribute('aria-pressed', b[i].getAttribute('data-l')===l?'true':'false'); }
   }catch(e){}
@@ -3242,8 +3245,45 @@ function cdbRowsMarkup(rows){
       +cdbBadge(c)+'</div>';
   }).join('')+'</div>';
 }
-let CDB_SHOWN=12;
-function cdbMore(){ CDB_SHOWN+=12; try{ const el=document.getElementById('cdbList'); if(el) el.innerHTML=clientsDbList(); }catch(e){} }
+let CDB_SHOWN=4;
+let CDB_OBS=null;
+function cdbMore(){
+  try{
+    const total=cdbRows().rows.length;
+    if(CDB_SHOWN>=total) return;
+    CDB_SHOWN+=4;
+    const el=document.getElementById('cdbList'); if(el) el.innerHTML=clientsDbList();
+    cdbAfterRender();
+  }catch(e){}
+}
+function cdbAfterRender(){
+  try{
+    if(CDB_OBS){ CDB_OBS.disconnect(); CDB_OBS=null; }
+    const s=document.getElementById('cdbSentinel'); if(!s) return;
+    try{
+      CDB_OBS=new IntersectionObserver(function(en){ if(en&&en[0]&&en[0].isIntersecting){ cdbMore(); } },{root:null,rootMargin:'160px 0px'});
+      CDB_OBS.observe(s);
+    }catch(e){}
+    cdbNearCheck();
+  }catch(e){}
+}
+/* شبكة أمان لو IntersectionObserver مش متاح: فحص خفيف مع التمرير، من غير أي كتابة تنسيق */
+let CDB_TICK=false;
+function cdbNearCheck(){
+  try{
+    if(CDB_TICK) return; CDB_TICK=true;
+    setTimeout(function(){
+      CDB_TICK=false;
+      try{
+        const s=document.getElementById('cdbSentinel'); if(!s) return;
+        const r=s.getBoundingClientRect();
+        const vh=(window.innerHeight||document.documentElement.clientHeight||0);
+        if(r.top < vh+160) cdbMore();
+      }catch(e){}
+    },60);
+  }catch(e){ CDB_TICK=false; }
+}
+try{ document.addEventListener('scroll',cdbNearCheck,{passive:true,capture:true}); window.addEventListener('scroll',cdbNearCheck,{passive:true}); }catch(e){}
 function clientsDbList(){
   const rr=cdbRows(), all=rr.rows, canAll=rr.canAll;
   if(!all.length) return '<div class="card muted">مفيش عملاء مطابقين للبحث</div>';
@@ -3271,9 +3311,15 @@ function clientsDbList(){
       +'<td data-l="إجراءات">'+act+'</td></tr>';
   }).join('');
   return cdbRowsMarkup(rows)
-    +(all.length>CDB_SHOWN?('<div class="card" style="text-align:center"><button class="alt sm" onclick="cdbMore()">عرض المزيد ('+num(all.length-CDB_SHOWN)+' باقي)</button><div class="muted" style="font-size:11.5px;margin-top:6px">معروض '+num(CDB_SHOWN)+' من '+num(all.length)+'</div></div>'):'');
+    +'<div class="cdb-foot" id="cdbSentinel">'
+      +(all.length>CDB_SHOWN
+        ? ('<div class="cdb-loading"><span class="cdb-spin"></span>بيت حمّل '+num(Math.min(4,all.length-CDB_SHOWN))+' كمان…</div>'
+           +'<button class="alt sm" onclick="cdbMore()">اعرض '+num(Math.min(4,all.length-CDB_SHOWN))+' كمان</button>')
+        : '<div class="cdb-done">خلصت القايمة</div>')
+      +'<div class="cdb-count">بيّن '+num(Math.min(CDB_SHOWN,all.length))+' من '+num(all.length)+'</div>'
+    +'</div>';
 }
-function cdbRedraw(){ try{ CDB_SHOWN=12; document.getElementById('cdbList').innerHTML=clientsDbList(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
+function cdbRedraw(){ try{ CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
@@ -3333,12 +3379,12 @@ const CDB_STYLE='<style>'
  +'#cdbBar input,#cdbBar select{margin:0;height:40px;background:var(--am-surface);color:var(--am-ink);border:1px solid var(--am-line-strong);border-radius:var(--am-radius-sm);padding:0 12px;font-size:13.5px;box-shadow:none}'
  +'#cdbBar input:focus,#cdbBar select:focus{outline:0;border-color:var(--am-primary);box-shadow:0 0 0 3px var(--am-primary-soft)}'
  +'#cdbBar input::placeholder{color:var(--am-muted)}'
- +'#cdbList{overflow-y:auto!important;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;max-height:calc(var(--vvh,100vh) - 168px);border-radius:12px;background:#fff}'
+ +'#cdbList{overflow:visible!important;max-height:none!important;border-radius:12px;background:transparent}'
  +'#cdbList table{border-collapse:separate;border-spacing:0;min-width:640px}'
  +'#cdbList th{position:sticky;top:0;background:#fff;z-index:3;box-shadow:0 1px 0 #e7e9f2}'
  +'#cdbList th:first-child,#cdbList td:first-child{position:sticky;right:0;background:#fff;z-index:2;box-shadow:-1px 0 0 #eef0f7}'
  +'@media(max-width:560px){'
- +'#cdbList{background:transparent;max-height:calc(var(--vvh,100vh) - 150px);overflow-y:auto!important}'
+ +'#cdbList{background:transparent;max-height:none!important;overflow:visible!important}'
  +'#cdbList table{min-width:0;width:100%}'
  +'#cdbList tr:first-child{display:none}'
  +'#cdbList tr{display:block;background:#fff;border:1px solid #e7e9f2;border-radius:12px;margin:0 0 8px;padding:6px 10px}'
@@ -3403,6 +3449,12 @@ const CDB_STYLE='<style>'
  +'.cdb-dv.full{margin-top:6px;text-align:right;white-space:normal;word-break:break-word;line-height:1.6;font-weight:600}'
  +'.cdb-c-r{font-size:12.5px;color:var(--am-ink-2);margin:6px 0;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;max-height:none;-webkit-line-clamp:none;display:block}'
  +'.cdb-c-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'
+ +'.cdb-foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 4px}'
+ +'.cdb-count{font-size:12px;color:var(--am-muted);font-weight:700}'
+ +'.cdb-done{font-size:12px;color:var(--am-muted)}'
+ +'.cdb-loading{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--am-ink-2);font-weight:700}'
+ +'.cdb-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--am-line-strong);border-top-color:var(--am-primary);display:inline-block;animation:cdbspin .8s linear infinite}'
+ +'@keyframes cdbspin{to{transform:rotate(360deg)}}'
  +'.cdb-c-ct{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}'
  +'.cdb-bd-ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}'
  +'.cdb-bd-no{background:var(--am-warn-bg);border-color:var(--am-warn-line);color:var(--am-warn-ink)}'
@@ -3433,7 +3485,7 @@ let DISTLOG=[];
 try{ DISTLOG=JSON.parse(localStorage.getItem('aman_distlog')||'[]'); if(!Array.isArray(DISTLOG)) DISTLOG=[]; }catch(e){ DISTLOG=[]; }
 const CH_TABS=[['list','قائمة العملاء'],['add','إضافة عميل'],['link','ربط عميل بوحدة'],['dist','توزيع على السيلز'],['ext','عملاء من برّه'],['owns','عارض للبيع'],['needs','طلب العميل'],['appts','المواعيد'],['notes','التنبيهات']];
 function chGo(t){
-  CHTAB=t; CDB_SHOWN=12;
+  CHTAB=t; CDB_SHOWN=4;
   if(t==='owns') CDBFILTER='owns'; else if(t==='needs') CDBFILTER='needs'; else if(t==='list') CDBFILTER='all';
   view='clienthub'; render();
 }
@@ -3554,6 +3606,7 @@ function clientsHubPage(r){
   if(CHTAB==='list'||CHTAB==='owns'||CHTAB==='needs'){
     if(CHTAB!=='list' && CDBFILTER!==CHTAB) CDBFILTER=CHTAB;
     if(!CDB_OK){ cdbLoad(); return chTabs()+'<div class="card muted">بيحمّل قايمة العملاء…</div>'; }
+    setTimeout(cdbAfterRender,0);
     return chTabs()+clientsDbPage(r);
   }
   if(CHTAB==='add') return chTabs()+(r==='sales'||r==='admin'||r==='sales_manager'?clientAddCard():'<div class="card muted">إضافة عميل مش متاحة لدورك.</div>');
