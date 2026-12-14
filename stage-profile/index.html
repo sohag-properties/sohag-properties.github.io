@@ -96,7 +96,7 @@ function paint(){
   var a=document.getElementById('ava'); a.innerHTML=(P.photo_b64||P.photo_url)?'<img src="'+esc(P.photo_b64||P.photo_url)+'">':esc((P.display_name||'؟').trim().charAt(0));
   var d=new Date(P.end_at), s=new Date(P.start_at);
   document.getElementById('subTiles').innerHTML=
-    '<div class="tile"><small>نوع العضوية</small><b>'+esc(P.plan||(P.kind==='gold'?'ذهبية':P.kind))+'</b></div>'+
+    '<div class="tile"><small>نوع العضوية</small><b>'+esc(P.plan||({individual:'فردية',gold:'ذهبية',platinum:'بلاتينيوم',vip:'VIP'}[P.kind]||'ذهبية'))+'</b></div>'+
     '<div class="tile"><small>الحالة</small><b>'+(P.status==='active'?'ساري':'منتهي')+'</b></div>'+
     '<div class="tile"><small>البداية</small><b>'+s.toLocaleDateString('ar-EG')+'</b></div>'+
     '<div class="tile"><small>النهاية</small><b>'+d.toLocaleDateString('ar-EG')+'</b></div>';
