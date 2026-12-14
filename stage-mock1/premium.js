@@ -380,8 +380,30 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       else { localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); }
     } catch (e) { }
   }
+  /* v502 (١٥ ديسمبر ٢٠٢٦): صفحة الستيدج مفيهاش خانات #pu/#pp، فـ premLogin كانت بترمي
+     Cannot read properties of null وزراير الدخول ماتعملش حاجة. بنبني نافذة دخول لو مش موجودة. */
+  function pmLoginForm() {
+    var o = document.getElementById('pmLoginOv');
+    if (o) { o.style.display = 'flex'; try { document.getElementById('pu').focus(); } catch (e) { } return; }
+    o = document.createElement('div');
+    o.id = 'pmLoginOv';
+    o.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(3,8,17,.88);display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = '<div style="width:100%;max-width:340px;background:#0e1c34;border:1px solid #c9a24a88;border-radius:16px;padding:16px">'
+      + '<div style="font-weight:900;color:#f2e3ac;font-size:16px;margin-bottom:10px">دخول الخريطة المتقدمة</div>'
+      + '<input id="pu" type="text" autocomplete="username" placeholder="اسم المستخدم" style="width:100%;padding:10px;border-radius:10px;border:1px solid #35507a;background:#0b1626;color:#fff;margin-bottom:8px">'
+      + '<input id="pp" type="password" autocomplete="current-password" placeholder="كلمة السر" style="width:100%;padding:10px;border-radius:10px;border:1px solid #35507a;background:#0b1626;color:#fff;margin-bottom:10px">'
+      + '<label style="display:flex;gap:6px;align-items:center;color:#cbd5e1;font-size:12px;margin-bottom:10px"><input id="pmRemember" type="checkbox"> تذكرني</label>'
+      + '<div id="pmLoginMsg" style="color:#ffb27d;font-size:12px;min-height:16px;margin-bottom:6px"></div>'
+      + '<button type="button" onclick="premLogin()" style="width:100%;padding:11px;border-radius:10px;background:#e6c36a;color:#0b1626;font-weight:900;margin-bottom:6px">دخول</button>'
+      + '<button type="button" onclick="document.getElementById(\'pmLoginOv\').style.display=\'none\'" style="width:100%;padding:9px;border-radius:10px;background:#1e293b;color:#cbd5e1;font-weight:800">إلغاء</button>'
+      + '</div>';
+    document.body.appendChild(o);
+    try { document.getElementById('pu').focus(); } catch (e) { }
+  }
   window.premLogin = function () {
-    var u = document.getElementById('pu').value, p = document.getElementById('pp').value; msg('...', true);
+    var _u = document.getElementById('pu'), _p = document.getElementById('pp');
+    if (!_u || !_p) { pmLoginForm(); return; }
+    var u = _u.value, p = _p.value; msg('...', true);
     var _left = pmLockLeft();
     if (_left > 0) { msg(''); pmShowLeft(); return; }
     rpc('prem_login_v2', { p_username: u, p_password: p, p_device: dev() }).then(function (r) {
@@ -392,7 +414,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         var e = new Error(ERR[r.error] || 'حصل خطأ'); e.code = r.error; throw e;
       }
       tok = r.token; offset = new Date(r.server_now).getTime() - Date.now();
-      pmSetFails({ count: 0, last: 0 }); pmPersist(tok);
+      pmSetFails({ count: 0, last: 0 }); pmPersist(tok); try { var _ov = document.getElementById('pmLoginOv'); if (_ov) _ov.style.display = 'none'; } catch (eO) { }
       return (r && r.me) ? r.me : rpc('prem_me', { p_token: tok }); /* v363: بيانات المشترك بقت جوه رد الدخول — توفير رحلة شبكة كاملة */
     }).then(function (m) { me = m; try { pmZonesLight(); } catch (e0) { } dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},500); }).catch(function (e) { msg(e.message); });
   };
