@@ -5,6 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة النشر — سوهاج الجديدة</title>
+<script>/* نسخة ستيدج — كل كتابة على السيرفر ممنوعة من هنا. القراءة والعرض شغالين. */
+(function(){
+  var MSG='ده ستيدج — مفيش حفظ أو نشر';
+  var READ={wholesale_public:1,map_get:1,adz_get:1,prem_tiers_list:1,prem_plans_public:1,prem_profile_get:1,prem_me:1};
+  function toast(){
+    try{
+      var d=document.getElementById('stageToast');
+      if(!d){ d=document.createElement('div'); d.id='stageToast';
+        d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:2147483600;background:#7f1d1d;color:#fff;border:1px solid #ef4444;border-radius:12px;padding:10px 16px;font:900 12.5px Cairo,sans-serif;box-shadow:0 8px 24px #0008';
+        document.body.appendChild(d); }
+      d.textContent=MSG; d.style.display='block';
+      clearTimeout(window.__stageTT); window.__stageTT=setTimeout(function(){ d.style.display='none'; },2600);
+    }catch(e){}
+  }
+  var orig=window.fetch;
+  window.fetch=function(u,o){
+    try{
+      var url=String((u&&u.url)||u||''), m=String((o&&o.method)||'GET').toUpperCase();
+      if(m!=='GET'&&m!=='HEAD'){
+        var isAuth=/\/auth\/v1\/token/.test(url);
+        var rpc=(/\/rest\/v1\/rpc\/([^?]+)/.exec(url)||[])[1];
+        var block = !isAuth && (rpc ? !READ[rpc] : true);
+        if(block){ toast(); return Promise.reject(new Error(MSG)); }
+      }
+    }catch(e){}
+    return orig.apply(this,arguments);
+  };
+  function banner(){
+    if(document.getElementById('stageBar'))return;
+    var b=document.createElement('div'); b.id='stageBar';
+    b.textContent='نسخة ستيدج — للعرض والتجربة بس. مفيش حفظ أو نشر على الموقع.';
+    b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483500;background:#7c2d12;color:#ffe9d6;text-align:center;font:900 11.5px Cairo,sans-serif;padding:6px 10px;border-bottom:1px solid #ea580c';
+    document.body.appendChild(b);
+    try{ document.body.style.paddingTop='26px'; }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',banner); else banner();
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
