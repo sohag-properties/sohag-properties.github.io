@@ -579,11 +579,21 @@ body.dark .remrow{border-bottom-color:#27304f}
 .remrow-done{opacity:.72}
 .remdone{color:#1f7a45;font-weight:800;margin-inline-end:4px}
 .foldsub{margin:8px 0 2px;font-size:12px;font-weight:800;color:#6b7080}
+
+/* ===== جداول على الموبايل: تثبيت عمود الاسم ===== */
+@media(max-width:640px){
+ .tw{position:relative}
+ .tw table th:first-child,.tw table td:first-child{position:sticky;inset-inline-start:0;z-index:3;
+   background:#fff;box-shadow:2px 0 0 rgba(11,21,80,.08);font-weight:800}
+ body.dark .tw table th:first-child,body.dark .tw table td:first-child{background:#141b36}
+ .tw table th:first-child{background:#f7f4ea}
+ body.dark .tw table th:first-child{background:#1b2547}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0350Z-stage-clients">
+<meta name="aman-build" content="20261214T0355Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
