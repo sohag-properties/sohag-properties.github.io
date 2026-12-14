@@ -491,11 +491,24 @@ body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#24
 @media(max-width:640px){
  body.pal-a .pagetag,body.pal-b .pagetag{display:block;background:linear-gradient(90deg,rgba(215,159,20,.18),rgba(215,159,20,.02));border-inline-start:4px solid #d79f14;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:12.5px;font-weight:800;color:#0b1550}
 }
+
+/* ===== تنسيق القوايم المنسدلة + الهيدر (طلب المالك 14/12) ===== */
+:root{color-scheme:light}
+select{background:#fff;color:var(--ink);border:1px solid var(--line);appearance:none;-webkit-appearance:none;
+ background-image:linear-gradient(45deg,transparent 50%,#8a8fa3 50%),linear-gradient(135deg,#8a8fa3 50%,transparent 50%);
+ background-position:calc(0% + 14px) calc(50% + 1px),calc(0% + 19px) calc(50% + 1px);
+ background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-inline-start:30px}
+select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(215,159,20,.20)}
+select option{background:#fff;color:#12172b}
+body.dark select,body.dark select option{background:#0f1730;color:var(--ink)}
+header{background:#0b1550;backdrop-filter:none;-webkit-backdrop-filter:none;
+ border-bottom:2px solid rgba(215,159,20,.55);box-shadow:0 6px 20px rgba(11,21,80,.28)}
+main{position:relative;z-index:1}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0245Z-stage-clients">
+<meta name="aman-build" content="20261214T0250Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1412,7 +1425,7 @@ function oppsPage(r){
   const form=O.can_edit?`<div class="card"><b id="opf">إضافة فرصة استثمارية</b><input type="hidden" id="oid" value="">
    <label>العنوان</label><input id="ot">
    <label>القسم</label><select id="ok">${secOpts()}</select>
-   <label>المشروع (اختياري)</label><select id="opr" onchange="projPick('opr')"><option value="">— بدون —</option>${projOpts()}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('opr'):''}
+   <label>المشروع (اختياري)</label><select id="opr" onchange="projPick('opr')"><option value="">— بدون —</option>${projSelectOpts()}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('opr'):''}
    <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
    <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
    <label>تفاصيل</label><textarea id="on" rows="2"></textarea>
@@ -1556,7 +1569,7 @@ function resellPage(p){
   const wa=waNum(p.whatsapp);
   const form=(RSFORM&&canAdd)?`<div class="card"><b>أضف بيع (ريسيل)</b>
     <div class="muted" style="margin-bottom:8px">لو عندك محل تجاري أو وحدة سكنية وعايز تعرضها للبيع. الطلب بيتعرض على الشركة الأول، وبعد الموافقة بيظهر هنا.</div>
-    <label>المشروع</label><select id="rsp"><option value="">— بدون —</option>${projOpts()}</select>
+    <label>المشروع</label><select id="rsp"><option value="">— بدون —</option>${projSelectOpts()}</select>
     <div class="row"><label style="margin:0;flex:1">النوع</label><select id="rsk" style="flex:1">${secOpts()}</select></div>
     <div class="row"><input id="rsno" placeholder="رقم الوحدة / المحل" style="flex:1"><input id="rsa" type="number" placeholder="المساحة م²" style="flex:1"></div>
     <label>سعر البيع (ج.م)</label><input id="rspr" type="number">
@@ -2320,7 +2333,7 @@ function waph(p){
   if(d.length===10 && /^1[0125]/.test(d)) return '20'+d;
   return d;
 }
-function projOpts(sel){
+function projSelectOpts(sel){
   const ps=((typeof D!=='undefined'&&D&&D.projects)||[]);
   const secs=((typeof D!=='undefined'&&D&&D.sections)||[]);
   const isSel=function(id){ return sel!=null && String(sel)===String(id); };
@@ -2331,7 +2344,7 @@ function projOpts(sel){
     const list=ps.filter(function(x){ return String(x.section||'')===String(sc.key) || String(x.section_name||'')===String(sc.name); });
     list.forEach(function(x){ used[x.id]=1; });
     out+='<optgroup label="'+e(sc.name)+'">';
-    out+= list.length? list.map(opt).join('') : '<option value="" disabled>لسه مفيش مشاريع في القسم ده — تتضاف من شاشة المشاريع</option>';
+    out+= list.length? list.map(opt).join('') : '<option value="" disabled>لسه مفيش مشاريع في القسم ده</option>';
     out+='</optgroup>';
   });
   const orphan=ps.filter(function(x){ return !used[x.id]; });
@@ -2394,7 +2407,7 @@ function cdbEditCard(){
     +'<div style="flex:1;min-width:150px"><label>الحالة</label><select id="ce_status"><option value="">— بدون —</option>'+stOpts.map(x=>'<option value="'+x+'" '+(c.status===x?'selected':'')+'>'+e(CSTLAB[x]||x)+'</option>').join('')+'</select></div>'
     +'<div style="flex:1;min-width:150px"><label>الجدية</label><select id="ce_ser"><option value="">— بدون —</option>'+seOpts.map(x=>'<option value="'+x+'" '+(c.seriousness===x?'selected':'')+'>'+e(LEVEL[x]||x)+'</option>').join('')+'</select></div>'
     +'</div>'
-    +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون —</option>'+projOpts(c.project_id)+'</select>'
+    +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون —</option>'+projSelectOpts(c.project_id)+'</select>'
     +'<label>الوحدة</label><select id="ce_unit">'+cdbUnitOpts(c.project_id,c.unit_id)+'</select>'
     +'<label>ملاحظات</label><textarea id="ce_note" rows="2">'+e(c.request_note||'')+'</textarea>'
     +(canOwner?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
@@ -2440,20 +2453,7 @@ const CDB_STYLE='<style>'
  +'#cdbList td:first-child::before{content:""}'
  +'#cdbList td[data-l="الجدية"],#cdbList td[data-l="المشروع"]{display:none}'
  +'}'
- +'
-/* ===== تنسيق القوايم المنسدلة + الهيدر (طلب المالك 14/12) ===== */
-:root{color-scheme:light}
-select{background:#fff;color:var(--ink);border:1px solid var(--line);appearance:none;-webkit-appearance:none;
- background-image:linear-gradient(45deg,transparent 50%,#8a8fa3 50%),linear-gradient(135deg,#8a8fa3 50%,transparent 50%);
- background-position:calc(0% + 14px) calc(50% + 1px),calc(0% + 19px) calc(50% + 1px);
- background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-inline-start:30px}
-select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(215,159,20,.20)}
-select option{background:#fff;color:#12172b}
-body.dark select,body.dark select option{background:#0f1730;color:var(--ink)}
-header{background:#0b1550;backdrop-filter:none;-webkit-backdrop-filter:none;
- border-bottom:2px solid rgba(215,159,20,.55);box-shadow:0 6px 20px rgba(11,21,80,.28)}
-main{position:relative;z-index:1}
-</style>';
+ +'</style>';
 function clientsDbPage(r){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
   const sales=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
@@ -2561,7 +2561,7 @@ function clientCard(c){
    ${(c.unit_no||c.project)?`<div class="row" style="margin:4px 0;gap:6px;flex-wrap:wrap"><span class="tag">${e(c.project||'بدون مشروع')}${c.unit_no?' · وحدة '+e(c.unit_no):''}</span>${c.unit_price?`<span class="tag w">${cur(c.unit_price)}</span>`:''}</div>`:''}
    ${canEdit?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap">
      <select id="cpj${c.id}" style="flex:1;min-width:130px;margin:0" onchange="clUnits(${c.id})">
-       <option value="">— بدون —</option>${projOpts(c.project_id)}
+       <option value="">— بدون —</option>${projSelectOpts(c.project_id)}
        <option value="__new">➕ مشروع جديد…</option></select>
      <select id="cun${c.id}" style="flex:1;min-width:130px;margin:0"><option value="">— بدون —</option></select>
      <button class="sm" onclick="clLink(${c.id})">ربط</button></div>
@@ -2942,7 +2942,7 @@ function body(){
     const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
     return m+`<div class="card"><b>وحدات الريسيل</b><div class="muted">وحدات معروضة للبيع من ملاكها — غير وحدات المشروع الأساسية.</div></div>
      ${canEdit?`<div class="card"><b>إضافة وحدة ريسيل</b>
-        <div class="row"><select id="rp" style="flex:1"><option value="">المشروع</option>${projOpts()}</select>
+        <div class="row"><select id="rp" style="flex:1"><option value="">المشروع</option>${projSelectOpts()}</select>
         <input id="rno" placeholder="رقم الوحدة" style="flex:1"></div>
         <div class="row"><input id="rt" placeholder="النوع (محل/مكتب/شقة)" style="flex:1"><input id="ra" type="number" placeholder="المساحة م²" style="flex:1"><input id="rr" type="number" placeholder="السعر المطلوب" style="flex:1"></div>
         <input id="rn" placeholder="ملاحظات"><button onclick="addResell()">إضافة</button></div>`:''}
@@ -2995,7 +2995,7 @@ function body(){
       <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1" oninput="phoneHint('cwa')"></div>
       <div class="muted" id="cwa_msg" style="font-size:11px;margin:-4px 0 4px"></div>
       <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
-      <select id="cpr"><option value="">— بدون —</option>${projOpts()}</select>
+      <select id="cpr"><option value="">— بدون —</option>${projSelectOpts()}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
       +((r==='admin'||r==='sales'||r==='sales_manager')?remindersCard():'')
       +((r==='admin'||r==='general_manager'||r==='sales'||r==='sales_manager')?silentCard(r):'')+((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
@@ -3024,7 +3024,7 @@ function body(){
   if(view==='deals'){
     const canEdit=r==='admin'||r==='sales';
     return m+(canEdit?`<div class="card"><b>بيع جديد</b>
-      <div class="row"><select id="dp" style="flex:1"><option value="">المشروع</option>${projOpts()}</select>
+      <div class="row"><select id="dp" style="flex:1"><option value="">المشروع</option>${projSelectOpts()}</select>
       <select id="dc" style="flex:1"><option value="">— بدون —</option>${(D.clients||[]).map(c=>`<option value="${c.id}">${e(c.name)}</option>`).join('')}</select></div>
       <div class="row"><input id="du" placeholder="الوحدة" style="flex:1"><input id="dpr" type="number" placeholder="السعر" style="flex:1"><input id="dpa" type="number" placeholder="المدفوع" style="flex:1"></div>
       <select id="db"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
