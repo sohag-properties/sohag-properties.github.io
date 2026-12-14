@@ -606,7 +606,7 @@ body.dark .askcf-t{color:#e9ecf7}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0620Z-stage-notifperm">
+<meta name="aman-build" content="20261214T0640Z-stage-notifmsg">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3316,7 +3316,7 @@ function notifSendPage(r){
     <label>لمين؟</label><select id="ntk" onchange="ntChange()">
       ${roleOpts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
     </select>
-    <button onclick="sendNotif()">إرسال</button>
+    <button id="ntsend" onclick="sendNotif()">إرسال</button>
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
   </div>`;
 }
@@ -3370,10 +3370,18 @@ async function sendNotif(){
   const t=val('nt'), b=val('nbd');
   if(!t){ flash('اكتب عنوان الإشعار',true); return; }
   const role = (v==='all'||v==='broker'||v==='sales')?v:null;
-  const uid=null;
   if(!role){ flash('اختار مين هيوصله الإشعار',true); return; }
-  const r=await call('aman_crm_notif_send',{p_title:t,p_body:b||null,p_role:role,p_user:uid},'تم إرسال الإشعار');
-  if(r) go('notifs');
+  const btn=document.querySelector('#ntsend'); if(btn){ btn.disabled=true; btn.textContent='جاري الإرسال…'; }
+  try{
+    await api('aman_crm_notif_send',{p_token:tok,p_title:t,p_body:b||null,p_role:role,p_user:null});
+    await refresh();
+    go('notifs');
+    msg='تم إرسال الإشعار'; msgErr=false; render();
+    setTimeout(function(){ if(msg==='تم إرسال الإشعار'){ msg=''; render(); } },7000);
+  }catch(err){
+    msg=err&&err.message?err.message:'الإرسال ما تمّش. حاول تاني.'; msgErr=true; render();
+    setTimeout(function(){ if(msgErr){ msg=''; render(); } },9000);
+  }
 }
 async function markNotif(id){
   const n=((NB&&NB.items)||[]).find(x=>x.id===id);
