@@ -6379,4 +6379,124 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 })();
 
 </script>
+<div id="tierModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm items-center justify-center z-[2147483000] p-3 hidden" dir="rtl">
+  <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-black text-navy-900"><i class="fa-solid fa-crown text-gold-600"></i> تصنيفات العملاء (VIP / بلاتينيوم / ذهبي)</h3>
+      <button type="button" onclick="tierClose()" class="bg-slate-200 text-slate-700 text-xs font-black px-3 py-1.5 rounded-xl cursor-pointer">إغلاق ✕</button>
+    </div>
+    <div id="tierGate" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+      <div class="text-xs font-black text-amber-950">الشاشة دي بتشتغل بحسابك في القسم الذهبي. سجّل دخولك مرة واحدة.</div>
+      <input id="tierUser" placeholder="اسم المستخدم (رقم الموبايل)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      <input id="tierPass" type="password" placeholder="كلمة السر" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      <button type="button" onclick="tierLogin()" class="bg-navy-900 text-white text-sm font-black px-4 py-2 rounded-xl cursor-pointer">دخول</button>
+      <div id="tierErr" class="text-xs font-black text-red-700 hidden"></div>
+    </div>
+    <div id="tierBody" class="space-y-3 hidden">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <div class="text-xs font-black text-navy-900">إضافة / تعديل عميل</div>
+        <input type="hidden" id="tierId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="tierName" placeholder="اسم العميل" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <input id="tierPhone" placeholder="رقم الموبايل" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <select id="tierTier" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="vip">VIP</option>
+            <option value="platinum">بلاتينيوم</option>
+            <option value="gold">ذهبي</option>
+          </select>
+          <input id="tierMoney" placeholder="الملاءة المالية / ملاحظة مالية" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <textarea id="tierNotes" placeholder="ملاحظات" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="tierSave()" class="bg-emerald-600 text-white text-sm font-black px-4 py-2 rounded-xl cursor-pointer"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+          <button type="button" onclick="tierReset()" class="bg-slate-200 text-slate-800 text-sm font-black px-4 py-2 rounded-xl cursor-pointer">جديد</button>
+        </div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <div class="text-xs font-black text-navy-900">استيراد دفعة واحدة (كل سطر: الاسم | الموبايل | التصنيف | الملاءة | ملاحظات)</div>
+        <textarea id="tierImportBox" rows="3" placeholder="محمد علي | 01000000000 | vip | 5 مليون | عميل كبير" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        <button type="button" onclick="tierImport()" class="bg-sky-700 text-white text-sm font-black px-4 py-2 rounded-xl cursor-pointer"><i class="fa-solid fa-file-import"></i> استيراد</button>
+      </div>
+      <div class="text-xs font-black text-navy-900">القايمة (<span id="tierCount">0</span>)</div>
+      <div id="tierList" class="space-y-2"></div>
+      <div id="tierMsg" class="text-xs font-black text-emerald-700 hidden"></div>
+    </div>
+  </div>
+</div>
+<script>/* v512 — تصنيفات العملاء: واجهة فوق دوال السيرفر الجاهزة (prem_tiers_list/save/del/import).
+   الشاشة متاحة بباراميتر ?tiers=1 لحد ما المالك يوافق على ظهورها. */
+(function(){
+  function $(id){return document.getElementById(id)}
+  function tok(){ try{ return sessionStorage.getItem('prem_tok')||''; }catch(e){ return ''; } }
+  function msg(t,bad){ var m=$('tierMsg'); if(!m)return; m.textContent=t; m.className='text-xs font-black '+(bad?'text-red-700':'text-emerald-700'); }
+  function rpc(fn,args){ return fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:cloudHeaders({},null),body:JSON.stringify(args)}).then(function(r){ return r.json(); }); }
+  window.tierClose=function(){ var m=$('tierModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); } };
+  window.tierOpen=function(){
+    var m=$('tierModal'); if(!m) return;
+    m.classList.remove('hidden'); m.classList.add('flex');
+    var has=!!tok();
+    $('tierGate').classList.toggle('hidden',has);
+    $('tierBody').classList.toggle('hidden',!has);
+    if(has) tierLoad();
+  };
+  window.tierLogin=function(){
+    var u=($('tierUser')||{}).value||'', p=($('tierPass')||{}).value||'';
+    if(!u||!p){ var e=$('tierErr'); e.textContent='اكتب اسم المستخدم وكلمة السر'; e.classList.remove('hidden'); return; }
+    rpc('prem_login_v2',{p_username:u,p_password:p,p_device:'panel'}).then(function(r){
+      var t=(r&&(r.token||r.p_token))||'';
+      if(!t){ var e2=$('tierErr'); e2.textContent=(r&&(r.error||r.message))||'بيانات الدخول غير صحيحة'; e2.classList.remove('hidden'); return; }
+      try{ sessionStorage.setItem('prem_tok',t); }catch(_){}
+      $('tierGate').classList.add('hidden'); $('tierBody').classList.remove('hidden'); tierLoad();
+    }).catch(function(){ var e3=$('tierErr'); e3.textContent='تعذر الاتصال'; e3.classList.remove('hidden'); });
+  };
+  window.tierLoad=function(){
+    rpc('prem_tiers_list',{p_token:tok()}).then(function(r){
+      var rows=Array.isArray(r)?r:(r&&(r.rows||r.items))||[];
+      var box=$('tierList'); if(!box) return;
+      $('tierCount').textContent=rows.length;
+      if(!rows.length){ box.innerHTML='<div class="text-xs text-slate-500 p-3 bg-white rounded-xl border border-slate-200">مفيش عملاء مصنّفين لسه</div>'; return; }
+      box.innerHTML=rows.map(function(x){
+        var t=(x.tier||'').toLowerCase();
+        var lab=t==='vip'?'VIP':(t==='platinum'?'بلاتينيوم':'ذهبي');
+        var col=t==='vip'?'bg-purple-700':(t==='platinum'?'bg-sky-700':'bg-yellow-600');
+        return '<div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2">'
+          +'<div class="min-w-0"><div class="text-sm font-black text-navy-900">'+esc(x.name||'')+' <span class="text-[10px] text-white '+col+' px-2 py-0.5 rounded-lg mr-1">'+lab+'</span></div>'
+          +'<div class="text-xs text-slate-600 mt-0.5">'+esc(x.phone||'')+(x.money_note?' • '+esc(x.money_note):'')+'</div>'
+          +(x.notes?'<div class="text-[11px] text-slate-500 mt-1">'+esc(x.notes)+'</div>':'')+'</div>'
+          +'<div class="flex gap-1 shrink-0"><button type="button" onclick=\'tierEdit('+JSON.stringify(x).replace(/'/g,"&apos;")+')\' class="bg-slate-200 text-slate-800 text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">تعديل</button>'
+          +'<button type="button" onclick="tierDel('+(x.id||0)+')" class="bg-red-600 text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">حذف</button></div>'
+          +'</div>';
+      }).join('');
+    });
+  };
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  window.tierReset=function(){ ['tierId','tierName','tierPhone','tierMoney','tierNotes'].forEach(function(i){ var e=$(i); if(e) e.value=''; }); var s=$('tierTier'); if(s) s.value='vip'; };
+  window.tierEdit=function(x){ if(typeof x==='string'){ try{ x=JSON.parse(x); }catch(e){ return; } } $('tierId').value=x.id||''; $('tierName').value=x.name||''; $('tierPhone').value=x.phone||''; $('tierTier').value=(x.tier||'vip').toLowerCase(); $('tierMoney').value=x.money_note||''; $('tierNotes').value=x.notes||''; };
+  window.tierSave=function(){
+    var id=$('tierId').value, name=$('tierName').value.trim();
+    if(!name){ msg('اكتب اسم العميل',true); return; }
+    rpc('prem_tier_save',{p_token:tok(),p_id:id?Number(id):null,p_name:name,p_phone:$('tierPhone').value.trim(),p_tier:$('tierTier').value,p_money_note:$('tierMoney').value.trim(),p_notes:$('tierNotes').value.trim()})
+      .then(function(r){ if(r&&r.ok===false){ msg((r&&r.error)||'فشل الحفظ',true); } else { msg('تم الحفظ'); tierReset(); tierLoad(); } })
+      .catch(function(){ msg('تعذر الاتصال',true); });
+  };
+  window.tierDel=function(id){
+    if(!confirm('حذف التصنيف؟')) return;
+    rpc('prem_tier_del',{p_token:tok(),p_id:Number(id)}).then(function(r){ if(r&&r.ok===false){ msg((r&&r.error)||'فشل الحذف',true); } else { msg('اتحذف'); tierLoad(); } });
+  };
+  window.tierImport=function(){
+    var raw=($('tierImportBox')||{}).value||''; if(!raw.trim()){ msg('الصق سطور الأول',true); return; }
+    var rows=raw.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+      var p=l.split('|').map(function(x){return x.trim()});
+      return {name:p[0]||'',phone:p[1]||'',tier:(p[2]||'gold').toLowerCase(),money_note:p[3]||'',notes:p[4]||''};
+    });
+    rpc('prem_tiers_import',{p_token:tok(),p_rows:rows}).then(function(r){ if(r&&r.ok===false){ msg((r&&r.error)||'فشل الاستيراد',true); } else { msg('تم استيراد '+rows.length+' صف'); $('tierImportBox').value=''; tierLoad(); } });
+  };
+  window.addEventListener('load',function(){
+    if(!/[?&]tiers=1\b/.test(location.search)) return;
+    var b=document.createElement('button'); b.type='button'; b.textContent='تصنيفات العملاء';
+    b.className='fixed bottom-4 left-4 z-[2147482000] bg-purple-700 text-white text-xs font-black px-4 py-3 rounded-2xl shadow-2xl cursor-pointer';
+    b.onclick=function(){ tierOpen(); };
+    document.body.appendChild(b);
+  });
+})();</script>
 </body></html>
