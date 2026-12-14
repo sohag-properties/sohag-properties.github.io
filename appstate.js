@@ -38,7 +38,7 @@
     var tries=0;
     (function go(){
       tries++;
-      var ready=(document.querySelectorAll('#propertiesList > *').length>0) || tries>14;
+      var ready=(document.querySelectorAll('#propertiesGrid > *').length>0) || tries>14;
       if(!ready){ setTimeout(go,150); return; }
       try{
         if(typeof switchTab==='function' && s.t){ switchTab(s.t); }
