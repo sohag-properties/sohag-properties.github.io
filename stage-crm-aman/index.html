@@ -622,7 +622,7 @@ body.dark .ithumb{border-color:#27304f;background:#1b2340}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0905Z-stage-deviceimg">
+<meta name="aman-build" content="20261214T0915Z-stage-deviceimg2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -798,7 +798,10 @@ function imgPick(key,input){
   const S=imgState(key), files=[].slice.call(input.files||[]);
   try{ input.value=''; }catch(_e){}
   S.err='';
+  const sig=function(f){ return f.name+'|'+f.size+'|'+(f.lastModified||0); };
+  const have={}; S.pending.forEach(function(f){ have[sig(f)]=1; });
   for(const f of files){
+    if(have[sig(f)]) continue; have[sig(f)]=1;
     if(!/^image\//.test(f.type)){ S.err='الملف لازم يكون صورة'; continue; }
     if(f.size>25*1024*1024){ S.err='الصورة أكبر من ٢٥ ميجا'; continue; }
     if(S.stored.length+S.pending.length>=12){ S.err='الحد الأقصى ١٢ صورة'; break; }
