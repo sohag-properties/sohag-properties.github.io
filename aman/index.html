@@ -688,11 +688,11 @@ body.dark .ampG input{background:#0f1730;color:#e9ecf7;border-color:#27304f}
 body.dark .ampHd{color:#9aa3bf}
 @media (prefers-reduced-motion: reduce){.ampCard,.ampBack{transition:none}}
 
-.scT table{min-width:0}.scT table th,.scT table td{white-space:normal;word-break:break-word;padding:6px 4px}</style>
+.scT table{min-width:0}.scT table th,.scT table td{white-space:normal;overflow-wrap:anywhere;word-break:normal;text-overflow:clip;padding:6px 3px;font-size:11px}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1340Z-live">
+<meta name="aman-build" content="20261214T1355Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1263,12 +1263,12 @@ function salesCardPage(r){
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
       '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
-    (cl.length?'<div class="tw scT"><table style="font-size:11px;table-layout:fixed;width:100%;min-width:0"><colgroup><col style="width:29%"><col style="width:25%"><col style="width:16%"><col style="width:15%"><col style="width:15%"></colgroup><tr><th>العميل</th><th>التليفون</th><th>الحالة / الجدية</th><th>المشروع</th><th>التواصل</th></tr>'+
+    (cl.length?'<div class="tw scT"><table style="font-size:11px;table-layout:fixed;width:100%;min-width:0"><colgroup><col style="width:31%"><col style="width:25%"><col style="width:14%"><col style="width:13%"><col style="width:17%"></colgroup><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>التواصل</th></tr>'+
       cl.map(function(x){return '<tr onclick="scClientOpen('+x.id+')" style="cursor:pointer">'
         +'<td><b>'+e(x.name||'')+' ›</b>'+(x.has_account?'<div class="muted" style="font-size:10px">ليه حساب</div>':'')+'</td>'
         +'<td style="font-size:11px">'+e(x.phone||'—')+'</td>'
-        +'<td style="font-size:11px">'+e(CSTLAB[x.status]||x.status||'—')+(x.seriousness?'<div class="muted">'+e(LEVEL[x.seriousness]||x.seriousness)+'</div>':'')+'</td>'
-        +'<td style="font-size:11px">'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td>'
+        +'<td style="font-size:11px">'+e(CSTLAB[x.status]||x.status||'—')+'</td>'
+        +'<td style="font-size:11px">'+e(x.seriousness?(LEVEL[x.seriousness]||x.seriousness):'—')+'</td>'
         +'<td style="font-size:11px"><b>'+num(x.contacts||0)+'</b>'+(x.last_contact?'<div class="muted" style="font-size:10px">'+e(String(x.last_contact).slice(5))+'</div>':'<div class="muted" style="font-size:10px">مفيش</div>')+'</td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
     (c.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(c.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')+
