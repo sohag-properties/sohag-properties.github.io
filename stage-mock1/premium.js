@@ -151,25 +151,22 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   /* v359: وصف المنطقة (s) بقى بيتجاب عند الطلب — نص واحد صغير بدل ما يتحمّل مع كل الـ٨١٩ منطقة */
   window.pmZoneDetail = function (nm) {
     var k = 'pmZD_' + nm;
-    /* v500 (١٥ ديسمبر ٢٠٢٦): الكاش كان ٢٤ ساعة ومش بيتحقق من إصدار الخريطة — أي تصحيح مكانش بيبان
-       لنفس اليوم. بقى ساعة واحدة + لازم إصدار الخريطة اللي اتخزن معاه يطابق الحالي. */
-    try { var c0 = JSON.parse(localStorage.getItem(k) || 'null');
-      if (c0 && c0.d && (Date.now() - (c0.t || 0)) < 36e5 && (!c0.v || !window.pmMapV || c0.v === window.pmMapV)) return Promise.resolve(c0.d); } catch (e0) { }
-    return rpcR('prem_zone_detail_stage', { p_token: tok, p_name: nm }, 20000, 2).then(function (D) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v: window.pmMapV || '', d: D })); } catch (e1) { } return D; });
+    try { var c0 = JSON.parse(localStorage.getItem(k) || 'null'); if (c0 && c0.d && (Date.now() - (c0.t || 0)) < 864e5) return Promise.resolve(c0.d); } catch (e0) { }
+    return rpcR('prem_zone_detail_stage', { p_token: tok, p_name: nm }, 20000, 2).then(function (D) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: D })); } catch (e1) { } return D; });
   };
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
     /* v387: كاش الجلسة — نفس الحمولة الخفيفة مش بتتطلب تاني في نفس التاب (٥ دقايق) */
     var _src = null;
     /* v390: الكاش بيرجّع الحمولة الخام وتمر بنفس التحويل — v387 كان بيرجّعها خام للكولر فبيقع بـ«تعذّر تحميل بيانات المناطق» */
-    try { var _sc = JSON.parse(sessionStorage.getItem('pmZL_s') || 'null'); if (_sc && _sc.d && (Date.now() - (_sc.t || 0)) < 60000) _src = Promise.resolve(_sc.d); /* v500: ٥ دقايق → دقيقة */ } catch (e0) { }
+    try { var _sc = JSON.parse(sessionStorage.getItem('pmZL_s') || 'null'); if (_sc && _sc.d && (Date.now() - (_sc.t || 0)) < 300000) _src = Promise.resolve(_sc.d); } catch (e0) { }
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
     window.__pmZL = (_src || rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).then(function (D) { try { var _p = JSON.stringify({ t: Date.now(), d: D }); if (_p.length < 300000) sessionStorage.setItem('pmZL_s', _p); } catch (e9) { } return D; }).catch(function (e0) {
       /* v357: مهلة ١٠ ثواني كانت بتقطع حمولة المناطق على الوصلات البطيئة — بنرجع للنسخة المخزنة لو النداء فشل */
-      try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d && (Date.now() - (_c0.t || 0)) < 216e5) return _c0.d; } catch (e9) { } /* v500: نسخة الطوارئ بقت ٦ ساعات بدل بلا نهاية */
+      try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d) return _c0.d; } catch (e9) { }
       throw e0;
     })).then(function (D) {
-      try { var _zl = JSON.stringify({ t: Date.now(), v: (D && D.v) || '', d: D }); if (_zl.length < 400000) localStorage.setItem('pmZL_c1', _zl); else localStorage.removeItem('pmZL_c1'); } catch (e8) { } /* v364: سقف صريح ٤٠٠ ألف حرف لكاش المناطق — فوق كده بنمسحه بدل ما ياكل مساحة */
+      try { var _zl = JSON.stringify({ t: Date.now(), d: D }); if (_zl.length < 400000) localStorage.setItem('pmZL_c1', _zl); else localStorage.removeItem('pmZL_c1'); } catch (e8) { } /* v364: سقف صريح ٤٠٠ ألف حرف لكاش المناطق — فوق كده بنمسحه بدل ما ياكل مساحة */
       var HN = (D && D.h) || {};
       /* v359: الحمولة بقت ٤ خانات [n,a,u,m] بدل ٥ — بنقبل الشكلين عشان النشر ما يقطعش حاجة في أي ترتيب */
       /* v473: شكل الصف بيختلف بين اللايف (٤ خانات: الاسم، الوصف، المساحة، الاستخدام)
@@ -554,7 +551,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       var C = window.__pmCad; if (!C) return null;
       /* v254: الإحداثيات المضبوطة من فهرس الشرائح (x,y بالكاد) — أدق من الحساب الأفيني */
       var _k0 = (window.pmCadZoneKey ? window.pmCadZoneKey(zoneName) : zoneName) + '|' + String(num);
-      var _pp = (C.pt && C.pt[_k0]) || null; /* v500: ممنوع fallback لمنطقة تانية */
+      var _pp = (C.pt && C.pt[_k0]) || window.pmCadNearest(num);
       if (_pp && typeof cad2lat === 'function') {
         var _la = cad2lat(_pp[0], _pp[1]), _lo = cad2lon(_pp[0], _pp[1]);
         if (isFinite(_la) && isFinite(_lo)) return { lat: _la, lon: _lo };
@@ -617,13 +614,24 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   window.pmCadZoneKey = function (zoneName) {
     var C = window.__pmCad; if (!C) return zoneName;
     if (C.z[zoneName]) return zoneName;
-    /* v500 (١٥ ديسمبر ٢٠٢٦): مطابقة بالاسم بالظبط بعد التطبيع — شيلنا مطابقة «الكلمات المميزة»
-       لأنها كانت بترجّع منطقة تانية: «منازل اجتماعي ٢» و«منازل اجتماعي ٣» و«منازل اجتماعي أول»
-       كلهم نفس الكلمات بعد ما الرقم بيتشال في فلتر الطول، فكان ممكن يختار أي واحدة فيهم.
-       مفيش مطابقة → null، والبحث يقول «مفيش» بدل ما يرسم من منطقة غلط. */
+    /* ٩ ديسمبر: السجلات المعلَّمة «سجل قديم غير مربوط» مش بتتطابق — عشان الكارت ما يوريش أرقام السجل القديم */
+    var _isOld = function (z) { return /سجل قديم غير مربوط/.test(z); };
+    /* ١) مطابقة بالتطبيع الكامل */
     var nk = window.pmNormZone(zoneName);
-    var byNorm = Object.keys(C.z).filter(function (z) { return window.pmNormZone(z) === nk; })[0];
-    return byNorm || null;
+    var byNorm = Object.keys(C.z).filter(function (z) { return !_isOld(z) && window.pmNormZone(z) === nk; })[0];
+    if (byNorm) return byNorm;
+    /* ٢) مطابقة بالكلمات المميزة */
+    var toks = String(zoneName || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2 && !PM_GENERIC_W[w]; });
+    if (!toks.length) return zoneName;
+    var best = null, bs = 0;
+    Object.keys(C.z).forEach(function (z) {
+      if (_isOld(z)) return;
+      var hit = toks.every(function (w) { return z.indexOf(w) >= 0; });
+      if (!hit) return;
+      var sc = toks.reduce(function (a, w) { return a + w.length; }, 0);
+      if (sc > bs) { bs = sc; best = z; }
+    });
+    return best || zoneName;
   };
   /* v255 stage (قرار ٧ ديسمبر): مجاورة ٣٦ في cl_all مرسومة بمضلعات مجاورة ٢٨ (١٨٩ من ٢٢٢ متطابقة)
      — البحث برقم جواها بيدي إجابة غلط بثقة، فبنوقفه لحد ما الهندسة تتصلح */
@@ -639,10 +647,10 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       var key = window.pmCadZoneKey(zoneName);
       var zoneInCad = !!(C.z[key] && C.z[key].length);
       var zs = C.n[String(num)] || [];
-      var _pt = (C.pt && C.pt[key + '|' + String(num)]) || null, _free = false;
-      /* v500 (١٥ ديسمبر ٢٠٢٦): ممنوع نقطة من منطقة تانية — الرقم لو مش في المنطقة بنقول «مفيش»،
-         مش بنجيب أقرب رقم في المدينة ونرسمه (ده اللي كان بيرسم قطعة ٤٠ من العائلي الأول). */
-      if (!zs.length) return { inZone: false, zones: [], key: key, zoneInCad: zoneInCad, pt: null, free: _free };
+      var _nr = window.pmCadNearest(num), _pt = (C.pt && C.pt[key + '|' + String(num)]) || null, _free = !!(_nr && !_nr[2]);
+      /* v254: الرقم موجود في كذا منطقة — نحكم بالموقع الأقرب للي المستخدم شايفه */
+      if (!_pt && _nr && _nr[2]) { _pt = _nr; if (zs.indexOf(_nr[2]) < 0) zs = [_nr[2]].concat(zs); }
+      if (!zs.length) return { inZone: false, zones: [], key: key, zoneInCad: zoneInCad, pt: window.pmCadNearest(num), free: _free };
       var toks = String(key || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
       function score(z) { var sc = 0; toks.forEach(function (w) { if (z.indexOf(w) >= 0) sc += 10; }); return sc - z.length / 100; }
       /* v254: ترتيب المناطق اللي فيها الرقم بالأقرب للي المستخدم شايفه (كان بالكلمات المشتركة بس) */
@@ -650,7 +658,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       try { if (typeof v !== 'undefined' && v) { _vc = (isFinite(v.lat) && isFinite(v.lon)) ? geo2cad(v.lon, v.lat) : geo2cad(lon0 + v.x / kx, lat0 - v.y / ky); } } catch (e0) { }
       function zdist(z) { var l = (C.apt && C.apt[String(num)]) || [], bd = 1e18; if (!_vc) return 0; for (var i = 0; i < l.length; i++) { if (l[i][2] !== z) continue; var dd = (l[i][0] - _vc[0]) * (l[i][0] - _vc[0]) + (l[i][1] - _vc[1]) * (l[i][1] - _vc[1]); if (dd < bd) bd = dd; } return bd; }
       var sorted = zs.slice().sort(function (a, b) { var d1 = zdist(a), d2 = zdist(b); if (d1 !== d2) return d1 - d2; return score(b) - score(a); });
-      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key, zoneInCad: zoneInCad, pt: (zs.indexOf(key) >= 0 ? _pt : null), free: _free };
+      return { inZone: zs.indexOf(key) >= 0, zones: sorted, key: key, zoneInCad: zoneInCad, pt: _pt || window.pmCadNearest(num), free: _free };
     });
   };
   window.pmMapPreview = function (ZO) {
