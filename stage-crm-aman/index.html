@@ -857,7 +857,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0056Z-stage-ui16">
+<meta name="aman-build" content="20261215T0101Z-stage-ui17">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1697,7 +1697,9 @@ function dropClose(){ const was=document.body.classList.contains('dropopen'); do
 try{ window.addEventListener('resize',function(){ if(document.body.classList.contains('dropopen')) menuLayout(); }); }catch(e){}
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
 function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
-try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); visualViewport.addEventListener('scroll',setVVH);} }catch(e){}
+function setVVH(){ try{ const h=Math.round((window.visualViewport&&window.visualViewport.height)||window.innerHeight); if(h===LASTVVH) return; LASTVVH=h; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
+let LASTVVH=0;
+try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); } }catch(e){}
 document.addEventListener('focusin',function(ev){ try{ if(ev.target&&ev.target.matches&&ev.target.matches('input,textarea,select')) setTimeout(function(){ ev.target.scrollIntoView({block:'center'}); },350); }catch(e){} });
 
 function visitSid(){ try{ let v=localStorage.getItem('aman_sid'); if(!v){ v='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('aman_sid',v); } return v; }catch(e){ return 'v'+Math.random().toString(36).slice(2); } }
@@ -3158,10 +3160,14 @@ function clientsDbList(){
     const act='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+waBtn(n,c.id)
       +(cdbCanEdit(c)?'<button class="alt sm" onclick="cdbEditOpen('+c.id+')">تعديل</button>':'')+'</div>'
       +(n?'':'<div class="muted" style="font-size:11px;margin-top:2px">'+e(pp.note)+'</div>');
-    return '<tr>'
-      +'<td data-l="العميل"><b>'+e(c.name||'—')+'</b>'+(c.profession?'<div class="muted" style="font-size:11px">'+e(c.profession)+'</div>':'')
-        +(String(c.owns_note||'').trim()?'<div style="font-size:11px;margin-top:2px"><span class="muted">عارض للبيع:</span> '+e(c.owns_note)+'</div>':'')
-        +(String(c.request_note||'').trim()?'<div style="font-size:11px;margin-top:1px"><span class="muted">طلب العميل:</span> '+e(c.request_note)+'</div>':'')+'</td>'
+    const nm=String(c.name||'').trim();
+    const head='<div class="cdb-h"><b class="cdb-nm">'+(nm?e(nm):('<span class="cdb-noname">بدون اسم'+(c.phone?(' — '+e(c.phone)):'')+'</span>'))+'</b>'
+      +(c.profession?'<span class="cdb-prof">'+e(c.profession)+'</span>':'')
+      +(nm?'':'<span class="tag r">الاسم ناقص في البيانات</span>')+'</div>';
+    const req=(String(c.request_note||'').trim()?('<div class="cdb-req"><span class="cdb-rl">مطلوب</span><span class="cdb-rv">'+e(c.request_note)+'</span></div>'):'');
+    const own=(String(c.owns_note||'').trim()?('<div class="cdb-own"><span class="cdb-rl">عارض للبيع</span><span class="cdb-rv">'+e(c.owns_note)+'</span></div>'):'');
+    return '<tr'+(CDBFILTER==='needs'?' class="cdb-needs"':'')+'>'
+      +'<td data-l="العميل">'+head+own+req+'</td>'
       +'<td data-l="التليفون" dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
       +'<td data-l="الحالة">'+e(st)+'</td>'
       +'<td data-l="الجدية">'+(c.seriousness?'<span class="tag '+(c.seriousness==='serious'?'':'w')+'">'+e(LEVEL[c.seriousness]||c.seriousness)+'</span>':'—')+'</td>'
@@ -3219,11 +3225,14 @@ async function cdbSave(id){
 }
 function cdbFit(){
   try{
-    const h=(window.visualViewport?window.visualViewport.height:window.innerHeight);
-    document.documentElement.style.setProperty('--vvh', Math.round(h)+'px');
+    const h=Math.round(window.visualViewport?window.visualViewport.height:window.innerHeight);
+    if(h===LASTVVH) return;
+    LASTVVH=h;
+    document.documentElement.style.setProperty('--vvh', h+'px');
   }catch(e){}
 }
-try{ if(window.visualViewport){ window.visualViewport.addEventListener('resize',cdbFit); window.visualViewport.addEventListener('scroll',cdbFit); } window.addEventListener('resize',cdbFit); }catch(e){}
+/* ui17: مفيش أي شغل على scroll — كان بيكتب متغيّر CSS في الجذر مع كل حدث تمرير ويعيد حساب التنسيق للصفحة كلها */
+try{ if(window.visualViewport){ window.visualViewport.addEventListener('resize',cdbFit); } window.addEventListener('resize',cdbFit); }catch(e){}
 const CDB_STYLE='<style>'
  +'#cdbBar{position:sticky;top:0;z-index:7;background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-radius);box-shadow:var(--am-shadow-1);padding:8px;display:flex;gap:6px;align-items:center;margin-bottom:8px}'
  +'#cdbBar input,#cdbBar select{margin:0;height:40px;background:var(--am-surface);color:var(--am-ink);border:1px solid var(--am-line-strong);border-radius:var(--am-radius-sm);padding:0 12px;font-size:13.5px;box-shadow:none}'
@@ -3243,7 +3252,23 @@ const CDB_STYLE='<style>'
  +'#cdbList td:first-child{font-size:16px;padding-bottom:6px}'
  +'#cdbList td:first-child::before{content:""}'
  +'#cdbList td[data-l="الجدية"],#cdbList td[data-l="المشروع"]{display:none}'
- +'}'
+ +'#cdbList td:first-child{display:block!important;padding-bottom:8px}'
+ +'#cdbList .cdb-h{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--am-line-strong);background:var(--am-surface-2);border-radius:var(--am-radius-sm);padding:8px 10px;margin:0 0 6px}'
+ +'#cdbList tr.cdb-needs{background:var(--am-surface)!important;border:1px solid var(--am-accent)!important;box-shadow:0 2px 12px rgba(215,159,20,.14)!important}'
+ +'#cdbList tr.cdb-needs .cdb-h{background:var(--am-primary);border-color:var(--am-accent)}'
+ +'#cdbList tr.cdb-needs .cdb-nm{color:var(--am-primary-ink)}'
+ +'#cdbList tr.cdb-needs .cdb-prof{color:rgba(255,255,255,.78)}'
+ +'}' +'.cdb-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--am-line-strong);background:var(--am-surface-2);border-radius:var(--am-radius-sm);padding:8px 10px}'
+ +'.cdb-nm{font-size:16px;font-weight:800;color:var(--am-ink);line-height:1.3}'
+ +'.cdb-noname{color:var(--am-danger-ink)}'
+ +'.cdb-prof{font-size:11.5px;color:var(--am-muted);font-weight:600}'
+ +'.cdb-req,.cdb-own{display:flex;gap:6px;align-items:flex-start;margin-top:6px;padding:6px 8px;border-radius:8px}'
+ +'.cdb-req{background:var(--am-primary-soft);border-inline-end:3px solid var(--am-accent)}'
+ +'.cdb-own{background:var(--am-neutral-bg);border-inline-end:3px solid var(--am-neutral-line)}'
+ +'.cdb-rl{font-size:11px;font-weight:800;color:var(--am-muted);flex:none;padding-top:1px}'
+ +'.cdb-rv{font-size:13px;color:var(--am-ink);line-height:1.5;font-weight:600}'
+ +'body.dark .cdb-req{background:var(--am-primary-soft)}'
+ +'body.dark .cdb-own{background:var(--am-surface-3)}'
  +'</style>';
 /* ===== كارت العملاء الواحد (ui16) — كل حاجة تخص العميل في مكان واحد ===== */
 let CHTAB='list';
