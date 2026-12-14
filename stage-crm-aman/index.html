@@ -606,7 +606,7 @@ body.dark .askcf-t{color:#e9ecf7}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0640Z-stage-notifmsg">
+<meta name="aman-build" content="20261214T0700Z-stage-brokerkind">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3444,15 +3444,12 @@ function brokersPage(r){
   const kindTag=b=>b.is_registered===false?'<span class="tag w">بروكر غير مسجل</span>':'<span class="tag">بروكر مسجل</span>';
   const stTag=b=>b.is_registered===false?'<span class="muted">—</span>':(b.status==='approved'?'<span class="tag">مفعّل</span>':b.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>');
   const form=`<div class="card"><b id="bf">إضافة بروكر</b>
-    ${adm?`<label>نوع البروكر</label><select id="bk" onchange="brkKind()">
-      <option value="1">بروكر تسجيل التطبيق</option>
-      <option value="0">بروكر تسجيل الشركة</option></select>`
-    :`<div class="muted" style="margin-bottom:8px">انت بتسجل «بروكر تسجيل الشركة». بروكر تسجيل التطبيق بيسجل نفسه بنفسه.</div><input type="hidden" id="bk" value="0">`}
+    <div class="muted" style="margin-bottom:8px">الإضافة هنا لـ«بروكر تسجيل الشركة» بس. بروكر تسجيل التطبيق بينزل لوحده من تسجيل العملاء في التطبيق.</div><input type="hidden" id="bk" value="0">
     <label>اسم البروكر</label><input id="bn" oninput="nameCheck('bn','bnw')">
     <div id="bnw" class="muted" style="margin:-6px 0 8px"></div>
     <label>اسم المكتب (اختياري)</label><input id="bo">
     <label>رقم التليفون</label><input id="bp">
-    <div id="blogin"${adm?'':' style="display:none"'}>
+    <div id="blogin" style="display:none">
       <label>اسم المستخدم</label><input id="bu">
       <label>كلمة المرور</label><input id="bw" type="password">
     </div>
