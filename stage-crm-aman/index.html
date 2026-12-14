@@ -526,7 +526,7 @@ body.dark .hubtitle svg{stroke:#e9ecf7}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0310Z-stage-clients">
+<meta name="aman-build" content="20261214T0315Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1239,7 +1239,7 @@ const HUBS=[
  {k:'projects',t:'المشاريع والوحدات',ic:'projects',v:['projects','units','unitassign','opps']},
  {k:'resell',t:'الريسيل',ic:'resell',v:['resell','reselladm']},
  {k:'team',t:'الفريق',ic:'staffhub',v:['staff','staffhub','att','myatt','latedec','attmon','devices','brokers','users','team','deals','staffday']},
- {k:'money',t:'المالية',ic:'finhub',v:['acc','accsales','accpay','accpayroll','accaudit','accdec','finance','stats','daily']},
+ {k:'money',t:'المالية',ic:'finhub',v:['finhub','acc','accsales','accpay','accpayroll','accaudit','accdec','finance','stats','daily']},
  {k:'publish',t:'النشر والأقسام',ic:'publisher',v:['publisher','gmsections']},
  {k:'contact',t:'التواصل',ic:'notifs',v:['notifs','chat','assist']}
 ];
@@ -1258,7 +1258,8 @@ function hubCards(){
     return '<button class="hubcard" onclick="go(\'hub_'+h.k+'\')">'+(ICONS[h.ic]||ICONS.dash)
       +'<b>'+e(h.t)+'</b><span class="cnt">'+num(items.length)+' بند</span></button>';
   }).join('');
-  return '<div class="hubgrid">'+out+'</div>';
+  var home=(navListFor().some(function(x){return x[1]==='dash';}))?'<button class="hubcard home" onclick="go(\'dash\')">'+(ICONS.dash||'')+'<b>لوحة التحكم</b><span class="cnt">الرئيسية</span></button>':'';
+  return '<div class="hubgrid">'+home+out+'</div>';
 }
 function hubPage(k){
   var h=null; for(var i=0;i<HUBS.length;i++){ if(HUBS[i].k===k) h=HUBS[i]; }
