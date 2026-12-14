@@ -495,7 +495,7 @@ body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#24
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0225Z-stage-clients">
+<meta name="aman-build" content="20261214T0240Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1412,7 +1412,7 @@ function oppsPage(r){
   const form=O.can_edit?`<div class="card"><b id="opf">إضافة فرصة استثمارية</b><input type="hidden" id="oid" value="">
    <label>العنوان</label><input id="ot">
    <label>القسم</label><select id="ok">${secOpts()}</select>
-   <label>المشروع (اختياري)</label><select id="opr" onchange="projPick('opr')"><option value="">بدون مشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('opr'):''}
+   <label>المشروع (اختياري)</label><select id="opr" onchange="projPick('opr')"><option value="">— بدون —</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('opr'):''}
    <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
    <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
    <label>تفاصيل</label><textarea id="on" rows="2"></textarea>
@@ -1556,7 +1556,7 @@ function resellPage(p){
   const wa=waNum(p.whatsapp);
   const form=(RSFORM&&canAdd)?`<div class="card"><b>أضف بيع (ريسيل)</b>
     <div class="muted" style="margin-bottom:8px">لو عندك محل تجاري أو وحدة سكنية وعايز تعرضها للبيع. الطلب بيتعرض على الشركة الأول، وبعد الموافقة بيظهر هنا.</div>
-    <label>المشروع</label><select id="rsp"><option value="">بدون مشروع</option>${(p.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+    <label>المشروع</label><select id="rsp"><option value="">— بدون —</option>${(p.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
     <div class="row"><label style="margin:0;flex:1">النوع</label><select id="rsk" style="flex:1">${secOpts()}</select></div>
     <div class="row"><input id="rsno" placeholder="رقم الوحدة / المحل" style="flex:1"><input id="rsa" type="number" placeholder="المساحة م²" style="flex:1"></div>
     <label>سعر البيع (ج.م)</label><input id="rspr" type="number">
@@ -2019,13 +2019,13 @@ function clSecOpts(sel){
 function clProjOpts(secKey,selId){
   const list=((D&&D.projects)||[]).filter(function(p){ return !secKey || p.section===secKey; });
   if(!list.length) return '<option value="" disabled>مفيش مشاريع في القسم ده</option>';
-  return '<option value="">المشروع…</option>'+list.map(function(p){ return '<option value="'+p.id+'" '+(String(p.id)===String(selId)?'selected':'')+'>'+e(p.name)+(p.active===false?' (موقوف)':'')+'</option>'; }).join('');
+  return '<option value="">— بدون —</option>'+list.map(function(p){ return '<option value="'+p.id+'" '+(String(p.id)===String(selId)?'selected':'')+'>'+e(p.name)+(p.active===false?' (موقوف)':'')+'</option>'; }).join('');
 }
 function clUnitOpts(pid,selId,cid){
   const list=((U&&U.units)||[]).filter(function(x){ return String(x.project_id)===String(pid); });
   if(!pid) return '<option value="" disabled>اختار المشروع الأول</option>';
   if(!list.length) return '<option value="" disabled>مفيش وحدات في المشروع ده</option>';
-  return '<option value="">الوحدة…</option>'+list.map(function(x){
+  return '<option value="">— بدون —</option>'+list.map(function(x){
     const st=x.status==='available'?'متاح':x.status==='reserved'?'محجوز':x.status==='sold'?'متباع':'غير متاح';
     const mine=!!(x.client_id&&String(x.client_id)===String(cid));
     const busy=(!!x.client_id&&!mine)||x.status==='sold';
@@ -2116,7 +2116,7 @@ function clUnitRow(l){
        ${c.unit_no?`<span class="tag">${e(c.project||'')}${c.unit_type?' · '+e(c.unit_type):''} · وحدة ${e(c.unit_no)}${c.unit_price?' · '+cur(c.unit_price):''}</span><button class="alt sm" onclick="unlinkUnitRow(${cid})">فك الربط</button>`:'<span class="muted">مش مربوط بوحدة</span>'}
      </div>
      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">
-       <select id="lsc${cid}" onchange="lFillP(${cid})" style="flex:1;min-width:110px;margin:0"><option value="">القسم…</option>${clSecOpts(sec)}</select>
+       <select id="lsc${cid}" onchange="lFillP(${cid})" style="flex:1;min-width:110px;margin:0"><option value="">— بدون —</option>${clSecOpts(sec)}</select>
        <select id="lpj${cid}" onchange="lFill(${cid})" style="flex:1;min-width:110px;margin:0">${clProjOpts(sec,selPj)}</select>
        <select id="lun${cid}" style="flex:1;min-width:110px;margin:0">${clUnitOpts(selPj,curU,cid)}</select>
        <button class="sm" onclick="linkUnitRow(${cid})">ربط</button>
@@ -2178,10 +2178,10 @@ function linkClient(cid){ const s=$('#lnk'+cid); const v=s&&s.value?Number(s.val
 function clUnits(cid){
   const p=document.getElementById('cpj'+cid), u=document.getElementById('cun'+cid), box=document.getElementById('cpjn'+cid), uf=document.getElementById('cunf'+cid);
   if(!p||!u) return;
-  if(p.value==='__new'){ if(box) box.style.display='block'; if(uf) uf.style.display='none'; u.innerHTML='<option value="">الوحدة…</option>'; return; }
+  if(p.value==='__new'){ if(box) box.style.display='block'; if(uf) uf.style.display='none'; u.innerHTML='<option value="">— بدون —</option>'; return; }
   if(box) box.style.display='none';
   const list=((U&&U.units)||[]).filter(function(x){ return String(x.project_id)===String(p.value); });
-  u.innerHTML='<option value="">الوحدة…</option>'+list.map(function(x){ return '<option value="'+x.id+'">'+e(x.no||'')+(x.type?' · '+e(x.type):'')+(x.price?' · '+cur(x.price):'')+'</option>'; }).join('');
+  u.innerHTML='<option value="">— بدون —</option>'+list.map(function(x){ return '<option value="'+x.id+'">'+e(x.no||'')+(x.type?' · '+e(x.type):'')+(x.price?' · '+cur(x.price):'')+'</option>'; }).join('');
   if(uf) uf.style.display='block';
 }
 async function clLink(cid){
@@ -2355,7 +2355,7 @@ function clientsDbList(){
 }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
-  return '<option value="">— بدون وحدة —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
+  return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
 }
 function cdbEditCard(){
   if(!CDB_EDIT_ID) return '';
@@ -2376,7 +2376,7 @@ function cdbEditCard(){
     +'<div style="flex:1;min-width:150px"><label>الحالة</label><select id="ce_status"><option value="">— بدون —</option>'+stOpts.map(x=>'<option value="'+x+'" '+(c.status===x?'selected':'')+'>'+e(CSTLAB[x]||x)+'</option>').join('')+'</select></div>'
     +'<div style="flex:1;min-width:150px"><label>الجدية</label><select id="ce_ser"><option value="">— بدون —</option>'+seOpts.map(x=>'<option value="'+x+'" '+(c.seriousness===x?'selected':'')+'>'+e(LEVEL[x]||x)+'</option>').join('')+'</select></div>'
     +'</div>'
-    +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون مشروع —</option>'+projs.map(x=>'<option value="'+x.id+'" '+(String(c.project_id)===String(x.id)?'selected':'')+'>'+e(x.name)+'</option>').join('')+'</select>'
+    +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون —</option>'+projs.map(x=>'<option value="'+x.id+'" '+(String(c.project_id)===String(x.id)?'selected':'')+'>'+e(x.name)+'</option>').join('')+'</select>'
     +'<label>الوحدة</label><select id="ce_unit">'+cdbUnitOpts(c.project_id,c.unit_id)+'</select>'
     +'<label>ملاحظات</label><textarea id="ce_note" rows="2">'+e(c.request_note||'')+'</textarea>'
     +(canOwner?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
@@ -2422,7 +2422,20 @@ const CDB_STYLE='<style>'
  +'#cdbList td:first-child::before{content:""}'
  +'#cdbList td[data-l="الجدية"],#cdbList td[data-l="المشروع"]{display:none}'
  +'}'
- +'</style>';
+ +'
+/* ===== تنسيق القوايم المنسدلة + الهيدر (طلب المالك 14/12) ===== */
+:root{color-scheme:light}
+select{background:#fff;color:var(--ink);border:1px solid var(--line);appearance:none;-webkit-appearance:none;
+ background-image:linear-gradient(45deg,transparent 50%,#8a8fa3 50%),linear-gradient(135deg,#8a8fa3 50%,transparent 50%);
+ background-position:calc(0% + 14px) calc(50% + 1px),calc(0% + 19px) calc(50% + 1px);
+ background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-inline-start:30px}
+select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(215,159,20,.20)}
+select option{background:#fff;color:#12172b}
+body.dark select,body.dark select option{background:#0f1730;color:var(--ink)}
+header{background:#0b1550;backdrop-filter:none;-webkit-backdrop-filter:none;
+ border-bottom:2px solid rgba(215,159,20,.55);box-shadow:0 6px 20px rgba(11,21,80,.28)}
+main{position:relative;z-index:1}
+</style>';
 function clientsDbPage(r){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
   const sales=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
@@ -2490,7 +2503,7 @@ function followHtml(){
       <b>تسجيل تواصل جديد</b>
       <div class="row" style="gap:6px;margin-top:6px">
         <select id="fwch" style="flex:1"><option value="مكالمة">مكالمة</option><option value="واتساب">واتساب</option><option value="مقابلة">مقابلة</option><option value="زيارة موقع">زيارة موقع</option></select>
-        <select id="fwsr" style="flex:1"><option value="">التقييم…</option><option value="serious">جاد</option><option value="not_serious">غير جاد</option></select>
+        <select id="fwsr" style="flex:1"><option value="">— بدون —</option><option value="serious">جاد</option><option value="not_serious">غير جاد</option></select>
       </div>
       <input id="fwnote" placeholder="إيه اللي حصل في التواصل ده؟">
       <input id="fwint" placeholder="اهتمامه إيه؟ (اختياري)">
@@ -2517,7 +2530,7 @@ function clientCard(c){
      <button class="sm" onclick="followOpen(${c.id})">سجل المتابعة</button>
      <span class="muted">تذكير:</span><button class="alt sm" onclick="remAdd(${c.id},'2h')">بعد ساعتين</button><button class="alt sm" onclick="remAdd(${c.id},'tomorrow')">بكرة</button><button class="alt sm" onclick="remAdd(${c.id},'3d')">بعد 3 أيام</button><button class="alt sm" onclick="remAdd(${c.id},'custom')">وقت مخصص</button></div>
    ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
-     return sl.length?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><select id="csl${c.id}" style="flex:1;min-width:150px;margin:0"><option value="">السيلز المسؤول…</option>${sl.map(u=>`<option value="${u.id}" ${String(c.owner_id)===String(u.id)?'selected':''}>${e(u.name)}</option>`).join('')}</select><button class="alt sm" onclick="clSetSales(${c.id})">إسناد</button></div>`
+     return sl.length?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><select id="csl${c.id}" style="flex:1;min-width:150px;margin:0"><option value="">— بدون —</option>${sl.map(u=>`<option value="${u.id}" ${String(c.owner_id)===String(u.id)?'selected':''}>${e(u.name)}</option>`).join('')}</select><button class="alt sm" onclick="clSetSales(${c.id})">إسناد</button></div>`
      :'<div class="muted" style="color:#b3261e">مفيش ولا سيلز في الشركة — أضف سيلز من «المستخدمون» الأول.</div>';})():''}
    ${(()=>{ if(D.me.role!=='admin'&&D.me.role!=='sales_manager') return '';
      const ds=(D.deals||[]).filter(x=>x.client_id===c.id);
@@ -2530,9 +2543,9 @@ function clientCard(c){
    ${(c.unit_no||c.project)?`<div class="row" style="margin:4px 0;gap:6px;flex-wrap:wrap"><span class="tag">${e(c.project||'بدون مشروع')}${c.unit_no?' · وحدة '+e(c.unit_no):''}</span>${c.unit_price?`<span class="tag w">${cur(c.unit_price)}</span>`:''}</div>`:''}
    ${canEdit?`<div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap">
      <select id="cpj${c.id}" style="flex:1;min-width:130px;margin:0" onchange="clUnits(${c.id})">
-       <option value="">المشروع…</option>${(D.projects||[]).map(pp=>`<option value="${pp.id}" ${String(c.project_id)===String(pp.id)?'selected':''}>${e(pp.name)}</option>`).join('')}
+       <option value="">— بدون —</option>${(D.projects||[]).map(pp=>`<option value="${pp.id}" ${String(c.project_id)===String(pp.id)?'selected':''}>${e(pp.name)}</option>`).join('')}
        <option value="__new">➕ مشروع جديد…</option></select>
-     <select id="cun${c.id}" style="flex:1;min-width:130px;margin:0"><option value="">الوحدة…</option></select>
+     <select id="cun${c.id}" style="flex:1;min-width:130px;margin:0"><option value="">— بدون —</option></select>
      <button class="sm" onclick="clLink(${c.id})">ربط</button></div>
    <div id="cpjn${c.id}" style="display:none;margin:4px 0"><input id="cpjn_in${c.id}" placeholder="اسم المشروع/المول الجديد"><button class="alt sm" onclick="clNewProj(${c.id})">إضافة المشروع</button></div>
    <div id="cunf${c.id}" style="display:none;margin:4px 0">
@@ -2542,14 +2555,14 @@ function clientCard(c){
    </div>`:''}
    <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:+${e(phone)}">اتصال</a><a class="btn alt sm" href="https://wa.me/${waph(phone)}">واتساب</a>`:c.phone?'<span class="muted">رقم التواصل محتاج مراجعة</span>':''}
    ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
-     <option value="">تقييم الجدية…</option>
+     <option value="">— بدون —</option>
      <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
      <option value="warm" ${c.seriousness==='warm'?'selected':''}>متردد</option>
      <option value="cold" ${c.seriousness==='cold'?'selected':''}>مش جاد</option></select>`:''}</div>
    <ul>${(c.logs||[]).map(l=>`<li>${e(l.body)} <span class="muted">${dsp(l.at)}</span> ${gmButtons('client_note',l.id,l.body)}</li>`).join('')||'<li class="muted">مفيش ملاحظات</li>'}</ul>
    ${canEdit?`<div class="row"><input id="log${c.id}" placeholder="سجّل تواصل جديد" style="flex:1;margin:0"><button class="sm" id="logsave${c.id}" onclick="addLog(${c.id})" ${LOG_SAVES.get(c.id)?.busy?'disabled':''}>حفظ</button></div>`:''}
    ${canEdit&&brokers.length?`<div class="row" style="margin-top:8px">
-     <select id="br${c.id}" style="flex:1;margin:0"><option value="">بروكر…</option>${brokers.map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
+     <select id="br${c.id}" style="flex:1;margin:0"><option value="">— بدون —</option>${brokers.map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
      <button class="alt sm" onclick="notify(${c.id})">إشعار للبروكر</button></div>`:''}</div>`;
 }
 function dealsTable(list,extra){
@@ -2887,8 +2900,8 @@ function body(){
        <div class="row" style="margin-top:12px"><button onclick="saveUnit()">حفظ الوحدة</button></div>
      </div>`:''}
      ${sale&&canEdit?`<div class="card"><b>بيع / حجز — وحدة ${e(sale.no)}</b>
-        <div class="row"><select id="sc" style="flex:1"><option value="">العميل</option>${(D.clients||[]).map(c=>`<option value="${c.id}" ${sale.client_id===c.id?'selected':''}>${e(c.name)}</option>`).join('')}</select>
-        <select id="sb" style="flex:1"><option value="">البروكر</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}" ${sale.broker_id===b.id?'selected':''}>${e(b.name)}</option>`).join('')}</select></div>
+        <div class="row"><select id="sc" style="flex:1"><option value="">— بدون —</option>${(D.clients||[]).map(c=>`<option value="${c.id}" ${sale.client_id===c.id?'selected':''}>${e(c.name)}</option>`).join('')}</select>
+        <select id="sb" style="flex:1"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}" ${sale.broker_id===b.id?'selected':''}>${e(b.name)}</option>`).join('')}</select></div>
         <div class="row"><input id="spr" type="number" placeholder="السعر" value="${sale.price||''}" style="flex:1">
         <input id="spa" type="number" placeholder="المدفوع" value="${sale.paid||''}" style="flex:1">
         <select id="sst" style="flex:1"><option value="reserved" ${sale.status==='reserved'?'selected':''}>حجز</option><option value="sold" ${sale.status==='sold'?'selected':''}>تم البيع</option></select></div>
@@ -2964,7 +2977,7 @@ function body(){
       <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1" oninput="phoneHint('cwa')"></div>
       <div class="muted" id="cwa_msg" style="font-size:11px;margin:-4px 0 4px"></div>
       <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
-      <select id="cpr"><option value="">المشروع المهتم بيه</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
+      <select id="cpr"><option value="">— بدون —</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
       <button onclick="addClient()">إضافة العميل</button></div>`:'')
       +((r==='admin'||r==='sales'||r==='sales_manager')?remindersCard():'')
       +((r==='admin'||r==='general_manager'||r==='sales'||r==='sales_manager')?silentCard(r):'')+((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
@@ -2994,9 +3007,9 @@ function body(){
     const canEdit=r==='admin'||r==='sales';
     return m+(canEdit?`<div class="card"><b>بيع جديد</b>
       <div class="row"><select id="dp" style="flex:1"><option value="">المشروع</option>${(D.projects||[]).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select>
-      <select id="dc" style="flex:1"><option value="">العميل</option>${(D.clients||[]).map(c=>`<option value="${c.id}">${e(c.name)}</option>`).join('')}</select></div>
+      <select id="dc" style="flex:1"><option value="">— بدون —</option>${(D.clients||[]).map(c=>`<option value="${c.id}">${e(c.name)}</option>`).join('')}</select></div>
       <div class="row"><input id="du" placeholder="الوحدة" style="flex:1"><input id="dpr" type="number" placeholder="السعر" style="flex:1"><input id="dpa" type="number" placeholder="المدفوع" style="flex:1"></div>
-      <select id="db"><option value="">البروكر</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
+      <select id="db"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='broker').map(b=>`<option value="${b.id}">${e(b.name)}</option>`).join('')}</select>
       <button onclick="saveDeal()">حفظ البيع</button><div class="muted">العمولة ${num(D.config.commission_percent)}% من سعر الوحدة.</div></div>`:'')
       +dealsTable(D.deals||[],canEdit); }
   return '';
