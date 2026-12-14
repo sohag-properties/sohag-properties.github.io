@@ -642,7 +642,7 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0955Z-stage-forsa2">
+<meta name="aman-build" content="20261214T1005Z-stage-forsa3">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1816,6 +1816,15 @@ function loginBox(){
 /* ===== فرص استثمارية ===== */
 let SECTIONS=[];
 async function loadSections(){ try{ const r=await api('aman_crm_sections_list',{}); if(Array.isArray(r)) SECTIONS=r; }catch(e){} }
+function secOptsOpp(sel){
+  const v=sel==null?'forsa':String(sel);
+  const all=(SECTIONS||[]);
+  const forsa=all.filter(x=>String(x.key)==='forsa');
+  const rest=all.filter(x=>String(x.key)!=='forsa');
+  const list=[].concat(forsa,rest);
+  if(!list.length) return '<option value="">مفيش أقسام مسجلة في أمان</option>';
+  return list.map(x=>`<option value="${e(x.key)}" ${String(x.key)===v?'selected':''}>${e(x.name)}</option>`).join('');
+}
 function secName(k){ const s=SECTIONS.find(x=>String(x.key)===String(k)); return s?s.name:String(k==null?'':k); }
 function secOpts(sel){ const v=sel==null?'':String(sel); const list=SECTIONS.length?SECTIONS.filter(x=>String(x.key)!=='forsa'):[{key:'',name:'مفيش أقسام مسجلة في أمان'}]; return list.map(s=>`<option value="${e(s.key)}" ${String(s.key)===v?'selected':''}>${e(s.name)}</option>`).join(''); }
 function oppCard(o,canOrder){
@@ -1842,7 +1851,7 @@ function oppsPage(r){
   const O=OPP||{items:[]}, items=O.items||[];
   const form=O.can_edit?`<div class="card"><b id="opf">إضافة فرصة استثمارية</b><input type="hidden" id="oid" value="">
    <label>العنوان</label><input id="ot">
-   <label>القسم</label><select id="ok">${secOpts()}</select>
+   <label>القسم</label><select id="ok">${secOptsOpp(null)}</select>
    <label>المشروع (اختياري)</label><select id="opr" onchange="projPick('opr')"><option value="">— بدون —</option>${projSelectOpts()}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${isMgrRole()?projNewBox('opr'):''}
    <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
    <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
