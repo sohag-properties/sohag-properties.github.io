@@ -583,7 +583,7 @@ body.dark .remrow{border-bottom-color:#27304f}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0345Z-stage-clients">
+<meta name="aman-build" content="20261214T0350Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1373,7 +1373,7 @@ function enhanceSelects(root){
         btn.textContent=(o?o.text:'');
         btn.disabled=!!sel.disabled;
         btn.classList.toggle('ph',!(o&&o.value));
-        btn.style.display=(sel.style.display==='none')?'none':'';
+        btn.style.display='';
       };
       sel.__sync=sync; sync();
       sel.style.display='none';
