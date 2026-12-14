@@ -24,6 +24,7 @@
     var day = d.toDateString() === n.toDateString() ? '' : ar(d.getDate()) + '/' + ar(d.getMonth() + 1) + ' ';
     return day + ar(h12) + ':' + ar(mi) + ' ' + ap;
   }
+  function cnt(n) { n = +n || 0; if (n === 1) return 'رسالة واحدة'; if (n === 2) return 'رسالتين'; if (n <= 10) return ar(n) + ' رسائل'; return ar(n) + ' رسالة'; }
   function seenKey() { return 'gold_seen'; }
   function getSeen() { try { return parseInt(localStorage.getItem(seenKey()) || '0', 10) || 0; } catch (e) { return 0; } }
   function setSeen(v) { try { localStorage.setItem(seenKey(), String(v || 0)); } catch (e) { } }
@@ -33,7 +34,7 @@
     var st = document.createElement('style'); st.id = 'gcCss';
     st.textContent = '#gcWrap{position:fixed;inset:0;z-index:100000;background:#0b1626;display:flex;flex-direction:column;direction:rtl;font-family:Cairo,system-ui,sans-serif;color:#fff}'
       + '#gcHead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #22314a;background:#0e1a2b;flex:0 0 auto}'
-      + '#gcList{flex:1 1 auto;overflow-y:auto;padding:12px 12px 4px}'
+      + '#gcList{flex:1 1 auto;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column}'
       + '#gcFoot{flex:0 0 auto;padding:10px 12px;border-top:1px solid #22314a;background:#0e1a2b;display:flex;gap:8px;align-items:flex-end}'
       + '#gcIn{flex:1;background:#0b1626;border:1px solid #2b3d5c;border-radius:12px;color:#fff;padding:10px;font:600 13px Cairo,sans-serif;resize:none;min-height:44px;max-height:110px;outline:none}'
       + '#gcSend{background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:11px 16px;font:900 13px Cairo,sans-serif;cursor:pointer;flex:0 0 auto}'
@@ -117,11 +118,11 @@
   function paint(rows, append) {
     var l = listEl(); if (!l) return;
     var wasBottom = atBottom();
-    if (!append) l.innerHTML = rows.length ? rows.map(card).join('') : '<div style="text-align:center;color:#7c8ba1;font-size:12px;padding:26px 10px">لسه مفيش رسايل.<br>ابدأ انت الكلام.</div>';
+    if (!append) l.innerHTML = '<div style="flex:1 1 auto"></div>' + (rows.length ? rows.map(card).join('') : '<div style="text-align:center;color:#7c8ba1;font-size:12px;padding:26px 10px">لسه مفيش رسايل.<br>ابدأ انت الكلام.</div>');
     else if (rows.length) l.insertAdjacentHTML('beforeend', rows.map(card).join(''));
     bind();
     var sub = document.getElementById('gcSub');
-    if (sub) sub.textContent = rows.length ? (append ? '' : ar(rows.length) + ' رسالة في آخر الصفحة') : 'مفيش رسايل لسه';
+    if (sub && !append) sub.textContent = rows.length ? cnt(rows.length) + ' في آخر الصفحة' : 'مفيش رسايل لسه';
     if (wasBottom || append) toBottom();
   }
 
