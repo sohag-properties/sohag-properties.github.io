@@ -104,6 +104,7 @@
       html += '<button type="button" class="pksOpt' + (on ? ' sel' : '') + '" data-v="' + esc(o.value) + '">' +
         '<span>' + esc(t) + '</span><span class="pksTic">✓</span></button>';
     });
+    if (!html) html = '<div style="padding:22px 10px;text-align:center;font-size:12.5px;color:#8fa3bd;line-height:1.9">مفيش اختيارات لسه<br>اختار التصنيف الأول</div>';
     list.innerHTML = html;
     list.scrollTop = 0;
     wrap.classList.add('on');
