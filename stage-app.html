@@ -7428,4 +7428,39 @@ try{localStorage.setItem('sohag_state','on');}catch(e){}
   document.addEventListener('DOMContentLoaded',function(){ setInterval(inject,700); });
 })();
 </script>
+<script>
+/* v502 — وضوح عناوين الحقول: أي label/عنوان فوق خلفية فاتحة يتحول للون الغامق تلقائياً */
+(function () {
+  if (window.__pmLblFix) return; window.__pmLblFix = 1;
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null;
+    var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+    if (p.length > 3 && p[3] === 0) return null;
+    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+  }
+  function bgOf(el) {
+    var n = el;
+    while (n && n.nodeType === 1) {
+      var l = lum(getComputedStyle(n).backgroundColor);
+      if (l !== null) return l;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function fix(root) {
+    if (!root || root.nodeType !== 1) return;
+    var ls = root.querySelectorAll ? root.querySelectorAll('label') : [];
+    for (var i = 0; i < ls.length; i++) {
+      var el = ls[i]; if (el.dataset.lblFix) continue;
+      var l = bgOf(el.parentElement || el);
+      if (l !== null && l > 0.55) { el.style.setProperty('color', '#0f1f35', 'important'); el.dataset.lblFix = '1'; }
+    }
+  }
+  function boot() { fix(document.body);
+    try { new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) for (var j = 0; j < m[i].addedNodes.length; j++) fix(m[i].addedNodes[j]); })
+      .observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
 </body></html>
