@@ -606,7 +606,7 @@ body.dark .askcf-t{color:#e9ecf7}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0440Z-stage-clients">
+<meta name="aman-build" content="20261214T0510Z-stage-notifs">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1321,12 +1321,13 @@ const HUBS=[
  {k:'team',t:'الفريق',ic:'staffhub',v:['staff','staffhub','att','myatt','latedec','attmon','devices','brokers','users','team','deals','staffday']},
  {k:'money',t:'المالية',ic:'finhub',v:['finhub','acc','accsales','accpay','accpayroll','accaudit','accdec','finance','stats','daily']},
  {k:'publish',t:'النشر والأقسام',ic:'publisher',v:['publisher','gmsections']},
- {k:'contact',t:'التواصل',ic:'notifs',v:['notifs','chat','assist']}
+ {k:'contact',t:'التواصل',ic:'notifs',v:['notifs','notifsend','chat','assist']}
 ];
 function navListFor(r){
   var L=navFor(r||(D&&D.me?D.me.role:null))||[];
   try{ if(gmCanModerate()) L=L.concat([['إدارة الأقسام','gmsections']]); }catch(e){}
   try{ if(canOpenPublisher()) L=L.concat([['لوحة النشر','publisher']]); }catch(e){}
+  try{ var _nr=r||(D&&D.me?D.me.role:null); if(['admin','sales','sales_manager'].indexOf(_nr)>=0) L=L.concat([['إرسال إشعار','notifsend']]); }catch(e){}
   return L;
 }
 function hubOf(v){ for(var i=0;i<HUBS.length;i++){ if(HUBS[i].v.indexOf(v)>=0) return HUBS[i].k; } return null; }
@@ -3200,6 +3201,7 @@ function body(){
   if(view==='chat') return m+chatPage(r);
   if(view==='appts') return m+apptPage(r);
   if(view==='notifs') return m+notifsPage(r);
+  if(view==='notifsend') return m+notifSendPage(r);
   if(view==='brokers') return m+brokersPage(r);
   if(view==='clients'){
     const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
@@ -3288,13 +3290,25 @@ function ntxt(s){ return String(s==null?'':s).replace(/رقم الطلب\s*#\s*/
 function notifsPage(r){
   const items=(NB&&NB.items)||[];
   const canSend=(r==='admin'||r==='sales'||r==='sales_manager');
-  const users=(D.users||[]).filter(u=>u.status==='approved');
-  const roleOpts = r==='admin'
+  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${canSend?`<button class="sm" onclick="go('notifsend')">إرسال إشعار</button>`:''}${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
+    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
+      <span class="dot"></span>
+      <div style="flex:1"><b>${e(fmtNums(ntxt(n.title)))}</b>${n.body?`<div class="bd">${e(fmtNums(ntxt(n.body)))}</div>`:''}
+      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+    </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
+  </div>`;
+}
+function notifSendPage(r){
+ const canSend=(r==='admin'||r==='sales'||r==='sales_manager');
+ if(!canSend) return '<div class="card"><b>مش مسموح</b><div class="muted">إرسال الإشعارات للإدارة والمبيعات بس.</div></div>';
+ const roleOpts = r==='admin'
     ? [['all_sales','كل السيلز'],['sales','سيلز'],['all_brokers','كل البروكر'],['broker','بروكر']]
     : r==='sales_manager'
     ? [['all_sales','كل السيلز'],['sales','سيلز']]
     : [['all_brokers','كل البروكر'],['broker','بروكر']];
-  const compose = canSend?`<div class="card"><b>إرسال إشعار</b>
+ return `<div class="toolbar"><button class="alt" onclick="go('notifs')">رجوع للإشعارات</button></div>
+ <div class="card"><b>إرسال إشعار</b>
     <label>العنوان</label><input id="nt" placeholder="مثال: وحدة متاحة في مول الجامعة">
     <label>التفاصيل (اختياري)</label><textarea id="nbd" rows="2"></textarea>
     <label>لمين؟</label><select id="ntk" onchange="ntChange()">
@@ -3303,14 +3317,6 @@ function notifsPage(r){
     <div id="ntpw" style="display:none"><label id="ntpl">اختار</label><select id="ntp"></select></div>
     <button onclick="sendNotif()">إرسال</button>
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
-  </div>`:'';
-  return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
-    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
-      <span class="dot"></span>
-      <div style="flex:1"><b>${e(fmtNums(ntxt(n.title)))}</b>${n.body?`<div class="bd">${e(fmtNums(ntxt(n.body)))}</div>`:''}
-      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
-      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
-    </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
 async function notifRefresh(){ try{ NB=await api('aman_crm_general_notifs',{p_token:tok}); }catch(e){} render(); }
@@ -3365,7 +3371,8 @@ async function sendNotif(){
   const role = v==='all_sales'?'sales':v==='all_brokers'?'broker':null;
   let uid=null;
   if(!role){ const p=$('#ntp'); uid=p&&p.value?Number(p.value):null; if(!uid){ flash('اختار مين',true); return; } }
-  await call('aman_crm_notif_send',{p_title:t,p_body:b||null,p_role:role,p_user:uid},'تم إرسال الإشعار');
+  const r=await call('aman_crm_notif_send',{p_title:t,p_body:b||null,p_role:role,p_user:uid},'تم إرسال الإشعار');
+  if(r) go('notifs');
 }
 async function markNotif(id){
   const n=((NB&&NB.items)||[]).find(x=>x.id===id);
