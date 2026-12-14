@@ -764,7 +764,7 @@ body.dark .tag.b{background:#16204a;color:#9db4ff}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1520Z-stage-ui10">
+<meta name="aman-build" content="20261214T2020Z-stage-ui11">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1133,7 +1133,8 @@ function kindAr(k){ const v=String(k==null?'':k).trim(); if(!v) return 'حركة
   return KINDAR[v]||KINDAR[v.toLowerCase()]||'حركة مسجّلة'; }
 /* ===== تاريخ بالعرض المفهوم: 12/12/2026 ===== */
 function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]):t; }
-function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})( \d{2}:\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]+m[4]):t; }
+function t12h(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return h12+':'+String(mm).padStart(2,'0')+' '+ap; }
+function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]+' · '+t12h(m[4],m[5])):t; }
 /* ===== خريطة نقطية نظيفة بترخيص صغير (بدون نص OpenStreetMap الكبير) ===== */
 function tileMapHtml(lat,lon,h,id){
   try{
@@ -2737,7 +2738,7 @@ async function unlinkUnitRow(cid){
   if(!window.confirm('فك ربط العميل بالوحدة؟')) return;
   await call('aman_crm_client_link_unit',{p_client_id:cid,p_unit_id:null},'اتفك ربط العميل بالوحدة');
 }
-function remWhen(iso){ try{ const d=new Date(iso); return d.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(iso||''); } }
+function remWhen(iso){ try{ return dShT(iso); }catch(e){ return String(iso||''); } }
 function remList(){ return ((D&&D.reminders)||[]).slice(); }
 function remOverdue(){ const n=Date.now(); return remList().filter(function(r){ return new Date(r.due_at).getTime()<=n; }); }
 /* اختيار نسخة الألوان: ?pal=a أو ?pal=b (بيتحفظ) */
@@ -3978,7 +3979,7 @@ function deletedBrokersCard(){
     <div class="muted" style="margin:4px 0 8px">البروكرات اللي اتحذفت بتفضل هنا وتقدر ترجّعها. الحذف مسجل في سجل التدقيق باسم اللي حذف.</div>
     ${ds.length?ds.map(function(b){return `<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
        <span style="flex:1;min-width:140px"><b>${e(b.name||'')}</b> <span class="muted">${e(b.office||'')} · ${e(b.phone||'')}</span></span>
-       <span class="muted" style="font-size:12px">${e(String(b.deleted_at||'').slice(0,16).replace('T',' '))}</span>
+       <span class="muted" style="font-size:12px">${e(dShT(b.deleted_at))}</span>
        <button class="alt sm" onclick="restoreBroker(${b.id})">استرجاع</button></div>`;}).join(''):'<div class="muted">مفيش بروكرات محذوفة</div>'}
   </div>`;
 }
@@ -4300,7 +4301,7 @@ async function chatSend(){
   render();
   setTimeout(()=>{ const box=document.querySelector('.card div[style*="overflow-y"]'); if(box)box.scrollTop=box.scrollHeight; },50);
 }
-function fmtDT(s){ const v=dtISO(s); return v? '\u2066'+v+'\u2069' : ''; }
+function fmtDT(s){ const v=dShT(s); return v? '\u2066'+v+'\u2069' : ''; }
 function apptPage(r){
   const rows=AP||[];
   const open=rows.filter(a=>a.status==='open');
