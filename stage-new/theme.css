@@ -1,0 +1,35 @@
+/* ===== الهوية الجديدة — طبقة عرض فوق التطبيق الأصلي (نسخة تجريبية) =====
+   مفيش أي تغيير في الدوال أو البيانات — ألوان ومسافات وحدود بس. */
+:root{
+  --bg:#0b0b0c; --bg2:#101012; --card:#161618; --card2:#1b1b1e;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --txt:#f4f4f5; --mut:#9b9ba1; --gold:#e3ba58; --r:18px;
+}
+html,body{background:var(--bg)!important;color:var(--txt)!important}
+body{font-family:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased}
+/* ---------- الشريط العلوي ---------- */
+header,nav.bg-navy-950,.bg-\[\#0b1320\]{background:rgba(11,11,12,.96)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(12px)}
+/* ---------- استبدال الكحلي القديم ---------- */
+.bg-navy-950,.bg-navy-900,.bg-navy-800,.bg-navy-700,.bg-slate-900,.bg-slate-800{background-color:var(--card)!important}
+.bg-navy-950\/95,.bg-navy-950\/90,.bg-navy-900\/95{background-color:rgba(11,11,12,.94)!important}
+.border-navy-700,.border-navy-900,.border-slate-700,.border-slate-800{border-color:var(--line)!important}
+/* ---------- الذهبي للشيء المهم بس ---------- */
+.text-gold-400,.text-gold-300,.text-gold-600{color:var(--gold)!important}
+.bg-gold-500{background-color:var(--gold)!important;color:#0b0b0c!important}
+.border-gold-500,.border-gold-400{border-color:rgba(227,186,88,.45)!important}
+/* ---------- الكروت ---------- */
+.pmCat,.pmZCard,.pmCard{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+.pmRing2c,.pmZMed{background:rgba(255,255,255,.04)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.pmZGrid,.pmZList{gap:14px!important}
+/* كروت بيضاء (فورم/بانل) */
+.bg-white{background:var(--card)!important;color:var(--txt)!important}
+.text-navy-900,.text-navy-950,.text-navy-800,.text-slate-900,.text-slate-700{color:var(--txt)!important}
+.text-slate-500,.text-slate-600,.text-slate-400{color:var(--mut)!important}
+/* ---------- الأزرار ---------- */
+button{font-family:inherit}
+/* ---------- الشريط السفلي ---------- */
+#pmBottomNav{position:fixed;right:0;left:0;bottom:0;z-index:60;display:flex;justify-content:space-around;align-items:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(11,11,12,.97);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+#pmBottomNav button{background:none;border:0;color:var(--mut);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 10px;cursor:pointer;line-height:1}
+#pmBottomNav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#pmBottomNav button.on{color:#fff}
+body{padding-bottom:70px!important}
