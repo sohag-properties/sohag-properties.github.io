@@ -857,7 +857,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0054Z-stage-ui15">
+<meta name="aman-build" content="20261215T0056Z-stage-ui16">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1822,7 +1822,7 @@ ICONS.staff='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3
 const NGRP=[
   ['الرئيسية',['dash','my']],
   ['المشاريع',['projects']],
-  ['البيع والعملاء',['clients','appts','opps','deals']],
+  ['البيع والعملاء',['clienthub','opps','deals']],
   ['الريسيل والطلبات',['resell','reselladm','resellpub']],
   ['الفريق',['users','brokers','team','notes']],
   ['المالية والتقارير',['finance','daily','att','attmon','stats']],
@@ -1830,9 +1830,9 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['تسجيل وحدة لعميل','unitassign'],['كروت العملاء','clients'],['العملاء','clientsdb'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
-    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['عملائي','clients'],['العملاء','clientsdb'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['كروت العملاء','clients'],['العملاء','clientsdb'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['العملاء','clienthub'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist'],['الخطة المالية','finance']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
@@ -1852,7 +1852,7 @@ function syncBell(){ const b=document.getElementById('notifbtn'), c=document.get
 const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
 const RLAB={admin:'مدير',general_manager:'مدير عام',sales:'سيلز',sales_manager:'مدير مبيعات',accountant:'محاسب',client:'عميل',broker:'بروكر'};
 const HUBS=[
- {k:'clients',t:'العملاء',ic:'clients',v:['clients','clientsdb','appts','notes','leadsby']},
+ {k:'clients',t:'العملاء',ic:'clients',v:['clienthub']},
  {k:'projects',t:'المشاريع والوحدات',ic:'projects',v:['projects','units','unitassign','opps']},
  {k:'resell',t:'الريسيل',ic:'resell',v:['resell','reselladm']},
  {k:'team',t:'الفريق',ic:'staffhub',v:['staff','staffhub','att','myatt','latedec','attmon','devices','brokers','users','team','deals','staffday']},
@@ -3245,6 +3245,109 @@ const CDB_STYLE='<style>'
  +'#cdbList td[data-l="الجدية"],#cdbList td[data-l="المشروع"]{display:none}'
  +'}'
  +'</style>';
+/* ===== كارت العملاء الواحد (ui16) — كل حاجة تخص العميل في مكان واحد ===== */
+let CHTAB='list';
+let DISTLOG=[];
+try{ DISTLOG=JSON.parse(localStorage.getItem('aman_distlog')||'[]'); if(!Array.isArray(DISTLOG)) DISTLOG=[]; }catch(e){ DISTLOG=[]; }
+const CH_TABS=[['list','قائمة العملاء'],['add','إضافة عميل'],['link','ربط عميل بوحدة'],['dist','توزيع على السيلز'],['ext','عملاء من برّه'],['owns','عارض للبيع'],['needs','طلب العميل'],['appts','المواعيد'],['notes','التنبيهات']];
+function chGo(t){
+  CHTAB=t;
+  if(t==='owns') CDBFILTER='owns'; else if(t==='needs') CDBFILTER='needs'; else if(t==='list') CDBFILTER='all';
+  view='clienthub'; render();
+}
+function chTabs(){
+  return '<div class="row" style="gap:5px;flex-wrap:wrap;margin:0 0 8px">'
+    +CH_TABS.map(function(t){ return '<button type="button" class="fchip'+(CHTAB===t[0]?' on':'')+'" aria-pressed="'+(CHTAB===t[0]?'true':'false')+'" onclick="chGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')
+    +'</div>';
+}
+function clientExtPage(r){
+  if(!(r==='admin'||r==='general_manager'||r==='sales_manager'))
+    return '<div class="card muted">حسابات العملاء اللي بيسجلوا من التطبيق بتتشاف من الإدارة ومدير المبيعات.</div>';
+  const list=(D.users||[]).filter(function(u){ return u.role==='client'; });
+  if(!list.length) return '<div class="card"><b>عملاء من برّه</b><div class="muted" style="margin-top:6px">مفيش حسابات عميل مسجّلة من التطبيق لحد الآن.</div></div>';
+  return '<div class="card"><b>عملاء من برّه — حسابات مسجّلة من التطبيق ('+num(list.length)+')</b>'
+    +'<div class="muted" style="margin:4px 0 8px">الحسابات اللي العميل بيعملها بنفسه من التطبيق، وحالتها.</div>'
+    +list.map(function(u){ return '<div class="nrow"><div style="flex:1"><b>'+e(u.name||'')+'</b><div class="t" dir="ltr">'+e(u.phone||'')+'</div></div>'
+      +'<span class="tag '+(u.status==='approved'?'':'w')+'">'+(u.status==='approved'?'مفعّل':'مستني موافقة')+'</span>'
+      +(u.status!=='approved'?'<button class="ok sm" onclick="setStatus('+u.id+',\'approved\')">موافقة</button>':'')+'</div>'; }).join('')
+    +'</div>';
+}
+function clientsDistPage(r){
+  if(!(r==='admin'||r==='general_manager'||r==='sales_manager'))
+    return '<div class="card muted">التوزيع الجماعي للإدارة ومدير المبيعات بس. تقدر تعيد توزيع عميل واحد من كارت العميل.</div>';
+  const rows=(D.clients||[]);
+  const sales=(D.users||[]).filter(function(u){ return u.role==='sales'&&u.status==='approved'; });
+  const logHtml=DISTLOG.length?('<div class="card"><b>سجل التوزيع</b>'+DISTLOG.map(function(x){
+      return '<div class="nrow"><div style="flex:1"><b>'+e(x.sales||'')+'</b><div class="t">'+num(x.ok||0)+' عميل'+(x.fail?(' · فشل '+num(x.fail)):'')+' · '+e(x.by||'')+'</div></div><span class="muted" style="font-size:11px">'+e(x.atTxt||dShT(x.at)||x.at||'')+'</span></div>';
+    }).join('')+'</div>'):'';
+  if(!rows.length) return '<div class="card muted">مفيش عملاء محمّلين.</div>'+logHtml;
+  return '<div class="card"><b>توزيع على السيلز</b>'
+    +'<div class="muted" style="margin:4px 0 8px">اختار العملاء، اختار السيلز، وبعدها نفّذ. كل عميل بيتسجل في سجله مين وزّعه وامتى.</div>'
+    +'<div class="row" style="gap:6px;align-items:center;margin-bottom:8px">'
+      +'<select id="chdsales" style="flex:1"><option value="">— اختار السيلز —</option>'+sales.map(function(u){ return '<option value="'+u.id+'">'+e(u.name)+'</option>'; }).join('')+'</select>'
+      +'<button id="chdrun" onclick="chDistRun()">وزّع المحدد</button>'
+    +'</div>'
+    +'<div class="row" style="gap:6px;margin-bottom:6px"><button class="alt sm" onclick="chdAll(true)">حدد الكل</button><button class="alt sm" onclick="chdAll(false)">إلغاء التحديد</button><span class="muted" style="font-size:12px" id="chdcnt">0 محدد</span></div>'
+    +'<div style="max-height:52vh;overflow:auto">'+rows.map(function(c){
+        const own=String(c.owner||c.sales_name||'');
+        return '<label class="nrow" style="cursor:pointer"><input type="checkbox" class="chdchk" value="'+c.id+'" onchange="chdCount()" style="width:auto;margin:0 0 0 8px">'
+          +'<div style="flex:1"><b>'+e(c.name||'')+'</b><div class="t" dir="ltr">'+e(c.phone||'')+'</div></div>'
+          +'<span class="muted" style="font-size:11.5px">'+e(own||'بدون سيلز')+'</span></label>';
+      }).join('')+'</div></div>'+logHtml;
+}
+function chdAll(on){ document.querySelectorAll('.chdchk').forEach(function(b){ b.checked=!!on; }); chdCount(); }
+function chdCount(){ const n=document.querySelectorAll('.chdchk:checked').length; const el=document.getElementById('chdcnt'); if(el) el.textContent=n+' محدد'; }
+async function chDistRun(){
+  const sel=document.getElementById('chdsales'); const v=sel?sel.value:'';
+  if(!v){ flash('اختار السيلز الأول',true); return; }
+  const ids=[]; document.querySelectorAll('.chdchk:checked').forEach(function(b){ ids.push(Number(b.value)); });
+  if(!ids.length){ flash('اختار عميل واحد على الأقل',true); return; }
+  const su=(D.users||[]).filter(function(u){ return String(u.id)===String(v); })[0]||{};
+  const btn=document.getElementById('chdrun'); if(btn){ btn.disabled=true; btn.textContent='بيوزّع…'; }
+  let ok=0,fail=0;
+  for(let i=0;i<ids.length;i++){
+    try{
+      const res=await api('aman_crm_client_set_sales',{p_token:tok,p_client_id:ids[i],p_sales_id:Number(v)});
+      if(res&&res.ok!==false){ ok++;
+        try{ await api('aman_crm_client_log_add',{p_token:tok,p_client_id:ids[i],p_body:'اتوزّع على السيلز: '+(su.name||'')+' — بواسطة '+((D.me&&D.me.name)||'')}); }catch(e){}
+      } else fail++;
+    }catch(e){ fail++; }
+  }
+  DISTLOG.unshift({at:new Date().toISOString(),atTxt:(new Date()).toLocaleString('ar-EG'),by:(D.me&&D.me.name)||'',sales:(su.name||''),ok:ok,fail:fail,ids:ids});
+  DISTLOG=DISTLOG.slice(0,20);
+  try{ localStorage.setItem('aman_distlog',JSON.stringify(DISTLOG)); }catch(e){}
+  try{ D=await api('aman_crm_data',{p_token:tok}); }catch(e){}
+  flash('اتوزّع '+ok+' عميل على '+(su.name||'')+(fail?(' · فشل '+fail):''));
+  render();
+}
+function clientsHubPage(r){
+  if(CHTAB==='list'||CHTAB==='owns'||CHTAB==='needs'){
+    if(CHTAB!=='list' && CDBFILTER!==CHTAB) CDBFILTER=CHTAB;
+    if(!CDB_OK){ cdbLoad(); return chTabs()+'<div class="card muted">بيحمّل قايمة العملاء…</div>'; }
+    return chTabs()+clientsDbPage(r);
+  }
+  if(CHTAB==='add') return chTabs()+(r==='sales'||r==='admin'||r==='sales_manager'?clientAddCard():'<div class="card muted">إضافة عميل مش متاحة لدورك.</div>');
+  if(CHTAB==='link') return chTabs()+unitAssignPage();
+  if(CHTAB==='dist') return chTabs()+clientsDistPage(r);
+  if(CHTAB==='ext') return chTabs()+clientExtPage(r);
+  if(CHTAB==='appts') return chTabs()+apptPage(r);
+  if(CHTAB==='notes') return chTabs()+notesBlock();
+  return chTabs()+clientsDbPage(r);
+}
+function clientAddCard(){
+  return `<div class="card"><b>إضافة عميل</b>
+      <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" inputmode="tel" style="flex:1" oninput="phoneHint('cp')"></div>
+      <div class="muted" id="cp_msg" style="font-size:11px;margin:-4px 0 4px"></div>
+      <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1" oninput="phoneHint('cwa')"></div>
+      <div class="muted" id="cwa_msg" style="font-size:11px;margin:-4px 0 4px"></div>
+      <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
+      <select id="cpr"><option value="">— بدون —</option>${projSelectOpts()}</select>
+      <button onclick="addClient()">إضافة العميل</button></div>`;
+}
+function notesBlock(){ const n=D.notes||[];
+  return `<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${dsp(x.at)})</span>
+      ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`;
+}
 function clientsDbPage(r){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
   const sales=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
@@ -3283,7 +3386,7 @@ function silentCard(r){
   const isMgr=(r==='admin'||r==='general_manager'||r==='sales_manager');
   if(SIL.err) return `<div class="card"><b>عملاء ساكتين</b><div class="muted" style="margin-top:6px">${e(SIL.err)}</div></div>`;
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
-    <b>عملاء ساكتين (${num(SIL.days||3)} أيام)</b>
+    <b>عملاء ساكتين (${num(SIL.days||3)} أيام)</b><button class="alt sm" onclick="chGo('list')">افتح في كارت العملاء</button>
     ${isMgr?`<button class="alt sm" onclick="silLoad(${SIL.all?'false':'true'})">${SIL.all?'عملائي بس':'كل السيلز'}</button>`:''}
    </div>
    <div class="muted" style="margin:4px 0 8px">العميل اللي عدّاد تواصله صفر، أو آخر تواصل معاه عدّى ${num(SIL.days||3)} أيام. الرقم بيتغير من الإعدادات.</div>
@@ -3667,6 +3770,7 @@ function body(){
   if(view==='projectphotos'){ return m+(trackRole()?projectPhotoPage():'<div class="card">مش مسموح</div>'); }
   if(view==='projects'){
     if(r==='client') return m+clientProjectsPage();
+    var chLink='<div class="card"><b>ربط عميل بوحدة</b><div class="muted" style="margin:4px 0 8px">بقى جوه كارت العملاء — من غير ما تلف بين الكروت.</div><button class="alt sm" onclick="chGo(\'link\')">افتح «ربط عميل بوحدة»</button></div>';
     const adm=(r==='admin'||r==='sales_manager'||r==='general_manager');
     const canAdd=(r==='admin'||r==='general_manager'||r==='sales_manager'||r==='sales');
     const secsAll=(D.sections||[]);
@@ -3675,7 +3779,7 @@ function body(){
     const us=(U&&U.units)||[];
     const shown=(D.projects||[]).filter(x=>!skey||x.section===skey);
     const secTabs=secsAll.length>1?`<div class="toolbar secpick" style="margin-bottom:12px">${secsAll.map(sc=>String(sc.key)==='forsa'?`<button class="alt" onclick="go('opps')">${e(sc.name)}</button>`:`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
-    return m+`<div class="toolbar" style="margin-bottom:10px"><button class="alt sm" onclick="go('public')">معاينة الصفحة العامة (زي ما العميل بيشوفها)</button></div>`+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
+    return m+chLink+`<div class="toolbar" style="margin-bottom:10px"><button class="alt sm" onclick="go('public')">معاينة الصفحة العامة (زي ما العميل بيشوفها)</button></div>`+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
       <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
       <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
@@ -3803,14 +3907,7 @@ function body(){
     const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
     if(!SIL){ setTimeout(function(){ silLoad(r!=='sales'); },0); }
     const canSearch=(r==='admin'||r==='general_manager'||r==='sales_manager');
-    return m+(canSearch?clSearchCard():'')+(canAdd?`<div class="card"><b>إضافة عميل</b>
-      <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" inputmode="tel" style="flex:1" oninput="phoneHint('cp')"></div>
-      <div class="muted" id="cp_msg" style="font-size:11px;margin:-4px 0 4px"></div>
-      <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1" oninput="phoneHint('cwa')"></div>
-      <div class="muted" id="cwa_msg" style="font-size:11px;margin:-4px 0 4px"></div>
-      <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
-      <select id="cpr"><option value="">— بدون —</option>${projSelectOpts()}</select>
-      <button onclick="addClient()">إضافة العميل</button></div>`:'')
+    return m+(canSearch?clSearchCard():'')+(canAdd?clientAddCard():'')+(canAdd?'':'')
       +((r==='admin'||r==='sales'||r==='sales_manager')?remindersCard():'')
       +((r==='admin'||r==='general_manager'||r==='sales'||r==='sales_manager')?silentCard(r):'')+((r==='admin'||r==='sales_manager')?`<div class="card"><b>تنبيهات الأقساط</b>
         <div class="muted" style="margin-bottom:8px">بيبحث على القسط الجاي لكل عميل مربوط ويبعتله إشعار لو فاضل له ٧ أيام أو أقل. التواريخ محسوبة من تاريخ التعاقد على نظام تقسيط الوحدة — الوحدات اللي مالها تاريخ تعاقد أو بيانات تقسيط ناقصة مبتاخدش تنبيه.</div>
@@ -3818,15 +3915,14 @@ function body(){
       +(r==='admin'?clientAccountsCard():'')
       +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
   }
+  if(view==='clienthub') return m+clientsHubPage(r);
   if(view==='clientsdb'){ if(!CDB_OK){ cdbLoad(); return m+'<div class="card muted">بيحمّل قايمة العملاء…</div>'; } return m+clientsDbPage(r); }
   if(view==='salescard') return m+salesCardPage(r);
   if(view==='scclient') return m+scClientPage(r);
   if(view==='leadsby') return m+leadsByPage(r);
   if(view==='leadthread') return m+leadPage(r);
   if(view==='team') return m+teamPage(r);
-  if(view==='notes'){ const n=D.notes||[];
-    return m+`<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${dsp(x.at)})</span>
-      ${x.seen?'':` <button class="alt sm" onclick="seen(${x.id})">تم</button>`}</p>`).join('')||'<p class="muted">لا توجد إشعارات</p>'}</div>`; }
+  if(view==='notes') return m+notesBlock();
   if(view==='daily') return m+companyDailyPage();
   if(view==='acc') return m+accDash();
   if(view==='accsales') return m+accSales();
