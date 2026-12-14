@@ -857,7 +857,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0102Z-stage-ui18">
+<meta name="aman-build" content="20261215T0104Z-stage-ui19">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3152,9 +3152,12 @@ function cdbCanEdit(c){
 }
 function cdbEditOpen(id){ CDB_EDIT_ID=String(id); render(); try{ document.getElementById('cdbEditCard').scrollIntoView({block:'start'}); }catch(e){} }
 function cdbEditCancel(){ CDB_EDIT_ID=null; render(); }
+let CDB_SHOWN=12;
+function cdbMore(){ CDB_SHOWN+=12; try{ const el=document.getElementById('cdbList'); if(el) el.innerHTML=clientsDbList(); }catch(e){} }
 function clientsDbList(){
-  const rr=cdbRows(), rows=rr.rows, canAll=rr.canAll;
-  if(!rows.length) return '<div class="card muted">مفيش عملاء مطابقين للبحث</div>';
+  const rr=cdbRows(), all=rr.rows, canAll=rr.canAll;
+  if(!all.length) return '<div class="card muted">مفيش عملاء مطابقين للبحث</div>';
+  const rows=all.slice(0,CDB_SHOWN);
   const body=rows.map(c=>{
     const pp=cdbParse(c.whatsapp||c.phone||''), n=pp.ok?pp.num:'', last=cdbLast(c);
     const st=CSTLAB[c.status]||c.status||'—';
@@ -3177,9 +3180,10 @@ function clientsDbList(){
       +'<td data-l="آخر متابعة">'+(last?e(last.at)+(last.by?'<div class="muted" style="font-size:11px">'+e(last.by)+'</div>':''):'<span class="muted">لسه ما اتواصلش</span>')+'</td>'
       +'<td data-l="إجراءات">'+act+'</td></tr>';
   }).join('');
-  return '<div class="card" style="overflow:auto"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع / الوحدة</th>'+(canAll?'<th>السيلز المسؤول</th>':'')+'<th>آخر متابعة</th><th>إجراءات</th></tr>'+body+'</table></div>';
+  return '<div class="card" style="overflow:auto"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع / الوحدة</th>'+(canAll?'<th>السيلز المسؤول</th>':'')+'<th>آخر متابعة</th><th>إجراءات</th></tr>'+body+'</table></div>'
+    +(all.length>CDB_SHOWN?('<div class="card" style="text-align:center"><button class="alt sm" onclick="cdbMore()">عرض المزيد ('+num(all.length-CDB_SHOWN)+' باقي)</button><div class="muted" style="font-size:11.5px;margin-top:6px">معروض '+num(CDB_SHOWN)+' من '+num(all.length)+'</div></div>'):'');
 }
-function cdbRedraw(){ try{ document.getElementById('cdbList').innerHTML=clientsDbList(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
+function cdbRedraw(){ try{ CDB_SHOWN=12; document.getElementById('cdbList').innerHTML=clientsDbList(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
@@ -3277,7 +3281,7 @@ let DISTLOG=[];
 try{ DISTLOG=JSON.parse(localStorage.getItem('aman_distlog')||'[]'); if(!Array.isArray(DISTLOG)) DISTLOG=[]; }catch(e){ DISTLOG=[]; }
 const CH_TABS=[['list','قائمة العملاء'],['add','إضافة عميل'],['link','ربط عميل بوحدة'],['dist','توزيع على السيلز'],['ext','عملاء من برّه'],['owns','عارض للبيع'],['needs','طلب العميل'],['appts','المواعيد'],['notes','التنبيهات']];
 function chGo(t){
-  CHTAB=t;
+  CHTAB=t; CDB_SHOWN=12;
   if(t==='owns') CDBFILTER='owns'; else if(t==='needs') CDBFILTER='needs'; else if(t==='list') CDBFILTER='all';
   view='clienthub'; render();
 }
@@ -3384,9 +3388,6 @@ function clientsDbPage(r){
     +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون أو المهنة" style="flex:1;min-width:120px" oninput="CDBQ=this.value;cdbRedraw()">'
     +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
-    +'</div>'
-    +'<div class="row" style="gap:5px;flex-wrap:wrap;margin:0 0 6px">'
-    +[['all','كل العملاء'],['owns','عارض للبيع'],['needs','طلب العميل']].map(function(f){ return '<button type="button" class="fchip'+(CDBFILTER===f[0]?' on':'')+'" aria-pressed="'+(CDBFILTER===f[0])+'" onclick="CDBFILTER=\''+f[0]+'\';cdbRedraw()">'+f[1]+'</button>'; }).join('')
     +'</div>'
     +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار: عارض للبيع · طلب العميل</div>'
     +cdbEditCard()
