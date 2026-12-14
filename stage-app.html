@@ -255,6 +255,28 @@ button[onclick="handleAppLogoAdminTrigger()"]{background:transparent!important;p
 .pmCard:hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion: reduce){#pmProfileTop,#pmProfileTop>div{animation:none!important}.pmCard{transition:none}}
 </style>
+<style id="goldVariants">
+/* v504 — نسختين لتقليل الأصفر في الرئيسية (طلب المالك ١٤ ديسمبر): الذهبي لون تمييز مش لون أساسي.
+   A: زرار ذهبي أساسي واحد بس (أضف عقارك للبيع) + باقي الأزرار كحلي بإطار رفيع.
+   B: مفيش أزرار ذهبية خالص — الذهبي للأيقونات والشارات بس. */
+html.gold-a #hdrAddPropBtn{background:linear-gradient(90deg,#e8c658,#d4a93c) !important;color:#0b1626 !important;border-color:transparent !important;box-shadow:0 6px 16px rgba(212,169,60,.22) !important}
+html.gold-a #hdrSohagBtn,html.gold-a #hdrTabsBtn,html.gold-a #newsBadgeBig,html.gold-a #headerDlBtn{
+  background:#132743 !important;background-image:none !important;color:#e8eef8 !important;
+  border:1px solid rgba(201,162,74,.45) !important;box-shadow:none !important}
+html.gold-a #premBtn{background:#132743 !important;background-image:none !important;color:#e8eef8 !important;
+  border:1px solid rgba(201,162,74,.55) !important;box-shadow:none !important}
+html.gold-a h1{color:#ffffff !important}
+html.gold-a #hdrSohagBtn i,html.gold-a #hdrTabsBtn i,html.gold-a #headerDlBtn i,html.gold-a #newsBadgeBig i{color:#e8c658 !important}
+
+html.gold-b #hdrAddPropBtn,html.gold-b #hdrSohagBtn,html.gold-b #hdrTabsBtn,html.gold-b #newsBadgeBig,html.gold-b #headerDlBtn{
+  background:#132743 !important;background-image:none !important;color:#e8eef8 !important;
+  border:1px solid rgba(201,162,74,.45) !important;box-shadow:none !important}
+html.gold-b #premBtn{background:#132743 !important;background-image:none !important;color:#e8eef8 !important;
+  border:1px solid rgba(201,162,74,.55) !important;box-shadow:none !important}
+html.gold-b h1{color:#ffffff !important}
+html.gold-b #hdrAddPropBtn i,html.gold-b #hdrSohagBtn i,html.gold-b #hdrTabsBtn i,html.gold-b #headerDlBtn i,html.gold-b #newsBadgeBig i{color:#e8c658 !important}
+</style>
+<script>(function(){try{var m=/[?&]gold=([ab])\b/.exec(location.search);if(m)document.documentElement.classList.add("gold-"+m[1]);}catch(e){}})();</script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -408,7 +430,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
         <!-- أزرار الإجراءات -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button type="button" onclick="openClientSubmitModal()" class="bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer">
+        <button type="button" id="hdrAddPropBtn" onclick="openClientSubmitModal()" class="bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer">
           <i class="fa-solid fa-house-medical"></i>
           <span>أضف عقارك للبيع</span>
         </button>
@@ -533,7 +555,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     <nav class="bg-navy-950/95 border-t border-slate-800 relative">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 py-2 text-xs sm:text-sm font-bold">
         <!-- زر القائمة المنسدلة المرنة للأقسام والبحث -->
-        <button type="button" onclick="toggleFlexibleMenuDrawer()" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 shrink-0 shadow cursor-pointer transition">
+        <button type="button" id="hdrTabsBtn" onclick="toggleFlexibleMenuDrawer()" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 shrink-0 shadow cursor-pointer transition">
           <i class="fa-solid fa-bars-staggered"></i>
           <span>الأقسام والبحث</span>
           <i id="flexMenuChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" style="transform: rotate(0deg);"></i>
