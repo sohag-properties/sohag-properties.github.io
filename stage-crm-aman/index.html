@@ -593,7 +593,7 @@ body.dark .remrow{border-bottom-color:#27304f}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0355Z-stage-clients">
+<meta name="aman-build" content="20261214T0400Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -605,7 +605,7 @@ window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidA
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
 let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null;
-let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
+let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, BRDEL=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1196,7 +1196,7 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){ if(v!=='publisher'&&view==='publisher'){PUBKIT.version++;PUBKIT.items=[];PUBKIT.id='';PUBKIT.proj='';PUBKIT.grp='';PUBKIT.phone='';PUBKIT.categories=[];} if(v==='publisher')setTimeout(()=>{if(view==='publisher'&&canOpenPublisher())pubComposerLoad();},0); const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const _sv=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(['publisher','opps','resell','reselladm','clients','projects','unitassign','gmsections','pp','public'].indexOf(v)>=0){ loadSections().then(function(){ var _n=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(view===v&&_n!==_sv) render(); }).catch(function(){}); } }catch(e){} try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='notifs'){ notifMarkAll(true); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
+  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='brokers'){ loadBrokersRefresh().then(render); } if(v==='notifs'){ notifMarkAll(true); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
 window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':'public'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
@@ -3425,7 +3425,7 @@ function brokersPage(r){
     <div class="muted" style="margin-top:8px">مفيش حساب للبروكر غير المسجل — بيتسجل في بيانات الشركة بس، ومش بيستقبل رسايل ولا إشعارات جوه التطبيق.</div></div>`;
   const row=b=>`<tr><td>${e(b.name)}</td><td>${kindTag(b)}</td><td>${e(b.office||'—')}</td><td class="muted">${e(b.phone||'—')}</td>
       <td>${stTag(b)}</td><td>${num(b.deals)}</td><td>${num(b.total)}</td>
-      ${adm?`<td><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button></td>`:''}</tr>`;
+      ${adm?`<td style="white-space:nowrap"><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button> <button class="no sm" onclick="delBroker(${b.id})">حذف</button></td>`:''}</tr>`;
   const head=`<tr><th>الاسم</th><th>النوع</th><th>المكتب</th><th>التليفون</th><th>الحالة</th><th>عمليات</th><th>إجمالي</th>${adm?'<th></th>':''}</tr>`;
   const tws='<div class="tw" style="overflow-x:auto"><table style="min-width:700px">';
   return form
@@ -3435,7 +3435,35 @@ function brokersPage(r){
    +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b>${tws}${head}
       ${unreg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات غير مسجلين</td></tr>`}
     </table></div>
-    <div class="muted" style="margin-top:8px">البروكر غير المسجل مسجل في بيانات الشركة بس — بيتسجل بواسطة السيلز أو المدير.</div></div>`;
+    <div class="muted" style="margin-top:8px">البروكر غير المسجل مسجل في بيانات الشركة بس — بيتسجل بواسطة السيلز أو المدير.</div></div>`
+   +(adm?deletedBrokersCard():'');
+}
+function deletedBrokersCard(){
+  const ds=BRDEL||[];
+  return `<div class="card"><b>المحذوفات (${num(ds.length)})</b>
+    <div class="muted" style="margin:4px 0 8px">البروكرات اللي اتحذفت بتفضل هنا وتقدر ترجّعها. الحذف مسجل في سجل التدقيق باسم اللي حذف.</div>
+    ${ds.length?ds.map(function(b){return `<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
+       <span style="flex:1;min-width:140px"><b>${e(b.name||'')}</b> <span class="muted">${e(b.office||'')} · ${e(b.phone||'')}</span></span>
+       <span class="muted" style="font-size:12px">${e(String(b.deleted_at||'').slice(0,16).replace('T',' '))}</span>
+       <button class="alt sm" onclick="restoreBroker(${b.id})">استرجاع</button></div>`;}).join(''):'<div class="muted">مفيش بروكرات محذوفة</div>'}
+  </div>`;
+}
+async function delBroker(id){
+  const b=(BR||[]).find(function(x){return x.id===id;})||{};
+  if(!window.confirm('متأكد إنك عايز تحذف البروكر '+(b.name||'')+'؟')) return;
+  try{ await api('aman_crm_broker_delete',{p_token:tok,p_id:id}); flash('تم حذف البروكر — تقدر ترجّعه من المحذوفات'); }
+  catch(e){ flash(e.message||'مقدرتش أحذف',true); }
+  await loadBrokersRefresh(); render();
+}
+async function restoreBroker(id){
+  if(!window.confirm('استرجاع البروكر؟')) return;
+  try{ await api('aman_crm_broker_restore',{p_token:tok,p_id:id}); flash('تم الاسترجاع'); }
+  catch(e){ flash(e.message||'مقدرتش أرجّع',true); }
+  await loadBrokersRefresh(); render();
+}
+async function loadBrokersRefresh(){
+  try{ BR=await api('aman_crm_brokers',{p_token:tok}); }catch(e){}
+  try{ BRDEL=await api('aman_crm_brokers_deleted',{p_token:tok}); }catch(e){ BRDEL=[]; }
 }
 function brkKind(){
   const k=$('#bk'); if(!k)return; const on=k.value==='1';
