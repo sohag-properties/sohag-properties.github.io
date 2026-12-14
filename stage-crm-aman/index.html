@@ -606,7 +606,7 @@ body.dark .askcf-t{color:#e9ecf7}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0700Z-stage-brokerkind">
+<meta name="aman-build" content="20261214T0730Z-stage-staffhub">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -903,10 +903,18 @@ function staffHubPage(){
     if(SR.mode==='attmon') content=attMonthPage(true);
     if(SR.mode==='daily') content=staffDailyPage();
   }
-  return `<div class="card"><b>الموظفون</b><label style="display:block;margin-top:8px" for="staff-report-user">اختار الموظف لعرض تقاريره</label>
+  const grid='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  const cell='width:100%;box-sizing:border-box;border-radius:14px;padding:14px 10px;font-weight:800;font-size:15px';
+  const rep=Object.entries(staffReportModes).map(([v,t])=>`<button type="button" class="${v===SR.mode?'':'alt'}" style="${cell}" aria-pressed="${v===SR.mode}" onclick="staffMode('${v}')" ${u?'':'disabled'}>${t}</button>`).join('');
+  return `<div class="card"><b>الموظفون</b>
+    <div style="${grid};margin:10px 0 4px">
+      <button type="button" onclick="go('staff')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
+      <button type="button" class="alt" onclick="go('devices')" style="${cell}">الأجهزة</button>
+    </div>
+    <label style="display:block;margin-top:14px" for="staff-report-user">اختار الموظف لعرض تقاريره</label>
     <select id="staff-report-user" onchange="staffChoose(this.value)"><option value="">${STAFF?'اختار موظف…':'بتحميل الموظفين…'}</option>${list.map(x=>`<option value="${Number(x.id)}" ${Number(x.id)===SR.uid?'selected':''}>${e(x.name)} · ${e(roleLabel(x))}</option>`).join('')}</select>
-    <div class="toolbar">${Object.entries(staffReportModes).map(([v,t])=>label(v,t)).join('')}</div>
-    <div class="toolbar"><button class="alt sm" onclick="go('devices')">الأجهزة</button><button class="alt sm" onclick="go('staff')">كروت الموظفين</button></div></div>`+content;
+    <div style="margin-top:6px;font-weight:800;font-size:14px">تقارير الموظف</div>
+    <div style="${grid};margin-top:8px">${rep}</div></div>`+content;
 }
 function finHubPage(){
   const btn=(v,t)=>`<button onclick="go('${v}')" style="display:flex;align-items:center;gap:8px;justify-content:flex-start">${t}</button>`;
