@@ -158,6 +158,7 @@
   var TYPICAL={apartments:140,houses:170,lands:300,malls:200,factories:1000,compounds:200};
   var TYPE_LABEL={apartments:'شقة',houses:'منزل / فيلا',lands:'أرض',malls:'محل / مول',factories:'مصنع',compounds:'كمبوند'};
   var CAT_LABEL={apartments:'وحدات سكنية',houses:'منازل وفيلات',lands:'أراضي',malls:'محلات ومولات',factories:'مصانع',compounds:'كمبوند'};
+  var ZONES=["مجاورة 3", "مجاورة 6", "مجاورة 7", "مجاورة 8", "مجاورة 9", "مجاورة 10", "مجاورة 11", "مجاورة 12", "مجاورة 13", "مجاورة 14", "مجاورة 15", "مجاورة 16", "مجاورة 17", "مجاورة 18", "مجاورة 19", "مجاورة 20", "مجاورة 21", "مجاورة 22", "مجاورة 23", "مجاورة 24", "مجاورة 25", "مجاورة 26", "مجاورة 27", "مجاورة 28", "مجاورة 29", "مجاورة 30", "مجاورة 31", "مجاورة 32", "مجاورة 33", "مجاورة 34", "مجاورة 35", "مجاورة 36", "مجاورة 37", "مجاورة 38", "مجاورة 39", "مجاورة 40", "مجاورة 41", "مجاورة 42", "مجاورة 43", "مجاورة 44", "مجاورة 45", "مجاورة 46", "مجاورة 47", "مجاورة 48", "مجاورة 49", "شريط المطار", "إسكان عمارات", "منطقة النخيل", "منطقة 41 عمارة", "عمارات الشرطة", "منطقة 138 عمارة", "منطقة المخازن", "منطقة المصانع", "214 فدان - الوسطى", "فيلات الحي الأول", "منطقة الـ 127 فدان", "214 فدان - الجنوبية", "214 فدان - الشمالية", "منطقة الـ 50 عمارة", "الاقتصادي المتميز", "فيلات منطقة 55 فدان", "فيلات منطقة 127 فدان", "ابني بيتك - مرحلة ثانية", "المستثمر الصغير القديم", "عمارات عثمان - الحي الأول", "عماير عثمان (إسكان اجتماعي)", "المنازل العائلية - عائلي أول", "بيت الوطن الحي الثامن - بلوك A", "بيت الوطن الحي الثامن - بلوك B", "بيت الوطن الحي الثامن - بلوك C", "بيت الوطن الحي الثامن - بلوك D", "المنازل العائلية - عائلي ثاني", "ابني بيتك - مرحلة أولى", "زين مول", "شريط المطار - طرح بيت الوطن 2024", "فيلات 127 فدان", "فيلات مجاورة 7", "فيلات مجاورة 8", "مجاورة 5 - كمبوند كنان (شركة ابني)"];
   var ALL=[], ready=false;
   function n(x){ return (x||0).toLocaleString('en-US'); }
   function fmtMoney(x){ return n(x)+' ج.م'; }
@@ -212,9 +213,11 @@
         ALL=v.filter(function(p){ return !p.hidden && !p.sold && (p.totalPrice||0)>0; });
         ready=true;
         var zs={}; ALL.forEach(function(p){ if(p.location) zs[p.location]=1; });
+        var list=[]; ZONES.forEach(function(z){ if(z&&list.indexOf(z)<0) list.push(z); });
+        Object.keys(zs).forEach(function(z){ if(list.indexOf(z)<0) list.push(z); });
         var sel=document.getElementById('fZone');
         sel.innerHTML='<option value="">اختار المنطقة</option><option value="__any">أي منطقة</option>'+
-          Object.keys(zs).sort().map(function(z){ return '<option value="'+z+'">'+z+'</option>'; }).join('');
+          list.map(function(z){ return '<option value="'+z+'">'+z+'</option>'; }).join('');
         if (window.pmPickerScan) window.pmPickerScan(document);
       }).catch(function(e){
         document.getElementById('list').innerHTML='<div class="empty"><h3>مش قادرين نجيب البيانات</h3><p>جرّب تحديث الصفحة.</p></div>';
