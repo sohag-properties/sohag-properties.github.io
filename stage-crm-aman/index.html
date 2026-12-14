@@ -642,7 +642,7 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1020Z-stage-forsa4">
+<meta name="aman-build" content="20261214T1030Z-stage-forsa5">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -875,10 +875,7 @@ async function imgSaveThen(key,id){
   if(n){ try{ await refresh(); render(); }catch(_e){} }
   return n;
 }
-/* ===== «فرصة استثمارية»: كارت بطابع خاص + إشعار جاهز مقفول ===== */
-let FORSA_V=1;                  /* ١ = بسيط · ٢ = فخم (معاينة للمالك) */
-const FORSA_NOTIFY_ON=false;    /* الإشعار جاهز بس مقفول لحد قرار المالك */
-let FORSA_NOTIFY_ROLE='all';    /* قرار المالك: كل مستخدمي التطبيق — البث مقفول لحد تأكيد القيد التقني */
+/* ===== «فرصة استثمارية»: كارت بطابع خاص + إشعار بيتبعت من السيرفر لحظة النشر ===== */
 function forsaLine(o){
   const a=[];
   if(o&&o.project) a.push(e(o.project));
@@ -913,15 +910,11 @@ function forsaNotifBody(o){
 function forsaNotifPreview(){
   const it=((OPP&&OPP.items)||[])[0];
   const body=it?forsaNotifBody(it):'محل تجاري · ٣٦ م² · ٢٬٥٠٠٬٠٠٠ ج.م';
-  return '<div class="card"><b>إشعار «فرصة استثمارية» — جاهز ومقفول</b>'
+  return '<div class="card"><b>إشعار «فرصة استثمارية»</b>'
     +'<div class="fnotif" style="margin-top:10px"><div class="fh">⚡ '+e(forsaNotifTitle())+'</div>'
     +'<div class="fb">'+e(body)+'</div>'
     +'<div class="fm">أمان · دلوقتي</div></div>'
-    +'<div class="muted" style="margin-top:8px">النص والشكل جاهزين. الإرسال مقفول لحد ما المالك يحدد مين هيوصله (الجميع / البروكر / السيلز).</div></div>';
-}
-async function forsaSendNotif(o){
-  if(!FORSA_NOTIFY_ON||!FORSA_NOTIFY_ROLE) return null;
-  return api('aman_crm_notif_send',{p_token:tok,p_title:forsaNotifTitle(),p_body:forsaNotifBody(o),p_role:FORSA_NOTIFY_ROLE,p_user:null});
+    +'<div class="muted" style="margin-top:8px">بيتبعت أوتوماتيك لحظة حفظ الفرصة، لكل حساب مفعّل عنده جهاز مسجل. مفيش اختيار للجمهور ومفيش إرسال يدوي.</div></div>';
 }
 function isOnline(x){ try{ return !!(x&&typeof x==='object'&&x.online===true); }catch(e){ return false; } }
 let PRS=null,PRS_AT=0;
@@ -1865,7 +1858,8 @@ async function oppSave(){
     p_project_id:Number(val('opr'))||null,p_location:val('ol'),p_area:Number(val('oa'))||null,p_price:Number(val('op'))||null,
     p_yield_pct:(val('oy')===''?null:Number(val('oy'))),p_note:val('on'),p_img:val('oi'),
     p_featured:($('#of')?$('#of').checked:null),p_sort:($('#os')&&val('os')!==''?Number(val('os')):null)},'تم حفظ الفرصة');
-  if(r&&r.id){ const n=await imgSaveThen('opp_new',r.id); if(n) flash('اتحفظت الفرصة مع '+num(n)+' صورة'); }
+  if(r&&r.id){ const n=await imgSaveThen('opp_new',r.id); let m='تم حفظ الفرصة'; if(n) m+=' مع '+num(n)+' صورة';
+    if(r.announce&&r.announce.ok) m+=' · الإشعار اتبعت لـ '+num(r.announce.devices)+' جهاز'; flash(m); }
   if(r) oppReset();
 }
 function oppReset(){ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#opf'); if(h)h.textContent='إضافة فرصة استثمارية'; }
