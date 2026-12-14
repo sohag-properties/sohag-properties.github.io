@@ -487,6 +487,14 @@ body.pal-b .dnav button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);co
 body.pal-b .tag{border:1px solid rgba(215,159,20,.5)}
 body.pal-b button.ok{background:#17824a}
 body.pal-b button.danger{background:#b3261e}
+
+/* ===== إصلاح جذري للوضع الغامق (١٤/١٢): البالِت ما يغلبش الوضع الغامق =====
+   قبل كده body.pal-a/pal-b كانوا بيعيدوا تعريف --bg/--card/--line بألوان فاتحة بعد body.dark،
+   فالنص يبقى فاتح على خلفية فاتحة وأي عنصر بياخد من المتغيّرات يختفي. */
+body.dark.pal-a,body.dark.pal-b{--bg:#0a1024;--card:#141b36;--ink:#e9ecf7;--mut:#9aa3bf;--line:#27304f}
+body.dark.pal-a .card,body.dark.pal-b .card{border-color:rgba(215,159,20,.35);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+body.dark.pal-a .card>b:first-child,body.dark.pal-b .card>b:first-child{color:#e9ecf7}
+body.dark.pal-a .pagetag,body.dark.pal-b .pagetag{background:linear-gradient(90deg,rgba(215,159,20,.22),rgba(215,159,20,.04));color:#f0c14b}
 /* القسم الحالي في قائمة الموبايل */
 body.pal-a #dropmenu button.on,body.pal-b #dropmenu button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);color:#241a00;font-weight:800}
 body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#241a00}
@@ -684,7 +692,7 @@ body.dark .ampHd{color:#9aa3bf}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1230Z-stage-pick2">
+<meta name="aman-build" content="20261214T1235Z-stage-dark1">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
