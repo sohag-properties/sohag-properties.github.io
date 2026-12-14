@@ -13,6 +13,8 @@ android {
     def sbKey = project.findProperty('amanSbKey') ?: 'unset'
     buildConfigField "String", "SB_URL", "\"${sbUrl}\""
     buildConfigField "String", "SB_KEY", "\"${sbKey}\""
+    // مسار الفتح: aman للتوزيع، وamantest لنسخة الاختبار (بيتحدد وقت البناء)
+    manifestPlaceholders = [amanScheme: (project.findProperty('amanScheme') ?: 'aman')]
   }
   buildFeatures { buildConfig true }
   signingConfigs {

@@ -7,11 +7,16 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class Net {
+  /** خطاف للاختبار المعزول فقط — بيتفعّل بس لو الاختبار حطّه، ومفيش أي شبكة ساعتها */
+  public interface Hook { String post(String fn, String body) throws Exception; }
+  public static Hook hook = null;
+
   // القيم بتيجي من إعدادات البناء المحلية (مش متسجلة في الريبو) — مكان واحد بس للمشروع والمفتاح
   public static String BASE = BuildConfig.SB_URL + "/rest/v1/rpc/";
   public static String KEY = BuildConfig.SB_KEY;
 
   public static String post(String fn, String body) throws Exception {
+    if (hook != null) return hook.post(fn, body);
     HttpURLConnection c = (HttpURLConnection) new URL(BASE + fn).openConnection();
     c.setRequestMethod("POST");
     c.setRequestProperty("apikey", KEY);

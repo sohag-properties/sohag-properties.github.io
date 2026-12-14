@@ -214,6 +214,7 @@ public class MainActivity extends Activity {
       startTrack();
       refreshStatus();
     }
+    handleDeepLink(getIntent());
   }
 
   static SharedPreferences securePrefs(Context ctx) {
@@ -279,11 +280,16 @@ public class MainActivity extends Activity {
           if (tk.length() < 10) { ui("مفيش توكن — كلّم الإدارة"); return; }
           sp.edit().putString("token", tk).apply();
           runOnUiThread(new Runnable() {
-            public void run() { showLogged(true); ensurePerms(); startTrack(); refreshStatus(); }
+            public void run() { showLogged(true); ensurePerms(); startTrack(); refreshStatus(); runPendingPunch(); }
           });
         } catch (final Exception e) { ui("مشكلة في الاتصال: " + e.getMessage()); }
       }
     }).start();
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
   }
 
   private void currentLocation(final LocCb cb) {
@@ -326,7 +332,61 @@ public class MainActivity extends Activity {
     }, 15000);
   }
 
-  private void punch(final String kind) {
+  private String pendingKind = null;
+  private String pendingOp = null;
+
+  /** الرابط من أمان: aman://punch?kind=in|out — مفيش أي توكن أو كلمة مرور جواه */
+  private void handleDeepLink(android.content.Intent it) {
+    try {
+      if (it == null || it.getData() == null) return;
+      android.net.Uri u = it.getData();
+      if (!"aman".equals(u.getScheme()) || !"punch".equals(u.getHost())) return;
+      String k = u.getQueryParameter("kind");
+      if (!"in".equals(k) && !"out".equals(k)) return;
+      String op = u.getQueryParameter("op");
+      if (op != null) op = op.replaceAll("[^A-Za-z0-9]", "");
+      pendingKind = k;
+      pendingOp = (op != null && op.length() >= 8) ? op : null;
+      runPendingPunch();
+    } catch (Exception e) { }
+  }
+
+  private void runPendingPunch() {
+    if (pendingKind == null) return;
+    if (sp.getString("token", "").length() < 10) {
+      status.setText("سجّل الدخول الأول، وبعدها نكمّل " + ("in".equals(pendingKind) ? "الحضور" : "الانصراف"));
+      return;
+    }
+    askConfirm();
+  }
+
+  /** مفيش تسجيل تلقائي بمجرد فتح الرابط: لازم الموظف يأكد بنفسه */
+  private void askConfirm() {
+    final String k = pendingKind, op = pendingOp;
+    if (k == null) return;
+    pendingKind = null; pendingOp = null;
+    final String label = "in".equals(k) ? "تسجيل الحضور" : "تسجيل الانصراف";
+    try {
+      new android.app.AlertDialog.Builder(this)
+        .setMessage("تأكيد " + label + " دلوقتي؟")
+        .setPositiveButton("أكّد " + label, new android.content.DialogInterface.OnClickListener() {
+          public void onClick(android.content.DialogInterface d, int w) { punch(k, op); }
+        })
+        .setNegativeButton("إلغاء", null)
+        .show();
+    } catch (Exception e) { status.setText("تعذّر عرض التأكيد — افتح التطبيق وجرّب تاني"); }
+  }
+
+  @Override
+  protected void onNewIntent(android.content.Intent it) {
+    super.onNewIntent(it);
+    setIntent(it);
+    handleDeepLink(it);
+  }
+
+  private void punch(final String kind) { punch(kind, null); }
+
+  private void punch(final String kind, final String op) {
     status.setText("بيتم تحديد موقعك…");
     currentLocation(new LocCb() {
       public void got(final Location l) {
@@ -337,6 +397,7 @@ public class MainActivity extends Activity {
               org.json.JSONObject o = new org.json.JSONObject();
               o.put("p_token", sp.getString("token", ""));
               o.put("p_kind", kind);
+              if (op != null && op.length() >= 8) o.put("p_op", op);
               o.put("p_lat", l.getLatitude());
               o.put("p_lon", l.getLongitude());
               o.put("p_acc", l.getAccuracy());

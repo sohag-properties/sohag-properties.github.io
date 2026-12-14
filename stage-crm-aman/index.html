@@ -737,11 +737,25 @@ body.dark .card>.row:first-child,body.dark .card>b:first-child,body.dark .card>.
 .card>.row:first-child>b,.card>b:first-child,.card>.foldh:first-child>b{color:#0b1550!important;font-size:15.5px;font-weight:800}
 body.dark .card>.row:first-child>b,body.dark .card>b:first-child,body.dark .card>.foldh:first-child>b{color:#ffffff!important}
 .card .muted{color:var(--amc-mut)}
+/* ===== aman ui8: clients list bar/rows follow card tokens (dark + light) ===== */
+#cdbBar{background:var(--amc-base)!important;border:1px solid var(--amc-line);box-shadow:0 1px 8px rgba(11,21,80,.10)!important}
+body.dark #cdbBar{box-shadow:0 1px 10px rgba(0,0,0,.5)!important}
+#cdbList th{background:var(--amc-base)!important;box-shadow:0 1px 0 var(--amc-line)!important;color:var(--amc-mut)!important}
+#cdbList th:first-child,#cdbList td:first-child{background:var(--amc-base)!important;box-shadow:none!important}
+#cdbList tr{background:var(--amc-base)!important;border-color:var(--amc-line)!important}
+#cdbList td{color:var(--amc-ink)}
+#cdbList td::before{color:var(--amc-mut)!important}
+@media(max-width:560px){
+#cdbList tr{border:1px solid var(--amc-line)!important}
+#cdbList td:first-child{background:rgba(11,21,80,.055)!important;margin:-6px -10px 6px!important;padding:8px 10px!important;border-radius:11px 11px 0 0!important;font-weight:700}
+body.dark #cdbList td:first-child{background:rgba(255,255,255,.065)!important}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1450Z-stage-ui7">
+<meta name="aman-build" content="20261214T1505Z-stage-ui8">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */

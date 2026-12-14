@@ -12,6 +12,13 @@
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
+      <!-- فتح شاشة الحضور من أمان: الرابط بيحمل نوع الإجراء بس، ومفيش أي بيانات دخول فيه -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="${amanScheme}" android:host="punch"/>
+      </intent-filter>
     </activity>
     <service android:name=".TrackService" android:foregroundServiceType="location" android:exported="false"/>
   </application>
