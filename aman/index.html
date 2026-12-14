@@ -646,12 +646,49 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1135Z-live">
+<meta name="aman-build" content="20261214T1210Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
-window.onerror=function(m,src,l,c){try{if(window.AndroidAman&&AndroidAman.logJs)AndroidAman.logJs(String(m)+' @'+l+':'+c)}catch(e){}return false};
-window.addEventListener('unhandledrejection',function(ev){try{if(window.AndroidAman&&AndroidAman.logJs)AndroidAman.logJs('promise: '+((ev.reason&&ev.reason.message)||ev.reason))}catch(e){}});
+window.onerror=function(m,src,l,c){try{if(window.AndroidAman&&AndroidAman.logJs)AndroidAman.logJs(String(m)+' @'+l+':'+c)}catch(e){}try{amErrSend(String(m)+' @'+l+':'+c)}catch(e){}try{amFatalShow(m)}catch(e){}return false};
+window.addEventListener('unhandledrejection',function(ev){var mm=((ev.reason&&ev.reason.message)||ev.reason||'');try{if(window.AndroidAman&&AndroidAman.logJs)AndroidAman.logJs('promise: '+mm)}catch(e){}try{amErrSend('promise: '+mm)}catch(e){}});
+/* شاشة استرجاع: بدل ما تفضل الشاشة بيضا أو التطبيق يبان مقفول */
+function amFatalShow(msg){ try{
+  if(window.__AMFATAL) return; window.__AMFATAL=1;
+  var app=document.getElementById('app'); if(!app) return;
+  app.innerHTML='<main><div class="card" style="margin:16px 12px;text-align:center">'
+   +'<div style="width:46px;height:46px;margin:4px auto 8px;border-radius:50%;background:rgba(192,57,43,.1);display:flex;align-items:center;justify-content:center;color:#b3261e;font-size:24px;font-weight:800">!</div>'
+   +'<b style="color:#b3261e">حصل خطأ غير متوقع</b>'
+   +'<p class="muted" style="margin:8px 0 12px">بياناتك في أمان ومفيش حاجة اتضاعت. دوس استرجاع وكمّل من مكانك.</p>'
+   +'<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">'
+   +'<button onclick="amFatalRecover()">استرجاع</button>'
+   +'<button class="alt" onclick="location.reload()">إعادة تحميل</button></div>'
+   +'<div class="muted" style="font-size:11px;margin-top:10px;word-break:break-word">'+String(msg||'').slice(0,160)+'</div>'
+   +'</div></main>';
+}catch(e){} }
+function amFatalRecover(){ try{ window.__AMFATAL=0;
+  if(typeof render==='function'){ try{ render(); }catch(e){} }
+  var m=document.querySelector('#app main');
+  if(!m || /حصل خطأ غير متوقع/.test(m.textContent||'')){ location.reload(); }
+}catch(e){ location.reload(); } }
+function amErrSend(msg){ return; /* سجل الأخطاء على الستيج بس — مش منزّل لايف */ try{ var t='';
+  try{ t=(typeof tok==='string'&&tok)?tok:(localStorage.getItem('aman_tok')||sessionStorage.getItem('aman_tok')||''); }catch(e){}
+  if(!t) return;
+  var v=''; try{ v=(typeof view==='string')?view:''; }catch(e){}
+  fetch(SB+'/rest/v1/rpc/aman_crm_err',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_token:t,p_view:v,p_msg:String(msg||''),p_build:((document.querySelector('meta[name=aman-build]')||{}).content||'')}),keepalive:true}).catch(function(){});
+}catch(e){} }
+/* نبضة الشاشة: بتسجل آخر شاشة لكل مستخدم عشان نعرف إيه اللي كان مفتوح لو التطبيق قفل */
+var _AMLB={v:'',t:0};
+function screenBeacon(){ try{
+  var t=''; try{ t=(typeof tok==='string'&&tok)?tok:''; }catch(e){}
+  if(!t) return;
+  var v=''; try{ v=(typeof view==='string')?view:''; }catch(e){}
+  if(v===_AMLB.v && Date.now()-_AMLB.t<60000) return;
+  _AMLB={v:v,t:Date.now()};
+  api('aman_crm_screen',{p_token:t,p_view:v,p_build:((document.querySelector('meta[name=aman-build]')||{}).content||'')}).catch(function(){});
+}catch(e){} }
+
 </script>
 <div id="app"></div>
 <script>
@@ -665,7 +702,7 @@ const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 const num=n=>{const v=Number(ar2en(n==null?0:n));return isNaN(v)?'0':v.toLocaleString('en-US',{maximumFractionDigits:2});};
 const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
-/* صور المشروعات محفوظة نسبة لجذر الموقع (co/...) — الصفحة جوه مجلد فرعي فنظبط المسار */
+/* صور المشروعات محفوظة نسبة لجذر الموقع (co/...) — والصفحة على الستيج في مجلد فرعي فنظبط المسار */
 function imgFix(u){ try{ var s2=String(u==null?'':u).trim(); if(!s2) return ''; if(/^(https?:|data:|blob:|\/)/i.test(s2)) return s2; if(/^co\//i.test(s2)) return '../'+s2; return s2; }catch(err){ return u; } }
 function waNum(raw){
   const value=String(raw??'').trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<='٩'?0x660:0x6f0)));
@@ -759,7 +796,29 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); try{ amRestoreScreen(); }catch(e){} startBadgePoll(); }catch(err){ if(/معاينة/.test(String(err&&err.message||''))){ await enterPreview('manager'); return render(); } tok=''; _st.del('aman_tok'); D=null; } }
+  if(tok){ try{ await refresh(); view=startView(); try{ amRestoreScreen(); }catch(e){} startBadgePoll(); }
+    catch(err){
+      var _m=String(err&&err.message||'');
+      if(/معاينة/.test(_m)){ await enterPreview('manager'); return render(); }
+      /* نسجّل خروج بس لو السيرفر قال إن الجلسة مش صالحة. أي مشكلة نت أو سيرفر مايوقّعش المستخدم */
+      if(/سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(_m)){ tok=''; _st.del('aman_tok'); D=null; }
+      else { window.AMNETERR=_m||'مفيش اتصال'; try{ amErrSend('boot: '+_m); }catch(e){} }
+    } }
+  if(window.AMNETERR&&tok&&!D){ try{
+    const app=document.getElementById('app');
+    if(app){
+      const card=document.createElement('div'); card.className='card'; card.style.margin='16px 12px'; card.style.textAlign='center';
+      const b=document.createElement('b'); b.textContent='مش قادر أوصل للسيرفر'; card.appendChild(b);
+      const p2=document.createElement('p'); p2.className='muted'; p2.style.margin='8px 0';
+      p2.textContent='النت فصل أو السيرفر مش بيرد. حسابك لسه مسجل، مش محتاج تكتب الباسورد تاني.'; card.appendChild(p2);
+      const btn=document.createElement('button'); btn.textContent='إعادة المحاولة';
+      btn.onclick=function(){ window.AMNETERR=''; location.reload(); }; card.appendChild(btn);
+      const sm=document.createElement('div'); sm.className='muted'; sm.style.fontSize='11px'; sm.style.marginTop='8px'; sm.style.wordBreak='break-word';
+      sm.textContent=String(window.AMNETERR).slice(0,140); card.appendChild(sm);
+      const mn=document.createElement('main'); mn.appendChild(card); app.innerHTML=''; app.appendChild(mn);
+      return;
+    }
+  }catch(e){} }
   if(tok){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
   if(await adOpenFromUrl())return;
   render();
@@ -1323,7 +1382,7 @@ async function ownerToggle(key,hide){
   catch(e){ flash(e.message,true); }
 }
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
-function askLogout(){ amModal('<h3>انت عايز تخرج؟</h3><p>لو خرجت هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();leaveApp()">أيوه، خروج</button><button class="alt" onclick="amClose()">لأ، رجوع</button></div>'); }
+function askLogout(){ amModal('<h3>انت عايز تخرج من أمان؟</h3><p>لو خرجت هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني. مفيش أي بيانات هتضيع.</p><div class="amrow"><button onclick="amClose();leaveApp()">أيوه، خروج</button><button class="alt" onclick="amClose()">لأ، رجوع</button></div>'); }
 function leaveApp(){ NAVINT=1; logout(); }
 function logout(){ if(PV&&PV.on){ pvExit(); return; } try{ localStorage.removeItem('aman_screen_v1'); }catch(e){} amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
@@ -2720,7 +2779,20 @@ function missingChips(c){
   return ch.length?ch.map(x=>`<span class="tag r">${x}</span>`).join(' '):'<span class="tag">الداتا كاملة</span>';
 }
 /* ===== قسم العملاء (من الشيت) — بحث + تواصل واتساب ===== */
-let CDB_OK=false, CDB={}, CDBQ='', CDBSALES='';
+let CDB_OK=false, CDB={}, CDBQ='', CDBSALES='', CDBFILTER='all';
+/* بحث واضح في «عنده» و«محتاج»: مرادفات بسيطة + كل كلمة لازم تتحقق */
+const CDB_SYN=[['شقه','شقق','سكني','سكنيه','شاليه','شاليهات'],['بيع','للبيع','يبيع','بيعها','يبع','معروض'],['شراء','يشتري','شرا','اشتري','عايز يشتري'],['محل','محلات','تجاري','تجاريه'],['ايجار','للايجار','ياجر','ايجار'],['مكتب','مكاتب','اداري','اداريه','عياده','عيادات'],['ارض','اراضي'],['فيلا','فيلات','توين','تاون'],['محتاج','يحتاج','مطلوب','عايز']];
+function cdbNorm(x){ return String(x==null?'':x).toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[ىي]/g,'ي')
+  .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/\s+/g,' ').trim(); }
+function cdbTerms(w){ const t=cdbNorm(w); if(!t) return [];
+  const g=CDB_SYN.filter(function(a){ return a.indexOf(t)>=0; })[0]; return g?g.slice():[t]; }
+function cdbMatch(c,q){
+  const words=cdbNorm(q).split(' ').filter(Boolean);
+  if(!words.length) return true;
+  const hay=cdbNorm([c.name,c.phone,c.whatsapp,c.profession,c.owns_note,c.request_note,c.interest_note].filter(Boolean).join(' '));
+  return words.every(function(w){ return cdbTerms(w).some(function(t){ return hay.indexOf(t)>=0; }); });
+}
 const CSTLAB={new:'جديد',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم',follow:'متابعة'};
 async function cdbLoad(){ try{ CDB=await api('aman_crm_client_contacts_map',{p_token:tok})||{}; }catch(e){ CDB={}; } CDB_OK=true; render(); }
 function cdbParse(raw){
@@ -2760,9 +2832,10 @@ function cdbRows(){
   const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
   let rows=(D.clients||[]).slice();
   if(canAll&&CDBSALES) rows=rows.filter(c=>String(c.owner_id)===String(CDBSALES));
-  const q=CDBQ.trim().toLowerCase();
-  if(q){ const qd=q.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660));
-    rows=rows.filter(c=>String(c.name||'').toLowerCase().indexOf(q)>=0 || String(c.phone||'').indexOf(qd)>=0 || String(c.whatsapp||'').indexOf(qd)>=0); }
+  if(CDBFILTER==='owns') rows=rows.filter(c=>String(c.owns_note||'').trim()!=='');
+  if(CDBFILTER==='needs') rows=rows.filter(c=>String(c.request_note||'').trim()!=='');
+  const q=CDBQ.trim();
+  if(q) rows=rows.filter(c=>cdbMatch(c,q));
   rows.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
   return {rows,canAll};
 }
@@ -2816,7 +2889,9 @@ function clientsDbList(){
       +(cdbCanEdit(c)?'<button class="alt sm" onclick="cdbEditOpen('+c.id+')">تعديل</button>':'')+'</div>'
       +(n?'':'<div class="muted" style="font-size:11px;margin-top:2px">'+e(pp.note)+'</div>');
     return '<tr>'
-      +'<td data-l="العميل"><b>'+e(c.name||'—')+'</b><div class="muted" style="font-size:11px">'+e(c.profession||'')+'</div></td>'
+      +'<td data-l="العميل"><b>'+e(c.name||'—')+'</b>'+(c.profession?'<div class="muted" style="font-size:11px">'+e(c.profession)+'</div>':'')
+        +(String(c.owns_note||'').trim()?'<div style="font-size:11px;margin-top:2px"><span class="muted">عنده:</span> '+e(c.owns_note)+'</div>':'')
+        +(String(c.request_note||'').trim()?'<div style="font-size:11px;margin-top:1px"><span class="muted">محتاج:</span> '+e(c.request_note)+'</div>':'')+'</td>'
       +'<td data-l="التليفون" dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
       +'<td data-l="الحالة">'+e(st)+'</td>'
       +'<td data-l="الجدية">'+(c.seriousness?'<span class="tag '+(c.seriousness==='serious'?'':'w')+'">'+e(LEVEL[c.seriousness]||c.seriousness)+'</span>':'—')+'</td>'
@@ -2827,6 +2902,7 @@ function clientsDbList(){
   }).join('');
   return '<div class="card" style="overflow:auto"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع / الوحدة</th>'+(canAll?'<th>السيلز المسؤول</th>':'')+'<th>آخر متابعة</th><th>إجراءات</th></tr>'+body+'</table></div>';
 }
+function cdbRedraw(){ try{ document.getElementById('cdbList').innerHTML=clientsDbList(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
@@ -2904,11 +2980,14 @@ function clientsDbPage(r){
   setTimeout(cdbFit,0);
   return CDB_STYLE
     +'<div id="cdbBar">'
-    +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون" style="flex:1;min-width:120px" oninput="CDBQ=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length">'
+    +'<input id="cdbq" placeholder="ابحث: اسم، تليفون، أو اللي عنده/محتاجه — مثال: شقة للبيع" style="flex:1;min-width:120px" oninput="CDBQ=this.value;cdbRedraw()">'
     +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
     +'</div>'
-    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+'</div>'
+    +'<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 6px">'
+    +[['all','الكل'],['owns','عنده'],['needs','محتاج']].map(function(f){ return '<button class="'+(CDBFILTER===f[0]?'':'alt')+' sm" onclick="CDBFILTER=\''+f[0]+'\';cdbRedraw()">'+f[1]+'</button>'; }).join('')
+    +'</div>'
+    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · البحث بيدوّر في الاسم والتليفون والمهنة و«عنده» و«محتاج»</div>'
     +cdbEditCard()
     +'<div id="cdbList">'+clientsDbList()+'</div>';
 }
