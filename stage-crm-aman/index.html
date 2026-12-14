@@ -721,11 +721,27 @@ body.am-nfb.am-nfb-c{padding-top:var(--amnfh,36px)}
 
 .nfb.amfc .nfb-b{display:none}
 .amfbtn{background:transparent;border:0;color:var(--amc-mut);font-size:14px;line-height:1;padding:2px 6px;cursor:pointer;font-family:inherit}
+/* ===== aman ui6: card surface vs page, card header band ===== */
+body{background:#ebe5d6!important}
+body.dark{background:#070b18!important}
+.card{background:var(--amc-base)!important;border:1px solid var(--amc-line)!important;box-shadow:0 2px 10px rgba(11,21,80,.07)!important}
+body.dark .card{box-shadow:0 2px 12px rgba(0,0,0,.45)!important}
+.card.amc-info{background:var(--amc-info)!important}
+.card.amc-ok{background:var(--amc-ok)!important}
+.card.amc-warn{background:var(--amc-warn)!important}
+.card.amc-bad{background:var(--amc-bad)!important}
+.card.amc-gold{background:var(--amc-gold)!important}
+.card.amc-muted,.card.muted{background:var(--amc-muted)!important}
+.card>.row:first-child,.card>b:first-child,.card>.foldh:first-child{margin:-16px -16px 12px!important;padding:11px 16px!important;border-radius:17px 17px 0 0!important;border-bottom:1px solid var(--amc-line);background:rgba(11,21,80,.055)}
+body.dark .card>.row:first-child,body.dark .card>b:first-child,body.dark .card>.foldh:first-child{background:rgba(255,255,255,.065)}
+.card>.row:first-child>b,.card>b:first-child,.card>.foldh:first-child>b{color:#0b1550!important;font-size:15.5px;font-weight:800}
+body.dark .card>.row:first-child>b,body.dark .card>b:first-child,body.dark .card>.foldh:first-child>b{color:#ffffff!important}
+.card .muted{color:var(--amc-mut)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1425Z-stage-ui6">
+<meta name="aman-build" content="20261214T1450Z-stage-ui7">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
