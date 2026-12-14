@@ -150,6 +150,16 @@
     btn.className = 'pksBtn';
     btn.setAttribute('data-pks-title', sel.getAttribute('data-pks-title') || 'اختار');
     btn.innerHTML = '<span class="pksVal"></span><span class="pksCar">▾</span>';
+    /* v4: لو الاختيار الأصلي له مقاس/فليكس مكتوب في ستايله (زي صفوف البانل)،
+       الزرار الجديد بياخد نفس الدور في الصف بدل ما ياخد عرض الصفحة كله. */
+    try {
+      var si = sel.style || {};
+      if (si.flex) { btn.style.flex = si.flex; btn.style.width = 'auto'; btn.style.minWidth = '0'; }
+      if (si.width && !si.flex) btn.style.width = si.width;
+      if (si.minWidth && !si.flex) btn.style.minWidth = si.minWidth;
+      if (si.maxWidth) btn.style.maxWidth = si.maxWidth;
+      if (si.height) btn.style.height = si.height;
+    } catch (e) { }
     sel.classList.add('pksNative');
     sel.parentNode.insertBefore(btn, sel.nextSibling);
     sel.__pksBtn = btn;
