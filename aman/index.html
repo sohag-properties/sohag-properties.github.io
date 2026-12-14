@@ -478,7 +478,7 @@ button.ok{background:#1f9d5b;color:#fff}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0440Z-live">
+<meta name="aman-build" content="20261214T0640Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2616,6 +2616,7 @@ function body(){
   if(view==='chat') return m+chatPage(r);
   if(view==='appts') return m+apptPage(r);
   if(view==='notifs') return m+notifsPage(r);
+  if(view==='notifsend') return m+notifSendPage(r);
   if(view==='brokers') return m+brokersPage(r);
   if(view==='clients'){
     const canAdd=r==='sales'||r==='admin'||r==='sales_manager';
@@ -2697,31 +2698,35 @@ function splashMount(){
 function ntxt(s){ return String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1'); }
 function notifsPage(r){
   const items=(NB&&NB.items)||[];
-  const canSend=(r==='admin'||r==='sales'||r==='sales_manager');
+  const canSend=(r==='admin'||r==='general_manager');
   const users=(D.users||[]).filter(u=>u.status==='approved');
   const roleOpts = r==='admin'
     ? [['all_sales','كل السيلز'],['sales','سيلز'],['all_brokers','كل البروكر'],['broker','بروكر']]
     : r==='sales_manager'
     ? [['all_sales','كل السيلز'],['sales','سيلز']]
     : [['all_brokers','كل البروكر'],['broker','بروكر']];
-  const compose = canSend?`<div class="card"><b>إرسال إشعار</b>
-    <label>العنوان</label><input id="nt" placeholder="مثال: وحدة متاحة في مول الجامعة">
-    <label>التفاصيل (اختياري)</label><textarea id="nbd" rows="2"></textarea>
-    <label>لمين؟</label><select id="ntk" onchange="ntChange()">
-      ${roleOpts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
-    </select>
-    <div id="ntpw" style="display:none"><label id="ntpl">اختار</label><select id="ntp"></select></div>
-    <button onclick="sendNotif()">إرسال</button>
-    <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
-    <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
-  </div>`:'';
-  return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
+  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${canSend?`<button class="sm" onclick="go('notifsend')">إرسال إشعار</button>`:''}${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(fmtNums(ntxt(n.title)))}</b>${n.body?`<div class="bd">${e(fmtNums(ntxt(n.body)))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
       <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
+  </div>`;
+}
+function notifSendPage(r){
+ const canSend=(r==='admin'||r==='general_manager');
+ if(!canSend) return '<div class="card"><b>مش مسموح</b><div class="muted">إرسال الإشعارات للمدير والمدير العام بس.</div></div>';
+ const roleOpts = [['all','الجميع'],['broker','البروكر'],['sales','السيلز']];
+ return `<div class="toolbar"><button class="alt" onclick="go('notifs')">رجوع للإشعارات</button></div>
+ <div class="card"><b>إرسال إشعار</b>
+    <label>العنوان</label><input id="nt" placeholder="مثال: وحدة متاحة في مول الجامعة">
+    <label>التفاصيل (اختياري)</label><textarea id="nbd" rows="2"></textarea>
+    <label>لمين؟</label><select id="ntk" onchange="ntChange()">
+      ${roleOpts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
+    </select>
+    <button id="ntsend" onclick="sendNotif()">إرسال</button>
+    <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
   </div>`;
 }
 async function notifRefresh(){ try{ NB=await api('aman_crm_general_notifs',{p_token:tok}); }catch(e){} render(); }
@@ -2773,10 +2778,19 @@ async function sendNotif(){
   const k=$('#ntk'); const v=k?k.value:'';
   const t=val('nt'), b=val('nbd');
   if(!t){ flash('اكتب عنوان الإشعار',true); return; }
-  const role = v==='all_sales'?'sales':v==='all_brokers'?'broker':null;
-  let uid=null;
-  if(!role){ const p=$('#ntp'); uid=p&&p.value?Number(p.value):null; if(!uid){ flash('اختار مين',true); return; } }
-  await call('aman_crm_notif_send',{p_title:t,p_body:b||null,p_role:role,p_user:uid},'تم إرسال الإشعار');
+  const role = (v==='all'||v==='broker'||v==='sales')?v:null;
+  if(!role){ flash('اختار مين هيوصله الإشعار',true); return; }
+  const btn=document.querySelector('#ntsend'); if(btn){ btn.disabled=true; btn.textContent='جاري الإرسال…'; }
+  try{
+    await api('aman_crm_notif_send',{p_token:tok,p_title:t,p_body:b||null,p_role:role,p_user:null});
+    await refresh();
+    go('notifs');
+    msg='تم إرسال الإشعار'; msgErr=false; render();
+    setTimeout(function(){ if(msg==='تم إرسال الإشعار'){ msg=''; render(); } },7000);
+  }catch(err){
+    msg=err&&err.message?err.message:'الإرسال ما تمّش. حاول تاني.'; msgErr=true; render();
+    setTimeout(function(){ if(msgErr){ msg=''; render(); } },9000);
+  }
 }
 async function markNotif(id){
   const n=((NB&&NB.items)||[]).find(x=>x.id===id);
