@@ -610,11 +610,19 @@ body.dark .askcf-t{color:#e9ecf7}
 .pcard-h .bd .ln{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.dark .pcard-h{background:#141b36;border-color:#27304f}
 body.dark .pcard-h .bd b{color:#eef1fb}
+.imgbox{margin-top:10px}
+.imgpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.imgbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;border:0}
+.imgthumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ithumb{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
+.ithumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ithumb .ix{position:absolute;top:4px;left:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:rgba(11,21,80,.85);color:#fff;font-weight:900;line-height:26px;text-align:center;border:0;cursor:pointer}
+body.dark .ithumb{border-color:#27304f;background:#1b2340}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0855Z-stage-personicon">
+<meta name="aman-build" content="20261214T0905Z-stage-deviceimg">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -760,6 +768,89 @@ function genderOf(name){ try{
 function personSvg(g){
   if(g==='f') return '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M20 5.6c-6.2 0-9.9 4.2-9.9 9.8v11c0 1.9 1 3.1 2.6 3.1 1.6 0 2.4-1.2 2.4-3.1v-6.6h9.8v6.6c0 1.9.8 3.1 2.4 3.1 1.6 0 2.6-1.2 2.6-3.1v-11C29.9 9.8 26.2 5.6 20 5.6z" fill="#f0c14b"/><circle cx="20" cy="15.4" r="5.6" fill="#fff"/><path d="M10.8 34.2c0-5.4 4.1-8.7 9.2-8.7s9.2 3.3 9.2 8.7z" fill="#fff"/></svg>';
   return '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="14.8" r="6.3" fill="#fff"/><path d="M7 34.6c0-6.9 5.8-11.1 13-11.1s13 4.2 13 11.1z" fill="#fff"/></svg>';
+}
+/* ===== صور من الجهاز: وحدة / عرض / مشروع ===== */
+const IMGB={};
+function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pending:[],busy:false,err:'',loaded:false}; return IMGB[key]; }
+function imgBox(key,kind,id,note){
+  const S=imgState(key); S.kind=kind;
+  if(id!=null&&S.id!==id){ S.id=id; S.stored=[]; S.loaded=false; }
+  if(id==null){ S.id=null; S.stored=[]; S.loaded=true; }
+  return '<div class="imgbox" id="ibx_'+key+'"><div class="imgpick">'
+    +'<label class="imgbtn" for="if_'+key+'">📷 اختر صورة من الجهاز</label>'
+    +'<input id="if_'+key+'" type="file" accept="image/*" multiple style="display:none" onchange="imgPick(\''+key+'\',this)">'
+    +'<span class="muted">'+(note||'تقدر تختار أكتر من صورة')+'</span></div>'
+    +'<div class="imgthumbs" id="it_'+key+'"></div><div class="note" id="ie_'+key+'" style="display:none"></div></div>';
+}
+function imgThumbs(key){
+  const S=imgState(key); let h='';
+  S.stored.forEach(function(m){ h+='<div class="ithumb"><img src="'+e(m.url)+'" alt="صورة" loading="lazy"><button type="button" class="ix" onclick="imgDelStored(\''+key+'\','+m.id+')">✕</button></div>'; });
+  S.pending.forEach(function(f,i){ h+='<div class="ithumb"><img src="'+URL.createObjectURL(f)+'" alt="صورة جديدة"><button type="button" class="ix" onclick="imgRmPending(\''+key+'\','+i+')">✕</button></div>'; });
+  if(S.busy) h+='<div class="ithumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:#6b7080">بيرفع…</div>';
+  return h;
+}
+function imgRefresh(key){
+  const t=document.getElementById('it_'+key); if(t) t.innerHTML=imgThumbs(key);
+  const b=document.getElementById('ie_'+key), S=imgState(key);
+  if(b){ if(S.err){ b.style.display='block'; b.textContent=S.err; } else { b.style.display='none'; b.textContent=''; } }
+}
+function imgPick(key,input){
+  const S=imgState(key), files=[].slice.call(input.files||[]);
+  try{ input.value=''; }catch(_e){}
+  S.err='';
+  for(const f of files){
+    if(!/^image\//.test(f.type)){ S.err='الملف لازم يكون صورة'; continue; }
+    if(f.size>25*1024*1024){ S.err='الصورة أكبر من ٢٥ ميجا'; continue; }
+    if(S.stored.length+S.pending.length>=12){ S.err='الحد الأقصى ١٢ صورة'; break; }
+    S.pending.push(f);
+  }
+  imgRefresh(key);
+}
+function imgRmPending(key,i){ const S=imgState(key); S.pending.splice(i,1); S.err=''; imgRefresh(key); }
+async function imgLoad(key){
+  const S=imgState(key); if(!S.id){ S.loaded=true; imgRefresh(key); return; }
+  try{ S.stored=await api('aman_crm_media_list',{p_kind:S.kind,p_id:S.id})||[]; S.loaded=true; }
+  catch(err){ S.err=err.message; }
+  imgRefresh(key);
+}
+async function imgDelStored(key,mid){
+  const S=imgState(key), it=(S.stored||[]).find(function(x){return x.id===mid;}); if(!it) return;
+  if(!confirm('تحذف الصورة دي من السجل؟')) return;
+  S.busy=true; S.err=''; imgRefresh(key);
+  try{
+    await api('aman_crm_media_del',{p_token:tok,p_id:mid});
+    S.stored=S.stored.filter(function(x){return x.id!==mid;});
+    try{
+      const pth=String(it.url||'').replace(/^.*\/aman-media\//,'');
+      if(pth) await fetch(SB+'/storage/v1/object/aman-media',{method:'DELETE',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[pth]})});
+    }catch(_e){}
+  }catch(err){ S.err=err.message; }
+  S.busy=false; imgRefresh(key);
+  try{ await refresh(); render(); }catch(_e){}
+}
+async function imgFlush(key){
+  const S=imgState(key); if(!S.pending.length||!S.id) return 0;
+  let n=0; S.busy=true; S.err=''; imgRefresh(key);
+  try{
+    while(S.pending.length){
+      const blob=await projectPhotoJpeg(S.pending[0]);
+      const path=S.kind+'/'+S.id+'/'+crypto.randomUUID()+'.jpg';
+      const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'image/jpeg'},body:blob});
+      if(!r.ok) throw Error('رفع الصورة ما تمّش. راجع الاتصال وحاول تاني.');
+      await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path});
+      S.pending.shift(); n++;
+    }
+  }catch(err){ S.err=err.message; }
+  S.busy=false;
+  if(n){ S.loaded=false; await imgLoad(key); }
+  imgRefresh(key);
+  return n;
+}
+async function imgSaveThen(key,id){
+  const S=imgState(key); if(!S||!id) return 0;
+  S.id=id; const n=await imgFlush(key);
+  if(n){ try{ await refresh(); render(); }catch(_e){} }
+  return n;
 }
 function isOnline(x){ try{ return !!(x&&typeof x==='object'&&x.online===true); }catch(e){ return false; } }
 let PRS=null,PRS_AT=0;
@@ -1680,7 +1771,8 @@ function oppsPage(r){
    <div class="row"><input id="ol" placeholder="الموقع" style="flex:1"><input id="oa" type="number" placeholder="المساحة م²" style="flex:1"></div>
    <div class="row"><input id="op" type="number" placeholder="السعر" style="flex:1"><input id="oy" type="number" placeholder="العائد % (اختياري)" style="flex:1"></div>
    <label>تفاصيل</label><textarea id="on" rows="2"></textarea>
-   <label>رابط صورة (اختياري)</label><input id="oi">
+   <label>صور من الجهاز</label>${imgBox('opp_new','opp',null,'بتترفع مع الفرصة لما تحفظ')}
+   <label>أو رابط صورة (اختياري)</label><input id="oi">
    ${O.can_order?`<div class="row"><label style="margin:0;flex:1">مميزة (تظهر الأول)</label><input id="of" type="checkbox" style="width:auto;margin:0"></div>
    <label>ترتيب العرض</label><input id="os" type="number" value="0">`:''}
    <button onclick="oppSave()">حفظ الفرصة</button> <button class="alt" onclick="oppReset()">جديد</button>
@@ -1692,10 +1784,11 @@ async function oppSave(){
     p_project_id:Number(val('opr'))||null,p_location:val('ol'),p_area:Number(val('oa'))||null,p_price:Number(val('op'))||null,
     p_yield_pct:(val('oy')===''?null:Number(val('oy'))),p_note:val('on'),p_img:val('oi'),
     p_featured:($('#of')?$('#of').checked:null),p_sort:($('#os')&&val('os')!==''?Number(val('os')):null)},'تم حفظ الفرصة');
+  if(r&&r.id){ const n=await imgSaveThen('opp_new',r.id); if(n) flash('اتحفظت الفرصة مع '+num(n)+' صورة'); }
   if(r) oppReset();
 }
 function oppReset(){ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const h=$('#opf'); if(h)h.textContent='إضافة فرصة استثمارية'; }
-function oppEdit(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o) return; go('opps');
+function oppEdit(id){ const o=((OPP&&OPP.items)||[]).find(x=>x.id===id); if(!o) return; go('opps'); setTimeout(function(){ try{ imgState('opp_new').id=id; imgState('opp_new').stored=[]; imgState('opp_new').loaded=false; imgLoad('opp_new'); }catch(e){} },60);
   setTimeout(()=>{ ['oid','ot','ol','oa','op','oy','on','oi'].forEach(k=>{const el=$('#'+k); if(el)el.value=''});
     const set=(k,v)=>{const el=$('#'+k); if(el) el.value=(v==null?'':v)};
     set('oid',o.id); set('ot',o.title); set('ok',o.kind); set('opr',o.project_id||''); set('ol',o.location); set('oa',o.area);
@@ -3139,7 +3232,7 @@ function body(){
       <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
       <label>السعر يبدأ من</label><input id="pp" type="number"><label>عدد الوحدات</label><input id="pu" type="number">
-      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><label>السيلز المسؤول (بيستقبل واتساب العملاء)</label><select id="psl"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}${u.phone?' · '+e(u.phone):''}</option>`).join('')}</select><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
+      <label>التفاصيل</label><textarea id="pd" rows="2"></textarea><label>صور المشروع من الجهاز</label>${imgBox('proj','project',(Number(val('pid'))||null),'بتترفع مع المشروع لما تحفظ')}<label>رابط فيديو المشروع (اختياري)</label><input id="pv" placeholder="/co/aman/mall.mp4 أو رابط mp4"><label>السيلز المسؤول (بيستقبل واتساب العملاء)</label><select id="psl"><option value="">— بدون —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}${u.phone?' · '+e(u.phone):''}</option>`).join('')}</select><button onclick="saveProj()">حفظ المشروع</button></div>`:'')
      + `<div class="grid">${shown.map(x=>{
         const uu=us.filter(z=>z.project_id===x.id);
         const av=uu.filter(z=>z.status==='available').length, rs=uu.filter(z=>z.status==='reserved').length,
@@ -3187,6 +3280,7 @@ function body(){
          <div><label>المقدم %</label><input id="u_down" type="number" inputmode="decimal"></div></div>
        <div class="card" style="background:var(--bg);border:1px solid var(--line);margin:12px 0 0"><b style="color:var(--ink)">الحساب</b>
          <div id="ucalc" style="line-height:1.95;margin-top:6px;color:var(--ink)">اكتب المساحة وسعر المتر عشان الحساب يظهر</div></div>
+       <label>صور الوحدة من الجهاز</label>${imgBox('unit_new','unit',null,'بتترفع مع الوحدة لما تحفظ')}
        <div class="row" style="margin-top:12px"><button onclick="saveUnit()">حفظ الوحدة</button></div>
      </div>`:''}
      ${sale&&canEdit?`<div class="card"><b>بيع / حجز — وحدة ${e(sale.no)}</b>
@@ -4089,7 +4183,7 @@ if(document.readyState!=='loading') setTimeout(splashMount,60); else document.ad
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
-async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); } }
+async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); const kn=await imgSaveThen('proj',Number(nid)); if(kn) flash('اتحفظ المشروع مع '+num(kn)+' صورة'); } }
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
   $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
@@ -4433,11 +4527,12 @@ async function saveUnit(){
   const n=id=>Number(val(id))||0;
   const pay=val('u_pay');
   if(!val('u_no')){ flash('اكتب رقم الوحدة',true); return; }
-  await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
+  const r=await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
     p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
     p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
     p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
     p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
+  if(r&&r.id){ const k=await imgSaveThen('unit_new',r.id); if(k) flash('اتضافت الوحدة مع '+num(k)+' صورة'); }
 }
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
    p_kind:'resell',p_type:val('rt'),p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')},'تمت إضافة وحدة الريسيل'); }
