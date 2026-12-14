@@ -602,20 +602,19 @@ body.dark .askcf-t{color:#e9ecf7}
 .fbtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:15px;
  background:rgba(255,255,255,.10);color:#fff;border:1.5px solid rgba(255,255,255,.35);text-decoration:none}
 .fbtn.wa{background:#25D366;color:#fff;border-color:#25D366}
-.pcard-h{display:flex;align-items:center;width:100%;grid-column:1/-1;background:transparent;border:0;padding:0;cursor:pointer;text-align:start}
-.pcard-h .av{flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#0b1550,#26356e);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;z-index:2;box-shadow:var(--sh);overflow:hidden}
+.pcard-h{display:flex;align-items:center;gap:10px;width:100%;grid-column:1/-1;box-sizing:border-box;background:var(--card);border:1px solid #e8e2d2;border-radius:14px;box-shadow:var(--sh);padding:9px 11px;text-align:start;cursor:pointer}
+.pcard-h .av{flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0b1550,#26356e);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;overflow:hidden}
 .pcard-h .av img{width:100%;height:100%;object-fit:cover;display:block}
-.pcard-h .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;background:var(--card);margin-inline-start:-16px;padding:10px 26px 10px 12px;border-radius:14px;border-start-start-radius:0;box-shadow:var(--sh)}
-.pcard-h .bd b{font-size:14px;color:var(--navy)}
-.pcard-h .bd small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcard-h .bd .stchip{align-self:flex-start}
-body.dark .pcard-h .bd{background:#141b36}
+.pcard-h .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pcard-h .bd b{font-size:14px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-h .bd .ln{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark .pcard-h{background:#141b36;border-color:#27304f}
 body.dark .pcard-h .bd b{color:#eef1fb}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0815Z-stage-teamhub">
+<meta name="aman-build" content="20261214T0835Z-stage-staffcard3">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2894,7 +2893,13 @@ function deptCard(icon,label,sub,onclick,uid){
   if(uid!=null&&(!st||['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0)){
     const nm=String((st&&st.name)||label||'').trim();
     const av=(st&&st.photo)?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':e(nm?nm.charAt(0):'؟');
-    return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</span></button>';
+    const on=st?isOnline(st):false, hasTr=st?(st.tracker!==false):false;
+    const statTxt=st?(hasTr?(on?'متصل':'غير متصل'):'مفيش تطبيق متابعة'):'';
+    const statCol=st?(hasTr?(on?'#1f9d5b':'#d64545'):'#9aa0a6'):'';
+    const last=st?(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش'):'';
+    const parts=[sub,statTxt,last].filter(function(t){return t;});
+    const line=parts.map(function(t){ return (t===statTxt&&statTxt)?('<span style="color:'+statCol+';font-weight:800">'+e(t)+'</span>'):e(t); }).join(' · ');
+    return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(line?'<span class="ln">'+line+'</span>':'')+'</span></button>';
   }
   return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
 }
