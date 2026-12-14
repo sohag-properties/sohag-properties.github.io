@@ -688,11 +688,40 @@ body.dark .ampG input{background:#0f1730;color:#e9ecf7;border-color:#27304f}
 body.dark .ampHd{color:#9aa3bf}
 @media (prefers-reduced-motion: reduce){.ampCard,.ampBack{transition:none}}
 
-.scT table{min-width:0}.scT table th,.scT table td{white-space:normal;overflow-wrap:anywhere;word-break:normal;text-overflow:clip;padding:6px 3px;font-size:11px}</style>
+.scT table{min-width:0}.scT table th,.scT table td{white-space:normal;overflow-wrap:anywhere;word-break:normal;text-overflow:clip;padding:6px 3px;font-size:11px}/* ===== aman ui3: palette + typed cards + active state + collapsible banner ===== */
+:root{--amc-base:#ffffff;--amc-info:#eef3ff;--amc-ok:#eef8ef;--amc-warn:#fff6e3;--amc-bad:#fdeeed;--amc-gold:#fdf4dd;--amc-muted:#f6f4ee;--amc-line:#e7e1d2;--amc-ink:#12172b;--amc-mut:#5f6676;--amc-info-l:#c9d8ff;--amc-ok-l:#bfe3c4;--amc-warn-l:#f0d79a;--amc-bad-l:#f3c3bf;--amc-gold-l:#e8cf92}
+body.dark{--amc-base:#141b36;--amc-info:#16204a;--amc-ok:#122c22;--amc-warn:#2e2612;--amc-bad:#331a1e;--amc-gold:#2b2311;--amc-muted:#111830;--amc-line:#27304f;--amc-ink:#e9ecf7;--amc-mut:#9aa3bf;--amc-info-l:#2b3a70;--amc-ok-l:#1e4636;--amc-warn-l:#4a3a17;--amc-bad-l:#4d2429;--amc-gold-l:#4a3a17}
+.card{background:var(--amc-base);color:var(--amc-ink);border-color:var(--amc-line)}
+.card.muted,.amc-muted{background:var(--amc-muted)}
+.card.note,.amc-gold{background:var(--amc-gold);border-color:var(--amc-gold-l)}
+.amc-info{background:var(--amc-info);border-color:var(--amc-info-l)}
+.amc-ok{background:var(--amc-ok);border-color:var(--amc-ok-l)}
+.amc-warn{background:var(--amc-warn);border-color:var(--amc-warn-l)}
+.amc-bad{background:var(--amc-bad);border-color:var(--amc-bad-l)}
+table{color:var(--amc-ink)}
+table td{color:var(--amc-ink)}
+table th{color:var(--amc-mut)}
+.muted,.small{color:var(--amc-mut)}
+body.dark table td,body.dark .tw table td,body.dark table td b{color:var(--amc-ink)}
+body.dark .muted,body.dark .small,body.dark table th{color:var(--amc-mut)}
+/* active state: current screen / tab / filter / row */
+nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;box-shadow:0 6px 16px rgba(215,159,20,.35);outline:2px solid rgba(240,193,75,.55);outline-offset:1px}
+button.on,button.active,.chip.on,.tab.on,.row.on,.pvrole.on,.selpick-row.on,.seg.on,.pill.on,[aria-current="page"],[aria-current="true"]{position:relative;box-shadow:inset 3px 0 0 var(--gold),0 0 0 1px var(--amc-line);background:var(--amc-gold);color:var(--amc-ink);font-weight:800}
+body.dark button.on,body.dark button.active,body.dark .chip.on,body.dark .tab.on,body.dark .row.on,body.dark .pvrole.on,body.dark .selpick-row.on,body.dark [aria-current="page"]{background:var(--amc-gold);color:var(--amc-ink);box-shadow:inset 3px 0 0 var(--gold2),0 0 0 1px var(--amc-gold-l)}
+.amhere{display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 12px;border-radius:999px;background:var(--amc-gold);border:1px solid var(--amc-gold-l);color:var(--amc-ink);font-size:12px;font-weight:700}
+.amhere b{font-size:12.5px}
+.amhere i{font-style:normal;opacity:.75;font-weight:500}
+/* collapsible banner */
+body.am-nfb{padding-top:var(--amnfh,52px)}
+body.am-nfb.am-nfb-c{padding-top:var(--amnfh,36px)}
+.nfb{max-height:calc(100vh - 16px);overflow:auto}
+.nfb.amfc .nfb-b{display:none}
+.amfbtn{background:transparent;border:0;color:var(--amc-mut);font-size:14px;line-height:1;padding:2px 6px;cursor:pointer;font-family:inherit}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1350Z-stage-scard7">
+<meta name="aman-build" content="20261214T1400Z-stage-ui3">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5627,6 +5656,56 @@ async function clientsImport(salesId, inp){
   else boot();
 })();
 
+</script>
+<script>
+/* ===== aman ui3 runtime: banner collapse + "you are here" ===== */
+(function(){
+  var BN='aman_bn1';
+  function bn(){
+    var list=document.querySelectorAll('.nfb');
+    if(!list.length){document.body.classList.remove('am-nfb','am-nfb-c');return;}
+    list.forEach(function(b){
+      if(b.dataset.amf) return;
+      b.dataset.amf='1';
+      var h=b.querySelector('.nfb-h'); if(!h) return;
+      var btn=document.createElement('button');
+      btn.type='button'; btn.className='amfbtn';
+      btn.setAttribute('aria-label','طي التنبيه');
+      var c=localStorage.getItem(BN)==='1';
+      b.classList.toggle('amfc',c); btn.textContent=c?'▸':'▾';
+      btn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+        var nc=!b.classList.contains('amfc'); b.classList.toggle('amfc',nc);
+        localStorage.setItem(BN,nc?'1':'0'); btn.textContent=nc?'▸':'▾'; size();};
+      h.appendChild(btn);
+    });
+    size();
+  }
+  function size(){
+    var b=document.querySelector('.nfb'); var body=document.body;
+    if(!b){body.classList.remove('am-nfb','am-nfb-c');return;}
+    var c=b.classList.contains('amfc');
+    body.classList.add('am-nfb'); body.classList.toggle('am-nfb-c',c);
+    body.style.setProperty('--amnfh',(c?36:52)+'px');
+  }
+  function here(){
+    try{
+      var nav=document.querySelector('nav button.on');
+      var lbl=nav?nav.innerText.trim():'';
+      if(!lbl) return;
+      var main=document.querySelector('main')||document.body;
+      var first=main.querySelector('.amhere');
+      if(!first){first=document.createElement('div');first.className='amhere';
+        var t=document.createElement('span');t.textContent='أنت هنا:';
+        var b2=document.createElement('b');b2.className='amhere-l';
+        first.appendChild(t);first.appendChild(b2);
+        main.insertBefore(first,main.firstChild);}
+      var l=first.querySelector('.amhere-l'); if(l&&l.textContent!==lbl) l.textContent=lbl;
+    }catch(e){}
+  }
+  var mo=new MutationObserver(function(){bn();});
+  function boot(){bn();here();mo.observe(document.body,{childList:true,subtree:true});setInterval(function(){bn();here();},1200);}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
 </script>
 </body>
 </html>
