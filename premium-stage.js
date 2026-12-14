@@ -3450,6 +3450,7 @@ draw(); } catch (e) { } };
   st.textContent =
     '.pmNum{font-size:1.12em;letter-spacing:.8px;font-weight:900;' +
     'font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;white-space:nowrap}' +
+    '.pmCat .pmNum{font-size:1.04em;letter-spacing:.45px}' +
     '[id^="pmCnt-"]{font-size:13.5px !important;letter-spacing:.4px}';
   document.head.appendChild(st);
   var RE = /[٠-٩]+(?:[٬٫][٠-٩]+)*/g;
