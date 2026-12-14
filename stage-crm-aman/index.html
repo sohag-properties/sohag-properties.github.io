@@ -646,7 +646,7 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1155Z-stage-guard1">
+<meta name="aman-build" content="20261214T1200Z-stage-guard2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -796,7 +796,29 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); try{ amRestoreScreen(); }catch(e){} startBadgePoll(); }catch(err){ if(/معاينة/.test(String(err&&err.message||''))){ await enterPreview('manager'); return render(); } tok=''; _st.del('aman_tok'); D=null; } }
+  if(tok){ try{ await refresh(); view=startView(); try{ amRestoreScreen(); }catch(e){} startBadgePoll(); }
+    catch(err){
+      var _m=String(err&&err.message||'');
+      if(/معاينة/.test(_m)){ await enterPreview('manager'); return render(); }
+      /* نسجّل خروج بس لو السيرفر قال إن الجلسة مش صالحة. أي مشكلة نت أو سيرفر مايوقّعش المستخدم */
+      if(/سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(_m)){ tok=''; _st.del('aman_tok'); D=null; }
+      else { window.AMNETERR=_m||'مفيش اتصال'; try{ amErrSend('boot: '+_m); }catch(e){} }
+    } }
+  if(window.AMNETERR&&tok&&!D){ try{
+    const app=document.getElementById('app');
+    if(app){
+      const card=document.createElement('div'); card.className='card'; card.style.margin='16px 12px'; card.style.textAlign='center';
+      const b=document.createElement('b'); b.textContent='مش قادر أوصل للسيرفر'; card.appendChild(b);
+      const p2=document.createElement('p'); p2.className='muted'; p2.style.margin='8px 0';
+      p2.textContent='النت فصل أو السيرفر مش بيرد. حسابك لسه مسجل، مش محتاج تكتب الباسورد تاني.'; card.appendChild(p2);
+      const btn=document.createElement('button'); btn.textContent='إعادة المحاولة';
+      btn.onclick=function(){ window.AMNETERR=''; location.reload(); }; card.appendChild(btn);
+      const sm=document.createElement('div'); sm.className='muted'; sm.style.fontSize='11px'; sm.style.marginTop='8px'; sm.style.wordBreak='break-word';
+      sm.textContent=String(window.AMNETERR).slice(0,140); card.appendChild(sm);
+      const mn=document.createElement('main'); mn.appendChild(card); app.innerHTML=''; app.appendChild(mn);
+      return;
+    }
+  }catch(e){} }
   if(tok){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
   if(await adOpenFromUrl())return;
   render();
