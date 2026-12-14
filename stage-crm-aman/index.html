@@ -866,7 +866,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0105Z-stage-ui20">
+<meta name="aman-build" content="20261215T0106Z-stage-ui21">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1705,9 +1705,8 @@ function dropToggle(){ menuLayout();
 function dropClose(){ const was=document.body.classList.contains('dropopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(was) window.scrollTo(0,_dropY); }catch(e){} }
 try{ window.addEventListener('resize',function(){ if(document.body.classList.contains('dropopen')) menuLayout(); }); }catch(e){}
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') dropClose(); });
-function setVVH(){ try{ const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
 function setVVH(){ try{ const h=Math.round((window.visualViewport&&window.visualViewport.height)||window.innerHeight); if(h===LASTVVH) return; LASTVVH=h; document.documentElement.style.setProperty('--vvh',h+'px'); }catch(e){} }
-let LASTVVH=0;
+var LASTVVH=-1;
 try{ setVVH(); window.addEventListener('resize',setVVH); if(window.visualViewport){ visualViewport.addEventListener('resize',setVVH); } }catch(e){}
 document.addEventListener('focusin',function(ev){ try{ if(ev.target&&ev.target.matches&&ev.target.matches('input,textarea,select')) setTimeout(function(){ ev.target.scrollIntoView({block:'center'}); },350); }catch(e){} });
 
@@ -3252,12 +3251,12 @@ const CDB_STYLE='<style>'
  +'#cdbBar input,#cdbBar select{margin:0;height:40px;background:var(--am-surface);color:var(--am-ink);border:1px solid var(--am-line-strong);border-radius:var(--am-radius-sm);padding:0 12px;font-size:13.5px;box-shadow:none}'
  +'#cdbBar input:focus,#cdbBar select:focus{outline:0;border-color:var(--am-primary);box-shadow:0 0 0 3px var(--am-primary-soft)}'
  +'#cdbBar input::placeholder{color:var(--am-muted)}'
- +'#cdbList{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(var(--vvh,100vh) - 168px);border-radius:12px;background:#fff}'
+ +'#cdbList{overflow-y:auto!important;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;max-height:calc(var(--vvh,100vh) - 168px);border-radius:12px;background:#fff}'
  +'#cdbList table{border-collapse:separate;border-spacing:0;min-width:640px}'
  +'#cdbList th{position:sticky;top:0;background:#fff;z-index:3;box-shadow:0 1px 0 #e7e9f2}'
  +'#cdbList th:first-child,#cdbList td:first-child{position:sticky;right:0;background:#fff;z-index:2;box-shadow:-1px 0 0 #eef0f7}'
  +'@media(max-width:560px){'
- +'#cdbList{background:transparent;max-height:calc(var(--vvh,100vh) - 150px)}'
+ +'#cdbList{background:transparent;max-height:calc(var(--vvh,100vh) - 150px);overflow-y:auto!important}'
  +'#cdbList table{min-width:0;width:100%}'
  +'#cdbList tr:first-child{display:none}'
  +'#cdbList tr{display:block;background:#fff;border:1px solid #e7e9f2;border-radius:12px;margin:0 0 8px;padding:6px 10px}'
