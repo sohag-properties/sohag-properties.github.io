@@ -495,7 +495,7 @@ body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#24
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0220Z-stage-clients">
+<meta name="aman-build" content="20261214T0225Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2078,7 +2078,7 @@ function remBanner(){
     <div class="muted">الموعد كان ${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}${od.length>1?' · وفيه '+(od.length-1)+' تذكير كمان':''}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
       ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
-      ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
+      ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${waph(r.whatsapp)}">واتساب</a>`:''}
       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button>
       <button class="alt sm" onclick="go('clients')">كل التذكيرات</button></div></div></div>`;
 }
@@ -2092,7 +2092,7 @@ function remindersCard(){
        <span style="flex:1;min-width:150px">${late?'⏰ ':''}بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b>
          <div class="muted">${late?'الموعد حل: ':'الموعد: '}${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}</div></span>
        ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
-       ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${e(r.whatsapp)}">واتساب</a>`:''}
+       ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${waph(r.whatsapp)}">واتساب</a>`:''}
        <button class="sm" onclick="remDone(${r.id})">تم التواصل</button></div>`; }).join('')}</div></div>`;
 }
 function remAdd(cid,kind){
@@ -2312,8 +2312,16 @@ function cdbRows(){
 }
 let CDB_EDIT_ID=null;
 const WAGLYPH='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-left:5px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.6 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.1.2-.3.2-.4 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>';
+function waph(p){
+  var d=String(p||'').replace(/[^0-9]/g,'');
+  if(!d) return '';
+  if(d.slice(0,2)==='00') d=d.slice(2);
+  if(d.length===11 && d.charAt(0)==='0') return '20'+d.slice(1);
+  if(d.length===10 && /^1[0125]/.test(d)) return '20'+d;
+  return d;
+}
 function waBtn(n,id){
-  if(n) return '<a href="https://wa.me/'+n+'" target="_blank" rel="noopener" onclick="cdbLog('+id+')" style="display:inline-flex;align-items:center;background:#25D366;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">'+WAGLYPH+'واتساب</a>';
+  if(n) return '<a href="https://wa.me/'+waph(n)+'" target="_blank" rel="noopener" onclick="cdbLog('+id+')" style="display:inline-flex;align-items:center;background:#25D366;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">'+WAGLYPH+'واتساب</a>';
   return '<span style="display:inline-flex;align-items:center;background:#eceff1;color:#9aa0a6;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;cursor:not-allowed">'+WAGLYPH+'واتساب</span>';
 }
 function cdbCanEdit(c){
@@ -2458,7 +2466,7 @@ function silentCard(r){
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${e(x.name)}</b><span class="muted">${e(x.phone||'')}</span></div>
       <div class="t">${x.count?('تواصل: '+num(x.count)+' · آخر تواصل '+e(x.last||'')):'مفيش تواصل ولا مرة'}${x.days!=null?(' · فات '+num(x.days)+' يوم'):''}${isMgr&&x.owner?(' · '+e(x.owner)):''}</div>
       <div class="row" style="gap:6px;margin-top:4px"><button class="alt sm" onclick="followOpen(${x.id})">سجل المتابعة</button>
-        ${x.phone?`<a class="btn wa sm" href="https://wa.me/${e(x.phone)}">واتساب</a>`:''}</div></div>`;}).join(''):'<div class="muted">مفيش عملاء ساكتين — تمام</div>'}
+        ${x.phone?`<a class="btn wa sm" href="https://wa.me/${waph(x.phone)}">واتساب</a>`:''}</div></div>`;}).join(''):'<div class="muted">مفيش عملاء ساكتين — تمام</div>'}
   </div>`;
 }
 let FOLLOW=null;
@@ -2532,7 +2540,7 @@ function clientCard(c){
      <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_fl${c.id}" placeholder="الدور"><input id="cu_ar${c.id}" placeholder="المساحة م²" inputmode="decimal"></div>
      <div class="row" style="gap:6px;flex-wrap:wrap"><input id="cu_pr${c.id}" placeholder="سعر المتر" inputmode="decimal"><button class="alt sm" onclick="clNewUnit(${c.id})">إضافة الوحدة</button></div>
    </div>`:''}
-   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:+${e(phone)}">اتصال</a><a class="btn alt sm" href="https://wa.me/${e(phone)}">واتساب</a>`:c.phone?'<span class="muted">رقم التواصل محتاج مراجعة</span>':''}
+   <div class="row" style="margin:6px 0">${phone?`<a class="btn alt sm" href="tel:+${e(phone)}">اتصال</a><a class="btn alt sm" href="https://wa.me/${waph(phone)}">واتساب</a>`:c.phone?'<span class="muted">رقم التواصل محتاج مراجعة</span>':''}
    ${canEdit?`<select style="width:auto;margin:0" onchange="setLevel(${c.id},this.value)">
      <option value="">تقييم الجدية…</option>
      <option value="serious" ${c.seriousness==='serious'?'selected':''}>جاد</option>
