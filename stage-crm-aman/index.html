@@ -857,7 +857,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0052Z-stage-ui14">
+<meta name="aman-build" content="20261215T0054Z-stage-ui15">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2927,8 +2927,8 @@ function clSearchCard(){
    ${CLR?`<div class="muted" style="margin-top:8px">${CLR.count?('لقيت '+num(CLR.count)+' عميل'):'مفيش عميل مطابق'}</div>
      ${rows.map(function(x){return `<div class="nrow" style="display:block;border-bottom:1px solid rgba(0,0,0,.06);padding:7px 0">
        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${e(x.name)}</b><span class="muted">${e(x.phone||'')}</span></div>
-       ${x.owns?`<div class="t">عنده: ${e(x.owns)}</div>`:''}
-       ${x.needs?`<div class="t">محتاج: ${e(x.needs)}</div>`:''}
+       ${x.owns?`<div class="t">عارض للبيع: ${e(x.owns)}</div>`:''}
+       ${x.needs?`<div class="t">طلب العميل: ${e(x.needs)}</div>`:''}
        <div class="t muted">${x.owner?('السيلز: '+e(x.owner)):'مفيش سيلز'}${x.project?(' · '+e(x.project)):''}</div></div>`;}).join('')}`:''}
   </div>`;
 }
@@ -3050,7 +3050,7 @@ function missingChips(c){
 }
 /* ===== قسم العملاء (من الشيت) — بحث + تواصل واتساب ===== */
 let CDB_OK=false, CDB={}, CDBQ='', CDBSALES='', CDBFILTER='all';
-/* بحث واضح في «عنده» و«محتاج»: مرادفات بسيطة + كل كلمة لازم تتحقق */
+/* بحث واضح في «عارض للبيع» و«طلب العميل»: مرادفات بسيطة + كل كلمة لازم تتحقق */
 const CDB_SYN=[['شقه','شقق','سكني','سكنيه','شاليه','شاليهات'],['بيع','للبيع','يبيع','بيعها','يبع','معروض'],['شراء','يشتري','شرا','اشتري','عايز يشتري'],['محل','محلات','تجاري','تجاريه'],['ايجار','للايجار','ياجر','ايجار'],['مكتب','مكاتب','اداري','اداريه','عياده','عيادات'],['ارض','اراضي'],['فيلا','فيلات','توين','تاون'],['محتاج','يحتاج','مطلوب','عايز']];
 function cdbNorm(x){ return String(x==null?'':x).toLowerCase()
   .replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[ىي]/g,'ي')
@@ -3160,8 +3160,8 @@ function clientsDbList(){
       +(n?'':'<div class="muted" style="font-size:11px;margin-top:2px">'+e(pp.note)+'</div>');
     return '<tr>'
       +'<td data-l="العميل"><b>'+e(c.name||'—')+'</b>'+(c.profession?'<div class="muted" style="font-size:11px">'+e(c.profession)+'</div>':'')
-        +(String(c.owns_note||'').trim()?'<div style="font-size:11px;margin-top:2px"><span class="muted">عنده وحدة للبيع:</span> '+e(c.owns_note)+'</div>':'')
-        +(String(c.request_note||'').trim()?'<div style="font-size:11px;margin-top:1px"><span class="muted">محتاج وحدة:</span> '+e(c.request_note)+'</div>':'')+'</td>'
+        +(String(c.owns_note||'').trim()?'<div style="font-size:11px;margin-top:2px"><span class="muted">عارض للبيع:</span> '+e(c.owns_note)+'</div>':'')
+        +(String(c.request_note||'').trim()?'<div style="font-size:11px;margin-top:1px"><span class="muted">طلب العميل:</span> '+e(c.request_note)+'</div>':'')+'</td>'
       +'<td data-l="التليفون" dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
       +'<td data-l="الحالة">'+e(st)+'</td>'
       +'<td data-l="الجدية">'+(c.seriousness?'<span class="tag '+(c.seriousness==='serious'?'':'w')+'">'+e(LEVEL[c.seriousness]||c.seriousness)+'</span>':'—')+'</td>'
@@ -3257,9 +3257,9 @@ function clientsDbPage(r){
     +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
     +'</div>'
     +'<div class="row" style="gap:5px;flex-wrap:wrap;margin:0 0 6px">'
-    +[['all','كل العملاء'],['owns','عنده وحدة للبيع'],['needs','محتاج وحدة']].map(function(f){ return '<button type="button" class="fchip'+(CDBFILTER===f[0]?' on':'')+'" aria-pressed="'+(CDBFILTER===f[0])+'" onclick="CDBFILTER=\''+f[0]+'\';cdbRedraw()">'+f[1]+'</button>'; }).join('')
+    +[['all','كل العملاء'],['owns','عارض للبيع'],['needs','طلب العميل']].map(function(f){ return '<button type="button" class="fchip'+(CDBFILTER===f[0]?' on':'')+'" aria-pressed="'+(CDBFILTER===f[0])+'" onclick="CDBFILTER=\''+f[0]+'\';cdbRedraw()">'+f[1]+'</button>'; }).join('')
     +'</div>'
-    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار الحالة</div>'
+    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار: عارض للبيع · طلب العميل</div>'
     +cdbEditCard()
     +'<div id="cdbList">'+clientsDbList()+'</div>';
 }
@@ -3303,8 +3303,8 @@ function followHtml(){
   const f=FOLLOW||{}, c=f.client||{}, log=f.log||[], eds=f.edits||[];
   return `<h3>سجل متابعة — ${e(c.name||'')}</h3>
     <div class="muted" style="margin-bottom:6px">${e(c.phone||'')} · عدد مرات التواصل: <b>${num(f.count||0)}</b>${c.seriousness?(' · '+(c.seriousness==='serious'?'جاد':'غير جاد')):''}${c.interest?(' · اهتمامه: '+e(c.interest)):''}</div>
-    ${c.owns?`<div class="muted">عنده وحدة للبيع: ${e(c.owns)}</div>`:''}
-    ${c.needs?`<div class="muted">محتاج وحدة: ${e(c.needs)}</div>`:''}
+    ${c.owns?`<div class="muted">عارض للبيع: ${e(c.owns)}</div>`:''}
+    ${c.needs?`<div class="muted">طلب العميل: ${e(c.needs)}</div>`:''}
     ${eds.length?`<div style="margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(215,159,20,.12)">
       <b>حد عدّل على بيانات العميل ده</b>
       ${eds.slice(0,5).map(function(x){const ks=Object.keys(x.changes||{});return `<div class="muted" style="font-size:12px">${e(x.at)} · ${e(x.by||'')}${(x.by_role&&x.by_role!=='sales')?' (إدارة)':''} · ${ks.map(k=>e(k)).join('، ')}</div>`;}).join('')}
