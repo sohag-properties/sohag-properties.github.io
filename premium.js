@@ -2478,7 +2478,7 @@ draw(); } catch (e) { } };
       if (z.__grp && window.PM_SOC_GROUPS && window.PM_SOC_GROUPS[z.n]) _cl = 'soc_build'; /* v497: كارت المجموعة إسكان اجتماعي مش «وحدات سكنية» */
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
       var _soc = !!(window.__pmSocCounts || {})[z.n];
-      var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
+      var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.pmBldg && window.pmAreaName && window.pmBldg[window.pmAreaName(z.n)]) || (window.__pmSocCounts || {})[z.n]; /* v498: عدد ديارنا مسجّل باسم «مشروع ديارنا» */
       var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + '' + '</div>' : '';
       /* v496: كارت المجموعة (عماير الحي الأول) كان من غير عدد عمارات — بنجمّع أعداد أجزائه */
       if (!bc && z.__grp && window.PM_SOC_GROUPS && window.PM_SOC_GROUPS[z.n]) {
