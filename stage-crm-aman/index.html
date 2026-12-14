@@ -642,7 +642,7 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1030Z-stage-forsa5">
+<meta name="aman-build" content="20261214T1045Z-stage-forsa6">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -893,11 +893,21 @@ function forsaCard(o,canOrder){
     :((OPP&&OPP.can_edit)?('<div class="row" style="margin-top:10px"><button class="alt sm" onclick="oppEdit('+o.id+')">تعديل</button></div>'):'');
   const img=o.img?('<img class="fimg" src="'+e(o.img)+'" alt="'+e(o.title)+'" loading="lazy">'):'';
   {
-    return '<article class="fcard2"><div class="ft"><span class="forsa-pill">فرصة استثمارية</span>'+e(o.title)+'</div>'
+    return '<article class="fcard2" id="opp'+o.id+'"><div class="ft"><span class="forsa-pill">فرصة استثمارية</span>'+e(o.title)+'</div>'
       +(specs?'<div class="fs">'+specs+'</div>':'')
       +(price?'<div class="fline"></div><div class="fp">'+price+'</div>':'')
       +img+(o.note?'<div class="fs" style="margin-top:8px">'+e(o.note)+'</div>':'')+acts+'</article>';
   }
+}
+function oppFocus(id){
+  try{
+    const el=document.getElementById('opp'+id);
+    if(!el){ flash('الفرصة مش ظاهرة في القايمة — يمكن اتشالت أو مش منشورة',true); return; }
+    try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ el.scrollIntoView(); }
+    const o0=el.style.outline, oo=el.style.outlineOffset;
+    el.style.outline='3px solid #d4af37'; el.style.outlineOffset='4px';
+    setTimeout(function(){ el.style.outline=o0||''; el.style.outlineOffset=oo||''; },3500);
+  }catch(e){}
 }
 function forsaNotifTitle(){ return 'فرصة استثمارية جديدة في أمان'; }
 function forsaNotifBody(o){
@@ -3572,7 +3582,13 @@ function routeOpen(r){
       return; }
     if(head==='devices'){ go('devices'); loadDevices().then(render); return; }
     if(head==='notifs'){ go('notifs'); return; }
-    go('notifs');
+    if(head==='opps'||head==='opp'){
+      let canOpen=false; try{ canOpen=(navListFor()||[]).some(function(x){return x[1]==='opps';}); }catch(e){}
+      if(!canOpen){ flash('الإشعار عن فرصة استثمارية، والقسم ده مش ظاهر لحسابك',true); return; }
+      go('opps');
+      if(arg) setTimeout(function(){ oppFocus(Number(arg)); },600);
+      return; }
+    flash('الإشعار ده مش مربوط بشاشة في التطبيق — مفيش مصدر يتفتح',true);
   }catch(e){ flash('مش قادر أفتح القسم ده',true); }
 }
 function fmtNums(t){ try{ return String(t==null?'':t).replace(/(\d{4,})(?:\.(\d+))?/g,function(m,ip,dp){ const g=ip.replace(/\B(?=(\d{3})+(?!\d))/g,','); return dp? g+'.'+dp : g; }); }catch(e){ return t; } }
