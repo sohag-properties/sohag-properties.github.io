@@ -866,7 +866,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0151Z-stage-ui26">
+<meta name="aman-build" content="20261215T0153Z-stage-ui27">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3192,6 +3192,14 @@ function cdbLays(){
   }).join('')+'</div>';
 }
 function cdbShort(t,n){ var w=String(t||'').replace(/\s+/g,' ').trim().split(' '); if(!w[0]) return ''; return w.slice(0,n).join(' ')+(w.length>n?'…':''); }
+function cdbDigits(p){ return String(p||'').replace(/[^0-9]/g,'').replace(/^00/,''); }
+function cdbLocalPhone(p){
+  var d=cdbDigits(p);
+  if(!d) return '';
+  if(d.length===13&&d.slice(0,2)==='20') return '0'+d.slice(2);
+  if(d.length===12&&d.slice(0,2)==='20') return '0'+d.slice(2);
+  return d;
+}
 function cdbShortDate(s){
   var d=null; try{ d=new Date(String(s).replace(' ','T')); }catch(e){}
   if(!d||isNaN(d.getTime())) return String(s||'').slice(0,10);
@@ -3219,7 +3227,7 @@ function cdbRowsMarkup(rows){
         +'<div class="cdb-c-r">'+(req?e(req):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div>'
         +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
         +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
-          +'<span class="cdb-mini" dir="ltr">'+CDB_ICONS.phone+e(c.phone||'—')+'</span>'
+          +'<span class="cdb-mini" dir="ltr">'+CDB_ICONS.phone+e(cdbLocalPhone(c.phone)||'—')+'</span>'
           +'<span class="cdb-acts">'
             +(tel?'<a class="cdb-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
             +(wa?'<a class="cdb-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation();cdbLog('+c.id+')" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'')
@@ -3576,7 +3584,7 @@ function cdbDetailPage(r){
   const nm=String(c.name||'').trim(), st=CSTLAB[c.status]||c.status||'—';
   const last=cdbLast(c), tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
   const canEdit=cdbCanEdit(c);
-  return '<div class="card cdb-dcard">'
+  return CDB_STYLE+'<div class="card cdb-dcard">'
     +'<div class="cdb-dh"><span class="cdb-av lg">'+e(cdbInit(nm))+'</span>'
       +'<div class="cdb-dt"><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b><span class="cdb-mut">'+e(c.profession||'')+'</span></div>'
       +(canEdit?'<button class="cdb-ic edit" onclick="cdbEditOpen('+c.id+')" aria-label="تعديل" title="تعديل">'+CDB_ICONS.edit+'</button>':'')
@@ -3587,8 +3595,8 @@ function cdbDetailPage(r){
     +'</div>'
     +cdbDetailRow('الحالة',e(st))
     +cdbDetailRow('الجدية',c.seriousness?e(LEVEL[c.seriousness]||c.seriousness):'')
-    +cdbDetailRow('التليفون','<span dir="ltr">'+e(c.phone||'')+'</span>')
-    +cdbDetailRow('واتساب','<span dir="ltr">'+e(c.whatsapp||'')+'</span>')
+    +cdbDetailRow('التليفون','<span dir="ltr">'+e(cdbLocalPhone(c.phone))+'</span>')
+    +((wa&&cdbDigits(c.whatsapp)!==cdbDigits(c.phone))?cdbDetailRow('واتساب','<span dir="ltr">'+e(cdbLocalPhone(c.whatsapp))+'</span>'):'')
     +cdbDetailRow('المسؤول',e(c.owner||''))
     +cdbDetailRow('المشروع',e(c.project||'')+(c.unit_no?(' · وحدة '+e(c.unit_no)):''))
     +cdbDetailRow('آخر متابعة',last?(e(last.at)+(last.by?(' · '+e(last.by)):'')):'لسه ما اتواصلش')
