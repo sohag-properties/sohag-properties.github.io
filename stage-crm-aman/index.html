@@ -504,11 +504,29 @@ body.dark select,body.dark select option{background:#0f1730;color:var(--ink)}
 header{background:#0b1550;backdrop-filter:none;-webkit-backdrop-filter:none;
  border-bottom:2px solid rgba(215,159,20,.55);box-shadow:0 6px 20px rgba(11,21,80,.28)}
 main{position:relative;z-index:1}
+
+/* ===== المرحلة ١: كروت القائمة + زرار الرجوع ===== */
+#dropmenu .hubgrid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dropmenu .hubcard{min-height:76px;font-size:12px;padding:8px 6px;gap:3px}
+#dropmenu .hubcard b{font-size:12.5px;font-weight:800;line-height:1.2}
+#dropmenu .hubcard .cnt{font-size:10px;opacity:.7}
+#dropmenu .hubcard svg{width:23px;height:23px}
+.hubitems{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.hubitem{display:flex;align-items:center;gap:8px;justify-content:flex-start;background:#fff;border:1.5px solid #e8e2d2;
+ border-radius:12px;padding:11px 10px;font-weight:800;font-size:13px;color:#0b1550;text-align:start;min-height:48px}
+.hubitem svg{width:20px;height:20px;flex:0 0 20px;stroke:#0b1550;fill:none;stroke-width:1.8}
+body.dark .hubitem{background:#141b36;border-color:#27304f;color:#e9ecf7}
+body.dark .hubitem svg{stroke:#e9ecf7}
+.hubtitle{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hubtitle svg{width:22px;height:22px;stroke:#0b1550;fill:none;stroke-width:1.8}
+body.dark .hubtitle svg{stroke:#e9ecf7}
+.backbar{display:flex;margin:0 0 10px}
+.backbar button{min-height:38px;padding:6px 16px;font-weight:800}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0250Z-stage-clients">
+<meta name="aman-build" content="20261214T0310Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1216,6 +1234,51 @@ function syncBell(){ const b=document.getElementById('notifbtn'), c=document.get
   if(c){ c.innerHTML=ICONS.chat+(m?`<span class="nb">${m>99?'99+':m}</span>`:''); c.classList.toggle('on', view==='chat'); } }
 const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
 const RLAB={admin:'مدير',general_manager:'مدير عام',sales:'سيلز',sales_manager:'مدير مبيعات',accountant:'محاسب',client:'عميل',broker:'بروكر'};
+const HUBS=[
+ {k:'clients',t:'العملاء',ic:'clients',v:['clients','clientsdb','appts','notes','leadsby']},
+ {k:'projects',t:'المشاريع والوحدات',ic:'projects',v:['projects','units','unitassign','opps']},
+ {k:'resell',t:'الريسيل',ic:'resell',v:['resell','reselladm']},
+ {k:'team',t:'الفريق',ic:'staffhub',v:['staff','staffhub','att','myatt','latedec','attmon','devices','brokers','users','team','deals','staffday']},
+ {k:'money',t:'المالية',ic:'finhub',v:['acc','accsales','accpay','accpayroll','accaudit','accdec','finance','stats','daily']},
+ {k:'publish',t:'النشر والأقسام',ic:'publisher',v:['publisher','gmsections']},
+ {k:'contact',t:'التواصل',ic:'notifs',v:['notifs','chat','assist']}
+];
+function navListFor(r){
+  var L=navFor(r||(D&&D.me?D.me.role:null))||[];
+  try{ if(gmCanModerate()) L=L.concat([['إدارة الأقسام','gmsections']]); }catch(e){}
+  try{ if(canOpenPublisher()) L=L.concat([['لوحة النشر','publisher']]); }catch(e){}
+  return L;
+}
+function hubOf(v){ for(var i=0;i<HUBS.length;i++){ if(HUBS[i].v.indexOf(v)>=0) return HUBS[i].k; } return null; }
+function hubItems(k,r){ return navListFor(r).filter(function(x){ return hubOf(x[1])===k; }); }
+function hubCards(){
+  var out=HUBS.map(function(h){
+    var items=hubItems(h.k);
+    if(!items.length) return '';
+    return '<button class="hubcard" onclick="go(\'hub_'+h.k+'\')">'+(ICONS[h.ic]||ICONS.dash)
+      +'<b>'+e(h.t)+'</b><span class="cnt">'+num(items.length)+' بند</span></button>';
+  }).join('');
+  return '<div class="hubgrid">'+out+'</div>';
+}
+function hubPage(k){
+  var h=null; for(var i=0;i<HUBS.length;i++){ if(HUBS[i].k===k) h=HUBS[i]; }
+  if(!h) return '<div class="card">الشاشة مش موجودة</div>';
+  var items=hubItems(k);
+  if(!items.length) return '<div class="card"><b>'+e(h.t)+'</b><div class="muted">مفيش بنود متاحة لحسابك.</div></div>';
+  return '<div class="card"><div class="hubtitle">'+(ICONS[h.ic]||ICONS.dash)+'<b>'+e(h.t)+'</b></div>'
+    +'<div class="hubitems">'+items.map(function(x){
+        return '<button class="hubitem" onclick="go(\''+x[1]+'\')">'+(ICONS[x[1]]||'')+'<span>'+e(x[0])+'</span></button>';
+      }).join('')+'</div></div>';
+}
+function backBar(){
+  try{
+    if(!D) return '';
+    if(view==='chat'&&CHAT) return '';
+    if(view==='public'||view==='pp'||view==='adpublic') return '';
+    if(view===startView()) return '';
+    return '<div class="backbar"><button class="alt sm" onclick="__amanBack()">← رجوع</button></div>';
+  }catch(e){ return ''; }
+}
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
@@ -1229,7 +1292,7 @@ function header(){
     if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
            u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
-    return [...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';}).map(tile).join('')+'<span class="nsep"></span>'+u;
+    return hubCards()+'<span class="nsep"></span>'+u;
   })()}</div></header>${D?(()=>{ const items=[...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';});
     return `<div class="dnav" id="dnav">${items.map(function(x){return `<button class="${view===x[1]?'on':''}" data-v="${x[1]}" onclick="go('${x[1]}')">${e(x[0])}</button>`;}).join('')}</div>`; })():''}`;
 }
@@ -2829,6 +2892,7 @@ function body(){
   if(view==='bot') return m+botPage();
   if(!D){ return view==='login'?loginBox():view==='reg'?regPage():(view==='pp'?pubProjPage():publicPage()); }
   const r=D.me.role;
+  if(view.indexOf('hub_')===0) return m+hubPage(view.slice(4));
   /* شاشات الإدارة: مقفولة على غير المدير/المدير العام/مدير المبيعات حتى لو اتفتحت بالكود */
   const MGRONLY=['users','staff','staffhub','finhub','staffday','team','latedec','attmon','stats','daily','acc','accsales','accpay','accpayroll','accaudit','accdec','reselladm','finance'];
   const ACCOK=['acc','accsales','accpay','accpayroll','accaudit','latedec','attmon'];
@@ -3666,12 +3730,12 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
   if(shell&&m&&app.getAttribute('data-shell')===key){
-    const html=((D&&D.me)?remBanner():'')+body();
+    const html=((D&&D.me)?remBanner():'')+backBar()+body();
     if(m.innerHTML!==html) m.innerHTML=html;
     m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${body()}</main>`+bottomBar();
+    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${(D&&D.me)?backBar():''}${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
