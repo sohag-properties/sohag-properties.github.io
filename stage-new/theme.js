@@ -15,6 +15,19 @@
     ['#cbd5e1', '#9b9ba1'], ['#94a3b8', '#9b9ba1'], ['#93a7c2', '#9b9ba1'],
     ['#f2e3ac', '#f4f4f5'], ['#f3e6c8', '#f4f4f5'], ['#e2e8f0', '#f4f4f5']
   ];
+  /* أي خلفية ملوّنة (ذهبي/أزرق/أحمر/أخضر) بتبقى كارت غامق — ما عدا زرار «أضف عقارك للبيع» */
+  var COLORED = /#(facc15|eab308|ca8a04|fde047|e6c36a|e8c658|c9a24a|e3ba58|1e40af|1d4ed8|2563eb|dc2626|b91c1c|ef4444|0f766e|059669|047857|7e22ce|581c87|881337|d97706|0284c7|0369a1|16a34a)/i;
+  var DARKTXT = /#(0b1626|0b1728|0d1a2d|0d1a30|0f1f35|152a45|16294a|091322|0b1320)/i;
+  function killFills(el, st) {
+    if (/أضف عقارك/.test(el.textContent || '')) return st;
+    st = st.replace(/(background(?:-color)?\s*:\s*)([^;]+)/gi, function (m, p, v) {
+      return COLORED.test(v) ? p + '#161618' : m;
+    });
+    st = st.replace(/(^|;)(\s*color\s*:\s*)([^;]+)/gi, function (m, a, p, v) {
+      return DARKTXT.test(v) ? a + p + '#f4f4f5' : m;
+    });
+    return st;
+  }
   function remap(styleText) {
     var s = styleText, i;
     for (i = 0; i < MAP.length; i++) {
@@ -30,7 +43,7 @@
       for (var i = 0; i < els.length; i++) {
         var el = els[i], st = el.getAttribute('style');
         if (!st || st.length < 8) continue;
-        var nv = remap(st);
+        var nv = remap(killFills(el, st));
         if (nv !== st) el.setAttribute('style', nv);
       }
     } catch (e) { }

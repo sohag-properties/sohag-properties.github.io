@@ -41,3 +41,8 @@ body{padding-bottom:70px!important}
 .bg-red-600,.bg-blue-800,.bg-blue-600,.bg-sky-600,.bg-sky-700,.bg-emerald-600,.bg-emerald-700,.bg-purple-700,.bg-purple-900,.bg-rose-900,.bg-amber-600{
   background-color:var(--card2)!important;color:var(--gold)!important;border:1px solid rgba(227,186,88,.35)!important}
 .bg-amber-500\/20{border:1px solid var(--line)!important}
+/* ---------- شاشة اختيار القسم أول مرة ---------- */
+.sgCard{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+.sgCard *{color:var(--txt)!important}
+.sgCard .sgBtn,.sgCard button{background:var(--card2)!important;border:1px solid rgba(227,186,88,.45)!important;color:var(--gold)!important}
+#stageGate{background:var(--bg)!important}
