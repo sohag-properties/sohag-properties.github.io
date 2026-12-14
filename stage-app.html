@@ -295,6 +295,26 @@ html #hdrAddPropBtn:hover{background-image:linear-gradient(180deg,#159a6a,#0c705
   border:2px solid rgba(255,255,255,.22);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 4px rgba(10,96,66,.18);
   z-index:45;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
 #fabAddProp:active{transform:translateX(-50%) scale(.94)}
+
+/* v506 — قراءتين لطلب المالك «الكارت الثالث فوق + أيقونات بيضاء + أضف عقارك أخضر».
+   ?add=1 : نفس الشكل الحالي، أيقونة «أضف عقارك» تبقى بيضاء على الأخضر، والزرار العايم + يتشال.
+   ?add=2 : «أضف عقارك للبيع» يتحوّل لكارت تالت في الصف العلوي (جنب الشركات وفرصة) بنفس الأخضر وأيقونة بيضاء،
+            و«وحدات سكنية بالتقسيط» ينزل مكانه في صف الأيقونات — مفيش قسم بيتشال. */
+html.add1 #fabAddProp,html.add2 #fabAddProp{display:none!important}
+html.add1 #hdrAddPropBtn i,html.add1 #hdrAddPropBtn span{color:#ffffff!important}
+#hdrTrio #hdrAddTopBtn{flex:1 1 0!important;width:auto!important;min-width:0!important;height:56px!important;border-radius:14px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;text-align:center!important;
+  font-size:13px!important;font-weight:900!important;padding:6px 8px!important;white-space:normal!important;cursor:pointer;
+  background-image:linear-gradient(180deg,#12855c,#0a6042)!important;background-color:#0e7350!important;
+  color:#ffffff!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 6px 16px rgba(10,96,66,.35)!important}
+#hdrTrio #hdrAddTopBtn i{color:#ffffff!important;font-size:15px!important;margin-left:4px}
+html.add2 #hdrTrio #coBtn,html.add2 #hdrTrio #instTopBtn{color:#ffffff!important}
+html.add2 #hdrTrio #coBtn i,html.add2 #hdrTrio #instTopBtn i{color:#ffffff!important}
+html.add2 #instTopBtn{width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;
+  display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2px!important;font-size:11px!important;font-weight:900!important;padding:4px 3px!important;box-sizing:border-box!important;
+  background:#1d3354!important;color:#e6c36a!important;border:1px solid rgba(201,162,74,.35)!important}
+
 @media (max-width:640px){body{padding-bottom:76px}}
 
 </style>
@@ -7510,4 +7530,22 @@ try{localStorage.setItem('sohag_state','on');}catch(e){}
 })();
 </script>
 <button type="button" id="fabAddProp" onclick="openClientSubmitModal()" aria-label="أضف عقارك للبيع" title="أضف عقارك للبيع">+</button>
+<script>(function(){
+try{
+var m=/[?&]add=([12])\b/.exec(location.search); if(!m) return;
+var v=m[1]; document.documentElement.classList.add('add'+v);
+if(v!=='2') return;
+var n=0,t=setInterval(function(){
+  var trio=document.getElementById('hdrTrio'), inst=document.getElementById('instTopBtn'), hdr=document.getElementById('hdrAddPropBtn');
+  if(!trio||!inst||!hdr){ if(++n>80) clearInterval(t); return; }
+  if(document.getElementById('hdrAddTopBtn')) { clearInterval(t); return; }
+  clearInterval(t);
+  var b=document.createElement('button'); b.type='button'; b.id='hdrAddTopBtn';
+  b.innerHTML='<i class="fa-solid fa-house-circle-plus"></i> أضف عقارك للبيع';
+  b.onclick=function(){ if(window.openClientSubmitModal) window.openClientSubmitModal(); };
+  inst.insertAdjacentElement('afterend', b);
+  hdr.insertAdjacentElement('beforebegin', inst);
+},250);
+}catch(e){}
+})();</script>
 </body></html>
