@@ -317,7 +317,7 @@ ul{padding-right:18px;margin:8px 0}
 }
 /* الشريط السفلي: الشات + اسأل أمان */
 .botbar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;gap:10px;justify-content:center;align-items:center;
-  background:#fff;border-top:1px solid rgba(0,0,0,.10);padding:8px 12px;box-shadow:0 -6px 18px rgba(16,24,64,.08)}
+  background:var(--card,#fff);border-top:1px solid rgba(0,0,0,.10);padding:8px 12px;box-shadow:0 -6px 18px rgba(16,24,64,.08)}
 .botbar button{flex:1;max-width:240px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
 .botbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
@@ -764,7 +764,7 @@ body.dark .tag.b{background:#16204a;color:#9db4ff}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T2020Z-stage-ui11">
+<meta name="aman-build" content="20261215T0040Z-stage-ui12">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5772,5 +5772,10 @@ async function clientsImport(salesId, inp){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<script>/* aman-scoped-sw: يمنع SW الموقع الرئيسي من التحكم في أمان + ينضّف كاشات قديمة */
+(function(){try{
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){ try{ r.update(); }catch(e){} }).catch(function(){}); }
+  if(window.caches && caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ try{ if(k.indexOf('sh-')===0) caches.delete(k); }catch(e){} }); }).catch(function(){}); }
+}catch(e){}})();</script>
 </body>
 </html>
