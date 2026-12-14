@@ -1130,14 +1130,14 @@ function editGroup(id){
   if(!g)return;
   var h='<h3>تعديل جروب</h3>'+
     '<label class="mut">اسم الجروب</label><input id="gName" value="'+esc(g.name)+'" style="margin:6px 0 10px">'+
-    '<label class="mut">المنصة</label><select id="gPlat" style="margin:6px 0 10px"><option value="fb"'+(g.platform!=='wa'?' selected':'')+'>فيسبوك</option><option value="wa"'+(g.platform==='wa'?' selected':'')+'>واتساب</option></select>'+
+    '<label class="mut">المنصة</label><select id="gPlatEdit" style="margin:6px 0 10px"><option value="fb"'+(g.platform!=='wa'?' selected':'')+'>فيسبوك</option><option value="wa"'+(g.platform==='wa'?' selected':'')+'>واتساب</option></select>'+
     '<label class="mut">لينك الجروب (اختياري)</label><input id="gLink" dir="ltr" value="'+esc(g.link||'')+'" placeholder="https://www.facebook.com/groups/..." style="margin:6px 0 10px;text-align:left">'+
     '<label class="mut">ملاحظة (اختياري)</label><input id="gNote" value="'+esc(g.note||'')+'" placeholder="مثال: إدارة الجروب بتراجع البوستات" style="margin:6px 0 14px">'+
     '<div class="row"><button class="btn-gold" id="gSave">حفظ</button><button class="btn-ghost" onclick="closeSheet()">إلغاء</button></div>';
   openSheet(h);
   $('gSave').addEventListener('click',function(){
     g.name=$('gName').value.trim()||g.name;
-    g.platform=$('gPlat').value;
+    g.platform=$('gPlatEdit').value;
     g.link=$('gLink').value.trim();
     g.note=$('gNote').value.trim();
     save(K.groups,S.groups);closeSheet();renderGroups();toast('اتحفظ ✓');
@@ -1146,7 +1146,7 @@ function editGroup(id){
 function addGroup(){
   var h='<h3>جروب جديد</h3>'+
     '<label class="mut">اسم الجروب</label><input id="gName" placeholder="مثال: سوق سوهاج الجديدة" style="margin:6px 0 10px">'+
-    '<label class="mut">المنصة</label><select id="gPlat" style="margin:6px 0 10px"><option value="fb">فيسبوك</option><option value="wa">واتساب</option></select>'+
+    '<label class="mut">المنصة</label><select id="gPlatNew" style="margin:6px 0 10px"><option value="fb">فيسبوك</option><option value="wa">واتساب</option></select>'+
     '<label class="mut">لينك الجروب (اختياري)</label><input id="gLink" dir="ltr" placeholder="https://www.facebook.com/groups/..." style="margin:6px 0 10px;text-align:left">'+
     '<label class="mut">ملاحظة (اختياري)</label><input id="gNote" style="margin:6px 0 14px">'+
     '<div class="mut" style="margin-bottom:12px">جروبات واتساب من غير لينك عادي — هتختارها من شيت المشاركة وقت النشر.</div>'+
@@ -1155,7 +1155,7 @@ function addGroup(){
   $('gSave').addEventListener('click',function(){
     var name=$('gName').value.trim();
     if(!name){toast('اكتب اسم الجروب');return;}
-    S.groups.push({id:uid(),name:name,platform:$('gPlat').value,link:$('gLink').value.trim(),note:$('gNote').value.trim()});
+    S.groups.push({id:uid(),name:name,platform:$('gPlatNew').value,link:$('gLink').value.trim(),note:$('gNote').value.trim()});
     save(K.groups,S.groups);closeSheet();renderGroups();toast('اتضاف ✓');
   });
 }
