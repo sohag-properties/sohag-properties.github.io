@@ -618,7 +618,7 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ithumb .ix{position:absolute;top:4px;left:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:rgba(11,21,80,.85);color:#fff;font-weight:900;line-height:26px;text-align:center;border:0;cursor:pointer}
 body.dark .ithumb{border-color:#27304f;background:#1b2340}
-/* ===== قسم «فرصة» — طابع خاص (الشكل القديم للكروت ما اتلمسش) ===== */
+/* ===== قسم «فرصة استثمارية» — طابع خاص (الشكل القديم للكروت ما اتلمسش) ===== */
 .forsa-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:900;font-size:12px;background:linear-gradient(135deg,#d79f14,#f0c14b);color:#20180a;letter-spacing:.2px}
 .fcard1{background:var(--card);border:1px solid var(--line);border-inline-end:5px solid #d79f14;border-radius:16px;padding:12px 14px;box-shadow:var(--sh);margin-bottom:10px}
 .fcard1 .ft{font-size:16px;font-weight:900;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -642,7 +642,7 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0940Z-stage-forsa1">
+<meta name="aman-build" content="20261214T0955Z-stage-forsa2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -875,10 +875,10 @@ async function imgSaveThen(key,id){
   if(n){ try{ await refresh(); render(); }catch(_e){} }
   return n;
 }
-/* ===== «فرصة»: كارت بطابع خاص + إشعار جاهز مقفول ===== */
+/* ===== «فرصة استثمارية»: كارت بطابع خاص + إشعار جاهز مقفول ===== */
 let FORSA_V=1;                  /* ١ = بسيط · ٢ = فخم (معاينة للمالك) */
 const FORSA_NOTIFY_ON=false;    /* الإشعار جاهز بس مقفول لحد قرار المالك */
-let FORSA_NOTIFY_ROLE=null;     /* مين هيوصله — مستني قرار المالك */
+let FORSA_NOTIFY_ROLE='all';    /* قرار المالك: كل مستخدمي التطبيق — البث مقفول لحد تأكيد القيد التقني */
 function forsaLine(o){
   const a=[];
   if(o&&o.project) a.push(e(o.project));
@@ -896,17 +896,17 @@ function forsaCard(o,canOrder,v){
     :((OPP&&OPP.can_edit)?('<div class="row" style="margin-top:10px"><button class="alt sm" onclick="oppEdit('+o.id+')">تعديل</button></div>'):'');
   const img=o.img?('<img class="fimg" src="'+e(o.img)+'" alt="'+e(o.title)+'" loading="lazy">'):'';
   if(Number(v)===2){
-    return '<article class="fcard2"><div class="ft"><span class="forsa-pill">فرصة</span>'+e(o.title)+'</div>'
+    return '<article class="fcard2"><div class="ft"><span class="forsa-pill">فرصة استثمارية</span>'+e(o.title)+'</div>'
       +(specs?'<div class="fs">'+specs+'</div>':'')
       +(price?'<div class="fline"></div><div class="fp">'+price+'</div>':'')
       +img+(o.note?'<div class="fs" style="margin-top:8px">'+e(o.note)+'</div>':'')+acts+'</article>';
   }
-  return '<article class="fcard1"><div class="ft"><span class="forsa-pill">فرصة</span>'+e(o.title)+'</div>'
+  return '<article class="fcard1"><div class="ft"><span class="forsa-pill">فرصة استثمارية</span>'+e(o.title)+'</div>'
     +(specs?'<div class="fs">'+specs+'</div>':'')
     +(price?'<div class="fp">'+price+'</div>':'')
     +img+(o.note?'<div class="fs" style="margin-top:8px">'+e(o.note)+'</div>':'')+acts+'</article>';
 }
-function forsaNotifTitle(){ return 'فرصة جديدة في أمان'; }
+function forsaNotifTitle(){ return 'فرصة استثمارية جديدة في أمان'; }
 function forsaNotifBody(o){
   const a=[String(o&&o.title||'').trim()];
   if(o&&o.area) a.push(num(o.area)+' م²');
@@ -917,7 +917,7 @@ function forsaNotifBody(o){
 function forsaNotifPreview(){
   const it=((OPP&&OPP.items)||[])[0];
   const body=it?forsaNotifBody(it):'محل تجاري · ٣٦ م² · ٢٬٥٠٠٬٠٠٠ ج.م';
-  return '<div class="card"><b>إشعار «فرصة» — جاهز ومقفول</b>'
+  return '<div class="card"><b>إشعار «فرصة استثمارية» — جاهز ومقفول</b>'
     +'<div class="fnotif" style="margin-top:10px"><div class="fh">⚡ '+e(forsaNotifTitle())+'</div>'
     +'<div class="fb">'+e(body)+'</div>'
     +'<div class="fm">أمان · دلوقتي</div></div>'
@@ -1853,7 +1853,7 @@ function oppsPage(r){
    <label>ترتيب العرض</label><input id="os" type="number" value="0">`:''}
    <button onclick="oppSave()">حفظ الفرصة</button> <button class="alt" onclick="oppReset()">جديد</button>
    <div class="muted" style="margin-top:8px">العائد بيتحدد من اللي بيضيف الفرصة. لو مفيش عائد، الكارت بيظهر من غير رقم. التمييز والترتيب للمدير ومدير المبيعات بس.</div></div>`:'';
-  const fToggle='<div class="card"><b>شكل كارت «فرصة»</b><div class="row" style="margin-top:8px">'
+  const fToggle='<div class="card"><b>شكل كارت «فرصة استثمارية»</b><div class="row" style="margin-top:8px">'
     +'<button class="'+(Number(FORSA_V)===1?'':'alt')+' sm" onclick="FORSA_V=1;render()">شكل ١ — بسيط</button>'
     +'<button class="'+(Number(FORSA_V)===2?'':'alt')+' sm" onclick="FORSA_V=2;render()">شكل ٢ — فخم</button></div>'
     +'<div class="muted" style="margin-top:6px">ده للمعاينة بس — المالك يختار واحد وأنا أشيل التاني.</div></div>';
