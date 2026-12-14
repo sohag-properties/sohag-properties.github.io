@@ -180,13 +180,31 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
         </div>
       </div>
     </section>
+<section id="vTiers" class="hide">
+  <div class="card">
+    <div class="hd"><b>تصنيفات العملاء</b><small>داخلي — لا يظهر للعميل</small></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">
+      <select id="tierFilter" class="inp" style="max-width:150px"><option value="">كل التصنيفات</option><option value="vip">VIP</option><option value="platinum">بلاتينيوم</option><option value="gold">ذهبي</option></select>
+      <input id="tierSearch" class="inp" placeholder="ابحث بالاسم أو الرقم" style="flex:1;min-width:140px">
+      <button id="tierAdd" class="btn">+ عميل جديد</button>
+    </div>
+    <div id="tierList" style="margin-top:6px">...</div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="hd"><b>استيراد من إكسل (CSV)</b><small>اسم، رقم، تصنيف، ملاحظة مالية</small></div>
+    <input id="tierFile" type="file" accept=".csv,text/csv" class="inp" style="margin:8px 0">
+    <div id="tierPrev" style="font-size:13px"></div>
+    <button id="tierImport" class="btn" style="margin-top:8px;display:none">حفظ المستورد</button>
+  </div>
+</section>
+
   </main>
 
   <nav id="tabs">
     <button data-v="vAds" class="on"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>الإعلانات</button>
     <button data-v="vPost"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.5 22l-4-8.5-8.5-4z"/></svg></span>النشر</button>
     <button data-v="vGroups"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.6 20c0-3.6 2.9-6.2 6.4-6.2s6.4 2.6 6.4 6.2"/><path d="M17 5.6a3 3 0 0 1 0 5.7"/><path d="M18.6 20c0-2.4-.8-4.3-2.2-5.5"/></svg></span>الجروبات</button>
-    <button data-v="vSet"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg></span>إعدادات</button>
+    <button data-v="vSet"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg></span>إعدادات</button><button data-v="vTiers"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span>التصنيفات</span></button>
   </nav>
 </div>
 
@@ -1170,10 +1188,11 @@ function restoreGroups(){
 
 /* ================= التنقل والتشغيل ================= */
 function showView(v){
-  ['vAds','vPost','vGroups','vSet'].forEach(function(id){$(id).classList.toggle('hide',id!==v);});
+  ['vAds','vPost','vGroups','vSet','vTiers'].forEach(function(id){$(id).classList.toggle('hide',id!==v);});
   var btns=$('tabs').querySelectorAll('button');
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle('on',btns[i].getAttribute('data-v')===v);
   if(v==='vAds')renderAds();
+  if(v==='vTiers')renderTiers();
   if(v==='vPost')renderPost();
   if(v==='vGroups')renderGroups();
   if(v==='vSet'){fillSettings();renderLog();}
@@ -1227,6 +1246,91 @@ function wire(){
 var EMBED=/[?&]embed=1/.test(location.search);
 function parentAdmin(){try{return window.parent!==window&&(parent.document.documentElement.classList.contains('adm-on')||parent.__spAdminOk===true);}catch(e){return false;}}
 if(EMBED&&parentAdmin()){setupPinInputs();wire();unlock();}else{initLock();setupPinInputs();wire();}
+
+/* ===== تصنيفات العملاء (داخلي) ===== */
+var TIER_API='https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
+var TIER_KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+function tierTok(){try{return sessionStorage.getItem('prem_tok')||localStorage.getItem('prem_tok')||'';}catch(e){return '';}}
+function tierRpc(fn,body){
+  var t=tierTok(); if(!t) return Promise.reject(new Error('سجّل دخول القسم الذهبي الأول — مفيش توكن'));
+  return fetch(TIER_API+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':TIER_KEY,Authorization:'Bearer '+TIER_KEY},body:JSON.stringify(body)})
+    .then(function(r){return r.text().then(function(tx){if(!r.ok)throw new Error(tx||r.status);return tx?JSON.parse(tx):null;});});
+}
+function tierName(t){return t==='vip'?'VIP':(t==='platinum'?'بلاتينيوم':'ذهبي');}
+function tierColor(t){return t==='vip'?'#f59e0b':(t==='platinum'?'#a78bfa':'#22c55e');}
+function renderTiers(){
+  var box=document.getElementById('tierList'); if(!box)return;
+  box.textContent='...';
+  tierRpc('prem_tiers_list',{p_token:tierTok()}).then(function(rows){
+    window.__tiers=rows||[];
+    drawTiers();
+  }).catch(function(e){box.textContent='تعذر التحميل: '+e.message;});
+}
+function drawTiers(){
+  var box=document.getElementById('tierList'); if(!box)return;
+  var f=(document.getElementById('tierFilter')||{}).value||'';
+  var q=((document.getElementById('tierSearch')||{}).value||'').trim();
+  var rows=(window.__tiers||[]).filter(function(r){ if(f&&r.tier!==f)return false; if(q&&(r.name||'').indexOf(q)<0&&(r.phone||'').indexOf(q)<0)return false; return true;});
+  if(!rows.length){box.innerHTML='<div style="color:#888;padding:14px;text-align:center">مفيش عملاء مطابقين</div>';return;}
+  box.innerHTML=rows.map(function(r){
+    return '<div class="tierRow" data-id="'+r.id+'" style="display:flex;gap:8px;align-items:center;border-bottom:1px solid #2a2a2a;padding:9px 2px">'
+      +'<span style="width:74px;font-size:11px;font-weight:800;color:'+tierColor(r.tier)+'">'+tierName(r.tier)+'</span>'
+      +'<span style="flex:1;min-width:0"><b style="display:block;font-size:13px">'+(r.name||'')+'</b><small style="color:#999;font-size:11px">'+(r.phone||'—')+(r.money_note?' · '+r.money_note:'')+'</small></span>'
+      +'<button class="mini" data-act="edit">تعديل</button><button class="mini" data-act="del">حذف</button></div>';
+  }).join('');
+  [].forEach.call(box.querySelectorAll('button[data-act]'),function(b){
+    b.addEventListener('click',function(){
+      var id=+b.closest('.tierRow').getAttribute('data-id');
+      if(b.getAttribute('data-act')==='del'){ if(confirm('حذف العميل؟')) tierRpc('prem_tier_del',{p_token:tierTok(),p_id:id}).then(renderTiers); return; }
+      var r=(window.__tiers||[]).filter(function(x){return x.id===id;})[0]||{};
+      var nm=prompt('اسم العميل',r.name||''); if(nm===null)return;
+      var ph=prompt('رقم الموبايل',r.phone||''); if(ph===null)return;
+      var tr=prompt('التصنيف: vip / platinum / gold',r.tier||'gold'); if(tr===null)return;
+      var mn=prompt('ملاحظة مالية',r.money_note||''); if(mn===null)return;
+      tierRpc('prem_tier_save',{p_token:tierTok(),p_id:id,p_name:nm,p_phone:ph,p_tier:tr.trim(),p_money_note:mn,p_notes:r.notes||''}).then(renderTiers).catch(function(e){alert(e.message);});
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded',function(){
+  var add=document.getElementById('tierAdd');
+  if(add)add.addEventListener('click',function(){
+    var nm=prompt('اسم العميل'); if(!nm)return;
+    var ph=prompt('رقم الموبايل (اختياري)')||'';
+    var tr=prompt('التصنيف: vip / platinum / gold','gold')||'gold';
+    var mn=prompt('ملاحظة مالية (اختياري)')||'';
+    tierRpc('prem_tier_save',{p_token:tierTok(),p_id:null,p_name:nm,p_phone:ph,p_tier:tr.trim(),p_money_note:mn,p_notes:''}).then(renderTiers).catch(function(e){alert(e.message);});
+  });
+  var flt=document.getElementById('tierFilter'); if(flt)flt.addEventListener('change',drawTiers);
+  var srch=document.getElementById('tierSearch'); if(srch)srch.addEventListener('input',drawTiers);
+  var file=document.getElementById('tierFile');
+  if(file)file.addEventListener('change',function(){
+    var f=file.files[0]; if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var lines=String(rd.result||'').split(/\r?\n/).filter(function(l){return l.trim();});
+      var rows=[],bad=[];
+      lines.forEach(function(l,i){
+        if(i===0&&/اسم|name/i.test(l))return;
+        var c=l.split(',');
+        var nm=(c[0]||'').trim(), ph=(c[1]||'').trim(), tr=(c[2]||'').trim().toLowerCase(), mn=(c[3]||'').trim();
+        if(!nm){bad.push('صف '+(i+1)+': اسم فاضي');return;}
+        if(tr&&['vip','platinum','gold','بلاتينيوم','ذهبي'].indexOf(tr)<0){bad.push('صف '+(i+1)+': تصنيف غير معروف');return;}
+        rows.push({name:nm,phone:ph,tier:tr||'gold',money_note:mn});
+      });
+      window.__tierImport=rows;
+      var p=document.getElementById('tierPrev');
+      p.innerHTML='<div style="font-weight:800;margin:6px 0">سليم: '+rows.length+' · فيه مشكلة: '+bad.length+'</div>'
+        +(bad.length?'<div style="color:#e88;font-size:12px">'+bad.join('<br>')+'</div>':'')
+        +'<div style="font-size:12px;color:#999;margin-top:4px">'+rows.slice(0,5).map(function(r){return r.name+' — '+(r.phone||'—')+' — '+r.tier;}).join('<br>')+'</div>';
+      document.getElementById('tierImport').style.display=rows.length?'':'none';
+    };
+    rd.readAsText(f,'utf-8');
+  });
+  var imp=document.getElementById('tierImport');
+  if(imp)imp.addEventListener('click',function(){
+    tierRpc('prem_tiers_import',{p_token:tierTok(),p_rows:window.__tierImport||[]}).then(function(r){alert('اتحفظ: '+(r.ok||0)+(r.skipped&&r.skipped.length?' · مرفوض: '+r.skipped.length:''));renderTiers();}).catch(function(e){alert(e.message);});
+  });
+});
 </script>
 </body>
 </html>
