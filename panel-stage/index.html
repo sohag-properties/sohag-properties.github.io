@@ -1250,7 +1250,7 @@ if(EMBED&&parentAdmin()){setupPinInputs();wire();unlock();}else{initLock();setup
 /* ===== تصنيفات العملاء (داخلي) ===== */
 var TIER_API='https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
 var TIER_KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-function tierTok(){try{return localStorage.getItem('prem_tok')||'';}catch(e){return '';}}
+function tierTok(){try{return sessionStorage.getItem('prem_tok')||localStorage.getItem('prem_tok')||'';}catch(e){return '';}}
 function tierRpc(fn,body){
   var t=tierTok(); if(!t) return Promise.reject(new Error('سجّل دخول القسم الذهبي الأول — مفيش توكن'));
   return fetch(TIER_API+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':TIER_KEY,Authorization:'Bearer '+TIER_KEY},body:JSON.stringify(body)})
