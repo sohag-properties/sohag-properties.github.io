@@ -692,7 +692,7 @@ body.dark .ampHd{color:#9aa3bf}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1235Z-stage-dark1">
+<meta name="aman-build" content="20261214T1245Z-stage-scard1">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1263,11 +1263,14 @@ function salesCardPage(r){
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
       '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
-    (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>حساب في التطبيق</th><th>حالة المتابعة</th></tr>'+
-      cl.map(function(x){return '<tr><td>'+e(x.name||'')+'</td><td>'+e(x.phone||'')+'</td><td>'+(x.has_account?'أيوه':'لأ')+'</td><td>'+st(x)+'</td></tr>';}).join('')+'</table></div>'
+    (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع</th><th>تواصل</th><th>آخر تواصل</th><th></th></tr>'+
+      cl.map(function(x){return '<tr><td><b>'+e(x.name||'')+'</b><div class="muted" style="font-size:11px">'+(x.has_account?'ليه حساب في التطبيق':'مفيش حساب')+'</div></td>'+
+        '<td>'+e(x.phone||'—')+'</td><td>'+e(CSTLAB[x.status]||x.status||'—')+'</td><td>'+e(LEVEL[x.seriousness]||'—')+'</td>'+
+        '<td>'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td><td>'+num(x.contacts||0)+'</td><td>'+e(x.last_contact||'—')+'</td>'+
+        '<td><button class="alt sm" onclick="scClientOpen('+x.id+')">فتح ›</button></td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
     (c.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(c.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')+
-    '<div class="muted" style="margin-top:8px">القراءة بس — مفيش أي دخول على حساب السيلز.</div></div>'
+    '<div class="muted" style="margin-top:8px">كل عميل ليه زرار «فتح ›»: بتشوف بياناته وسجل تواصله، وبتعدّل من عندك — وكل تعديل بيتسجل باسمك ووقته. مفيش أي دخول على حساب السيلز.</div></div>'
   +'<div class="card"><b>ملف إكسل — '+e(c.name||'')+'</b>'
   +'<div class="muted" style="margin:6px 0">تصدير كل عملاء السيلز ده في شيت إكسل، أو رفع شيت يضيف عملاء عليه. المكرر بالتليفون بيترفض وبيتحفظ في تقرير «مرفوض — مكرر» باسم صاحب الرقم.</div>'
   +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="ok sm" onclick="clientsExport('+c.id+')">تصدير عملاء '+e(c.name||'')+' (إكسل)</button>'
@@ -1279,6 +1282,52 @@ function salesCardPage(r){
   +(CIMP?'<div class="note" style="margin-top:8px">آخر رفع: اتضاف '+num(CIMP.added||0)+' · اترفض '+num(CIMP.rejected||0)+' من '+num(CIMP.total||0)+' صف'
      +((CIMP.rejected_rows&&CIMP.rejected_rows.length)?'<div class="t">'+CIMP.rejected_rows.slice(0,5).map(function(x){return e(x.name||'')+' · '+e(x.phone||'')+' — '+e(x.reason||'');}).join('<br>')+'</div>':'')+'</div>':'')
   +'</div>';
+}
+let SCC=null;
+async function scClientOpen(cid){
+  SCC={cid:cid,loading:true,f:null,err:null}; view='scclient'; render();
+  try{ const f=await api('aman_crm_client_follow',{p_token:tok,p_client_id:cid}); SCC={cid:cid,loading:false,f:f,err:null}; }
+  catch(e){ SCC={cid:cid,loading:false,f:null,err:e.message}; }
+  render();
+}
+function scClientPage(r){
+  const back='<div class="card"><button class="alt sm" onclick="go(\'salescard\')">رجوع لكارت السيلز</button></div>';
+  if(!SCC||SCC.loading) return back+'<div class="card muted">بيحمّل بيانات العميل…</div>';
+  if(SCC.err) return back+'<div class="card"><b>بيانات العميل</b><div class="note">'+e(SCC.err)+'</div></div>';
+  const c=(D.clients||[]).filter(function(x){return String(x.id)===String(SCC.cid);})[0];
+  if(!c) return back+'<div class="card muted">العميل مش موجود في القائمة.</div>';
+  const f=SCC.f||{}, log=f.log||[], edits=f.edits||[];
+  const ownerName=c.owner||'—';
+  CDB_EDIT_ID=c.id;
+  return back
+   +'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+     +'<b>'+e(c.name||'')+'</b><span class="tag n">عميل: '+e(ownerName)+'</span></div>'
+     +'<div class="note" style="margin:6px 0">بتعدّل على عميل السيلز <b>'+e(ownerName)+'</b> — أي تعديل بيتسجل باسمك ووقته، والسيلز بيشوفه في سجل عميله.</div>'
+     +'<div class="row" style="gap:14px;flex-wrap:wrap;margin:8px 0">'
+       +'<span>التليفون: <b>'+e(c.phone||'—')+'</b></span>'
+       +(c.whatsapp?'<span>واتساب: <b>'+e('+'+c.whatsapp)+'</b></span>':'')
+       +'<span>الحالة: <b>'+e(CSTLAB[c.status]||c.status||'—')+'</b></span>'
+       +'<span>الجدية: <b>'+e(LEVEL[c.seriousness]||'—')+'</b></span>'
+       +'<span>المشروع: <b>'+e(c.project||'—')+'</b></span>'
+       +(c.unit_no?'<span>الوحدة: <b>'+e(String(c.unit_no))+'</b></span>':'')
+     +'</div>'
+     +(c.request_note?'<div class="muted">عايز: '+e(c.request_note)+'</div>':'')
+     +'<div class="row" style="gap:6px;margin-top:8px"><button class="sm" onclick="followOpen('+c.id+')">تسجيل تواصل جديد</button></div>'
+   +'</div>'
+   +'<div class="card"><b>سجل التواصل ('+num(f.count||0)+' مرة)</b>'
+     +(log.length?log.map(function(x){return '<div style="padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)">'
+        +'<div><b>'+e(x.at)+'</b>'+(x.channel?' · <span class="tag n">'+e(x.channel)+'</span>':'')+'<span class="muted"> · '+e(x.by||'')+'</span></div>'
+        +(x.note?'<div>'+e(x.note)+'</div>':'')
+        +(x.interest?'<div class="muted">اهتمام: '+e(x.interest)+'</div>':'')+'</div>';}).join('')
+       :'<div class="muted">لسه مفيش تواصل مسجل.</div>')
+   +'</div>'
+   +(edits.length?'<div class="card"><b>تعديلات على بيانات العميل ('+num(edits.length)+')</b>'
+     +edits.slice(0,12).map(function(x){
+        const ks=Object.keys(x.changes||{}).map(function(k){const v=(x.changes||{})[k]||[];return k+': '+e(String(v[0]==null?'—':v[0]))+' ← '+e(String(v[1]==null?'—':v[1]));});
+        return '<div style="padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)"><div><b>'+e(x.at)+'</b> · '+e(x.by||'')
+          +((x.by_role&&x.by_role!=='sales')?' <span class="tag">إدارة</span>':'')+'</div><div class="muted" style="font-size:12px">'+ks.join('<br>')+'</div></div>';}).join('')
+     +'</div>':'')
+   +'<div class="card">'+cdbEditCard(true)+'</div>';
 }
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
@@ -2953,7 +3002,7 @@ function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
 }
-function cdbEditCard(){
+function cdbEditCard(hideOwner){
   if(!CDB_EDIT_ID) return '';
   const c=(D.clients||[]).filter(x=>String(x.id)===String(CDB_EDIT_ID))[0];
   if(!c){ CDB_EDIT_ID=null; return ''; }
@@ -2975,7 +3024,7 @@ function cdbEditCard(){
     +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون —</option>'+projSelectOpts(c.project_id)+'</select>'
     +'<label>الوحدة</label><select id="ce_unit">'+cdbUnitOpts(c.project_id,c.unit_id)+'</select>'
     +'<label>ملاحظات</label><textarea id="ce_note" rows="2">'+e(c.request_note||'')+'</textarea>'
-    +(canOwner?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
+    +((canOwner&&!hideOwner)?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<div class="row" style="margin-top:10px;gap:8px"><button class="ok" onclick="cdbSave('+c.id+')">حفظ التعديل</button><button class="alt" onclick="cdbEditCancel()">إلغاء</button></div></div>';
 }
 async function cdbSave(id){
@@ -2990,7 +3039,7 @@ async function cdbSave(id){
       p_status:val('ce_status')||null,p_seriousness:val('ce_ser')||null,
       p_project_id:Number(val('ce_proj'))||null,p_unit_id:Number(val('ce_unit'))||null,
       p_request_note:val('ce_note')||null,p_owner_id:ownerSel&&ownerSel.value?Number(ownerSel.value):null});
-    if(res&&res.ok){ CDB_EDIT_ID=null; flash((res.note==='مفيش تغيير')?'مفيش تغيير اتحفظ':'تم حفظ التعديل'); await refresh(); render(); }
+    if(res&&res.ok){ const wasSC=(view==='scclient'); CDB_EDIT_ID=null; flash((res.note==='مفيش تغيير')?'مفيش تغيير اتحفظ':'تم حفظ التعديل'); await refresh(); if(wasSC&&SCC&&SCC.cid){ await scClientOpen(SCC.cid); return; } render(); }
   }catch(e){ flash(e.message||'مقدرتش أحفظ التعديل',true); }
 }
 function cdbFit(){
@@ -3074,11 +3123,15 @@ async function followOpen(id){
   amModal(followHtml());
 }
 function followHtml(){
-  const f=FOLLOW||{}, c=f.client||{}, log=f.log||[];
+  const f=FOLLOW||{}, c=f.client||{}, log=f.log||[], eds=f.edits||[];
   return `<h3>سجل متابعة — ${e(c.name||'')}</h3>
     <div class="muted" style="margin-bottom:6px">${e(c.phone||'')} · عدد مرات التواصل: <b>${num(f.count||0)}</b>${c.seriousness?(' · '+(c.seriousness==='serious'?'جاد':'غير جاد')):''}${c.interest?(' · اهتمامه: '+e(c.interest)):''}</div>
     ${c.owns?`<div class="muted">عنده: ${e(c.owns)}</div>`:''}
     ${c.needs?`<div class="muted">محتاج: ${e(c.needs)}</div>`:''}
+    ${eds.length?`<div style="margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(215,159,20,.12)">
+      <b>حد عدّل على بيانات العميل ده</b>
+      ${eds.slice(0,5).map(function(x){const ks=Object.keys(x.changes||{});return `<div class="muted" style="font-size:12px">${e(x.at)} · ${e(x.by||'')}${(x.by_role&&x.by_role!=='sales')?' (إدارة)':''} · ${ks.map(k=>e(k)).join('، ')}</div>`;}).join('')}
+    </div>`:''}
     <div style="max-height:240px;overflow:auto;margin:8px 0;border-top:1px solid rgba(0,0,0,.08)">
       ${log.length?log.map(function(x){return `<div style="padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)">
         <div><b>${e(x.at)}</b>${x.channel?` · <span class="tag n">${e(x.channel)}</span>`:''}<span class="muted"> · ${e(x.by||'')}</span></div>
@@ -3590,6 +3643,7 @@ function body(){
   }
   if(view==='clientsdb'){ if(!CDB_OK){ cdbLoad(); return m+'<div class="card muted">بيحمّل قايمة العملاء…</div>'; } return m+clientsDbPage(r); }
   if(view==='salescard') return m+salesCardPage(r);
+  if(view==='scclient') return m+scClientPage(r);
   if(view==='leadsby') return m+leadsByPage(r);
   if(view==='leadthread') return m+leadPage(r);
   if(view==='team') return m+teamPage(r);
