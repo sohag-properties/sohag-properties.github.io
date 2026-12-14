@@ -692,7 +692,7 @@ body.dark .ampHd{color:#9aa3bf}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1310Z-stage-scard5">
+<meta name="aman-build" content="20261214T1315Z-stage-scard6">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1263,7 +1263,7 @@ function salesCardPage(r){
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
       '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
-    (cl.length?'<div class="tw scT"><table style="font-size:11.5px;table-layout:fixed;width:100%;min-width:0"><colgroup><col style="width:32%"><col style="width:22%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><tr><th>العميل</th><th>التليفون</th><th>الحالة / الجدية</th><th>المشروع</th><th>التواصل</th></tr>'+
+    (cl.length?'<div class="tw scT"><table style="font-size:11px;table-layout:fixed;width:100%;min-width:0"><colgroup><col style="width:29%"><col style="width:25%"><col style="width:16%"><col style="width:15%"><col style="width:15%"></colgroup><tr><th>العميل</th><th>التليفون</th><th>الحالة / الجدية</th><th>المشروع</th><th>التواصل</th></tr>'+
       cl.map(function(x){return '<tr onclick="scClientOpen('+x.id+')" style="cursor:pointer">'
         +'<td><b>'+e(x.name||'')+' ›</b>'+(x.has_account?'<div class="muted" style="font-size:10px">ليه حساب</div>':'')+'</td>'
         +'<td style="font-size:11px">'+e(x.phone||'—')+'</td>'
