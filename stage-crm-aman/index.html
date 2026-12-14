@@ -614,7 +614,7 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0845Z-stage-hubtint">
+<meta name="aman-build" content="20261214T0855Z-stage-personicon">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -746,6 +746,21 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
 function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
+/* ===== أيقونة شخص حسب النوع + صورة لو موجودة ===== */
+const FEM_NAMES=('بسنت,رويده,نوره,نورا,نورهان,هند,اسماء,فاطمه,عائشه,مريم,مارى,ماريا,ساره,هبه,منى,ندى,رانيا,رنا,دينا,شيماء,ايمان,ياسمين,سلمى,سمر,هدى,عبير,امال,ولاء,دعاء,رضوى,نهى,اسراء,ايه,بسمه,جميله,حنان,رحمه,زينب,سعاد,سهام,شروق,صفاء,عزه,علياء,غاده,فرح,كوثر,لمياء,ليلى,لبنى,مروه,منال,مها,مى,مي,ناديه,نجلاء,نسرين,نعمه,هاله,وفاء,يارا,حبيبه,جنه,جنى,ملك,ميرنا,ماريان,كرستين,مارتينا,جومانا,ريم,رغد,شهد,اسيل,جواهر,اروى,امنيه,امل,ابتسام,اخلاص,ازهار,الهام,انوار,بدريه,تحيه,ثريا,حياه,خديجه,رشا,زهراء,سعيده,سلوى,سناء,شريفه,صابرين,صباح,صفيه,ضحى,عايده,عفت,فاتن,فردوس,كاميليا,لطيفه,ماجده,محاسن,مديحه,مرفت,منيره,ميسون,نادره,نبيله,نجوى,نرمين,نفيسه,هدايه,هويدا,ورده,يسرا,يمنى,اميره,رولا,روبى,سوزان,سيلفيا,شيرين,عفاف,كريمان,لورا,مارينا,منار,ميرفت,نيفين,هدير,مى,دعاء,رحاب,سماح,سميره,شاديه,عبله,فتحيه,قدرية,نعيمه,وسام,وئام,ايمان,بشرى,بشرى,تهانى,حوريه,سعاده,سهام,شفيقه,صافيه,عزيزه,فتحيه,كريمه,مباركه,نجاه,هدى,وجدى,يسريه').split(',');
+function nameKey(x){ return String(x||'').toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[ىي]/g,'ي')
+  .replace(/[^\u0621-\u064A\u0660-\u0669a-z ]/g,' ').replace(/\s+/g,' ').trim(); }
+function genderOf(name){ try{
+  const w=nameKey(name).split(' ').filter(function(t){return t.length>1;}).slice(0,3);
+  for(let i=0;i<w.length;i++){ if(FEM_NAMES.indexOf(w[i])>=0) return 'f'; }
+  return 'm';
+}catch(e){ return 'm'; } }
+function personSvg(g){
+  if(g==='f') return '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M20 5.6c-6.2 0-9.9 4.2-9.9 9.8v11c0 1.9 1 3.1 2.6 3.1 1.6 0 2.4-1.2 2.4-3.1v-6.6h9.8v6.6c0 1.9.8 3.1 2.4 3.1 1.6 0 2.6-1.2 2.6-3.1v-11C29.9 9.8 26.2 5.6 20 5.6z" fill="#f0c14b"/><circle cx="20" cy="15.4" r="5.6" fill="#fff"/><path d="M10.8 34.2c0-5.4 4.1-8.7 9.2-8.7s9.2 3.3 9.2 8.7z" fill="#fff"/></svg>';
+  return '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="14.8" r="6.3" fill="#fff"/><path d="M7 34.6c0-6.9 5.8-11.1 13-11.1s13 4.2 13 11.1z" fill="#fff"/></svg>';
+}
 function isOnline(x){ try{ return !!(x&&typeof x==='object'&&x.online===true); }catch(e){ return false; } }
 let PRS=null,PRS_AT=0;
 function presencePulse(){
@@ -2892,7 +2907,7 @@ function deptCard(icon,label,sub,onclick,uid){
   if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
   if(uid!=null&&(!st||['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0)){
     const nm=String((st&&st.name)||label||'').trim();
-    const av=(st&&st.photo)?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':e(nm?nm.charAt(0):'؟');
+    const av=(st&&st.photo)?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':personSvg(genderOf(nm));
     const on=st?isOnline(st):false, hasTr=st?(st.tracker!==false):false;
     const statTxt=st?(hasTr?(on?'متصل':'غير متصل'):'مفيش تطبيق متابعة'):'';
     const statCol=st?(hasTr?(on?'#1f9d5b':'#d64545'):'#9aa0a6'):'';
@@ -2950,7 +2965,7 @@ function gmDash(){
     const x=stB.find(function(z){return z.id===b.id;})||{};
     return deptCard('brokers',b.name,num(x.deals||0)+' بيعة · '+cur(x.value||0),"go('brokers')",b.id);
   });
-  const accs=byRole(['accountant']).map(function(u){ return deptCard('acc',u.name,'محاسب',"go('acc')"); });
+  const accs=byRole(['accountant']).map(function(u){ return deptCard('acc',u.name,'محاسب',"go('acc')",u.id); });
   accs.push(deptCard('acc','مراجعة الحسابات',money('remaining')+' مستحق',"go('acc')"));
   accs.push(deptCard('finance','المرتبات والخصومات','',"accGo('accpayroll')"));
   accs.push(deptCard('finance','التزامات علينا',money('payables_total'),"accGo('accpay')"));
