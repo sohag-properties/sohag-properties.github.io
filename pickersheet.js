@@ -1,4 +1,4 @@
-/* pickersheet.js — v5 (ستيدج)
+/* pickersheet.js — v6 (ستيدج)
    كومبوننت اختيار واحد للتطبيق كله: كارت بيطلع من تحت، الاختيارات جواه،
    علامة صح على المختار، وزر إغلاق. بيستبدل شكل <select> الأصلي من غير ما
    يغيّر أي منطق: نفس الـ select ونفس حدث change، بس الشكل من عندنا. */
@@ -8,10 +8,11 @@
 
   var CSS = '' +
     '.pksNative{position:absolute !important;left:-9999px !important;top:auto !important;width:1px !important;height:1px !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;padding:0 !important;border:0 !important}' +
-    '.pksBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;' +
-    'padding:11px 13px;border-radius:12px;border:1px solid #2b3d59;background:#0e1a2b;color:#e6edf7;' +
-    'font-size:13px;font-weight:800;text-align:right;cursor:pointer;font-family:inherit;line-height:1.5}' +
-    '.pksBtn .pksCar{color:#8fa3bd;font-size:11px;flex:0 0 auto}' +
+    '.pksBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;' +
+    'padding:10px 10px;border-radius:12px;border:1px solid #2b3d59;background:#0e1a2b;color:#e6edf7;' +
+    'font-size:12px;font-weight:800;text-align:right;cursor:pointer;font-family:inherit;line-height:1.5;' +
+    'letter-spacing:-.2px;min-width:0}' +
+    '.pksBtn .pksCar{color:#8fa3bd;font-size:10px;flex:0 0 auto}' +
     '.pksBtn .pksVal{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.pksWrap{position:fixed;inset:0;z-index:2147483000;display:none;direction:rtl}' +
     '.pksWrap.on{display:block}' +
