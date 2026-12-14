@@ -489,7 +489,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* v254 stage (قرار ٦ ديسمبر): فهرس الأرقام الكامل من شرائح الكاد citymap/c/*.json (nidx.json) —
        cl_all تحويل ناقص (١٠٬٨٣٢ رقم مش موجود فيه)، فالبحث بقى يقرا من الفهرس الكامل، والرسم يفضل على cl_all */
     /* فهرس الأرقام ملف ثابت في الريبو (مش من RPC الماب) — بيوصل مع الصفحة ويتكاش في المتصفح */
-    var pIdx = (function () { try { return fetch('citymap/nidx.json?v=510', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+    var pIdx = (function () { try { return fetch('citymap/nidx.json?v=511', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function (e) {
       try { window.__mapDbg = window.__mapDbg || []; if (window.__mapDbg.length < 20) window.__mapDbg.push('cl_all: ' + String(e && (e.message || e)).slice(0, 40)); } catch (e2) { }
       setTimeout(function () { try { draw(); } catch (e3) { } }, 10000);
