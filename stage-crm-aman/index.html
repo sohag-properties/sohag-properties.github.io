@@ -520,8 +520,11 @@ body.dark .hubitem svg{stroke:#e9ecf7}
 .hubtitle{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .hubtitle svg{width:22px;height:22px;stroke:#0b1550;fill:none;stroke-width:1.8}
 body.dark .hubtitle svg{stroke:#e9ecf7}
-.backbar{display:flex;margin:0 0 10px}
-.backbar button{min-height:38px;padding:6px 16px;font-weight:800}
+.backbar{display:flex;margin:0 0 12px}
+.backbar button{min-height:42px;padding:8px 20px;font-weight:800;background:#0b1550;color:#fff;
+ border:2px solid #d79f14;border-radius:12px;box-shadow:0 4px 14px rgba(11,21,80,.28)}
+.backbar button:hover{background:#16205f}
+body.dark .backbar button{background:#d79f14;color:#241a00;border-color:#f0c14b}
 
 /* ===== منتقي الاختيارات الموحد (بدل قايمة المتصفح) ===== */
 .selbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink);
@@ -580,7 +583,7 @@ body.dark .remrow{border-bottom-color:#27304f}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0335Z-stage-clients">
+<meta name="aman-build" content="20261214T0340Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
