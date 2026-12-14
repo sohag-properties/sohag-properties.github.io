@@ -567,11 +567,20 @@ body.dropopen #dropmenu{display:flex;flex-direction:column;gap:8px;max-height:76
 #dropmenu .drutils{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16)}
 #dropmenu .drutils button{min-height:64px;height:auto;font-size:10px;padding:6px 4px;gap:4px}
 #dropmenu .drutils button.wide{grid-column:1/-1;min-height:48px;flex-direction:row;gap:8px;font-size:11.5px}
+
+/* ===== كارت التذكير: خلفية مميزة ===== */
+.remcard{background:#fdf7ea;border:1.5px solid #ecdcb4}
+body.dark .remcard{background:#241f12;border-color:#4a3f22}
+.remrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0}
+body.dark .remrow{border-bottom-color:#27304f}
+.remrow-done{opacity:.72}
+.remdone{color:#1f7a45;font-weight:800;margin-inline-end:4px}
+.foldsub{margin:8px 0 2px;font-size:12px;font-weight:800;color:#6b7080}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0325Z-stage-clients">
+<meta name="aman-build" content="20261214T0330Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2245,8 +2254,8 @@ function remBanner(){
   const od=remOverdue(); if(!od.length) return '';
   const r=od[0];
   const op=foldOn('rem',false);
-  return `<div class="card fold${op?'':' closed'}" style="border:2px solid #c0392b;background:#fff5f4">
-    <div class="foldh"><b style="color:#b3261e">تذكير مستحق${od.length>1?' ('+od.length+')':''}</b><button class="foldbtn" onclick="foldToggle('rem')">${op?'اقفل':'افتح'}</button></div>
+  return `<div class="card remcard fold${op?'':' closed'}">
+    <div class="foldh"><b style="color:#8a5a00">تذكير مستحق${od.length>1?' ('+od.length+')':''}</b><button class="foldbtn" onclick="foldToggle('rem')">${op?'اقفل':'افتح'}</button></div>
     <div class="foldb">
     <div style="margin-top:4px">بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b></div>
     <div class="muted">الموعد كان ${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}${od.length>1?' · وفيه '+(od.length-1)+' تذكير كمان':''}</div>
@@ -2260,14 +2269,22 @@ function remindersCard(){
   const rs=remList(); if(!rs.length) return '';
   const now=Date.now();
   const op=foldOn('rems',true);
-  return `<div class="card fold${op?'':' closed'}"><div class="foldh"><b>تذكيراتي</b><button class="foldbtn" onclick="foldToggle('rems')">${op?'اقفل':'افتح'}</button></div><div class="foldb"><div class="muted" style="margin:4px 0 6px">التذكيرات دي بتظهر جوه التطبيق لما تفتحه أو تعمل تحديث. مفيش إشعار وانت بره التطبيق.</div>
-   ${rs.map(function(r){ const late=new Date(r.due_at).getTime()<=now;
-     return `<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
-       <span style="flex:1;min-width:150px">${late?'⏰ ':''}بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b>
+  const pend=rs.filter(function(r){ return r.status!=='done'; });
+  const done=rs.filter(function(r){ return r.status==='done'; });
+  const rowHtml=function(r){
+    const late=new Date(r.due_at).getTime()<=now;
+    const isDone=r.status==='done';
+    return `<div class="remrow${isDone?' remrow-done':''}">
+       <span style="flex:1;min-width:150px">${isDone?'<span class="remdone">✓ تم التواصل</span>':(late?'⏰ ':'')}بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b>
          <div class="muted">${late?'الموعد حل: ':'الموعد: '}${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}</div></span>
-       ${r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:''}
-       ${r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${waph(r.whatsapp)}">واتساب</a>`:''}
-       <button class="sm" onclick="remDone(${r.id})">تم التواصل</button></div>`; }).join('')}</div></div>`;
+       ${isDone?'':(r.phone?`<a class="btn alt sm" href="tel:+${e(r.phone)}">اتصال</a>`:'')}
+       ${isDone?'':(r.whatsapp?`<a class="btn wa sm" href="https://wa.me/${waph(r.whatsapp)}">واتساب</a>`:'')}
+       ${isDone?'':`<button class="sm" onclick="remDone(${r.id})">تم التواصل</button>`}</div>`;
+  };
+  return `<div class="card fold${op?'':' closed'}"><div class="foldh"><b>تذكيراتي</b><button class="foldbtn" onclick="foldToggle('rems')">${op?'اقفل':'افتح'}</button></div><div class="foldb"><div class="muted" style="margin:4px 0 6px">التذكيرات دي بتظهر جوه التطبيق لما تفتحه أو تعمل تحديث. مفيش إشعار وانت بره التطبيق.</div>`
+   +pend.map(rowHtml).join('')
+   +(done.length?('<div class="foldsub">تم</div>'+done.map(rowHtml).join('')):'')
+   +`</div></div>`;
 }
 function remAdd(cid,kind){
   const now=Date.now(); let t=null;
