@@ -1,4 +1,4 @@
-/* pickersheet.js — v6 (ستيدج)
+/* pickersheet.js — v7 (ستيدج)
    كومبوننت اختيار واحد للتطبيق كله: كارت بيطلع من تحت، الاختيارات جواه،
    علامة صح على المختار، وزر إغلاق. بيستبدل شكل <select> الأصلي من غير ما
    يغيّر أي منطق: نفس الـ select ونفس حدث change، بس الشكل من عندنا. */
@@ -137,8 +137,14 @@
     if (!btn) return;
     var v = btn.querySelector('.pksVal');
     var t = labelOf(sel);
+    v.style.fontSize = '';
     v.textContent = t || 'اختار';
     v.style.color = t ? '#e6edf7' : '#8fa3bd';
+    /* v7: لو النص أطول من الزرار (زي صفوف البانل على ٣٩٠) نصغّر الخط بدل ما نقصه بـ… */
+    if (v.scrollWidth > v.clientWidth + 1) {
+      var fs = 12;
+      while (fs > 9.5 && v.scrollWidth > v.clientWidth + 1) { fs -= 0.5; v.style.fontSize = fs + 'px'; }
+    }
   }
 
   function enhance(sel) {
