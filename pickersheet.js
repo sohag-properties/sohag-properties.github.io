@@ -7,6 +7,7 @@
   window.__pmPicker = 1;
 
   var CSS = '' +
+    '.pksNative{position:absolute !important;left:-9999px !important;top:auto !important;width:1px !important;height:1px !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;padding:0 !important;border:0 !important}' +
     '.pksBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;' +
     'padding:11px 13px;border-radius:12px;border:1px solid #2b3d59;background:#0e1a2b;color:#e6edf7;' +
     'font-size:13px;font-weight:800;text-align:right;cursor:pointer;font-family:inherit;line-height:1.5}' +
@@ -149,7 +150,7 @@
     btn.className = 'pksBtn';
     btn.setAttribute('data-pks-title', sel.getAttribute('data-pks-title') || 'اختار');
     btn.innerHTML = '<span class="pksVal"></span><span class="pksCar">▾</span>';
-    sel.style.display = 'none';
+    sel.classList.add('pksNative');
     sel.parentNode.insertBefore(btn, sel.nextSibling);
     sel.__pksBtn = btn;
     sync(sel);
@@ -185,4 +186,19 @@
   window.pmPickerScan = scan;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* v3 (بلاغ المالك ١٤ ديسمبر): الاختيار المخفي من التطبيق (زي اختيار المنطقة بعد ما تتقفل)
+     لازم يختفي زراره هو كمان، والقيمة المعروضة تتزامن مع الاختيار الحقيقي. */
+  function syncBtn(sel) {
+    var btn = sel.__pksBtn; if (!btn) return;
+    var cs = window.getComputedStyle(sel);
+    var hidden = cs.display === 'none' || cs.visibility === 'hidden' || sel.offsetParent === null;
+    btn.style.display = hidden ? 'none' : '';
+    if (hidden) return;
+    var o = sel.options[sel.selectedIndex];
+    var t = o ? (o.textContent || '').trim() : '';
+    var v = btn.querySelector('.pksVal');
+    if (v && v.textContent !== t) v.textContent = t;
+  }
+  try { setInterval(function () { var all = document.querySelectorAll('select'); for (var i = 0; i < all.length; i++) if (all[i].__pksBtn) syncBtn(all[i]); }, 400); } catch (e) { }
 })();
