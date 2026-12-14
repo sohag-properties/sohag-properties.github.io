@@ -226,7 +226,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
         <button type="button" onclick="panelGo('pending')" title="طلبات وعقارات العملاء الواردة" class="admin-only-btn bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-300 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer relative">
           <i class="fa-solid fa-inbox text-gold-400"></i>
           <span>طلبات العملاء</span>
-          <span id="headerPendingCountBadge" data-aroff="1" class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+          <span id="headerPendingCountBadge" class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
         </button>
 
         <!-- أيقونة تغيير الألوان الكلية للتطبيق -->
@@ -6379,44 +6379,4 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 })();
 
 </script>
-<script>/* v510 — قرار المالك: الأرقام المعروضة عربية دايماً. حقول الإدخال (مساحة/سعر/تاريخ/تليفون) تفضل لاتينية
-   لأن القيمة اللي بتتحفظ بتتقري من .value مش من النص المعروض. */
-(function(){
-  var AR='٠١٢٣٤٥٦٧٨٩';
-  function conv(t){ return t.replace(/[0-9]/g, function(c){ return AR[+c]; }); }
-  var SKIP={SCRIPT:1,STYLE:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,CODE:1,PRE:1,SVG:1};
-  function skipEl(el){
-    if(!el || el.nodeType!==1) return false;
-    if(SKIP[el.tagName]) return true;
-    if(el.hasAttribute && el.hasAttribute('data-aroff')) return true;
-    if(el.isContentEditable) return true;
-    if(el.id && /PendingCount|CountBadge$/.test(el.id)) return true;
-    return false;
-  }
-  function walk(node){
-    if(!node) return;
-    if(node.nodeType===3){
-      var p=node.parentElement; if(!p||skipEl(p)) return;
-      if(/[0-9]/.test(node.nodeValue)) node.nodeValue=conv(node.nodeValue);
-      return;
-    }
-    if(node.nodeType!==1) return;
-    if(skipEl(node)) return;
-    for(var i=0,n=node.childNodes.length;i<n;i++) walk(node.childNodes[i]);
-  }
-  function run(){ try{ walk(document.body); }catch(e){} }
-  window.addEventListener('load', function(){
-    run();
-    try{
-      new MutationObserver(function(ms){
-        for(var i=0;i<ms.length;i++){
-          var m=ms[i];
-          if(m.type==='characterData'){ walk(m.target); }
-          else { for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]); }
-        }
-      }).observe(document.body,{childList:true,subtree:true,characterData:true});
-    }catch(e){}
-  });
-  window.mgrArNum=conv;
-})();</script>
 </body></html>
