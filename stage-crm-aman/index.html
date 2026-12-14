@@ -692,7 +692,7 @@ body.dark .ampHd{color:#9aa3bf}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1250Z-stage-scard2">
+<meta name="aman-build" content="20261214T1255Z-stage-scard3">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1263,10 +1263,13 @@ function salesCardPage(r){
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
       '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
-    (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع</th><th>تواصل</th><th>آخر تواصل</th></tr>'+
-      cl.map(function(x){return '<tr onclick="scClientOpen('+x.id+')" style="cursor:pointer"><td><b>'+e(x.name||'')+' ›</b><div class="muted" style="font-size:11px">'+(x.has_account?'ليه حساب في التطبيق':'مفيش حساب')+'</div></td>'+
-        '<td>'+e(x.phone||'—')+'</td><td>'+e(CSTLAB[x.status]||x.status||'—')+'</td><td>'+e(LEVEL[x.seriousness]||'—')+'</td>'+
-        '<td>'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td><td>'+num(x.contacts||0)+'</td><td>'+e(x.last_contact||'—')+'</td></tr>';}).join('')+'</table></div>'
+    (cl.length?'<div class="tw"><table style="font-size:12px"><tr><th>العميل</th><th>التليفون</th><th>الحالة / الجدية</th><th>المشروع</th><th>التواصل</th></tr>'+
+      cl.map(function(x){return '<tr onclick="scClientOpen('+x.id+')" style="cursor:pointer">'
+        +'<td><b>'+e(x.name||'')+' ›</b>'+(x.has_account?'<div class="muted" style="font-size:10px">ليه حساب</div>':'')+'</td>'
+        +'<td style="font-size:11px">'+e(x.phone||'—')+'</td>'
+        +'<td style="font-size:11px">'+e(CSTLAB[x.status]||x.status||'—')+(x.seriousness?'<div class="muted">'+e(LEVEL[x.seriousness]||x.seriousness)+'</div>':'')+'</td>'
+        +'<td style="font-size:11px">'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td>'
+        +'<td style="font-size:11px"><b>'+num(x.contacts||0)+'</b>'+(x.last_contact?'<div class="muted" style="font-size:10px">'+e(String(x.last_contact).slice(5))+'</div>':'<div class="muted" style="font-size:10px">مفيش</div>')+'</td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
     (c.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(c.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')+
     '<div class="muted" style="margin-top:8px">كل عميل ليه زرار «فتح ›»: بتشوف بياناته وسجل تواصله، وبتعدّل من عندك — وكل تعديل بيتسجل باسمك ووقته. مفيش أي دخول على حساب السيلز.</div></div>'
