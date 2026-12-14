@@ -90,6 +90,8 @@
   }
   function boot() {
     scan(document); nav();
+    /* التطبيق بيرسم كتير بعد التحميل — بنعيد التلوين ١٢ مرة في أول ٩ ثواني */
+    var _n = 0, _iv = setInterval(function () { scan(document); if (++_n > 12) clearInterval(_iv); }, 750);
     /* إعادة التلوين بعد أي تنقل — مرة واحدة بعد كل ضغطة، من غير مراقب DOM دائم */
     var t1 = null, t2 = null;
     document.addEventListener('click', function () {
