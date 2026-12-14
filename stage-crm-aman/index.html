@@ -866,7 +866,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0145Z-stage-ui23">
+<meta name="aman-build" content="20261215T0149Z-stage-ui25">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3166,9 +3166,12 @@ const CDB_ICONS={
  tag:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.4V4h8.4L21 13.6 13.6 21 3 12.4z"/><circle cx="7.6" cy="8" r="1.3"/></svg>',
  phone:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3h3l1.8 4.6-2 1.4a12.4 12.4 0 0 0 5.4 5.4l1.4-2L21 14.2v3a2 2 0 0 1-2.2 2A17.2 17.2 0 0 1 4.2 5.2 2 2 0 0 1 6.2 3z"/></svg>',
  owner:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c1-2.8 3.1-4.2 5.5-4.2S13.5 16.2 14.5 19"/><path d="M16 6.5h5M18.5 4v5"/></svg>',
- grid:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>'
+ grid:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+ call:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3h3l1.8 4.6-2 1.4a12.4 12.4 0 0 0 5.4 5.4l1.4-2L21 14.2v3a2 2 0 0 1-2.2 2A17.2 17.2 0 0 1 4.2 5.2 2 2 0 0 1 6.2 3z"/></svg>',
+ wa:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.6-4.4A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M8.6 8.3c.5-.6 1.2-.3 1.5.3l.5 1.1c.2.4 0 .8-.3 1.1l-.4.4a6 6 0 0 0 2.9 2.9l.4-.4c.3-.3.7-.5 1.1-.3l1.1.5c.6.3.9 1 .3 1.5-1.6 1.3-4.4-.6-5.9-2.1s-3.4-4.3-2.1-5.9z"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 5.5l3 3"/></svg>'
 };
-let CDB_LAYOUT=(function(){ try{ var q=new URLSearchParams(location.search).get('layout'); if(q&&/^[abc]$/.test(q)) return q; var v=localStorage.getItem('aman_cdblayout'); return (v&&/^[abc]$/.test(v))?v:'a'; }catch(e){ return 'a'; } })();
+let CDB_LAYOUT=(function(){ try{ var q=new URLSearchParams(location.search).get('layout'); if(q&&/^[abc]$/.test(q)) return q; var v=localStorage.getItem('aman_cdblayout'); return (v&&/^[abc]$/.test(v))?v:'b'; }catch(e){ return 'b'; } })();
 function cdbSetLayout(l){
   if(!/^[abc]$/.test(l)) return;
   CDB_LAYOUT=l; CDB_SHOWN=12;
@@ -3186,6 +3189,17 @@ function cdbLays(){
   }).join('')+'</div>';
 }
 function cdbShort(t,n){ var w=String(t||'').replace(/\s+/g,' ').trim().split(' '); if(!w[0]) return ''; return w.slice(0,n).join(' ')+(w.length>n?'…':''); }
+function cdbShortDate(s){
+  var d=null; try{ d=new Date(String(s).replace(' ','T')); }catch(e){}
+  if(!d||isNaN(d.getTime())) return String(s||'').slice(0,10);
+  var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return d.getDate()+' '+M[d.getMonth()];
+}
+function cdbContactBadge(c){
+  const last=cdbLast(c);
+  if(last&&last.at) return '<span class="cdb-bd cdb-bd-ok">تم التواصل</span><span class="cdb-date">آخر تواصل '+e(cdbShortDate(last.at))+'</span>';
+  return '<span class="cdb-bd cdb-bd-no">لم يتم التواصل</span>';
+}
 function cdbInit(nm){ return (String(nm||'').trim().charAt(0))||'؟'; }
 function cdbBadge(c){
   const st=CSTLAB[c.status]||c.status||'—';
@@ -3196,10 +3210,18 @@ function cdbRowsMarkup(rows){
   if(CDB_LAYOUT==='b'){
     return '<div class="cdb-grid">'+rows.map(function(c){
       const nm=String(c.name||'').trim(), req=String(c.request_note||'').trim();
-      return '<div class="cdb-c" onclick="cdbEditOpen('+c.id+')">'
+      const tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
+      return '<div class="cdb-c" role="button" tabindex="0" onclick="cdbOpenDetail('+c.id+')">'
         +'<div class="cdb-c-h"><span class="cdb-av">'+e(cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
         +'<div class="cdb-c-r">'+(req?e(req):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div>'
-        +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span><span class="cdb-mini" dir="ltr">'+CDB_ICONS.phone+e(c.phone||'—')+'</span></div>'
+        +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
+        +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
+          +'<span class="cdb-mini" dir="ltr">'+CDB_ICONS.phone+e(c.phone||'—')+'</span>'
+          +'<span class="cdb-acts">'
+            +(tel?'<a class="cdb-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
+            +(wa?'<a class="cdb-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation();cdbLog('+c.id+')" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'')
+          +'</span>'
+        +'</div>'
         +'</div>';
     }).join('')+'</div>';
   }
@@ -3360,9 +3382,33 @@ const CDB_STYLE='<style>'
  +'.cdb-grid{display:grid;grid-template-columns:1fr;gap:8px}'
  +'.cdb-c{background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-radius);padding:9px 10px;cursor:pointer}'
  +'.cdb-c-h{display:flex;align-items:center;gap:8px}'
- +'.cdb-c-n{flex:1;min-width:0;font-size:14px;color:var(--am-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+ +'.cdb-c-n{flex:1;min-width:0;font-size:15.5px;font-weight:800;color:var(--am-primary);white-space:normal;word-break:break-word;letter-spacing:.1px}'
+ +'.cdb-acts{display:flex;gap:8px;margin-inline-start:auto}'
+ +'.cdb-ic{width:40px;height:40px;min-width:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-primary);text-decoration:none;padding:0}'
+ +'.cdb-ic.wa{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}'
+ +'.cdb-ic:active{transform:translateY(1px)}'
+ +'.cdb-dcard{padding:12px}'
+ +'.cdb-dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}'
+ +'.cdb-av.lg{width:44px;height:44px;font-size:18px}'
+ +'.cdb-dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}'
+ +'.cdb-dt .cdb-mut{font-size:12px}'
+ +'.cdb-ic.edit{background:var(--am-primary);border-color:var(--am-primary);color:var(--am-primary-ink)}'
+ +'.cdb-acts.big{gap:10px;margin:0 0 10px}'
+ +'.cdb-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--am-radius-sm);border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-primary);font-weight:800;font-size:13.5px;text-decoration:none}'
+ +'.cdb-btn.wa{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}'
+ +'.cdb-dr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--am-line)}'
+ +'.cdb-dl{font-size:12px;color:var(--am-muted);font-weight:700;flex:none}'
+ +'.cdb-dv{font-size:13.5px;color:var(--am-ink);font-weight:600;text-align:left}'
+ +'.cdb-dblk{padding:10px 0;border-bottom:1px solid var(--am-line)}'
+ +'.cdb-dv.full{margin-top:6px;text-align:right;white-space:normal;word-break:break-word;line-height:1.6;font-weight:600}'
  +'.cdb-c-r{font-size:12.5px;color:var(--am-ink-2);margin:6px 0;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;max-height:none;-webkit-line-clamp:none;display:block}'
- +'.cdb-c-f{display:flex;gap:8px;flex-wrap:wrap}'
+ +'.cdb-c-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'
+ +'.cdb-c-ct{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}'
+ +'.cdb-bd-ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}'
+ +'.cdb-bd-no{background:var(--am-warn-bg);border-color:var(--am-warn-line);color:var(--am-warn-ink)}'
+ +'.cdb-date{font-size:12px;font-weight:700;color:var(--am-ink-2)}'
+ +'.cdb-log{padding:4px 0;border-bottom:1px dashed var(--am-line)}'
+ +'.cdb-log:last-child{border-bottom:0}'
  +'.cdb-mini{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--am-muted);background:var(--am-surface-2);border:1px solid var(--am-line);border-radius:999px;padding:2px 8px}'
  +'.cdb-tw{overflow-x:auto;background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-radius)}'
  +'.cdb-tbl{width:100%;min-width:430px;border-collapse:collapse}'
@@ -3455,6 +3501,54 @@ async function chDistRun(){
   try{ D=await api('aman_crm_data',{p_token:tok}); }catch(e){}
   flash('اتوزّع '+ok+' عميل على '+(su.name||'')+(fail?(' · فشل '+fail):''));
   render();
+}
+/* ===== ui24: شاشة تفاصيل العميل — الضغط على الكارت يفتحها، والتعديل من أيقونة جواها ===== */
+let CDBD_ID=null;
+async function cdbMarkContact(id){
+  const box=document.getElementById('cdbnote'); const note=box?String(box.value||'').trim():'';
+  try{
+    await api('aman_crm_client_contact',{p_token:tok,p_client_id:Number(id)});
+    if(note){ try{ await api('aman_crm_client_log_add',{p_token:tok,p_client_id:Number(id),p_body:note}); }catch(e){} }
+    try{ const rr=await api('aman_crm_client_contact',{p_token:tok,p_client_id:Number(id)}); if(rr&&rr.ok){ CDB[String(id)]={at:rr.at,by:(D.me&&D.me.name)||''}; } }catch(e){}
+    flash('اتسجل التواصل'+(note?' والملاحظة':''));
+    try{ D=await api('aman_crm_data',{p_token:tok}); }catch(e){}
+    render();
+  }catch(e){ flash(e.message||'مقدرتش أسجل التواصل',true); }
+}
+function cdbOpenDetail(id){ CDBD_ID=String(id); view='cdbdetail'; render(); }
+function cdbDetailRow(lbl,val){ return '<div class="cdb-dr"><span class="cdb-dl">'+e(lbl)+'</span><span class="cdb-dv">'+(val||'—')+'</span></div>'; }
+function cdbDetailPage(r){
+  const all=((D&&D.clients)||[]);
+  const c=all.filter(function(x){ return String(x.id)===String(CDBD_ID); })[0];
+  if(!c) return '<div class="card"><b>العميل مش موجود</b><div class="muted" style="margin-top:6px">القايمة اتحدثت — ارجع للعملاء واختار تاني.</div><button class="alt sm" style="margin-top:8px" onclick="go(\'clienthub\')">رجوع للعملاء</button></div>';
+  const nm=String(c.name||'').trim(), st=CSTLAB[c.status]||c.status||'—';
+  const last=cdbLast(c), tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
+  const canEdit=cdbCanEdit(c);
+  return '<div class="card cdb-dcard">'
+    +'<div class="cdb-dh"><span class="cdb-av lg">'+e(cdbInit(nm))+'</span>'
+      +'<div class="cdb-dt"><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b><span class="cdb-mut">'+e(c.profession||'')+'</span></div>'
+      +(canEdit?'<button class="cdb-ic edit" onclick="cdbEditOpen('+c.id+')" aria-label="تعديل" title="تعديل">'+CDB_ICONS.edit+'</button>':'')
+    +'</div>'
+    +'<div class="cdb-acts big">'
+      +(tel?'<a class="cdb-btn" href="tel:+'+e(tel)+'">'+CDB_ICONS.call+'<span>اتصال</span></a>':'')
+      +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="cdbLog('+c.id+')">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
+    +'</div>'
+    +cdbDetailRow('الحالة',e(st))
+    +cdbDetailRow('الجدية',c.seriousness?e(LEVEL[c.seriousness]||c.seriousness):'')
+    +cdbDetailRow('التليفون','<span dir="ltr">'+e(c.phone||'')+'</span>')
+    +cdbDetailRow('واتساب','<span dir="ltr">'+e(c.whatsapp||'')+'</span>')
+    +cdbDetailRow('المسؤول',e(c.owner||''))
+    +cdbDetailRow('المشروع',e(c.project||'')+(c.unit_no?(' · وحدة '+e(c.unit_no)):''))
+    +cdbDetailRow('آخر متابعة',last?(e(last.at)+(last.by?(' · '+e(last.by)):'')):'لسه ما اتواصلش')
+    +'<div class="cdb-dblk"><span class="cdb-dl">طلب العميل</span><div class="cdb-dv full">'+(String(c.request_note||'').trim()?e(c.request_note):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div></div>'
+    +'<div class="cdb-dblk"><span class="cdb-dl">عارض للبيع</span><div class="cdb-dv full">'+(String(c.owns_note||'').trim()?e(c.owns_note):'<span class="cdb-mut">مفيش</span>')+'</div></div>'
+    +'<div class="cdb-dblk"><span class="cdb-dl">حالة التواصل</span><div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+cdbContactBadge(c)+'</div>'
+      +'<textarea id="cdbnote" placeholder="اللي جرى في التواصل (اختياري)" style="margin-top:8px;min-height:64px"></textarea>'
+      +'<button class="ok sm" onclick="cdbMarkContact('+c.id+')">سجّل تواصل</button>'
+      +'<div class="muted" style="font-size:11.5px;margin-top:6px">التسجيل بيحدّث تاريخ آخر تواصل والحالة، والنص بيتحفظ في سجل العميل.</div></div>'
+    +'<div class="cdb-dblk"><span class="cdb-dl">سجل التواصل</span><div class="cdb-dv full">'+((c.logs&&c.logs.length)?c.logs.slice(0,8).map(function(g){return '<div class="cdb-log"><span class="cdb-mut" style="font-size:11px">'+e(cdbShortDate(g.at))+'</span> '+e(g.body||'')+'</div>';}).join(''):'<span class="cdb-mut">مفيش ملاحظات مسجلة</span>')+'</div></div>'
+    +'<button class="alt sm" style="margin-top:10px" onclick="go(\'clienthub\')">رجوع للعملاء</button>'
+    +'</div>';
 }
 function clientsHubPage(r){
   if(CHTAB==='list'||CHTAB==='owns'||CHTAB==='needs'){
@@ -4049,6 +4143,7 @@ function body(){
       +(r==='admin'?clientAccountsCard():'')
       +((D.clients||[]).map(clientCard).join('')||'<div class="card muted">لا يوجد عملاء</div>');
   }
+  if(view==='cdbdetail') return m+cdbDetailPage(r);
   if(view==='clienthub') return m+clientsHubPage(r);
   if(view==='clientsdb'){ if(!CDB_OK){ cdbLoad(); return m+'<div class="card muted">بيحمّل قايمة العملاء…</div>'; } return m+clientsDbPage(r); }
   if(view==='salescard') return m+salesCardPage(r);
