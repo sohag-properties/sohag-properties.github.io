@@ -725,7 +725,7 @@ body.am-nfb.am-nfb-c{padding-top:var(--amnfh,36px)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1415Z-stage-ui4">
+<meta name="aman-build" content="20261214T1420Z-stage-ui5">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5697,14 +5697,17 @@ async function clientsImport(salesId, inp){
       var lbl=nav?nav.innerText.trim():'';
       if(!lbl){try{var v=(typeof view!=='undefined')?view:(window.view||'');if(v) lbl=LAB[v]||v;}catch(e){}}
       if(!lbl) return;
-      var main=document.querySelector('main')||document.body;
-      var first=main.querySelector('.amhere');
-      if(!first){first=document.createElement('div');first.className='amhere';
-        var t=document.createElement('span');t.textContent='أنت هنا:';
-        var b2=document.createElement('b');b2.className='amhere-l';
-        first.appendChild(t);first.appendChild(b2);
-        main.insertBefore(first,main.firstChild);}
-      var l=first.querySelector('.amhere-l'); if(l&&l.textContent!==lbl) l.textContent=lbl;
+      var card=document.querySelector('.card'); if(!card) return;
+      var host=card.parentNode; if(!host) return;
+      var all=document.querySelectorAll('.amhere');
+      var cur=all.length===1?all[0]:null;
+      if(cur&&cur.parentNode===host&&cur.dataset.lbl===lbl) return;
+      for(var i=0;i<all.length;i++){ if(all[i].parentNode) all[i].parentNode.removeChild(all[i]); }
+      var d=document.createElement('div');d.className='amhere';d.dataset.lbl=lbl;
+      var t=document.createElement('span');t.textContent='أنت هنا:';
+      var b2=document.createElement('b');b2.textContent=lbl;
+      d.appendChild(t);d.appendChild(b2);
+      host.insertBefore(d,host.firstChild);
     }catch(e){}
   }
   var LAB={dash:'لوحة التحكم',clients:'كروت العملاء',clientsdb:'العملاء',finance:'المالية',finhub:'المالية',acc:'المالية',accpay:'المدفوعات',accpayroll:'المرتبات',accsale:'مبيعات المالية',accsales:'مبيعات المالية',accdec:'قرارات الاعتماد',accaudit:'مراجعة المالية',projects:'المشاريع',units:'الوحدات',unitassign:'تخصيص الوحدات',resell:'الريسيل',reselladm:'إدارة الريسيل',resellpub:'الريسيل',deals:'الصفقات',opps:'الفرص',leadsby:'عملاء جادين',salescard:'السيلز',scclient:'عميل',staff:'الفريق',staffhub:'الفريق',staffday:'يوم الفريق',team:'الفريق',brokers:'البروكرات',appts:'المواعيد',att:'الحضور',attmon:'متابعة الحضور',myatt:'حضوري',devices:'الأجهزة',users:'المستخدمون',gmsections:'إدارة',stats:'الإحصائيات',daily:'التقرير اليومي',notifs:'الإشعارات',notifsend:'إرسال إشعار',chat:'المحادثة',assist:'مساعد أمان',notes:'الملاحظات',my:'حسابي',prof:'حسابي',publisher:'النشر',adpublic:'الإعلانات',public:'الموقع',res:'الريسيل',reg:'التسجيل',bot:'البوت',pp:'الملف',projectphotos:'صور المشروع',latedec:'قرارات متأخرة',leadthread:'عميل'};
