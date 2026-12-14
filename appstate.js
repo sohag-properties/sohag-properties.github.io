@@ -45,6 +45,21 @@
         var set=function(id,v){var e=document.getElementById(id); if(e&&v!=null&&v!==''){e.value=v;}};
         set('searchInput',s.q); set('filterSubcat',s.sub); set('filterStatus',s.st); set('sortSelect',s.so);
         if((s.q||s.sub||s.st||s.so) && typeof handleSearchFilter==='function'){ try{handleSearchFilter();}catch(e){} }
+        setTimeout(function(){
+          try{
+            var n=document.querySelectorAll('#propertiesGrid > *').length;
+            if(n===0 && (s.q||s.sub||s.st)){
+              var cl=function(id){var e=document.getElementById(id); if(e){ if(e.tagName==='SELECT') e.value=''; else e.value=''; }};
+              cl('searchInput'); cl('filterSubcat'); cl('filterStatus');
+              if(typeof handleSearchFilter==='function') handleSearchFilter();
+              var w=document.createElement('div');
+              w.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#1e293b;color:#f0c46a;border:1px solid #6b5220;border-radius:12px;padding:8px 14px;font-size:12px;font-weight:800;z-index:9999;box-shadow:0 8px 20px -8px #000';
+              w.textContent='بحثك السابق مالوش نتايج — عرضنا كل العروض';
+              document.body.appendChild(w);
+              setTimeout(function(){try{w.remove();}catch(e){}},4000);
+            }
+          }catch(e){}
+        },600);
         if(s.prem && typeof window.premOpen==='function'){ try{window.premOpen();}catch(e){} }
         setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
         try{ if(history.pushState && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
