@@ -248,20 +248,32 @@
     // hints
     var h=[];
     if (good.length<3){
-      // budget
-      var b=qq.bud, step=50000, found=0;
-      while (b<qq.bud*3 && found===0){ b+=step;
-        var t2=match({type:qq.type,zone:qq.zone,bud:b,pay:qq.pay}).filter(function(x){return x.s>=70;});
-        if (t2.length>=3) found=b;
+      // ١) المنطقة: هل أصلًا فيه وحدات من النوع ده في المنطقة المختارة؟
+      var inZone = (qq.zone && qq.zone!=='__any') ?
+        ALL.filter(function(p){ return p.location===qq.zone && p.category===qq.type; }).length : -1;
+      if (inZone===0){
+        h.push('مفيش <b>'+TYPE_LABEL[qq.type]+'</b> مسجّلة عندنا في <b>'+qq.zone+'</b> دلوقتي — مش مشكلة ميزانية.');
+        var anyZone = ALL.filter(function(p){ return p.category===qq.type; }).length;
+        if (anyZone) h.push('فيه <b>'+anyZone+' '+TYPE_LABEL[qq.type]+'</b> في مناطق تانية — جرّب «أي منطقة».');
       }
-      if (found) h.push('لو زوّدت الميزانية <b>'+fmtMoney(found-qq.bud)+'</b> (لحد '+fmtMoney(found)+') هتلاقي <b>٣ وحدات</b> فوق ٧٠٪.');
+      // ٢) الميزانية: بس لو فيه وحدات من نفس النوع في نفس المنطقة وبسعر أعلى
+      if (inZone!==0){
+        var above = ALL.filter(function(p){ return p.category===qq.type && (qq.zone==='__any'||!qq.zone||p.location===qq.zone) && p.totalPrice>qq.bud; });
+        if (above.length){
+          var cheapest=Math.min.apply(null, above.map(function(p){return p.totalPrice;}));
+          var t2=match({type:qq.type,zone:qq.zone,bud:cheapest,pay:qq.pay}).filter(function(x){return x.s>=70;});
+          h.push('لو زوّدت الميزانية <b>'+fmtMoney(cheapest-qq.bud)+'</b> (لحد '+fmtMoney(cheapest)+') هتلاقي <b>'+t2.length+' وحدة</b> فوق ٧٠٪.');
+        }
+      }
+      // ٣) توسيع المنطقة
       if (qq.zone && qq.zone!=='__any'){
         var t3=match({type:qq.type,zone:'__any',bud:qq.bud,pay:qq.pay}).filter(function(x){return x.s>=70;});
         if (t3.length>good.length) h.push('لو وسّعت لـ<b>أي منطقة</b> فيه <b>'+t3.length+' وحدة</b> فوق ٧٠٪ بدل '+good.length+'.');
       }
+      // ٤) نوع تاني
       var others={};
-      all.forEach(function(x){ if(x.s>=55) others[x.p.category]=(others[x.p.category]||0)+1; });
-      var best=Object.keys(others).filter(function(c){return c!==qq.type;}).sort(function(a,b){return others[b]-others[a];})[0];
+      all.forEach(function(x){ if(x.s>=55 && x.p.category!==qq.type) others[x.p.category]=(others[x.p.category]||0)+1; });
+      var best=Object.keys(others).sort(function(a,b){return others[b]-others[a];})[0];
       if (best) h.push('ولو قبلت <b>'+CAT_LABEL[best]+'</b> فيه <b>'+others[best]+' وحدة</b> قريبة من طلبك.');
     }
     document.getElementById('hints').innerHTML = h.length ?
