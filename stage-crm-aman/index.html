@@ -606,7 +606,7 @@ body.dark .askcf-t{color:#e9ecf7}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0540Z-stage-publisher">
+<meta name="aman-build" content="20261214T0600Z-stage-restore">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -717,11 +717,17 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); startBadgePoll(); }catch(err){ if(/معاينة/.test(String(err&&err.message||''))){ await enterPreview('manager'); return render(); } tok=''; _st.del('aman_tok'); D=null; } }
+  if(tok){ try{ await refresh(); view=startView(); try{ amRestoreScreen(); }catch(e){} startBadgePoll(); }catch(err){ if(/معاينة/.test(String(err&&err.message||''))){ await enterPreview('manager'); return render(); } tok=''; _st.del('aman_tok'); D=null; } }
   if(tok){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
   if(await adOpenFromUrl())return;
   render();
 }
+function amSaveScreen(){ try{ if(!D||!D.me) return; localStorage.setItem('aman_screen_v1',JSON.stringify({v:view,pid:PID||null,t:Date.now()})); }catch(e){} }
+function amRestoreScreen(){ try{ const s=JSON.parse(localStorage.getItem('aman_screen_v1')||'null'); if(!s||!s.v) return false;
+  if(Date.now()-Number(s.t||0)>7200000) return false;
+  const ok=(navListFor()||[]).map(function(x){return x[1];}).concat(['dash','notifs','public','prof']);
+  if(ok.indexOf(s.v)<0) return false;
+  view=s.v; if(s.pid) PID=s.pid; return true; }catch(e){ return false; } }
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 
@@ -1117,7 +1123,7 @@ async function ownerToggle(key,hide){
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); }
 function askLogout(){ amModal('<h3>انت عايز تخرج؟</h3><p>لو خرجت هترجع لشاشة الدخول، وهتحتاج تكتب اسم المستخدم وكلمة المرور تاني.</p><div class="amrow"><button onclick="amClose();leaveApp()">أيوه، خروج</button><button class="alt" onclick="amClose()">لأ، رجوع</button></div>'); }
 function leaveApp(){ NAVINT=1; logout(); }
-function logout(){ if(PV&&PV.on){ pvExit(); return; } amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
+function logout(){ if(PV&&PV.on){ pvExit(); return; } try{ localStorage.removeItem('aman_screen_v1'); }catch(e){} amClose(); stopPresence(); gmChatExit(false); PUBKIT.version++;PUBKIT.phone='';PUBKIT.items=[];PUBKIT.categories=[];PUBKIT.id=''; BOTMS=[]; tok=''; _st.del('aman_tok'); try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){} D=null; ST=null; VHIST=[]; view='public'; render(); }
 function menuLayout(){ try{ const m=document.getElementById('dropmenu'); if(!m) return null;
   const kids=[...m.children], seq=[]; let c=0;
   for(const k of kids){ if(k.classList.contains('nsep')){ if(c){seq.push('t');c=0;} seq.push('s'); continue; } c++; if(c===3){seq.push('t');c=0;} }
@@ -3924,7 +3930,7 @@ function remWatch(){
     }catch(e){}
   },60000);
 }
-function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
+function render(){ try{ amSaveScreen(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
   try{ if(PV&&PV.on){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
