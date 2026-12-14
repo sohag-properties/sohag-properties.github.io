@@ -593,7 +593,7 @@ body.dark .remrow{border-bottom-color:#27304f}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0400Z-stage-clients">
+<meta name="aman-build" content="20261214T0405Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1415,7 +1415,7 @@ function header(){
     if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
            u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
-    return '<div class="dracct"><b>'+e(D.me.name||'')+'</b><small>'+e(RLAB[D.me.role]||'')+'</small></div>'+hubCards()+'<div class="drutils">'+u+'</div>';
+    return ((D&&D.me)?('<div class="dracct"><b>'+e(D.me.name||'')+'</b><small>'+e(RLAB[D.me.role]||'')+'</small></div>'):'')+hubCards()+'<div class="drutils">'+u+'</div>';
   })()}</div></header>${D?(()=>{ const items=[...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';});
     return `<div class="dnav" id="dnav">${items.map(function(x){return `<button class="${view===x[1]?'on':''}" data-v="${x[1]}" onclick="go('${x[1]}')">${e(x[0])}</button>`;}).join('')}</div>`; })():''}`;
 }
