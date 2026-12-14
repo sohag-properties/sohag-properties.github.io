@@ -522,11 +522,40 @@ body.dark .hubitem svg{stroke:#e9ecf7}
 body.dark .hubtitle svg{stroke:#e9ecf7}
 .backbar{display:flex;margin:0 0 10px}
 .backbar button{min-height:38px;padding:6px 16px;font-weight:800}
+
+/* ===== منتقي الاختيارات الموحد (بدل قايمة المتصفح) ===== */
+.selbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink);
+ border:1px solid var(--line);border-radius:12px;padding:11px;margin:4px 0 10px;font-size:14px;font-family:inherit;
+ text-align:start;min-height:44px;box-shadow:none;transform:none}
+.selbtn::after{content:"";width:8px;height:8px;flex:0 0 8px;border-right:2px solid #8a8fa3;border-bottom:2px solid #8a8fa3;
+ transform:rotate(45deg) translateY(-2px);margin-inline-start:auto}
+.selbtn.ph{color:#6b7080}
+body.dark .selbtn{background:#0f1730;border-color:var(--line);color:var(--ink)}
+.selpick{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center}
+.selpick-mask{position:absolute;inset:0;background:rgba(6,10,25,.45)}
+.selpick-card{position:relative;width:100%;max-width:520px;background:#fff;border-radius:18px 18px 0 0;
+ box-shadow:0 -12px 40px rgba(11,21,80,.28);max-height:72vh;display:flex;flex-direction:column;
+ padding:10px 12px calc(14px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+.selpick-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 8px;border-bottom:1px solid #eee9dc}
+.selpick-h b{font-size:14px;color:#0b1550}
+.selpick-x{background:#f1eee4;color:#0b1550;border:0;border-radius:10px;width:34px;height:34px;font-size:15px;font-weight:800}
+.selpick-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 2px}
+.selpick-row{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid #f0ece0;
+ padding:13px 8px;font-size:14.5px;color:#12172b;text-align:start;font-family:inherit}
+.selpick-row .rad{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:2px solid #c8cddb;display:inline-block;position:relative}
+.selpick-row.on .rad{border-color:#d79f14}
+.selpick-row.on .rad::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#d79f14}
+.selpick-row.on{font-weight:800;color:#0b1550}
+.selpick-row.dis{opacity:.45}
+body.dark .selpick-card{background:#141b36}
+body.dark .selpick-h b,body.dark .selpick-row{color:#e9ecf7}
+body.dark .selpick-row{background:#141b36;border-bottom-color:#27304f}
+body.dark .selpick-x{background:#1e2749;color:#e9ecf7}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0315Z-stage-clients">
+<meta name="aman-build" content="20261214T0320Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1270,6 +1299,58 @@ function hubPage(k){
     +'<div class="hubitems">'+items.map(function(x){
         return '<button class="hubitem" onclick="go(\''+x[1]+'\')">'+(ICONS[x[1]]||'')+'<span>'+e(x[0])+'</span></button>';
       }).join('')+'</div></div>';
+}
+
+/* ===== منتقي الاختيارات: مكوّن واحد لكل القوايم ===== */
+function selPickClose(){ var w=document.getElementById('selpick'); if(w&&w.parentNode) w.parentNode.removeChild(w); }
+function openSelPicker(sel){
+  selPickClose();
+  var opts=[].slice.call(sel.options);
+  var lbl='اختار';
+  try{ var p=sel.parentNode; var lb=p?p.querySelector('label'):null; if(lb&&lb.textContent) lbl=lb.textContent.trim(); }catch(e){}
+  if(sel.getAttribute('data-label')) lbl=sel.getAttribute('data-label');
+  var wrap=document.createElement('div'); wrap.id='selpick'; wrap.className='selpick';
+  wrap.innerHTML='<div class="selpick-mask"></div><div class="selpick-card">'
+    +'<div class="selpick-h"><b>'+e(lbl)+'</b><button type="button" class="selpick-x">✕</button></div>'
+    +'<div class="selpick-list">'+opts.map(function(o,i){
+        return '<button type="button" class="selpick-row'+(i===sel.selectedIndex?' on':'')+(o.disabled?' dis':'')+'" data-i="'+i+'"><span class="rad"></span><span class="tx">'+e(o.text)+'</span></button>';
+      }).join('')+'</div></div>';
+  document.body.appendChild(wrap);
+  wrap.querySelector('.selpick-mask').onclick=selPickClose;
+  wrap.querySelector('.selpick-x').onclick=selPickClose;
+  [].slice.call(wrap.querySelectorAll('.selpick-row')).forEach(function(b){
+    b.onclick=function(){
+      var i=Number(b.getAttribute('data-i')), o=sel.options[i];
+      if(!o||o.disabled) return;
+      sel.selectedIndex=i;
+      try{ sel.dispatchEvent(new Event('change',{bubbles:true})); }catch(err){}
+      if(sel.__sync) sel.__sync();
+      selPickClose();
+    };
+  });
+}
+function selSyncAll(){ try{ [].slice.call(document.querySelectorAll('select[data-selb]')).forEach(function(x){ if(x.__sync) x.__sync(); }); }catch(e){} }
+function enhanceSelects(root){
+  try{
+    var scope=root||document;
+    if(!scope.querySelectorAll) return;
+    [].slice.call(scope.querySelectorAll('select:not([data-selb])')).forEach(function(sel){
+      sel.setAttribute('data-selb','1');
+      var btn=document.createElement('button');
+      btn.type='button'; btn.className='selbtn';
+      var sync=function(){
+        var o=sel.options[sel.selectedIndex];
+        btn.textContent=(o?o.text:'');
+        btn.disabled=!!sel.disabled;
+        btn.classList.toggle('ph',!(o&&o.value));
+        btn.style.display=(sel.style.display==='none')?'none':'';
+      };
+      sel.__sync=sync; sync();
+      sel.style.display='none';
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+      btn.addEventListener('click',function(){ if(!sel.disabled) openSelPicker(sel); });
+    });
+  }catch(e){}
 }
 function backBar(){
   try{
@@ -3279,9 +3360,9 @@ function brokersPage(r){
   const stTag=b=>b.is_registered===false?'<span class="muted">—</span>':(b.status==='approved'?'<span class="tag">مفعّل</span>':b.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':'<span class="tag n">موقوف</span>');
   const form=`<div class="card"><b id="bf">إضافة بروكر</b>
     ${adm?`<label>نوع البروكر</label><select id="bk" onchange="brkKind()">
-      <option value="1">بروكر مسجل (بيسجل نفسه في التطبيق)</option>
-      <option value="0">بروكر غير مسجل (بيسجله السيلز في بيانات الشركة)</option></select>`
-    :`<div class="muted" style="margin-bottom:8px">انت بتسجل «بروكر غير مسجل» في بيانات الشركة. البروكر المسجل بيسجل نفسه في التطبيق.</div><input type="hidden" id="bk" value="0">`}
+      <option value="1">بروكر تسجيل التطبيق</option>
+      <option value="0">بروكر تسجيل الشركة</option></select>`
+    :`<div class="muted" style="margin-bottom:8px">انت بتسجل «بروكر تسجيل الشركة». بروكر تسجيل التطبيق بيسجل نفسه بنفسه.</div><input type="hidden" id="bk" value="0">`}
     <label>اسم البروكر</label><input id="bn" oninput="nameCheck('bn','bnw')">
     <div id="bnw" class="muted" style="margin:-6px 0 8px"></div>
     <label>اسم المكتب (اختياري)</label><input id="bo">
@@ -3745,6 +3826,7 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   dnavSync();
   if(view==='publisher'&&PUBKIT&&PUBKIT.id){ const tx=document.getElementById('pub-text'); if(tx&&!tx.value) setTimeout(function(){pubRenderAd();},0); }
   kpiFold();
+  enhanceSelects(document); selSyncAll();
   enDigitsIn(document.body); }
 async function pollTick(){ if(!tok)return;
   if(document.visibilityState==='visible'&&trackRole()){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
