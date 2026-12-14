@@ -615,7 +615,7 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0800Z-stage-staffcard2">
+<meta name="aman-build" content="20261214T0815Z-stage-teamhub">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1368,6 +1368,12 @@ function hubCards(){
 function hubPage(k){
   var h=null; for(var i=0;i<HUBS.length;i++){ if(HUBS[i].k===k) h=HUBS[i]; }
   if(!h) return '<div class="card">الشاشة مش موجودة</div>';
+  if(k==='team'){
+    var avail=(navListFor()||[]).map(function(x){return x[1];});
+    var want=[['الموظفون','staffhub'],['المستخدمون','users'],['العملاء','clientsdb'],['البروكر','brokers']].filter(function(w){return avail.indexOf(w[1])>=0;});
+    if(want.length) return '<div class="card"><div class="hubtitle">'+(ICONS[h.ic]||ICONS.dash)+'<b>'+e(h.t)+'</b></div>'
+      +'<div class="hubitems">'+want.map(function(x){ return '<button class="hubitem" onclick="go(\''+x[1]+'\')">'+(ICONS[x[1]]||'')+'<span>'+e(x[0])+'</span></button>'; }).join('')+'</div></div>';
+  }
   var items=hubItems(k);
   if(!items.length) return '<div class="card"><b>'+e(h.t)+'</b><div class="muted">مفيش بنود متاحة لحسابك.</div></div>';
   return '<div class="card"><div class="hubtitle">'+(ICONS[h.ic]||ICONS.dash)+'<b>'+e(h.t)+'</b></div>'
