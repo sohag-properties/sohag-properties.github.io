@@ -6442,7 +6442,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   window.tierLogin=function(){
     var u=($('tierUser')||{}).value||'', p=($('tierPass')||{}).value||'';
     if(!u||!p){ var e=$('tierErr'); e.textContent='اكتب اسم المستخدم وكلمة السر'; e.classList.remove('hidden'); return; }
-    rpc('prem_login_v2',{p_username:u,p_password:p,p_device:'panel'}).then(function(r){
+    rpc('prem_login_v2',{p_username:u,p_password:p,p_device:(function(){try{var d=localStorage.getItem('prem_dev');if(!d||d.length<16){d='d'+Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function(b){return b.toString(16).padStart(2,'0')}).join('');localStorage.setItem('prem_dev',d);}return d;}catch(e){return 'panel';}})()}).then(function(r){
       var t=(r&&(r.token||r.p_token))||'';
       if(!t){ var e2=$('tierErr'); e2.textContent=(r&&(r.error||r.message))||'بيانات الدخول غير صحيحة'; e2.classList.remove('hidden'); return; }
       try{ sessionStorage.setItem('prem_tok',t); }catch(_){}
