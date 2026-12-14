@@ -2,9 +2,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>بروفايلي — القسم الذهبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#e6edf7;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:14px 12px 40px}
+body{margin:0;background:#0b1220;color:#e6edf7;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;padding:14px 12px 40px}
 .wrap{max-width:520px;margin:0 auto}
 .card{position:relative;background:linear-gradient(160deg,#152238,#0d1728);border:1px solid #26364f;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 24px -14px #000}
 .card h3{margin:0 0 10px;font-size:15px;font-weight:900;color:#fff}
@@ -50,8 +51,8 @@ body{margin:0;background:#0b1220;color:#e6edf7;font-family:system-ui,"Segoe UI",
     </div>
     <div class="bio" id="bio"></div>
     <input id="fName" class="inp" placeholder="اسم العرض">
-    <input id="fPhone" class="inp" placeholder="رقم الموبايل">
-    <input id="fPhoto" class="inp" placeholder="لينك الصورة (https)">
+    <input id="fPhone2" class="inp" placeholder="رقم إضافي (اختياري)">
+    <div style="display:flex;gap:8px;margin-top:8px"><label class="inp" style="flex:1;text-align:center;cursor:pointer;margin:0">📷 صورة من الجهاز<input id="fPhoto" type="file" accept="image/*" style="display:none"></label><label class="inp" style="flex:1;text-align:center;cursor:pointer;margin:0">🤳 كاميرا<input id="fCam" type="file" accept="image/*" capture="user" style="display:none"></label></div>
     <input id="fBio" class="inp" placeholder="نبذة قصيرة (١٦٠ حرف)">
     <button class="btn" id="save">حفظ البيانات</button>
     <div class="msg" id="msg"></div>
@@ -92,7 +93,7 @@ function paint(){
   var ph=document.getElementById('ph');
   ph.innerHTML=(P.phone?esc(P.phone):'مفيش رقم مسجّل')+(P.phone?(P.phone_confirmed?'<span class="badge ok">مؤكد</span>':'<span class="badge warn">غير مؤكد</span>'):'')+(P.show_phone?'':' <span class="badge warn">مخفي</span>');
   document.getElementById('bio').textContent=P.bio||'';
-  var a=document.getElementById('ava'); a.innerHTML=P.photo_url?'<img src="'+esc(P.photo_url)+'">':esc((P.display_name||'؟').trim().charAt(0));
+  var a=document.getElementById('ava'); a.innerHTML=(P.photo_b64||P.photo_url)?'<img src="'+esc(P.photo_b64||P.photo_url)+'">':esc((P.display_name||'؟').trim().charAt(0));
   var d=new Date(P.end_at), s=new Date(P.start_at);
   document.getElementById('subTiles').innerHTML=
     '<div class="tile"><small>نوع العضوية</small><b>'+esc(P.plan||(P.kind==='gold'?'ذهبية':P.kind))+'</b></div>'+
@@ -101,15 +102,18 @@ function paint(){
     '<div class="tile"><small>النهاية</small><b>'+d.toLocaleDateString('ar-EG')+'</b></div>';
   document.getElementById('dev').textContent=P.bound?'مربوط':'مش مربوط';
   document.getElementById('fName').value=P.display_name||'';
-  document.getElementById('fPhone').value=P.phone||'';
-  document.getElementById('fPhoto').value=P.photo_url||'';
+  document.getElementById('fPhone2').value=P.phone2||'';
+  document.getElementById('fPhoto2x')&&0;
   document.getElementById('fBio').value=P.bio||'';
   document.getElementById('tgPhone').classList.toggle('on',!!P.show_phone);
   document.getElementById('tgNotify').classList.toggle('on',!!P.notify_on);
 }
 function load(){rpc('prem_profile_get',{p_token:T}).then(function(j){P=j;paint();}).catch(function(e){document.getElementById('dn').textContent='تعذر التحميل';document.getElementById('ph').textContent=e.message;});}
+var __pic='';
+function pickPhoto(inp){inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas'),m=Math.min(im.width,im.height),S=320;c.width=S;c.height=S;var x=c.getContext('2d');x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);__pic=c.toDataURL('image/jpeg',0.82);var a=document.getElementById('ava');a.innerHTML='<img src="'+__pic+'">';};im.src=rd.result;};rd.readAsDataURL(f);});}
+pickPhoto(document.getElementById('fPhoto'));pickPhoto(document.getElementById('fCam'));
 document.getElementById('save').onclick=function(){
-  rpc('prem_profile_save',{p_token:T,p_display_name:document.getElementById('fName').value,p_bio:document.getElementById('fBio').value,p_photo_url:document.getElementById('fPhoto').value,p_show_phone:document.getElementById('tgPhone').classList.contains('on'),p_notify_on:document.getElementById('tgNotify').classList.contains('on'),p_phone:document.getElementById('fPhone').value})
+  rpc('prem_profile_save',{p_token:T,p_display_name:document.getElementById('fName').value,p_bio:document.getElementById('fBio').value,p_photo_b64:__pic,p_show_phone:document.getElementById('tgPhone').classList.contains('on'),p_notify_on:document.getElementById('tgNotify').classList.contains('on'),p_phone2:document.getElementById('fPhone2').value})
   .then(function(j){P=j;paint();document.getElementById('msg').textContent='اتحفظ ✅';setTimeout(function(){document.getElementById('msg').textContent='';},2500);})
   .catch(function(e){document.getElementById('msg').textContent='مش اتحفظ: '+e.message;});
 };
