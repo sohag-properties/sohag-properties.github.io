@@ -589,11 +589,19 @@ body.dark .remrow{border-bottom-color:#27304f}
  .tw table th:first-child{background:#f7f4ea}
  body.dark .tw table th:first-child{background:#1b2547}
 }
+
+.askcf{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:20px}
+.askcf-mask{position:absolute;inset:0;background:rgba(6,10,25,.5)}
+.askcf-card{position:relative;width:100%;max-width:420px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 18px 50px rgba(11,21,80,.3)}
+.askcf-t{font-size:15px;font-weight:800;color:#12172b;line-height:1.5;margin-bottom:14px;text-align:center}
+.askcf-b{display:flex;gap:8px;justify-content:center}
+body.dark .askcf-card{background:#141b36}
+body.dark .askcf-t{color:#e9ecf7}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0405Z-stage-clients">
+<meta name="aman-build" content="20261214T0415Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3448,18 +3456,32 @@ function deletedBrokersCard(){
        <button class="alt sm" onclick="restoreBroker(${b.id})">استرجاع</button></div>`;}).join(''):'<div class="muted">مفيش بروكرات محذوفة</div>'}
   </div>`;
 }
+function askConfirm(text, onYes){
+  try{
+    var w=document.createElement('div'); w.id='askcf'; w.className='askcf';
+    w.innerHTML='<div class="askcf-mask"></div><div class="askcf-card"><div class="askcf-t">'+e(text)+'</div>'
+      +'<div class="askcf-b"><button class="no" id="askcf-y">تأكيد الحذف</button><button class="alt" id="askcf-n">إلغاء</button></div></div>';
+    document.body.appendChild(w);
+    var close=function(){ if(w.parentNode) w.parentNode.removeChild(w); };
+    w.querySelector('.askcf-mask').onclick=close;
+    w.querySelector('#askcf-n').onclick=close;
+    w.querySelector('#askcf-y').onclick=function(){ close(); try{ onYes(); }catch(e){} };
+  }catch(e){ if(window.confirm(text)) onYes(); }
+}
 async function delBroker(id){
   const b=(BR||[]).find(function(x){return x.id===id;})||{};
-  if(!window.confirm('متأكد إنك عايز تحذف البروكر '+(b.name||'')+'؟')) return;
-  try{ await api('aman_crm_broker_delete',{p_token:tok,p_id:id}); flash('تم حذف البروكر — تقدر ترجّعه من المحذوفات'); }
-  catch(e){ flash(e.message||'مقدرتش أحذف',true); }
-  await loadBrokersRefresh(); render();
+  askConfirm('متأكد إنك عايز تحذف البروكر '+(b.name||'')+'؟', async function(){
+    try{ await api('aman_crm_broker_delete',{p_token:tok,p_id:id}); flash('تم حذف البروكر — تقدر ترجّعه من المحذوفات'); }
+    catch(e){ flash(e.message||'مقدرتش أحذف',true); }
+    await loadBrokersRefresh(); render();
+  });
 }
 async function restoreBroker(id){
-  if(!window.confirm('استرجاع البروكر؟')) return;
-  try{ await api('aman_crm_broker_restore',{p_token:tok,p_id:id}); flash('تم الاسترجاع'); }
-  catch(e){ flash(e.message||'مقدرتش أرجّع',true); }
-  await loadBrokersRefresh(); render();
+  askConfirm('استرجاع البروكر؟', async function(){
+    try{ await api('aman_crm_broker_restore',{p_token:tok,p_id:id}); flash('تم الاسترجاع'); }
+    catch(e){ flash(e.message||'مقدرتش أرجّع',true); }
+    await loadBrokersRefresh(); render();
+  });
 }
 async function loadBrokersRefresh(){
   try{ BR=await api('aman_crm_brokers',{p_token:tok}); }catch(e){}
