@@ -692,7 +692,7 @@ body.dark .ampHd{color:#9aa3bf}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1245Z-stage-scard1">
+<meta name="aman-build" content="20261214T1250Z-stage-scard2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1263,11 +1263,10 @@ function salesCardPage(r){
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
       '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
-    (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع</th><th>تواصل</th><th>آخر تواصل</th><th></th></tr>'+
-      cl.map(function(x){return '<tr><td><b>'+e(x.name||'')+'</b><div class="muted" style="font-size:11px">'+(x.has_account?'ليه حساب في التطبيق':'مفيش حساب')+'</div></td>'+
+    (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>الحالة</th><th>الجدية</th><th>المشروع</th><th>تواصل</th><th>آخر تواصل</th></tr>'+
+      cl.map(function(x){return '<tr onclick="scClientOpen('+x.id+')" style="cursor:pointer"><td><b>'+e(x.name||'')+' ›</b><div class="muted" style="font-size:11px">'+(x.has_account?'ليه حساب في التطبيق':'مفيش حساب')+'</div></td>'+
         '<td>'+e(x.phone||'—')+'</td><td>'+e(CSTLAB[x.status]||x.status||'—')+'</td><td>'+e(LEVEL[x.seriousness]||'—')+'</td>'+
-        '<td>'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td><td>'+num(x.contacts||0)+'</td><td>'+e(x.last_contact||'—')+'</td>'+
-        '<td><button class="alt sm" onclick="scClientOpen('+x.id+')">فتح ›</button></td></tr>';}).join('')+'</table></div>'
+        '<td>'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td><td>'+num(x.contacts||0)+'</td><td>'+e(x.last_contact||'—')+'</td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
     (c.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(c.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')+
     '<div class="muted" style="margin-top:8px">كل عميل ليه زرار «فتح ›»: بتشوف بياناته وسجل تواصله، وبتعدّل من عندك — وكل تعديل بيتسجل باسمك ووقته. مفيش أي دخول على حساب السيلز.</div></div>'
@@ -1282,6 +1281,13 @@ function salesCardPage(r){
   +(CIMP?'<div class="note" style="margin-top:8px">آخر رفع: اتضاف '+num(CIMP.added||0)+' · اترفض '+num(CIMP.rejected||0)+' من '+num(CIMP.total||0)+' صف'
      +((CIMP.rejected_rows&&CIMP.rejected_rows.length)?'<div class="t">'+CIMP.rejected_rows.slice(0,5).map(function(x){return e(x.name||'')+' · '+e(x.phone||'')+' — '+e(x.reason||'');}).join('<br>')+'</div>':'')+'</div>':'')
   +'</div>';
+}
+function scVal(k,v){
+  if(v==null||v==='') return '—';
+  if(k==='الحالة') return CSTLAB[v]||v;
+  if(k==='الجدية') return LEVEL[v]||v;
+  if(k==='المشروع'){ const p=(D.projects||[]).filter(function(x){return String(x.id)===String(v);})[0]; return p?p.name:v; }
+  return String(v);
 }
 let SCC=null;
 async function scClientOpen(cid){
@@ -1323,7 +1329,7 @@ function scClientPage(r){
    +'</div>'
    +(edits.length?'<div class="card"><b>تعديلات على بيانات العميل ('+num(edits.length)+')</b>'
      +edits.slice(0,12).map(function(x){
-        const ks=Object.keys(x.changes||{}).map(function(k){const v=(x.changes||{})[k]||[];return k+': '+e(String(v[0]==null?'—':v[0]))+' ← '+e(String(v[1]==null?'—':v[1]));});
+        const ks=Object.keys(x.changes||{}).map(function(k){const v=(x.changes||{})[k]||[];return e(k)+': '+e(scVal(k,v[0]))+' ← '+e(scVal(k,v[1]));});
         return '<div style="padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)"><div><b>'+e(x.at)+'</b> · '+e(x.by||'')
           +((x.by_role&&x.by_role!=='sales')?' <span class="tag">إدارة</span>':'')+'</div><div class="muted" style="font-size:12px">'+ks.join('<br>')+'</div></div>';}).join('')
      +'</div>':'')
