@@ -37,13 +37,14 @@
   .res span{font-size:12px;color:var(--dim)}
   .card{background:linear-gradient(180deg,#101d31,#0c1728);border:1px solid var(--line);border-radius:16px;
     padding:12px;margin-bottom:12px;position:relative;overflow:hidden}
+  .card .badgeRow{display:flex;margin-bottom:8px}
   .card .top{display:flex;gap:10px}
   .thumb{width:86px;height:70px;border-radius:12px;object-fit:cover;background:#16233a;flex:0 0 auto}
   .meta{flex:1;min-width:0}
-  .meta .ttl{font-size:13px;font-weight:800;line-height:1.5;margin:0 0 4px}
+  .meta .ttl{font-size:13px;font-weight:800;line-height:1.6;margin:0 0 4px;white-space:normal;overflow:visible;word-break:break-word}
   .meta .sub{font-size:11px;color:var(--dim)}
   .price{color:var(--gold2);font-weight:900;font-size:14px;margin-top:4px}
-  .score{position:absolute;top:10px;left:10px;background:#0a3a22;border:1px solid #1e6b45;color:#7ff0b0;
+  .score{position:static;background:#0a3a22;border:1px solid #1e6b45;color:#7ff0b0;
     font-size:12px;font-weight:900;border-radius:999px;padding:4px 9px}
   .score.mid{background:#3a2c0a;border-color:#7a5c12;color:#f6cf72}
   .score.low{background:#3a1414;border-color:#7a2626;color:#f7a0a0}
@@ -76,7 +77,7 @@
     <div class="field">
       <label>نوع العقار</label>
       <select id="fType" data-pks-title="نوع العقار">
-        <option value="">اختار النوع</option>
+        <option value="" disabled selected>اختار النوع</option>
         <option value="apartments">شقة</option>
         <option value="houses">منزل / فيلا</option>
         <option value="lands">أرض</option>
@@ -94,7 +95,7 @@
     <p class="hint">اختار المنطقة اللي تهمك، أو «أي منطقة»</p>
     <div class="field">
       <label>المنطقة</label>
-      <select id="fZone" data-pks-title="المنطقة"><option value="">اختار المنطقة</option></select>
+      <select id="fZone" data-pks-title="المنطقة"><option value="" disabled selected>اختار المنطقة</option></select>
     </div>
     <div class="nav">
       <button class="btn ghost" id="b2">السابق</button>
@@ -109,7 +110,7 @@
     <div class="field">
       <label>الميزانية</label>
       <select id="fBud" data-pks-title="الميزانية">
-        <option value="">اختار الميزانية</option>
+        <option value="" disabled selected>اختار الميزانية</option>
         <option value="500000">تحت ٥٠٠ ألف</option>
         <option value="800000">من ٥٠٠ لـ ٨٠٠ ألف</option>
         <option value="1200000">من ٨٠٠ ألف لـ ١.٢ مليون</option>
@@ -131,7 +132,7 @@
     <div class="field">
       <label>طريقة الدفع</label>
       <select id="fPay" data-pks-title="طريقة الدفع">
-        <option value="">اختار طريقة الدفع</option>
+        <option value="" disabled selected>اختار طريقة الدفع</option>
         <option value="cash">كاش</option>
         <option value="inst">تقسيط</option>
       </select>
@@ -170,8 +171,11 @@
   function isCorner(p){ return /ناصي[ةه]/.test(p.notes||''); }
   function isMainStreet(p){ return /رئيسي/.test(p.notes||''); }
   function thumb(p){
-    var a=p.imgOk||p.imgOrig||p.images||[];
-    for (var i=0;i<a.length;i++){ if(typeof a[i]==='string' && a[i].indexOf('data:')===0) return a[i]; }
+    var lists=[p.imgOk,p.images,p.imgOrig];
+    for (var k=0;k<lists.length;k++){
+      var a=lists[k]; if(!Array.isArray(a)) continue;
+      for (var i=0;i<a.length;i++){ var u=a[i]; if(typeof u==='string' && (u.indexOf('data:')===0||u.indexOf('https://')===0)) return u; }
+    }
     return '';
   }
   function score(p,q){
@@ -217,7 +221,7 @@
         var list=[]; ZONES.forEach(function(z){ if(z&&list.indexOf(z)<0) list.push(z); });
         Object.keys(zs).forEach(function(z){ if(list.indexOf(z)<0) list.push(z); });
         var sel=document.getElementById('fZone');
-        sel.innerHTML='<option value="">اختار المنطقة</option><option value="__any">أي منطقة</option>'+
+        sel.innerHTML='<option value="" disabled selected>اختار المنطقة</option><option value="__any">أي منطقة</option>'+
           list.map(function(z){ return '<option value="'+z+'">'+z+'</option>'; }).join('');
         if (window.pmPickerScan) window.pmPickerScan(document);
       }).catch(function(e){
@@ -287,7 +291,7 @@
     document.getElementById('list').innerHTML=top.map(function(x){
       var p=x.p, cls=x.s>=70?'':(x.s>=50?'mid':'low'), th=thumb(p);
       return '<div class="card">'+
-        '<div class="score '+cls+'">'+x.s+'٪ تطابق</div>'+
+        '<div class="badgeRow"><div class="score '+cls+'">'+x.s+'٪ تطابق</div></div>'+
         '<div class="top">'+(th?'<img class="thumb" src="'+th+'" alt="">':'<div class="thumb"></div>')+
         '<div class="meta"><p class="ttl">'+(p.title||'')+'</p>'+
         '<div class="sub">'+(p.location||'')+' • '+(p.area||0)+' م²</div>'+
