@@ -862,11 +862,521 @@ button.alt{background:var(--am-surface-2);color:var(--am-ink);border:1px solid v
 button.alt:hover{background:var(--am-hover);border-color:var(--am-primary)}
 button.ok{background:var(--am-ok);color:var(--am-ok-ink)}
 button.no{background:var(--am-danger);color:var(--am-danger-ink)}
+</style><style id="am-ds">
+/* =====================================================================
+   أمان · نظام التصميم الموحّد — Design Tokens  v1.0  (2026-12-15)
+   يغطّي: تطبيق سوهاج العقارية · تطبيق أمان (CRM) · تطبيق المدرسة · أي تطبيق جديد
+   القاعدة: مفيش لون أو مقاس أو مسافة مكتوبة بالكود بره الملف ده.
+   التفعيل: النسخة الفاتحة على :root — والغامقة بـ body.dark أو [data-theme="dark"]
+   كل زوج نص/خلفية هنا متحقق على تباين 4.5:1 على الأقل (النص العادي).
+   ===================================================================== */
+
+:root{
+  /* ---------- ١) الأسطح Surfaces ---------- */
+  --am-bg:            #f6f4ee;   /* خلفية الصفحة */
+  --am-bg-2:          #efece2;   /* خلفية ثانوية (شرايط، أقسام) */
+  --am-surface:       #ffffff;   /* السطح الأساسي: كارت */
+  --am-surface-2:     #f4f5f9;   /* سطح مرتفع/داخلي: هيدر صف، حقل معطّل */
+  --am-surface-3:     #e9ebf3;   /* سطح ثالث: تابات، سيجمنت */
+  --am-overlay:       rgba(11,21,80,.42); /* طبقة خلف النوافذ */
+
+  /* ---------- ٢) النص Text ---------- */
+  --am-ink:           #12172b;   /* نص أساسي — 16.14:1 على --am-bg */
+  --am-ink-2:         #3a4157;   /* نص ثانوي قوي — 9.3:1 على surface-2 */
+  --am-muted:         #5f6478;   /* نص ثانوي خفيف — 5.86:1 على surface · 5.33:1 على bg · 5.22:1 على accent-soft */
+  --am-disabled-ink:  #8a90a2;   /* نص معطّل (معفى من 4.5 لكن مقروء) */
+  --am-inverse-ink:   #ffffff;   /* نص فوق سطح أساسي غامق */
+
+  /* ---------- ٣) الحدود Borders ---------- */
+  --am-line:          #d9dceb;   /* حد فاصل عادي */
+  --am-line-strong:   #b9bed4;   /* حد عنصر تفاعلي (حقل، زرار ثانوي) */
+  --am-line-soft:     #e7e9f2;   /* حد خفيف داخل الكروت */
+
+  /* ---------- ٤) الهوية Identity ---------- */
+  --am-primary:        #0b1550;  /* كحلي أمان — 16.97:1 مع الأبيض */
+  --am-primary-hover:  #18246b;
+  --am-primary-active: #070f3a;
+  --am-primary-ink:    #ffffff;
+  --am-primary-soft:   #e8ebf7;  /* خلفية كحلية فاتحة */
+  --am-primary-soft-2: #d5dbf1;
+  --am-primary-text:   #0b1550;  /* كحلي للنص/الأيقونة على سطح فاتح — 16.97:1 */
+
+  --am-accent:         #d79f14;  /* ذهبي أمان */
+  --am-accent-2:       #f0c14b;
+  --am-accent-ink:     #241a00;  /* 7.24:1 على الذهبي */
+  --am-accent-soft:    #fbf1d9;  /* خلفية ذهبية فاتحة — للنصوص المميزة/الطلب */
+  --am-accent-line:    #f0d79a;
+
+  /* ---------- ٥) الدلالات Semantic ---------- */
+  /* نجاح / تليفون وواتساب */
+  --am-ok:             #0f7a46;  /* 5.39:1 مع الأبيض — صالح كخلفية زرار */
+  --am-ok-hover:       #0c6b3d;
+  --am-ok-bg:          #eef8ef;
+  --am-ok-line:        #bfe3c4;
+  --am-ok-ink:         #0d5c33;  /* 7.44:1 على --am-ok-bg */
+  --am-ok-soft:        #d9f0de;
+  --am-wa-solid:       #0f7a46;  /* زرار واتساب ممتلئ — 5.39:1 مع الأبيض */
+  --am-wa-ink:         #0b5f37;  /* واتساب كنص/أيقونة على سطح فاتح */
+
+  /* تحذير */
+  --am-warn:           #b8860b;
+  --am-warn-bg:        #fff6e3;
+  --am-warn-line:      #f0d79a;
+  --am-warn-ink:       #6b4a00;  /* 7.17:1 على --am-accent-soft */
+
+  /* خطر */
+  --am-danger:         #c0392b;
+  --am-danger-hover:   #a52f23;
+  --am-danger-bg:      #fdeeed;
+  --am-danger-line:    #f3c3bf;
+  --am-danger-ink:     #7d1d13;
+  --am-danger-solid:   #c0392b;
+  --am-danger-solid-ink:#ffffff;
+
+  /* محايد */
+  --am-neutral:        #5f6676;
+  --am-neutral-bg:     #f4f5f9;
+  --am-neutral-line:   #d9dceb;
+  --am-neutral-ink:    #3a4157;
+
+  /* ---------- ٦) التفاعل ---------- */
+  --am-hover:          #eef0f7;
+  --am-focus:          #d79f14;
+  --am-focus-ring:     rgba(11,21,80,.18);
+  --am-focus-ring-w:   3px;
+  --am-disabled-bg:    #eceef4;
+  --am-disabled-line:  #dfe2ec;
+
+  /* ---------- ٧) المسافات Spacing (شبكة ٤) ---------- */
+  --am-s1: 4px;   /* فاصل أيقونة/نص */
+  --am-s2: 8px;   /* بين عناصر داخل نفس المجموعة */
+  --am-s3: 12px;  /* بين الكروت */
+  --am-s4: 16px;  /* حشو الكارت الأفقي */
+  --am-s5: 24px;  /* بين الأقسام الكبيرة */
+  --am-s6: 32px;
+  --am-s7: 40px;
+  --am-pad-card: 16px;
+  --am-gap-card: 12px;
+  --am-page-x:   16px;   /* حشو الصفحة يمين/شمال على 375px */
+
+  /* ---------- ٨) أنصاف الأقطار Radii ---------- */
+  --am-r-xs:   8px;
+  --am-r-sm:   10px;
+  --am-r-md:   12px;   /* الافتراضي للكروت */
+  --am-r-lg:   16px;
+  --am-r-xl:   20px;
+  --am-r-pill: 999px;
+  --am-radius:    12px;   /* توافق مع الكود القديم */
+  --am-radius-sm: 10px;
+  --am-radius-pill: 999px;
+
+  /* ---------- ٩) الظلال Shadows ---------- */
+  --am-shadow-1: 0 1px 8px rgba(11,21,80,.10);
+  --am-shadow-2: 0 6px 18px rgba(11,21,80,.16);
+  --am-shadow-3: 0 18px 45px rgba(11,21,80,.22);
+  --am-shadow-inset: inset 0 0 0 1px rgba(11,21,80,.04);
+
+  /* ---------- ١٠) الخطوط Type ---------- */
+  --am-font: "Cairo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --am-fs-12: 12px;   /* تلميح، تسمية صغيرة */
+  --am-fs-13: 13px;   /* تسمية صف */
+  --am-fs-14: 14px;   /* نص أساسي، زرار */
+  --am-fs-16: 16px;   /* قيمة مهمة، عنوان كارت */
+  --am-fs-20: 20px;   /* عنوان صفحة */
+  --am-fs-24: 24px;   /* رقم كبير */
+  --am-fw-400: 400;
+  --am-fw-600: 600;
+  --am-fw-700: 700;
+  --am-fw-800: 800;
+  --am-lh-tight: 1.25;
+  --am-lh-normal: 1.5;
+  --am-lh-loose: 1.7;   /* للنصوص الطويلة زي الطلب والملاحظات */
+  --am-num: "Cairo", "SF Mono", ui-monospace, monospace; /* الأرقام دايمًا LTR */
+
+  /* ---------- ١١) الحركة والمقاسات ---------- */
+  --am-t-fast: 120ms;
+  --am-t:      180ms;
+  --am-ease:   cubic-bezier(.2,.7,.3,1);
+  --am-touch:  44px;   /* أصغر هدف لمس */
+  --am-icon-sm: 16px;
+  --am-icon-md: 20px;
+  --am-icon-lg: 24px;
+  --am-hdr:    56px;   /* ارتفاع هيدر الصفحة */
+  --am-nav:    64px;   /* ارتفاع الناف بار السفلي */
+
+  --am-z-hdr: 20;
+  --am-z-nav: 30;
+  --am-z-sheet: 40;
+  --am-z-modal: 50;
+  --am-z-toast: 60;
+}
+
+/* ===================== النسخة الغامقة ===================== */
+body.dark, [data-theme="dark"]{
+  --am-bg:            #0a1024;
+  --am-bg-2:          #0d142b;
+  --am-surface:       #141b36;
+  --am-surface-2:     #1b2340;
+  --am-surface-3:     #232c4e;
+  --am-overlay:       rgba(0,0,0,.6);
+
+  --am-ink:           #e9ecf7;   /* 14.36:1 على --am-surface */
+  --am-ink-2:         #c3cae2;
+  --am-muted:         #9aa3bf;   /* 6.75:1 على --am-surface */
+  --am-disabled-ink:  #6b7392;
+  --am-inverse-ink:   #0a1024;
+
+  --am-line:          #2b3557;
+  --am-line-strong:   #3a4573;
+  --am-line-soft:     #232c4e;
+
+  --am-primary:        #3b4bb0;
+  --am-primary-hover:  #4a5cc4;
+  --am-primary-active: #33419b;
+  --am-primary-ink:    #ffffff;
+  --am-primary-soft:   #1e2750;
+  --am-primary-soft-2: #27315e;
+  --am-primary-text:   #9dabff;  /* غامق: كحلي فاتح للنص — 7.83:1 على --am-surface */
+
+  --am-accent:         #f0c14b;
+  --am-accent-2:       #f7d884;
+  --am-accent-ink:     #241a00;
+  --am-accent-soft:    #2a2410;
+  --am-accent-line:    #4a3a17;
+
+  --am-ok:             #0f7a46;
+  --am-ok-hover:       #0c6b3d;
+  --am-ok-bg:          #122c22;
+  --am-ok-line:        #1e4636;
+  --am-ok-ink:         #a9ecc4;   /* 10.99:1 على --am-ok-bg */
+  --am-ok-soft:        #17392b;
+  --am-wa-solid:       #0f7a46;
+  --am-wa-ink:         #7fe0a8;
+
+  --am-warn:           #e0b23c;
+  --am-warn-bg:        #2e2612;
+  --am-warn-line:      #4a3a17;
+  --am-warn-ink:       #f7dfa0;   /* 11.42:1 على --am-warn-bg */
+
+  --am-danger:         #e05a4c;
+  --am-danger-hover:   #c94a3d;
+  --am-danger-bg:      #331a1e;
+  --am-danger-line:    #4d2429;
+  --am-danger-ink:     #ffb4ab;   /* 9.46:1 على --am-danger-bg */
+  --am-danger-solid:   #c0392b;
+  --am-danger-solid-ink:#ffffff;
+
+  --am-neutral:        #9aa3bf;
+  --am-neutral-bg:     #1b2340;
+  --am-neutral-line:   #2b3557;
+  --am-neutral-ink:    #c3cae2;
+
+  --am-hover:          #202a4a;
+  --am-focus:          #f0c14b;
+  --am-focus-ring:     rgba(240,193,75,.28);
+  --am-disabled-bg:    #171e38;
+  --am-disabled-line:  #26304f;
+
+  --am-shadow-1: 0 1px 8px rgba(0,0,0,.45);
+  --am-shadow-2: 0 8px 22px rgba(0,0,0,.50);
+  --am-shadow-3: 0 18px 45px rgba(0,0,0,.55);
+  --am-shadow-inset: inset 0 0 0 1px rgba(255,255,255,.04);
+}
+
+/* ===================== أساسيات ===================== */
+html,body{background:var(--am-bg);color:var(--am-ink);font-family:var(--am-font);
+  -webkit-font-smoothing:antialiased;margin:0}
+*,*::before,*::after{box-sizing:border-box}
+/* الأرقام دايمًا غربية واتجاهها LTR */
+.num,[dir="ltr"]{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+/* =====================================================================
+   أمان · مكتبة الكومبوننت v1.0
+   كل المقاسات من tokens.css — مفيش قيمة سحرية جوه الكومبوننت
+   كل كومبوننت له: عادي / مرور (hover) / محدد (selected|active) / معطّل / تحميل
+   ===================================================================== */
+
+/* ---------- أيقونة ---------- */
+.am-ic{width:var(--am-icon-md);height:var(--am-icon-md);flex:none;display:inline-block;vertical-align:-3px}
+.am-ic-16{width:var(--am-icon-sm);height:var(--am-icon-sm)}
+.am-ic-20{width:var(--am-icon-md);height:var(--am-icon-md)}
+.am-ic-24{width:var(--am-icon-lg);height:var(--am-icon-lg)}
+
+/* ---------- هيدر صفحة ---------- */
+.am-hdr{position:sticky;top:0;z-index:var(--am-z-hdr);display:flex;align-items:center;gap:var(--am-s2);
+  height:var(--am-hdr);padding:0 var(--am-page-x);background:var(--am-surface);
+  border-bottom:1px solid var(--am-line)}
+.am-hdr-t{flex:1;min-width:0;font-size:var(--am-fs-16);font-weight:var(--am-fw-800);color:var(--am-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-hdr-btn{width:40px;height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid transparent;border-radius:var(--am-r-sm);background:transparent;color:var(--am-ink-2);cursor:pointer;
+  transition:background var(--am-t-fast) var(--am-ease),border-color var(--am-t-fast) var(--am-ease)}
+.am-hdr-btn:hover{background:var(--am-hover);border-color:var(--am-line)}
+.am-hdr-btn:active{background:var(--am-surface-3)}
+.am-hdr-btn:focus-visible{outline:none;box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-focus-ring)}
+.am-hdr-btn:disabled{color:var(--am-disabled-ink);background:transparent;border-color:transparent;cursor:not-allowed}
+
+/* ---------- ناف بار سفلي ---------- */
+.am-nav{position:fixed;inset-inline:0;bottom:0;z-index:var(--am-z-nav);height:var(--am-nav);
+  display:flex;align-items:stretch;background:var(--am-surface);border-top:1px solid var(--am-line);
+  padding-bottom:env(safe-area-inset-bottom)}
+.am-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--am-muted);text-decoration:none;font-size:var(--am-fs-12);font-weight:var(--am-fw-700);min-height:var(--am-touch)}
+.am-nav a .am-ic{width:var(--am-icon-lg);height:var(--am-icon-lg)}
+.am-nav a:hover{color:var(--am-ink-2)}
+.am-nav a.on{color:var(--am-primary);font-weight:var(--am-fw-800)}
+body.dark .am-nav a.on,[data-theme="dark"] .am-nav a.on{color:var(--am-accent)}
+.am-nav a.on .am-ic{stroke-width:2.1}
+.am-nav a:disabled{color:var(--am-disabled-ink)}
+
+/* ---------- كارت ---------- */
+.am-card{background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-r-md);
+  box-shadow:var(--am-shadow-1);padding:var(--am-pad-card)}
+.am-card+.am-card{margin-top:var(--am-gap-card)}
+.am-card-hd{display:flex;align-items:center;gap:var(--am-s2);margin-bottom:var(--am-s2)}
+.am-sec-t{font-size:var(--am-fs-12);font-weight:var(--am-fw-800);color:var(--am-ink-2);letter-spacing:.2px}
+.am-sec-t .am-ic{color:var(--am-muted)}
+.am-card-hd .am-spacer{flex:1}
+
+/* ---------- صف بيانات (تسمية/قيمة) ---------- */
+.am-rows{display:flex;flex-direction:column}
+.am-row{display:flex;align-items:center;gap:var(--am-s2);min-height:44px;padding:var(--am-s2) 0;
+  border-bottom:1px solid var(--am-line-soft)}
+.am-row:last-child{border-bottom:0}
+.am-row-ic{width:20px;height:20px;flex:none;color:var(--am-muted)}
+.am-row-l{font-size:var(--am-fs-13);font-weight:var(--am-fw-700);color:var(--am-muted);flex:none;max-width:45%}
+.am-row-v{margin-inline-start:auto;text-align:end;font-size:var(--am-fs-14);font-weight:var(--am-fw-700);
+  color:var(--am-ink);min-width:0;word-break:break-word}
+.am-row-v.num{font-variant-numeric:tabular-nums}
+.am-row-v.empty{color:var(--am-muted);font-weight:var(--am-fw-600)}
+.am-row:hover{background:transparent}
+.am-row.is-link{cursor:pointer;border-radius:var(--am-r-xs)}
+.am-row.is-link:hover{background:var(--am-hover)}
+
+/* ---------- شارة حالة ---------- */
+.am-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--am-r-pill);
+  font-size:var(--am-fs-12);font-weight:var(--am-fw-800);border:1px solid transparent;white-space:nowrap}
+.am-badge .am-ic{width:14px;height:14px}
+.am-badge.info{background:var(--am-primary-soft);border-color:var(--am-primary-soft-2);color:var(--am-primary)}
+.am-badge.ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}
+.am-badge.warn{background:var(--am-warn-bg);border-color:var(--am-warn-line);color:var(--am-warn-ink)}
+.am-badge.danger{background:var(--am-danger-bg);border-color:var(--am-danger-line);color:var(--am-danger-ink)}
+.am-badge.neutral{background:var(--am-neutral-bg);border-color:var(--am-neutral-line);color:var(--am-neutral-ink)}
+body.dark .am-badge.info,[data-theme="dark"] .am-badge.info{color:var(--am-ink)}
+
+/* ---------- أزرار ---------- */
+.am-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--am-s2);
+  min-height:44px;padding:0 var(--am-s4);border-radius:var(--am-r-sm);border:1px solid transparent;
+  font-family:var(--am-font);font-size:var(--am-fs-14);font-weight:var(--am-fw-800);line-height:1;
+  text-decoration:none;cursor:pointer;transition:background var(--am-t-fast) var(--am-ease),
+  border-color var(--am-t-fast) var(--am-ease),transform var(--am-t-fast) var(--am-ease)}
+.am-btn:active{transform:translateY(1px)}
+.am-btn:focus-visible{outline:none;box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-focus-ring)}
+.am-btn.block{width:100%}
+.am-btn.primary{background:var(--am-primary);border-color:var(--am-primary);color:var(--am-primary-ink)}
+.am-btn.primary:hover{background:var(--am-primary-hover);border-color:var(--am-primary-hover)}
+.am-btn.primary:active{background:var(--am-primary-active)}
+.am-btn.secondary{background:var(--am-surface);border-color:var(--am-line-strong);color:var(--am-primary-text)}
+.am-btn.secondary:hover{background:var(--am-hover);border-color:var(--am-primary)}
+.am-btn.ghost{background:transparent;border-color:transparent;color:var(--am-primary-text)}
+.am-btn.ghost:hover{background:var(--am-hover)}
+.am-btn.ok{background:var(--am-ok);border-color:var(--am-ok);color:#fff}
+.am-btn.ok:hover{background:var(--am-ok-hover);border-color:var(--am-ok-hover)}
+.am-btn.wa{background:var(--am-surface);border-color:var(--am-ok-line);color:var(--am-wa-ink)}
+.am-btn.wa:hover{background:var(--am-ok-bg);border-color:var(--am-ok)}
+.am-btn.danger{background:var(--am-danger-solid);border-color:var(--am-danger-solid);color:var(--am-danger-solid-ink)}
+.am-btn.danger:hover{background:var(--am-danger-hover);border-color:var(--am-danger-hover)}
+.am-btn.danger-soft{background:var(--am-danger-bg);border-color:var(--am-danger-line);color:var(--am-danger-ink)}
+.am-btn:disabled,.am-btn.is-disabled{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);
+  color:var(--am-disabled-ink);cursor:not-allowed;transform:none;box-shadow:none}
+.am-btn.is-loading{position:relative;color:transparent!important;pointer-events:none}
+.am-btn.is-loading::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;
+  border:2px solid currentColor;border-color:var(--am-surface) transparent var(--am-surface) transparent;
+  animation:am-spin .7s linear infinite;opacity:.95}
+.am-btn.secondary.is-loading::after{border-color:var(--am-primary-text) transparent var(--am-primary-text) transparent}
+@keyframes am-spin{to{transform:rotate(360deg)}}
+
+/* ---------- خانة بحث ---------- */
+.am-search{display:flex;align-items:center;gap:var(--am-s2);height:44px;padding:0 var(--am-s3);
+  background:var(--am-surface);border:1px solid var(--am-line-strong);border-radius:var(--am-r-sm);
+  transition:border-color var(--am-t-fast) var(--am-ease),box-shadow var(--am-t-fast) var(--am-ease)}
+.am-search:focus-within{border-color:var(--am-primary);box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-focus-ring)}
+.am-search .am-ic{color:var(--am-muted)}
+.am-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--am-ink);
+  font-family:var(--am-font);font-size:var(--am-fs-14);font-weight:var(--am-fw-600);outline:none;height:100%}
+.am-search input::placeholder{color:var(--am-muted);font-weight:var(--am-fw-600)}
+.am-search.is-disabled{background:var(--am-disabled-bg);border-color:var(--am-disabled-line)}
+.am-search.is-disabled input{color:var(--am-disabled-ink)}
+
+/* ---------- شرائح فلتر ---------- */
+.am-chips{display:flex;gap:var(--am-s2);overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.am-chips::-webkit-scrollbar{display:none}
+.am-chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 var(--am-s3);flex:none;
+  border-radius:var(--am-r-pill);border:1px solid var(--am-line-strong);background:var(--am-surface-2);
+  color:var(--am-ink-2);font-family:var(--am-font);font-size:var(--am-fs-13);font-weight:var(--am-fw-700);
+  cursor:pointer;transition:all var(--am-t-fast) var(--am-ease)}
+.am-chip:hover{background:var(--am-hover);border-color:var(--am-primary);color:var(--am-ink)}
+.am-chip.on,.am-chip[aria-pressed="true"]{background:var(--am-primary);border-color:var(--am-primary);
+  color:var(--am-primary-ink);font-weight:var(--am-fw-800);box-shadow:var(--am-shadow-1)}
+.am-chip.on:hover{background:var(--am-primary-hover)}
+.am-chip:focus-visible{outline:none;box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-focus-ring)}
+.am-chip:disabled{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);color:var(--am-disabled-ink);cursor:not-allowed}
+
+/* ---------- تابات ---------- */
+.am-tabs{display:flex;gap:var(--am-s1);padding:var(--am-s1);background:var(--am-surface-3);border-radius:var(--am-r-sm)}
+.am-tab{flex:1;min-height:38px;border:0;border-radius:var(--am-r-xs);background:transparent;color:var(--am-ink-2);
+  font-family:var(--am-font);font-size:var(--am-fs-13);font-weight:var(--am-fw-700);cursor:pointer;
+  transition:all var(--am-t-fast) var(--am-ease)}
+.am-tab:hover{color:var(--am-ink);background:var(--am-hover)}
+.am-tab.on,.am-tab[aria-selected="true"]{background:var(--am-surface);color:var(--am-primary-text);
+  font-weight:var(--am-fw-800);box-shadow:var(--am-shadow-1)}
+.am-tab:disabled{color:var(--am-disabled-ink);cursor:not-allowed}
+
+/* ---------- قائمة منسدلة ---------- */
+.am-select{position:relative;display:inline-flex;align-items:center}
+.am-select select{appearance:none;height:44px;min-width:120px;padding:0 36px 0 var(--am-s3);
+  background:var(--am-surface);border:1px solid var(--am-line-strong);border-radius:var(--am-r-sm);
+  color:var(--am-ink);font-family:var(--am-font);font-size:var(--am-fs-14);font-weight:var(--am-fw-700);cursor:pointer}
+.am-select select:hover{border-color:var(--am-primary)}
+.am-select select:focus-visible{outline:none;box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-focus-ring)}
+.am-select select:disabled{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);color:var(--am-disabled-ink);cursor:not-allowed}
+.am-select .am-ic{position:absolute;inset-inline-start:var(--am-s3);pointer-events:none;color:var(--am-muted)}
+
+/* ---------- تنبيه ---------- */
+.am-alert{display:flex;gap:var(--am-s2);align-items:flex-start;padding:var(--am-s3);border-radius:var(--am-r-sm);
+  border:1px solid;font-size:var(--am-fs-13);font-weight:var(--am-fw-600);line-height:var(--am-lh-normal)}
+.am-alert .am-ic{margin-top:1px}
+.am-alert.info{background:var(--am-primary-soft);border-color:var(--am-primary-soft-2);color:var(--am-primary)}
+.am-alert.ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}
+.am-alert.warn{background:var(--am-warn-bg);border-color:var(--am-warn-line);color:var(--am-warn-ink)}
+.am-alert.danger{background:var(--am-danger-bg);border-color:var(--am-danger-line);color:var(--am-danger-ink)}
+body.dark .am-alert.info,[data-theme="dark"] .am-alert.info{color:var(--am-ink)}
+
+/* ---------- حالة فراغ ---------- */
+.am-empty{display:flex;flex-direction:column;align-items:center;gap:var(--am-s2);padding:var(--am-s5) var(--am-s4);
+  text-align:center;background:var(--am-surface);border:1px dashed var(--am-line-strong);border-radius:var(--am-r-md)}
+.am-empty .am-ic{width:40px;height:40px;color:var(--am-line-strong)}
+.am-empty b{font-size:var(--am-fs-14);font-weight:var(--am-fw-800);color:var(--am-ink)}
+.am-empty span{font-size:var(--am-fs-13);font-weight:var(--am-fw-600);color:var(--am-muted);line-height:var(--am-lh-normal)}
+
+/* ---------- نافذة تأكيد ---------- */
+.am-modal{position:fixed;inset:0;z-index:var(--am-z-modal);display:flex;align-items:center;justify-content:center;
+  padding:var(--am-s4);background:var(--am-overlay)}
+.am-modal.is-inline{position:absolute;inset:0;border-radius:inherit}
+.am-modal-box{width:100%;max-width:340px;background:var(--am-surface);border-radius:var(--am-r-lg);
+  box-shadow:var(--am-shadow-3);padding:var(--am-s5) var(--am-s4) var(--am-s4);text-align:center}
+.am-modal-ic{width:48px;height:48px;margin:0 auto var(--am-s3);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--am-danger-bg);color:var(--am-danger-ink)}
+.am-modal-ic .am-ic{width:24px;height:24px}
+.am-modal-box b{display:block;font-size:var(--am-fs-16);font-weight:var(--am-fw-800);color:var(--am-ink)}
+.am-modal-box p{margin:var(--am-s2) 0 var(--am-s4);font-size:var(--am-fs-13);font-weight:var(--am-fw-600);
+  color:var(--am-muted);line-height:var(--am-lh-normal)}
+.am-modal-acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--am-s2)}
+
+/* ---------- أفاتار ---------- */
+.am-av{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--am-primary-soft);color:var(--am-primary-text);font-size:var(--am-fs-16);font-weight:var(--am-fw-800);flex:none}
+.am-av.sm{width:32px;height:32px;font-size:var(--am-fs-14)}
+.am-av.lg{width:48px;height:48px;font-size:var(--am-fs-20)}
+
+/* ---------- كارت عميل ---------- */
+.am-client{display:flex;gap:var(--am-s3);align-items:flex-start;padding:var(--am-s3);
+  background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-r-md);cursor:pointer;
+  transition:border-color var(--am-t-fast) var(--am-ease),box-shadow var(--am-t-fast) var(--am-ease)}
+.am-client:hover{border-color:var(--am-line-strong);box-shadow:var(--am-shadow-1)}
+.am-client-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--am-s1)}
+.am-client-n{font-size:var(--am-fs-16);font-weight:var(--am-fw-800);color:var(--am-ink);line-height:var(--am-lh-tight)}
+.am-client-sub{display:flex;align-items:center;gap:6px;font-size:var(--am-fs-12);font-weight:var(--am-fw-600);color:var(--am-muted)}
+.am-client-req{margin-top:var(--am-s2);padding:var(--am-s2);border-radius:var(--am-r-xs);
+  background:var(--am-accent-soft);border-inline-end:3px solid var(--am-accent);
+  font-size:var(--am-fs-12);font-weight:var(--am-fw-600);color:var(--am-ink);line-height:var(--am-lh-normal);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- كارت عقار ---------- */
+.am-prop{background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-r-md);
+  overflow:hidden;box-shadow:var(--am-shadow-1)}
+.am-prop-img{aspect-ratio:16/10;background:var(--am-surface-3);display:block;width:100%;object-fit:cover}
+.am-prop-b{padding:var(--am-s3);display:flex;flex-direction:column;gap:var(--am-s1)}
+.am-prop-t{font-size:var(--am-fs-16);font-weight:var(--am-fw-800);color:var(--am-ink)}
+.am-prop-m{display:flex;gap:var(--am-s3);font-size:var(--am-fs-12);font-weight:var(--am-fw-600);color:var(--am-muted)}
+.am-prop-m span{display:inline-flex;align-items:center;gap:4px}
+.am-prop-f{display:flex;align-items:center;justify-content:space-between;gap:var(--am-s2);
+  margin-top:var(--am-s2);padding-top:var(--am-s2);border-top:1px solid var(--am-line-soft)}
+
+/* ---------- تحميل هيكلي ---------- */
+.am-skel{background:linear-gradient(90deg,var(--am-surface-2) 25%,var(--am-surface-3) 37%,var(--am-surface-2) 63%);
+  background-size:400% 100%;animation:am-sh 1.3s ease infinite;border-radius:var(--am-r-xs);height:14px}
+@keyframes am-sh{0%{background-position:100% 0}100%{background-position:0 0}}
+
+/* ---------- تخطيط الصفحة ---------- */
+.am-page{max-width:480px;margin:0 auto;padding:var(--am-gap-card) var(--am-page-x) calc(var(--am-nav) + var(--am-s5))}
+.am-stack{display:flex;flex-direction:column;gap:var(--am-gap-card)}
+.am-note{font-size:var(--am-fs-12);font-weight:var(--am-fw-600);color:var(--am-muted);line-height:var(--am-lh-normal)}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0155Z-stage-ui28">
+<div id="am-icon-sprite" style="display:none" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg">
+<!-- =====================================================================
+     أمان · طقم الأيقونات v1.0 — شبكة ٢٤، سُمك 1.75، أطراف دائرية، currentColor
+     الاستخدام:  <svg class="am-ic" width="20" height="20"><use href="#ic-call"/></svg>
+     المقاسات المسموحة بس: 16 / 20 / 24
+     ===================================================================== -->
+
+<!-- ١) الأفعال -->
+<symbol id="ic-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3h3l1.8 4.6-2 1.4a12.4 12.4 0 0 0 5.4 5.4l1.4-2L21 14.2v3a2 2 0 0 1-2.2 2A17.2 17.2 0 0 1 4.2 5.2 2 2 0 0 1 6.2 3z"/></symbol>
+<symbol id="ic-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.6-4.4A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M8.6 8.3c.5-.6 1.2-.3 1.5.3l.5 1.1c.2.4 0 .8-.3 1.1l-.4.4a6 6 0 0 0 2.9 2.9l.4-.4c.3-.3.7-.5 1.1-.3l1.1.5c.6.3.9 1 .3 1.5-1.6 1.3-4.4-.6-5.9-2.1s-3.4-4.3-2.1-5.9z"/></symbol>
+<symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 5.5l3 3"/></symbol>
+<symbol id="ic-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5h5v2"/><path d="M6.5 7l.9 12.2a1 1 0 0 0 1 .8h7.2a1 1 0 0 0 1-.8L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+<symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></symbol>
+<symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16"/><path d="M7 12h10"/><path d="M10 17.5h4"/></symbol>
+<symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></symbol>
+<symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 4.5v5h6v-5"/><path d="M8.5 19.5v-5.5h7v5.5"/></symbol>
+<symbol id="ic-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="5.5" r="2.3"/><circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="18.5" r="2.3"/><path d="M8.5 10.9l7-4.1M8.5 13.1l7 4.1"/></symbol>
+<symbol id="ic-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5h11"/><path d="M8.5 16.5v-5a3.5 3.5 0 0 1 7 0v5"/><path d="M10.2 19.2a1.9 1.9 0 0 0 3.6 0"/><path d="M12 4.2v1.6"/></symbol>
+<symbol id="ic-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M8 3.2v4M16 3.2v4M3.5 10.5h17"/></symbol>
+<symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.9"/></symbol>
+
+<!-- ٢) الكيانات -->
+<symbol id="ic-client" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9.2" cy="10.6" r="2.2"/><path d="M6 16.2c.6-1.7 1.8-2.6 3.2-2.6s2.6.9 3.2 2.6"/><path d="M15.4 9.4h3.1M15.4 13.4h2.2"/></symbol>
+<symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20c1.4-3.4 4.1-5.1 7.4-5.1s6 1.7 7.4 5.1"/></symbol>
+<symbol id="ic-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.4 19c1-2.9 3.2-4.4 5.6-4.4s4.6 1.5 5.6 4.4"/><path d="M16.2 6.2a2.8 2.8 0 0 1 0 5.6"/><path d="M17.6 14.9c1.7.5 2.8 1.9 3.4 4.1"/></symbol>
+<symbol id="ic-unit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.2 4v9.6L12 20.8 4.8 16.8V7.2z"/><path d="M4.8 7.2L12 11.2l7.2-4M12 11.2v9.6"/></symbol>
+<symbol id="ic-project" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20.5V4.6a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15.9"/><path d="M14.5 9.5h3a1 1 0 0 1 1 1v10"/><path d="M8.8 7.6h3.4M8.8 11.4h3.4M8.8 15.2h3.4"/><path d="M3.5 20.5h17"/></symbol>
+<symbol id="ic-property" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 11L12 4l8.6 7"/><path d="M5.8 9.4v11.1h12.4V9.4"/><path d="M10 20.5v-5.2h4v5.2"/></symbol>
+<symbol id="ic-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.2L3.5 6.6v14L9 18.2l6 2.4 5.5-2.4v-14L15 6.6z"/><path d="M9 4.2v14M15 6.6v14"/></symbol>
+<symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M4.2 17.2l4.9-4.9 3.6 3.6 3-3 4.1 4.1"/></symbol>
+<symbol id="ic-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 12.5h6M9 16h4"/></symbol>
+<symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19.5h14"/></symbol>
+<symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M8 13.5l4-4 4 4"/><path d="M5 4.5h14"/></symbol>
+<symbol id="ic-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6.5" width="18.4" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6.2 9.6v.01M17.8 14.4v.01"/></symbol>
+
+<!-- ٣) الحالات -->
+<symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.6 4.6L19 7"/></symbol>
+<symbol id="ic-reject" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol>
+<symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2"/><path d="M8.4 10.2V8a3.6 3.6 0 0 1 7.2 0v2.2"/><path d="M12 14.4v2.2"/></symbol>
+<symbol id="ic-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/></symbol>
+<symbol id="ic-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2l8.6 15H3.4z"/><path d="M12 9.6v4.2"/><path d="M12 16.8v.01"/></symbol>
+<symbol id="ic-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 3.6h6.8l5 5v6.8l-5 5H8.6l-5-5V8.6z"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/></symbol>
+<symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2"/><path d="M12 8v.01"/></symbol>
+
+<!-- ٤) أدوات مساعدة -->
+<symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></symbol>
+<symbol id="ic-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></symbol>
+<symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></symbol>
+<symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 12S6 6.5 12 6.5 21.2 12 21.2 12 18 17.5 12 17.5 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5h-10a2 2 0 0 0-2 2v10"/></symbol>
+<symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.2 4.2v4.4h-4.4"/></symbol>
+<symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.9"/><path d="M19.4 12c0-.4 0-.8-.1-1.2l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2-1.2L14.6 3h-4l-.4 2.6a7.5 7.5 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></symbol>
+<symbol id="ic-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="2"/><path d="M8.2 15.4v-3.6M12 15.4V8.6M15.8 15.4v-2.4"/></symbol>
+<symbol id="ic-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8z"/></symbol>
+</svg>
+</div>
+<meta name="aman-build" content="20261215T0158Z-stage-ui29">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3225,7 +3735,7 @@ function cdbRowsMarkup(rows){
       return '<div class="cdb-c" role="button" tabindex="0" onclick="cdbOpenDetail('+c.id+')">'
         +'<div class="cdb-c-h"><span class="cdb-av">'+e(cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
         +'<div class="cdb-c-r">'+(req?e(req):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div>'
-        +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
+        +'<div class="cdb-c-ct">'+cdbContactBadge(c)+((cdbLast(c)&&cdbLast(c).at)?('<span class="cdb-date">آخر تواصل '+e(cdbShortDate(cdbLast(c).at))+'</span>'):'')+'</div>'
         +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
           +'<span class="cdb-mini" dir="ltr">'+CDB_ICONS.phone+e(cdbLocalPhone(c.phone)||'—')+'</span>'
           +'<span class="cdb-acts">'
@@ -3602,53 +4112,102 @@ async function cdbMarkContact(id){
 }
 function cdbOpenDetail(id){ CDBD_ID=String(id); view='cdbdetail'; render(); }
 function cdbDetailRow(lbl,val){ return '<div class="cdb-dr"><span class="cdb-dl">'+e(lbl)+'</span><span class="cdb-dv">'+(val||'—')+'</span></div>'; }
+function amIc(name,size){ var n=size||20; return '<svg class="am-ic am-ic-'+n+'" width="'+n+'" height="'+n+'" aria-hidden="true"><use href="#ic-'+name+'"/></svg>'; }
+function cdbStatusBadge(c){
+  const map={new:['info','جديد'],sold:['ok','تم البيع'],lost:['danger','خسارة'],follow:['warn','متابعة'],hold:['neutral','مؤجل'],reject:['danger','مرفوض'],wait:['warn','مستني رد']};
+  const k=map[c.status]||['neutral',(CSTLAB[c.status]||c.status||'غير محدد')];
+  return '<span class="am-badge '+k[0]+'">'+amIc('info',14)+e(k[1])+'</span>';
+}
+function cdbContactBadge(c){
+  const last=cdbLast(c);
+  if(last&&last.at) return '<span class="am-badge ok">'+amIc('check',14)+'تم التواصل</span>';
+  return '<span class="am-badge warn">'+amIc('clock',14)+'لم يتم التواصل</span>';
+}
+function amRow(icon,lbl,val,opts){
+  opts=opts||{};
+  const empty=(val==null||String(val).trim()==='');
+  return '<div class="am-row">'+amIc(icon,20).replace('class="am-ic am-ic-20"','class="am-row-ic"')
+    +'<span class="am-row-l">'+e(lbl)+'</span>'
+    +'<span class="am-row-v'+(empty?' empty':'')+(opts.num?' num':'')+'"'+(opts.ltr?' dir="ltr"':'')+'>'
+      +(empty?'غير محدد':val)+'</span></div>';
+}
+function cdbDetailSkel(){
+  return '<div class="am-page"><div class="am-hdr"><button class="am-hdr-btn" onclick="go(\'clienthub\')">'+amIc('back',20)+'</button><span class="am-hdr-t">تفاصيل العميل</span><span style="width:40px"></span></div>'
+   +'<div style="padding:16px"><div class="am-card"><div class="am-skel" style="height:20px;width:60%"></div><div class="am-skel" style="height:16px;width:40%;margin-top:12px"></div></div>'
+   +'<div class="am-card"><div class="am-skel" style="height:14px;width:30%"></div><div class="am-skel" style="height:14px;width:90%;margin-top:12px"></div><div class="am-skel" style="height:14px;width:80%;margin-top:8px"></div></div></div></div>';
+}
 function cdbDetailPage(r){
   const all=((D&&D.clients)||[]);
   const c=all.filter(function(x){ return String(x.id)===String(CDBD_ID); })[0];
-  if(!c) return CDB_STYLE+'<div class="card"><b>العميل مش موجود</b><div class="muted" style="margin-top:6px">القايمة اتحدثت — ارجع للعملاء واختار تاني.</div><button class="alt sm" style="margin-top:8px" onclick="go(\'clienthub\')">رجوع للعملاء</button></div>';
-  const nm=String(c.name||'').trim(), st=CSTLAB[c.status]||c.status||'—';
-  const last=cdbLast(c), tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
-  const canEdit=cdbCanEdit(c);
-  const waDiff=(wa&&cdbDigits(c.whatsapp)!==cdbDigits(c.phone));
-  return CDB_STYLE
-   +'<div class="cdb-dwrap">'
-    /* ١) الهيدر */
-    +'<div class="card cdb-sec"><div class="cdb-dh">'
-      +'<span class="cdb-av lg">'+e(cdbInit(nm))+'</span>'
-      +'<div class="cdb-dt"><b class="cdb-nm-big">'+(nm?e(nm):'بدون اسم')+'</b>'
-        +(String(c.profession||'').trim()?'<span class="cdb-prof">'+e(c.profession)+'</span>':'')+'</div>'
-      +(canEdit?'<button class="cdb-ic edit" onclick="cdbEditOpen('+c.id+')" aria-label="تعديل" title="تعديل">'+CDB_ICONS.edit+'</button>':'')
-    +'</div></div>'
-    /* ٢) أزرار الاتصال */
-    +'<div class="cdb-btns">'
-      +(tel?'<a class="cdb-btn call" href="tel:+'+e(tel)+'">'+CDB_ICONS.call+'<span>اتصال</span></a>':'')
-      +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="cdbLog('+c.id+')">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
+  if(!c) return '<div class="am-page"><div class="am-hdr"><button class="am-hdr-btn" onclick="go(\'clienthub\')">'+amIc('back',20)+'</button><span class="am-hdr-t">تفاصيل العميل</span><span style="width:40px"></span></div>'
+    +'<div style="padding:16px"><div class="am-alert danger">'+amIc('warning',20)+'<span>مش لاقي بيانات العميل — يمكن القايمة اتحدثت.</span></div>'
+    +'<button class="am-btn secondary block" style="margin-top:12px" onclick="go(\'clienthub\')">رجوع للعملاء</button></div></div>';
+  const nm=String(c.name||'').trim();
+  const tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
+  const waLocal=cdbLocalPhone(c.whatsapp);
+  const waDiff=!!(wa&&waLocal&&cdbDigits(c.whatsapp)!==cdbDigits(c.phone));
+  const last=cdbLast(c), canEdit=cdbCanEdit(c);
+  const reqTxt=String(c.request_note||'').trim();
+  return '<div class="am-page">'
+    /* ١) هيدر ثابت ٥٦ */
+    +'<div class="am-hdr">'
+      +'<button class="am-hdr-btn" onclick="go(\'clienthub\')" aria-label="رجوع">'+amIc('back',20)+'</button>'
+      +'<span class="am-hdr-t">تفاصيل العميل</span>'
+      +(canEdit?'<button class="am-hdr-btn" onclick="cdbEditOpen('+c.id+')" aria-label="تعديل">'+amIc('edit',20)+'</button>':'<span style="width:40px"></span>')
     +'</div>'
-    /* ٣) كارت مطلوب */
-    +'<div class="card cdb-reqcard"><span class="cdb-req-t">مطلوب</span>'
-      +'<div class="cdb-req-x">'+(String(c.request_note||'').trim()?e(c.request_note):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div></div>'
-    /* ٤) بيانات التواصل */
-    +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات التواصل</span>'
-      +'<div class="cdb-phone">'+CDB_ICONS.call+'<span dir="ltr">'+e(cdbLocalPhone(c.phone)||'—')+'</span></div>'
-      +(waDiff?'<div class="cdb-waline">'+CDB_ICONS.wa+'<span dir="ltr">'+e(cdbLocalPhone(c.whatsapp))+'</span></div>':'')
-    +'</div>'
-    /* ٥) صفوف البيانات */
-    +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات العميل</span><div class="cdb-rows">'
-      +cdbRow2('الحالة',e(st))
-      +cdbRow2('الجدية',c.seriousness?e(LEVEL[c.seriousness]||c.seriousness):'—')
-      +cdbRow2('المسؤول',e(c.owner||'—'))
-      +cdbRow2('المشروع / الوحدة',(c.project?e(c.project):'—')+(c.unit_no?(' · وحدة '+e(c.unit_no)):''))
-      +cdbRow2('آخر متابعة',last?(e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')):'لسه ما اتواصلش')
+    +'<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px">'
+    /* ٢) كارت الهوية */
+    +'<div class="am-card"><div style="display:flex;align-items:center;gap:12px">'
+      +'<span class="am-av lg">'+e(cdbInit(nm))+'</span>'
+      +'<div style="flex:1;min-width:0">'
+        +'<div style="font-size:20px;font-weight:800;color:var(--am-ink);line-height:1.3;word-break:break-word">'+(nm?e(nm):'بدون اسم')+'</div>'
+        +'<div style="display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--am-muted)">'
+          +amIc(waDiff?'call':'whatsapp',16)
+          +'<span dir="ltr" style="font-size:14px;font-weight:700;color:var(--am-ink-2);font-variant-numeric:tabular-nums">'+e(cdbLocalPhone(c.phone)||'غير محدد')+'</span>'
+        +'</div>'
+        +(waDiff?('<div style="display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--am-muted)">'+amIc('whatsapp',16)
+          +'<span dir="ltr" style="font-size:14px;font-weight:700;color:var(--am-ink-2);font-variant-numeric:tabular-nums">'+e(waLocal)+'</span></div>'):'')
+      +'</div>'
+      +'<div style="flex:none">'+cdbStatusBadge(c)+'</div>'
     +'</div></div>'
+    /* ٣) الأفعال */
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      +(tel?'<a class="am-btn primary" href="tel:+'+e(tel)+'">'+amIc('call',20)+'<span>اتصال</span></a>':'<button class="am-btn primary" disabled>'+amIc('call',20)+'<span>اتصال</span></button>')
+      +(wa?'<a class="am-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="cdbLog('+c.id+')">'+amIc('whatsapp',20)+'<span>واتساب</span></a>':'<button class="am-btn wa" disabled>'+amIc('whatsapp',20)+'<span>واتساب</span></button>')
+    +'</div>'
+    /* ٤) كارت الطلب */
+    +'<div class="am-card" style="background:var(--am-accent-soft);border-color:var(--am-accent-line);border-inline-start:3px solid var(--am-accent)">'
+      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
+        +'<span class="am-badge" style="background:var(--am-surface);border-color:var(--am-warn-line);color:var(--am-warn-ink)">'+amIc('file',14)+'مطلوب</span>'
+        +'<span style="margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--am-muted)">'+(c.created_at?e(cdbShortDate(c.created_at)):'')+'</span>'
+      +'</div>'
+      +'<div style="text-align:start;font-size:14px;font-weight:600;line-height:1.7;color:var(--am-ink);word-break:break-word">'+(reqTxt?e(reqTxt):'<span style="color:var(--am-muted);font-weight:600">غير محدد</span>')+'</div>'
+    +'</div>'
+    /* ٥) بيانات العميل */
+    +'<div class="am-card">'
+      +'<div class="am-card-hd"><span class="am-sec-t">بيانات العميل</span></div>'
+      +'<div class="am-rows">'
+        +amRow('star','الجدية',c.seriousness?e(LEVEL[c.seriousness]||c.seriousness):'')
+        +amRow('user','المسؤول',e(c.owner||''))
+        +amRow('unit','المشروع / الوحدة',(c.project?e(c.project):'')+(c.unit_no?(' · وحدة '+e(c.unit_no)):''))
+        +amRow('clock','آخر متابعة',last?(e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')):'')
+      +'</div>'
+    +'</div>'
     /* ٦) حالة التواصل */
-    +'<div class="card cdb-sec"><span class="cdb-sec-t">حالة التواصل</span>'
-      +'<div class="cdb-ctline">'+cdbContactBadge(c)+'</div>'
-      +'<textarea id="cdbnote" placeholder="اللي جرى في التواصل (اختياري)"></textarea>'
-      +'<button class="ok" style="width:100%;min-height:44px" onclick="cdbMarkContact('+c.id+')">سجّل تواصل</button>'
-      +'<div class="cdb-logs">'+((c.logs&&c.logs.length)?c.logs.slice(0,8).map(function(g){return '<div class="cdb-log"><span class="cdb-mut">'+e(cdbShortDate(g.at))+'</span> '+e(g.body||'')+'</div>';}).join(''):'<span class="cdb-mut">مفيش ملاحظات مسجلة</span>')+'</div>'
+    +'<div class="am-card">'
+      +'<div class="am-card-hd"><span class="am-sec-t">حالة التواصل</span></div>'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+cdbContactBadge(c)
+        +(last&&last.at?'<span style="font-size:12px;font-weight:700;color:var(--am-muted)">آخر تواصل '+e(cdbShortDate(last.at))+'</span>':'')
+      +'</div>'
+      +'<textarea id="cdbnote" placeholder="اللي جرى في التواصل (اختياري)" style="min-height:76px;width:100%;box-sizing:border-box;margin:0 0 8px"></textarea>'
+      +'<button class="am-btn primary block" onclick="cdbMarkContact('+c.id+')">'+amIc('check',20)+'<span>سجّل تواصل</span></button>'
+      +'<div style="margin-top:12px;border-top:1px solid var(--am-line-soft);padding-top:8px">'
+        +((c.logs&&c.logs.length)?c.logs.slice(0,8).map(function(g){return '<div style="padding:6px 0;border-bottom:1px dashed var(--am-line-soft);font-size:13px;color:var(--am-ink)"><span style="font-size:11.5px;font-weight:700;color:var(--am-muted)">'+e(cdbShortDate(g.at))+'</span> '+e(g.body||'')+'</div>';}).join(''):'<div class="am-empty">مفيش ملاحظات مسجلة</div>')
+      +'</div>'
     +'</div>'
-    +'<button class="alt" style="width:100%;min-height:44px" onclick="go(\'clienthub\')">رجوع للعملاء</button>'
-   +'</div>';
+    /* ٧) رجوع */
+    +'<button class="am-btn secondary block" onclick="go(\'clienthub\')">'+amIc('back',20)+'<span>رجوع للعملاء</span></button>'
+    +'</div></div>';
 }
 function cdbRow2(lbl,val){ return '<div class="cdb-dr"><span class="cdb-dl">'+e(lbl)+'</span><span class="cdb-dv">'+(val||'—')+'</span></div>'; }
 function clientsHubPage(r){
