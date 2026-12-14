@@ -760,11 +760,26 @@ body.dark .tag.r{background:#331a1e;color:#f08a80}
 body.dark .tag.w{background:#2e2612;color:#e6b95c}
 body.dark .tag.g{background:#122c22;color:#5fd08d}
 body.dark .tag.b{background:#16204a;color:#9db4ff}
+/* ===== aman ui13: منع الريفريش بالسحب + كروت وقائمة أصغر وأسلس ===== */
+html,body{overscroll-behavior:none!important}
+#app main,#app .card,#app .depts,#app .tw,#app nav,#app #dropmenu,#app #cdbList{overscroll-behavior:contain}
+#app nav,#app #dropmenu,#app #cdbList,#app .ambody{-webkit-overflow-scrolling:touch}
+/* كروت لوحة التحكم أصغر */
+.depts{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important;gap:7px!important}
+.dept{min-height:74px!important;padding:8px 6px!important;gap:3px!important;border-radius:12px!important;border-top-width:2px!important}
+.dept .ic{width:28px!important;height:28px!important;border-radius:9px!important}
+.dept .ic svg{width:16px!important;height:16px!important}
+.dept b{font-size:11px!important;line-height:1.25!important}
+.dept small{font-size:9.5px!important;line-height:1.2!important}
+.dept .stchip{transform:scale(.86);transform-origin:center}
+/* القائمة الجانبية أصغر وأسلس */
+#app nav a,#app nav button{font-size:13px!important;padding:8px 10px!important;min-height:0!important}
+#app nav{overscroll-behavior:contain}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0040Z-stage-ui12">
+<meta name="aman-build" content="20261215T0045Z-stage-ui13">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
