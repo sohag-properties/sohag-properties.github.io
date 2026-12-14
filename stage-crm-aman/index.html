@@ -642,37 +642,49 @@ body.dark .ithumb{border-color:#27304f;background:#1b2340}
 .fnotif .fm{font-size:11px;color:#aab4d4;margin-top:8px}
 body.dark .fcard1{background:#141b36;border-color:#27304f;border-inline-end-color:#d79f14}
 body.dark .fcard1 .ft{color:#eef1fb}
-/* ==== aman choice card ==== */
+/* ==== aman choice card (theme-aware: explicit light + dark, no var() dependence) ==== */
 .ampNative{position:absolute !important;left:-9999px !important;top:auto !important;width:1px !important;height:1px !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;padding:0 !important;border:0 !important}
-.ampBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:800;text-align:right;cursor:pointer;font-family:inherit;line-height:1.5;margin:4px 0 10px;box-sizing:border-box}
+.ampBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:12px;border:1px solid #e7e3d8;background:#fff;color:#12172b;font-size:14px;font-weight:800;text-align:right;cursor:pointer;font-family:inherit;line-height:1.5;margin:4px 0 10px;box-sizing:border-box}
 .ampBtn[disabled]{opacity:.55}
-.ampBtn .ampCar{color:var(--mut);font-size:11px;flex:0 0 auto}
+.ampBtn .ampCar{color:#6b7080;font-size:11px;flex:0 0 auto}
 .ampBtn .ampVal{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ampBtn .ampVal.ph{color:var(--mut);font-weight:700}
+.ampBtn .ampVal.ph{color:#6b7080;font-weight:700}
+body.dark .ampBtn{background:#0f1730;color:#e9ecf7;border-color:#27304f}
+body.dark .ampBtn .ampCar,body.dark .ampBtn .ampVal.ph{color:#9aa3bf}
 .ampWrap{position:fixed;inset:0;z-index:2147483000;display:none;direction:rtl}
 .ampWrap.on{display:block}
-.ampBack{position:absolute;inset:0;background:rgba(6,10,25,.62);opacity:0;transition:opacity .18s ease}
+.ampBack{position:absolute;inset:0;background:rgba(6,10,25,.55);opacity:0;transition:opacity .18s ease}
 .ampWrap.on .ampBack{opacity:1}
-.ampCard{position:absolute;left:0;right:0;bottom:0;max-height:78vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-top-left-radius:20px;border-top-right-radius:20px;border-top:3px solid var(--gold);box-shadow:0 -18px 40px rgba(0,0,0,.35);transform:translateY(102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.ampCard{position:absolute;left:0;right:0;bottom:0;max-height:78vh;display:flex;flex-direction:column;background:#fff;color:#12172b;border-top-left-radius:20px;border-top-right-radius:20px;border-top:3px solid #d79f14;box-shadow:0 -18px 40px rgba(0,0,0,.35);transform:translateY(102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+body.dark .ampCard{background:#141b36;color:#e9ecf7}
 .ampWrap.on .ampCard{transform:translateY(0)}
-.ampHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-.ampTitle{font-size:14px;font-weight:900;color:var(--gold)}
-.ampX{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit}
+.ampHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid #e7e3d8}
+body.dark .ampHead{border-bottom-color:#27304f}
+.ampTitle{font-size:14px;font-weight:900;color:#b8860b}
+body.dark .ampTitle{color:#f0c14b}
+.ampX{width:30px;height:30px;border-radius:9px;border:1px solid #e7e3d8;background:transparent;color:#12172b;font-size:15px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit}
+body.dark .ampX{color:#e9ecf7;border-color:#27304f}
 .ampList{overflow:auto;padding:8px 10px 16px;-webkit-overflow-scrolling:touch}
-.ampOpt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 12px;margin:4px 0;border-radius:12px;border:1px solid transparent;background:rgba(127,127,127,.07);color:var(--ink);font-size:13.5px;font-weight:700;text-align:right;cursor:pointer;font-family:inherit}
-.ampOpt.sel{border-color:var(--gold);background:rgba(215,159,20,.14)}
+.ampOpt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 12px;margin:4px 0;border-radius:12px;border:1px solid transparent;background:#f4f2ec;color:#12172b;font-size:13.5px;font-weight:700;text-align:right;cursor:pointer;font-family:inherit}
+body.dark .ampOpt{background:#18233d;color:#dbe6f5}
+.ampOpt.sel{border-color:#d79f14;background:#fbf3dd}
+body.dark .ampOpt.sel{border-color:#d79f14;background:#22314f;color:#fff}
 .ampOpt .ampTic{color:#16a34a;font-weight:900;font-size:15px;flex:0 0 auto;opacity:0}
+body.dark .ampOpt .ampTic{color:#4ade80}
 .ampOpt.sel .ampTic{opacity:1}
-.ampG{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.ampG input{flex:1;margin:0;padding:9px 11px;border-radius:10px;font-size:13px}
-.ampHd{padding:10px 6px 2px;font-size:11.5px;font-weight:900;color:var(--mut)}
+.ampG{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;border-bottom:1px solid #e7e3d8;margin-bottom:4px}
+body.dark .ampG{border-bottom-color:#27304f}
+.ampG input{flex:1;margin:0;padding:9px 11px;border-radius:10px;font-size:13px;background:#fff;color:#12172b;border:1px solid #e7e3d8}
+body.dark .ampG input{background:#0f1730;color:#e9ecf7;border-color:#27304f}
+.ampHd{padding:10px 6px 2px;font-size:11.5px;font-weight:900;color:#6b7080}
+body.dark .ampHd{color:#9aa3bf}
 @media (prefers-reduced-motion: reduce){.ampCard,.ampBack{transition:none}}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1220Z-stage-pick1">
+<meta name="aman-build" content="20261214T1230Z-stage-pick2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
