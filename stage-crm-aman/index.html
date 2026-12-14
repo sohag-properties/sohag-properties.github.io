@@ -602,11 +602,20 @@ body.dark .askcf-t{color:#e9ecf7}
 .fbtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:15px;
  background:rgba(255,255,255,.10);color:#fff;border:1.5px solid rgba(255,255,255,.35);text-decoration:none}
 .fbtn.wa{background:#25D366;color:#fff;border-color:#25D366}
+.pcard-h{display:flex;align-items:center;width:100%;grid-column:1/-1;background:transparent;border:0;padding:0;cursor:pointer;text-align:start}
+.pcard-h .av{flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#0b1550,#26356e);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;z-index:2;box-shadow:var(--sh);overflow:hidden}
+.pcard-h .av img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard-h .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;background:var(--card);margin-inline-start:-16px;padding:10px 26px 10px 12px;border-radius:14px;border-start-start-radius:0;box-shadow:var(--sh)}
+.pcard-h .bd b{font-size:14px;color:var(--navy)}
+.pcard-h .bd small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-h .bd .stchip{align-self:flex-start}
+body.dark .pcard-h .bd{background:#141b36}
+body.dark .pcard-h .bd b{color:#eef1fb}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0730Z-stage-staffhub">
+<meta name="aman-build" content="20261214T0745Z-stage-staffcard">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2874,7 +2883,13 @@ function teamPage(r){
 function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo()]).then(function(){ staffOpen(id); }); }
 function deptCard(icon,label,sub,onclick,uid){
   let chip='';
-  if(uid!=null){ const st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
+  let st=null;
+  if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
+  if(st&&['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0){
+    const nm=String(st.name||label||'').trim();
+    const av=st.photo?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':e(nm?nm.charAt(0):'؟');
+    return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</span></button>';
+  }
   return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
 }
 function gmSec(title,items,fallback){
