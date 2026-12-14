@@ -203,7 +203,7 @@ header{flex-wrap:nowrap;gap:8px;padding:8px 12px;min-height:56px;align-items:cen
 @media(max-width:640px){#notifbtn,#chatbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
-button.ok{background:#1f9d5b}button.no{background:#c0392b}
+button.ok{background:var(--am-ok);color:#fff}button.no{background:var(--am-danger-solid);color:var(--am-danger-solid-ink)}
 button.sm{padding:6px 10px;font-size:13px;border-radius:9px}
 .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
 main{max-width:1120px;margin:auto;padding:18px 16px 40px}
@@ -506,7 +506,7 @@ body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#24
 
 /* ===== تنسيق القوايم المنسدلة + الهيدر (طلب المالك 14/12) ===== */
 :root{color-scheme:light}
-select{background:#fff;color:var(--ink);border:1px solid var(--line);appearance:none;-webkit-appearance:none;
+select{background:var(--am-surface);color:var(--am-ink);border:1px solid var(--am-line-strong);appearance:none;-webkit-appearance:none;
  background-image:linear-gradient(45deg,transparent 50%,#8a8fa3 50%),linear-gradient(135deg,#8a8fa3 50%,transparent 50%);
  background-position:calc(0% + 14px) calc(50% + 1px),calc(0% + 19px) calc(50% + 1px);
  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-inline-start:30px}
@@ -775,11 +775,89 @@ html,body{overscroll-behavior:none!important}
 /* القائمة الجانبية أصغر وأسلس */
 #app nav a,#app nav button{font-size:13px!important;padding:8px 10px!important;min-height:0!important}
 #app nav{overscroll-behavior:contain}
+/* ============================================================
+   AMAN PALETTE v1 — المصدر الوحيد للألوان (طلب المالك 15/12)
+   كل مكوّن بياخد من المتغيّرات دي بس. ممنوع لون مكتوب مباشرة في أي شاشة.
+   الحالات: محدد on · غير محدد · hover · معطّل disabled · خطر danger
+   ============================================================ */
+:root{
+  /* نص */
+  --am-ink:#12172b; --am-ink-2:#3a4157; --am-muted:#6b7080;
+  /* أسطح */
+  --am-surface:#ffffff; --am-surface-2:#f4f5f9; --am-surface-3:#e9ebf3;
+  /* حدود */
+  --am-line:#d9dceb; --am-line-strong:#b9bed4;
+  /* أساسي (كحلي أمان) */
+  --am-primary:#0b1550; --am-primary-hover:#18246b; --am-primary-ink:#ffffff; --am-primary-soft:#e8ebf7;
+  /* ذهبي أمان (لمسة) */
+  --am-accent:#d79f14; --am-accent-2:#f0c14b; --am-accent-ink:#241a00;
+  /* الحالات: نجاح · تحذير · خطر · محايد — كل حالة بـ (سطح + حد + نص) */
+  --am-ok:#1f9d5b; --am-ok-bg:#eef8ef; --am-ok-line:#bfe3c4; --am-ok-ink:#0d5c33;
+  --am-warn:#b8860b; --am-warn-bg:#fff6e3; --am-warn-line:#f0d79a; --am-warn-ink:#6b4a00;
+  --am-danger:#c0392b; --am-danger-bg:#fdeeed; --am-danger-line:#f3c3bf; --am-danger-ink:#7d1d13;
+  --am-danger-solid:#c0392b; --am-danger-solid-ink:#ffffff;
+  --am-neutral:#5f6676; --am-neutral-bg:#f4f5f9; --am-neutral-line:#d9dceb; --am-neutral-ink:#3a4157;
+  /* معطّل */
+  --am-disabled-bg:#eceef4; --am-disabled-ink:#9aa0b0; --am-disabled-line:#dfe2ec;
+  /* حالات مساعدة */
+  --am-hover:#eef0f7; --am-focus:#d79f14; --am-focus-ring:rgba(11,21,80,.18);
+  --am-shadow-1:0 1px 8px rgba(11,21,80,.10); --am-shadow-2:0 6px 18px rgba(11,21,80,.16);
+  --am-radius:12px; --am-radius-sm:10px; --am-radius-pill:999px;
+}
+body.dark{
+  --am-ink:#e9ecf7; --am-ink-2:#c3cae2; --am-muted:#9aa3bf;
+  --am-surface:#141b36; --am-surface-2:#1b2340; --am-surface-3:#232c4e;
+  --am-line:#2b3557; --am-line-strong:#3a4573;
+  --am-primary:#3b4bb0; --am-primary-hover:#4a5cc4; --am-primary-ink:#ffffff; --am-primary-soft:#1e2750;
+  --am-accent:#f0c14b; --am-accent-2:#f7d884; --am-accent-ink:#241a00;
+  --am-ok:#39b97a; --am-ok-bg:#122c22; --am-ok-line:#1e4636; --am-ok-ink:#a9ecc4;
+  --am-warn:#e0b23c; --am-warn-bg:#2e2612; --am-warn-line:#4a3a17; --am-warn-ink:#f7dfa0;
+  --am-danger:#e05a4c; --am-danger-bg:#331a1e; --am-danger-line:#4d2429; --am-danger-ink:#ffb4ab;
+  --am-danger-solid:#c0392b; --am-danger-solid-ink:#ffffff;
+  --am-neutral:#9aa3bf; --am-neutral-bg:#1b2340; --am-neutral-line:#2b3557; --am-neutral-ink:#c3cae2;
+  --am-disabled-bg:#171e38; --am-disabled-ink:#6b7392; --am-disabled-line:#26304f;
+  --am-hover:#202a4a; --am-focus:#f0c14b; --am-focus-ring:rgba(240,193,75,.28);
+  --am-shadow-1:0 1px 8px rgba(0,0,0,.45); --am-shadow-2:0 8px 22px rgba(0,0,0,.5);
+}
+
+/* ===== مكوّن الشريحة (chip) — ٣ حالات + hover + معطّل + خطر ===== */
+.fchip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 11px;
+  border-radius:var(--am-radius-pill);border:1px solid var(--am-line-strong);
+  background:var(--am-surface-2);color:var(--am-ink);
+  font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex:0 0 auto;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s,color .15s,transform .1s}
+.fchip:hover{background:var(--am-hover);border-color:var(--am-primary);color:var(--am-ink)}
+.fchip:active{transform:translateY(1px)}
+.fchip:focus-visible{outline:2px solid var(--am-focus);outline-offset:2px}
+.fchip.on,.fchip[aria-pressed="true"]{background:var(--am-primary);border:2px solid var(--am-accent);
+  color:var(--am-primary-ink);font-weight:800;box-shadow:var(--am-shadow-1),inset 0 -3px 0 rgba(0,0,0,.18)}
+.fchip.on:hover,.fchip[aria-pressed="true"]:hover{background:var(--am-primary-hover);border-color:var(--am-accent-2);color:var(--am-primary-ink)}
+.fchip:disabled,.fchip[disabled],.fchip.disabled{background:var(--am-disabled-bg);border:1px dashed var(--am-disabled-line);
+  color:var(--am-disabled-ink);cursor:not-allowed;box-shadow:none;transform:none;opacity:.9}
+.fchip.danger{background:var(--am-danger-bg);border-color:var(--am-danger-line);color:var(--am-danger-ink)}
+.fchip.danger.on,.fchip.danger[aria-pressed="true"]{background:var(--am-danger-solid);border:2px solid var(--am-danger-line);color:var(--am-danger-solid-ink)}
+.fchip.ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}
+.fchip.warn{background:var(--am-warn-bg);border-color:var(--am-warn-line);color:var(--am-warn-ink)}
+.fchip.neutral{background:var(--am-neutral-bg);border-color:var(--am-neutral-line);color:var(--am-neutral-ink)}
+
+/* ===== الحقول: نفس الستايل في كل الشاشات ===== */
+.amfield,input.amfield,select.amfield,textarea.amfield{background:var(--am-surface);color:var(--am-ink);
+  border:1px solid var(--am-line-strong);border-radius:var(--am-radius-sm);box-shadow:none;font-family:inherit}
+.amfield::placeholder{color:var(--am-muted)}
+.amfield:focus,input.amfield:focus,select.amfield:focus,textarea.amfield:focus{
+  outline:0;border-color:var(--am-primary);box-shadow:0 0 0 3px var(--am-primary-soft)}
+
+/* ربط الأزرار الموجودة بالبالِتة (بدل الألوان المكتوبة) */
+button.alt{background:var(--am-surface-2);color:var(--am-ink);border:1px solid var(--am-line-strong)}
+button.alt:hover{background:var(--am-hover);border-color:var(--am-primary)}
+button.ok{background:var(--am-ok);color:var(--am-ok-ink)}
+button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0045Z-stage-ui13">
+<meta name="aman-build" content="20261215T0052Z-stage-ui14">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3082,8 +3160,8 @@ function clientsDbList(){
       +(n?'':'<div class="muted" style="font-size:11px;margin-top:2px">'+e(pp.note)+'</div>');
     return '<tr>'
       +'<td data-l="العميل"><b>'+e(c.name||'—')+'</b>'+(c.profession?'<div class="muted" style="font-size:11px">'+e(c.profession)+'</div>':'')
-        +(String(c.owns_note||'').trim()?'<div style="font-size:11px;margin-top:2px"><span class="muted">عنده:</span> '+e(c.owns_note)+'</div>':'')
-        +(String(c.request_note||'').trim()?'<div style="font-size:11px;margin-top:1px"><span class="muted">محتاج:</span> '+e(c.request_note)+'</div>':'')+'</td>'
+        +(String(c.owns_note||'').trim()?'<div style="font-size:11px;margin-top:2px"><span class="muted">عنده وحدة للبيع:</span> '+e(c.owns_note)+'</div>':'')
+        +(String(c.request_note||'').trim()?'<div style="font-size:11px;margin-top:1px"><span class="muted">محتاج وحدة:</span> '+e(c.request_note)+'</div>':'')+'</td>'
       +'<td data-l="التليفون" dir="ltr" style="text-align:right">'+e(c.phone||'—')+'</td>'
       +'<td data-l="الحالة">'+e(st)+'</td>'
       +'<td data-l="الجدية">'+(c.seriousness?'<span class="tag '+(c.seriousness==='serious'?'':'w')+'">'+e(LEVEL[c.seriousness]||c.seriousness)+'</span>':'—')+'</td>'
@@ -3147,8 +3225,10 @@ function cdbFit(){
 }
 try{ if(window.visualViewport){ window.visualViewport.addEventListener('resize',cdbFit); window.visualViewport.addEventListener('scroll',cdbFit); } window.addEventListener('resize',cdbFit); }catch(e){}
 const CDB_STYLE='<style>'
- +'#cdbBar{position:sticky;top:0;z-index:7;background:#fff;border-radius:12px;box-shadow:0 1px 8px rgba(11,21,80,.10);padding:8px;display:flex;gap:6px;align-items:center;margin-bottom:8px}'
- +'#cdbBar input,#cdbBar select{margin:0;height:38px}'
+ +'#cdbBar{position:sticky;top:0;z-index:7;background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-radius);box-shadow:var(--am-shadow-1);padding:8px;display:flex;gap:6px;align-items:center;margin-bottom:8px}'
+ +'#cdbBar input,#cdbBar select{margin:0;height:40px;background:var(--am-surface);color:var(--am-ink);border:1px solid var(--am-line-strong);border-radius:var(--am-radius-sm);padding:0 12px;font-size:13.5px;box-shadow:none}'
+ +'#cdbBar input:focus,#cdbBar select:focus{outline:0;border-color:var(--am-primary);box-shadow:0 0 0 3px var(--am-primary-soft)}'
+ +'#cdbBar input::placeholder{color:var(--am-muted)}'
  +'#cdbList{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(var(--vvh,100vh) - 168px);border-radius:12px;background:#fff}'
  +'#cdbList table{border-collapse:separate;border-spacing:0;min-width:640px}'
  +'#cdbList th{position:sticky;top:0;background:#fff;z-index:3;box-shadow:0 1px 0 #e7e9f2}'
@@ -3172,14 +3252,14 @@ function clientsDbPage(r){
   setTimeout(cdbFit,0);
   return CDB_STYLE
     +'<div id="cdbBar">'
-    +'<input id="cdbq" placeholder="ابحث: اسم، تليفون، أو اللي عنده/محتاجه — مثال: شقة للبيع" style="flex:1;min-width:120px" oninput="CDBQ=this.value;cdbRedraw()">'
+    +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون أو المهنة" style="flex:1;min-width:120px" oninput="CDBQ=this.value;cdbRedraw()">'
     +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
     +'</div>'
-    +'<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 6px">'
-    +[['all','الكل'],['owns','عنده'],['needs','محتاج']].map(function(f){ return '<button class="'+(CDBFILTER===f[0]?'':'alt')+' sm" onclick="CDBFILTER=\''+f[0]+'\';cdbRedraw()">'+f[1]+'</button>'; }).join('')
+    +'<div class="row" style="gap:5px;flex-wrap:wrap;margin:0 0 6px">'
+    +[['all','كل العملاء'],['owns','عنده وحدة للبيع'],['needs','محتاج وحدة']].map(function(f){ return '<button type="button" class="fchip'+(CDBFILTER===f[0]?' on':'')+'" aria-pressed="'+(CDBFILTER===f[0])+'" onclick="CDBFILTER=\''+f[0]+'\';cdbRedraw()">'+f[1]+'</button>'; }).join('')
     +'</div>'
-    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · البحث بيدوّر في الاسم والتليفون والمهنة و«عنده» و«محتاج»</div>'
+    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار الحالة</div>'
     +cdbEditCard()
     +'<div id="cdbList">'+clientsDbList()+'</div>';
 }
@@ -3223,8 +3303,8 @@ function followHtml(){
   const f=FOLLOW||{}, c=f.client||{}, log=f.log||[], eds=f.edits||[];
   return `<h3>سجل متابعة — ${e(c.name||'')}</h3>
     <div class="muted" style="margin-bottom:6px">${e(c.phone||'')} · عدد مرات التواصل: <b>${num(f.count||0)}</b>${c.seriousness?(' · '+(c.seriousness==='serious'?'جاد':'غير جاد')):''}${c.interest?(' · اهتمامه: '+e(c.interest)):''}</div>
-    ${c.owns?`<div class="muted">عنده: ${e(c.owns)}</div>`:''}
-    ${c.needs?`<div class="muted">محتاج: ${e(c.needs)}</div>`:''}
+    ${c.owns?`<div class="muted">عنده وحدة للبيع: ${e(c.owns)}</div>`:''}
+    ${c.needs?`<div class="muted">محتاج وحدة: ${e(c.needs)}</div>`:''}
     ${eds.length?`<div style="margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(215,159,20,.12)">
       <b>حد عدّل على بيانات العميل ده</b>
       ${eds.slice(0,5).map(function(x){const ks=Object.keys(x.changes||{});return `<div class="muted" style="font-size:12px">${e(x.at)} · ${e(x.by||'')}${(x.by_role&&x.by_role!=='sales')?' (إدارة)':''} · ${ks.map(k=>e(k)).join('، ')}</div>`;}).join('')}
