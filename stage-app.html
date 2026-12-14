@@ -3813,8 +3813,15 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     function updateStats() {
-      const counts = { lands: 0, apartments: 0, compounds: 0, houses: 0, malls: 0, factories: 0 };
-      properties.forEach(p => { if (counts[p.category] !== undefined && !p.sold) counts[p.category]++; });
+      /* v511: الأرقام كانت بتعدّ العقارات المخفية (٢٨) بينما «أحدث العروض» ٢٧، وخانة «التجارية والإدارية»
+         كانت مكتوبة ثابتة ١ ومش بتتحسب، وعرض المول بمكاتبه الإدارية كان بيتحسب في «المولات» بينما التبويب بيعرضه في «التجارية».
+         الحل: نفس قواعد العرض — استبعاد المخفي، وتصنيف stageCat نفسه. */
+      const counts = { lands: 0, apartments: 0, compounds: 0, houses: 0, malls: 0, factories: 0, commercial: 0 };
+      properties.forEach(p => {
+        if (!p || p.sold || p.hidden) return;
+        const k = (typeof stageCat === 'function') ? stageCat(p) : p.category;
+        if (counts[k] !== undefined) counts[k]++;
+      });
       Object.keys(counts).forEach(k => {
         const el = document.getElementById(`stat-${k}`);
         if (el) el.textContent = counts[k];
