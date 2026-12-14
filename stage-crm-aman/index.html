@@ -551,11 +551,27 @@ body.dark .selpick-card{background:#141b36}
 body.dark .selpick-h b,body.dark .selpick-row{color:#e9ecf7}
 body.dark .selpick-row{background:#141b36;border-bottom-color:#27304f}
 body.dark .selpick-x{background:#1e2749;color:#e9ecf7}
+
+/* ===== القائمة: كروت فوق وحساب تحت (بدون تداخل) ===== */
+#dropmenu{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body.dropopen #dropmenu{display:flex;flex-direction:column;gap:8px;max-height:76vh;padding:10px}
+#dropmenu button{height:auto;min-height:0}
+#dropmenu .dracct{display:flex;flex-direction:column;gap:1px;padding:0 4px 8px;border-bottom:1px solid rgba(255,255,255,.16)}
+#dropmenu .dracct b{color:#fff;font-size:13.5px;font-weight:800}
+#dropmenu .dracct small{color:rgba(255,255,255,.68);font-size:11px}
+#dropmenu .hubgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dropmenu .hubcard{min-height:86px;height:auto;font-size:12px;padding:10px 8px;gap:4px}
+#dropmenu .hubcard b{font-size:12.5px;font-weight:800;line-height:1.25}
+#dropmenu .hubcard .cnt{font-size:10px;opacity:.7}
+#dropmenu .hubcard svg{width:24px;height:24px}
+#dropmenu .drutils{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16)}
+#dropmenu .drutils button{min-height:64px;height:auto;font-size:10px;padding:6px 4px;gap:4px}
+#dropmenu .drutils button.wide{grid-column:1/-1;min-height:48px;flex-direction:row;gap:8px;font-size:11.5px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0320Z-stage-clients">
+<meta name="aman-build" content="20261214T0325Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1374,7 +1390,7 @@ function header(){
     if(D){ u+=`<button class="wide" onclick="pw()"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><span class="lb">تغيير كلمة المرور</span></button>`;
            u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
     else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
-    return hubCards()+'<span class="nsep"></span>'+u;
+    return '<div class="dracct"><b>'+e(D.me.name||'')+'</b><small>'+e(RLAB[D.me.role]||'')+'</small></div>'+hubCards()+'<div class="drutils">'+u+'</div>';
   })()}</div></header>${D?(()=>{ const items=[...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';});
     return `<div class="dnav" id="dnav">${items.map(function(x){return `<button class="${view===x[1]?'on':''}" data-v="${x[1]}" onclick="go('${x[1]}')">${e(x[0])}</button>`;}).join('')}</div>`; })():''}`;
 }
