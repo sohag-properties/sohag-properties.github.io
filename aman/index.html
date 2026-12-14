@@ -487,6 +487,14 @@ body.pal-b .dnav button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);co
 body.pal-b .tag{border:1px solid rgba(215,159,20,.5)}
 body.pal-b button.ok{background:#17824a}
 body.pal-b button.danger{background:#b3261e}
+
+/* ===== إصلاح جذري للوضع الغامق (١٤/١٢): البالِت ما يغلبش الوضع الغامق =====
+   قبل كده body.pal-a/pal-b كانوا بيعيدوا تعريف --bg/--card/--line بألوان فاتحة بعد body.dark،
+   فالنص يبقى فاتح على خلفية فاتحة وأي عنصر بياخد من المتغيّرات يختفي. */
+body.dark.pal-a,body.dark.pal-b{--bg:#0a1024;--card:#141b36;--ink:#e9ecf7;--mut:#9aa3bf;--line:#27304f}
+body.dark.pal-a .card,body.dark.pal-b .card{border-color:rgba(215,159,20,.35);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+body.dark.pal-a .card>b:first-child,body.dark.pal-b .card>b:first-child{color:#e9ecf7}
+body.dark.pal-a .pagetag,body.dark.pal-b .pagetag{background:linear-gradient(90deg,rgba(215,159,20,.22),rgba(215,159,20,.04));color:#f0c14b}
 /* القسم الحالي في قائمة الموبايل */
 body.pal-a #dropmenu button.on,body.pal-b #dropmenu button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);color:#241a00;font-weight:800}
 body.pal-a #dropmenu button.on svg,body.pal-b #dropmenu button.on svg{stroke:#241a00}
@@ -642,11 +650,49 @@ body.dark .ithumb{border-color:#27304f;background:#1b2340}
 .fnotif .fm{font-size:11px;color:#aab4d4;margin-top:8px}
 body.dark .fcard1{background:#141b36;border-color:#27304f;border-inline-end-color:#d79f14}
 body.dark .fcard1 .ft{color:#eef1fb}
-</style>
+/* ==== aman choice card (theme-aware: explicit light + dark, no var() dependence) ==== */
+.ampNative{position:absolute !important;left:-9999px !important;top:auto !important;width:1px !important;height:1px !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;padding:0 !important;border:0 !important}
+.ampBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:12px;border:1px solid #e7e3d8;background:#fff;color:#12172b;font-size:14px;font-weight:800;text-align:right;cursor:pointer;font-family:inherit;line-height:1.5;margin:4px 0 10px;box-sizing:border-box}
+.ampBtn[disabled]{opacity:.55}
+.ampBtn .ampCar{color:#6b7080;font-size:11px;flex:0 0 auto}
+.ampBtn .ampVal{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ampBtn .ampVal.ph{color:#6b7080;font-weight:700}
+body.dark .ampBtn{background:#0f1730;color:#e9ecf7;border-color:#27304f}
+body.dark .ampBtn .ampCar,body.dark .ampBtn .ampVal.ph{color:#9aa3bf}
+.ampWrap{position:fixed;inset:0;z-index:2147483000;display:none;direction:rtl}
+.ampWrap.on{display:block}
+.ampBack{position:absolute;inset:0;background:rgba(6,10,25,.55);opacity:0;transition:opacity .18s ease}
+.ampWrap.on .ampBack{opacity:1}
+.ampCard{position:absolute;left:0;right:0;bottom:0;max-height:78vh;display:flex;flex-direction:column;background:#fff;color:#12172b;border-top-left-radius:20px;border-top-right-radius:20px;border-top:3px solid #d79f14;box-shadow:0 -18px 40px rgba(0,0,0,.35);transform:translateY(102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+body.dark .ampCard{background:#141b36;color:#e9ecf7}
+.ampWrap.on .ampCard{transform:translateY(0)}
+.ampHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid #e7e3d8}
+body.dark .ampHead{border-bottom-color:#27304f}
+.ampTitle{font-size:14px;font-weight:900;color:#b8860b}
+body.dark .ampTitle{color:#f0c14b}
+.ampX{width:30px;height:30px;border-radius:9px;border:1px solid #e7e3d8;background:transparent;color:#12172b;font-size:15px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit}
+body.dark .ampX{color:#e9ecf7;border-color:#27304f}
+.ampList{overflow:auto;padding:8px 10px 16px;-webkit-overflow-scrolling:touch}
+.ampOpt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 12px;margin:4px 0;border-radius:12px;border:1px solid transparent;background:#f4f2ec;color:#12172b;font-size:13.5px;font-weight:700;text-align:right;cursor:pointer;font-family:inherit}
+body.dark .ampOpt{background:#18233d;color:#dbe6f5}
+.ampOpt.sel{border-color:#d79f14;background:#fbf3dd}
+body.dark .ampOpt.sel{border-color:#d79f14;background:#22314f;color:#fff}
+.ampOpt .ampTic{color:#16a34a;font-weight:900;font-size:15px;flex:0 0 auto;opacity:0}
+body.dark .ampOpt .ampTic{color:#4ade80}
+.ampOpt.sel .ampTic{opacity:1}
+.ampG{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;border-bottom:1px solid #e7e3d8;margin-bottom:4px}
+body.dark .ampG{border-bottom-color:#27304f}
+.ampG input{flex:1;margin:0;padding:9px 11px;border-radius:10px;font-size:13px;background:#fff;color:#12172b;border:1px solid #e7e3d8}
+body.dark .ampG input{background:#0f1730;color:#e9ecf7;border-color:#27304f}
+.ampHd{padding:10px 6px 2px;font-size:11.5px;font-weight:900;color:#6b7080}
+body.dark .ampHd{color:#9aa3bf}
+@media (prefers-reduced-motion: reduce){.ampCard,.ampBack{transition:none}}
+
+.scT table{min-width:0}.scT table th,.scT table td{white-space:normal;word-break:break-word;padding:6px 4px}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1210Z-live">
+<meta name="aman-build" content="20261214T1340Z-live">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -671,7 +717,7 @@ function amFatalRecover(){ try{ window.__AMFATAL=0;
   var m=document.querySelector('#app main');
   if(!m || /حصل خطأ غير متوقع/.test(m.textContent||'')){ location.reload(); }
 }catch(e){ location.reload(); } }
-function amErrSend(msg){ return; /* سجل الأخطاء على الستيج بس — مش منزّل لايف */ try{ var t='';
+function amErrSend(msg){ try{ var t='';
   try{ t=(typeof tok==='string'&&tok)?tok:(localStorage.getItem('aman_tok')||sessionStorage.getItem('aman_tok')||''); }catch(e){}
   if(!t) return;
   var v=''; try{ v=(typeof view==='string')?view:''; }catch(e){}
@@ -688,7 +734,7 @@ function screenBeacon(){ try{
   _AMLB={v:v,t:Date.now()};
   api('aman_crm_screen',{p_token:t,p_view:v,p_build:((document.querySelector('meta[name=aman-build]')||{}).content||'')}).catch(function(){});
 }catch(e){} }
-
+try{ setInterval(function(){ try{ if(document.visibilityState==='visible') screenBeacon(); }catch(e){} },60000); }catch(e){}
 </script>
 <div id="app"></div>
 <script>
@@ -1217,11 +1263,16 @@ function salesCardPage(r){
       '<span><b>'+num(c.accounts||0)+'</b> ليهم حساب في التطبيق</span>'+
       '<span><b>'+num(c.conv_messages||0)+'</b> رسالة محادثة</span>'+
       '<span><b>'+num(c.follow_done||0)+'</b> متابعة مسجلة</span>'+'<span onclick="leadsByOpen('+c.id+',\''+String(c.name||'').replace(/[^\w\s\u0600-\u06FF]/g,'')+'\')" style="cursor:pointer;text-decoration:underline"><b>'+num(c.leads_total||0)+'</b> ليد في الوارد ›</span>'+'<span><b>'+num(c.leads_unfollowed||0)+'</b> ليد من غير متابعة</span></div>'+
-    (cl.length?'<div class="tw"><table><tr><th>العميل</th><th>التليفون</th><th>حساب في التطبيق</th><th>حالة المتابعة</th></tr>'+
-      cl.map(function(x){return '<tr><td>'+e(x.name||'')+'</td><td>'+e(x.phone||'')+'</td><td>'+(x.has_account?'أيوه':'لأ')+'</td><td>'+st(x)+'</td></tr>';}).join('')+'</table></div>'
+    (cl.length?'<div class="tw scT"><table style="font-size:11px;table-layout:fixed;width:100%;min-width:0"><colgroup><col style="width:29%"><col style="width:25%"><col style="width:16%"><col style="width:15%"><col style="width:15%"></colgroup><tr><th>العميل</th><th>التليفون</th><th>الحالة / الجدية</th><th>المشروع</th><th>التواصل</th></tr>'+
+      cl.map(function(x){return '<tr onclick="scClientOpen('+x.id+')" style="cursor:pointer">'
+        +'<td><b>'+e(x.name||'')+' ›</b>'+(x.has_account?'<div class="muted" style="font-size:10px">ليه حساب</div>':'')+'</td>'
+        +'<td style="font-size:11px">'+e(x.phone||'—')+'</td>'
+        +'<td style="font-size:11px">'+e(CSTLAB[x.status]||x.status||'—')+(x.seriousness?'<div class="muted">'+e(LEVEL[x.seriousness]||x.seriousness)+'</div>':'')+'</td>'
+        +'<td style="font-size:11px">'+e(x.project||'—')+(x.unit?' · '+e(String(x.unit)):'')+'</td>'
+        +'<td style="font-size:11px"><b>'+num(x.contacts||0)+'</b>'+(x.last_contact?'<div class="muted" style="font-size:10px">'+e(String(x.last_contact).slice(5))+'</div>':'<div class="muted" style="font-size:10px">مفيش</div>')+'</td></tr>';}).join('')+'</table></div>'
       :'<div class="muted">مفيش عملاء مسجلين على السيلز ده.</div>')+
     (c.test_clients?'<div class="muted" style="margin-top:6px">وفيه '+num(c.test_clients)+' عميل تجريبي مستبعد من الأرقام فوق.</div>':'')+
-    '<div class="muted" style="margin-top:8px">القراءة بس — مفيش أي دخول على حساب السيلز.</div></div>'
+    '<div class="muted" style="margin-top:8px">كل عميل ليه زرار «فتح ›»: بتشوف بياناته وسجل تواصله، وبتعدّل من عندك — وكل تعديل بيتسجل باسمك ووقته. مفيش أي دخول على حساب السيلز.</div></div>'
   +'<div class="card"><b>ملف إكسل — '+e(c.name||'')+'</b>'
   +'<div class="muted" style="margin:6px 0">تصدير كل عملاء السيلز ده في شيت إكسل، أو رفع شيت يضيف عملاء عليه. المكرر بالتليفون بيترفض وبيتحفظ في تقرير «مرفوض — مكرر» باسم صاحب الرقم.</div>'
   +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="ok sm" onclick="clientsExport('+c.id+')">تصدير عملاء '+e(c.name||'')+' (إكسل)</button>'
@@ -1233,6 +1284,59 @@ function salesCardPage(r){
   +(CIMP?'<div class="note" style="margin-top:8px">آخر رفع: اتضاف '+num(CIMP.added||0)+' · اترفض '+num(CIMP.rejected||0)+' من '+num(CIMP.total||0)+' صف'
      +((CIMP.rejected_rows&&CIMP.rejected_rows.length)?'<div class="t">'+CIMP.rejected_rows.slice(0,5).map(function(x){return e(x.name||'')+' · '+e(x.phone||'')+' — '+e(x.reason||'');}).join('<br>')+'</div>':'')+'</div>':'')
   +'</div>';
+}
+function scVal(k,v){
+  if(v==null||v==='') return '—';
+  if(k==='الحالة') return CSTLAB[v]||v;
+  if(k==='الجدية') return LEVEL[v]||v;
+  if(k==='المشروع'){ const p=(D.projects||[]).filter(function(x){return String(x.id)===String(v);})[0]; return p?p.name:v; }
+  return String(v);
+}
+let SCC=null;
+async function scClientOpen(cid){
+  SCC={cid:cid,loading:true,f:null,err:null}; view='scclient'; render();
+  try{ const f=await api('aman_crm_client_follow',{p_token:tok,p_client_id:cid}); SCC={cid:cid,loading:false,f:f,err:null}; }
+  catch(e){ SCC={cid:cid,loading:false,f:null,err:e.message}; }
+  render();
+}
+function scClientPage(r){
+  const back='<div class="card"><button class="alt sm" onclick="go(\'salescard\')">رجوع لكارت السيلز</button></div>';
+  if(!SCC||SCC.loading) return back+'<div class="card muted">بيحمّل بيانات العميل…</div>';
+  if(SCC.err) return back+'<div class="card"><b>بيانات العميل</b><div class="note">'+e(SCC.err)+'</div></div>';
+  const c=(D.clients||[]).filter(function(x){return String(x.id)===String(SCC.cid);})[0];
+  if(!c) return back+'<div class="card muted">العميل مش موجود في القائمة.</div>';
+  const f=SCC.f||{}, log=f.log||[], edits=f.edits||[];
+  const ownerName=c.owner||'—';
+  CDB_EDIT_ID=c.id;
+  return back
+   +'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+     +'<b>'+e(c.name||'')+'</b><span class="tag n">عميل: '+e(ownerName)+'</span></div>'
+     +'<div class="note" style="margin:6px 0">بتعدّل على عميل السيلز <b>'+e(ownerName)+'</b> — أي تعديل بيتسجل باسمك ووقته، والسيلز بيشوفه في سجل عميله.</div>'
+     +'<div class="row" style="gap:14px;flex-wrap:wrap;margin:8px 0">'
+       +'<span>التليفون: <b>'+e(c.phone||'—')+'</b></span>'
+       +(c.whatsapp?'<span>واتساب: <b>'+e('+'+c.whatsapp)+'</b></span>':'')
+       +'<span>الحالة: <b>'+e(CSTLAB[c.status]||c.status||'—')+'</b></span>'
+       +'<span>الجدية: <b>'+e(LEVEL[c.seriousness]||'—')+'</b></span>'
+       +'<span>المشروع: <b>'+e(c.project||'—')+'</b></span>'
+       +(c.unit_no?'<span>الوحدة: <b>'+e(String(c.unit_no))+'</b></span>':'')
+     +'</div>'
+     +(c.request_note?'<div class="muted">عايز: '+e(c.request_note)+'</div>':'')
+     +'<div class="row" style="gap:6px;margin-top:8px"><button class="sm" onclick="followOpen('+c.id+')">تسجيل تواصل جديد</button></div>'
+   +'</div>'
+   +'<div class="card"><b>سجل التواصل ('+num(f.count||0)+' مرة)</b>'
+     +(log.length?log.map(function(x){return '<div style="padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)">'
+        +'<div><b>'+e(x.at)+'</b>'+(x.channel?' · <span class="tag n">'+e(x.channel)+'</span>':'')+'<span class="muted"> · '+e(x.by||'')+'</span></div>'
+        +(x.note?'<div>'+e(x.note)+'</div>':'')
+        +(x.interest?'<div class="muted">اهتمام: '+e(x.interest)+'</div>':'')+'</div>';}).join('')
+       :'<div class="muted">لسه مفيش تواصل مسجل.</div>')
+   +'</div>'
+   +(edits.length?'<div class="card"><b>تعديلات على بيانات العميل ('+num(edits.length)+')</b>'
+     +edits.slice(0,12).map(function(x){
+        const ks=Object.keys(x.changes||{}).map(function(k){const v=(x.changes||{})[k]||[];return e(k)+': '+e(scVal(k,v[0]))+' ← '+e(scVal(k,v[1]));});
+        return '<div style="padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)"><div><b>'+e(x.at)+'</b> · '+e(x.by||'')
+          +((x.by_role&&x.by_role!=='sales')?' <span class="tag">إدارة</span>':'')+'</div><div class="muted" style="font-size:12px">'+ks.join('<br>')+'</div></div>';}).join('')
+     +'</div>':'')
+   +'<div class="card">'+cdbEditCard(true)+'</div>';
 }
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
@@ -2907,7 +3011,7 @@ function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
 }
-function cdbEditCard(){
+function cdbEditCard(hideOwner){
   if(!CDB_EDIT_ID) return '';
   const c=(D.clients||[]).filter(x=>String(x.id)===String(CDB_EDIT_ID))[0];
   if(!c){ CDB_EDIT_ID=null; return ''; }
@@ -2929,7 +3033,7 @@ function cdbEditCard(){
     +'<label>المشروع</label><select id="ce_proj" onchange="document.getElementById(\'ce_unit\').innerHTML=cdbUnitOpts(this.value,\'\')"><option value="">— بدون —</option>'+projSelectOpts(c.project_id)+'</select>'
     +'<label>الوحدة</label><select id="ce_unit">'+cdbUnitOpts(c.project_id,c.unit_id)+'</select>'
     +'<label>ملاحظات</label><textarea id="ce_note" rows="2">'+e(c.request_note||'')+'</textarea>'
-    +(canOwner?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
+    +((canOwner&&!hideOwner)?'<label>السيلز المسؤول</label><select id="ce_owner"><option value="">— بدون تغيير —</option>'+sales.map(u=>'<option value="'+u.id+'" '+(String(c.owner_id)===String(u.id)?'selected':'')+'>'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<div class="row" style="margin-top:10px;gap:8px"><button class="ok" onclick="cdbSave('+c.id+')">حفظ التعديل</button><button class="alt" onclick="cdbEditCancel()">إلغاء</button></div></div>';
 }
 async function cdbSave(id){
@@ -2944,7 +3048,7 @@ async function cdbSave(id){
       p_status:val('ce_status')||null,p_seriousness:val('ce_ser')||null,
       p_project_id:Number(val('ce_proj'))||null,p_unit_id:Number(val('ce_unit'))||null,
       p_request_note:val('ce_note')||null,p_owner_id:ownerSel&&ownerSel.value?Number(ownerSel.value):null});
-    if(res&&res.ok){ CDB_EDIT_ID=null; flash((res.note==='مفيش تغيير')?'مفيش تغيير اتحفظ':'تم حفظ التعديل'); await refresh(); render(); }
+    if(res&&res.ok){ const wasSC=(view==='scclient'); CDB_EDIT_ID=null; flash((res.note==='مفيش تغيير')?'مفيش تغيير اتحفظ':'تم حفظ التعديل'); await refresh(); if(wasSC&&SCC&&SCC.cid){ await scClientOpen(SCC.cid); return; } render(); }
   }catch(e){ flash(e.message||'مقدرتش أحفظ التعديل',true); }
 }
 function cdbFit(){
@@ -3028,11 +3132,15 @@ async function followOpen(id){
   amModal(followHtml());
 }
 function followHtml(){
-  const f=FOLLOW||{}, c=f.client||{}, log=f.log||[];
+  const f=FOLLOW||{}, c=f.client||{}, log=f.log||[], eds=f.edits||[];
   return `<h3>سجل متابعة — ${e(c.name||'')}</h3>
     <div class="muted" style="margin-bottom:6px">${e(c.phone||'')} · عدد مرات التواصل: <b>${num(f.count||0)}</b>${c.seriousness?(' · '+(c.seriousness==='serious'?'جاد':'غير جاد')):''}${c.interest?(' · اهتمامه: '+e(c.interest)):''}</div>
     ${c.owns?`<div class="muted">عنده: ${e(c.owns)}</div>`:''}
     ${c.needs?`<div class="muted">محتاج: ${e(c.needs)}</div>`:''}
+    ${eds.length?`<div style="margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(215,159,20,.12)">
+      <b>حد عدّل على بيانات العميل ده</b>
+      ${eds.slice(0,5).map(function(x){const ks=Object.keys(x.changes||{});return `<div class="muted" style="font-size:12px">${e(x.at)} · ${e(x.by||'')}${(x.by_role&&x.by_role!=='sales')?' (إدارة)':''} · ${ks.map(k=>e(k)).join('، ')}</div>`;}).join('')}
+    </div>`:''}
     <div style="max-height:240px;overflow:auto;margin:8px 0;border-top:1px solid rgba(0,0,0,.08)">
       ${log.length?log.map(function(x){return `<div style="padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)">
         <div><b>${e(x.at)}</b>${x.channel?` · <span class="tag n">${e(x.channel)}</span>`:''}<span class="muted"> · ${e(x.by||'')}</span></div>
@@ -3544,6 +3652,7 @@ function body(){
   }
   if(view==='clientsdb'){ if(!CDB_OK){ cdbLoad(); return m+'<div class="card muted">بيحمّل قايمة العملاء…</div>'; } return m+clientsDbPage(r); }
   if(view==='salescard') return m+salesCardPage(r);
+  if(view==='scclient') return m+scClientPage(r);
   if(view==='leadsby') return m+leadsByPage(r);
   if(view==='leadthread') return m+leadPage(r);
   if(view==='team') return m+teamPage(r);
@@ -4249,7 +4358,7 @@ function remWatch(){
     }catch(e){}
   },60000);
 }
-function render(){ try{ amSaveScreen(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
+function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
   try{ if(PV&&PV.on){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
   const app=$('#app'); if(!app) return;
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
@@ -5321,6 +5430,202 @@ async function clientsImport(salesId, inp){
   if(inp) inp.value='';
   render();
 }
+
+</script>
+<script>
+/* aman choice card: every <select> opens the approved choice card.
+   Same select, same value, same change event - only the look changes. */
+(function () {
+  if (window.__amPicker) return;
+  window.__amPicker = 1;
+
+  var wrap, list, titleEl, optsBox = null, searchInput = null, curSel = null, lastFocus = null;
+
+  function build() {
+    if (wrap) return;
+    wrap = document.createElement('div');
+    wrap.className = 'ampWrap';
+    wrap.innerHTML = '<div class="ampBack"></div>' +
+      '<div class="ampCard" role="dialog" aria-modal="true">' +
+      '<div class="ampHead"><div class="ampTitle"></div>' +
+      '<button type="button" class="ampX" aria-label="إغلاق">✕</button></div>' +
+      '<div class="ampList"></div></div>';
+    document.body.appendChild(wrap);
+    list = wrap.querySelector('.ampList');
+    titleEl = wrap.querySelector('.ampTitle');
+    wrap.querySelector('.ampBack').addEventListener('click', close);
+    wrap.querySelector('.ampX').addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
+  function close() {
+    if (!wrap) return;
+    wrap.classList.remove('on');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { } }
+    curSel = null; searchInput = null; optsBox = null;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function labelOf(sel) {
+    var o = sel.options[sel.selectedIndex];
+    return o ? (o.textContent || '').trim() : '';
+  }
+
+  function titleOf(sel, btn) {
+    var t = (btn && btn.getAttribute('data-amp-title')) || sel.getAttribute('data-amp-title');
+    if (t) return t;
+    var p = sel.previousElementSibling, n = 0;
+    while (p && n < 3) {
+      if (p.tagName === 'LABEL' && (p.textContent || '').trim()) return p.textContent.trim();
+      p = p.previousElementSibling; n++;
+    }
+    var par = sel.parentNode;
+    if (par && par.querySelector) {
+      var l = par.querySelector('label');
+      if (l && (l.textContent || '').trim()) return l.textContent.trim();
+    }
+    return 'اختار';
+  }
+
+  function render() {
+    if (!curSel || !optsBox) return;
+    var sel = curSel, cur = sel.value, q = searchInput ? searchInput.value.trim() : '';
+    var html = '', groups = sel.querySelectorAll('optgroup'), items = [], shown = 0;
+    if (groups.length) {
+      [].forEach.call(groups, function (g) {
+        items.push({ head: (g.label || '').trim() });
+        [].forEach.call(g.querySelectorAll('option'), function (o) { items.push({ o: o }); });
+      });
+    } else {
+      [].forEach.call(sel.options, function (o) { items.push({ o: o }); });
+    }
+    items.forEach(function (it) {
+      if (it.head) { html += '<div class="ampHd">' + esc(it.head) + '</div>'; return; }
+      var o = it.o;
+      if (o.disabled) return;
+      var t = (o.textContent || '').trim();
+      if (q && t.indexOf(q) < 0) return;
+      shown++;
+      html += '<button type="button" class="ampOpt' + (o.value === cur ? ' sel' : '') + '" data-v="' + esc(o.value) + '">' +
+        '<span>' + esc(t) + '</span><span class="ampTic">✓</span></button>';
+    });
+    if (!shown) html += '<div style="padding:22px 10px;text-align:center;font-size:12.5px;color:var(--mut);line-height:1.9">مفيش اختيارات مطابقة</div>';
+    optsBox.innerHTML = html;
+    [].forEach.call(optsBox.querySelectorAll('.ampOpt'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-v');
+        if (curSel && curSel.value !== v) {
+          curSel.value = v;
+          try { curSel.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+          try { curSel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e2) { }
+        }
+        if (curSel) sync(curSel);
+        close();
+      });
+    });
+  }
+
+  function open(sel, btn) {
+    build();
+    curSel = sel; lastFocus = btn;
+    titleEl.textContent = titleOf(sel, btn);
+    list.innerHTML = '';
+    list.scrollTop = 0;
+    searchInput = null;
+    var opts = [].filter.call(sel.options, function (o) { return !o.disabled; });
+    if (opts.length > 12) {
+      var g = document.createElement('div');
+      g.className = 'ampG';
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.placeholder = 'دور على الاختيار…';
+      g.appendChild(inp); list.appendChild(g);
+      searchInput = inp;
+      inp.addEventListener('input', render);
+    }
+    optsBox = document.createElement('div');
+    list.appendChild(optsBox);
+    render();
+    wrap.classList.add('on');
+    var selEl = optsBox.querySelector('.ampOpt.sel');
+    if (selEl) setTimeout(function () { try { selEl.scrollIntoView({ block: 'center' }); } catch (e) { } }, 40);
+  }
+
+  function sync(sel) {
+    var btn = sel.__ampBtn;
+    if (!btn) return;
+    var v = btn.querySelector('.ampVal');
+    var t = labelOf(sel);
+    v.textContent = t || 'اختار';
+    if (t) v.classList.remove('ph'); else v.classList.add('ph');
+  }
+
+  function enhance(sel) {
+    if (!sel || sel.__ampDone) return;
+    if (sel.hasAttribute('data-amp-off')) return;
+    if (sel.multiple || sel.size > 1) return;
+    sel.__ampDone = 1;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ampBtn';
+    btn.innerHTML = '<span class="ampVal"></span><span class="ampCar">▾</span>';
+    var st = sel.style || {};
+    ['flex', 'minWidth', 'maxWidth', 'width', 'height', 'margin', 'marginTop', 'marginBottom'].forEach(function (k) {
+      if (st[k]) { try { btn.style[k] = st[k]; } catch (e) { } }
+    });
+    if (sel.disabled) btn.disabled = true;
+    sel.classList.add('ampNative');
+    sel.parentNode.insertBefore(btn, sel.nextSibling);
+    sel.__ampBtn = btn;
+    sync(sel);
+    btn.addEventListener('click', function () { open(sel, btn); });
+    sel.addEventListener('change', function () { sync(sel); });
+  }
+
+  function scan(root) {
+    var r = root || document;
+    if (!r.querySelectorAll) return;
+    [].forEach.call(r.querySelectorAll('select'), enhance);
+  }
+
+  function syncBtn(sel) {
+    var btn = sel.__ampBtn; if (!btn) return;
+    var cs = window.getComputedStyle(sel);
+    var hidden = cs.display === 'none' || cs.visibility === 'hidden' || sel.offsetParent === null;
+    btn.style.display = hidden ? 'none' : '';
+    if (hidden) return;
+    var o = sel.options[sel.selectedIndex];
+    var t = o ? (o.textContent || '').trim() : '';
+    var v = btn.querySelector('.ampVal');
+    if (v && v.textContent !== t) { v.textContent = t; if (t) v.classList.remove('ph'); }
+    if (btn.disabled !== !!sel.disabled) btn.disabled = !!sel.disabled;
+  }
+
+  function boot() {
+    scan(document);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type !== 'childList') continue;
+        [].forEach.call(m.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'SELECT') enhance(n);
+          else if (n.querySelectorAll) scan(n);
+        });
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    try { setInterval(function () { var all = document.querySelectorAll('select'); for (var i = 0; i < all.length; i++) if (all[i].__ampBtn) syncBtn(all[i]); }, 500); } catch (e) { }
+  }
+
+  window.amPickerScan = scan;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
 
 </script>
 </body>
