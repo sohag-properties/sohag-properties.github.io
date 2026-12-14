@@ -186,7 +186,7 @@
     else { no.push('في منطقة تانية: '+p.location); }
     // ٣) الميزانية — ٢٥
     var price=p.totalPrice||0;
-    if (price && price<=q.bud){ s+=25; why.push('السعر أقل من ميزانيتك بـ '+fmtMoney(q.bud-price)); }
+    if (price && price<=q.bud){ s+=25; why.push(price===q.bud?'السعر في حدود ميزانيتك بالظبط':'السعر أقل من ميزانيتك بـ '+fmtMoney(q.bud-price)); }
     else if (price && price<=q.bud*1.15){ s+=12; why.push('السعر أعلى من ميزانيتك بـ '+fmtMoney(price-q.bud)); }
     else if (price){ no.push('السعر أعلى من ميزانيتك بـ '+fmtMoney(price-q.bud)); }
     // ٤) المساحة — ١٠
@@ -202,6 +202,7 @@
     if (isMainStreet(p)) why.push('على شارع رئيسي');
     return {p:p, s:Math.max(0,Math.min(100,Math.round(s))), why:why, no:no};
   }
+  function okBud(x,q){ return !x.p.totalPrice || x.p.totalPrice<=q.bud*1.15; }
   function match(q){
     return ALL.map(function(p){ return score(p,q); }).sort(function(a,b){ return b.s-a.s; });
   }
@@ -240,7 +241,7 @@
   };}
   function render(){
     var qq=q(); var all=match(qq);
-    var good=all.filter(function(x){ return x.s>=70; });
+    var good=all.filter(function(x){ return x.s>=70 && okBud(x,qq); });
     document.getElementById('sum').innerHTML=
       'بتدور على <b>'+TYPE_LABEL[qq.type]+'</b> في <b>'+(qq.zone==='__any'?'أي منطقة':qq.zone)+'</b> '+
       'بميزانية <b>'+fmtMoney(qq.bud)+'</b> '+(qq.pay==='inst'?'<b>بالتقسيط</b>':'<b>كاش</b>');
@@ -261,13 +262,13 @@
         var above = ALL.filter(function(p){ return p.category===qq.type && (qq.zone==='__any'||!qq.zone||p.location===qq.zone) && p.totalPrice>qq.bud; });
         if (above.length){
           var cheapest=Math.min.apply(null, above.map(function(p){return p.totalPrice;}));
-          var t2=match({type:qq.type,zone:qq.zone,bud:cheapest,pay:qq.pay}).filter(function(x){return x.s>=70;});
+          var t2=match({type:qq.type,zone:qq.zone,bud:cheapest,pay:qq.pay}).filter(function(x){return x.s>=70&&okBud(x,{bud:cheapest});});
           h.push('لو زوّدت الميزانية <b>'+fmtMoney(cheapest-qq.bud)+'</b> (لحد '+fmtMoney(cheapest)+') هتلاقي <b>'+t2.length+' وحدة</b> فوق ٧٠٪.');
         }
       }
       // ٣) توسيع المنطقة
       if (qq.zone && qq.zone!=='__any'){
-        var t3=match({type:qq.type,zone:'__any',bud:qq.bud,pay:qq.pay}).filter(function(x){return x.s>=70;});
+        var t3=match({type:qq.type,zone:'__any',bud:qq.bud,pay:qq.pay}).filter(function(x){return x.s>=70&&okBud(x,qq);});
         if (t3.length>good.length) h.push('لو وسّعت لـ<b>أي منطقة</b> فيه <b>'+t3.length+' وحدة</b> فوق ٧٠٪ بدل '+good.length+'.');
       }
       // ٤) نوع تاني
