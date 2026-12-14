@@ -438,6 +438,10 @@ body.dark .dept{background:#141b36}
 body.dark .dept .ic{background:rgba(255,255,255,.07);color:var(--gold2)}
 body.dark .dept b{color:#eef1fb}
 body.dark .sect-h b{color:#eef1fb}
+/* شبكة الأقسام: نفس العرض والارتفاع والمسافات في كل الشاشات، ومفيش كارت شارد */
+.toolbar.secpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));grid-auto-rows:1fr;gap:8px;align-items:stretch}
+.toolbar.secpick button{width:100%;height:100%;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.3;padding:10px 8px;white-space:normal}
+@media(max-width:560px){.toolbar.secpick{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){.depts{grid-template-columns:repeat(2,1fr)}.dept{min-height:98px;padding:12px 8px}.dept b{font-size:12px}}
 #dropmenu button{min-height:56px;height:auto;padding:6px 3px}
 #dropmenu button .lb{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
@@ -642,7 +646,7 @@ body.dark .fcard1 .ft{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1055Z-stage-forsa7">
+<meta name="aman-build" content="20261214T1125Z-stage-forsa8">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -661,6 +665,8 @@ const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 const num=n=>{const v=Number(ar2en(n==null?0:n));return isNaN(v)?'0':v.toLocaleString('en-US',{maximumFractionDigits:2});};
 const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const cur=n=>num(n)+' ج.م';
+/* صور المشروعات محفوظة نسبة لجذر الموقع (co/...) — والصفحة على الستيج في مجلد فرعي فنظبط المسار */
+function imgFix(u){ try{ var s2=String(u==null?'':u).trim(); if(!s2) return ''; if(/^(https?:|data:|blob:|\/)/i.test(s2)) return s2; if(/^co\//i.test(s2)) return '../'+s2; return s2; }catch(err){ return u; } }
 function waNum(raw){
   const value=String(raw??'').trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<='٩'?0x660:0x6f0)));
   if(!value||!/^\+?[0-9 ()\u00a0\u202f.\-]+$/.test(value)) return '';
@@ -1669,11 +1675,11 @@ function publicPage(){
      </div>
    </div></div>
    ${(()=>{ const secs=psecs; const cur=PSECPUB||(secs[0]&&secs[0].key);
-     return `<div class="toolbar" style="margin-bottom:6px">${secs.map(sc=>`<button class="${cur===sc.key?'':'alt'}" onclick="PSECPUB='${sc.key}';RSFORM=false;render()">${e(sc.name)}</button>`).join('')}
+     return `<div class="toolbar secpick" style="margin-bottom:6px">${secs.map(sc=>`<button class="${cur===sc.key?'':'alt'}" onclick="PSECPUB='${sc.key}';RSFORM=false;render()">${e(sc.name)}</button>`).join('')}
        <button class="${cur==='__resell'?'':'alt'}" onclick="PSECPUB='__resell';RSFORM=false;render()">ريسيل</button></div>`; })()}
    <div class="sec-h"><h2>${(()=>{const secs=psecs;const cur=PSECPUB||(secs[0]&&secs[0].key);const f=pr.filter(x=>!cur||x.section===cur);return secs.length>1?e((secs.find(s=>s.key===cur)||{}).name||'مشروعاتنا'):'مشروعاتنا';})()}</h2><span>${(String(PSECPUB||(psecs[0]||{}).key)==='forsa')?(num(((p.opps||[]).filter(function(o){return String(o.kind)==='forsa';})).length)+' فرصة'):(num(pr.filter(x=>{const cur=PSECPUB||(psecs[0]||{}).key;return !cur||x.section===cur;}).length)+' مشروع')} · منذ ${e(p.since||'2015')}</span></div>
    <div class="grid">${(String(PSECPUB||(psecs[0]||{}).key)==='forsa')?((p.opps||[]).filter(function(o){return String(o.kind)==='forsa';}).map(function(o){return forsaCard(o,false);}).join('')||'<div class="card muted">مفيش فرص استثمارية معلنة دلوقتي</div>'):(pr.filter(x=>{const cur=PSECPUB||(psecs[0]||{}).key;return !cur||x.section===cur;}).map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
-     <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
+     <div class="ph">${x.photo?`<img src="${e(imgFix(x.photo))}" alt="${e(x.name)}" loading="lazy">`:''}
        <span class="st ${Number(x.units)>0?'':'gone'}">${e(({available:'متاح',sold:'مباع',coming:'قريباً',soon:'قريباً',reserved:'محجوز'})[String(x.status||'').toLowerCase()]||x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
      <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
        <p>${e(x.descr||'')}</p>
@@ -1767,7 +1773,7 @@ function pubProjPage(){
   const addr=d.location||'';
   const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d.name||'')+' '+addr):'';
   return `<div class="toolbar"><button class="alt" onclick="go('public')">رجوع للمشروعات</button></div>
-   <div class="card" style="padding:10px">${d.photo?`<img class="hero-img" src="${e(d.photo)}" alt="${e(d.name)}" loading="lazy">`:''}
+   <div class="card" style="padding:10px">${d.photo?`<img class="hero-img" src="${e(imgFix(d.photo))}" alt="${e(d.name)}" loading="lazy">`:''}
      <h2 style="margin:10px 0 4px;color:var(--navy)">${e(d.name)}</h2>
      <div class="muted">${e(d.status||'')}${addr?' · '+e(addr):''}</div>
      <p style="margin:8px 0 0">${e(d.descr||'')}</p>${adShare('project',d.id,d.name)}
@@ -1776,10 +1782,10 @@ function pubProjPage(){
    ${payTerms(d)}
    ${projectPhotoGallery(d.photos)}
    ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
-   ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(planImg)}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
+   ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(imgFix(planImg))}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
    <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
-      ${(x.img||d.photo)?`<img class="uimg" src="${e(x.img||d.photo)}" alt="${e((d.name||'')+(x.no?' · وحدة '+x.no:''))}" loading="lazy">`:''}
+      ${(x.img||d.photo)?`<img class="uimg" src="${e(imgFix(x.img||d.photo))}" alt="${e((d.name||'')+(x.no?' · وحدة '+x.no:''))}" loading="lazy">`:''}
       <div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]||''}</span></div>
       <div class="meta"><b>النشاط:</b> ${e(TYP[x.type]||x.type||'غير محدد')}${x.area?`<br><b>المساحة:</b> ${num(x.area)} م²`:''}${x.pay_type?`<br><b>نظام الدفع:</b> ${x.pay_type==='install'?('تقسيط'+(x.years?' '+num(x.years)+' سنين':'')):'كاش'}`:''}</div>${x.status==='available'?(adUnitShare(d.id,x.no)+unitBookBtn(d,x,TYP)):''}</div>`).join('')||'<div class="muted">لا توجد وحدات</div>'}</div></div>
    <div class="card"><b>اللوكيشن</b><div class="locrow" style="margin-top:6px"><span class="muted">${e(addr||'مش متسجل')}</span>
@@ -2671,7 +2677,7 @@ function projExtras(pr,all,seeP){
   }).join('');
   const addr=pr.location||'';
   const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((pr.name||'')+' '+addr):'';
-  return `${hero?`<div class="card" style="padding:10px"><img class="hero-img" src="${e(hero)}" alt="${e(pr.name||'')}" loading="lazy"><div class="muted" style="margin-top:8px">${e(pr.descr||'')}</div></div>`:''}
+  return `${hero?`<div class="card" style="padding:10px"><img class="hero-img" src="${e(imgFix(hero))}" alt="${e(pr.name||'')}" loading="lazy"><div class="muted" style="margin-top:8px">${e(pr.descr||'')}</div></div>`:''}
    ${pr.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(pr.video)}"></video></div>`:''}
    ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div>
@@ -3313,7 +3319,7 @@ function body(){
     const skey=PSEC||(secs[0]&&secs[0].key)||null;
     const us=(U&&U.units)||[];
     const shown=(D.projects||[]).filter(x=>!skey||x.section===skey);
-    const secTabs=secsAll.length>1?`<div class="toolbar" style="margin-bottom:12px">${secsAll.map(sc=>String(sc.key)==='forsa'?`<button class="alt" onclick="go('opps')">${e(sc.name)}</button>`:`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
+    const secTabs=secsAll.length>1?`<div class="toolbar secpick" style="margin-bottom:12px">${secsAll.map(sc=>String(sc.key)==='forsa'?`<button class="alt" onclick="go('opps')">${e(sc.name)}</button>`:`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
     return m+`<div class="toolbar" style="margin-bottom:10px"><button class="alt sm" onclick="go('public')">معاينة الصفحة العامة (زي ما العميل بيشوفها)</button></div>`+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
       <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
@@ -3324,7 +3330,7 @@ function body(){
         const av=uu.filter(z=>z.status==='available').length, rs=uu.filter(z=>z.status==='reserved').length,
               sd=uu.filter(z=>z.status==='sold').length, na=uu.filter(z=>z.status==='unavailable').length;
         return `<article class="pcard click" onclick="openProject(${x.id})">
-          <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
+          <div class="ph">${x.photo?`<img src="${e(imgFix(x.photo))}" alt="${e(x.name)}" loading="lazy">`:''}
             <span class="st">${num(uu.length)} وحدة</span></div>
           <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
             <p>${e(x.descr||'')}</p>
