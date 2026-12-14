@@ -725,7 +725,7 @@ body.am-nfb.am-nfb-c{padding-top:var(--amnfh,36px)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1420Z-stage-ui5">
+<meta name="aman-build" content="20261214T1425Z-stage-ui6">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5696,6 +5696,8 @@ async function clientsImport(salesId, inp){
       var nav=document.querySelector('nav button.on');
       var lbl=nav?nav.innerText.trim():'';
       if(!lbl){try{var v=(typeof view!=='undefined')?view:(window.view||'');if(v) lbl=LAB[v]||v;}catch(e){}}
+      var vv='';try{vv=(typeof view!=='undefined')?view:(window.view||'');}catch(e){}
+      if(vv==='public'||vv==='login'){var st=document.querySelectorAll('.amhere');for(var q=0;q<st.length;q++){if(st[q].parentNode)st[q].parentNode.removeChild(st[q]);}return;}
       if(!lbl) return;
       var card=document.querySelector('.card'); if(!card) return;
       var host=card.parentNode; if(!host) return;
