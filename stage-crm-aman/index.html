@@ -583,7 +583,7 @@ body.dark .remrow{border-bottom-color:#27304f}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0340Z-stage-clients">
+<meta name="aman-build" content="20261214T0345Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1363,6 +1363,8 @@ function enhanceSelects(root){
     var scope=root||document;
     if(!scope.querySelectorAll) return;
     [].slice.call(scope.querySelectorAll('select:not([data-selb])')).forEach(function(sel){
+      try{
+      if(!sel.parentNode) return;
       sel.setAttribute('data-selb','1');
       var btn=document.createElement('button');
       btn.type='button'; btn.className='selbtn';
@@ -1377,6 +1379,7 @@ function enhanceSelects(root){
       sel.style.display='none';
       sel.parentNode.insertBefore(btn, sel.nextSibling);
       btn.addEventListener('click',function(){ if(!sel.disabled) openSelPicker(sel); });
+      }catch(err){}
     });
   }catch(e){}
 }
@@ -3269,7 +3272,6 @@ function notifsPage(r){
     <div id="ntpw" style="display:none"><label id="ntpl">اختار</label><select id="ntp"></select></div>
     <button onclick="sendNotif()">إرسال</button>
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
-    <div style="margin-top:8px"><button class="alt sm" onclick="askNotifPerm()">فعّل إشعارات المتصفح</button></div>
   </div>`:'';
   return compose+`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
