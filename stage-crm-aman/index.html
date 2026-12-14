@@ -580,7 +580,7 @@ body.dark .remrow{border-bottom-color:#27304f}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0330Z-stage-clients">
+<meta name="aman-build" content="20261214T0335Z-stage-clients">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3845,12 +3845,12 @@ function render(){ try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0);
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
   if(shell&&m&&app.getAttribute('data-shell')===key){
-    const html=((D&&D.me)?remBanner():'')+backBar()+body();
+    const html=((D&&D.me&&view==='dash')?remBanner():'')+backBar()+body();
     if(m.innerHTML!==html) m.innerHTML=html;
     m.className=(view==='chat'&&CHAT)?'chatfull':'';
     VCACHE[view]=html;
   } else {
-    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me)?remBanner():''}${(D&&D.me)?backBar():''}${body()}</main>`+bottomBar();
+    app.innerHTML=header()+`<main class="${view==='chat'&&CHAT?'chatfull':''}">${(D&&D.me&&view==='dash')?remBanner():''}${(D&&D.me)?backBar():''}${body()}</main>`+bottomBar();
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
@@ -4172,7 +4172,7 @@ function pubComposerPage(){if(!canOpenPublisher())return '<div class="card">لو
   <label for="pub-proj">المشروع</label><select id="pub-proj" onchange="pubSetProj(this.value)"><option value="">اختار المشروع…</option>${projOpts}</select>
   ${PUBKIT.proj?`<label for="pub-grp">النوع</label><select id="pub-grp" onchange="pubSetGrp(this.value)"><option value="">اختار التجاري أو الإداري…</option>${grpOpts}</select>`:''}
   ${(PUBKIT.grp&&PUBKIT.grp!=='__proj')?`<label for="pub-item">${PUBKIT.proj==='__other'?'العنصر':'رقم الوحدة'}</label><select id="pub-item" onchange="PUBKIT.id=this.value;render();pubRenderAd()"><option value="">اختار…</option>${unitOpts}</select>`:''}`;
- const card1=`<div class="card"><h3>لوحة النشر</h3><p class="muted">جهز صورة ونص، والمشاركة بتبدأ لما تدوس الزر.</p>${PUBKIT.error?`<p class="msg err">${e(PUBKIT.error)}</p>`:''}${PUBKIT.busy?'<p class="muted">جاري التحميل…</p>':''}${(!PUBKIT.categories||!PUBKIT.categories.length)?'<p class="muted">مفيش أقسام مسجلة في أمان.</p>':''}${steps}${(PUBKIT.proj&&PUBKIT.grp&&PUBKIT.grp!=='__proj'&&!units.length)?'<p class="muted">مفيش عناصر متاحة تحت الاختيار ده.</p>':''}<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:10px">${[1,2,3,4,5].map(i=>`<button class="${PUBKIT.template===i?'':'alt'} sm" aria-pressed="${PUBKIT.template===i}" onclick="PUBKIT.template=${i};render();pubRenderAd()">نموذج ${i}</button>`).join('')}</div></div>`;
+ const card1=`<div class="card"><h3>لوحة النشر</h3><p class="muted">جهز صورة ونص، والمشاركة بتبدأ لما تدوس الزر.</p>${PUBKIT.error?`<p class="msg err">${e(PUBKIT.error)}</p>`:''}${PUBKIT.busy?'<p class="muted">جاري التحميل…</p>':''}${(!PUBKIT.categories||!PUBKIT.categories.length)?'<p class="muted">مفيش أقسام مسجلة في أمان.</p>':''}${steps}${(PUBKIT.proj&&PUBKIT.grp&&PUBKIT.grp!=='__proj'&&!units.length)?'<p class="muted">مفيش عناصر متاحة تحت الاختيار ده.</p>':''}<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:10px">${[1,2,3,4,5].map(i=>`<button class="${PUBKIT.template===i?'':'alt'} sm" aria-pressed="${PUBKIT.template===i}" onclick="PUBKIT.template=${i};render();pubRenderAd()">قالب ${i}</button>`).join('')}</div></div>`;
  const card2=`<div class="card"><h3>معاينة الإعلان</h3><p id="pub-status" role="status">${n?'':'رقم واتساب الحساب مش بصيغة موبايل مصري سليمة.'}</p>${n?`<a class="btn alt sm" href="https://wa.me/${n}">واتساب للتواصل: <bdi>+${n}</bdi></a>`:''}<canvas id="pub-canvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:10px;margin-top:8px"></canvas><label for="pub-text">النص المصاحب</label><textarea id="pub-text" rows="6" readonly></textarea><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="${PUBKIT.mode==='image'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='image'}" onclick="pubMode('image')">صورة + نص</button><button class="${PUBKIT.mode==='text'?'':'alt'} sm" aria-pressed="${PUBKIT.mode==='text'}" onclick="pubMode('text')">نص + لينك</button></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button id="pub-share" onclick="pubShare()">مشاركة واتساب</button><button class="alt" onclick="pubCopy()">نسخ النص</button><button id="pub-export" class="alt" onclick="pubDownload()" disabled>تنزيل الصورة</button></div><p class="muted" style="margin:8px 0 0">${hint} · <button class="alt sm" onclick="pubNextVariant()">صياغة تانية</button> صياغة ${pubVariant(PUBKIT.category)+1} من ${PUB_FMT}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="alt sm" onclick="pubShareFacebook()">فيسبوك</button></div>${p&&p.kind==='opps'?'<p class="muted">الفرصة لا تظهر للزائر. رابط الإعلان هيفتح أمان.</p>':''}${p?'<p class="muted">فيسبوك يفتح مشاركة الرابط. نزّل الصورة وانسخ النص لو عايز ترفعهم بنفسك.</p>':''}</div>`;
  return card1+(p?card2:'');
 }
