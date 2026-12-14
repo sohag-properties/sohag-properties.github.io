@@ -615,7 +615,7 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0745Z-stage-staffcard">
+<meta name="aman-build" content="20261214T0800Z-stage-staffcard2">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2885,9 +2885,9 @@ function deptCard(icon,label,sub,onclick,uid){
   let chip='';
   let st=null;
   if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
-  if(st&&['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0){
-    const nm=String(st.name||label||'').trim();
-    const av=st.photo?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':e(nm?nm.charAt(0):'؟');
+  if(uid!=null&&(!st||['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0)){
+    const nm=String((st&&st.name)||label||'').trim();
+    const av=(st&&st.photo)?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':e(nm?nm.charAt(0):'؟');
     return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</span></button>';
   }
   return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
