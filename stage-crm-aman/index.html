@@ -533,10 +533,12 @@ body.dark .hubitem svg{stroke:#f0c14b}
 .hubtitle svg{width:22px;height:22px;stroke:#0b1550;fill:none;stroke-width:1.8}
 body.dark .hubtitle svg{stroke:#e9ecf7}
 .backbar{display:flex;margin:0 0 12px}
+.backbar button,.backbar button.alt{background:var(--am-primary);color:var(--am-primary-ink);border:1px solid var(--am-primary);box-shadow:var(--am-shadow-1)}
+.backbar button:hover,.backbar button.alt:hover{background:var(--am-primary-hover);border-color:var(--am-primary-hover);color:var(--am-primary-ink)}
 .backbar button{min-height:42px;padding:8px 20px;font-weight:800;background:#0b1550;color:#fff;
  border:2px solid #d79f14;border-radius:12px;box-shadow:0 4px 14px rgba(11,21,80,.28)}
 .backbar button:hover{background:#16205f}
-body.dark .backbar button{background:#d79f14;color:#241a00;border-color:#f0c14b}
+body.dark .backbar button,body.dark .backbar button.alt{background:var(--am-accent);color:var(--am-accent-ink);border-color:var(--am-accent-2)}
 
 /* ===== منتقي الاختيارات الموحد (بدل قايمة المتصفح) ===== */
 .selbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink);
@@ -821,7 +823,7 @@ body.dark{
 }
 
 /* ===== مكوّن الشريحة (chip) — ٣ حالات + hover + معطّل + خطر ===== */
-.fchip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 11px;
+.fchip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 11px;text-align:center;
   border-radius:var(--am-radius-pill);border:1px solid var(--am-line-strong);
   background:var(--am-surface-2);color:var(--am-ink);
   font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex:0 0 auto;
@@ -835,6 +837,13 @@ body.dark{
 .fchip.on:hover,.fchip[aria-pressed="true"]:hover{background:var(--am-primary-hover);border-color:var(--am-accent-2);color:var(--am-primary-ink)}
 .fchip:disabled,.fchip[disabled],.fchip.disabled{background:var(--am-disabled-bg);border:1px dashed var(--am-disabled-line);
   color:var(--am-disabled-ink);cursor:not-allowed;box-shadow:none;transform:none;opacity:.9}
+/* شبكة أقسام كارت العملاء: مربّع واحد منسّق، ٣ في السطر، كل خانة بنفس المقاس */
+.chgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.chgrid .chcell{width:100%;min-height:46px;height:100%;padding:6px 6px;border-radius:var(--am-radius-sm);
+  font-size:12.5px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word;
+  display:flex;align-items:center;justify-content:center}
+.chgrid .chcell.on{background:var(--am-primary);border:2px solid var(--am-accent);color:var(--am-primary-ink)}
+@media(max-width:360px){.chgrid{gap:5px}.chgrid .chcell{font-size:11.5px;min-height:44px}}
 .fchip.danger{background:var(--am-danger-bg);border-color:var(--am-danger-line);color:var(--am-danger-ink)}
 .fchip.danger.on,.fchip.danger[aria-pressed="true"]{background:var(--am-danger-solid);border:2px solid var(--am-danger-line);color:var(--am-danger-solid-ink)}
 .fchip.ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}
@@ -857,7 +866,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0104Z-stage-ui19">
+<meta name="aman-build" content="20261215T0105Z-stage-ui20">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3286,8 +3295,8 @@ function chGo(t){
   view='clienthub'; render();
 }
 function chTabs(){
-  return '<div class="row" style="gap:5px;flex-wrap:wrap;margin:0 0 8px">'
-    +CH_TABS.map(function(t){ return '<button type="button" class="fchip'+(CHTAB===t[0]?' on':'')+'" aria-pressed="'+(CHTAB===t[0]?'true':'false')+'" onclick="chGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')
+  return '<div class="chgrid">'
+    +CH_TABS.map(function(t){ return '<button type="button" class="fchip chcell'+(CHTAB===t[0]?' on':'')+'" aria-pressed="'+(CHTAB===t[0]?'true':'false')+'" onclick="chGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')
     +'</div>';
 }
 function clientExtPage(r){
