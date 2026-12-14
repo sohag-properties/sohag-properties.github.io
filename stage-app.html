@@ -311,6 +311,25 @@ html.add2 #hdrAddPropBtn{display:none!important}
 #hdrTrio #hdrAddTopBtn i{color:#ffffff!important;font-size:15px!important;margin-left:4px}
 html.add2 #hdrTrio #coBtn,html.add2 #hdrTrio #instTopBtn{color:#ffffff!important}
 html.add2 #hdrTrio #coBtn i,html.add2 #hdrTrio #instTopBtn i{color:#ffffff!important}
+/* v507 — تنظيم البنر العلوي في شبكة واحدة (طلب المالك ١٤ ديسمبر ٤:٥٢ ص):
+   كل كارت بنفس العرض والارتفاع، مسافات متساوية، مفيش عنصر شارد، والذهبية في مكان ثابت. */
+html.add2 #hdrGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;width:100%!important}
+html.add2 #hdrGrid>#hdrTrio{grid-column:1/-1!important;order:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important;height:auto!important}
+html.add2 #hdrGrid>#hdrTrio>*{width:auto!important;min-width:0!important;max-width:none!important;height:52px!important;border-radius:14px!important;margin:0!important}
+html.add2 #hdrGrid>#instTopBtn,html.add2 #hdrGrid>#premBtn,html.add2 #hdrGrid>#hdrSohagBtn,
+html.add2 #hdrGrid>#hdrGateBtn,html.add2 #hdrGrid>button[onclick="openDemandAlertModal()"],
+html.add2 #hdrGrid>div.relative{width:auto!important;min-width:0!important;max-width:none!important;height:52px!important;
+  border-radius:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1px!important;font-size:11px!important;line-height:1.25!important;font-weight:900!important;padding:4px 2px!important;
+  box-sizing:border-box!important;margin:0!important;text-align:center!important}
+html.add2 #hdrGrid>#premBtn{order:1!important}
+html.add2 #hdrGrid>#instTopBtn{order:2!important}
+html.add2 #hdrGrid>#hdrSohagBtn{order:3!important}
+html.add2 #hdrGrid>#hdrGateBtn{order:4!important}
+html.add2 #hdrGrid>button[onclick="openDemandAlertModal()"]{order:5!important}
+html.add2 #hdrGrid>div.relative{order:6!important}
+html.add2 #hdrGrid>div.relative>button{width:100%!important;height:100%!important;min-width:0!important;border-radius:14px!important;margin:0!important}
+html.add2 #hdrGrid>div.relative>div{position:absolute!important}
 html.add2 #instTopBtn{width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;
   display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
   gap:2px!important;font-size:11px!important;font-weight:900!important;padding:4px 3px!important;box-sizing:border-box!important;
@@ -7544,6 +7563,7 @@ var n=0,t=setInterval(function(){
   var b=document.createElement('button'); b.type='button'; b.id='hdrAddTopBtn';
   b.innerHTML='<i class="fa-solid fa-house-circle-plus"></i> أضف عقارك للبيع';
   b.onclick=function(){ if(window.openClientSubmitModal) window.openClientSubmitModal(); };
+  var box=hdr.parentElement; if(box) box.id='hdrGrid';
   inst.insertAdjacentElement('afterend', b);
   hdr.insertAdjacentElement('beforebegin', inst);
 },250);
