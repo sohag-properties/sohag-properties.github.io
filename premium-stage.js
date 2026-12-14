@@ -3440,3 +3440,62 @@ draw(); } catch (e) { } };
     else document.addEventListener('DOMContentLoaded', function () { mo.observe(document.body, { childList: true, subtree: true }); });
   } catch (e) { }
 })();
+
+/* v500 — طلب المالك (١٤ ديسمبر، عبر المراجع): «خليها أوضح بنفس الخط».
+   نفس خط Cairo والأرقام عربية زي ما هي؛ التحسين في وضوح الأرقام بس:
+   حجم أكبر شوية + مسافة بين الأرقام (الصفر يبان دايرة) + وزن أعرض + تباعد الفاصل ٬ والنقطة العشرية. */
+(function () {
+  if (window.__pmNumClarity) return; window.__pmNumClarity = 1;
+  var st = document.createElement('style'); st.id = 'pmNumCss';
+  st.textContent =
+    '.pmNum{font-size:1.18em;letter-spacing:.9px;font-weight:900;' +
+    'font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;display:inline-block;' +
+    'line-height:1.25;vertical-align:-1px}' +
+    '.pmNum+.pmNum{margin-inline-start:.5px}' +
+    '[id^="pmCnt-"]{font-size:13.5px !important;letter-spacing:.4px}';
+  document.head.appendChild(st);
+  var RE = /[٠-٩]+(?:[٬٫][٠-٩]+)*/g;
+  function wrap(root) {
+    if (!root || root.nodeType !== 1) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var v = n.nodeValue; if (!v || v.length > 400) return NodeFilter.FILTER_REJECT;
+      RE.lastIndex = 0; if (!RE.test(v)) return NodeFilter.FILTER_REJECT; RE.lastIndex = 0;
+      var p = n.parentNode; if (!p || p.nodeType !== 1) return NodeFilter.FILTER_REJECT;
+      var tn = p.nodeName;
+      if (tn === 'SCRIPT' || tn === 'STYLE' || tn === 'OPTION' || tn === 'TEXTAREA' || tn === 'INPUT' || tn === 'SELECT') return NodeFilter.FILTER_REJECT;
+      if (p.classList && p.classList.contains('pmNum')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    } });
+    var nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var s = t.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+      RE.lastIndex = 0;
+      while ((m = RE.exec(s))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+        var sp = document.createElement('span'); sp.className = 'pmNum'; sp.textContent = m[0]; frag.appendChild(sp);
+        last = m.index + m[0].length;
+      }
+      if (!last) return;
+      if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      try { t.parentNode.replaceChild(frag, t); } catch (e) { }
+    });
+  }
+  window.pmNumWrap = wrap;
+  function boot() {
+    wrap(document.body);
+    try {
+      var mo = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var a = muts[i].addedNodes;
+          for (var j = 0; j < a.length; j++) {
+            var el = a[j];
+            if (el.nodeType === 1 && !(el.classList && el.classList.contains('pmNum'))) wrap(el);
+          }
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
