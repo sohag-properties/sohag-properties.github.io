@@ -281,6 +281,22 @@ html.gold-a #appDlBanner,html.gold-b #appDlBanner{background:#132743 !important;
 html.gold-a #appDlBanner a,html.gold-b #appDlBanner a{color:#e8eef8 !important}
 html.gold-a #appDlBanner a.bg-navy-900,html.gold-b #appDlBanner a.bg-navy-900{background:#0b1626 !important;color:#e8c658 !important;border:1px solid rgba(201,162,74,.5) !important}
 html.gold-a #appDlBanner button,html.gold-b #appDlBanner button{color:#cbd5e1 !important}
+/* v505 — قرار المالك ١٤ ديسمبر: زرار «أضف عقارك للبيع» لون مختلف عن الذهبي والكحلي (أخضر غامق، نص أبيض)،
+   + نفس الزرار كزرار دايري بارز بعلامة + ثابت في منتصف أسفل الشاشة، ويودّي على نفس فورم الإضافة. */
+html #hdrAddPropBtn,html.gold-a #hdrAddPropBtn,html.gold-b #hdrAddPropBtn{
+  background-image:linear-gradient(180deg,#12855c,#0a6042) !important;background-color:#0e7350 !important;
+  color:#ffffff !important;border:1px solid rgba(255,255,255,.18) !important;
+  box-shadow:0 6px 16px rgba(10,96,66,.38) !important}
+html #hdrAddPropBtn i,html #hdrAddPropBtn span,html #hdrAddPropBtn:hover i,html #hdrAddPropBtn:hover span{color:#ffffff !important}
+html #hdrAddPropBtn:hover{background-image:linear-gradient(180deg,#159a6a,#0c7050) !important}
+#fabAddProp{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;padding:0 0 4px;
+  background:linear-gradient(180deg,#12855c,#0a6042);color:#ffffff;font-size:30px;font-weight:900;line-height:1;
+  border:2px solid rgba(255,255,255,.22);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 4px rgba(10,96,66,.18);
+  z-index:45;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
+#fabAddProp:active{transform:translateX(-50%) scale(.94)}
+@media (max-width:640px){body{padding-bottom:76px}}
+
 </style>
 <script>(function(){try{var m=/[?&]gold=([ab])\b/.exec(location.search);if(m)document.documentElement.classList.add("gold-"+m[1]);}catch(e){}})();</script>
 </head>
@@ -7493,4 +7509,5 @@ try{localStorage.setItem('sohag_state','on');}catch(e){}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
+<button type="button" id="fabAddProp" onclick="openClientSubmitModal()" aria-label="أضف عقارك للبيع" title="أضف عقارك للبيع">+</button>
 </body></html>
