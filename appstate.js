@@ -67,6 +67,21 @@
     document.addEventListener('visibilitychange',function(){ if(document.hidden) snap(); });
     apply();
   });
+
+  document.addEventListener('DOMContentLoaded',function(){
+    var _ha=window.handleAdminAccess;
+    if(typeof _ha==='function' && !_ha.__stClear){
+      var w=function(){
+        var r=_ha.apply(this,arguments);
+        try{
+          var still=document.documentElement.classList.contains('adm-on')||document.body.classList.contains('adm-on');
+          if(!still) window.appStateClear();
+        }catch(e){}
+        return r;
+      };
+      w.__stClear=true; window.handleAdminAccess=w;
+    }
+  });
   ['logout','adminLogout','doLogout','signOut'].forEach(function(n){
     try{
       if(typeof window[n]==='function' && !window[n].__stClear){
