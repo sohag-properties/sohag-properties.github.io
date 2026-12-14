@@ -6501,4 +6501,95 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
     document.body.appendChild(b);
   });
 })();</script>
+<div id="gcModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm items-center justify-center z-[2147483000] p-3 hidden" dir="rtl">
+  <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-black text-navy-900"><i class="fa-solid fa-comments text-gold-600"></i> الدردشة الذهبية — إدارة</h3>
+      <button type="button" onclick="gcClose()" class="bg-slate-200 text-slate-700 text-xs font-black px-3 py-1.5 rounded-xl cursor-pointer">إغلاق ✕</button>
+    </div>
+    <div id="gcGate" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+      <div class="text-xs font-black text-amber-950">الشاشة دي بتشتغل بحسابك في القسم الذهبي. سجّل دخولك مرة واحدة.</div>
+      <input id="gcUser" placeholder="اسم المستخدم (رقم الموبايل)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      <input id="gcPass" type="password" placeholder="كلمة السر" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      <button type="button" onclick="gcLogin()" class="bg-navy-900 text-white text-sm font-black px-4 py-2 rounded-xl cursor-pointer">دخول</button>
+      <div id="gcErr" class="text-xs font-black text-red-700 hidden"></div>
+    </div>
+    <div id="gcBody" class="space-y-2 hidden">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-black text-navy-900">آخر الرسايل (<span id="gcCount">0</span>)</div>
+        <button type="button" onclick="gcLoad()" class="bg-slate-200 text-slate-800 text-[11px] font-black px-3 py-1.5 rounded-lg cursor-pointer">تحديث</button>
+      </div>
+      <div id="gcList" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
+<script>/* v513 — إدارة الدردشة الذهبية: عرض الرسايل + إخفاء/إظهار + حذف.
+   الشاشة متاحة بباراميتر ?gold=1. المنع في السيرفر: مشرف التصنيفات بس. */
+(function(){
+  function $(id){return document.getElementById(id)}
+  function tok(){ try{ return sessionStorage.getItem('prem_tok')||''; }catch(e){ return ''; } }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function rpc(fn,args){ return fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:cloudHeaders({},null),body:JSON.stringify(args)}).then(function(r){ return r.json(); }); }
+  function rpcErr(r){ if(!r) return 'لا يوجد رد'; if(r.code||r.message||r.error) return String(r.message||r.error); if(r.ok===false) return 'فشل'; return null; }
+  function msg(t,bad){ var m=$('gcErr'); if(!m)return; m.textContent=t||''; m.className='text-xs font-black '+(bad?'text-red-700':'text-emerald-700')+(t?'':' hidden'); }
+  function tm(iso){ try{ var d=new Date(iso); var p=function(n){return ('0'+n).slice(-2)}; return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes()); }catch(e){ return ''; } }
+  window.gcClose=function(){ var m=$('gcModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); } };
+  window.gcOpen=function(){
+    var m=$('gcModal'); if(!m) return;
+    m.classList.remove('hidden'); m.classList.add('flex');
+    var has=!!tok();
+    $('gcGate').classList.toggle('hidden',has);
+    $('gcBody').classList.toggle('hidden',!has);
+    if(has) gcLoad();
+  };
+  window.gcLogin=function(){
+    var u=($('gcUser')||{}).value||'', p=($('gcPass')||{}).value||'';
+    if(!u||!p){ msg('اكتب اسم المستخدم وكلمة السر',true); return; }
+    rpc('prem_login_v2',{p_username:u,p_password:p,p_device:(function(){try{var d=localStorage.getItem('prem_dev');if(!d||d.length<16){d='d'+Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function(b){return b.toString(16).padStart(2,'0')}).join('');localStorage.setItem('prem_dev',d);}return d;}catch(e){return 'panel';}})()}).then(function(r){
+      var t=(r&&(r.token||r.p_token))||'';
+      if(!t){ msg((r&&(r.error||r.message))||'بيانات الدخول غير صحيحة',true); return; }
+      try{ sessionStorage.setItem('prem_tok',t); }catch(_){}
+      $('gcGate').classList.add('hidden'); $('gcBody').classList.remove('hidden'); gcLoad();
+    }).catch(function(){ msg('تعذر الاتصال',true); });
+  };
+  window.gcLoad=function(){
+    rpc('prem_gold_admin_list',{p_token:tok()}).then(function(r){
+      var er=rpcErr(r); if(er){ msg(er,true); var b=$('gcList'); if(b) b.innerHTML='<div class="text-xs font-black text-red-700 p-3 bg-red-50 rounded-xl border border-red-200">'+esc(er)+'</div>'; $('gcCount').textContent='0'; return; }
+      var rows=Array.isArray(r)?r:(r&&(r.rows||r.items))||[];
+      msg('');
+      $('gcCount').textContent=rows.length;
+      var box=$('gcList'); if(!box) return;
+      if(!rows.length){ box.innerHTML='<div class="text-xs text-slate-500 p-3 bg-white rounded-xl border border-slate-200">مفيش رسايل لسه</div>'; return; }
+      box.innerHTML=rows.map(function(x){
+        var tags='';
+        if(x.reports>0) tags+='<span class="text-[10px] text-white bg-red-600 px-2 py-0.5 rounded-lg mr-1">مبلّغ عنها '+x.reports+'</span>';
+        if(x.hidden) tags+='<span class="text-[10px] text-white bg-slate-600 px-2 py-0.5 rounded-lg mr-1">مخفية</span>';
+        if(x.deleted) tags+='<span class="text-[10px] text-white bg-slate-400 px-2 py-0.5 rounded-lg mr-1">محذوفة</span>';
+        var body=String(x.body||'').slice(0,400);
+        return '<div class="bg-white border border-slate-200 rounded-xl p-3">'
+          +'<div class="text-sm font-black text-navy-900">'+esc(x.name||'')+' '+tags+'<span class="text-[10px] text-slate-500 font-bold mr-1">'+tm(x.at)+'</span></div>'
+          +'<div class="text-xs text-slate-700 mt-1 whitespace-pre-wrap break-words">'+esc(body)+'</div>'
+          +(x.reason?'<div class="text-[11px] text-red-700 mt-1">سبب البلاغ: '+esc(x.reason)+'</div>':'')
+          +'<div class="flex gap-1 mt-2">'
+            +'<button type="button" onclick="gcHide('+x.id+','+(x.hidden?'false':'true')+')" class="bg-slate-200 text-slate-800 text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+(x.hidden?'إظهار':'إخفاء')+'</button>'
+            +'<button type="button" onclick="gcDel('+x.id+')" class="bg-red-600 text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">حذف</button>'
+          +'</div></div>';
+      }).join('');
+    });
+  };
+  window.gcHide=function(id,hide){
+    rpc('prem_gold_admin_hide',{p_token:tok(),p_id:Number(id),p_hide:!!hide}).then(function(r){ var er=rpcErr(r); if(er){ msg(er,true); } else { msg(hide?'اتخفت':'اتظهرت'); gcLoad(); } });
+  };
+  window.gcDel=function(id){
+    if(!confirm('حذف الرسالة نهائيًا من الدردشة؟')) return;
+    rpc('prem_gold_admin_del',{p_token:tok(),p_id:Number(id)}).then(function(r){ var er=rpcErr(r); if(er){ msg(er,true); } else { msg('اتحذفت'); gcLoad(); } });
+  };
+  window.addEventListener('load',function(){
+    if(!/[?&]gold=1\b/.test(location.search)) return;
+    var b=document.createElement('button'); b.type='button'; b.textContent='الدردشة الذهبية';
+    b.className='fixed bottom-4 left-44 z-[2147482000] bg-amber-700 text-white text-xs font-black px-4 py-3 rounded-2xl shadow-2xl cursor-pointer';
+    b.onclick=function(){ gcOpen(); };
+    document.body.appendChild(b);
+  });
+})();</script>
 </body></html>

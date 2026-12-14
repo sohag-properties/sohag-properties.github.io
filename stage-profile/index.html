@@ -67,7 +67,8 @@ button{font-family:inherit}
 
   <div class="card">
     <h3>كروت الدردشة الذهبية</h3>
-    <div class="empty" id="cards">لسه مفيش كروت — هتظهر هنا أول ما الدردشة الذهبية تشتغل</div>
+    <div id="cards" class="empty">بتحميل الدردشة…</div>
+    <button class="btn" id="gcOpen" style="margin-top:8px">افتح الدردشة الذهبية</button>
   </div>
 
   <div class="card">
@@ -121,4 +122,34 @@ document.getElementById('save').onclick=function(){
 document.getElementById('tgPhone').onclick=function(){this.classList.toggle('on');document.getElementById('msg2').textContent='اضغط «حفظ البيانات» عشان الإعداد يتحفظ';};
 document.getElementById('tgNotify').onclick=function(){this.classList.toggle('on');document.getElementById('msg2').textContent='اضغط «حفظ البيانات» عشان الإعداد يتحفظ';};
 if(T)load();else document.getElementById('dn').textContent='افتح اللينك بتوكن';
-</script></body></html>
+</script>
+<script src="/stage-gold-chat.js?v=513"></script>
+<script>
+(function(){
+  var API='https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
+  var KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  function tok(){ try{ return sessionStorage.getItem('prem_tok')||localStorage.getItem('prem_tok')||''; }catch(e){ return ''; } }
+  function rpc(fn,b){ return fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b)}).then(function(r){return r.text().then(function(t){if(!r.ok){var m='';try{m=(JSON.parse(t)||{}).message||''}catch(e){}throw new Error(m||'تعذر الاتصال')}return t?JSON.parse(t):null})}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function tm(iso){ var d=new Date(iso),h=d.getHours(),ap=h<12?'ص':'م',h12=h%12||12; return ar(h12)+':'+ar(('0'+d.getMinutes()).slice(-2))+' '+ap; }
+  var btn=document.getElementById('gcOpen'), box=document.getElementById('cards');
+  if(btn) btn.onclick=function(){ try{ window.goldChatOpen(); }catch(e){} };
+  window.addEventListener('goldchat-closed',function(){ paint(); });
+  function paint(){
+    if(!tok()){ box.textContent='سجّل دخولك الأول'; return; }
+    rpc('prem_gold_list',{p_token:tok(),p_after:0,p_limit:3}).then(function(j){
+      var rows=(j&&j.rows)||[];
+      if(!rows.length){ box.textContent='لسه مفيش رسايل في الدردشة الذهبية'; return; }
+      box.className='';
+      box.innerHTML=rows.map(function(r){
+        return '<div style="background:#0e1a2b;border:1px solid #22314a;border-radius:12px;padding:8px 10px;margin-bottom:6px">'
+          +'<div style="font-size:11px;font-weight:900;color:'+(r.mine?'#e8c658':'#9fb3cc')+'">'+(r.mine?'أنا':esc(r.name||'مشترك'))+' <span style="color:#6b7f99;font-weight:700">'+tm(r.at)+'</span></div>'
+          +'<div style="font-size:12px;line-height:1.7;margin-top:2px;white-space:pre-wrap;word-break:break-word">'+esc(r.body)+'</div></div>';
+      }).join('');
+    }).catch(function(e){ box.textContent=e.message; });
+  }
+  paint();
+})();
+</script>
+</body></html>
