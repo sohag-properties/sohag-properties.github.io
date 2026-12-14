@@ -3448,10 +3448,8 @@ draw(); } catch (e) { } };
   if (window.__pmNumClarity) return; window.__pmNumClarity = 1;
   var st = document.createElement('style'); st.id = 'pmNumCss';
   st.textContent =
-    '.pmNum{font-size:1.18em;letter-spacing:.9px;font-weight:900;' +
-    'font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;display:inline-block;' +
-    'line-height:1.25;vertical-align:-1px}' +
-    '.pmNum+.pmNum{margin-inline-start:.5px}' +
+    '.pmNum{font-size:1.12em;letter-spacing:.8px;font-weight:900;' +
+    'font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;white-space:nowrap}' +
     '[id^="pmCnt-"]{font-size:13.5px !important;letter-spacing:.4px}';
   document.head.appendChild(st);
   var RE = /[٠-٩]+(?:[٬٫][٠-٩]+)*/g;
