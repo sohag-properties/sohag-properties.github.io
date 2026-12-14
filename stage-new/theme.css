@@ -15,7 +15,9 @@ header,nav.bg-navy-950,.bg-\[\#0b1320\]{background:rgba(11,11,12,.96)!important;
 .border-navy-700,.border-navy-900,.border-slate-700,.border-slate-800{border-color:var(--line)!important}
 /* ---------- الذهبي للشيء المهم بس ---------- */
 .text-gold-400,.text-gold-300,.text-gold-600{color:var(--gold)!important}
-.bg-gold-500{background-color:var(--gold)!important;color:#0b0b0c!important}
+.bg-gold-500{background-color:var(--card2)!important;color:var(--gold)!important;border:1px solid rgba(227,186,88,.35)!important}
+/* الاستثناء الوحيد: زرار «أضف عقارك للبيع» */
+.bg-gradient-to-l.from-gold-500{background-image:linear-gradient(to left,#e3ba58,#f0cd76)!important;color:#0b0b0c!important;border:0!important}
 .border-gold-500,.border-gold-400{border-color:rgba(227,186,88,.45)!important}
 /* ---------- الكروت ---------- */
 .pmCat,.pmZCard,.pmCard{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
