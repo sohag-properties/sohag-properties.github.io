@@ -6430,6 +6430,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   function tok(){ try{ return sessionStorage.getItem('prem_tok')||''; }catch(e){ return ''; } }
   function msg(t,bad){ var m=$('tierMsg'); if(!m)return; m.textContent=t; m.className='text-xs font-black '+(bad?'text-red-700':'text-emerald-700'); }
   function rpc(fn,args){ return fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:cloudHeaders({},null),body:JSON.stringify(args)}).then(function(r){ return r.json(); }); }
+  function rpcErr(r){ if(!r) return 'لا يوجد رد'; if(r.code||r.message||r.error) return String(r.message||r.error); if(r.ok===false) return 'فشل'; return null; }
   window.tierClose=function(){ var m=$('tierModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); } };
   window.tierOpen=function(){
     var m=$('tierModal'); if(!m) return;
@@ -6451,6 +6452,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   };
   window.tierLoad=function(){
     rpc('prem_tiers_list',{p_token:tok()}).then(function(r){
+      var er=rpcErr(r); if(er){ msg(er,true); var bx=$('tierList'); if(bx) bx.innerHTML='<div class="text-xs font-black text-red-700 p-3 bg-red-50 rounded-xl border border-red-200">'+esc(er)+'</div>'; return; }
       var rows=Array.isArray(r)?r:(r&&(r.rows||r.items))||[];
       var box=$('tierList'); if(!box) return;
       $('tierCount').textContent=rows.length;
@@ -6476,12 +6478,12 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
     var id=$('tierId').value, name=$('tierName').value.trim();
     if(!name){ msg('اكتب اسم العميل',true); return; }
     rpc('prem_tier_save',{p_token:tok(),p_id:id?Number(id):null,p_name:name,p_phone:$('tierPhone').value.trim(),p_tier:$('tierTier').value,p_money_note:$('tierMoney').value.trim(),p_notes:$('tierNotes').value.trim()})
-      .then(function(r){ if(r&&r.ok===false){ msg((r&&r.error)||'فشل الحفظ',true); } else { msg('تم الحفظ'); tierReset(); tierLoad(); } })
+      .then(function(r){ var er=rpcErr(r); if(er){ msg(er,true); } else { msg('تم الحفظ'); tierReset(); tierLoad(); } })
       .catch(function(){ msg('تعذر الاتصال',true); });
   };
   window.tierDel=function(id){
     if(!confirm('حذف التصنيف؟')) return;
-    rpc('prem_tier_del',{p_token:tok(),p_id:Number(id)}).then(function(r){ if(r&&r.ok===false){ msg((r&&r.error)||'فشل الحذف',true); } else { msg('اتحذف'); tierLoad(); } });
+    rpc('prem_tier_del',{p_token:tok(),p_id:Number(id)}).then(function(r){ var er=rpcErr(r); if(er){ msg(er,true); } else { msg('اتحذف'); tierLoad(); } });
   };
   window.tierImport=function(){
     var raw=($('tierImportBox')||{}).value||''; if(!raw.trim()){ msg('الصق سطور الأول',true); return; }
@@ -6489,7 +6491,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
       var p=l.split('|').map(function(x){return x.trim()});
       return {name:p[0]||'',phone:p[1]||'',tier:(p[2]||'gold').toLowerCase(),money_note:p[3]||'',notes:p[4]||''};
     });
-    rpc('prem_tiers_import',{p_token:tok(),p_rows:rows}).then(function(r){ if(r&&r.ok===false){ msg((r&&r.error)||'فشل الاستيراد',true); } else { msg('تم استيراد '+rows.length+' صف'); $('tierImportBox').value=''; tierLoad(); } });
+    rpc('prem_tiers_import',{p_token:tok(),p_rows:rows}).then(function(r){ var er=rpcErr(r); if(er){ msg(er,true); } else { msg('تم استيراد '+rows.length+' صف'); $('tierImportBox').value=''; tierLoad(); } });
   };
   window.addEventListener('load',function(){
     if(!/[?&]tiers=1\b/.test(location.search)) return;
