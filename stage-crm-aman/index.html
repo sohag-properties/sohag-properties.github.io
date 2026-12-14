@@ -618,11 +618,31 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ithumb .ix{position:absolute;top:4px;left:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:rgba(11,21,80,.85);color:#fff;font-weight:900;line-height:26px;text-align:center;border:0;cursor:pointer}
 body.dark .ithumb{border-color:#27304f;background:#1b2340}
+/* ===== قسم «فرصة» — طابع خاص (الشكل القديم للكروت ما اتلمسش) ===== */
+.forsa-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:900;font-size:12px;background:linear-gradient(135deg,#d79f14,#f0c14b);color:#20180a;letter-spacing:.2px}
+.fcard1{background:var(--card);border:1px solid var(--line);border-inline-end:5px solid #d79f14;border-radius:16px;padding:12px 14px;box-shadow:var(--sh);margin-bottom:10px}
+.fcard1 .ft{font-size:16px;font-weight:900;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fcard1 .fs{font-size:12.5px;color:var(--mut);margin-top:5px}
+.fcard1 .fp{font-size:15px;font-weight:900;color:#a87b0a;margin-top:7px}
+.fcard1 .fimg{width:100%;border-radius:12px;margin-top:9px;display:block}
+.fcard2{position:relative;border-radius:18px;padding:14px 16px;margin-bottom:10px;color:#fff;background:linear-gradient(150deg,#0b1550 0%,#16225f 55%,#0b1550 100%);border:1px solid rgba(240,193,75,.55);box-shadow:0 10px 24px rgba(11,21,80,.28);overflow:hidden}
+.fcard2:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 88% 6%,rgba(240,193,75,.22),transparent 55%);pointer-events:none}
+.fcard2 .ft{position:relative;font-size:16.5px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fcard2 .fs{position:relative;font-size:12.5px;color:#cdd4ea;margin-top:5px}
+.fcard2 .fp{position:relative;font-size:16px;font-weight:900;color:#f0c14b;margin-top:8px}
+.fcard2 .fline{height:1px;background:linear-gradient(90deg,transparent,rgba(240,193,75,.75),transparent);margin:10px 0;position:relative}
+.fcard2 .fimg{width:100%;border-radius:12px;margin-top:9px;display:block;border:1px solid rgba(240,193,75,.35);position:relative}
+.fnotif{border-radius:16px;padding:12px 14px;background:linear-gradient(150deg,#0b1550,#1b2a6b);color:#fff;border:1px solid rgba(240,193,75,.5)}
+.fnotif .fh{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#f0c14b}
+.fnotif .fb{font-size:13px;margin-top:6px;line-height:1.7}
+.fnotif .fm{font-size:11px;color:#aab4d4;margin-top:8px}
+body.dark .fcard1{background:#141b36;border-color:#27304f;border-inline-end-color:#d79f14}
+body.dark .fcard1 .ft{color:#eef1fb}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T0915Z-stage-deviceimg2">
+<meta name="aman-build" content="20261214T0940Z-stage-forsa1">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -854,6 +874,58 @@ async function imgSaveThen(key,id){
   S.id=id; const n=await imgFlush(key);
   if(n){ try{ await refresh(); render(); }catch(_e){} }
   return n;
+}
+/* ===== «فرصة»: كارت بطابع خاص + إشعار جاهز مقفول ===== */
+let FORSA_V=1;                  /* ١ = بسيط · ٢ = فخم (معاينة للمالك) */
+const FORSA_NOTIFY_ON=false;    /* الإشعار جاهز بس مقفول لحد قرار المالك */
+let FORSA_NOTIFY_ROLE=null;     /* مين هيوصله — مستني قرار المالك */
+function forsaLine(o){
+  const a=[];
+  if(o&&o.project) a.push(e(o.project));
+  if(o&&o.location) a.push(e(o.location));
+  if(o&&o.area) a.push(num(o.area)+' م²');
+  return a.join(' · ');
+}
+function forsaCard(o,canOrder,v){
+  const specs=forsaLine(o), price=(o&&o.price)?cur(o.price):'';
+  const acts=canOrder?('<div class="row" style="margin-top:10px">'
+    +'<button class="alt sm" onclick="oppFeature('+o.id+','+(o.featured?'false':'true')+')">'+(o.featured?'شيله من المميز':'خليه مميز')+'</button>'
+    +'<input id="osrt'+o.id+'" type="number" value="'+(o.sort||0)+'" style="width:80px;margin:0" placeholder="ترتيب">'
+    +'<button class="sm" onclick="oppSort('+o.id+')">ترتيب</button>'
+    +'<button class="no sm" onclick="oppDel('+o.id+')">حذف</button></div>')
+    :((OPP&&OPP.can_edit)?('<div class="row" style="margin-top:10px"><button class="alt sm" onclick="oppEdit('+o.id+')">تعديل</button></div>'):'');
+  const img=o.img?('<img class="fimg" src="'+e(o.img)+'" alt="'+e(o.title)+'" loading="lazy">'):'';
+  if(Number(v)===2){
+    return '<article class="fcard2"><div class="ft"><span class="forsa-pill">فرصة</span>'+e(o.title)+'</div>'
+      +(specs?'<div class="fs">'+specs+'</div>':'')
+      +(price?'<div class="fline"></div><div class="fp">'+price+'</div>':'')
+      +img+(o.note?'<div class="fs" style="margin-top:8px">'+e(o.note)+'</div>':'')+acts+'</article>';
+  }
+  return '<article class="fcard1"><div class="ft"><span class="forsa-pill">فرصة</span>'+e(o.title)+'</div>'
+    +(specs?'<div class="fs">'+specs+'</div>':'')
+    +(price?'<div class="fp">'+price+'</div>':'')
+    +img+(o.note?'<div class="fs" style="margin-top:8px">'+e(o.note)+'</div>':'')+acts+'</article>';
+}
+function forsaNotifTitle(){ return 'فرصة جديدة في أمان'; }
+function forsaNotifBody(o){
+  const a=[String(o&&o.title||'').trim()];
+  if(o&&o.area) a.push(num(o.area)+' م²');
+  if(o&&o.price) a.push(cur(o.price));
+  if(o&&o.location) a.push(String(o.location));
+  return a.filter(Boolean).join(' · ');
+}
+function forsaNotifPreview(){
+  const it=((OPP&&OPP.items)||[])[0];
+  const body=it?forsaNotifBody(it):'محل تجاري · ٣٦ م² · ٢٬٥٠٠٬٠٠٠ ج.م';
+  return '<div class="card"><b>إشعار «فرصة» — جاهز ومقفول</b>'
+    +'<div class="fnotif" style="margin-top:10px"><div class="fh">⚡ '+e(forsaNotifTitle())+'</div>'
+    +'<div class="fb">'+e(body)+'</div>'
+    +'<div class="fm">أمان · دلوقتي</div></div>'
+    +'<div class="muted" style="margin-top:8px">النص والشكل جاهزين. الإرسال مقفول لحد ما المالك يحدد مين هيوصله (الجميع / البروكر / السيلز).</div></div>';
+}
+async function forsaSendNotif(o){
+  if(!FORSA_NOTIFY_ON||!FORSA_NOTIFY_ROLE) return null;
+  return api('aman_crm_notif_send',{p_token:tok,p_title:forsaNotifTitle(),p_body:forsaNotifBody(o),p_role:FORSA_NOTIFY_ROLE,p_user:null});
 }
 function isOnline(x){ try{ return !!(x&&typeof x==='object'&&x.online===true); }catch(e){ return false; } }
 let PRS=null,PRS_AT=0;
@@ -1586,6 +1658,7 @@ function publicPage(){
   const wa=waNum(p.whatsapp);
   const ph=String(p.phone||'');
   const pr=(p.projects||[]);
+  const psecs=(p.sections||[]).filter(function(sc){ return pr.some(function(x){ return x.section===sc.key; }); });
   return `<div class="hero rv">
    <div class="in">
      <div class="lw"><img src="aman-logo.jpg" alt="أمان"><div><h1>${e(p.company||'شركة أمان للتطوير العقاري')}</h1>
@@ -1596,11 +1669,11 @@ function publicPage(){
        <a class="btn" style="font-size:17px;padding:14px 26px" href="#" onclick="go('reg');return false">حساب جديد</a>
      </div>
    </div></div>
-   ${(()=>{ const secs=(p.sections||[]); const cur=PSECPUB||(secs[0]&&secs[0].key);
+   ${(()=>{ const secs=psecs; const cur=PSECPUB||(secs[0]&&secs[0].key);
      return `<div class="toolbar" style="margin-bottom:6px">${secs.map(sc=>`<button class="${cur===sc.key?'':'alt'}" onclick="PSECPUB='${sc.key}';RSFORM=false;render()">${e(sc.name)}</button>`).join('')}
        <button class="${cur==='__resell'?'':'alt'}" onclick="PSECPUB='__resell';RSFORM=false;render()">ريسيل</button></div>`; })()}
-   <div class="sec-h"><h2>${(()=>{const secs=(p.sections||[]);const cur=PSECPUB||(secs[0]&&secs[0].key);const f=pr.filter(x=>!cur||x.section===cur);return secs.length>1?e((secs.find(s=>s.key===cur)||{}).name||'مشروعاتنا'):'مشروعاتنا';})()}</h2><span>${num(pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
-   <div class="grid">${pr.filter(x=>{const cur=PSECPUB||((p.sections||[])[0]||{}).key;return !cur||x.section===cur;}).map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
+   <div class="sec-h"><h2>${(()=>{const secs=psecs;const cur=PSECPUB||(secs[0]&&secs[0].key);const f=pr.filter(x=>!cur||x.section===cur);return secs.length>1?e((secs.find(s=>s.key===cur)||{}).name||'مشروعاتنا'):'مشروعاتنا';})()}</h2><span>${num(pr.filter(x=>{const cur=PSECPUB||(psecs[0]||{}).key;return !cur||x.section===cur;}).length)} مشروع · منذ ${e(p.since||'2015')}</span></div>
+   <div class="grid">${pr.filter(x=>{const cur=PSECPUB||(psecs[0]||{}).key;return !cur||x.section===cur;}).map(x=>`<article class="pcard rv click" onclick="openPub(${x.id})">
      <div class="ph">${x.photo?`<img src="${e(x.photo)}" alt="${e(x.name)}" loading="lazy">`:''}
        <span class="st ${Number(x.units)>0?'':'gone'}">${e(({available:'متاح',sold:'مباع',coming:'قريباً',soon:'قريباً',reserved:'محجوز'})[String(x.status||'').toLowerCase()]||x.status||(Number(x.units)>0?'متاح '+num(x.units)+' وحدة':'مباع'))}</span></div>
      <div class="bd"><b>${e(x.name)}</b><div class="loc">${e(x.location||'')}</div>
@@ -1744,7 +1817,7 @@ function loginBox(){
 let SECTIONS=[];
 async function loadSections(){ try{ const r=await api('aman_crm_sections_list',{}); if(Array.isArray(r)) SECTIONS=r; }catch(e){} }
 function secName(k){ const s=SECTIONS.find(x=>String(x.key)===String(k)); return s?s.name:String(k==null?'':k); }
-function secOpts(sel){ const v=sel==null?'':String(sel); const list=SECTIONS.length?SECTIONS:[{key:'',name:'مفيش أقسام مسجلة في أمان'}]; return list.map(s=>`<option value="${e(s.key)}" ${String(s.key)===v?'selected':''}>${e(s.name)}</option>`).join(''); }
+function secOpts(sel){ const v=sel==null?'':String(sel); const list=SECTIONS.length?SECTIONS.filter(x=>String(x.key)!=='forsa'):[{key:'',name:'مفيش أقسام مسجلة في أمان'}]; return list.map(s=>`<option value="${e(s.key)}" ${String(s.key)===v?'selected':''}>${e(s.name)}</option>`).join(''); }
 function oppCard(o,canOrder){
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
     <b style="flex:1">${o.featured?'⭐ ':''}${e(o.title)}</b>
@@ -1780,7 +1853,11 @@ function oppsPage(r){
    <label>ترتيب العرض</label><input id="os" type="number" value="0">`:''}
    <button onclick="oppSave()">حفظ الفرصة</button> <button class="alt" onclick="oppReset()">جديد</button>
    <div class="muted" style="margin-top:8px">العائد بيتحدد من اللي بيضيف الفرصة. لو مفيش عائد، الكارت بيظهر من غير رقم. التمييز والترتيب للمدير ومدير المبيعات بس.</div></div>`:'';
-  return form+(items.length?items.map(o=>oppCard(o,O.can_order)).join(''):'<div class="card muted">مفيش فرص استثمارية معلنة لحد دلوقتي</div>');
+  const fToggle='<div class="card"><b>شكل كارت «فرصة»</b><div class="row" style="margin-top:8px">'
+    +'<button class="'+(Number(FORSA_V)===1?'':'alt')+' sm" onclick="FORSA_V=1;render()">شكل ١ — بسيط</button>'
+    +'<button class="'+(Number(FORSA_V)===2?'':'alt')+' sm" onclick="FORSA_V=2;render()">شكل ٢ — فخم</button></div>'
+    +'<div class="muted" style="margin-top:6px">ده للمعاينة بس — المالك يختار واحد وأنا أشيل التاني.</div></div>';
+  return fToggle+forsaNotifPreview()+form+(items.length?items.map(o=>forsaCard(o,O.can_order,FORSA_V)).join(''):'<div class="card muted">مفيش فرص استثمارية معلنة لحد دلوقتي</div>');
 }
 async function oppSave(){
   const r=await call('aman_crm_opp_save',{p_id:Number(val('oid'))||null,p_title:val('ot'),p_kind:val('ok'),
@@ -3226,11 +3303,12 @@ function body(){
     if(r==='client') return m+clientProjectsPage();
     const adm=(r==='admin'||r==='sales_manager'||r==='general_manager');
     const canAdd=(r==='admin'||r==='general_manager'||r==='sales_manager'||r==='sales');
-    const secs=(D.sections||[]);
+    const secsAll=(D.sections||[]);
+    const secs=secsAll.filter(sc=>String(sc.key)!=='forsa');
     const skey=PSEC||(secs[0]&&secs[0].key)||null;
     const us=(U&&U.units)||[];
     const shown=(D.projects||[]).filter(x=>!skey||x.section===skey);
-    const secTabs=secs.length>1?`<div class="toolbar" style="margin-bottom:12px">${secs.map(sc=>`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
+    const secTabs=secsAll.length>1?`<div class="toolbar" style="margin-bottom:12px">${secsAll.map(sc=>String(sc.key)==='forsa'?`<button class="alt" onclick="go('opps')">${e(sc.name)}</button>`:`<button class="${skey===sc.key?'':'alt'}" onclick="PSEC='${sc.key}';render()">${e(sc.name)}</button>`).join('')}</div>`:'';
     return m+`<div class="toolbar" style="margin-bottom:10px"><button class="alt sm" onclick="go('public')">معاينة الصفحة العامة (زي ما العميل بيشوفها)</button></div>`+secTabs+(canAdd?`<div class="card"><b>إضافة مشروع</b><input type="hidden" id="pid" value="">
       <label>القسم</label><select id="psec">${secs.map(sc=>`<option value="${sc.id}" ${skey===sc.key?'selected':''}>${e(sc.name)}</option>`).join('')}</select>
       <label>اسم المشروع</label><input id="pn"><label>الموقع</label><input id="pl">
