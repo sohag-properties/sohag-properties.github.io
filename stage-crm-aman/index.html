@@ -714,14 +714,18 @@ body.dark button.on,body.dark button.active,body.dark .chip.on,body.dark .tab.on
 /* collapsible banner */
 body.am-nfb{padding-top:var(--amnfh,52px)}
 body.am-nfb.am-nfb-c{padding-top:var(--amnfh,36px)}
-.nfb{max-height:calc(100vh - 16px);overflow:auto}
+.nfb{max-height:calc(100vh - 16px);overflow:auto;background:var(--amc-base)!important;border:1px solid var(--amc-line);border-radius:16px}
+.nfb.amfc{padding-bottom:2px}
+.card,.card.fold{isolation:isolate}
+.card.fold.closed{background:var(--amc-base)!important}
+
 .nfb.amfc .nfb-b{display:none}
 .amfbtn{background:transparent;border:0;color:var(--amc-mut);font-size:14px;line-height:1;padding:2px 6px;cursor:pointer;font-family:inherit}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261214T1400Z-stage-ui3">
+<meta name="aman-build" content="20261214T1415Z-stage-ui4">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5691,6 +5695,7 @@ async function clientsImport(salesId, inp){
     try{
       var nav=document.querySelector('nav button.on');
       var lbl=nav?nav.innerText.trim():'';
+      if(!lbl){try{var v=(typeof view!=='undefined')?view:(window.view||'');if(v) lbl=LAB[v]||v;}catch(e){}}
       if(!lbl) return;
       var main=document.querySelector('main')||document.body;
       var first=main.querySelector('.amhere');
@@ -5702,8 +5707,23 @@ async function clientsImport(salesId, inp){
       var l=first.querySelector('.amhere-l'); if(l&&l.textContent!==lbl) l.textContent=lbl;
     }catch(e){}
   }
+  var LAB={dash:'لوحة التحكم',clients:'كروت العملاء',clientsdb:'العملاء',finance:'المالية',finhub:'المالية',acc:'المالية',accpay:'المدفوعات',accpayroll:'المرتبات',accsale:'مبيعات المالية',accsales:'مبيعات المالية',accdec:'قرارات الاعتماد',accaudit:'مراجعة المالية',projects:'المشاريع',units:'الوحدات',unitassign:'تخصيص الوحدات',resell:'الريسيل',reselladm:'إدارة الريسيل',resellpub:'الريسيل',deals:'الصفقات',opps:'الفرص',leadsby:'عملاء جادين',salescard:'السيلز',scclient:'عميل',staff:'الفريق',staffhub:'الفريق',staffday:'يوم الفريق',team:'الفريق',brokers:'البروكرات',appts:'المواعيد',att:'الحضور',attmon:'متابعة الحضور',myatt:'حضوري',devices:'الأجهزة',users:'المستخدمون',gmsections:'إدارة',stats:'الإحصائيات',daily:'التقرير اليومي',notifs:'الإشعارات',notifsend:'إرسال إشعار',chat:'المحادثة',assist:'مساعد أمان',notes:'الملاحظات',my:'حسابي',prof:'حسابي',publisher:'النشر',adpublic:'الإعلانات',public:'الموقع',res:'الريسيل',reg:'التسجيل',bot:'البوت',pp:'الملف',projectphotos:'صور المشروع',latedec:'قرارات متأخرة',leadthread:'عميل'};
+  var TYPES=[['info',['متابعة السيلز','البروكرات','معلومات','بيانات']],['gold',['المالية','التمويل','مبيعات','المرتبات','المدفوعات','قيمة']],['warn',['تنبيه','متأخر','معلق','ناقص','مطلوب','فرص']],['bad',['خطأ','مرفوض','مشكلة']],['ok',['تم','مكتمل','متاح','نجاح']]];
+  function amType(){
+    var cs=document.querySelectorAll('.card');
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i]; if(c.dataset.amt) continue; c.dataset.amt='1';
+      var n=c.querySelector('b,h1,h2,h3,h4,.foldh b,.pagetag');
+      var t=n?(n.textContent||'').trim().slice(0,40):'';
+      if(!t) continue;
+      for(var k=0;k<TYPES.length;k++){
+        var hit=TYPES[k][1].some(function(w){return t.indexOf(w)>=0;});
+        if(hit){c.classList.add('amc-'+TYPES[k][0]);break;}
+      }
+    }
+  }
   var mo=new MutationObserver(function(){bn();});
-  function boot(){bn();here();mo.observe(document.body,{childList:true,subtree:true});setInterval(function(){bn();here();},1200);}
+  function boot(){bn();here();amType();mo.observe(document.body,{childList:true,subtree:true});setInterval(function(){bn();here();amType();},1200);}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
