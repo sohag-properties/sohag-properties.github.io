@@ -2475,6 +2475,7 @@ draw(); } catch (e) { } };
       var chip = '';
       var BCL = { housing: 'عمارة', soc_build: 'عمارة', family: 'منزل', soc_homes: 'منزل', homes: 'منزل', prem_housing: 'وحدة', investor: 'قطعة' };
       var _cl = pmLandClass(z.n);
+      if (z.__grp && window.PM_SOC_GROUPS && window.PM_SOC_GROUPS[z.n]) _cl = 'soc_build'; /* v497: كارت المجموعة إسكان اجتماعي مش «وحدات سكنية» */
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
       var _soc = !!(window.__pmSocCounts || {})[z.n];
       var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
