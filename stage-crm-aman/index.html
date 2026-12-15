@@ -846,6 +846,9 @@ html,body{overscroll-behavior:none!important}
 /* كروت لوحة التحكم أصغر */
 .depts{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .dept{min-height:82px;padding:10px 8px;gap:4px;border-radius:12px;border-top-width:2px}
+.dept.dept-wide{grid-column:1/-1;min-height:auto;align-items:stretch;text-align:right;padding:12px}
+.dept.dept-wide small{white-space:normal;font-size:12px;font-weight:600;line-height:1.5}
+.dept.dept-wide .stchip{align-self:flex-start}
 .dept .ic{width:28px;height:28px;border-radius:9px}
 .dept .ic svg{width:16px;height:16px}
 .dept b{font-size:12px;font-weight:800;line-height:1.3}
@@ -942,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0915Z-stage-ui61">
+<meta name="aman-build" content="20261215T0945Z-stage-ui62">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2791,8 +2794,8 @@ function myAttPage(){
   const reg=!!(a.device&&a.device.registered);
   const openS=ss.filter(function(x){return !x.out;})[0]||null;
   return `<div class="card"><b>حضوري النهارده</b>
-    <div class="muted">${e(a.office||'')} · النطاق المسموح ${a.radius} متر · مواعيد العمل ${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</div>
-    <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':a.dist+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
+    <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
+    <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">المتصفح مش عارف مكانك دلوقتي — الأزرار اللي تحت هتطلب الموقع لما تدوس عليها.</div>':''}
     <div style="margin:8px 0">${t?`أول دخول <b>${e(t.in||'—')}</b> · آخر خروج <b>${e(t.out||'—')}</b>${t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
     <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
@@ -2856,10 +2859,10 @@ function attBoardPage(filtered=false){
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
    ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'مفيش بصمة مسجلة'}</span></div>
-     <div class="muted">بصمة انصراف ${e(x.out||'—')}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' متر من المكتب':''}</div>
+     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.in_dist!=null?`<div class="muted">لسه ما سجّلش انصراف · دخل على ${num(Math.round(x.in_dist))} م من المكتب</div>`:'<div class="muted">لسه ما سجّلش انصراف</div>')}
      <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
-     <div class="muted">آخر موقع ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+x.last_dist+' م من المكتب':''):'— مفيش نقاط لسه'}</div>
+     <div class="muted">آخر موقع من التطبيق ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
@@ -4379,7 +4382,7 @@ function gmDash(){
   const accRem=(ut&&ut.remaining!=null)?Number(ut.remaining):(ACC?Number((accMoney()||{}).remaining||0):null);
   const accSub=(accRem!=null?cur(accRem):'—')+' مستحق'
     +(ut&&Number(ut.unlinked_sold||0)>0?' · '+num(ut.unlinked_sold)+' وحدة مبيعة مش مربوطة بالدفتر':'');
-  accs.push(deptCard('acc','مراجعة الحسابات',accSub,"go('acc')"));
+  accs.push(String(deptCard('acc','مراجعة الحسابات',accSub,"go('acc')")).replace('class="dept','class="dept dept-wide'));
   accs.push(deptCard('finance','المرتبات والخصومات','',"accGo('accpayroll')"));
   accs.push(deptCard('finance','التزامات علينا',money('payables_total'),"accGo('accpay')"));
   const cl=[
@@ -4652,11 +4655,11 @@ function body(){
   if(view==='users'){ const u=(D.users||[]).filter(x=>x.status!=='deleted'); const adm=r==='admin';
     const usage=usageCards(USG);
     return m+usage+userCards(u,adm)+`
-    ${(r==='admin'||r==='sales_manager'||r==='general_manager')?`<div class="card"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label>الاسم</label><input id="un" oninput="nameCheck('un','unw')">
-     <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label>اسم المستخدم</label><input id="uu">
-     <label>كلمة المرور</label><input id="up" type="password"><label>الهاتف</label><input id="uh">
+    ${(r==='admin'||r==='sales_manager'||r==='general_manager')?`<div class="card" style="--uf:1"><b id="uf">إضافة مستخدم</b><input type="hidden" id="uid" value=""><label style="display:block;margin:10px 0 4px">الاسم</label><input id="un" oninput="nameCheck('un','unw')">
+     <div id="unw" class="muted" style="margin:-6px 0 8px"></div><label style="display:block;margin:10px 0 4px">اسم المستخدم</label><input id="uu">
+     <label style="display:block;margin:10px 0 4px">كلمة المرور</label><input id="up" type="password"><label style="display:block;margin:10px 0 4px">الهاتف</label><input id="uh">
      <div id="umsg" class="note" style="display:none;margin:6px 0"></div>
-     <label>الدور</label><select id="ur"><option value="general_manager">مدير عام</option><option value="admin">مدير</option><option value="sales_manager">مدير مبيعات</option><option value="sales">سيلز</option><option value="broker">بروكر</option><option value="accountant">محاسب</option><option value="client">عميل</option></select>
+     <label style="display:block;margin:10px 0 4px">الدور</label><select id="ur"><option value="general_manager">مدير عام</option><option value="admin">مدير</option><option value="sales_manager">مدير مبيعات</option><option value="sales">سيلز</option><option value="broker">بروكر</option><option value="accountant">محاسب</option><option value="client">عميل</option></select>
      <div class="muted" style="margin:-4px 0 8px">البروكرات بتتضاف من شاشة «البروكرات».</div>
      <div class="muted" style="margin:-4px 0 8px">مدير المبيعات بيضيف السيلز ويعدل بياناتهم، ومش بيقدر يحذف حساب — الحذف والموافقة/الإيقاف للمدير بس.</div>
      <button onclick="saveUser()">حفظ</button> <button class="alt" onclick="resetUser()">جديد</button></div>`:''}`; }
