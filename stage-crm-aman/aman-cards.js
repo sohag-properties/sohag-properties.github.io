@@ -180,7 +180,8 @@
     var m = s.match(/(\d{1,2}):(\d{2})/);
     if (!m) { var d0 = toDate(s); return d0 ? hhmm(d0) : s; }
     var h = Number(m[1]), mm = m[2], ap = h < 12 ? 'ص' : 'م';
-    if (/\bص\b/.test(s)) ap = 'ص'; else if (/\bم\b/.test(s)) ap = 'م';
+    /* \b مش بيشتغل مع الحروف العربية: بنشوف ص/م بحتة */
+    if (s.indexOf('م') >= 0) ap = 'م'; else if (s.indexOf('ص') >= 0) ap = 'ص';
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return h12 + ':' + mm + ' ' + ap;
   }
@@ -290,7 +291,7 @@
 
   /* الشريحة اليمين: حضور/شيفت — قائمة مغلقة */
   /* نص الشريحة: قصير عشان ٣٦٠، وكامل لقارئ الشاشة وللتفاصيل */
-  var CHIP_NO_ATT = 'بدون تسجيل';
+  var CHIP_NO_ATT = 'مفيش تسجيل حضور';
   var CHIP_NO_ATT_FULL = 'مفيش تسجيل حضور';
   function attChip(u, ctx) {
     ctx = ctx || {};

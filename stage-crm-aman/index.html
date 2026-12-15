@@ -1017,8 +1017,8 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1930Z-stage-ui167">
-<script src="aman-cards.js?v=5"></script>
+<meta name="aman-build" content="20261215T1945Z-stage-ui168">
+<script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
@@ -3056,7 +3056,7 @@ function myAttPage(){
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">مش قادرين نحدد مكانك دلوقتي. دوس «تحديث» واسمح للمتصفح بالموقع.</div>':''}
     <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">تلقائي (النظام القديم)</span>':''}</div>
-    <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره ${a.radius} متر الطلب بيترفض.</div>
+    <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره النطاق المسموح (${num(a.radius)} متر) الطلب بيترفض. المهمة خارج المكتب ليها طلب موافقة من المدير.</div>
     <div class="row" style="margin:10px 0;flex-wrap:wrap;align-items:center;gap:8px">${primary}${stChips}<button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${deviceLine}${reg?'':'<button class="alt sm" onclick="trackEnable()">اربط جهازي</button>'}</div>
     ${ss.length?`<div class="muted" style="margin:10px 0 4px">وجودك في النطاق (للتحقق بس، مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
@@ -3124,7 +3124,7 @@ function attBoardPage(filtered=false){
      ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:''))}
      ${x.auto_old?'<div class="muted">تلقائي (النظام القديم)</div>':''}
      ${x.inside_no_punch?'<div class="muted"><span class="tag n">جوّه النطاق وما ضغطش حضور</span></div>':''}
-     <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))}${x.ot_min>0?' <span class="tag">عمل إضافي '+num(x.ot_min)+' دقيقة</span>':''}</div>
+     <div class="muted">الدوام ${amFmtTime((x.shift_start||'10:00').split(':')[0],(x.shift_start||'10:00').split(':')[1])}–${amFmtTime((x.shift_end||'18:00').split(':')[0],(x.shift_end||'18:00').split(':')[1])}${x.ot_min>0?' <span class="tag">عمل إضافي '+num(x.ot_min)+' دقيقة</span>':''}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?(x.app_live&&x.loc_recent?e('متصل دلوقتي · آخر نشاط '+x.app_at):e('آخر نشاط '+x.app_at)):'مفيش نشاط مسجل'}</div>
      <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · على بعد '+num(Math.round(x.last_dist))+' متر':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
@@ -3132,7 +3132,7 @@ function attBoardPage(filtered=false){
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
       <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
    <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
-     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`);
+     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div><div style="height:96px"></div>`);
 }
 
 
