@@ -7507,4 +7507,52 @@ function spLoc(id){
     .catch(function(){ msg('مش قادر أفتح اللوكيشن دلوقتي','جرّب تاني بعد شوية.'); });
 }
 </script>
+<script>/* spVideoEmbed: إطار الفيديو جوه التطبيق + احتياط إلزامي بعد ثانيتين */
+(function(){
+  function bind(){
+    if(!window.openVideoPlayer || window.__spVid) return;
+    window.__spVid=1;
+    var orig=window.openVideoPlayer;
+    window.openVideoPlayer=function(propId){
+      try{
+        var props=(window.properties||[]); var item=null;
+        for(var i=0;i<props.length;i++){ if(props[i].id===propId){ item=props[i]; break; } }
+        if(!item || !item.videoUrl) return orig.apply(this,arguments);
+        var url=String(item.videoUrl).trim();
+        var r=(typeof resolveEmbedVideo==='function')?resolveEmbedVideo(url):null;
+        if(!r) return orig.apply(this,arguments);
+        var src=r.src, isExt=(r.type==='external');
+        if(isExt){ src=url; }
+        if(r.type==='video') return orig.apply(this,arguments); // ملف mp4: السلوك الأصلي
+        var modal=document.getElementById('videoPlayerModal');
+        var ifr=document.getElementById('internalVideoIframe');
+        var vid=document.getElementById('internalVideoEl');
+        var ttl=document.getElementById('videoPlayerTitle');
+        if(ttl) ttl.textContent='فيديو: '+item.title;
+        if(vid){ vid.pause(); vid.classList.add('hidden'); vid.removeAttribute('src'); }
+        if(ifr){ ifr.classList.remove('hidden'); ifr.src=src; }
+        var old=document.getElementById('spVidFallback'); if(old) old.remove();
+        if(modal){ modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        var loaded=false;
+        if(ifr){
+          ifr.onload=function(){ loaded=true; };
+          setTimeout(function(){
+            if(loaded) return;
+            if(!ifr.parentNode) return;
+            var d=document.createElement('div'); d.id='spVidFallback';
+            d.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b1b33;color:#fff;text-align:center;padding:20px;font-family:inherit';
+            d.innerHTML='<div style="font-size:34px">🎬</div><div style="font-size:14px;font-weight:900">الفيديو مش بيتحمّل هنا</div>'
+              +'<div style="font-size:12px;color:#cbd5e1;line-height:1.8">الشبكة أو التطبيق بيمنع التشغيل المضمّن.</div>'
+              +'<a href="'+url+'" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#f2d98b,#d4af37);color:#3a2c05;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;text-decoration:none">افتح الفيديو على تيك توك</a>';
+            ifr.style.visibility='hidden';
+            ifr.parentNode.appendChild(d);
+          },2000);
+        }
+        return;
+      }catch(e){ return orig.apply(this,arguments); }
+    };
+  }
+  if(document.readyState!=='loading') setTimeout(bind,1200); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(bind,1200); });
+})();
+</script>
 </body></html>
