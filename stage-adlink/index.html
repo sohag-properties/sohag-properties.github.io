@@ -7440,7 +7440,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
           b.type='button'; b.id='spLocBtn';
           b.className='bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0';
           b.innerHTML='<i class="fa-solid fa-location-dot"></i> اللوكيشن';
-          b.onclick=function(ev){ ev.stopPropagation(); if(window.activeGalleryPropId) spLoc(window.activeGalleryPropId); };
+          b.setAttribute('onclick',"event.stopPropagation(); if(window.activeGalleryPropId) spLoc(window.activeGalleryPropId);");
           bar.insertBefore(b, bar.querySelector('button'));
         }
       }
