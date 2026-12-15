@@ -374,10 +374,11 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 #stageGate .sgLogo{display:block;width:48px;height:48px;border-radius:12px;margin:2px auto 4px;box-shadow:var(--am-shadow-1);animation:sgUp .5s both}
 #stageGate .sgList{display:flex;flex-direction:column;gap:10px}
 .am-ic{display:inline-flex;align-items:center;justify-content:center;color:var(--am-accent);flex:none}
+.am-ic svg{stroke:var(--am-accent);fill:none;display:block}
 .am-btn{border:1px solid var(--am-line-strong);background:var(--am-surface-3);color:var(--am-ink);font:800 13px Cairo,sans-serif;border-radius:var(--am-radius-sm);padding:9px 16px;cursor:pointer;white-space:nowrap}
 .am-btn.primary{background:var(--am-accent);border-color:var(--am-accent);color:var(--am-accent-ink)}
 .am-btn:disabled,.am-btn[disabled]{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);color:var(--am-disabled-ink);cursor:not-allowed}
-.am-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--am-radius-pill);font-size:11px;font-weight:800;background:var(--am-neutral-bg);border:1px solid var(--am-neutral-line);color:var(--am-neutral-ink)}
+.am-badge{display:inline-flex;align-items:center;align-self:flex-start;width:auto;height:20px;padding:0 8px;border-radius:var(--am-radius-pill);font-size:11px;font-weight:800;background:var(--am-neutral-bg);border:1px solid var(--am-neutral-line);color:var(--am-neutral-ink)}
 #stageGate .sgRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .sgCard{background:var(--am-surface-2);border:1px solid var(--am-line);border-radius:14px;padding:12px 14px;min-height:68px;display:flex;align-items:center;gap:10px;box-shadow:var(--am-shadow-1);animation:sgCardIn .55s cubic-bezier(.22,.9,.32,1.12) both;transition:transform .18s ease,box-shadow .25s ease}
 .sgCard .sgTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
