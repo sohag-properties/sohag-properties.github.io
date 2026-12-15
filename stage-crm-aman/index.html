@@ -189,9 +189,9 @@ nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
 header{flex-wrap:nowrap;gap:8px;padding:8px 12px;min-height:56px;align-items:center}
 .hlogo{height:38px;width:auto;border-radius:9px;background:#fff;padding:2px;box-shadow:0 4px 14px rgba(0,0,0,.25);order:1}
 #header-login{order:2}
-.hwho{order:2;display:flex;flex-direction:column;line-height:1.2;min-width:0}
-.hwho b{font-size:13px;font-weight:800;white-space:nowrap}
-.hwho small{font-size:11px;opacity:.82;white-space:nowrap}
+.hwho{order:2;display:flex;flex-direction:row;align-items:baseline;gap:6px;line-height:1.2;min-width:0;white-space:nowrap}
+.hwho b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwho small{font-size:11px;color:var(--am-muted);white-space:nowrap;flex:none}
 .hact{order:3;display:flex;align-items:center;gap:6px;margin-inline-start:auto}
 .hact .hic{order:0;width:40px;height:40px;min-width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12.5px;font-weight:800;line-height:1;box-shadow:none;transform:none}
 .hact .hic:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.16)}
@@ -199,7 +199,7 @@ header{flex-wrap:nowrap;gap:8px;padding:8px 12px;min-height:56px;align-items:cen
 .hact #navbtn{font-size:18px;font-weight:700}
 .toolbar button.alt{background:#e8ecf7;color:var(--navy);border:1.5px solid var(--navy);font-weight:800;box-shadow:0 2px 8px rgba(11,21,80,.12)}
 @media(max-width:640px){.hact .hic{width:38px;height:38px;min-width:38px}.hwho b{font-size:12px}.hwho small{font-size:10.5px}header{padding:7px 10px;min-height:52px}.hlogo{height:34px}}
-@media(max-width:379px){header{flex-wrap:wrap;row-gap:4px}.hwho{order:4;flex-basis:100%}}
+@media(max-width:379px){.hwho{flex:none;min-width:0}.hwho b{font-size:12px}.hwho small{font-size:10px}}
 @media(max-width:640px){#notifbtn,#chatbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1105Z-stage-ui69">
+<meta name="aman-build" content="20261215T1120Z-stage-ui70">
 <script src="aman-cards.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
@@ -1847,7 +1847,8 @@ function staffDayPage(){
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
   const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
     :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
-  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'<div class="cdb-mut">مفيش حركة مسجّلة النهاردة</div>';
+  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
+  const locLine=(u&&u.last_pos&&u.last_pos.at)?('<div class="cdb-mut">آخر موقع من التطبيق '+dsp(u.last_pos.at)+((u.last_pos.dist!=null)?(' · '+num(Math.round(u.last_pos.dist))+' م'):'')+'</div>'):'';
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
   const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
   const act=stfPresence(u).t;
@@ -1874,7 +1875,7 @@ function staffDayPage(){
     +'<div class="card cdb-sec"><span class="cdb-sec-t">حضور اليوم</span>'
       +'<div class="cdb-rows">'+staffRow('البصمة',(at?(e(attLine)):'مفيش بصمة مسجّلة النهاردة'))+'</div>'
       +'<div style="margin-top:8px"><b style="font-size:12.5px;color:var(--am-ink-2)">حركة اليوم</b>'+map+'</div>'
-      +'<div class="cdb-logs" style="margin-top:8px">'+trail+'</div>'
+      +'<div class="cdb-logs" style="margin-top:8px">'+locLine+trail+'</div>'
     +'</div>'
     +'<div class="card cdb-sec" id="stfEditCard" style="display:none"><span class="cdb-sec-t">تعديل الموظف</span>'
       +'<div class="amrow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
