@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0625Z-amanchat
+   BUILD: 20261215T0915Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0625Z-amanchat';
+  var BUILD = '20261215T0915Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -25,22 +25,24 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function bdi(v, dir) { return '<bdi dir="' + (dir || 'ltr') + '" class="ac-num">' + esc(v) + '</bdi>'; }
+  /* dtl: التطبيق عنده حارس أرقام بيحوّل العربي-هندي لغربي إلا جوه .dtl — فبنلف الأرقام بيه */
+  function bdi(v, dir) { return '<bdi dir="' + (dir || 'ltr') + '" class="ac-num dtl">' + esc(v) + '</bdi>'; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* أرقام عربية زي باقي التطبيق (arD) */
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  function arD(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (c) { return ARD.charAt(+c); }); }
   function fmtTime(iso) {
     if (!iso) return '';
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
     var h = d.getHours(), p = h < 12 ? 'ص' : 'م', h12 = h % 12; if (h12 === 0) h12 = 12;
-    return bdi(h12 + ':' + pad(d.getMinutes())) + ' ' + p;
+    return bdi(arD(h12 + ':' + pad(d.getMinutes()))) + ' ' + p;
   }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  var AM_MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtWhen(iso) {
     if (!iso) return '';
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
-    var now = new Date(), y = new Date(now.getTime() - 86400000);
-    if (sameDay(d, now)) return fmtTime(iso);
-    if (sameDay(d, y)) return 'إمبارح ' + fmtTime(iso);
-    return bdi(pad(d.getDate()) + '/' + pad(d.getMonth() + 1)) + ' ' + fmtTime(iso);
+    return bdi(arD(d.getDate())) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(arD(d.getFullYear())) + ' · ' + fmtTime(iso);
   }
   function initial(name) { var s = String(name || '').trim(); return s ? s.charAt(0) : '؟'; }
 
@@ -96,52 +98,46 @@
     '.ac-btn{display:block;width:100%;min-height:44px;border-radius:12px;border:1px dashed var(--ac-line);background:var(--ac-sur);color:var(--ac-pri);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}',
     '.ac-btn:active{background:var(--ac-sur2)}',
     '.ac-note{font-size:11.5px;line-height:1.7;color:var(--ac-mut);margin:8px 2px 0}',
-    '.tchat{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--am-chat-bg,#f6f4ee);border-radius:12px;overflow:hidden}',
-    '.tchat-hd{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:56px;background:var(--am-surface,#fff);border-bottom:1px solid var(--am-line,#d9dceb)}',
+    '.tchat{--tb-them-bg:#eef0f3;--tb-them-ink:var(--am-ink,#12172b);--tb-me-bg:var(--am-primary,#0b1550);--tb-me-ink:#ffffff;--tb-meta-me:#c9d0f5;--tb-meta-them:var(--am-muted,#5f6676);--tch-bar:var(--am-surface,#fff);--tch-line:var(--am-line,#d9dceb);--tch-f-bg:var(--am-surface-2,#f4f5f9);--tch-f-ink:var(--am-ink,#12172b);--tday-bg:rgba(11,21,80,.06);--tday-ink:var(--am-muted,#5f6676);--tch-sub:#0d5c33;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--am-chat-bg,#f6f4ee);border-radius:12px;overflow:hidden}',
+    '.tchat-hd{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:56px;background:var(--tch-bar);border-bottom:1px solid var(--tch-line)}',
     '.tchat-back{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--am-primary,#0b1550);display:inline-flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;padding:0}',
     '.tchat-back svg{width:22px;height:22px}',
     '.tchat-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}',
     '.tchat-t b{font-size:15px;line-height:19px;font-weight:800;color:var(--am-ink,#12172b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.tchat-t span{font-size:12px;line-height:15px;font-weight:600;color:var(--am-ok-ink,#0d5c33);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.tchat-t span{font-size:12px;line-height:15px;font-weight:600;color:var(--tch-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.tchat-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--am-primary-soft,#e8ebf7);color:var(--am-primary,#0b1550);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}',
     '.tchat-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 12px 8px}',
-    '.tday{display:block;width:max-content;margin:6px auto 12px;padding:3px 10px;border-radius:999px;background:rgba(11,21,80,.06);font-size:11px;font-weight:700;color:var(--am-muted,#5f6676)}',
+    '.tday{display:block;width:max-content;margin:6px auto 12px;padding:3px 10px;border-radius:999px;background:var(--tday-bg);font-size:11px;font-weight:700;color:var(--tday-ink)}',
     '.trow{display:flex;margin-bottom:2px}',
     '.trow.them{justify-content:flex-start}',
     '.trow.me{justify-content:flex-end}',
     '.trow.gap{margin-bottom:10px}',
     '.tbub{max-width:calc(75% - 4px);padding:7px 11px 6px;font-size:14.5px;line-height:1.45;position:relative;word-break:break-word;white-space:pre-wrap}',
-    '.trow.them .tbub{background:#eef0f3;color:var(--am-ink,#12172b);border-radius:16px 16px 16px 4px}',
-    '.trow.them .tbub::after{content:"";position:absolute;bottom:0;inset-inline-start:-5px;border:5px solid transparent;border-top-color:#eef0f3;border-inline-start-color:#eef0f3}',
-    '.trow.me .tbub{background:var(--am-primary,#0b1550);color:#fff;border-radius:16px 16px 4px 16px}',
-    '.trow.me .tbub::after{content:"";position:absolute;bottom:0;inset-inline-end:-5px;border:5px solid transparent;border-top-color:var(--am-primary,#0b1550);border-inline-end-color:var(--am-primary,#0b1550)}',
+    '.trow.them .tbub{background:var(--tb-them-bg);color:var(--tb-them-ink);border-radius:16px 16px 16px 4px}',
+    '.trow.them .tbub::after{content:"";position:absolute;bottom:0;inset-inline-start:-5px;border:5px solid transparent;border-top-color:var(--tb-them-bg);border-inline-start-color:var(--tb-them-bg)}',
+    '.trow.me .tbub{background:var(--tb-me-bg);color:var(--tb-me-ink);border-radius:16px 16px 4px 16px}',
+    '.trow.me .tbub::after{content:"";position:absolute;bottom:0;inset-inline-end:-5px;border:5px solid transparent;border-top-color:var(--tb-me-bg);border-inline-end-color:var(--tb-me-bg)}',
     '.tname{display:block;font-size:12px;font-weight:700;color:var(--am-primary,#0b1550);margin-bottom:2px}',
-    '.tmeta{display:block;clear:both;text-align:left;margin:5px 0 0;font-size:11px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;unicode-bidi:isolate;line-height:1.2}',
-    '.tmeta .tick{margin-inline-start:3px;letter-spacing:-1px;color:#c9d0f5}',
+    '.tmeta{display:block;clear:both;text-align:left;margin:5px 0 0;font-size:11px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums;unicode-bidi:isolate;line-height:1.2}',
+    '.trow.them .tmeta{color:var(--tb-meta-them)}',
+    '.trow.me .tmeta{color:var(--tb-meta-me)}',
+    '.tmeta .tick{margin-inline-start:3px;letter-spacing:-1px;color:var(--tb-meta-me)}',
     '.tmeta .tick.read{color:#8fe0b4}',
-    '.trow.them .tmeta{color:var(--am-muted,#5f6676)}',
-    '.trow.me .tmeta{color:#c9d0f5}',
-    '.tick{font-style:normal;color:#8fe0b4}',
-    '.tchat-in{display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--am-surface,#fff);border-top:1px solid var(--am-line,#d9dceb)}',
-    '.tchat-f{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--am-line,#d9dceb);background:var(--am-surface-2,#f4f5f9);font-family:inherit;font-size:14px;font-weight:600;color:var(--am-ink,#12172b)}',
+    '.tick{font-style:normal}',
+    '.tchat-in{display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--tch-bar);border-top:1px solid var(--tch-line)}',
+    '.tchat-f{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--tch-line);background:var(--tch-f-bg);font-family:inherit;font-size:14px;font-weight:600;color:var(--tch-f-ink)}',
     '.tchat-f::placeholder{color:var(--am-muted,#5f6676);font-weight:600}',
-    '.tchat-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--am-primary,#0b1550);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+    '.tchat-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--tb-me-bg);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
     '.tchat-send svg{width:20px;height:20px}',
     '.tchat-send[disabled]{background:var(--am-surface-3,#e9ebf3);color:var(--am-muted,#5f6676);cursor:default}',
     '.tchat.side-right .trow.me{justify-content:flex-start}',
     '.tchat.side-right .trow.them{justify-content:flex-end}',
     '.tchat.side-right .trow.me .tbub{border-radius:16px 16px 16px 4px}',
     '.tchat.side-right .trow.them .tbub{border-radius:16px 16px 4px 16px}',
-    '.tchat.side-right .trow.me .tbub::after{inset-inline-end:auto;inset-inline-start:-5px;border-inline-end-color:transparent;border-inline-start-color:var(--am-primary,#0b1550);border-top-color:var(--am-primary,#0b1550)}',
-    '.tchat.side-right .trow.them .tbub::after{inset-inline-start:auto;inset-inline-end:-5px;border-inline-start-color:transparent;border-inline-end-color:#eef0f3;border-top-color:#eef0f3}',
-    'body.dark{--am-chat-bg:#0e1533}',
-    'body.dark .tchat-hd,body.dark .tchat-in{background:#141b36;border-color:#27304f}',
-    'body.dark .tday{background:rgba(255,255,255,.07);color:#9aa3bf}',
-    'body.dark .trow.them .tbub{background:#1b2340;color:#e9ecf7}',
-    'body.dark .trow.them .tbub::after{border-top-color:#1b2340;border-inline-start-color:#1b2340}',
-    'body.dark .trow.me .tbub{background:#243063;color:#eef1fb}',
-    'body.dark .trow.me .tbub::after{border-top-color:#243063;border-inline-end-color:#243063}',
-    'body.dark .tchat-f{background:#1b2340;border-color:#27304f;color:#eef1fb}',
+    '.tchat.side-right .trow.me .tbub::after{inset-inline-end:auto;inset-inline-start:-5px;border-inline-end-color:transparent;border-inline-start-color:var(--tb-me-bg);border-top-color:var(--tb-me-bg)}',
+    '.tchat.side-right .trow.them .tbub::after{inset-inline-start:auto;inset-inline-end:-5px;border-inline-start-color:transparent;border-inline-end-color:var(--tb-them-bg);border-top-color:var(--tb-them-bg)}',
+    'body.dark .tchat{--tb-them-bg:#232e57;--tb-them-ink:#e9ecf7;--tb-me-bg:#243063;--tb-me-ink:#eef1fb;--tb-meta-me:#b9c3ee;--tb-meta-them:#9aa3bf;--tch-bar:#141b36;--tch-line:#27304f;--tch-f-bg:#1b2340;--tch-f-ink:#eef1fb;--tday-bg:rgba(255,255,255,.07);--tday-ink:#9aa3bf;--tch-sub:#8fe0b4}',
+    'body.dark{--am-chat-bg:#070c1c}',
     'body.dark .tchat-t span{color:#8fe0b4}',
     '.ac-in{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--ac-line);background:var(--ac-sur)}',
     '.ac-in input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--ac-line);background:var(--am-surface-2,#f4f5f9);color:var(--ac-ink);font-family:inherit;font-size:14px;padding:0 14px}',
@@ -210,9 +206,14 @@
       '<span class="ac-main"><span class="ac-nm">' + esc(o.title) + '</span>' +
       '<span class="ac-sub">' + esc(o.sub || '') + '</span></span>' +
       '<span class="ac-meta">' + (o.at ? '<span class="ac-time">' + fmtWhen(o.at) + '</span>' : '') +
-      (unread ? '<span class="ac-nb">' + (unread > 99 ? '99+' : bdi(unread)) + '</span>' : '') + '</span>' +
+      (unread ? '<span class="ac-nb">' + (unread > 99 ? '<bdi class="dtl">٩٩+</bdi>' : bdi(arD(unread))) + '</span>' : '') + '</span>' +
       '</button>';
   }
+
+  /* رسايل التجربة: قايمة IDs ثابتة بس — مفيش أي مطابقة نص، فأي رسالة حقيقية بتتعرض عادي.
+     نفس القايمة اللي في السيرفر (public.aman_test_msg_ids). عرض بس، مفيش حذف من الداتابيز. */
+  var TEST_IDS = [15,26,27,28,29,31,34,35,36,37,38,39,40,41,42,43,44,45,46];
+  function isTestId(id) { return id != null && TEST_IDS.indexOf(Number(id)) >= 0; }
 
   function listHtml() {
     var T = S.threads || {}, rows = [], html = '';
@@ -222,8 +223,11 @@
         last: T.group.last, at: T.group.last_at, unread: T.group.unread }));
     }
     (T.threads || []).forEach(function (t) {
-      rows.push(rowHtml({ title: t.name, sub: roleLabelOf(t) + (t.last ? ' · ' + t.last : ''),
-        at: t.last_at, unread: t.unread, with: t.user_id }));
+      if (t.real === false) return;                       /* ثريد كله رسايل تجربة */
+      var tTest = isTestId(t.last_id);
+      var sub = roleLabelOf(t) + (tTest ? ' · —' : (t.last ? ' · ' + t.last : ''));
+      rows.push(rowHtml({ title: t.name, sub: sub,
+        at: tTest ? '' : t.last_at, unread: t.unread, with: t.user_id }));
     });
     if (isClient) {
       html += '<div class="ac-note" style="margin:0 0 10px">قناتك الوحيدة للتواصل مع الشركة هي <b>مدير المبيعات</b>. مفيش محادثة مباشرة مع السيلز أو الإدارة.</div>';
@@ -266,9 +270,9 @@
     if (S.conv && S.conv.grp) sub = 'الفريق كله';
     else {
       var pr = S.pres || {};
-      sub = pr.state === 'online' ? 'متصل الآن'
+      sub = pr.state === 'online' ? esc('متصل الآن')
           : pr.state === 'offline' ? 'آخر ظهور ' + fmtWhen(pr.last_at)
-          : roleLabelOf(d.peer || peerOf(S.conv && S.conv.with));
+          : esc(roleLabelOf(d.peer || peerOf(S.conv && S.conv.with)));
     }
     var out = '', lastDay = '', lastFrom = null, lastAt = 0;
     for (var i = 0; i < msgs.length; i++) {
@@ -276,7 +280,7 @@
       var at = new Date(m.created_at).getTime();
       var dayKey = new Date(m.created_at).toDateString();
       if (dayKey !== lastDay) {
-        out += '<div class="tday">' + esc(dayLabel(m.created_at)) + '</div>';
+        out += '<div class="tday">' + dayLabel(m.created_at) + '</div>';
         lastDay = dayKey; lastFrom = null;
       }
       var cont = (lastFrom === m.from_user) && (at - lastAt < 5 * 60000);
@@ -296,7 +300,7 @@
     return '<div class="ac-card ac-thread"><div class="tchat' + side + '">' +
       '<div class="tchat-hd"><button class="tchat-back" data-act="back" aria-label="رجوع">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' +
-      '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + esc(String(sub).replace(/<[^>]*>/g, '')) + '</span></div>' +
+      '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + String(sub) + '</span></div>' +
       '<span class="tchat-av">' + esc(initial(nm)) + '</span></div>' +
       '<div class="tchat-body" id="ac-msgs">' + out + '</div>' +
       '<div class="tchat-in"><button class="tchat-send" id="ac-send" data-act="send" aria-label="إرسال" disabled>' +
@@ -310,8 +314,7 @@
     var now = new Date(), y = new Date(now.getTime() - 86400000);
     if (sameDay(d, now)) return 'النهاردة';
     if (sameDay(d, y)) return 'إمبارح';
-    var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return bdi(d.getDate()) + ' ' + months[d.getMonth()];
+    return bdi(arD(d.getDate())) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(arD(d.getFullYear()));
   }
 
   function headerHtml() {
@@ -482,6 +485,7 @@
     S.el = el; S.token = opts.token || ''; S.onBack = opts.onBack || null;
     S.view = 'list'; S.conv = null; S.data = null; S.err = ''; S.alive = true;
     ensureCss(); ensureFont();
+    if (!S.token) { el.innerHTML = '<div class="ac"><div class="ac-empty">سجّل الدخول الأول عشان تشوف الشات.</div></div>'; return Promise.resolve(); }
     el.innerHTML = '<div class="ac"><div class="ac-loading">جاري التحميل…</div></div>';
     el.addEventListener('click', onClick);
     el.addEventListener('keydown', onKey);
@@ -530,10 +534,11 @@
   function attach(token) {
     var el = document.getElementById('amanchat');
     if (!el) return false;
-    if (S.el === el && S.alive) return true;
+    var tk = token || S.token;
+    if (S.el === el && S.alive && S.token === tk) return true;
     if (S.alive) stopPoll();
-    S.token = token || S.token;
-    mount(el, { token: S.token, onBack: S.onBack });
+    S.token = tk;
+    mount(el, { token: tk, onBack: S.onBack });
     return true;
   }
 
