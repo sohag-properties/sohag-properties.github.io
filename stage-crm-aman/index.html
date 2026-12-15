@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2255Z-stage-ui178">
+<meta name="aman-build" content="20261215T2305Z-stage-ui179">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2482,7 +2482,7 @@ function hubPage(k){
   if(!h) return '<div class="card">الشاشة مش موجودة</div>';
   if(k==='team'){
     var avail=(navListFor()||[]).map(function(x){return x[1];});
-    var want=[['الموظفون','staffhub'],['المستخدمون','users'],['العملاء','clienthub'],['البروكر','brokers']].filter(function(w){return avail.indexOf(w[1])>=0;});
+    var want=[['الموظفون','att'],['المستخدمون','users'],['العملاء','clienthub'],['البروكر','brokers']].filter(function(w){return avail.indexOf(w[1])>=0;});
     if(want.length) return '<div class="card"><div class="hubtitle">'+(ICONS[h.ic]||ICONS.dash)+'<b>'+e(h.t)+'</b></div>'
       +'<div class="hubitems">'+want.map(function(x){ return '<button class="hubitem" onclick="go(\''+x[1]+'\')">'+(ICONS[x[1]]||'')+'<span>'+e(x[0])+'</span></button>'; }).join('')+'</div></div>'+salesHubBlock();
   }
