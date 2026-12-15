@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1242Z-stage-ui133">
+<meta name="aman-build" content="20261215T1240Z-stage-ui134">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4329,11 +4329,9 @@ const SH_STYLE='<style>'
  +'body.dark .shtevals .fchip.on,body.dark .shhubtabs .fchip.on{background:var(--am-primary);color:var(--am-primary-ink);border-color:var(--am-accent)}'
  +'</style>';
 function shState(c){
-  const s=String((c&&c.status)||'');
-  const n=Number((c&&c.contacted_n)||0)||((CDB&&CDB[String(c.id)])?1:0);
-  if(n>0) return 'contacted';
-  if(s==='follow') return 'follow';
-  if(s==='contacted'||s==='interested'||s==='reserved'||s==='sold'||s==='lost') return 'contacted';
+  const st=String((c&&c.status)||'');
+  if(st==='follow') return 'follow';
+  if(st==='contacted'||st==='interested'||st==='reserved'||st==='sold'||st==='lost') return 'contacted';
   return 'new';
 }
 function shStateLbl(s){ for(var i=0;i<SHEET_STATES.length;i++){ if(SHEET_STATES[i][0]===s) return SHEET_STATES[i][1]; } return ''; }
@@ -4362,7 +4360,15 @@ function shMove(id,st){
   if(st==='contacted'){ SHEET_OPEN=String(id); render(); try{ var t=document.getElementById('shRep'); if(t) t.scrollIntoView({block:'center'}); }catch(e){} return; }
   api('aman_crm_client_set_state',{p_token:tok,p_client_id:Number(id),p_state:st})
    .then(function(){ return api('aman_crm_data',{p_token:tok}); })
-   .then(function(d){ if(d) D=d; SHEET_OPEN=null; flash('اتنقل لـ«'+shStateLbl(st)+'»'); render(); })
+   .then(function(d){
+     if(d) D=d;
+     var c=((D&&D.clients)||[]).filter(function(x){ return String(x.id)===String(id); })[0];
+     var got=c?shState(c):'';
+     SHEET_OPEN=null;
+     if(got!==st){ flash('الحالة ما اتغيرتش — العملية اترفضت',true); }
+     else { flash('اتنقل لـ«'+shStateLbl(st)+'»'); }
+     render();
+   })
    .catch(function(e){ flash(e.message||'مش قادر أغيّر الحالة',true); });
 }
 const SH_NUM={واحد:1,واحده:1,'واحدة':1,اثنان:2,اثنين:2,اتنين:2,يومين:2,اثنتين:2,ثلاث:3,ثلاثة:3,تلاته:3,تلاتة:3,اربع:4,اربعة:4,'أربعة':4,خمس:5,خمسة:5,خمسه:5,ست:6,ستة:6,سته:6,سبع:7,سبعة:7,سبعه:7,ثمان:8,تمانية:8,تمانيه:8,ثمانية:8,تسع:9,تسعة:9,تسعه:9,عشر:10,عشرة:10,عشره:10};
@@ -4479,6 +4485,13 @@ let SHC_ID=null, SHC_F=null, SHC_ERR=null;
 function shCardOpen(id){ SHC_ID=String(id); SHC_F=null; SHC_ERR=null; pushView('sheetc'); render(); shCardLoad(); }
 function shCardLoad(){ const id=SHC_ID; api('aman_crm_client_follow',{p_token:tok,p_client_id:Number(id)}).then(function(f){ SHC_F=f||{}; render(); }).catch(function(e){ SHC_ERR=e.message||'مش قادر أجيب سجل التواصل'; render(); }); }
 function shClientById(){ const id=SHC_ID; return ((D&&D.clients)||[]).filter(function(x){ return String(x.id)===String(id); })[0]; }
+function shDelReport(rid){
+  if(!confirm('حذف التقرير نهائي؟')) return;
+  api('aman_crm_client_contact_del',{p_token:tok,p_id:Number(rid)})
+   .then(function(){ return api('aman_crm_data',{p_token:tok}); })
+   .then(function(d){ if(d) D=d; flash('اتحذف التقرير'); shCardLoad(); render(); })
+   .catch(function(e){ flash(e.message||'مش قادر أحذف التقرير',true); });
+}
 function shEvalSet(id,v){ api('aman_crm_client_set_seriousness',{p_token:tok,p_id:Number(id),p_level:v||null}).then(function(){ return api('aman_crm_data',{p_token:tok}); }).then(function(d){ if(d) D=d; flash('اتحفظ التقييم'); render(); }).catch(function(e){ flash(e.message||'مش قادر أحفظ التقييم',true); }); }
 function shCountrySave(id){ const el=document.getElementById('shCountry'); const v=el?String(el.value||'').trim():''; api('aman_crm_client_set_country',{p_token:tok,p_client_id:Number(id),p_country:v}).then(function(){ return api('aman_crm_data',{p_token:tok}); }).then(function(d){ if(d) D=d; flash('اتحفظ البلد'); render(); }).catch(function(e){ flash(e.message||'مش قادر أحفظ البلد',true); }); }
 function shAssign(id){ const el=document.getElementById('shOwner'); const v=el?el.value:''; if(!v){ flash('اختار السيلز الأول',true); return; } api('aman_crm_client_set_sales',{p_token:tok,p_client_id:Number(id),p_sales_id:Number(v)}).then(function(){ return api('aman_crm_data',{p_token:tok}); }).then(function(d){ if(d) D=d; flash('اتحوّل العميل للسيلز'); render(); }).catch(function(e){ flash(e.message||'مش قادر أحوّل العميل',true); }); }
@@ -4511,7 +4524,7 @@ function sheetCardPage(r){
    +'</div>'
    +'<div class="card cdb-sec"><span class="cdb-sec-t">تقارير التواصل ('+num(contacts.length)+')</span>'
    +(SHC_ERR?('<div class="muted">'+e(SHC_ERR)+'</div>'):'')
-   +((!SHC_F)?'<div class="muted">بيحمّل…</div>':(contacts.length?contacts.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.by||'غير معروف')+'</b><span class="cdb-mut">'+e(cdbShortDate(x.at))+'</span>'+(x.channel?'<span class="cdb-bd">'+e(x.channel)+'</span>':'')+'</div><div class="shlog-b">'+e(x.note||'—')+'</div></div>'; }).join(''):'<div class="cdb-mut">مفيش تقارير تواصل لسه</div>'))
+   +((!SHC_F)?'<div class="muted">بيحمّل…</div>':(contacts.length?contacts.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.by||'غير معروف')+'</b><span class="cdb-mut">'+e(cdbShortDate(x.at))+'</span>'+(x.channel?'<span class="cdb-bd">'+e(x.channel)+'</span>':'')+(mgr?'<button class="alt sm" style="min-height:36px;margin-top:4px" onclick="shDelReport('+x.id+')">حذف التقرير</button>':'')+'</div><div class="shlog-b">'+e(x.note||'—')+'</div></div>'; }).join(''):'<div class="cdb-mut">مفيش تقارير تواصل لسه</div>'))
    +'</div>'
    +(edits.length?('<div class="card cdb-sec"><span class="cdb-sec-t">آخر تعديلات على البيانات</span>'+edits.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.by||'')+'</b><span class="cdb-mut">'+e(cdbShortDate(x.at))+'</span></div><div class="shlog-b">'+e(shChangesTxt(x.changes))+'</div></div>'; }).join('')+'</div>'):'')
    +'</div>';
