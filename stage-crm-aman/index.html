@@ -936,7 +936,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0630Z-stage-ui50">
+<meta name="aman-build" content="20261215T0645Z-stage-ui51">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5307,8 +5307,16 @@ function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(
   kpiFold();
   enhanceSelects(document); selSyncAll();
   enDigitsIn(document.body); }
+let HB_AT=0;
 async function pollTick(){ if(!tok)return;
-  if(document.visibilityState==='visible'&&trackRole()){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:30}); }catch(e){} }
+  /* بنبعت الثواني اللي عدت فعلاً من آخر نبضة (بحد أقصى ٣٠) — مش رقم ثابت كل مرة */
+  if(document.visibilityState==='visible'&&trackRole()){
+    const _now=Date.now();
+    let _el=HB_AT?Math.round((_now-HB_AT)/1000):0;
+    HB_AT=_now;
+    if(_el<0) _el=0; if(_el>30) _el=30;
+    if(_el>0){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:_el}); }catch(e){} }
+  }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){
@@ -5386,7 +5394,8 @@ function pollSchedule(){ try{ clearTimeout(POLLT); }catch(e){}
   POLLT=setTimeout(async function(){ try{ await pollTick(); }catch(e){} pollSchedule(); }, d); }
 try{
   document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='visible'){ try{ pollTick().catch(function(){}); }catch(e){} }
+    if(document.visibilityState==='visible'){ HB_AT=0; try{ pollTick().catch(function(){}); }catch(e){} }
+    else { HB_AT=0; }
     pollSchedule();
   });
   pollSchedule();
