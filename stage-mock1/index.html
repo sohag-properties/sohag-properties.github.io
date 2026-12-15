@@ -269,9 +269,9 @@ img{-webkit-user-drag:none;user-drag:none}
 button[onclick="handleAppLogoAdminTrigger()"]{background:transparent!important;padding:0!important;overflow:visible!important;box-shadow:0 1px 5px rgba(0,0,0,.45);width:46px!important;height:46px!important}
 </style>
 <style>
-#autoCadViewerContainer:fullscreen{display:flex;flex-direction:column;height:100vh!important;width:100vw!important;border-radius:0!important;border:0!important}
-#autoCadViewerContainer:fullscreen #cityMapCanvasHost{flex:1 1 auto;height:auto!important;min-height:0}
-#autoCadViewerContainer:fullscreen #cityMapCanvasHost canvas{width:100%!important;height:100%!important}
+#autoCadViewerContainer:fullscreen,#autoCadViewerContainer:-webkit-full-screen,#autoCadViewerContainer.pm-fs{display:flex;flex-direction:column;position:fixed;inset:0;top:0;left:0;right:0;bottom:0;height:100%!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;z-index:99999;background:#05080f}
+#autoCadViewerContainer:fullscreen #cityMapCanvasHost,#autoCadViewerContainer:-webkit-full-screen #cityMapCanvasHost,#autoCadViewerContainer.pm-fs #cityMapCanvasHost{flex:1 1 auto;width:100%!important;height:auto!important;min-height:0}
+#autoCadViewerContainer:fullscreen #cityMapCanvasHost canvas,#autoCadViewerContainer:-webkit-full-screen #cityMapCanvasHost canvas,#autoCadViewerContainer.pm-fs #cityMapCanvasHost canvas{width:100%!important;height:100%!important;display:block}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
@@ -5949,16 +5949,49 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     // 12.5 عارض خريطة مدينة سوهاج الجديدة (داخل التطبيق)
+    /* ١٥ ديسمبر: ملء الشاشة بقى بيشتغل بثلاث طبقات: Fullscreen API، ولو مش متاح (iOS) كلاس pm-fs،
+       وفي الحالتين إعادة قياس متكررة للكانفس (rAF + 120/400/800ms) عشان الشاشة تملأ العرض بالكامل
+       من غير فراغ أسود، والتكبير يفضل مركز على نفس النقطة. */
+    function pmMapFsIsOn() {
+      return !!document.fullscreenElement || !!document.webkitFullscreenElement ||
+        (document.getElementById('autoCadViewerContainer') || {}).classList?.contains('pm-fs');
+    }
+    function pmMapFsResize() {
+      if (!window.cityMapResizeHard) { try { window.cityMapResize && window.cityMapResize(); } catch (e) { } return; }
+      try { window.cityMapResizeHard(); } catch (e) { }
+    }
+    function pmMapFsResizeBurst() {
+      pmMapFsResize();
+      requestAnimationFrame(() => { pmMapFsResize(); requestAnimationFrame(pmMapFsResize); });
+      [120, 400, 800].forEach(t => setTimeout(pmMapFsResize, t));
+    }
     function toggleAutoCadFullscreen() {
       const container = document.getElementById('autoCadViewerContainer');
       if (!container) return;
-      if (!document.fullscreenElement) {
-        container.requestFullscreen?.().then(() => setTimeout(() => window.cityMapResize && window.cityMapResize(), 300)).catch(() => {});
-      } else {
-        document.exitFullscreen?.();
+      const on = pmMapFsIsOn();
+      if (on) {
+        container.classList.remove('pm-fs');
+        if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => { }); }
+        else if (document.webkitFullscreenElement) { document.webkitExitFullscreen?.(); }
+        pmMapFsResizeBurst();
+        return;
+      }
+      container.classList.add('pm-fs');
+      pmMapFsResizeBurst();
+      const req = container.requestFullscreen || container.webkitRequestFullscreen;
+      if (req) {
+        try {
+          const r = req.call(container);
+          if (r && r.then) r.then(() => pmMapFsResizeBurst()).catch(() => { });
+        } catch (e) { }
       }
     }
-    document.addEventListener('fullscreenchange', () => setTimeout(() => window.cityMapResize && window.cityMapResize(), 300));
+    document.addEventListener('fullscreenchange', pmMapFsResizeBurst);
+    document.addEventListener('webkitfullscreenchange', pmMapFsResizeBurst);
+    window.addEventListener('orientationchange', () => setTimeout(pmMapFsResizeBurst, 250));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => { if (pmMapFsIsOn()) pmMapFsResizeBurst(); });
+    }
 
     // 13. شرائح الصور ومعرض الصور
     let cardSlideIndices = {};

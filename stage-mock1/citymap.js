@@ -161,7 +161,22 @@
       fit(); resize();
     }).catch(function () { if (st) st.textContent = 'تعذر تحميل الخريطة. تأكد من الاتصال وأعد المحاولة.'; started = false; });
   };
+  /* ١٥ ديسمبر: إعادة قياس صلبة — بتقيس بالمستطيل الفعلي، بتثبت مقاس الكانفس بالبكسل
+     (مش نسبة مئوية)، وبتحافظ على نفس نقطة العالم في منتصف الشاشة بعد أي تغيير مقاس. */
+  window.cityMapResizeHard = function () {
+    if (!cv || !host) return;
+    var r = host.getBoundingClientRect();
+    var w = Math.round(r.width), h = Math.round(r.height);
+    if (!w || !h) { setTimeout(function () { window.cityMapResizeHard(); }, 120); return; }
+    var cx = view.x, cy = view.y;                 // نقطة العالم في المنتصف قبل التغيير
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    view.x = cx; view.y = cy;
+    clampView(); draw();
+  };
   window.cityMapZoom = function (f) { zoomAt(host.clientWidth / 2, host.clientHeight / 2, f); };
   window.cityMapReset = function () { fit(); };
-  window.cityMapResize = function () { resize(); };
+  window.cityMapResize = function () { if (window.cityMapResizeHard) window.cityMapResizeHard(); else resize(); };
 })();
