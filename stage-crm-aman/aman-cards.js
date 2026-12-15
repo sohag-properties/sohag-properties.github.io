@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-cards.js — كارت الشخص pcard2 (عقد المصمم v1) لكل شاشات الأشخاص في أمان
-   BUILD: 20261215T0315Z-pcard2
+   BUILD: 20261215T1145Z-pcard2
    ----------------------------------------------------------------------------
    - مستقل تمامًا: كل الأنماط متحقونة من الملف ده في <style id="aman-cards-css">.
      مفيش أي اعتماد على الكلاسات المحقونة وقت التشغيل (.stf-*) ولا على أي CSS برّه.
@@ -13,7 +13,13 @@
 (function (global) {
   'use strict';
 
-  var BUILD = '20261215T0415Z-pcard2';
+  var BUILD = '20261215T1145Z-pcard2';
+
+  /* تسمية إشارة الظهور. النص الطويل «آخر ظهور على التطبيق» (190px) بيتقصّر
+     جوه الكارت الحقيقي (306px عند ٣٦٠) مع شريحة «حاضر 9:12 ص» (87px)،
+     فالمستخدم هنا الشكل القصير اللي بيسمّي الإشارة وبيعدّي في المساحة.
+     لو التصميم عايز اللفظ الأطول: غيّر السطر ده بس واعرف إنه بيتقصّر عند ٣٦٠. */
+  var PRESENCE_LABEL = 'ظهور التطبيق';
 
   /* ---------- خط Cairo ---------- */
   var FONT_HREF = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -36,6 +42,17 @@
     'background:var(--am-surface,#fff);border:1px solid var(--am-line,#e7e1d2);border-radius:12px;overflow:hidden;margin-bottom:8px;height:140px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:var(--am-shadow-1,0 1px 8px rgba(11,21,80,.10));',
     'font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:start}',
     '.pcard2 *{box-sizing:border-box}',
+    /* مؤشر «الكارت بيفتح التفاصيل» — شيفرون صغير في آخر الهيدر (شمال في RTL)،
+       بعيد عن أزرار الاتصال والواتساب اللي في نص الكارت. */
+    /* من غير opacity: تباين السهم في الفاتح كان ~3.44:1 وبقى 4.53:1 — والسهم هو المدخل الوحيد للتفاصيل */
+    '.pcard2-go{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--am-muted,#6b7080)}',
+    '.pcard2-go svg{width:16px;height:16px;display:block}',
+    '.pcard2-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
+    '.pcard2[role="button"]:active .pcard2-go{transform:translateX(-1px)}',
+    '.pcard2[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '.pcard2[role="button"]:active{background:var(--am-surface-2,#f4f5f9)}',
+    '.pcard2[role="button"]:focus{outline:none}',
+    '.pcard2[role="button"]:focus-visible{outline:2px solid var(--am-focus,#d79f14);outline-offset:2px}',
     '.pcard2-hd{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:52px;box-sizing:border-box;background:var(--am-surface-2,#f4f5f9);border-bottom:1px solid var(--am-line,#d9dceb)}',
     '.pcard2-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--am-primary-soft,#e8ebf7);color:var(--am-primary,#0b1550);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1}',
     '.pcard2-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
@@ -75,15 +92,28 @@
     '.dark .pcard2-btn.call{background:var(--am-primary,#3b4bb0);color:var(--am-primary-ink,#fff)}'
   ].join('\n');
 
+  /* الحقن لازم يحصل وقت تحميل الموديول نفسه، مش مستني DOMContentLoaded:
+     الصفحة بترجع لشاشة الفريق وترسم الكروت جوه boot() قبل الحدث ده، فلو
+     الاستايل اتأجل الكارت بيرسم لحظة بارتفاع كبير. الحقن هنا متكررش نفسه:
+     لو <style id="aman-cards-css"> موجود بنكتفي بتحديث محتواه لو البيلد اتغيّر. */
   function inject() {
     try {
       ensureFont();
-      if (document.getElementById('aman-cards-css')) return;
+      var el = document.getElementById('aman-cards-css');
+      if (el) {
+        if (el.getAttribute('data-build') !== BUILD) {
+          el.textContent = CSS;
+          el.setAttribute('data-build', BUILD);
+        }
+        return el;
+      }
       var s = document.createElement('style');
       s.id = 'aman-cards-css';
+      s.setAttribute('data-build', BUILD);
       s.textContent = CSS;
       (document.head || document.documentElement).appendChild(s);
-    } catch (e) {}
+      return s;
+    } catch (e) { return null; }
   }
 
   /* ---------- أدوات ---------- */
@@ -138,7 +168,9 @@
     return h12 + ':' + pad2(m) + ' ' + ap;
   }
   /* كل وقت بيتلف في bdi عشان «ص/م» مايتقلبوش */
-  function bdi(t) { return t ? '<bdi dir="rtl">' + esc(t) + '</bdi>' : ''; }
+  /* .dtl هي استثناء «حارس الأرقام» في التطبيق: أي أرقام عربية-هندية جوّاها بتفضل زي ما هي.
+     من غيرها الحارس بيحوّل الأرقام للاتيني بعد أول تحديث. */
+  function bdi(t) { return t ? '<bdi dir="rtl" class="dtl">' + esc(t) + '</bdi>' : ''; }
   function timeOf(v) { var d = toDate(v); return d ? bdi(hhmm(d)) : ''; }
   function clockTime(v) { var d = toDate(v); return d ? hhmm(d) : ''; }
   /* «10:00» أو «09:12» (وقت مش تاريخ) → «10:00 ص» */
@@ -153,11 +185,38 @@
     return h12 + ':' + mm + ' ' + ap;
   }
   function clockOfBdi(v) { var t = clockOf(v); return t ? bdi(t) : ''; }
-  /* نفس تنسيق dsp() في التطبيق: 14/12/2026 · 2:30 م */
+  /* ===== التاريخ بصيغة التطبيق: ١٠ ديسمبر ٢٠٢٦ · ٣:١٠ ص =====
+     كل حسابات اليوم/أمس والساعة بتتعمل بتوقيت القاهرة مش بتوقيت الجهاز. */
+  var AR_MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var CAIRO_TZ = 'Africa/Cairo';
+  function cairoParts(d) {
+    try {
+      var f = new Intl.DateTimeFormat('en-GB', { timeZone: CAIRO_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+      var o = {}, p = f.formatToParts(d);
+      for (var i = 0; i < p.length; i++) o[p[i].type] = p[i].value;
+      if (!o.year) throw 0;
+      return { y: Number(o.year), m: Number(o.month), d: Number(o.day), h: Number(o.hour) % 24, min: Number(o.minute) };
+    } catch (e) {
+      return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), min: d.getMinutes() };
+    }
+  }
+  function arDigits(s) { return String(s == null ? '' : s).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[x]; }); }
+  function cairoClock(p) { var ap = p.h < 12 ? 'ص' : 'م', h12 = p.h % 12; if (h12 === 0) h12 = 12; return h12 + ':' + (p.min < 10 ? '0' : '') + p.min + ' ' + ap; }
+  function cairoDate(p) { return p.d + ' ' + AR_MON[p.m - 1] + ' ' + p.y; }
+  /* في الكارت: نفس صيغة «آخر ظهور» بتاعة التطبيق (يوم + شهر عربي)، والسنة تظهر بس لو مش السنة الحالية */
+  function cairoDateShort(p) {
+    var nowY = cairoParts(new Date()).y;
+    return p.d + ' ' + AR_MON[p.m - 1] + (p.y !== nowY ? ' ' + p.y : '');
+  }
+  function cairoDayNum(p) { return p.y * 10000 + p.m * 100 + p.d; }
+  function cairoDiff(d) { return cairoDayNum(cairoParts(new Date())) - cairoDayNum(cairoParts(d)); }
+
+  /* نفس تنسيق dsp()/dAny() في التطبيق: ١٠ ديسمبر ٢٠٢٦ · ٣:١٠ ص */
   function dsp(v) {
     var d = toDate(v);
     if (!d) return '';
-    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + hhmm(d);
+    var p = cairoParts(d);
+    return arDigits(cairoDate(p) + ' · ' + cairoClock(p));
   }
   function dspBdi(v) { var t = dsp(v); return t ? bdi(t) : ''; }
   function startOfDay(d) { var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
@@ -184,11 +243,17 @@
     if (u.online === true)
       return { kind: 'on', dot: 'on', text: 'متصل الآن' };
     var d = toDate(u.last_seen);
-    if (!d) return { kind: 'never', dot: '', text: 'مش دخل التطبيق' };
-    var diff = dayDiff(d);
-    if (diff <= 0) return { kind: 'seen', dot: '', text: 'آخر ظهور ' + bdi(hhmm(d)) };
-    if (diff === 1) return { kind: 'seen', dot: '', text: 'آخر ظهور أمس ' + bdi(hhmm(d)) };
-    return { kind: 'seen', dot: '', text: 'آخر ظهور ' + dspBdi(d) };
+    /* مفيش بيانات ظهور = حالة مجهولة، مش «مش دخل التطبيق»: غياب الدليل
+       مش دليل على حاجة. الحالات المثبتة فوق بتفضل زي ما هي. */
+    /* مفيش بيانات ظهور: مفيش نص خالص — الكارت مايولّدش سطر حالة،
+       وشريحة الحضور بتفضل مكانها. */
+    if (!d) return { kind: 'unknown', dot: '', text: '' };
+    var diff = cairoDiff(d);
+    /* النهاردة أو أونلاين: الوقت كفاية. قبل النهاردة: بنسمّي الإشارة (نشاط التطبيق)
+       ومن غير ساعة — عشان مايتقريش كأنه عن الحضور. مفيش إخفاء لأي حقيقة. */
+    if (diff <= 0) return { kind: 'seen', dot: '', text: 'آخر ظهور ' + bdi(arDigits(cairoClock(cairoParts(d)))) };
+    if (diff === 1) return { kind: 'seen', dot: '', text: PRESENCE_LABEL + ': امبارح' };
+    return { kind: 'seen', dot: '', text: PRESENCE_LABEL + ': ' + bdi(arDigits(cairoDateShort(cairoParts(d)))) };
   }
 
   function shiftMinutes(shift) {
@@ -197,8 +262,9 @@
     return Number(m[1]) * 60 + Number(m[2]);
   }
   function shiftStarted(shift) {
-    var n = new Date();
-    return (n.getHours() * 60 + n.getMinutes()) >= shiftMinutes(shift);
+    /* توقيت القاهرة مش توقيت الجهاز */
+    var p = cairoParts(new Date());
+    return (p.h * 60 + p.min) >= shiftMinutes(shift);
   }
 
   /* نص الموقع — مصدره التطبيق بس (الويب مش بيبعت موقع).
@@ -214,6 +280,9 @@
   }
 
   /* الشريحة اليمين: حضور/شيفت — قائمة مغلقة */
+  /* نص الشريحة: قصير عشان ٣٦٠، وكامل لقارئ الشاشة وللتفاصيل */
+  var CHIP_NO_ATT = 'بدون تسجيل';
+  var CHIP_NO_ATT_FULL = 'مفيش تسجيل حضور';
   function attChip(u, ctx) {
     ctx = ctx || {};
     var A = ctx.att || null;
@@ -222,12 +291,23 @@
       return 'حاضر ' + clockOfBdi(A['in']);
     }
     if (ctx.friday) return 'إجازة';
+    /* «غايب» تتكتب بس لو المصدر قال غياب صريح. مفيش صف حضور = مفيش سجل،
+       مش غياب — ووجود التطبيق حاجة وتسجيل الحضور حاجة تانية خالص. */
+    var mark = String((A && (A.status || A.state || A.mark)) || (u && (u.att_status || u.attendance)) || '').trim();
+    if (/^(absent|غياب|غايب|no_?show|no_?attend)$/i.test(mark)) return 'غايب';
     if (ctx.shift && !shiftStarted(ctx.shift)) return 'برّه الشيفت';
-    return 'غايب';
+    /* نص قصير عشان المساحة عند ٣٦٠، والمعنى الكامل لقارئ الشاشة والتفاصيل */
+    return CHIP_NO_ATT;
+  }
+  /* النص الكامل — للتفاصيل أو أي مكان فيه مساحة */
+  function attFull(u, ctx) {
+    var c = attChip(u, ctx);
+    return c === CHIP_NO_ATT ? CHIP_NO_ATT_FULL : c;
   }
 
   /* ---------- الكارت ---------- */
   var ICON_CALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>';
+  var ICON_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
   var ICON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.8 8.2c.4-.1.7 0 .9.4l.8 1.5c.1.3 0 .5-.2.7l-.6.5c.5 1 1.3 1.8 2.3 2.3l.5-.6c.2-.2.4-.3.7-.2l1.5.8c.4.2.5.5.4.9-.2.7-.9 1.2-1.6 1.2-2.9 0-5.6-2.7-5.6-5.6 0-.7.5-1.4 1.2-1.6z"/></svg>';
 
   var STATE_CLASS = { on: 'st-on', late: 'st-late', bad: 'st-bad' };
@@ -254,24 +334,49 @@
     }
     var dotCls = 'pcard2-dot' + (o.dot ? ' ' + o.dot : '');
     var txtCls = 'pcard2-v' + (STATE_CLASS[o.kind] ? ' ' + STATE_CLASS[o.kind] : '');
+    var uidAttr = esc(o.uid != null ? o.uid : '');
+    /* سطر الحالة مايتولدش لو نصه فاضي — مفيش سطر فاضي في الكارت */
+    var hasState = !!(o.text && String(o.text).trim());
     /* النقطة والنص جوّه عنصر واحد ملزوقين — الشريحة لوحدها على الطرف التاني */
-    var prsAttr = (o.uid != null && o.uid !== '')
-      ? ' data-prs="' + esc(o.uid) + '" data-mode="stf"' : '';
-    var row2 = '<div class="pcard2-row">'
-      + '<span class="pcard2-state pcard2-st"' + prsAttr + '>'
-      + '<i class="' + dotCls + '"></i>'
-      + '<span class="' + txtCls + '">' + (o.text || '') + '</span>'
-      + '</span>'
-      + (o.chip ? '<span class="pcard2-k" style="margin-inline-start:auto">' + o.chip + '</span>' : '')
-      + '</div>';
+    /* مفيش data-prs هنا بقصد: presencePaint في index.html بيكتب textContent وبيستبدل
+       className على أي [data-prs]، وده بيمسح النقطة والنص. التحديث بيتم من
+       AmanCards.presenceTick() اللي الصفحة بتناديه بعد اللفة العامة. */
+    var stateHTML = hasState
+      ? '<span class="pcard2-state pcard2-st" data-card-state="' + uidAttr + '">'
+        + '<i class="' + dotCls + '"></i>'
+        + '<span class="' + txtCls + '">' + o.text + '</span>'
+        + '</span>'
+      : '';
+    /* شريحة الحضور بتتولد دايماً لو موجودة، ومابتتشالش أبداً */
+    /* الشريحة: الاسم الميسّر بيبدأ بالنص الظاهر وبيزوّد التوضيح، مش بيستبدله.
+       aria-label بيدي الاسم الكامل، ولو قارئ تجاهله بيقرا المحتوى: الظاهر + المكمّل المخفي. */
+    /* الشريحة: الاسم الميسّر بيبدأ بالنص الظاهر وبيزوّد التوضيح، مش بيستبدله.
+       المحتوى نفسه بيتحط زي ما هو (شريحة الحضور فيها <bdi> لوقت عربي)، والـaria-label
+       بياخد النص من غير وسوم. */
+    var chipRaw = o.chip ? String(o.chip) : '';
+    var chipText = chipRaw.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    var chipHTML = chipRaw
+      ? '<span class="pcard2-k" style="margin-inline-start:auto"'
+        + (o.chipFull ? ' aria-label="' + esc(chipText + '، ' + o.chipFull) + '"' : '')
+        + '>' + chipRaw
+        + (o.chipFull ? '<span class="pcard2-sr">، ' + esc(o.chipFull) + '</span>' : '')
+        + '</span>'
+      : '';
+    var row2 = (stateHTML || chipHTML)
+      ? '<div class="pcard2-row" data-state-row="' + uidAttr + '">' + stateHTML + chipHTML + '</div>'
+      : '';
     var clickAttr = o.click
       ? ' role="button" tabindex="0" onclick="' + esc(o.click) + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){' + esc(o.click) + '}"'
       : '';
-    return '<div class="pcard2' + (o.extraClass ? ' ' + o.extraClass : '') + '" data-pcard2="1"' + clickAttr + (o.attrs || '') + '>'
+    /* height/box-sizing/overflow مكرّرين inline بنفس قيمة العقد (140px) عشان أول رسم
+       قبل ما الاستايل يتحسب مايطلعش كارت طويل. نفس التصميم بالحرف. */
+    return '<div class="pcard2' + (o.extraClass ? ' ' + o.extraClass : '') + '" data-pcard2="1"'
+      + ' style="height:140px;box-sizing:border-box;overflow:hidden"' + clickAttr + (o.attrs || '') + '>'
       + '<div class="pcard2-hd">'
       + '<span class="pcard2-av">' + esc(o.avatar || initials(o.name)) + '</span>'
       + '<span class="pcard2-t"><span class="pcard2-n">' + esc(o.name || '') + '</span>'
       + '<span class="pcard2-r">' + esc(o.sub || '') + '</span></span>'
+      + (o.click ? '<span class="pcard2-go" aria-hidden="true">' + ICON_GO + '</span>' : '')
       + '</div>'
       + '<div class="pcard2-bd">' + row1 + row2 + '</div>'
       + '</div>';
@@ -291,7 +396,8 @@
       kind = 'late'; dot = 'late'; text = 'متأخر ' + num(A.late_min) + ' د';
     }
     var chip = ctx.chip != null ? ctx.chip : attChip(u, ctx);
-    if (P.kind === 'bad' && ctx.chip == null) chip = 'غايب';
+    /* الحالة الأمنية (موقوف/بانتظار الموافقة) مالهاش علاقة بالحضور —
+       مفيش «غايب» من هنا؛ الشريحة بتيجي من سجل الحضور بس. */
     /* مسافة أطول من النطاق المسموح أهم من «غايب» — بتظهر في الشريحة */
     if (ctx.chip == null && ctx.loc && ctx.loc.dist != null && Number(ctx.loc.dist) > (ctx.loc.radius || 150)) {
       chip = 'برّه النطاق (' + num(Math.round(Number(ctx.loc.dist))) + ' م)';
@@ -306,6 +412,7 @@
       phone: u.phone,
       text: text, kind: kind, dot: dot,
       chip: chip,
+      chipFull: (chip === CHIP_NO_ATT ? CHIP_NO_ATT_FULL : ''),
       uid: u.id,
       click: ctx.click,
       attrs: u.id != null ? ' data-id="' + esc(u.id) + '"' : ''
@@ -345,13 +452,13 @@
   function presenceShort(x) {
     var P = presence(x);
     if (P.kind === 'on') return 'متصل الآن';
-    if (P.kind === 'never') return 'مش دخل التطبيق';
+    if (P.kind === 'never' || P.kind === 'unknown') return 'مفيش بيانات ظهور';
     var d = toDate(x && x.last_seen);
     if (!d) return '';
-    var diff = dayDiff(d);
-    if (diff <= 0) return 'آخر ظهور ' + bdi(hhmm(d));
-    if (diff === 1) return 'آخر ظهور أمس ' + bdi(hhmm(d));
-    return 'آخر ظهور ' + dspBdi(d);
+    var diff = cairoDiff(d);
+    if (diff <= 0) return 'آخر ظهور ' + bdi(arDigits(cairoClock(cairoParts(d))));
+    if (diff === 1) return PRESENCE_LABEL + ': امبارح';
+    return PRESENCE_LABEL + ': ' + bdi(arDigits(cairoDateShort(cairoParts(d))));
   }
 
   function acts(list) {
@@ -373,10 +480,10 @@
     var d = toDate(c.last_touch || c.last_contact || c.last_seen);
     var text, kind = '', dot = '';
     if (d) {
-      var diff = dayDiff(d);
-      text = 'آخر تواصل ' + (diff <= 0 ? 'النهاردة ' + bdi(hhmm(d))
-        : diff === 1 ? 'أمس ' + bdi(hhmm(d))
-          : bdi(shortDate(d)) + ' ' + bdi(hhmm(d)));
+      var diff = cairoDiff(d);
+      text = 'آخر تواصل ' + (diff <= 0 ? 'النهاردة ' + bdi(arDigits(cairoClock(cairoParts(d))))
+        : diff === 1 ? 'أمس ' + bdi(arDigits(cairoClock(cairoParts(d))))
+          : bdi(arDigits(cairoDateShort(cairoParts(d)) + ' · ' + cairoClock(cairoParts(d)))));
     } else { text = 'مفيش تواصل مسجّل'; }
     var sub = ctx.sub || ('عميل' + (c.project ? ' · ' + c.project : ''));
     return person({
@@ -410,20 +517,82 @@
     var P = presence(u);
     var dot = el.querySelector('.pcard2-dot');
     var txt = el.querySelector('.pcard2-v');
-    if (dot) dot.className = 'pcard2-dot' + (P.dot ? ' ' + P.dot : '');
-    if (txt) {
-      txt.className = 'pcard2-v' + (STATE_CLASS[P.kind] ? ' ' + STATE_CLASS[P.kind] : '');
-      txt.innerHTML = P.text;
+    if (!dot || !txt) {
+      /* حد برّه الموديول مسح الأطفال — نعيد بناءهم بنفس التنسيق */
+      el.className = 'pcard2-state pcard2-st';
+      el.innerHTML = '<i class="pcard2-dot' + (P.dot ? ' ' + P.dot : '') + '"></i>'
+        + '<span class="pcard2-v' + (STATE_CLASS[P.kind] ? ' ' + STATE_CLASS[P.kind] : '') + '">' + P.text + '</span>';
+      return true;
     }
+    dot.className = 'pcard2-dot' + (P.dot ? ' ' + P.dot : '');
+    txt.className = 'pcard2-v' + (STATE_CLASS[P.kind] ? ' ' + STATE_CLASS[P.kind] : '');
+    txt.innerHTML = P.text;
     return true;
   }
+  /* PRS_LIVE في التطبيق شكله {id, presence:{last_pulse, left_at}} — نطبّعه لـ{online,last_seen} */
+  function normLive(u) {
+    if (!u) return null;
+    var pr = u.presence;
+    if (!pr || (pr.last_pulse == null && pr.left_at == null)) return u;
+    var lp = Date.parse(String(pr.last_pulse || '')) || 0;
+    var lv = Date.parse(String(pr.left_at || '')) || 0;
+    var on = !!lp && (Date.now() - lp) < 90000 && !(lv && lv >= lp);
+    return {
+      online: on,
+      last_seen: pr.last_pulse || u.last_seen || null,
+      status: u.status || (u.online === false && u.status === undefined ? undefined : u.status)
+    };
+  }
+
+  /* سطر الحالة: بيتولد عند الحاجة (لو الظهور اتأخر عن الرسم) وبيتشال لو النص فاضي.
+     شريحة الحضور مابتتلمسش. */
+  function ensureStateRow(card, uid) {
+    var row = card.querySelector('[data-state-row]');
+    if (row) return row;
+    var bd = card.querySelector('.pcard2-bd');
+    if (!bd) return null;
+    row = document.createElement('div');
+    row.className = 'pcard2-row';
+    row.setAttribute('data-state-row', String(uid == null ? '' : uid));
+    bd.appendChild(row);
+    return row;
+  }
+  function stateHTMLFor(uid, P) {
+    var d = document.createElement('div');
+    d.innerHTML = '<span class="pcard2-state pcard2-st" data-card-state="' + esc(uid == null ? '' : uid) + '">'
+      + '<i class="pcard2-dot' + (P.dot ? ' ' + P.dot : '') + '"></i>'
+      + '<span class="pcard2-v' + (STATE_CLASS[P.kind] ? ' ' + STATE_CLASS[P.kind] : '') + '">' + P.text + '</span>'
+      + '</span>';
+    return d.firstChild;
+  }
   function presenceTick(byId) {
-    var nodes = document.querySelectorAll('.pcard2 [data-prs]');
+    var cards = document.querySelectorAll('.pcard2[data-pcard2]');
     var n = 0;
-    for (var i = 0; i < nodes.length; i++) {
-      var id = nodes[i].getAttribute('data-prs');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var row = card.querySelector('[data-state-row]');
+      var id = row ? row.getAttribute('data-state-row') : '';
+      if (!id) continue;
       var u = byId && (byId[id] || (typeof byId.get === 'function' ? byId.get(id) : null));
-      if (u && setState(nodes[i], u)) n++;
+      if (!u) continue;
+      var nu = normLive(u);
+      var P = presence(nu);
+      var hasText = !!(P.text && String(P.text).trim());
+      var el = card.querySelector('[data-card-state]');
+      if (!hasText) {
+        if (el && el.parentNode) el.parentNode.removeChild(el);   /* مفيش سطر حالة، الشريحة تفضل */
+        n++;
+        continue;
+      }
+      if (!el) {
+        row = ensureStateRow(card, id);
+        if (!row) continue;
+        el = stateHTMLFor(id, P);
+        row.insertBefore(el, row.firstChild);
+        n++;
+        continue;
+      }
+      if (setState(el, nu)) n++;
     }
     return n;
   }
@@ -448,12 +617,13 @@
     dsp: dsp,
     locText: locText,
     presenceShort: presenceShort,
+    attFull: attFull,
     helpers: { esc: esc, bdi: bdi, toDate: toDate, dayDiff: dayDiff, initials: initials }
   };
   global.AmanCards = AmanCards;
 
   if (typeof document !== 'undefined') {
+    inject();                       /* فورًا — قبل أي كارت يترسم */
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
-    else inject();
   }
 })(typeof window !== 'undefined' ? window : this);

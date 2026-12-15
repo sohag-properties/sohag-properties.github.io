@@ -897,7 +897,7 @@ html,body{overscroll-behavior:none!important}
   /* أسطح */
   --am-surface:#ffffff; --am-surface-2:#f4f5f9; --am-surface-3:#e9ebf3;
   /* حدود */
-  --am-line:#d9dceb; --am-line-strong:#b9bed4;
+  --am-line:#d9dceb; --am-line-strong:#b9bed4; --am-edge-chat:#6b7080;
   /* أساسي (كحلي أمان) */
   --am-primary:#0b1550; --am-primary-hover:#18246b; --am-primary-ink:#ffffff; --am-primary-soft:#e8ebf7;
   /* ذهبي أمان (لمسة) */
@@ -918,7 +918,7 @@ html,body{overscroll-behavior:none!important}
 body.dark{
   --am-ink:#e9ecf7; --am-ink-2:#c3cae2; --am-muted:#9aa3bf;
   --am-surface:#141b36; --am-surface-2:#1b2340; --am-surface-3:#232c4e;
-  --am-line:#2b3557; --am-line-strong:#3a4573;
+  --am-line:#2b3557; --am-line-strong:#3a4573; --am-edge-chat:#8b90a3;
   --am-primary:#3b4bb0; --am-primary-hover:#4a5cc4; --am-primary-ink:#ffffff; --am-primary-soft:#1e2750;
   --am-accent:#f0c14b; --am-accent-2:#f7d884; --am-accent-ink:#241a00;
   --am-ok:#39b97a; --am-ok-bg:#122c22; --am-ok-line:#1e4636; --am-ok-ink:#a9ecc4;
@@ -991,8 +991,8 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2330Z-stage-ui116">
-<script src="aman-cards.js"></script>
+<meta name="aman-build" content="20261215T1120Z-stage-ui119">
+<script src="aman-cards.js?v=4"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
@@ -1125,7 +1125,7 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); try{ if(ty
   if(isAdm){ j.push((async function(){ try{ CA=await api('aman_crm_client_accounts',{p_token:tok}); }catch(e){ CA=null; } })()); }
   j.push((async function(){ try{ OPP=await api('aman_crm_opps',{p_token:tok}); }catch(e){ OPP=null; } })());
   j.push((async function(){ try{ await loadResell(); }catch(e){} })());
-  j.push((async function(){ try{ NB=nbClean(await api('aman_crm_general_notifs',{p_token:tok})); }catch(e){ NB={items:[],unread:0}; } })());
+  j.push((async function(){ try{ NB=await api('aman_crm_general_notifs',{p_token:tok}); }catch(e){ NB={items:[],unread:0}; } })());
   j.push((async function(){ try{ BR=(isAdm||R==='sales')?await api('aman_crm_brokers',{p_token:tok}):null; }catch(e){ BR=null; } })());
   j.push((async function(){ try{ AP=(isAdm||R==='sales')?await api('aman_crm_appts',{p_token:tok}):null; }catch(e){ AP=null; } })());
   j.push((async function(){ try{ TH=await api('aman_crm_threads',{p_token:tok}); }catch(e){ TH=null; } })());
@@ -1554,7 +1554,10 @@ function stfPresence(u){
   /* الوجود الحقيقي = نبضة التطبيق مفتوح قدام الشخص — الويب والتطبيق زي بعض، وكل الأدوار زي بعض */
   const p=prsOf(u);
   if(p.online) return {k:'on',t:'متصل الآن'};
-  if(!p.last||isNaN(p.last)) return {k:'none',t:'لسه ما دخلش'};
+  /* مفيش نبضة من التطبيق = «مفيش دخول على التطبيق» — مش حكم إنه ما جاش ولا غياب.
+     الوجود هنا نشاط التطبيق بس (prsOf)، والحضور ليه سجله المستقل. */
+  /* مفيش نبضة من التطبيق = «مفيش بيانات ظهور». مش «ما دخلش» ومش حكم حضور. */
+  if(!p.last||isNaN(p.last)) return {k:'none',t:'مفيش بيانات ظهور'};
   const t=stfSeenText(new Date(p.last).toISOString());
   return {k:'off',t:t||('آخر ظهور '+clockTime(p.last))};
 }
@@ -1563,13 +1566,29 @@ function shiftStarted(){
     const n=new Date(); return (n.getHours()*60+n.getMinutes())>=(Number(m[1])*60+Number(m[2]));
   }catch(e){ return true; }
 }
+/* صف «الظهور» في التفاصيل = نفس مصدر الكارت (u.last_seen) عشان الشاشتين ما يختلفوش.
+   نبضة التطبيق أولاً، وبعدها آخر نشاط مسجّل، وإلا «مفيش بيانات ظهور». */
+function prsLine(u){
+  /* في التفاصيل الليبل نفسه «الظهور على التطبيق»، فالقيمة بلا بادئة «آخر ظهور». */
+  const st=stfPresence(u);
+  if(st.k==='on') return 'متصل الآن';
+  let ts=0; try{ const p=prsOf(u); ts=(p&&p.last)?p.last:0; }catch(_){}
+  if(!ts && u&&u.last_seen){ const d=new Date(String(u.last_seen)); if(!isNaN(d.getTime())) ts=d.getTime(); }
+  if(!ts) return 'مفيش بيانات ظهور';
+  const d=new Date(ts), now=new Date(), y=new Date(now.getTime()-86400000);
+  const q=arD(clockTime(ts)).split(' ');
+  const hm='<bdi class="dtl" dir="ltr">'+q[0]+'</bdi>'+(q[1]?' '+q[1]:'');
+  if(d.toDateString()===now.toDateString()) return 'النهاردة '+hm;
+  if(d.toDateString()===y.toDateString()) return 'امبارح '+hm;
+  return arD(stfDayLabel(new Date(ts).toISOString()))+' · '+hm;
+}
 function staffStatusBadge(u){
   const p=stfPresence(u);
   return '<span class="stf-slot"><span class="stf-pb '+p.k+'" data-prs="'+(u&&u.id!=null?u.id:'')+'" data-mode="text" data-on="'+(p.k==='on'?'1':'0')+'">'+e(p.t)+'</span></span>';
 }
 function staffAttToday(u,L){
   const isFri=(new Date().getDay()===5);
-  if(L&&L.in) return 'حاضر '+e(L.in)+(L.out?(' · خروج '+e(L.out)):' · لسه شغال')+(Number(L.late_min||0)>0?(' · متأخر '+num(L.late_min)+' د'):'');
+  if(L&&L.in) return 'حاضر '+e(L.in)+(L.out?(' · خروج '+e(L.out)):' · مفيش تسجيل خروج')+(Number(L.late_min||0)>0?(' · متأخر '+num(L.late_min)+' د'):'');
   if(isFri) return 'إجازة أسبوعية (الجمعة)';
   if(!shiftStarted()) return 'الشيفت لسه ما بدأش · يبدأ '+stfTime(SHIFT||'10:00');
   return 'غايب — مفيش بصمة';
@@ -1669,6 +1688,8 @@ function staffCard(u){
   try{
     if(window.AmanCards && typeof AmanCards.staff==='function'){
       const L=(LATMAP||{})[u.id]||null;
+      /* مسح last_seen اتشال بقرار الأب: «آخر ظهور أمس» جنب «حاضر النهاردة» حقيقة مفيدة للمدير.
+         الحل صياغة جوه الموديول («آخر ظهور على التطبيق: أمس» بدون ساعة)، مش إخفاء بيانات. */
       let h=AmanCards.staff(u,{
         click:'staffOpen('+u.id+')',
         roleLabel:roleLabel(u),
@@ -1689,8 +1710,8 @@ function staffCard(u){
         /* مدخل شات زي كارت العميل — بيختفي لو الشات مع النفس مش مسموح */
         const self=(D&&D.me&&String(D.me.id)===String(u.id));
         if(!self){
-          const ic=IC('chat',18);
-          const st='width:36px;height:36px;min-width:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-primary);text-decoration:none';
+          const ic=IC('chat',20);
+          const st='width:44px;height:44px;min-width:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--am-edge-chat);background:var(--am-surface-2);color:var(--am-primary);text-decoration:none';
           const btn='<a href="#" style="'+st+'" onclick="event.stopPropagation();chatOpenWith('+u.id+');return false" aria-label="شات" title="شات">'+ic+'</a>';
           const k=h.indexOf('<span class="pcard2-v pcard2-tel"');
           if(k>=0) h=h.slice(0,k)+btn+h.slice(k);
@@ -1717,7 +1738,7 @@ function staffCardLegacy(u){
   }
   const acc=(u&&u.status==='pending')?'بانتظار الموافقة':((u&&u.status&&u.status!=='approved')?'موقوف':'');
   const meta=acc?acc:locTxt;
-  const attDet=(L&&L.in)?(('بصمة ')+'<span dir="ltr">'+e(stfTime(L.in))+'</span>'+(L.out?(' · خروج <span dir="ltr">'+e(stfTime(L.out))+'</span>'):' · لسه شغال'))
+  const attDet=(L&&L.in)?(('بصمة ')+'<span dir="ltr">'+e(stfTime(L.in))+'</span>'+(L.out?(' · خروج <span dir="ltr">'+e(stfTime(L.out))+'</span>'):' · مفيش تسجيل خروج'))
     :(!shiftStarted()?('يبدأ <span dir="ltr">'+e(stfTime(SHIFT||'10:00'))+'</span>'):'مفيش بصمة مسجّلة النهاردة');
   const acts=(tel?'<a class="stf-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
     +(wa?'<a class="stf-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'');
@@ -1948,13 +1969,28 @@ function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0">'+IC('empty',24)+'<b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
-  const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
+  const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · مفيش تسجيل خروج')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
     :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
   const locLine=(u&&u.last_pos&&u.last_pos.at)?('<div class="cdb-mut">آخر موقع من التطبيق '+dsp(u.last_pos.at)+((u.last_pos.dist!=null)?(' · '+num(Math.round(u.last_pos.dist))+' م'):'')+'</div>'):'';
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
   const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
   const act=stfPresence(u).t;
+  /* «الحضور» من سجل البصمة بس. مفيش سجل = «مفيش تسجيل حضور»، مفيش حكم على الشخص. */
+  const attVal=(function(){
+    try{
+      const mk=String((at&&(at.status||at.state||at.mark))||'').trim();
+      if(/^(absent|غياب|غايب|no_?show|no_?attend)$/i.test(mk)) return 'غايب';
+      if(at&&at.check_in){
+        const ci=new Date(String(at.check_in)).getTime();
+        const co=at.check_out?new Date(String(at.check_out)).getTime():0;
+        const T=function(t){ const q=arD(clockTime(t)).split(' ');
+          return '<bdi class="dtl" dir="ltr">'+q[0]+'</bdi>'+(q[1]?' '+q[1]:''); };
+        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">مفيش تسجيل خروج</span>');
+      }
+    }catch(_){}
+    return 'مفيش تسجيل حضور';
+  })();
   const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' متر من المكتب'):'';
   return CDB_STYLE
    +'<div class="cdb-dwrap">'
@@ -1969,15 +2005,15 @@ function staffDayPage(){
       +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
     +'</div>'
     +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات الموظف</span><div class="cdb-rows">'
-      +staffRow('الوجود','<span data-prs="'+(u&&u.id!=null?u.id:'')+'" data-mode="text" data-on="'+(u&&u.online===true?'1':'0')+'" style="font-weight:600">'+e(stfPresence(u).t)+'</span>')
+      +staffRow('الحضور','<span style="font-weight:600">'+attVal+'</span>')
+      +staffRow('الظهور على التطبيق','<span data-prs="'+(u&&u.id!=null?u.id:'')+'" data-mode="text" data-on="'+(u&&u.online===true?'1':'0')+'" style="font-weight:600">'+prsLine(u)+'</span>')
       +staffRow('حالة الحساب',(u.status==='approved'?'مفعّل':'موقوف'))
       +staffRow('الدور',e(roleLabel(u)))
       +staffRow('التليفون',tel?('<span dir="ltr">'+e(fmtPhone(u.phone))+'</span>'):'مفيش رقم')
       +(dist?staffRow('المسافة عن المكتب',dist):'')
     +'</div></div>'
     +'<div class="card cdb-sec"><span class="cdb-sec-t">حضور اليوم</span>'
-      +'<div class="cdb-rows">'+staffRow('البصمة',(at?(e(attLine)):'مفيش بصمة مسجّلة النهاردة'))+'</div>'
-      +'<div style="margin-top:8px"><b style="font-size:12.5px;color:var(--am-ink-2)">حركة اليوم</b>'+map+'</div>'
+      +'<div style="margin-top:8px"><b style="font-size:12px;color:var(--am-muted)">حركة اليوم</b>'+map+'</div>'
       +'<div class="cdb-logs" style="margin-top:8px">'+locLine+trail+'</div>'
     +'</div>'
     +'<div class="card cdb-sec" id="stfEditCard" style="display:none"><span class="cdb-sec-t">تعديل الموظف</span>'
@@ -2300,7 +2336,7 @@ function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['
 let BP=null;
 function startBadgePoll(){ try{ if(BP) return; BP=setInterval(async function(){ try{ if(!tok||!D) return;
   const th=await api('aman_crm_threads',{p_token:tok}); TH=th;
-  const nb=nbClean(await api('aman_crm_general_notifs',{p_token:tok})); NB=nb;
+  const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
   syncBell();
   try{ if(window.AmanChat&&AmanChat.unread) AmanChat.unread(tok).then(function(n){ window.AMCHAT_UNREAD=n; syncBell(); }).catch(function(){}); }catch(e){}
   if(view==='notifs'&&Number(nb&&nb.unread||0)>0){ notifMarkAll(true); } }catch(e){} },60000); }catch(e){} }
@@ -2416,6 +2452,7 @@ function backBar(){
     if(!D) return '';
     if(view==='chat') return ''; /* ui79: الشات الجديد له زرار رجوع جوه كارت المحادثة — مفيش شريط رجوع برّه */
     if(view==='public'||view==='pp'||view==='adpublic') return '';
+    if(view==='staffday') return ''; /* التفاصيل فيها أيقونة رجوع هادية في الشريط — مفيش زرار دهبي فوق */
     if(view===startView()) return '';
     return '<div class="backbar"><button class="alt sm" onclick="__amanBack()">← رجوع</button></div>';
   }catch(e){ return ''; }
@@ -3179,7 +3216,7 @@ function profPage(){
   const rl={admin:'مدير',general_manager:'مدير عام',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'}[me.role]||me.role||'';
   const myClients=(D&&D.clients||[]).length, myDeals=(D&&D.deals||[]).length;
   const att=(typeof ATT!=='undefined'&&ATT)||null;
-  const attTxt=att&&att.check_in?('دخل '+dsp(att.check_in)+(att.check_out?' · خرج '+dsp(att.check_out):' · لسه شغال')):((new Date().getDay()===5)?'إجازة أسبوعية (الجمعة)':'مفيش بصمة النهاردة');
+  const attTxt=att&&att.check_in?('دخل '+dsp(att.check_in)+(att.check_out?' · خرج '+dsp(att.check_out):' · مفيش تسجيل خروج')):((new Date().getDay()===5)?'إجازة أسبوعية (الجمعة)':'مفيش بصمة النهاردة');
   return '<div class="card"><b>بياناتي</b>'
     +'<div style="margin-top:8px"><div class="nrow"><span>الاسم</span><b>'+e(me.name||'')+'</b></div>'
     +'<div class="nrow"><span>الدور</span><b>'+e(rl)+'</b></div>'
@@ -4878,11 +4915,8 @@ function splashMount(){
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
 function isTestText(s){ var v=String(s==null?'':s).trim(); return /\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(v) || /^(تجريبي|تجربة)\s*[—:\-]/.test(v) || /^تجربة\s/.test(v); }
-/* إشعارات الحسابات التجريبية: القاعدة من السيرفر — الإشعار مرسله حساب مش موجود (متمسوح) = حساب تجريبي.
-   الـRPC بيرجّع is_test، والكلاينت بيقرأه. مفيش IDs مكتوبة هنا ومفيش أي مطابقة نص.
-   تحذير: لو اتمسح حساب حقيقي، إشعاراته القديمة هتختفي كمان — ساعتها نضيف عمود is_test صريح على الجدول. */
-function isTestNotif(n){ try{ return !!n && n.is_test === true; }catch(e){ return false; } }
-function nbClean(nb){ try{ if(!nb||!nb.items) return nb; var hid=0; var it=nb.items.filter(function(n){ if(!isTestNotif(n)) return true; if(!n.is_read) hid++; return false; }); if(it.length===nb.items.length) return nb; var o={}; for(var k in nb) o[k]=nb[k]; o.items=it; o.unread=Math.max(0,(Number(nb.unread)||0)-hid); return o; }catch(e){ return nb; } }
+/* الإشعارات: مفيش فلتر في الواجهة. كل الإشعارات بتتعرض زي ما السيرفر بيبعتها،
+   والعدّاد بياخده من السيرفر مباشرة. أي تنظيم/حذف إشعارات = قرار المالك على الداتابيز، مش منطق في الكلاينت. */
 function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1');
   v=v.replace(/\s*[.،]\s*$/,'');
   v=v.replace(/\)\s*\.\s*/g,') · ');
@@ -4919,10 +4953,10 @@ function notifSendPage(r){
     <div class="muted" style="margin-top:8px">إشعارات البروكرات من غير أسعار — البروكر بيشوف المشروع والوحدة بس.</div>
   </div>`;
 }
-async function notifRefresh(){ try{ NB=nbClean(await api('aman_crm_general_notifs',{p_token:tok})); }catch(e){} render(); }
+async function notifRefresh(){ try{ NB=await api('aman_crm_general_notifs',{p_token:tok}); }catch(e){} render(); }
 async function notifMarkAll(silent){ if(!tok) return; const token=tok;
   try{ await api('aman_crm_notifs_read_all',{p_token:token}); const n=await api('aman_crm_general_notifs',{p_token:token});
-    if(tok!==token) return; NB=nbClean(n); if(view==='notifs') render(); else syncBell();
+    if(tok!==token) return; NB=n; if(view==='notifs') render(); else syncBell();
     if(!silent) flash('اتعلّم الكل كمقروء');
   }catch(e){ if(!silent&&tok===token) flash('تعليم الإشعارات ما تمّش. حاول تاني.',true); } }
 function notifDelOne(id){ amModal('<h3>حذف الإشعار</h3><p>هيتشال من قايمة إشعاراتك بس — الطلب أو الرسالة الأصلية مش هتتأثر خالص.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(['+id+'])">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
@@ -5633,7 +5667,7 @@ async function pollTick(){ if(!tok)return;
   }
   if(Date.now()-(PRS_FETCH||0)>=20000){ PRS_FETCH=Date.now(); presenceLive(); }
   const before=(NB&&NB.unread)||0;
-  try{ const nb=nbClean(await api('aman_crm_general_notifs',{p_token:tok})); NB=nb;
+  try{ const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){
       if(NOTIF_PRIMED){ const fr=((nb&&nb.items)||[]).filter(function(x){return !x.is_read;})[0]; notifArrive(fr||{title:'عندك إشعار جديد'}); }
       else { NOTIF_PRIMED=true; }
