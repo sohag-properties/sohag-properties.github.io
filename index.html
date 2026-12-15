@@ -6068,6 +6068,25 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 <script src="chat.js?v=410"></script>
 <script src="admin-chats.js?v=410"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>/* ١٥ ديسمبر: لو نسخة الصفحة على السيرفر اتغيرت، الصفحة المفتوحة بتحدّث نفسها لوحدها */
+(function(){
+  function pmBuildCheck(){
+    try{
+      if(sessionStorage.getItem('pmReloadedFor')) return;
+      fetch(location.pathname + '?bc=' + Date.now(), {cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+        var m = t.match(/SOHAG_BUILD="(\d+)"/);
+        if(!m || !window.SOHAG_BUILD) return;
+        if(m[1] !== String(window.SOHAG_BUILD)){
+          try{ sessionStorage.setItem('pmReloadedFor', m[1]); }catch(e){}
+          location.reload();
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(pmBuildCheck, 1200); });
+  window.addEventListener('focus', function(){ setTimeout(pmBuildCheck, 1500); });
+  setTimeout(pmBuildCheck, 4000);
+})();</script>
 <script>
 (function(){try{
 var ss=window.sessionStorage;

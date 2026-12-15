@@ -39,3 +39,19 @@ self.addEventListener('notificationclick', function (e) {
     return self.clients.openWindow(url);
   }));
 });
+
+/* ١٥ ديسمبر: تحديث الصفحة أول بأول — أي طلب صفحة (navigation) بيروح للشبكة الأول،
+   والكاش بيبقى احتياطي لو النت قطع. من غير ما نلمس منطق الإشعارات. */
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (!req || req.method !== 'GET') return;
+  if (req.mode !== 'navigate') return;
+  e.respondWith(
+    fetch(req, { cache: 'no-store' }).then(function (r) {
+      try { var cp = r.clone(); caches.open('sh-html').then(function (c) { c.put(req, cp); }); } catch (_) {}
+      return r;
+    }).catch(function () {
+      return caches.match(req).then(function (r) { return r || caches.match('./'); });
+    })
+  );
+});
