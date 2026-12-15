@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1835Z-stage-ui158">
+<meta name="aman-build" content="20261215T1850Z-stage-ui159">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2033,7 +2033,7 @@ function staffPage(){
 }
 async function staffOpen(id){
   pushView('staffday'); SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
-  try{ const r=await api('aman_crm_emp_day',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
+  try{ const r=await api('aman_crm_emp_day_v2',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
   catch(e){ SD={user:SD&&SD.user,loading:false,err:e.message}; }
   render();
 }
@@ -2042,8 +2042,8 @@ function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0">'+IC('empty',24)+'<b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
-  const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · مفيش تسجيل خروج')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
-    :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
+  const attLine=at?('حضور: '+(at.check_in?dsp(at.check_in):'ما ضغطش حضور')+' · انصراف: '+(at.check_out?dsp(at.check_out):'ما ضغطش انصراف')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
+    :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'ما ضغطش حضور ولا انصراف');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
   const locLine=(u&&u.last_pos&&u.last_pos.at)?('<div class="cdb-mut">آخر موقع من التطبيق '+dsp(u.last_pos.at)+((u.last_pos.dist!=null)?(' · '+num(Math.round(u.last_pos.dist))+' م'):'')+'</div>'):'';
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
@@ -2059,10 +2059,10 @@ function staffDayPage(){
         const co=at.check_out?new Date(String(at.check_out)).getTime():0;
         const T=function(t){ const q=arD(clockTime(t)).split(' ');
           return '<bdi class="dtl" dir="ltr">'+q[0]+'</bdi>'+(q[1]?' '+q[1]:''); };
-        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">مفيش تسجيل خروج</span>');
+        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">ما ضغطش انصراف</span>');
       }
     }catch(_){}
-    return 'مفيش تسجيل حضور';
+    return 'ما ضغطش حضور';
   })();
   const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' متر من المكتب'):'';
   return CDB_STYLE
@@ -3012,15 +3012,14 @@ function geoPos(){ return new Promise((res,rej)=>{
     e=>rej(new Error('لازم تسمح للمتصفح يعرف مكانك عشان تقدر تسجّل')),
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
-function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping_v2',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
+function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping_v3',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){} },300000); }
 async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'تسجيل الحضور والانصراف للسيلز بس'}; return; }
   try{ let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
-    ATT=await api('aman_crm_att_me',args); ATT.geo=!!g; startPings(); }catch(e){ ATT={err:e.message}; }
+    ATT=await api('aman_crm_att_me_v2',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
-async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
-async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(k==='in'?('تم تسجيل الحضور الساعة '+(r&&r.at?r.at:new Date().toTimeString().slice(0,5))):'تم تسجيل المغادرة'); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
-async function attCheckout(){ try{ const g=await geoPos(); const r=await api('aman_crm_att_checkout_manual',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم تسجيل المغادرة'); }catch(e){ flash(e.message||'مش قادر أسجل المغادرة',true); } await loadAttMe(); render(); }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v2',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
+async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash((r&&r.msg)||(k==='in'?'تم تسجيل الحضور':'تم تسجيل الانصراف')); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
@@ -3053,19 +3052,20 @@ function myAttPage(){
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">المتصفح مش عارف مكانك دلوقتي — الأزرار اللي تحت هتطلب الموقع لما تدوس عليها.</div>':''}
-    <div style="margin:8px 0">${t?`أول دخول <b>${e(t.in||'—')}</b> · آخر خروج <b>${e(t.out||'—')}</b>${t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
-    <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
-    ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
+    <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}</div>
+    <div class="muted" style="margin-bottom:6px">وقت الحضور والانصراف بيتسجّل من ضغطتك انت. النطاق بيتحقق وينبّهك بس، ومش بيسجّل وقت بدالك.</div>
+    ${ss.length?`<div class="muted" style="margin:4px 0">وجودك في النطاق (للتحقق بس — مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
     ${reg
       ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+eD(dDev(a.device.last_seen)):''}</span></div>
          <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
            ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
-           ${openS?'<button class="danger" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
+           ${t&&t.in&&!t.out?'<button class="danger" onclick="attPunch(\'out\')">تسجيل انصراف</button>':(t&&t.out?'<span class="tag">مسجّل انصراف '+e(t.out)+' ✓</span>':'<span class="tag n">سجّل حضور الأول</span>')}
            <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
-         <div class="muted" style="margin-top:6px">الحضور بيتسجل تلقائي أول ما تدخل النطاق، وزرار «تسجيل انصراف» بيقفل الجلسة المفتوحة على طول.</div>`
+         <div class="muted" style="margin-top:6px">اضغط «تسجيل حضور» لما توصل، و«تسجيل انصراف» قبل ما تمشي — والنطاق بيتحقق من مكانك بس.</div>`
       : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل تسجيل الحضور على الجهاز</button>
            ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="alt sm" onclick="attPunch(\'in\')">تسجيل حضور يدوي</button>'}
+           ${t&&t.in&&!t.out?'<button class="danger sm" onclick="attPunch(\'out\')">تسجيل انصراف</button>':''}
            <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>${linkCodeBox()}`}
    </div>
    <div class="card"><b>رفع شيت عملائي</b>
@@ -3114,8 +3114,8 @@ function attBoardPage(filtered=false){
     <div class="muted">${e(b.office||'')} · النطاق المسموح ${b.radius} متر</div>
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
    ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
-      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'مفيش بصمة مسجلة'}</span></div>
-     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.in_dist!=null?`<div class="muted">لسه ما سجّلش انصراف · دخل على ${num(Math.round(x.in_dist))} م من المكتب</div>`:'<div class="muted">لسه ما سجّلش انصراف</div>')}
+      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'ما ضغطش حضور'}</span></div>
+     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">ما ضغطش حضور · دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:'<div class="muted">ما ضغطش حضور</div>'))}
      <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
      <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
@@ -3306,7 +3306,7 @@ function profPage(){
   const rl={admin:'مدير',general_manager:'مدير عام',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'}[me.role]||me.role||'';
   const myClients=(D&&D.clients||[]).length, myDeals=(D&&D.deals||[]).length;
   const att=(typeof ATT!=='undefined'&&ATT)||null;
-  const attTxt=att&&att.check_in?('دخل '+dsp(att.check_in)+(att.check_out?' · خرج '+dsp(att.check_out):' · مفيش تسجيل خروج')):((new Date().getDay()===5)?'إجازة أسبوعية (الجمعة)':'مفيش بصمة النهاردة');
+  const attTxt=(att&&att.today&&att.today.in)?('حضور '+att.today.in+(att.today.out?' · انصراف '+att.today.out:' · ما ضغطش انصراف')):((new Date().getDay()===5)?'إجازة أسبوعية (الجمعة)':'ما ضغطش حضور النهاردة');
   return '<div class="card"><b>بياناتي</b>'
     +'<div style="margin-top:8px"><div class="nrow"><span>الاسم</span><b>'+e(me.name||'')+'</b></div>'
     +'<div class="nrow"><span>الدور</span><b>'+e(rl)+'</b></div>'
