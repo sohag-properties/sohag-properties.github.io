@@ -377,7 +377,7 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 .am-ic svg{stroke:var(--am-accent);fill:none;display:block}
 .am-btn{border:1px solid var(--am-line-strong);background:var(--am-surface-3);color:var(--am-ink);font:800 13px Cairo,sans-serif;border-radius:var(--am-radius-sm);padding:9px 16px;cursor:pointer;white-space:nowrap}
 .am-btn.primary{background:var(--am-accent);border-color:var(--am-accent);color:var(--am-accent-ink)}
-.am-btn:disabled,.am-btn[disabled]{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);color:var(--am-disabled-ink);cursor:not-allowed}
+.am-btn:disabled,.am-btn[disabled]{background:transparent;border:1px solid var(--am-line);color:#a9b1c8;cursor:not-allowed}
 .am-badge{display:inline-flex;align-items:center;align-self:flex-start;width:auto;height:20px;padding:0 8px;border-radius:var(--am-radius-pill);font-size:11px;font-weight:800;background:var(--am-neutral-bg);border:1px solid var(--am-neutral-line);color:var(--am-neutral-ink)}
 #stageGate .sgRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .sgCard{background:var(--am-surface-2);border:1px solid var(--am-line);border-radius:14px;padding:12px 14px;min-height:68px;display:flex;align-items:center;gap:10px;box-shadow:var(--am-shadow-1);animation:sgCardIn .55s cubic-bezier(.22,.9,.32,1.12) both;transition:transform .18s ease,box-shadow .25s ease}
@@ -410,13 +410,13 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <!-- أيقونات مبدئية بأسماء الطقم — تتبدل بمسارات المصمم الرسمية من غير تغيير الماركب -->
-  <symbol id="ic-project" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></symbol>
-  <symbol id="ic-property" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></symbol>
-  <symbol id="ic-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6 9 3z"/><path d="M9 3v15M15 6v15"/></symbol>
-  <symbol id="ic-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
-  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
-  <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="ic-project" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20.5V4.6a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15.9"/><path d="M14.5 9.5h3a1 1 0 0 1 1 1v10"/><path d="M8.8 7.6h3.4M8.8 11.4h3.4M8.8 15.2h3.4"/><path d="M3.5 20.5h17"/></symbol>
+  <symbol id="ic-property" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 11L12 4l8.6 7"/><path d="M5.8 9.4v11.1h12.4V9.4"/><path d="M10 20.5v-5.2h4v5.2"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.2L3.5 6.6v14L9 18.2l6 2.4 5.5-2.4v-14L15 6.6z"/><path d="M9 4.2v14M15 6.6v14"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5h11"/><path d="M8.5 16.5v-5a3.5 3.5 0 0 1 7 0v5"/><path d="M10.2 19.2a1.9 1.9 0 0 0 3.6 0"/><path d="M12 4.2v1.6"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 </defs></svg>
 <div id="stageGate">
   <div class="wrap">
@@ -514,7 +514,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         </button>
         <div>
           <h1 class="text-base sm:text-xl font-black text-gold-400 leading-tight">سوهاج الجديدة</h1>
-          <p class="text-[11px] sm:text-xs text-slate-200 font-bold">إدارة أ / محمد علي أبوالحمد — للتسويق والاستثمار العقاري</p>
+          <p class="text-[13px] font-semibold" style="color:#c3cae2">إدارة أ / محمد علي أبوالحمد — للتسويق والاستثمار العقاري</p>
         </div>
       </div>
 
@@ -804,7 +804,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         </span>
         <span class="flex items-center gap-2 text-[11px] text-slate-500">
           <span id="statsDropdownLabel">عرض الإحصائيات</span>
-          <i id="statsDropdownChevron" class="fa-solid fa-chevron-down transition-transform duration-200" style="transform: rotate(0deg);"></i>
+          <i id="statsDropdownChevron" class="fa-solid fa-chevron-left transition-transform duration-200" style="transform: rotate(0deg);"></i>
         </span>
       </button>
       <div id="statsStrip" class="p-3 pt-1 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 hidden">
@@ -843,7 +843,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     <section id="propertiesSection" class="space-y-4 hidden">
       <div class="flex items-center justify-between">
         <h2 id="sectionHeading" class="text-base sm:text-lg font-black text-navy-900 flex items-center gap-2"><i class="fa-solid fa-layer-group text-gold-600"></i> <span>أحدث العروض العقارية</span></h2>
-        <span id="resultsCounter" class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">...</span>
+        <span id="resultsCounter" class="text-xs font-semibold" style="color:var(--am-muted,#6b7080)">...</span>
       </div>
       <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>

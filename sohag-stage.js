@@ -28,10 +28,10 @@
     + '#sohagModal .am-badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--am-radius-pill);font-size:11px;font-weight:800;border:1px solid var(--am-neutral-line);background:var(--am-neutral-bg);color:var(--am-neutral-ink)}'
     + '#sohagModal .am-badge.ok{background:var(--am-ok-bg);border-color:var(--am-ok-line);color:var(--am-ok-ink)}'
     + '#sohagModal .am-badge.danger{background:var(--am-danger-bg);border-color:var(--am-danger-line);color:var(--am-danger-ink)}'
-    + '#sohagModal .am-chips{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}'
+    + '#sohagModal .am-chips{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:2px 16px 8px;margin:0 -12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}'
     + '#sohagModal .am-chips::-webkit-scrollbar{display:none}'
     + '#sohagModal .am-chip{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:var(--am-radius-pill);border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-ink);font:800 13px Cairo,sans-serif;white-space:nowrap;cursor:pointer;flex:none}'
-    + '#sohagModal .am-chip.on{background:var(--am-primary);border-color:var(--am-primary);color:var(--am-primary-ink)}'
+    + '#sohagModal .am-chip.on{background:var(--am-accent);border-color:var(--am-accent);color:var(--am-accent-ink)}'
     + '#sohagModal .am-skel{height:64px;border-radius:var(--am-radius);background:linear-gradient(90deg,#1b2340,#232c4e,#1b2340);background-size:200% 100%;animation:shSkel 1.2s linear infinite;margin:10px 0}'
     + '@keyframes shSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}</style>';
   function amIc(name, size, color) {
@@ -70,7 +70,7 @@
     m.innerHTML = AM + '<div style="max-width:560px;margin:0 auto;padding:0 12px calc(64px + 24px)">' +
       '<div style="height:56px;display:flex;align-items:center;gap:8px;margin-bottom:4px">' +
       '<button type="button" onclick="sohagClose()" aria-label="رجوع" style="width:40px;height:40px;border-radius:12px;border:1px solid var(--am-line);background:var(--am-surface-2);color:var(--am-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none">' +
-      '<svg width="20" height="20" aria-hidden="true" style="transform:scaleX(-1)"><use href="#ic-back"/></svg></button>' +
+      '<svg width="20" height="20" aria-hidden="true"><use href="#ic-back"/></svg></button>' +
       '<div id="shHead" style="font-weight:800;font-size:17px;color:var(--am-ink)">' + esc(title || 'سوهاج') + '</div>' +
       '</div>' + html + '</div>';
   }
@@ -122,20 +122,14 @@
     /* ملاحظة ٩: المنطقة الفاضية صف مضغوط واحد (اسم + عدّاد + سهم) مش كارت كبير لكل منطقة.
        ملاحظة ١٤: عنوان المنطقة ٨٠٠/١٦ بلون النص مع أيقونة دبوس، مش ذهبي بشكل زرار.
        ملاحظة ١٥: عدّاد إعلانات جنب اسم المنطقة. */
-    var emptyRows = '';
-    order.forEach(function (k) {
+    var filled = order.filter(function (k) { return (by[k] || []).length; });
+    var empties = order.filter(function (k) { return !(by[k] || []).length; });
+    /* ملاحظة المصمم: المناطق اللي فيها إعلانات الأول تنازلياً، والفاضية تتلم تحت سطر واحد بيتفتح */
+    filled.sort(function (a, b) { return (by[b] || []).length - (by[a] || []).length; });
+    filled.forEach(function (k) {
       var list = by[k] || [];
-      if (!list.length) {
-        emptyRows += '<button type="button" onclick="sohagAreaView(\'' + String(k).replace(/'/g, '') + '\')" style="width:100%;display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;margin:0 0 8px;border-radius:var(--am-radius);border:1px solid var(--am-line);background:var(--am-surface-2);cursor:pointer;font-family:inherit">'
-          + amIc('ic-pin', 20, 'var(--am-muted)')
-          + '<span style="flex:1;text-align:right;font-weight:800;font-size:16px;color:var(--am-ink)">' + esc(k) + '</span>'
-          + '<span style="font-weight:600;font-size:12px;color:var(--am-muted)">0 إعلان</span>'
-          + '<span style="color:var(--am-muted);font-size:16px">‹</span></button>';
-        return;
-      }
       body += '<div style="margin:0 0 16px">'
         + '<div style="display:flex;align-items:center;gap:6px;padding:0 2px 8px">'
-        + amIc('ic-pin', 20, 'var(--am-muted)')
         + '<span style="font-weight:800;font-size:16px;color:var(--am-ink)">' + esc(k) + '</span>'
         + '<span style="font-weight:600;font-size:12px;color:var(--am-muted)">' + list.length.toLocaleString('ar-EG') + ' إعلان</span>'
         + '<span style="flex:1"></span>'
@@ -143,19 +137,27 @@
         + '</div>'
         + rowCards(list.slice(0, 10)) + '</div>';
     });
-    if (emptyRows) body += '<div style="margin:4px 0 8px">' + emptyRows + '</div>';
+    if (empties.length) {
+      body += '<details style="margin:6px 0 8px"><summary style="list-style:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:var(--am-radius);border:1px solid var(--am-line);background:var(--am-surface-2);cursor:pointer;font-weight:700;font-size:13px;color:var(--am-muted)">مناطق لسه فاضية (' + empties.length.toLocaleString('ar-EG') + ')<span style="flex:1"></span><span style="font-size:15px">‹</span></summary>'
+        + empties.map(function (k) {
+          return '<button type="button" onclick="sohagAreaView(\'' + String(k).replace(/'/g, '') + '\')" style="width:100%;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;margin:6px 0 0;border-radius:var(--am-radius);border:1px solid var(--am-line);background:transparent;cursor:pointer;font-family:inherit">'
+            + '<span style="flex:1;text-align:right;font-weight:700;font-size:14px;color:var(--am-ink-2)">' + esc(k) + '</span>'
+            + '<span style="font-weight:600;font-size:12px;color:var(--am-muted)">لسه فاضي</span>'
+            + '<span style="color:var(--am-muted);font-size:15px">‹</span></button>';
+        }).join('') + '</details>';
+    }
     if (!ads.length) {
       body += '<div style="border:1px solid var(--am-line);background:var(--am-surface-2);border-radius:var(--am-radius);text-align:center;color:var(--am-muted);font-weight:600;font-size:13px;padding:18px 12px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
     }
     show(
       '<div class="am-chips">' + chips + '</div>' +
       sohagPushCard() +
-      '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
-      '<button type="button" onclick="sohagNewArea()" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:var(--am-radius-sm);border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-ink);font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">' + amIc('ic-plus', 18, 'var(--am-ink)') + ' إضافة مكان جديد</button>' +
-      '</div>' +
       body +
+      '<div style="display:flex;justify-content:center;padding:4px 0 12px">' +
+      '<button type="button" onclick="sohagNewArea()" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:var(--am-radius-sm);border:1px solid var(--am-line-strong);background:transparent;color:var(--am-ink-2);font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit">' + amIc('ic-plus', 18, 'var(--am-ink-2)') + ' إضافة مكان جديد</button>' +
+      '</div>' +
       '<div style="color:var(--am-muted);font-size:11.5px;margin:8px 2px 12px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
-      '<div style="position:fixed;bottom:0;left:0;right:0;height:64px;padding:0 12px;display:flex;align-items:center;background:linear-gradient(to top,#0b1626 65%,rgba(11,22,38,0));z-index:5">' +
+      '<div style="position:fixed;bottom:0;left:0;right:0;height:76px;padding:12px 12px 0;display:flex;align-items:flex-start;background:linear-gradient(to top,#0b1626 65%,rgba(11,22,38,0));z-index:5">' +
       '<button type="button" onclick="sohagForm()" style="' + B1 + '">+ أضف إعلانك</button></div>',
       'سوهاج');
     shHomeHead();
