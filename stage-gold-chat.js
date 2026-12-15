@@ -118,7 +118,7 @@
   function paint(rows, append) {
     var l = listEl(); if (!l) return;
     var wasBottom = atBottom();
-    if (!append) l.innerHTML = '<div style="flex:1 1 auto"></div>' + (rows.length ? rows.map(card).join('') : '<div style="text-align:center;color:#7c8ba1;font-size:12px;padding:26px 10px">لسه مفيش رسايل.<br>ابدأ انت الكلام.</div>');
+    if (!append) l.innerHTML = rows.length ? ('<div style="flex:1 1 auto"></div>' + rows.map(card).join('')) : '<div style="margin:auto;text-align:center;padding:20px 12px"><div style="font-size:38px;line-height:1">\u{1F4AC}</div><div style="font-weight:900;color:#e8c658;margin-top:10px;font-size:14px">الدردشة الذهبية</div><div style="color:#93a7c2;font-size:12.5px;line-height:1.9;margin-top:6px">لسه مفيش رسايل.<br>ابدأ انت الكلام مع المشتركين الذهبيين.</div></div>';
     else if (rows.length) l.insertAdjacentHTML('beforeend', rows.map(card).join(''));
     bind();
     var sub = document.getElementById('gcSub');

@@ -3490,6 +3490,29 @@ draw(); } catch (e) { } };
       + '</div>';
   }
 
+  /* كروت أسهمي/عروضي: بتقرا من P.cards اللي بترجّعها prem_profile_get (مصفوفة [{key,value,unit,note}]).
+     دلوقتي السيرفر بيرجّعها فاضية، فالكارت بيعرض «—» و«لسه مفيش بيانات» — من غير أي أرقام من عندنا.
+     لما البيانات تبقى جاهزة، بيتحطّت في نفس المصفوفة ومفيش أي تعديل في الواجهة. */
+  function cardVal(key) {
+    var list = (P && Object.prototype.toString.call(P.cards) === '[object Array]') ? P.cards : [];
+    for (var i = 0; i < list.length; i++) { if (list[i] && String(list[i].key || '') === key) return list[i]; }
+    return null;
+  }
+  function bigCard(key, title, sub, icon) {
+    var c = cardVal(key);
+    var val = (c && c.value != null && c.value !== '') ? ar(c.value) : '—';
+    var unit = (c && c.unit) ? esc(c.unit) : '';
+    var note = (c && c.note) ? esc(c.note) : (c ? '' : 'لسه مفيش بيانات');
+    return '<div style="background:linear-gradient(165deg,#16294a,#0b1626);border:1px solid #c9a24a66;border-radius:14px;padding:11px 12px;position:relative;overflow:hidden">'
+      + '<div class="pmSheen"></div>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;position:relative"><div style="font-size:12.5px;font-weight:900;color:#e8c658">' + title + '</div><div style="font-size:19px;line-height:1">' + icon + '</div></div>'
+      + '<div style="margin-top:7px;display:flex;align-items:baseline;gap:5px;position:relative"><span style="font-size:25px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1">' + val + '</span><span style="font-size:11px;color:#93a7c2;font-weight:800">' + unit + '</span></div>'
+      + '<div style="font-size:10.5px;color:#7c8ba1;margin-top:3px;position:relative">' + note + '</div>'
+      + '<div style="font-size:10.5px;color:#6b7f99;margin-top:5px;position:relative">' + sub + '</div>'
+      + '</div>';
+  }
+  window.pmProfCards = function (cards) { if (P) { P.cards = cards || []; paint(); } };
+
   function paint() {
     var host = document.getElementById('pmProfBody'); if (!host || !P) return;
     var ph = P.phone ? esc(P.phone) : 'مفيش رقم مسجّل';
@@ -3519,8 +3542,10 @@ draw(); } catch (e) { } };
       + '</div>'
       + togglesHTML()
       + chatHTML()
-      + '<div style="margin-top:10px;display:flex;justify-content:space-between;font-size:12px;color:#8fa3bd"><span>أسهمي</span><span style="color:#f0c46a;font-weight:800">قريبًا</span></div>'
-      + '<div style="margin-top:5px;display:flex;justify-content:space-between;font-size:12px;color:#8fa3bd"><span>عروضي</span><span style="color:#f0c46a;font-weight:800">قريبًا</span></div>';
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">'
+      + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '\u{1F4C8}')
+      + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '\u{1F3F7}')
+      + '</div>';
     var sp = document.getElementById('pmSwPhone');
     if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
     var sn = document.getElementById('pmSwNotify');
