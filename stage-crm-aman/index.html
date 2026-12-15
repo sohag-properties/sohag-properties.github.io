@@ -478,6 +478,8 @@ button.ok{background:#1f9d5b;color:#fff}
 /* ===== نسختين ألوان للمراجعة: ?pal=a (هادية) / ?pal=b (أقوى) ===== */
 body.pal-a{--card:#ffffff;--line:#e3ddcd;--bg:#f7f5f0}
 body.pal-a .card{border:1px solid #e8e2d2;border-radius:16px;box-shadow:0 6px 18px rgba(11,21,80,.07)}
+/* ui45: عنوان الكارت ما يتراكبش مع اللي تحته في أي شاشة */
+.card>b:first-child{display:block;margin:0 0 10px;line-height:1.45}
 body.pal-a .card>b:first-child{color:#0b1550}
 body.pal-a nav.dnav button.on,body.pal-a .dnav button.on{background:linear-gradient(180deg,#f0c14b,#d79f14);color:#241a00;box-shadow:0 3px 10px rgba(215,159,20,.35)}
 body.pal-b{--card:#ffffff;--line:#dcd5c0;--bg:#f2efe6}
@@ -824,6 +826,7 @@ body.dark .tag.b{background:#16204a;color:#9db4ff}
 .am-empty span{font-size:var(--am-fs-13);font-weight:var(--am-fw-600);color:var(--am-muted);line-height:var(--am-lh-normal)}
 /* ===== aman ui13: منع الريفريش بالسحب + كروت وقائمة أصغر وأسلس ===== */
 html,body{overscroll-behavior:none!important}
+#app main,#scroller,main{scroll-padding-top:calc(var(--hh,56px) + 8px)}
 #app main,#app .card,#app .depts,#app .tw,#app nav,#app #dropmenu,#app #cdbList{overscroll-behavior:contain}
 #app nav,#app #dropmenu,#app #cdbList,#app .ambody{-webkit-overflow-scrolling:touch}
 /* كروت لوحة التحكم أصغر */
@@ -926,7 +929,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0445Z-stage-ui44">
+<meta name="aman-build" content="20261215T0505Z-stage-ui46">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1413,14 +1416,14 @@ function staffCard(u){
   const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
   const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' م من المكتب'):'';
   const acc=(u&&u.status&&u.status!=='approved')?'موقوف':'';
-  const meta=[acc,dist].filter(function(x){return x;}).join(' · ');
+  const meta=[acc,dist].filter(function(x){return x;}).join(' · ')||'مفيش مسافة مسجّلة';
   const attDet=(L&&L.in)?(('بصمة ')+'<span dir="ltr">'+e(stfTime(L.in))+'</span>'+(L.out?(' · خروج <span dir="ltr">'+e(stfTime(L.out))+'</span>'):' · لسه شغال')):'مفيش بصمة مسجّلة النهاردة';
   const acts=(tel?'<a class="stf-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
     +(wa?'<a class="stf-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'');
   return '<div class="cdb-c stf-c" role="button" tabindex="0" onclick="staffOpen('+u.id+')">'
     +'<div class="stf-h"><span class="cdb-av">'+e(cdbInit(u.name))+'</span>'
       +'<span class="stf-t"><span class="stf-n">'+e(u.name||'')+'<i class="stf-role">'+e(roleLabel(u))+'</i></span>'
-      +(meta?'<span class="stf-meta">'+meta+'</span>':'')+'</span>'
+      +'<span class="stf-meta">'+meta+'</span></span>'
       +staffStatusBadge(u)+'</div>'
     +'<div class="stf-p">'+(tel?('<span class="stf-tel" dir="ltr">'+e(fmtPhone(u.phone))+'</span>'):'<span class="stf-nophone">مفيش رقم</span>')+'<span class="stf-acts">'+acts+'</span></div>'
     +'<div class="stf-a">'+staffAttBadge(u,L)+'<span class="stf-adet">'+attDet+'</span></div>'
@@ -1502,8 +1505,8 @@ function staffHubPage(){
   const grid='display:grid;grid-template-columns:1fr 1fr;gap:10px';
   const cell='width:100%;box-sizing:border-box;border-radius:14px;padding:14px 10px;font-weight:800;font-size:15px';
   const rep=Object.entries(staffReportModes).map(([v,t])=>`<button type="button" class="${v===SR.mode?'':'alt'}" style="${cell}" aria-pressed="${v===SR.mode}" onclick="staffMode('${v}')" ${u?'':'disabled'}>${t}</button>`).join('');
-  return `<div class="card"><b>الموظفون</b>
-    <div style="${grid};margin:10px 0 4px">
+  return `<div class="card"><div class="am-card-hd" style="margin-bottom:12px"><div class="t"><b>الموظفون</b></div></div>
+    <div style="${grid};margin:0 0 14px">
       <button type="button" onclick="go('staff')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
       <button type="button" class="alt" onclick="go('devices')" style="${cell}">الأجهزة</button>
     </div>
@@ -3709,8 +3712,8 @@ const CDB_STYLE='<style>'
  +'.stf-acts{gap:8px}'
  +'.stf-a{display:flex;align-items:center;gap:8px;margin-top:2px}'
  +'.stf-adet{font-size:11.5px;font-weight:var(--am-fw-600);color:var(--am-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
- +'.stf-slot{width:96px;min-width:96px;display:flex;justify-content:flex-end}'
- +'.stf-pb{font-size:11px;max-width:96px;overflow:hidden;text-overflow:ellipsis;font-weight:var(--am-fw-800);padding:2px 8px;border-radius:999px;flex:none;white-space:nowrap}'
+ +'.stf-slot{flex:0 0 120px;width:120px;min-width:120px;max-width:120px;display:flex;justify-content:flex-end;overflow:hidden}'
+ +'.stf-pb{font-size:10.5px;padding:2px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:var(--am-fw-800);padding:2px 8px;border-radius:999px;flex:none;white-space:nowrap}'
  +'.stf-pb.on{background:var(--am-ok-bg);color:var(--am-ok-ink);border:1px solid var(--am-ok-line)}'
  +'.stf-pb.off,.stf-pb.none{background:var(--am-surface-2);color:var(--am-muted);border:1px solid var(--am-line)}'
  +'.stf-pb.stop{background:var(--am-danger-bg);color:var(--am-danger-ink);border:1px solid var(--am-danger-line);margin-inline-start:4px}'
