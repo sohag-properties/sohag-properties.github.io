@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0815Z-amanchat
+   BUILD: 20261215T0830Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0815Z-amanchat';
+  var BUILD = '20261215T0830Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -25,7 +25,8 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function bdi(v, dir) { return '<bdi dir="' + (dir || 'ltr') + '" class="ac-num">' + esc(v) + '</bdi>'; }
+  /* dtl: التطبيق عنده حارس أرقام بيحوّل العربي-هندي لغربي إلا جوه .dtl — فبنلف الأرقام بيه */
+  function bdi(v, dir) { return '<bdi dir="' + (dir || 'ltr') + '" class="ac-num dtl">' + esc(v) + '</bdi>'; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   /* أرقام عربية زي باقي التطبيق (arD) */
   var ARD = '٠١٢٣٤٥٦٧٨٩';
@@ -205,7 +206,7 @@
       '<span class="ac-main"><span class="ac-nm">' + esc(o.title) + '</span>' +
       '<span class="ac-sub">' + esc(o.sub || '') + '</span></span>' +
       '<span class="ac-meta">' + (o.at ? '<span class="ac-time">' + fmtWhen(o.at) + '</span>' : '') +
-      (unread ? '<span class="ac-nb">' + (unread > 99 ? '٩٩+' : bdi(arD(unread))) + '</span>' : '') + '</span>' +
+      (unread ? '<span class="ac-nb">' + (unread > 99 ? '<bdi class="dtl">٩٩+</bdi>' : bdi(arD(unread))) + '</span>' : '') + '</span>' +
       '</button>';
   }
 
