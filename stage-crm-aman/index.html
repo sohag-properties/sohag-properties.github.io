@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2305Z-stage-ui114">
+<meta name="aman-build" content="20261215T2315Z-stage-ui115">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4878,12 +4878,12 @@ function splashMount(){
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
 function isTestText(s){ var v=String(s==null?'':s).trim(); return /\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(v) || /^(تجريبي|تجربة)\s*[—:\-]/.test(v) || /^تجربة\s/.test(v); }
-function isTestNotif(n){ try{ var f=String((n&&n.from_name)||''), b=String((n&&n.body)||''), s=f+' '+b;
-  /* حساب تجريبي: يوزرنيم فيه test بين قوسين، أو الجسم بيبدأ بـ«تجريبي —» / «تجربة » */
-  if(/\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(s)) return true;
-  if(/^(تجريبي\s*—|تجربة\s)/.test(b.trim())) return true;
-  return /(^|[^A-Za-z])test/i.test(f); }catch(e){ return false; } }
-function nbClean(nb){ try{ if(!nb||!nb.items) return nb; var it=nb.items.filter(function(n){ return !isTestNotif(n); }); if(it.length===nb.items.length) return nb; var o={}; for(var k in nb) o[k]=nb[k]; o.items=it; return o; }catch(e){ return nb; } }
+/* إشعارات الحسابات التجريبية: قايمة IDs ثابتة بس — مفيش أي مطابقة نص على اسم أو جسم.
+   الحسابات التجريبية (test-sales #12، test-client #14) اتمسحت خلاص، فمش هييجي منها إشعار جديد.
+   عرض بس: مفيش حذف من الداتابيز. */
+var TEST_NOTIF_IDS=[46,50,96];
+function isTestNotif(n){ try{ return !!n && TEST_NOTIF_IDS.indexOf(Number(n.id))>=0; }catch(e){ return false; } }
+function nbClean(nb){ try{ if(!nb||!nb.items) return nb; var hid=0; var it=nb.items.filter(function(n){ if(!isTestNotif(n)) return true; if(!n.is_read) hid++; return false; }); if(it.length===nb.items.length) return nb; var o={}; for(var k in nb) o[k]=nb[k]; o.items=it; o.unread=Math.max(0,(Number(nb.unread)||0)-hid); return o; }catch(e){ return nb; } }
 function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1');
   v=v.replace(/\s*[.،]\s*$/,'');
   v=v.replace(/\)\s*\.\s*/g,') · ');
