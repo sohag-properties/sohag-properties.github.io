@@ -357,25 +357,41 @@ var d=new Date(),t='سوهاج الجديدة • '+(id||'زائر')+' • '+d.g
 var box=ge('protectMark');if(!box)return;var h='';for(var r=0;r<14;r++){for(var c=0;c<4;c++){h+='<span style="position:absolute;left:'+(c*30-8+(r%2)*15)+'%;top:'+(r*9)+'%;transform:rotate(-24deg);white-space:nowrap;font:800 12px sans-serif;color:rgba(128,128,128,.17)">'+t+'</span>'}}box.innerHTML=h}
 var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set true to restore */ if(SHOW_TILE_MARK)mark();})();</script>
 <style id="gateCss">
-#stageGate{position:fixed;inset:0;z-index:99998;background:radial-gradient(120% 90% at 50% 0%,#14284a 0%,#0b1626 65%);direction:rtl;overflow:auto;display:none;transition:opacity .5s ease}
+#stageGate{position:fixed;inset:0;z-index:99998;background:radial-gradient(120% 90% at 50% 0%,#14284a 0%,#0b1626 65%);direction:rtl;overflow:auto;display:none;transition:opacity .5s ease;
+  /* توكنز نظام التصميم (الوضع الغامق) — نفس أسماء وقيم الطقم */
+  --am-ink:#e9ecf7; --am-ink-2:#c3cae2; --am-muted:#9aa3bf;
+  --am-surface:#141b36; --am-surface-2:#1b2340; --am-surface-3:#232c4e;
+  --am-line:#2b3557; --am-line-strong:#3a4573;
+  --am-primary:#3b4bb0; --am-primary-hover:#4a5cc4; --am-primary-ink:#ffffff; --am-primary-soft:#1e2750;
+  --am-accent:#f0c14b; --am-accent-2:#f7d884; --am-accent-ink:#241a00;
+  --am-neutral-bg:#1b2340; --am-neutral-line:#2b3557; --am-neutral-ink:#c3cae2;
+  --am-disabled-bg:#171e38; --am-disabled-ink:#6b7392; --am-disabled-line:#26304f;
+  --am-radius:12px; --am-radius-sm:10px; --am-radius-pill:999px; --am-shadow-1:0 1px 8px rgba(0,0,0,.45)}
 #stageGate.out{opacity:0;pointer-events:none}
 #stageGate .wrap{max-width:520px;margin:0 auto;padding:26px 16px 48px}
 #stageGate h1{margin:14px 0 6px;text-align:center;font-size:21px;font-weight:900;color:#e6c36a;animation:sgUp .55s .05s both}
-#stageGate .sub{text-align:center;font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:18px;animation:sgUp .55s .16s both}
+#stageGate .sub{text-align:center;font-size:12.5px;color:#b9c2ff;font-weight:700;margin-bottom:16px;animation:sgUp .55s .16s both}
+#stageGate .sgLogo{display:block;width:48px;height:48px;border-radius:12px;margin:2px auto 4px;box-shadow:var(--am-shadow-1);animation:sgUp .5s both}
+#stageGate .sgList{display:flex;flex-direction:column;gap:10px}
+.am-ic{display:inline-flex;align-items:center;justify-content:center;color:var(--am-accent);flex:none}
+.am-btn{border:1px solid var(--am-line-strong);background:var(--am-surface-3);color:var(--am-ink);font:800 13px Cairo,sans-serif;border-radius:var(--am-radius-sm);padding:9px 16px;cursor:pointer;white-space:nowrap}
+.am-btn.primary{background:var(--am-accent);border-color:var(--am-accent);color:var(--am-accent-ink)}
+.am-btn:disabled,.am-btn[disabled]{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);color:var(--am-disabled-ink);cursor:not-allowed}
+.am-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--am-radius-pill);font-size:11px;font-weight:800;background:var(--am-neutral-bg);border:1px solid var(--am-neutral-line);color:var(--am-neutral-ink)}
 #stageGate .sgRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.sgCard{background:linear-gradient(160deg,#162b4d,#0f1f38);border:1.5px solid #c9a24a88;border-radius:22px;padding:18px 12px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;box-shadow:0 8px 28px #0006;animation:sgCardIn .65s cubic-bezier(.22,.9,.32,1.12) both;transition:transform .18s ease,box-shadow .25s ease}
+.sgCard{background:var(--am-surface-2);border:1px solid var(--am-line);border-radius:14px;padding:12px 14px;min-height:68px;display:flex;align-items:center;gap:10px;box-shadow:var(--am-shadow-1);animation:sgCardIn .55s cubic-bezier(.22,.9,.32,1.12) both;transition:transform .18s ease,box-shadow .25s ease}
+.sgCard .sgTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sgCard .sgTx b{font-size:15px;font-weight:800;color:var(--am-ink)}
+.sgCard .sgTx span{font-size:12px;color:var(--am-muted);font-weight:700}
 .sgCard.d1{animation-delay:.28s}
 .sgCard.d2{animation-delay:.44s}
 .sgCard.d3{animation-delay:.6s}
 .sgCard:active{transform:scale(.965)}
 .sgCard.w{grid-column:1/-1}
-.sgCard .ic{font-size:34px;animation:sgIcFloat 3.2s ease-in-out 1.2s infinite}
 @keyframes sgCardIn{0%{opacity:0;transform:translateY(26px) scale(.92)}100%{opacity:1;transform:none}}
 @keyframes sgIcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.sgCard b{font-size:17px;font-weight:900;color:#fff}
-.sgCard span{font-size:12px;color:#94a3b8;font-weight:700;min-height:18px}
-.sgGo{margin-top:6px;width:100%;border:0;border-radius:14px;padding:11px;font:900 14px Cairo,sans-serif;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;cursor:pointer}
-.sgGo.off{background:#1d3354;color:#e6c36a;border:1px solid #c9a24a66}
+.sgGo{border:0;border-radius:14px;padding:11px;font:900 14px Cairo,sans-serif;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;cursor:pointer}
+.sgGo.off{background:var(--am-disabled-bg);color:var(--am-disabled-ink);border:1px solid var(--am-disabled-line)}
 #sgSoon{position:fixed;inset:0;z-index:99999;background:#0b1626ee;display:none;align-items:center;justify-content:center;padding:24px;direction:rtl}
 #sgSoon.on{display:flex}
 #sgSoon .box{background:#13233b;border:1.5px solid #c9a24a;border-radius:22px;padding:24px 20px;max-width:340px;text-align:center}
@@ -391,15 +407,26 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 @keyframes sgUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 /* منع سحب-للتحديث (pull-to-refresh) اللي كان بيعمل ريلود للصفحة ويخلي شاشة الخدمات الذهبية تختفي */ html,body{overscroll-behavior:none}#premModal{overscroll-behavior:none}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- أيقونات مبدئية بأسماء الطقم — تتبدل بمسارات المصمم الرسمية من غير تغيير الماركب -->
+  <symbol id="ic-project" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="ic-property" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6 9 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+</defs></svg>
 <div id="stageGate">
   <div class="wrap">
+    <img class="sgLogo" src="icon-192.png?v=3" alt="">
     <h1>بوابة سوهاج العقارية</h1>
     <div class="sub">اختار القسم اللي عايز تدخله</div>
-    <div class="sgRow">
-      <div class="sgCard d1"><div class="ic">🏛️</div><b>سوهاج</b><span>مدينة سوهاج</span><button class="sgGo" onclick="sohagOpen()">دخول</button></div>
-      <div class="sgCard d2"><div class="ic">🏙️</div><b>سوهاج الجديدة</b><span>المدينة</span><button class="sgGo" onclick="sgEnterNew()">دخول</button></div>
+    <div class="sgList">
+      <div class="sgCard d1"><span class="am-ic"><svg width="24" height="24"><use href="#ic-project"/></svg></span><div class="sgTx"><b>سوهاج</b><span>مدينة سوهاج</span></div><button class="am-btn primary" onclick="sohagOpen()">دخول</button></div>
+      <div class="sgCard d2"><span class="am-ic"><svg width="24" height="24"><use href="#ic-property"/></svg></span><div class="sgTx"><b>سوهاج الجديدة</b><span>المدينة</span></div><button class="am-btn primary" onclick="sgEnterNew()">دخول</button></div>
+      <div class="sgCard d3"><span class="am-ic"><svg width="24" height="24"><use href="#ic-map"/></svg></span><div class="sgTx"><b>المدن الجديدة</b><span class="am-badge">قريبًا</span></div><button class="am-btn" disabled>دخول</button></div>
     </div>
-    <div class="sgRow"><div class="sgCard w d3"><div class="ic">🌆</div><b>المدن الجديدة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('المدن الجديدة')">دخول</button></div></div>
   </div>
 </div>
 <div id="sgSoon"><div class="box"><h2 id="sgSoonT"></h2><p>الواجهة الخارجية جاهزة. الأقسام الداخلية بتتضاف في مرحلة جاية.</p><button class="sgGo" onclick="document.getElementById('sgSoon').classList.remove('on')">رجوع</button></div></div>
@@ -4017,7 +4044,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
     function createPropertyCardHTML(item) {
       item = pubItem(item);
-      const priceStr = Number(item.totalPrice || 0).toLocaleString('ar-EG');
+      /* إصلاح ٢٣ (ملاحظة المصمم): totalPrice فاضي كان بيطلع «٠» اللي بيترسم نقطة — «السعر المطلوب ......... ج.م».
+         الرقم الحقيقي ٨٠٠/١٦، ولو مفيش سعر مخزّن بنكتب «السعر بالتواصل» بلون هادي. */
+      const _tpNum = Number(item.totalPrice || 0);
+      const priceStr = _tpNum > 0 ? _tpNum.toLocaleString('ar-EG') : '';
+      const priceHidden = !(_tpNum > 0);
       const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
 
       let extraSpecsHTML = '';
@@ -4073,7 +4104,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           ${c.saleType ? `
             <div>قيمة القسط: <span class="font-black">${Number(c.instValue || 0).toLocaleString('ar-EG')} ج.م</span> (${c.freq || ''}) × <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')}</span> قسط${c.lastInstValue && c.lastInstValue !== c.instValue ? ` • القسط الأخير: <span class="font-black">${Number(c.lastInstValue).toLocaleString('ar-EG')} ج.م</span>` : ''} • المقدم: <span class="font-black">${Number(c.downPayment || 0).toLocaleString('ar-EG')} ج.م</span></div>
             ${c.saleType === 'resale' ? `<div>المدفوع حتى الآن: <span class="font-black">${Number(c.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span> • المتبقي: <span class="font-black">${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span> (${Number(c.remainingCount || 0).toLocaleString('ar-EG')} قسط / حوالي ${c.remainingYears} سنة) • <span class="font-black text-indigo-700">ريسيل</span></div>` : ''}
-            <div>الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0).toLocaleString('ar-EG')} ج.م</span></div>
+            <div>الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0) > 0 ? Number(item.totalPrice).toLocaleString('ar-EG') + ' ج.م' : 'السعر بالتواصل'}</span></div>
             <div class="text-slate-500">الأرقام تقديرية محسوبة من السعر الإجمالي والمقدم ومدة التقسيط — تُعتمد أقساط العقد عند الاتفاق</div>
             ${isAdminMode && item.overPrice ? `<div class="text-red-700 font-black">الأوفر (للإدارة فقط): ${Number(item.overPrice).toLocaleString('ar-EG')} ج.م</div><div class="text-red-700 font-black">كاش البائع (المدفوع حتى الآن + الأوفر): ${Number((c.paidAmount || 0) + item.overPrice).toLocaleString('ar-EG')} ج.م • المتبقي أقساط: ${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</div>` : ''}
           ` : (c.instValue ? `<div>المدفوع: <span class="font-black">${Number(c.paid || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(c.instValue).toLocaleString('ar-EG')} ج.م ${c.freq || ''}</span></div><div>الأقساط المتبقية: <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')} قسط</span> (${Number(c.remInstallments || 0).toLocaleString('ar-EG')} ج.م) • الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0).toLocaleString('ar-EG')} ج.م</span></div>` : c.remInstallments ? `<div>الأقساط المتبقية: <span class="font-black">${Number(c.remInstallments).toLocaleString('ar-EG')} ج.م</span> (${c.duration || ''})</div>` : '')}
@@ -4202,7 +4233,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
               <div class="flex items-baseline justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
                 <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
-                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small></span>
+                <span class="text-base font-black text-emerald-700">${priceHidden ? '<span class="text-xs font-semibold text-slate-500">السعر بالتواصل</span>' : `${priceStr} <small class="text-xs font-semibold">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small>`}</span>
               </div>
               ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
               ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
@@ -7002,7 +7033,7 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=447"></script>
+<script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag-stage.js?v=448"></script>
 
 <script src="updategate.js?v=410"></script>
 <script src="views.js?v=410"></script>
