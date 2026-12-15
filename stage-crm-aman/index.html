@@ -160,7 +160,12 @@ main{position:relative;z-index:1}
 .ubadge img{height:26px;width:auto;border-radius:6px}
 .ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.gal img{width:100%;height:110px;object-fit:cover;border-radius:10px;background:#eee}
+.gal a{display:block;position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#eef0f6;border:1px solid var(--am-line,#e6e8f0)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;background:#eef0f6}
+.gal a.bad img{display:none}
+.gal a.bad::after{content:"صورة مش متاحة";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#8a90a2;background:repeating-linear-gradient(45deg,#f2f4f9,#f2f4f9 8px,#e9ecf5 8px,#e9ecf5 16px)}
+body.dark .gal a{background:#1b2340;border-color:#27304f}
+body.dark .gal a.bad::after{color:#93a0c0;background:repeating-linear-gradient(45deg,#1b2340,#1b2340 8px,#202a4a 8px,#202a4a 16px)}
 .hero-img{width:100%;max-height:230px;object-fit:cover;border-radius:14px}
 .split{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .sp-item{background:#fff;border:1px solid rgba(11,21,80,.1);border-radius:12px;padding:10px;font-size:13px}
@@ -419,6 +424,8 @@ body.dark .welc-n{color:var(--gold2)}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
 .scard-h .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.devrow .devst{margin:6px 0 2px;display:flex}
+.devrow b{display:block;line-height:1.6}
 .stchip{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--am-ok-bg);color:var(--am-ok-ink);border:1px solid var(--am-ok-line);white-space:nowrap}
 .stchip.off{background:var(--am-danger-bg);color:var(--am-danger-ink);border-color:var(--am-danger-line)}
 .dept .stchip{margin-top:2px}
@@ -611,6 +618,11 @@ body.dropopen #dropmenu{display:flex;flex-direction:column;gap:8px;max-height:76
 
 /* ===== كارت التذكير: خلفية مميزة ===== */
 .remcard{background:#fdf7ea;border:1.5px solid #ecdcb4}
+.remcard .remhsum{font-size:12px;color:#7a6231;flex:1 1 100%;margin-top:2px}
+.remcard:not(.closed) .remhsum{display:none}
+.card.remcard.closed{padding-block:12px}
+.card.remcard.closed>.foldh:first-child{margin:0;padding:0;border-bottom:0}
+body.dark .remcard .remhsum{color:#c9b481}
 body.dark .remcard{background:#241f12;border-color:#4a3f22}
 .remrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0}
 body.dark .remrow{border-bottom-color:#27304f}
@@ -958,7 +970,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1620Z-stage-ui84">
+<meta name="aman-build" content="20261215T1640Z-stage-ui85">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1681,9 +1693,9 @@ function devicesPage(){
     '<button class="alt sm" onclick="loadDevices().then(render)">تحديث</button></div>'+
     '<div class="muted" style="margin:4px 0 8px">الأجهزة اللي عليها تطبيق أمان سيلز بس هي اللي بتتسجل هنا — المتصفح مش بيسجّل جهاز. والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
     (items.length?items.map(function(x){
-      return '<div class="nrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">'+
+      return '<div class="nrow devrow" style="display:block">'+
         '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span>'+(x.key?' <span class="muted" dir="ltr" style="font-variant-numeric:tabular-nums">· '+e(x.key)+'</span>':'')+(x.regs!=null&&Number(x.regs)>1?' <span class="muted">· '+num(x.regs)+' تسجيل مدموج</span>':'')+'</b>'+
-        '<span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
+        '<div class="devst"><span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
         '<div class="t">'+e((function(){ var a=String(x.app||x.platform||'').trim(), m=String(x.model||'').trim(); if(m&&a&&a.toLowerCase()===m.toLowerCase()) return m; return [a,m].filter(Boolean).join(' · '); })())+'</div>'+
         '<div class="t">أول تسجيل: '+e(x.first_seen||'')+' · آخر ظهور: '+e(x.last_seen||'')+'</div></div>';
     }).join(''):'<div class="muted">مفيش أجهزة مسجلة لحد دلوقتي</div>')+'</div>';
@@ -2272,7 +2284,7 @@ function hubCards(){
     var items=hubItems(h.k);
     if(!items.length) return '';
     return '<button class="hubcard" onclick="go(\'hub_'+h.k+'\')">'+(ICONS[h.ic]||ICONS.dash)
-      +'<b>'+e(h.t)+'</b><span class="cnt">'+num(items.length)+' بند</span></button>';
+      +'<b>'+e(h.t)+'</b>'+(items.length>1?'<span class="cnt">'+num(items.length)+'</span>':'')+'</button>';
   }).join('');
   var home=(navListFor().some(function(x){return x[1]==='dash';}))?'<button class="hubcard home" onclick="go(\'dash\')">'+(ICONS.dash||'')+'<b>لوحة التحكم</b><span class="cnt">الرئيسية</span></button>':'';
   return '<div class="hubgrid">'+home+out+'</div>';
@@ -2417,7 +2429,7 @@ function publicPage(){
 }
 function projectPhotoGallery(photos){
   if(!photos?.length) return '';
-  return `<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${photos.map((x,i)=>`<a href="${e(x.url)}" target="_blank" rel="noopener"><img src="${e(x.url)}" alt="صورة المشروع ${i+1}" loading="lazy"></a>`).join('')}</div></div>`;
+  return `<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${photos.map((x,i)=>`<a href="${e(x.url)}" target="_blank" rel="noopener"><img src="${e(x.url)}" alt="صورة المشروع ${i+1}" loading="lazy" onerror="this.closest('a').classList.add('bad')"></a>`).join('')}</div></div>`;
 }
 let PHOTO_IDS=[], PHOTO_PROJ=null, PHOTO_LIST=[], PHOTO_ERR='', PHOTO_BUSY=false;
 async function projectPhotoOpen(id){
@@ -3292,7 +3304,7 @@ function remBanner(){
   const r=od[0];
   const op=foldOn('rem',false);
   return `<div class="card remcard fold${op?'':' closed'}">
-    <div class="foldh"><b style="color:#8a5a00">تذكير مستحق${od.length>1?' ('+od.length+')':''}</b><button class="foldbtn" onclick="foldToggle('rem')">${op?'اقفل':'افتح'}</button></div>
+    <div class="foldh"><b style="color:#8a5a00">تذكير مستحق${od.length>1?' ('+od.length+')':''}</b><span class="remhsum">${e(r.client||'')} · ${e(remWhen(r.due_at))}</span><button class="foldbtn" onclick="foldToggle('rem')">${op?'اقفل':'افتح'}</button></div>
     <div class="foldb">
     <div style="margin-top:4px">بنفكرك إن المفروض تتواصل مع العميل <b>${e(r.client||'')}</b></div>
     <div class="muted">الموعد كان ${e(remWhen(r.due_at))}${r.note?' · '+e(r.note):''}${od.length>1?' · وفيه '+(od.length-1)+' تذكير كمان':''}</div>
