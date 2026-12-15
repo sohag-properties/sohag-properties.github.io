@@ -6429,4 +6429,18 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   ['onAdminLocationChange','onClientLocationChange','onAdminCategoryChange','onClientCategoryChange','onAdminSubcategoryChange','onClientSubcategoryChange'].forEach(wrap);
 })();
 </script>
+<script>/* spDeepLink: لينك مباشر لكل إعلان ?ad=<id> */
+(function(){try{
+  var id=new URLSearchParams(location.search).get('ad'); if(!id) return;
+  var n=0; var t=setInterval(function(){ n++;
+    var done=false;
+    try{
+      var el=document.querySelector('[data-pid="'+String(id).replace(/"/g,'')+'"]');
+      if(el){ el.click(); done=true; }
+      else if(typeof window.openImageGallery==='function'){ window.openImageGallery(id,0); done=true; }
+    }catch(e){}
+    if(done||n>25) clearInterval(t);
+  },400);
+}catch(e){}})();
+</script>
 </body></html>
