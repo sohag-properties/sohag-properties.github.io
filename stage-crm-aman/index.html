@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1025Z-stage-ui66">
+<meta name="aman-build" content="20261215T1050Z-stage-ui68">
 <script src="aman-cards.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
@@ -1579,7 +1579,7 @@ function staffCard(u){
   try{
     if(window.AmanCards && typeof AmanCards.staff==='function'){
       const L=(LATMAP||{})[u.id]||null;
-      return AmanCards.staff(u,{
+      let h=AmanCards.staff(u,{
         click:'staffOpen('+u.id+')',
         roleLabel:roleLabel(u),
         att:L,
@@ -1587,6 +1587,15 @@ function staffCard(u){
         friday:(new Date().getDay()===5),
         dupName:stfDupName(u)
       });
+      try{
+        const i=h.indexOf('<span class="pcard2-st">');
+        const j=i>=0?h.indexOf('<span class="pcard2-v',i):-1;
+        if(j>=0){
+          const tag='<span class="pcard2-v';
+          h=h.slice(0,j)+'<span data-prs="'+u.id+'" data-mode="text" data-on="'+(u.online===true?'1':'0')+'" class="pcard2-v'+h.slice(j+tag.length);
+        }
+      }catch(e){}
+      return h;
     }
   }catch(e){}
   return staffCardLegacy(u);
@@ -1633,7 +1642,7 @@ function devicesPage(){
     '<div class="muted" style="margin:4px 0 8px">الأجهزة اللي عليها تطبيق أمان سيلز بس هي اللي بتتسجل هنا — المتصفح مش بيسجّل جهاز. والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
     (items.length?items.map(function(x){
       return '<div class="nrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">'+
-        '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span></b>'+
+        '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span>'+(x.key?' <span class="muted" dir="ltr" style="font-variant-numeric:tabular-nums">· '+e(x.key)+'</span>':'')+(x.regs!=null&&Number(x.regs)>1?' <span class="muted">· '+num(x.regs)+' تسجيل مدموج</span>':'')+'</b>'+
         '<span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
         '<div class="t">'+e(x.app||x.platform||'')+(x.model?' · '+e(x.model):'')+'</div>'+
         '<div class="t">أول تسجيل: '+e(x.first_seen||'')+' · آخر ظهور: '+e(x.last_seen||'')+'</div></div>';
@@ -2882,7 +2891,7 @@ function attBoardPage(filtered=false){
      ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.in_dist!=null?`<div class="muted">لسه ما سجّلش انصراف · دخل على ${num(Math.round(x.in_dist))} م من المكتب</div>`:'<div class="muted">لسه ما سجّلش انصراف</div>')}
      <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
-     <div class="muted">آخر موقع من التطبيق ${x.last_at?e(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
+     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
