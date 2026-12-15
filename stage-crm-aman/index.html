@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1235Z-stage-ui75">
+<meta name="aman-build" content="20261215T1250Z-stage-ui76">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4163,7 +4163,7 @@ function clientsDbPage(r){
     +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
     +'</div>'
-    +cdbLays()
+    +''  /* ui76: مفيش مبدّل شكل عرض — نموذج ٢ هو الوحيد */
     +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار: عارض للبيع · طلب العميل</div>'
     +cdbEditCard()
     +'<div id="cdbList">'+clientsDbList()+'</div>';
