@@ -7458,6 +7458,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         if(Math.abs(dx)>40){ if(dx>0) stepGallerySlide(-1); else stepGallerySlide(1); }
       },{passive:true});
     }
+    document.addEventListener('click',function(e){
+      var t=e.target && e.target.closest ? e.target.closest('#spLocBtn') : null;
+      if(t){ e.preventDefault(); e.stopPropagation(); if(window.activeGalleryPropId) spLoc(window.activeGalleryPropId); }
+    },true);
     document.addEventListener('keydown',function(e){
       if(modal.classList.contains('hidden')) return;
       if(e.key==='ArrowLeft') stepGallerySlide(1);
