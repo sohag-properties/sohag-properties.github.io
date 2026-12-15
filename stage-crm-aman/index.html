@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1735Z-stage-ui156">
+<meta name="aman-build" content="20261215T1750Z-stage-ui157">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1177,7 +1177,6 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok});
 async function checkFresh(force){
   /* ui153: بنجيب ملف نسخة صغير (build.txt) بدل الصفحة كلها، وبنشغّله بالتوازي مع التحميل — مش قبله */
   try{
-    if(!force && sessionStorage.getItem('aman_fresh')==='1') return;
     const meta=document.querySelector('meta[name="aman-build"]');
     const mine=meta?meta.content:'';
     if(!mine) return;
@@ -1511,6 +1510,8 @@ function amFmtDate(y,mo,d){ return arD(String(Number(d))+' '+AM_MON[Number(mo)-1
 function amFmtDayMon(mo,d){ return arD(String(Number(d))+' '+AM_MON[Number(mo)-1]); }
 function amFmtTime(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return arD(h12+':'+String(mm).padStart(2,'0')+' '+ap); }
 function amFmtDT(y,mo,d,hh,mm){ return amFmtDate(y,mo,d)+' · '+amFmtTime(hh,mm); }
+/* وقت جاي أصلاً بصيغة ١٢ ساعة مع ص/م — بنحترم ص/م اللي في المصدر ومش بنحسبها من الأول */
+function amFmtTimeKeep(hh,mm,ap){ var h=Number(hh), h12=h%12; if(h12===0) h12=12; return arD(h12+':'+String(mm).padStart(2,'0')+' '+(ap==='م'?'م':'ص')); }
 function amDate(d,mo,y){ return amFmtDate(y,mo,d); }
 function arD(s){ return String(s==null?'':s).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
 function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?amDate(m[3],m[2],m[1]):t; }
@@ -1525,7 +1526,7 @@ function dAny(s){ var v=String(s==null?'':s).trim(); if(!v) return '';
       return arD(d+' · '+h12+':'+m[5]+' '+ap); }
     return arD(d); }
   var mMD=/^(\d{1,2})[-\/](\d{1,2})[ ,]+(\d{1,2}):(\d{2})\s*([صم])?$/.exec(v);
-  if(mMD){ return amFmtDayMon(mMD[1],mMD[2])+' · '+amFmtTime(mMD[3],mMD[4]); }
+  if(mMD){ return amFmtDayMon(mMD[1],mMD[2])+' · '+(mMD[5]?amFmtTimeKeep(mMD[3],mMD[4],mMD[5]):amFmtTime(mMD[3],mMD[4])); }
   var m3=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(v);
   if(m3){ var d3=amDate(m3[1],m3[2],m3[3]);
     if(m3[4]!=null){ var h3=Number(m3[4]); return arD(d3+' · '+(h3%12===0?12:h3%12)+':'+m3[5]+' '+(h3<12?'ص':'م')); }
@@ -3251,7 +3252,7 @@ function dsp(s){ if(s===null||s===undefined||s==='') return ''; const t=String(s
   if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+amFmtDate(t.slice(0,4),t.slice(5,7),t.slice(8,10))+'</span>';
   if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+dShT(t)+'</span>';
   const md=/^(\d{1,2})[-\/](\d{1,2})[ ,]+(\d{1,2}):(\d{2})\s*([صم])?$/.exec(t);
-  if(md) return '<span class="dtl">'+amFmtDayMon(md[1],md[2])+' · '+amFmtTime(md[3],md[4])+'</span>';
+  if(md) return '<span class="dtl">'+amFmtDayMon(md[1],md[2])+' · '+(md[5]?amFmtTimeKeep(md[3],md[4],md[5]):amFmtTime(md[3],md[4]))+'</span>';
   const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);
   if(iso) return '<span class="dtl">'+amFmtDate(iso[1],iso[2],iso[3])+'</span>';
   return e(t); }
@@ -6065,6 +6066,8 @@ function amLocalizeDates(root){
     const MON='يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
     const rxTime=/(\d{1,2}):(\d{2})\s*([صم])(?!\S)/g;
     const rxISO=/(\d{4})-(\d{2})-(\d{2})/g;
+    const rxISOAr=/[\u0660-\u0669]{4}-[\u0660-\u0669]{2}-[\u0660-\u0669]{2}/g;
+    const ar2lat=function(x){ return String(x).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); }); };
     const rxMon=new RegExp('(\\d{1,2})\\s+('+MON+')\\s+(\\d{4})','g');
     const rxSlash=/(\d{1,2})\/(\d{1,2})\/(\d{4})/g;
     const walk=document.createTreeWalker(host,NodeFilter.SHOW_TEXT,null);
@@ -6074,7 +6077,8 @@ function amLocalizeDates(root){
       const pe=n.parentElement; if(!pe) continue;
       if(pe.closest('input,textarea,script,style,select,[contenteditable="true"]')) continue;
       let t=v;
-      t=t.replace(rxTime,function(m,h,mm){ return amFmtTime(h,mm); });
+      t=t.replace(rxTime,function(m,h,mm,ap){ return amFmtTimeKeep(h,mm,ap); });
+      t=t.replace(rxISOAr,function(m){ const v=ar2lat(m); return amFmtDate(v.slice(0,4),v.slice(5,7),v.slice(8,10)); });
       t=t.replace(rxISO,function(m,y,mo,d){ return amFmtDate(y,mo,d); });
       t=t.replace(rxMon,function(m,d,mon,y){ return arD(String(Number(d))+' '+mon+' '+y); });
       t=t.replace(rxSlash,function(m,d,mo,y){ const a=Number(d), b=Number(mo); if(b<1||b>12||a<1||a>31) return m; return amFmtDate(y,b,a); });
