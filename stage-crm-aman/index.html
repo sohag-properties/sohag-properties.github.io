@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1307Z-stage-ui142">
+<meta name="aman-build" content="20261215T1313Z-stage-ui143">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4521,21 +4521,24 @@ function shDelReportDo(rid){
    .then(function(d){ if(d) D=d; flash('اتحذف التقرير'); shCardLoad(); render(); })
    .catch(function(e){ flash(e.message||'مش قادر أحذف التقرير',true); });
 }
+let SHDUPS_BUSY=false;
 function shDupsLoad(){
-  if(SHDUPS!==null) return;
-  api('aman_crm_client_dups_list',{p_token:tok}).then(function(r){ SHDUPS=r||[]; render(); }).catch(function(){ SHDUPS=[]; });
+  if(SHDUPS!==null||SHDUPS_BUSY) return;
+  SHDUPS_BUSY=true;
+  api('aman_crm_client_dups_list',{p_token:tok}).then(function(r){ SHDUPS=r||[]; SHDUPS_BUSY=false; render(); }).catch(function(){ SHDUPS=[]; SHDUPS_BUSY=false; render(); });
 }
 function shDupAssign(id){
   var el=document.getElementById('shdsel'+id); var v=el?el.value:'';
   if(!v){ flash('اختار السيلز',true); return; }
   api('aman_crm_client_dups_resolve',{p_token:tok,p_id:Number(id),p_sales_id:Number(v)})
-   .then(function(){ SHDUPS=null; return api('aman_crm_data',{p_token:tok}); })
+   .then(function(){ return api('aman_crm_client_dups_list',{p_token:tok}); })
+   .then(function(r){ SHDUPS=(r||[]); return api('aman_crm_data',{p_token:tok}); })
    .then(function(d){ if(d) D=d; flash('اتحوّل العميل للسيلز'); render(); })
-   .catch(function(e){ flash(e.message||'مش قادر أحوّل',true); });
+   .catch(function(e){ SHDUPS=SHDUPS||[]; flash(e.message||'مش قادر أحوّل',true); render(); });
 }
 function shDupsHTML(){
   const sales=(D.users||[]).filter(function(u){ return (u.role==='sales'||u.role==='sales_manager')&&u.status==='approved'; });
-  if(SHDUPS===null) return '<div class="card muted">بيحمّل المكرر…</div>';
+  if(SHDUPS===null){ if(!SHDUPS_BUSY) shDupsLoad(); return '<div class="card muted">بيحمّل المكرر…</div>'; }
   if(!SHDUPS.length) return '<div class="card muted">مفيش مكرر مفتوح.</div>';
   return '<div class="card"><b>المكرر ('+num(SHDUPS.length)+')</b>'
    +'<div class="muted" style="font-size:12.5px;margin:4px 0 8px">عملاء اتكرروا في أكتر من شيت. مفيش دمج تلقائي — راجع مين اتواصل معاه وحوّله للسيلز الصح.</div>'
