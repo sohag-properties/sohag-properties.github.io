@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0745Z-amanchat
+   BUILD: 20261215T0800Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0745Z-amanchat';
+  var BUILD = '20261215T0800Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -210,7 +210,11 @@
      مفيش حذف من الداتابيز. السيرفر (aman_chat_threads) بيفلترها أصلًا، ده احتياط للنسخة القديمة. */
   function isTestMsg(s) {
     var t = String(s == null ? '' : s).replace(/^\s+|\s+$/g, '');
-    return t === 'تجربة' || t.indexOf('تجربة:') === 0 || t.indexOf('تجربة ') === 0;
+    if (!t) return false;
+    if (t === 'زوج') return true;
+    if (/^(تجربة|تجريبي|اختبار|test|testing|dummy)(\s|:|—|-|$)/i.test(t)) return true;
+    if (/(^|[^A-Za-z0-9_])(test|testing|dummy)([^A-Za-z0-9_]|$)/i.test(t)) return true;
+    return false;
   }
 
   function listHtml() {
