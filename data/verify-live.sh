@@ -33,6 +33,10 @@ need "$PREM" 'prem_profile_save_full' 'حفظ الموبايل الأساسي'
 need "$PREM" 'id="pmHeroAva"' 'هيدر البروفايل (مكان صورة المشترك)'
 need "$PREM" 'pmOfferBook' 'زرار احجز العرض'
 need "$PREM" 'pmProfileCard?window.pmProfileCard()' 'كارت البروفايل مُدرج جوه لوحة المشترك'
+need "$PREM" 'كروت الدردشة الذهبية' 'بلوك الدردشة الذهبية جوه البروفايل'
+need "$PREM" 'أسهمي' 'كارت أسهمي'
+need "$PREM" 'عروضي' 'كارت عروضي'
+need "$PREM" 'تعديل البيانات' 'زرار تعديل البيانات'
 
 # ٣) الدردشة
 need "$CHAT" 'goldChatOpen' 'الدردشة الذهبية'
