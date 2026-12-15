@@ -942,7 +942,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0900Z-stage-ui60">
+<meta name="aman-build" content="20261215T0915Z-stage-ui61">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -4250,9 +4250,15 @@ function dealsTable(list,extra){
    <td>${cur(d.commission)} <span class="muted">(${num(d.commission_percent)}%)</span></td>
    ${extra?`<td><button class="alt sm" onclick="editDeal(${d.id})">تعديل</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${extra?8:7}" class="muted">لا توجد مبيعات</td></tr>`}</table></div>`;
 }
+/* مصدر واحد لعدد وحدات المشروع: صفوف الوحدات الحقيقية (نفس اللي شاشة المشاريع وكروت الوحدات بتقراه)،
+   مش الرقم المكتوب في بيانات المشروع. */
+function unitRows(pid){ try{ return (((U&&U.units)||[]).filter(function(x){ return String(x.project_id)===String(pid); })); }catch(e){ return []; } }
+function unitCount(pid){ return unitRows(pid).length; }
+function unitValue(pid){ return unitRows(pid).reduce(function(a,x){ return a+Number(x.price||0); },0); }
 function financeScreen(){
   const pr=D.projects||[];
-  const totalOffer=pr.reduce((a,x)=>a+Number(x.price_from||0)*Number(x.units||0),0);
+  const pval=function(x){ const v=unitValue(x.id); return v||Number(x.price_from||0)*unitCount(x.id); };
+  const totalOffer=pr.reduce((a,x)=>a+pval(x),0);
   const d=D.deals||[], price=d.reduce((a,x)=>a+Number(x.price||0),0), paid=d.reduce((a,x)=>a+Number(x.paid||0),0);
   const comm=d.reduce((a,x)=>a+Number(x.commission||0),0);
   return `<div class="kpi">
@@ -4264,7 +4270,7 @@ function financeScreen(){
    <div class="tw"><table style="min-width:760px"><tr><th>المشروع</th><th>السعر من</th><th>وحدات</th><th>قيمة الطروحات</th><th>مقدم %</th><th>سنوات</th><th>قسط شهري تقديري</th></tr>
    ${pr.map(x=>{ const priceFrom=Number(x.price_from||0), down=Number(x.down_pct||0)/100, yrs=Number(x.installment_years||0);
      const monthly=yrs>0?((priceFrom*(1-down))/(yrs*12)):0;
-     return `<tr><td>${e(x.name)}</td><td>${cur(priceFrom)}</td><td>${num(x.units)}</td><td>${cur(priceFrom*Number(x.units||0))}</td>
+     return `<tr><td>${e(x.name)}</td><td>${cur(priceFrom)}</td><td>${num(unitCount(x.id))}</td><td>${cur(pval(x))}</td>
       <td>${num(x.down_pct||0)}%</td><td>${num(x.installment_years||0)}</td><td>${monthly?cur(Math.round(monthly)):'—'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">لا توجد مشاريع</td></tr>'}
    </table></div></div>`;
 }
@@ -4480,7 +4486,7 @@ function pvPage(){
   }
   var pub=PV.pub||{}, pj=(pub.projects||[]);
   return head+'<div class="card"><b>'+e(pub.company||'شركة أمان')+'</b><div class="muted">'+e(pub.tagline||'')+'</div><p style="margin:6px 0">'+e(pub.about||'')+'</p></div>'
-    +'<div class="card"><b>المشاريع المتاحة للعميل</b>'+(pj.length?'<table><tr><th>المشروع</th><th>الموقع</th><th>وحدات</th><th>الحالة</th></tr>'+pj.map(function(p){ return '<tr><td>'+e(p.name||'')+'</td><td>'+e(p.location||'')+'</td><td>'+num(p.units||0)+'</td><td>'+e(p.status||'')+'</td></tr>'; }).join('')+'</table>':'<div class="muted">مفيش مشاريع معلنة</div>')+'</div>';
+    +'<div class="card"><b>المشاريع المتاحة للعميل</b>'+(pj.length?'<table><tr><th>المشروع</th><th>الموقع</th><th>وحدات</th><th>الحالة</th></tr>'+pj.map(function(p){ return '<tr><td>'+e(p.name||'')+'</td><td>'+e(p.location||'')+'</td><td>'+num(unitCount(p.id))+'</td><td>'+e(p.status||'')+'</td></tr>'; }).join('')+'</table>':'<div class="muted">مفيش مشاريع معلنة</div>')+'</div>';
 }
 async function enterPreview(role){ PV.on=true; PV.tok=tok; await pvLoad(role||'manager'); }
 async function pvSwitch(role){ if(!PV.on||role===PV.role) return; await pvLoad(role); }
