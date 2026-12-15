@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1900Z-stage-ui161">
+<meta name="aman-build" content="20261215T1905Z-stage-ui162">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3047,26 +3047,21 @@ function myAttPage(){
       <button class="alt sm" onclick="trackEnable()">محتاج تربط جهاز؟</button></div>${linkCodeBox()}</div>`;
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   const reg=!!(a.device&&a.device.registered);
-  const openS=ss.filter(function(x){return !x.out;})[0]||null;
+  const stChips=(t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'')+(t&&t.out?'<span class="tag">مسجّل انصراف '+e(t.out)+' ✓</span>':'');
+  const primary=(t&&t.in&&!t.out)?'<button class="alt" onclick="attPunch(\'out\')">تسجيل انصراف</button>'
+              :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')">سجّل حضوري</button>');
+  const deviceLine=reg?('<span class="tag">الجهاز مفعّل ✓</span>'+(a.device&&a.device.name?'<span class="muted">'+e(a.device.name)+'</span>':'')):'<span class="tag n">الجهاز مش مفعّل</span>';
   return `<div class="card"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
-    ${a.geo===false?'<div class="muted" style="margin:4px 0">المتصفح مش عارف مكانك دلوقتي — الأزرار اللي تحت هتطلب الموقع لما تدوس عليها.</div>':''}
+    ${a.geo===false?'<div class="muted" style="margin:4px 0">مش قادرين نحدد مكانك دلوقتي. دوس «تحديث» واسمح للمتصفح بالموقع.</div>':''}
     <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">تلقائي (النظام القديم)</span>':''}</div>
-    <div class="muted" style="margin-bottom:6px">وقت الحضور والانصراف بيتسجّل من ضغطتك انت. النطاق بيتحقق وينبّهك بس، ومش بيسجّل وقت بدالك.</div>
-    ${ss.length?`<div class="muted" style="margin:4px 0">وجودك في النطاق (للتحقق بس — مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
-      ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
-    ${reg
-      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+eD(dDev(a.device.last_seen)):''}</span></div>
-         <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
-           ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
-           ${t&&t.in&&!t.out?'<button class="danger" onclick="attPunch(\'out\')">تسجيل انصراف</button>':(t&&t.out?'<span class="tag">مسجّل انصراف '+e(t.out)+' ✓</span>':'<span class="tag n">سجّل حضور الأول</span>')}
-           <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
-         <div class="muted" style="margin-top:6px">اضغط «تسجيل حضور» لما توصل، و«تسجيل انصراف» قبل ما تمشي — والنطاق بيتحقق من مكانك بس.</div>`
-      : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل تسجيل الحضور على الجهاز</button>
-           ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="alt sm" onclick="attPunch(\'in\')">تسجيل حضور يدوي</button>'}
-           ${t&&t.in&&!t.out?'<button class="danger sm" onclick="attPunch(\'out\')">تسجيل انصراف</button>':''}
-           <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>${linkCodeBox()}`}
+    <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره ${a.radius} متر الطلب بيترفض.</div>
+    <div class="row" style="margin:10px 0;flex-wrap:wrap;align-items:center;gap:8px">${primary}${stChips}<button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
+    <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${deviceLine}${reg?'':'<button class="alt sm" onclick="trackEnable()">اربط جهازي</button>'}</div>
+    ${ss.length?`<div class="muted" style="margin:10px 0 4px">وجودك في النطاق (للتحقق بس، مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
+      ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:''}
+    ${reg?'':linkCodeBox()}
    </div>
    <div class="card"><b>رفع شيت عملائي</b>
     <div class="note" style="margin:8px 0">الشيت لازم يكون فيه <b>اسم العميل + رقم التليفون + حالة العميل أو تفاصيله</b>. الصف الناقص مش هيتضاف وهينزل في تقرير «بيانات ناقصة» بالحقول الناقصة. الرقم المسجل عند أي سيلز مش هيتكرر.</div>
@@ -5408,7 +5403,7 @@ function notifsPage(r){
       </span>`:''}</div>
     <div class="nchips">
       <button type="button" class="fchip${NB_FILTER==='all'?' on':''}" aria-pressed="${NB_FILTER==='all'?'true':'false'}" onclick="notifFilter('all')">الكل</button>
-      <button type="button" class="fchip${NB_FILTER==='unread'?' on':''}" aria-pressed="${NB_FILTER==='unread'?'true':'false'}" onclick="notifFilter('unread')">غير مقروء (<bdi class="dtl">${arD(num(unread))}</bdi>)</button>
+      <button type="button" class="fchip${NB_FILTER==='unread'?' on':''}" aria-pressed="${NB_FILTER==='unread'?'true':'false'}" onclick="notifFilter('unread')">غير مقروء (${arD(num(unread))})</button>
     </div>
     ${groups.map(g=>`<div class="ndh">${notifDayLabel(g.k)}</div>${g.rows.map(notifRow).join('')}`).join('')||`<p class="muted">${NB_FILTER==='unread'?'مفيش إشعارات غير مقروءة':'مفيش إشعارات لسه'}</p>`}
     ${items.length>NB_SHOW?`<button class="alt" style="width:100%;min-height:44px;margin-top:8px" onclick="notifMore()">عرض المزيد (<bdi class="dtl">${arD(num(items.length-NB_SHOW))}</bdi>)</button>`:''}
