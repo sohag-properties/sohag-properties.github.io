@@ -936,7 +936,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0700Z-stage-ui52">
+<meta name="aman-build" content="20261215T0715Z-stage-ui53">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1461,28 +1461,51 @@ function stfDupName(u){ try{ const n=stfNorm(u&&u.name); if(!n) return false;
 function hmDur(sec){ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?h+' س '+mn+' د':mn+' د'; }
 function usageCards(USG){
   if(!USG||!USG.length) return '';
+  const row=function(lbl,val,first){
+    return '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;'
+      +(first?'':'border-top:1px solid var(--am-line);')+'">'
+      +'<span style="font-size:12px;font-weight:600;color:var(--am-muted)">'+lbl+'</span>'
+      +'<span style="font-size:13px;font-weight:700;color:var(--am-ink);font-variant-numeric:tabular-nums;white-space:nowrap">'+val+'</span></div>';
+  };
   return '<div class="card"><b>ساعات استخدام الفريق للتطبيق</b>'
-    +'<div class="usg-list">'+USG.map(function(x){ return '<div class="cdb-c usg-c">'
-      +'<div class="stf-h"><span class="cdb-av">'+e(cdbInit(x.name))+'</span>'
-      +'<span class="stf-t"><span class="stf-n">'+e(x.name)+'</span>'
-      +'<span class="stf-meta">إمبارح '+hmDur(x.yesterday_seconds)+' · آخر ٧ أيام '+hmDur(x.week_seconds)+'</span></span>'
-      +'<span class="stf-slot"><span class="stf-pb off">'+hmDur(x.today_seconds)+' النهاردة</span></span></div></div>'; }).join('')+'</div>'
-    +'<div class="muted" style="margin-top:8px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً (كل ٣٠ ثانية وهو شغال).</div></div>';
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
+    +USG.map(function(x){ return '<div style="border:1px solid var(--am-line);border-radius:12px;padding:12px 12px 4px;background:var(--am-surface)">'
+      +'<div style="font-size:15px;font-weight:800;color:var(--am-primary);line-height:1.4;margin-bottom:4px">'+e(x.name)+'</div>'
+      +row('إمبارح',hmDur(x.yesterday_seconds),true)
+      +row('آخر ٧ أيام',hmDur(x.week_seconds))
+      +row('النهاردة',hmDur(x.today_seconds))
+      +'</div>'; }).join('')
+    +'</div>'
+    +'<div class="muted" style="margin-top:10px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً.</div></div>';
 }
 function userCards(u,adm){
+  const stt=function(x){
+    if(x.status==='approved') return '<span style="font-size:12px;font-weight:700;color:var(--am-ok-ink);background:var(--am-ok-bg);border:1px solid var(--am-ok-line);border-radius:999px;padding:2px 10px;white-space:nowrap">مفعّل</span>';
+    if(x.status==='pending') return '<span style="font-size:12px;font-weight:700;color:var(--am-warn-ink);background:var(--am-warn-bg);border:1px solid var(--am-warn-line);border-radius:999px;padding:2px 10px;white-space:nowrap">بانتظار الموافقة</span>';
+    return '<span style="font-size:12px;font-weight:700;color:var(--am-danger-ink);background:var(--am-danger-bg);border:1px solid var(--am-danger-line);border-radius:999px;padding:2px 10px;white-space:nowrap">موقوف</span>';
+  };
+  const secBtn='display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:700;background:var(--am-surface);border:1px solid var(--am-line-strong);color:var(--am-primary);margin:0';
+  const delBtn=secBtn+';color:var(--am-danger-ink);border-color:var(--am-danger-line)';
+  const priBtn='display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:800;background:var(--am-primary);color:var(--am-primary-ink);border:1px solid var(--am-primary);margin:0';
   return '<div class="card"><b>حسابات الفريق ('+num((u||[]).length)+')</b>'
-    +'<div class="usg-list">'+(u||[]).map(function(x){ return '<div class="cdb-c usr-c">'
-      +'<div class="stf-h"><span class="cdb-av">'+e(cdbInit(x.name))+'</span>'
-      +'<span class="stf-t"><span class="stf-n">'+e(x.name)+'<i class="stf-role">'+e(roleLabel(x))+'</i></span>'
-      +'<span class="stf-meta">'+e(x.username||'مفيش اسم دخول')+'</span></span>'
-      +'<span class="stf-slot">'+(x.status==='approved'?'<span class="stf-pb on">مفعّل</span>':x.status==='pending'?'<span class="stf-pb warn">بانتظار الموافقة</span>':'<span class="stf-pb stop">موقوف</span>')+'</span></div>'
-      +(x.role==='admin'?'':('<div class="usr-a">'
-        +(adm&&x.status!=='approved'?'<button class="ok sm" onclick="setStatus('+x.id+',\'approved\')">موافقة</button>':'')
-        +(adm&&x.status==='approved'?'<button class="no sm" onclick="setStatus('+x.id+',\'blocked\')">إيقاف</button>':'')
-        +((x.role==='sales'||(adm&&x.role==='client'))?'<button class="alt sm" onclick="editUserFill('+x.id+')">تعديل</button>':'')
-        +(adm?'<button class="no sm" onclick="delUser('+x.id+')">حذف</button>':'')
-        +'</div>'))
-      +'</div>'; }).join('')+'</div></div>';
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
+    +(u||[]).map(function(x){
+      const acts=(x.role==='admin')?'':('<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+        +(adm&&x.status!=='approved'?'<button style="'+priBtn+'" onclick="setStatus('+x.id+',\'approved\')">موافقة</button>':'')
+        +(adm&&x.status==='approved'?'<button style="'+secBtn+'" onclick="setStatus('+x.id+',\'blocked\')">إيقاف</button>':'')
+        +((x.role==='sales'||(adm&&x.role==='client'))?'<button style="'+secBtn+'" onclick="editUserFill('+x.id+')">تعديل</button>':'')
+        +(adm?'<button style="'+delBtn+'" onclick="delUser('+x.id+')">حذف</button>':'')
+        +'</div>');
+      return '<div style="border:1px solid var(--am-line);border-radius:12px;padding:12px;background:var(--am-surface)">'
+        +'<div style="display:flex;align-items:flex-start;gap:10px">'
+        +'<span style="flex:1;min-width:0">'
+        +'<span style="display:block;font-size:15px;font-weight:800;color:var(--am-primary);line-height:1.4">'+e(x.name||'')+'</span>'
+        +'<span style="display:block;font-size:12px;font-weight:600;color:var(--am-muted);margin-top:2px">'+e(roleLabel(x))+' · '+e(x.username||'مفيش اسم دخول')+'</span>'
+        +'</span>'+stt(x)+'</div>'
+        +acts
+        +'</div>';
+    }).join('')
+    +'</div></div>';
 }
 function staffCard(u){
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
