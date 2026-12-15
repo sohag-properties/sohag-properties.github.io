@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1925Z-stage-ui166">
+<meta name="aman-build" content="20261215T1930Z-stage-ui167">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1902,7 +1902,7 @@ function staffHubPage(){
   const rep=Object.entries(staffReportModes).map(([v,t])=>`<button type="button" class="${v===SR.mode?'':'alt'}" style="${cell}" aria-pressed="${v===SR.mode}" onclick="staffMode('${v}')" ${u?'':'disabled'}>${t}</button>`).join('');
   return `<div class="card"><div class="am-card-hd" style="margin-bottom:12px"><div class="t"><b>الموظفون</b></div></div>
     <div style="${grid};margin:0 0 14px">
-      <button type="button" onclick="go('staff')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
+      <button type="button" onclick="go('att')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
       <button type="button" class="alt" onclick="go('devices')" style="${cell}">الأجهزة</button>
     </div>
     <label style="display:block;margin-top:14px" for="staff-report-user">اختار الموظف لعرض تقاريره</label>
@@ -3018,7 +3018,7 @@ async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sale
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
     ATT=await api('aman_crm_att_me_v2',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
-async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v2',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v3',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash((r&&r.msg)||(k==='in'?'تم تسجيل الحضور':'تم تسجيل الانصراف')); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
@@ -3126,7 +3126,7 @@ function attBoardPage(filtered=false){
      ${x.inside_no_punch?'<div class="muted"><span class="tag n">جوّه النطاق وما ضغطش حضور</span></div>':''}
      <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))}${x.ot_min>0?' <span class="tag">عمل إضافي '+num(x.ot_min)+' دقيقة</span>':''}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?(x.app_live&&x.loc_recent?e('متصل دلوقتي · آخر نشاط '+x.app_at):e('آخر نشاط '+x.app_at)):'مفيش نشاط مسجل'}</div>
-     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
+     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · على بعد '+num(Math.round(x.last_dist))+' متر':''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
