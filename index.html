@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="411";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="412";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -977,6 +977,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <div>
             <label class="block text-xs font-black text-slate-700 mb-1">الموقع / المجاورة / الكمبوند *</label>
             <select id="propLocation" onchange="onAdminLocationChange()" required="" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+            <input type="text" id="propMallNewName" placeholder="اكتب اسم المول الجديد" class="hidden mt-2 w-full px-3 py-2.5 bg-white border border-amber-400 rounded-xl text-xs font-bold">
           </div>
         </div>
 
@@ -4333,7 +4334,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const sub = document.getElementById('propSubcategory').value;
       const catalog = getCatalog();
       const locs = (catalog[cat] && catalog[cat][sub]) ? catalog[cat][sub] : [];
-      document.getElementById('propLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('');
+      document.getElementById('propLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('') + (cat === 'malls' ? '<option value="__newmall__">＋ إضافة مول جديد</option>' : '');
       onAdminLocationChange();
     }
 
@@ -4354,6 +4355,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     function onAdminLocationChange() {
+      try { const _nm = document.getElementById('propMallNewName'); if (_nm) { const _l = document.getElementById('propLocation').value; _nm.classList.toggle('hidden', _l !== '__newmall__'); _nm.required = (_l === '__newmall__'); } } catch (_e) {}
       const cat = document.getElementById('propCategory').value;
       const sub = document.getElementById('propSubcategory').value;
       const loc = document.getElementById('propLocation').value;
@@ -4659,6 +4661,12 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         const sub = document.getElementById('propSubcategory').value;
         const baseLoc = document.getElementById('propLocation').value;
         let loc = baseLoc;
+        if (baseLoc === '__newmall__') {
+          const _nmv = (document.getElementById('propMallNewName').value || '').trim().replace(/\s+/g, ' ');
+          if (!_nmv) { showToast('اكتب اسم المول الجديد'); return; }
+          if (!mallFind(_nmv)) { mallsList.push(_nmv); safeSaveStorage('abuelhamd_malls', mallsList); try { renderMallsList(); } catch (_e) {} }
+          loc = _nmv;
+        }
 
         if (cat === 'houses' && loc === 'فيلات المجاورات') {
           loc = `فيلات ${document.getElementById('adminVillaMujawara').value}`;
