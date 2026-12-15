@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1231Z-stage-ui127">
+<meta name="aman-build" content="20261215T1232Z-stage-ui128">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3771,15 +3771,16 @@ function cdbBadge(c){
   return '<span class="cdb-bd cdb-bd-'+k+'">'+e(st)+'</span>';
 }
 /* ui31: كارت العميل مكوّن واحد — بيستخدمه السيلز والمدير والإدارة بنفس الشكل */
-function cdbCard(c,clickFn){
+function cdbCard(c,clickFn,extra){
   const nm=String(c.name||'').trim(), req=String(c.request_note||'').trim();
-  const tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
+  const tel=(typeof shTel==='function'?shTel(c.phone):('+'+String(c.phone||'').replace(/[^0-9]/g,''))).replace(/^\+/,''), wa=waph(c.whatsapp||c.phone||'');
   return '<div class="cdb-c" role="button" tabindex="0" onclick="'+(clickFn||'cdbOpenDetail')+'('+c.id+')">'
-        +'<div class="cdb-c-h"><span class="cdb-av">'+e(cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
+        +'<div class="cdb-c-h"><span class="cdb-av">'+e(typeof shInit==='function'?shInit(nm):cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
         +'<div class="cdb-c-r">'+(req?e(req):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div>'
+        +(extra||'')
         +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
         +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
-          +'<span class="cdb-mini" dir="ltr">'+CDB_ICONS.phone+e(cdbLocalPhone(c.phone)||'غير محدد')+'</span>'
+          +'<span class="cdb-mini"><span class="shphone">'+e(typeof shPhone==='function'?(shPhone(c.phone)||'غير محدد'):(cdbLocalPhone(c.phone)||'غير محدد'))+'</span></span>'
           +'<span class="cdb-acts">'
             +(tel?'<a class="cdb-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
             +(wa?'<a class="cdb-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation();cdbLog('+c.id+')" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'')
@@ -4271,9 +4272,17 @@ const SH_STYLE='<style>'
  +'.shbig.on{box-shadow:0 0 0 3px var(--am-primary-soft)}'
  +'.shmid{width:100%;margin:0 0 8px;border-radius:10px;border:1px dashed var(--am-line-strong);background:var(--am-surface-2);color:var(--am-ink-2);font-weight:800;font-size:13px;padding:10px;min-height:44px}'
  +'.shmid.on{border-style:solid;border-color:var(--am-primary);color:var(--am-primary)}'
- +'.shtevals{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px}'
+ +'.shtevals{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 4px}'
  +'.shtevals .fchip{flex:0 0 auto;min-height:44px}'
- +'.shrow{position:relative;padding:10px 12px;display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;overflow:hidden}'
+ +'.shitem{border:1px solid var(--am-line);border-radius:14px;overflow:hidden;margin:0 0 10px;background:var(--am-surface)}'
+ +'.shitem .cdb-c{border:0;border-radius:0;padding:10px 12px}'
+ +'.shitem .cdb-c-h{gap:10px}'
+ +'.shitem .cdb-ic{width:44px;height:44px;min-width:44px}'
+ +'.shitem .cdb-acts{gap:8px}'
+ +'.shacts{border-top:1px solid var(--am-line);padding:8px 12px 10px;margin:0}'
+ +'.shsearch{position:relative}'
+ +'.shsearch svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--am-muted)}'
+ +'.shsearch input{padding-inline-start:38px}'
  +'.shrow-h,.shmeta,.shneed,.shfoot,.shacts,.shlast{padding-inline-start:0}'
  +'.shrow-h .cdb-av{flex:none}'
  +'.shrow-n{min-width:0}'
@@ -4400,29 +4409,23 @@ function shReportBox(c){
 }
 function shRowHTML(c){
   const nm=String(c.name||'').trim(), wa=waph(c.whatsapp||c.phone||''), tel=shTel(c.phone);
-  const last=cdbLast(c), ev=String(c.seriousness||'');
-  const evPill=ev?('<span class="shpill '+ev+'">'+e(LEVEL[ev]||ev)+'</span>'):'';
-  const need=String(c.request_note||'').trim();
-  const own=String(c.owns_note||'').trim();
-  const ctry=String(c.country||'').trim();
+  const ev=String(c.seriousness||'');
+  const ctry=String(c.country||'').trim(), own=String(c.owns_note||'').trim(), need=String(c.request_note||'').trim();
+  const last=cdbLast(c);
+  const extra='<div class="shmeta">'
+    +(ev?'<span class="shpill '+ev+'">'+e(LEVEL[ev]||ev)+'</span>':'')
+    +(ctry?'<span class="shtag">البلد: '+e(ctry)+'</span>':'')
+    +(own?'<span class="shtag">عنده: '+e(own)+'</span>':'')
+    +'</div>'
+    +(last&&last.at?('<div class="shlast">آخر تواصل '+e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')+'</div>'):'');
   let acts='';
   if(shState(c)!=='contacted'){ acts+='<button class="alt" onclick="event.stopPropagation();shMove('+c.id+',\'follow\')">جاري التواصل</button>'; acts+='<button class="ok" onclick="event.stopPropagation();shMove('+c.id+',\'contacted\')">تم التواصل</button>'; }
-  else { acts+='<button class="alt" onclick="event.stopPropagation();shMove('+c.id+',\'follow\')">رجوع لجاري التواصل</button>'; }
-  return '<div class="cdb-c shrow" onclick="shCardOpen('+c.id+')">'
-   +'<span class="shchev">‹</span>'
-   +'<div class="shrow-h"><span class="cdb-av">'+e(shInit(nm))+'</span><b class="shrow-n">'+(nm?e(nm):'بدون اسم')+'</b>'+evPill+'</div>'
-   +'<div class="shmeta">'+(ctry?'<span class="shtag">البلد: '+e(ctry)+'</span>':'')+(own?'<span class="shtag">عنده: '+e(own)+'</span>':'')+'</div>'
-   +(need?'<div class="shneed">محتاج: '+e(need)+'</div>':'')
-   +'<div class="shfoot"><span>السيلز: '+e(c.owner||'بدون سيلز')+'</span>'
-   +'<span class="cdb-mini shphone">'+e(shPhone(c.phone)||'')+'</span>'
-   +'<span class="cdb-acts" style="margin-inline-start:auto">'
-   +(tel?'<a class="cdb-ic" href="tel:'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
-   +(wa?'<a class="cdb-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation();cdbLog('+c.id+')" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'')
-   +'</span></div>'
-   +'<div class="shlast">'+(last&&last.at?('آخر تواصل '+e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')):'')+'</div>'
-   +'<div class="shacts">'+acts+'</div>'
-   +(SHEET_OPEN===String(c.id)?shReportBox(c):'')
-   +'</div>';
+  else { acts+='<button class="ok" onclick="event.stopPropagation();shMove('+c.id+',\'contacted\')">تسجيل تواصل جديد</button>'; }
+  return '<div class="shitem" data-id="'+c.id+'">'
+    +cdbCard(c,'shCardOpen',extra)
+    +'<div class="shacts">'+acts+'</div>'
+    +(SHEET_OPEN===String(c.id)?shReportBox(c):'')
+    +'</div>';
 }
 function shListHTML(){
   const g=shGroups(), rows=g[SHT]||[];
@@ -4435,7 +4438,7 @@ function sheetPage(r){
   return SH_STYLE+'<div class="card shthead"><b>شيت العملاء</b>'
    +'<div class="muted" style="font-size:12.5px;margin:4px 0 8px">كل سيلز بيرفع شيت عملاياه، وكل عميل في قايمة واحدة بس حسب حالته.</div>'
    +'<div id="shCounts">'+shCountsHTML()+'</div>'
-   +'<input id="shQ" placeholder="ابحث باسم أو رقم العميل" value="'+e(SHQ)+'" oninput="shSearch(this.value)">'
+   +'<div class="shsearch">'+IC('search',18)+'<input id="shQ" placeholder="ابحث باسم أو رقم العميل" value="'+e(SHQ)+'" oninput="shSearch(this.value)"></div>'
    +shEvalHTML()
    +'</div>'
    +'<div id="shList">'+shListHTML()+'</div>';
