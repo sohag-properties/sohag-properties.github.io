@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0445Z-amanchat
+   BUILD: 20261215T0455Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0445Z-amanchat';
+  var BUILD = '20261215T0455Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -294,7 +294,8 @@
       return '<div class="ac-hd">' + back + '<div class="ac-grow"><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></div></div>';
     }
     if (S.view === 'pick') {
-      return '<div class="ac-hd">' + back + '<div class="ac-grow"><b>محادثة جديدة</b><small>كل الفريق متاح — سيلز ومدير ومدير عام</small></div></div>';
+      var sub2 = (S.targets && S.targets.my_role === 'client') ? 'مدير المبيعات بس' : 'كل الفريق متاح — سيلز ومدير ومدير عام';
+      return '<div class="ac-hd">' + back + '<div class="ac-grow"><b>محادثة جديدة</b><small>' + sub2 + '</small></div></div>';
     }
     return '<div class="ac-hd"><div class="ac-grow"><b>الشات</b><small>' +
       (S.targets && S.targets.my_role === 'client' ? 'مع مدير المبيعات' : 'كل الفريق مع بعض') + '</small></div></div>';
