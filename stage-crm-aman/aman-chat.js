@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0845Z-amanchat
+   BUILD: 20261215T0915Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0845Z-amanchat';
+  var BUILD = '20261215T0915Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -210,28 +210,21 @@
       '</button>';
   }
 
-  /* رسايل التجربة: عرض بس — مش بتظهر في معاينة القايمة، والثريد اللي كله تجربة مبيظهرش.
-     مفيش حذف من الداتابيز. السيرفر (aman_chat_threads) بيفلترها أصلًا، ده احتياط للنسخة القديمة. */
-  function isTestMsg(s) {
-    var t = String(s == null ? '' : s).replace(/^\s+|\s+$/g, '');
-    if (!t) return false;
-    if (t === 'زوج') return true;
-    if (/^(تجربة|تجريبي|اختبار|test|testing|dummy)(\s|:|—|-|$)/i.test(t)) return true;
-    if (/(^|[^A-Za-z0-9_])(test|testing|dummy)([^A-Za-z0-9_]|$)/i.test(t)) return true;
-    return false;
-  }
+  /* رسايل التجربة: قايمة IDs ثابتة بس — مفيش أي مطابقة نص، فأي رسالة حقيقية بتتعرض عادي.
+     نفس القايمة اللي في السيرفر (public.aman_test_msg_ids). عرض بس، مفيش حذف من الداتابيز. */
+  var TEST_IDS = [15,26,27,28,29,31,34,35,36,37,38,39,40,41,42,43,44,45,46];
+  function isTestId(id) { return id != null && TEST_IDS.indexOf(Number(id)) >= 0; }
 
   function listHtml() {
     var T = S.threads || {}, rows = [], html = '';
     var isClient = S.targets && S.targets.my_role === 'client';
     if (T.group && S.targets && S.targets.can_group) {
-      var gTest = isTestMsg(T.group.last);
       rows.push(rowHtml({ grp: true, title: T.group.title || 'جروب العمل', sub: 'الفريق كله',
-        last: gTest ? '' : T.group.last, at: gTest ? '' : T.group.last_at, unread: T.group.unread }));
+        last: T.group.last, at: T.group.last_at, unread: T.group.unread }));
     }
     (T.threads || []).forEach(function (t) {
       if (t.real === false) return;                       /* ثريد كله رسايل تجربة */
-      var tTest = isTestMsg(t.last);
+      var tTest = isTestId(t.last_id);
       var sub = roleLabelOf(t) + (tTest ? ' · —' : (t.last ? ' · ' + t.last : ''));
       rows.push(rowHtml({ title: t.name, sub: sub,
         at: tTest ? '' : t.last_at, unread: t.unread, with: t.user_id }));
