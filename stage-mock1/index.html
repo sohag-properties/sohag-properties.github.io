@@ -15,6 +15,10 @@
       st.removeItem=function(k){ return r(P+k); };
       try{ Object.defineProperty(st,'__stgWrapped',{value:true}); }catch(e){ st.__stgWrapped=true; }
     });
+  /* تنظيف أي مفاتيح قديمة غير معزولة (نسخة ستيدج متكاشة عند المستخدم) — ممنوع تفضل في المتصفح */
+  try{
+    ['abuelhamd_properties','abuelhamd_pending','abuelhamd_drafts','abuelhamd_news','abuelhamd_cloud_v2','abuelhamd_sync_meta','abuelhamd_cloud_dirty','abuelhamd_hidden_sections','abuelhamd_malls','abuelhamd_my_alerts','abuelhamd_logs','abuelhamd_admins'].forEach(function(k){ try{ ls.removeItem(k); }catch(e){} });
+  }catch(e){}
   }catch(e){}
 })();
 </script>
