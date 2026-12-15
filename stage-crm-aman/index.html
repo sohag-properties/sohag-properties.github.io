@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1915Z-stage-ui164">
+<meta name="aman-build" content="20261215T1918Z-stage-ui165">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3051,7 +3051,7 @@ function myAttPage(){
   const primary=(t&&t.in&&!t.out)?'<button class="alt" onclick="attPunch(\'out\')">تسجيل انصراف</button>'
               :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')">سجّل حضوري</button>');
   const deviceLine=reg?('<span class="tag">الجهاز مفعّل ✓</span>'+(a.device&&a.device.name?'<span class="muted">'+e(a.device.name)+'</span>':'')):'<span class="tag n">الجهاز مش مفعّل</span>';
-  return `<div class="card"><b>حضوري النهارده</b>
+  return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">مش قادرين نحدد مكانك دلوقتي. دوس «تحديث» واسمح للمتصفح بالموقع.</div>':''}
@@ -3105,12 +3105,21 @@ function attBoardPage(filtered=false){
   if(!b) return loadCard();
   if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
   const rows=filtered?(b.rows||[]).filter(staffMatch):(b.rows||[]), lvs=filtered?[]:(b.leaves||[]), rp=filtered?[]:(b.report||[]);
+  const rk=function(x){ return x.inside_no_punch?0:((x.pressed_in&&!x.pressed_out)?1:(x.pressed_in?2:3)); };
+  const flt=function(x){ return ATTB_FILTER==='all'?true:(ATTB_FILTER==='in'?!!x.pressed_in:(ATTB_FILTER==='noout'?!!(x.pressed_in&&!x.pressed_out):(ATTB_FILTER==='inside'?!!x.inside_no_punch:true))); };
+  const rowsS=rows.filter(flt).slice().sort(function(a,b2){ return ATTB_SORT==='status'?(rk(a)-rk(b2)):0; });
   const sm=b.sum||{};
-  return `<div class="card"><b>حضور النهارده</b>
+  return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضور النهارده</b>
     <div class="muted">${e(b.office||'')} · النطاق المسموح ${b.radius} متر</div>
     <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span class="tag">حضر ${num(sm.came||0)}</span><span class="tag w">ما جاش ${num(sm.absent||0)}</span><span class="tag n">جوّه النطاق وما ضغطش ${num(sm.inside_no_punch||0)}</span></div>
-    <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
-   ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+      <button class="fchip${ATTB_FILTER==='all'?' on':''}" onclick="attFilter('all')">الكل</button>
+      <button class="fchip${ATTB_FILTER==='inside'?' on':''}" onclick="attFilter('inside')">جوّه وما ضغطش</button>
+      <button class="fchip${ATTB_FILTER==='noout'?' on':''}" onclick="attFilter('noout')">ما ضغطش انصراف</button>
+      <button class="fchip${ATTB_FILTER==='in'?' on':''}" onclick="attFilter('in')">ضغط حضور</button>
+      <button class="alt sm" onclick="attSort()">ترتيب: ${ATTB_SORT==='status'?'الحالة':'الاسم'}</button>
+      <button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
+   ${rowsS.map(x=>`<div class="card" style="max-width:720px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:flex-start">
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'ما ضغطش حضور'}</span></div>
      ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:''))}
      ${x.auto_old?'<div class="muted">تلقائي (النظام القديم)</div>':''}
@@ -3127,7 +3136,9 @@ function attBoardPage(filtered=false){
 }
 
 
-let ATTM=null;
+let ATTM=null, ATTB_SORT='name', ATTB_FILTER='all';
+function attSort(){ ATTB_SORT=(ATTB_SORT==='name'?'status':'name'); render(); }
+function attFilter(f){ ATTB_FILTER=f; render(); }
 async function loadAttMonth(){
   const el=document.getElementById('attm');
   let [y,m]=cairoDay().split('-').map(Number);
@@ -5379,7 +5390,7 @@ function notifDayLabel(k){
 function notifRow(n){
   const exp=(NB_OPEN===n.id);
   const meta=(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?('من '+e(n.from_name)+' · '):'';
-  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
+  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" style="max-width:720px;margin:0 auto" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
       <span class="dot"></span>
       <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
       <div class="nmt"><span class="nwhen">${notifTime(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
