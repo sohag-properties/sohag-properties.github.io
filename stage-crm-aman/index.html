@@ -949,15 +949,16 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 .hwho b{font-size:12px;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hwho small{display:none}
 .hact{flex:0 0 auto;gap:4px;margin-inline-start:auto}
-.hact .hic,#notifbtn,#chatbtn{width:34px;height:34px;min-width:34px;border-radius:9px;font-size:11.5px}
-.hact #navbtn{font-size:16px}
+.hact .hic,#notifbtn,#chatbtn{position:relative;width:40px;height:40px;min-width:40px;border-radius:11px;font-size:11.5px}
+.hact .hic::after{content:"";position:absolute;inset:-2px;border-radius:13px}
+.hact #navbtn{font-size:17px}
 #notifbtn .nb,#chatbtn .nb{top:-5px;inset-inline-end:-4px;min-width:16px;height:16px;font-size:10px}
 }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1305Z-stage-ui77">
+<meta name="aman-build" content="20261215T1330Z-stage-ui78">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1004,6 +1005,20 @@ function screenBeacon(){ try{
 try{ setInterval(function(){ try{ if(document.visibilityState==='visible') screenBeacon(); }catch(e){} },60000); }catch(e){}
 </script>
 <div id="app"></div>
+<div id="amsprite" style="display:none" aria-hidden="true"></div>
+<script>
+/* ui78: مكتبة الأيقونات الرسمية — مصدر واحد. مفيش أيقونة inline برّه المكتبة */
+var IC_LIB='https://sohag-properties.github.io/design-system/icons.svg';
+function IC(n,s){ return '<svg class="am-ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#ic-'+n+'"/></svg>'; }
+(function(){ try{
+  var box=document.getElementById('amsprite'); if(!box) return;
+  try{ var c=localStorage.getItem('aman_icons_v1'); if(c) box.innerHTML=c; }catch(e){}
+  fetch(IC_LIB,{cache:'force-cache'}).then(function(r){ return r.text(); }).then(function(t){
+    var m=t.match(/<svg[\s\S]*<\/svg>/); var b=m?m[0]:t;
+    box.innerHTML=b; try{ localStorage.setItem('aman_icons_v1',b); }catch(e){}
+  }).catch(function(){});
+}catch(e){} })();
+</script>
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
@@ -1037,15 +1052,15 @@ const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوه
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
 const ICONS={
  dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
- projects:'<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>',
- resell:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
- clients:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 20c0-2.4-1-4.5-2.6-5.6"/></svg>',
- users:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.2-3.4 7.8-8 9-4.6-1.2-8-4.8-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
- team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 20c0-2.4-1-4.5-2.6-5.6"/></svg>',
- finance:'<svg viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="6" rx="1"/><rect x="10.2" y="7" width="3.5" height="10" rx="1"/><rect x="15.5" y="4" width="3.5" height="13" rx="1"/></svg>',
- daily:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 3v3M16 3v3M4 10h16M8.5 14h7M8.5 17.5h4.5"/></svg>',
- notes:'<svg viewBox="0 0 24 24"><path d="M18 15.5V10a6 6 0 1 0-12 0v5.5L4 18h16l-2-2.5z"/><path d="M10 21h4"/></svg>',
- public:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>'};
+ projects:IC('project',20),
+ resell:IC('refresh',20),
+ clients:IC('client',20),
+ users:IC('lock',20),
+ team:IC('team',20),
+ finance:IC('cash',20),
+ daily:IC('calendar',20),
+ notes:IC('bell',20),
+ public:IC('map',20)};
 const LEVEL={serious:'جاد',warm:'متردد',cold:'مش جاد'};
 async function api(fn,args){
   if(typeof PV!=='undefined'&&PV&&PV.on&&fn!=='aman_crm_preview_data'&&fn!=='aman_crm_logout') throw new Error('وضع المعاينة — قراءة فقط');
@@ -1613,7 +1628,7 @@ function staffCard(u){
         /* مدخل شات زي كارت العميل — بيختفي لو الشات مع النفس مش مسموح */
         const self=(D&&D.me&&String(D.me.id)===String(u.id));
         if(!self){
-          const ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.6a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.3A8 8 0 1 1 21 11.6z"/></svg>';
+          const ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.6a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.3A8 8 0 1 1 21 11.6z"/></svg>';
           const st='width:36px;height:36px;min-width:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-primary);text-decoration:none';
           const btn='<a href="#" style="'+st+'" onclick="event.stopPropagation();chatOpenWith('+u.id+');return false" aria-label="شات" title="شات">'+ic+'</a>';
           const k=h.indexOf('<span class="pcard2-v pcard2-tel"');
@@ -1869,7 +1884,7 @@ async function staffOpen(id){
 function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
-  const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
+  const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
   const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
     :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
@@ -2178,29 +2193,29 @@ function projNewBox(selId){ return '<div id="'+PROJ_SEL[selId]+'" style="display
 function isMgrRole(){ try{ return ['admin','general_manager','sales_manager'].indexOf((D&&D.me&&D.me.role)||'')>=0; }catch(e){ return false; } }
 
 /* ===== الترويسة والقوايم ===== */
-ICONS.opps='<svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 10.8l-5.8 2.2L12 19l-2.2-6L4 10.8l5.8-2.2z"/></svg>';
-ICONS.reselladm='<svg viewBox="0 0 24 24"><path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M4 13l2.2-7.2A2 2 0 0 1 8.1 4.4h7.8a2 2 0 0 1 1.9 1.4L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>';
-ICONS.resellpub='<svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 3 12.2V5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4"/></svg>';
-ICONS.stats='<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
-ICONS.att='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-ICONS.attmon='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M4 10h16M8 15l2.5 2.5L16 12"/></svg>';
-ICONS.myatt='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6"/><circle cx="17" cy="16" r="4"/><path d="M17 14v2.2l1.6 1"/></svg>';
-ICONS.clientsdb='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 7h5M16 11h5M16 15h3"/></svg>';
-ICONS.latedec='<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.8M5 3L2 6M19 3l3 3"/></svg>';
-ICONS.my='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c0-1.7 1.3-3 3-3s3 1.3 3 3M14 10h4M14 14h4"/></svg>';
-ICONS.deals='<svg viewBox="0 0 24 24"><path d="M3 12l4-4 4 4-4 4z"/><path d="M11 12l4-4 4 4-4 4z"/><path d="M7 8V5M17 8V5"/></svg>';
+ICONS.opps=IC('star',20);
+ICONS.reselladm=IC('cash',20);
+ICONS.resellpub=IC('property',20);
+ICONS.stats=IC('report',20);
+ICONS.att=IC('clock',20);
+ICONS.attmon=IC('calendar',20);
+ICONS.myatt=IC('clock',20);
+ICONS.clientsdb=IC('client',20);
+ICONS.latedec=IC('clock',20);
+ICONS.my=IC('cash',20);
+ICONS.deals=IC('star',20);
 ICONS.login='<svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>';
-ICONS.notifs='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-ICONS.assist='<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>';
+ICONS.notifs=IC('bell',20);
+ICONS.assist=IC('star',20);
 ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
-ICONS.units='<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg>';
-ICONS.staffhub='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 11.5l1.8 1.8 3.2-3.2"/></svg>';
+ICONS.units=IC('unit',20);
+ICONS.staffhub=IC('team',20);
 ICONS.finhub=ICONS.finance;
-ICONS.appts='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>';
-ICONS.brokers='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 3.5l2 2 3-3"/></svg>';
-ICONS.unitassign='<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M12 10v6M9 13h6"/></svg>';
-ICONS.acc='<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/><path d="M15 17.5l1.5 1.5 2.5-2.5"/></svg>';
-ICONS.staff='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l1.8 1.8L21 9.5"/><path d="M16 20h5"/></svg>';
+ICONS.appts=IC('calendar',20);
+ICONS.brokers=IC('team',20);
+ICONS.unitassign=IC('project',20);
+ICONS.acc=IC('file',20);
+ICONS.staff=IC('user',20);
 const NGRP=[
   ['الرئيسية',['dash','my']],
   ['المشاريع',['projects']],
@@ -2232,7 +2247,7 @@ function syncBell(){ const b=document.getElementById('notifbtn'), c=document.get
   const n=Number((NB&&NB.unread)||0), m=chatUnreadN();
   if(b){ b.innerHTML=BELLICON+(n?`<span class="nb">${n>99?'99+':n}</span>`:''); b.classList.toggle('on', view==='notifs'); }
   if(c){ c.innerHTML=ICONS.chat+(m?`<span class="nb">${m>99?'99+':m}</span>`:''); c.classList.toggle('on', view==='chat'); } }
-const BELLICON='<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
+const BELLICON=IC('bell',20);
 const RLAB={admin:'مدير',general_manager:'مدير عام',sales:'سيلز',sales_manager:'مدير مبيعات',accountant:'محاسب',client:'عميل',broker:'بروكر'};
 const HUBS=[
  {k:'clients',t:'العملاء',ic:'clients',v:['clienthub']},
@@ -2367,7 +2382,7 @@ function companyCard(){
  const tel=ph.replace(/[^0-9+]/g,'');
  const wa=waNum(ph);
  return `<div class="foot"><img src="aman-logo.jpg" alt="أمان"><div>${e(p.company||'شركة أمان')} · منذ ${e(p.since||'2015')}</div><div style="margin-top:4px">${e(ph)}</div>
- ${(tel||wa)?`<div class="footacts">${tel?`<a class="fbtn" href="tel:${e(tel)}" aria-label="اتصال بشركة أمان" title="اتصال"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.2z"/></svg></a>`:''}${wa?`<a class="fbtn wa" href="https://wa.me/${e(wa)}" target="_blank" rel="noopener" aria-label="واتساب شركة أمان" title="واتساب"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.6 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.1.2-.3.2-.4 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg></a>`:''}</div>`:''}<a class="floc" href="https://www.google.com/maps/search/?api=1&amp;query=26.4391439,31.6654633" target="_blank" rel="noopener" aria-label="موقع الشركة على خريطة جوجل" title="موقع الشركة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>موقع الشركة</span></a></div>`;
+ ${(tel||wa)?`<div class="footacts">${tel?`<a class="fbtn" href="tel:${e(tel)}" aria-label="اتصال بشركة أمان" title="اتصال"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.2z"/></svg></a>`:''}${wa?`<a class="fbtn wa" href="https://wa.me/${e(wa)}" target="_blank" rel="noopener" aria-label="واتساب شركة أمان" title="واتساب"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.6 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.1.2-.3.2-.4 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg></a>`:''}</div>`:''}<a class="floc" href="https://www.google.com/maps/search/?api=1&amp;query=26.4391439,31.6654633" target="_blank" rel="noopener" aria-label="موقع الشركة على خريطة جوجل" title="موقع الشركة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>موقع الشركة</span></a></div>`;
 }
 function publicPage(){
   const p=P||{};
@@ -2745,7 +2760,7 @@ function resellPage(p){
    <div class="card"><div class="am-card-hd" style="margin-bottom:10px"><div class="t"><b>وحدات الريسيل</b><small>وحدات معروضة للبيع من ملاكها — غير وحدات المشروع الأساسية</small></div></div>
      <div style="font-size:12px;font-weight:600;color:var(--am-muted)">الإضافة لأصحاب الحسابات بس — القائمة ظاهرة للجميع.</div></div>
    ${(!items.length&&!RSFORM)?`<div class="card"><div class="am-empty">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5v9L12 20l-9-5.5z"/><path d="M3 9.5 12 15l9-5.5M12 15v5"/></svg>
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5v9L12 20l-9-5.5z"/><path d="M3 9.5 12 15l9-5.5M12 15v5"/></svg>
      <b>مفيش وحدات ريسيل لسه</b>
      <span>أضف أول وحدة من الزرار تحت، وبعد الحفظ يظهر للسيلر.</span>
      ${canAdd?'<button class="primary" style="width:100%;min-height:48px;margin-top:4px" onclick="RSFORM=true;render()">أضف أول وحدة</button>':'<button class="alt" style="width:100%;min-height:48px;margin-top:4px" onclick="go(\'login\')">سجّل دخول عشان تضيف وحدتك</button>'}
@@ -3538,7 +3553,7 @@ function cdbRows(){
   return {rows,canAll};
 }
 let CDB_EDIT_ID=null;
-const WAGLYPH='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-left:5px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.6 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.1.2-.3.2-.4 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>';
+const WAGLYPH=IC('whatsapp',16);
 function waph(p){
   var d=String(p||'').replace(/[^0-9]/g,'');
   if(!d) return '';
@@ -3585,15 +3600,15 @@ function cdbEditOpen(id){ CDB_EDIT_ID=String(id); render(); try{ document.getEle
 function cdbEditCancel(){ CDB_EDIT_ID=null; render(); }
 /* ===== ui22: ثلاث تخطيطات لعرض كروت العملاء (a: قايمة مدمجة · b: كروت مضغوطة · c: جدول) ===== */
 const CDB_ICONS={
- back:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
- user:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20c1.4-3.4 4.1-5.1 7.4-5.1s6 1.7 7.4 5.1"/></svg>',
- tag:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.4V4h8.4L21 13.6 13.6 21 3 12.4z"/><circle cx="7.6" cy="8" r="1.3"/></svg>',
- phone:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3h3l1.8 4.6-2 1.4a12.4 12.4 0 0 0 5.4 5.4l1.4-2L21 14.2v3a2 2 0 0 1-2.2 2A17.2 17.2 0 0 1 4.2 5.2 2 2 0 0 1 6.2 3z"/></svg>',
- owner:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c1-2.8 3.1-4.2 5.5-4.2S13.5 16.2 14.5 19"/><path d="M16 6.5h5M18.5 4v5"/></svg>',
- grid:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
- call:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3h3l1.8 4.6-2 1.4a12.4 12.4 0 0 0 5.4 5.4l1.4-2L21 14.2v3a2 2 0 0 1-2.2 2A17.2 17.2 0 0 1 4.2 5.2 2 2 0 0 1 6.2 3z"/></svg>',
- wa:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.6-4.4A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M8.6 8.3c.5-.6 1.2-.3 1.5.3l.5 1.1c.2.4 0 .8-.3 1.1l-.4.4a6 6 0 0 0 2.9 2.9l.4-.4c.3-.3.7-.5 1.1-.3l1.1.5c.6.3.9 1 .3 1.5-1.6 1.3-4.4-.6-5.9-2.1s-3.4-4.3-2.1-5.9z"/></svg>',
- edit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 5.5l3 3"/></svg>'
+ back:IC('back',18),
+ user:IC('user',16),
+ tag:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.4V4h8.4L21 13.6 13.6 21 3 12.4z"/><circle cx="7.6" cy="8" r="1.3"/></svg>',
+ phone:IC('call',16),
+ owner:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c1-2.8 3.1-4.2 5.5-4.2S13.5 16.2 14.5 19"/><path d="M16 6.5h5M18.5 4v5"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+ call:IC('call',18),
+ wa:IC('whatsapp',18),
+ edit:IC('edit',18)
 };
 let CDB_LAYOUT=(function(){ try{ var q=new URLSearchParams(location.search).get('layout'); if(q&&/^[abc]$/.test(q)) return q; var v=localStorage.getItem('aman_cdblayout'); return (v&&/^[abc]$/.test(v))?v:'b'; }catch(e){ return 'b'; } })();
 function cdbSetLayout(l){
@@ -4806,7 +4821,7 @@ function notifsPage(r){
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
-      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
 }
