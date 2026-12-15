@@ -774,6 +774,52 @@ body.dark .tag.r{background:#331a1e;color:#f08a80}
 body.dark .tag.w{background:#2e2612;color:#e6b95c}
 body.dark .tag.g{background:#122c22;color:#5fd08d}
 body.dark .tag.b{background:#16204a;color:#9db4ff}
+/* ===== aman ui35: كومبوننت الحقل الواحد .am-field (نظام التصميم v1) — مقياس التوكنز + الحقل ===== */
+:root{
+ --am-s1:4px;--am-s2:8px;--am-s3:12px;--am-s4:16px;--am-s5:24px;
+ --am-r-xs:8px;--am-r-sm:10px;--am-r-md:12px;--am-r-lg:16px;--am-r-pill:999px;
+ --am-fs-12:12px;--am-fs-13:13px;--am-fs-14:14px;--am-fs-16:16px;
+ --am-fw-400:400;--am-fw-600:600;--am-fw-700:700;--am-fw-800:800;
+ --am-lh-tight:1.25;--am-lh-normal:1.5;--am-lh-loose:1.7;
+ --am-focus-ring-w:3px;
+}
+.am-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.am-field-l{display:flex;align-items:center;gap:4px;font-size:var(--am-fs-13);font-weight:var(--am-fw-700);color:var(--am-ink-2)}
+.am-field-l .star{color:var(--am-danger);font-weight:var(--am-fw-800)}
+.am-field-i{width:100%;height:48px;padding:0 var(--am-s3);border-radius:var(--am-r-sm);box-sizing:border-box;
+ background:var(--am-surface);border:1px solid var(--am-line-strong);color:var(--am-ink);
+ font-family:inherit;font-size:var(--am-fs-14);font-weight:var(--am-fw-600)}
+.am-field-i::placeholder{color:var(--am-muted);font-weight:var(--am-fw-600)}
+.am-field-i:hover{border-color:var(--am-ink-2)}
+.am-field-i:focus{outline:none;border-color:var(--am-primary);box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-focus-ring)}
+.am-field-i:disabled{background:var(--am-disabled-bg);border-color:var(--am-disabled-line);color:var(--am-disabled-ink);cursor:not-allowed}
+.am-field-i.area{height:auto;min-height:88px;padding:var(--am-s3);line-height:var(--am-lh-normal);resize:vertical}
+.am-field-i.num{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.am-field-sel{position:relative}
+.am-field-sel select{appearance:none;-webkit-appearance:none;padding-inline-end:36px;cursor:pointer}
+.am-field-sel::after{content:"";position:absolute;inset-inline-end:var(--am-s3);top:50%;width:9px;height:9px;
+ border-inline-end:2px solid var(--am-muted);border-bottom:2px solid var(--am-muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.am-field-h{font-size:var(--am-fs-12);font-weight:var(--am-fw-600);color:var(--am-muted);line-height:var(--am-lh-normal)}
+.am-field.is-error .am-field-i{border-color:var(--am-danger);box-shadow:0 0 0 var(--am-focus-ring-w) var(--am-danger-bg)}
+.am-field.is-error .am-field-h{color:var(--am-danger-ink);font-weight:var(--am-fw-700)}
+.am-field.is-ok .am-field-i{border-color:var(--am-ok-line)}
+.am-form{display:flex;flex-direction:column;gap:16px}
+.am-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.am-grid2>*{min-width:0}
+.am-card-hd{display:flex;align-items:flex-start;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--am-line);margin-bottom:16px}
+.am-card-hd .t{flex:1;min-width:0}
+.am-card-hd b{display:block;font-size:var(--am-fs-16);font-weight:var(--am-fw-800);color:var(--am-ink);line-height:var(--am-lh-tight)}
+.am-card-hd small{display:block;margin-top:4px;font-size:var(--am-fs-13);font-weight:var(--am-fw-600);color:var(--am-muted);line-height:var(--am-lh-normal)}
+.am-card-hd .am-ic{flex:none;width:20px;height:20px;color:var(--am-primary)}
+.am-group-t{display:flex;align-items:center;gap:6px;font-size:var(--am-fs-13);font-weight:var(--am-fw-800);color:var(--am-ink-2)}
+.am-group-t svg{width:20px;height:20px;flex:none}
+.am-form-btns{display:flex;gap:8px;align-items:stretch}
+.am-form-btns .primary{flex:1;min-height:48px}
+.am-form-btns .secondary{min-height:48px;width:auto;flex:none}
+.am-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:8px 0 0}
+.am-empty svg{width:44px;height:44px;color:var(--am-muted)}
+.am-empty b{font-size:var(--am-fs-14);font-weight:var(--am-fw-800);color:var(--am-ink)}
+.am-empty span{font-size:var(--am-fs-13);font-weight:var(--am-fw-600);color:var(--am-muted);line-height:var(--am-lh-normal)}
 /* ===== aman ui13: منع الريفريش بالسحب + كروت وقائمة أصغر وأسلس ===== */
 html,body{overscroll-behavior:none!important}
 #app main,#app .card,#app .depts,#app .tw,#app nav,#app #dropmenu,#app #cdbList{overscroll-behavior:contain}
@@ -878,7 +924,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0300Z-stage-ui34">
+<meta name="aman-build" content="20261215T0315Z-stage-ui35">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2385,21 +2431,40 @@ function resellPage(p){
   const canAdd=!!(D&&D.me);
   const items=((RS&&RS.items)||[]).filter(x=>x.status==='approved');
   const wa=waNum(p.whatsapp);
-  const form=(RSFORM&&canAdd)?`<div class="card"><b>أضف بيع (ريسيل)</b>
-    <div class="muted" style="margin-bottom:8px">لو عندك محل تجاري أو وحدة سكنية وعايز تعرضها للبيع. الطلب بيتعرض على الشركة الأول، وبعد الموافقة بيظهر هنا.</div>
-    <label>المشروع</label><select id="rsp"><option value="">— بدون —</option>${projSelectOpts()}</select>${projHint()}
-    <div class="row"><label style="margin:0;flex:1">النوع</label><select id="rsk" style="flex:1">${secOpts()}</select></div>
-    <div class="row"><input id="rsno" placeholder="رقم الوحدة / المحل" style="flex:1"><input id="rsa" type="number" placeholder="المساحة م²" style="flex:1"></div>
-    <label>سعر البيع (ج.م)</label><input id="rspr" type="number">
-    <label>تفاصيل</label><textarea id="rsn" rows="2"></textarea>
-    <div class="muted" style="margin:8px 0">هيظهر الإعلان باسم حسابك: <b>${e(D.me.name)}</b>${D.me.phone?' · '+e(D.me.phone):''}</div>${D.me.phone?'':'<label>رقم التليفون</label><input id="rsph" inputmode="tel">'}
-    <button onclick="rsSubmit()">ارفع الطلب للموافقة</button> <button class="alt" onclick="RSFORM=false;render()">إلغاء</button></div>`:'';
+  const form=(RSFORM&&canAdd)?`<div class="card">
+    <div class="am-card-hd"><div class="t"><b>إضافة وحدة ريسيل</b><small>الحقول اللي عليها * مطلوبة</small></div><svg class="am-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5v9L12 20l-9-5.5z"/><path d="M3 9.5 12 15l9-5.5M12 15v5"/></svg></div>
+    <div class="am-form">
+      <div class="am-group-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 4.5v-2M16 4.5v-2"/></svg>بيانات الوحدة</div>
+      <div class="am-field"><label class="am-field-l" for="rsp">المشروع <span class="star">*</span></label>
+        <div class="am-field-sel"><select class="am-field-i" id="rsp"><option value="">اختار المشروع…</option>${projSelectOpts()}</select></div>
+        <span class="am-field-h">اختار المشروع الأول عشان رقم الوحدة يتفحص عليه</span>${projHint()}</div>
+      <div class="am-field"><label class="am-field-l" for="rsno">رقم الوحدة <span class="star">*</span></label>
+        <input class="am-field-i" id="rsno" inputmode="numeric" placeholder="مثال: ٤٢"></div>
+      <div class="am-field"><label class="am-field-l" for="rsk">النوع <span class="star">*</span></label>
+        <div class="am-field-sel"><select class="am-field-i" id="rsk">${secOpts()}</select></div></div>
+      <div class="am-group-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17M8 7.5h6.5a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7"/></svg>السعر والملاحظات</div>
+      <div class="am-grid2">
+        <div class="am-field"><label class="am-field-l" for="rsa">المساحة (م²) <span class="star">*</span></label>
+          <input class="am-field-i num" id="rsa" type="number" inputmode="decimal" placeholder="0"></div>
+        <div class="am-field"><label class="am-field-l" for="rspr">السعر المطلوب <span class="star">*</span></label>
+          <input class="am-field-i num" id="rspr" type="number" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="am-field"><label class="am-field-l" for="rsn">ملاحظات</label>
+        <textarea class="am-field-i area" id="rsn" rows="2" placeholder="أي تفاصيل تهم السيلز (اختياري)"></textarea></div>
+      <div class="muted" style="font-size:12px">هيظهر الإعلان باسم حسابك: <b>${e(D.me.name)}</b>${D.me.phone?' · '+e(D.me.phone):''}</div>${D.me.phone?'':'<div class="am-field"><label class="am-field-l" for="rsph">رقم التليفون <span class="star">*</span></label><input class="am-field-i num" id="rsph" inputmode="tel"></div>'}
+      <div class="am-form-btns"><button class="primary" onclick="rsSubmit()">إضافة الوحدة</button><button class="alt secondary" onclick="RSFORM=false;render()">إلغاء</button></div>
+    </div></div>`:'';
   return `<div class="toolbar"><button class="alt" onclick="PSECPUB=null;RSFORM=false;render()">رجوع للمشروعات</button></div>
    <div class="card"><b>قسم الريسيل</b>
      <div class="muted" style="margin:6px 0 10px">وحدات ومحلات معروضة للبيع من عملاء الشركة. التواصل مع السيلز على واتساب، والطلب بيتعرض على الشركة قبل النشر.</div>
      ${canAdd?'<button onclick="RSFORM=true;render()">أضف بيع</button>':'<button onclick="go(\'login\')">سجّل دخول عشان تضيف وحدتك</button>'}<div class="muted" style="margin-top:8px">الإضافة لأصحاب الحسابات بس — القائمة ظاهرة للجميع.</div></div>
    ${form}
-   ${items.length?items.map(it=>rsCard(it,false)).join(''):'<div class="card muted">مفيش وحدات ريسيل معلنة دلوقتي — تقدر تكون أول واحد يضيف.</div>'}
+   ${items.length?items.map(it=>rsCard(it,false)).join(''):`<div class="card"><div class="am-empty">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5v9L12 20l-9-5.5z"/><path d="M3 9.5 12 15l9-5.5M12 15v5"/></svg>
+     <b>مفيش وحدات ريسيل لسه</b>
+     <span>أضف أول وحدة من الزرار تحت، وبتظهر للسيلز بعد الحفظ.</span>
+     ${canAdd?'<button class="primary" style="width:100%;min-height:48px" onclick="RSFORM=true;render()">إضافة وحدة ريسيل</button>':''}
+   </div></div>`}
    ${wa?`<div style="margin:14px 0"><a class="btn wa" style="display:block;text-align:center" href="https://wa.me/${e(wa)}">كلّمنا واتساب</a></div>`:''}`;
 }
 async function rsSubmit(){
