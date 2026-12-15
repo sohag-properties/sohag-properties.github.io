@@ -984,11 +984,13 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 .hact #navbtn{font-size:17px}
 #notifbtn .nb,#chatbtn .nb{top:-5px;inset-inline-end:-4px;min-width:18px;height:18px;font-size:12px}
 }
+/* اسم المستخدم في الهيدر: مساحة كافية في العروض الضيقة */
+@media(max-width:430px){header{padding:7px 8px;gap:5px}.hact{gap:4px}.hact .hic{width:36px;height:36px;min-width:36px}.hwho{flex:1 1 auto;min-width:0}.hwho b{flex:1 1 auto;min-width:0}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2055Z-stage-ui104">
+<meta name="aman-build" content="20261215T2105Z-stage-ui105">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=3"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -5041,10 +5043,7 @@ const BRK_STYLE='<style>'
  +'.brk-kpi b{font-weight:800;color:var(--am-ink,#111)}'
  +'.brk-a{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}'
  +'body.dark .brk-c{border-color:rgba(255,255,255,.12)}'
- +'
-/* اسم المستخدم في الهيدر: مساحة كافية في العروض الضيقة (آخر ورقة أنماط عشان تكسب) */
-@media(max-width:430px){header{padding:7px 8px;gap:5px}.hact{gap:4px}.hact .hic{width:36px;height:36px;min-width:36px}.hwho{flex:1 1 auto;min-width:0}.hwho b{flex:1 1 auto;min-width:0}}
-</style>';
+ +'</style>';
 function brokersPage(r){
   const rows=BR||[];
   const adm=(r==='admin'||r==='sales_manager');
