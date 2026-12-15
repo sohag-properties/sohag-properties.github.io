@@ -958,7 +958,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1330Z-stage-ui78">
+<meta name="aman-build" content="20261215T1400Z-stage-ui78b">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1008,14 +1008,14 @@ try{ setInterval(function(){ try{ if(document.visibilityState==='visible') scree
 <div id="amsprite" style="display:none" aria-hidden="true"></div>
 <script>
 /* ui78: مكتبة الأيقونات الرسمية — مصدر واحد. مفيش أيقونة inline برّه المكتبة */
-var IC_LIB='https://sohag-properties.github.io/design-system/icons.svg';
+var IC_LIB='https://sohag-properties.github.io/design-system/icons.svg?v=46';
 function IC(n,s){ return '<svg class="am-ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#ic-'+n+'"/></svg>'; }
 (function(){ try{
   var box=document.getElementById('amsprite'); if(!box) return;
-  try{ var c=localStorage.getItem('aman_icons_v1'); if(c) box.innerHTML=c; }catch(e){}
+  try{ var c=localStorage.getItem('aman_icons_v46'); if(c) box.innerHTML=c; }catch(e){}
   fetch(IC_LIB,{cache:'force-cache'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/<svg[\s\S]*<\/svg>/); var b=m?m[0]:t;
-    box.innerHTML=b; try{ localStorage.setItem('aman_icons_v1',b); }catch(e){}
+    box.innerHTML=b; try{ localStorage.setItem('aman_icons_v46',b); }catch(e){}
   }).catch(function(){});
 }catch(e){} })();
 </script>
@@ -2207,7 +2207,7 @@ ICONS.deals=IC('star',20);
 ICONS.login='<svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>';
 ICONS.notifs=IC('bell',20);
 ICONS.assist=IC('star',20);
-ICONS.chat='<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
+ICONS.chat=IC('chat',20);
 ICONS.units=IC('unit',20);
 ICONS.staffhub=IC('team',20);
 ICONS.finhub=ICONS.finance;
@@ -2361,7 +2361,7 @@ function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
   return `  <header><img class="hlogo" src="aman-logo.jpg" alt="أمان">${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}${D?`<span class="hwho"><b>${e(D.me.name||'')}</b><small>${RLAB[r]||''}</small></span>`:''}
-  <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">☰</button>${D?`<button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>نشر</button>`:''}</div>
+  <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">${IC('menu',20)}</button>${D?`<button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>${IC('publish',20)}</button>`:''}</div>
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
     const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
