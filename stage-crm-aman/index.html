@@ -924,7 +924,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0315Z-stage-ui35">
+<meta name="aman-build" content="20261215T0325Z-stage-ui36">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3807,14 +3807,26 @@ function clientsHubPage(r){
   return chTabs()+clientsDbPage(r);
 }
 function clientAddCard(){
-  return `<div class="card"><b>إضافة عميل</b>
-      <div class="row"><input id="cn" placeholder="اسم العميل" style="flex:1"><input id="cp" placeholder="الهاتف" inputmode="tel" style="flex:1" oninput="phoneHint('cp')"></div>
-      <div class="muted" id="cp_msg" style="font-size:11px;margin:-4px 0 4px"></div>
-      <div class="row"><input id="cjob" placeholder="المهنة" style="flex:1"><input id="cwa" placeholder="رقم الواتساب (إلزامي)" inputmode="tel" style="flex:1" oninput="phoneHint('cwa')"></div>
-      <div class="muted" id="cwa_msg" style="font-size:11px;margin:-4px 0 4px"></div>
-      <input id="creq" placeholder="العميل كان عايز إيه؟ (تفاصيل الطلب)">
-      <select id="cpr"><option value="">— بدون —</option>${projSelectOpts()}</select>${projHint()}
-      <button onclick="addClient()">إضافة العميل</button></div>`;
+  return `<div class="card">
+      <div class="am-card-hd"><div class="t"><b>إضافة عميل</b><small>الحقول اللي عليها * مطلوبة</small></div><svg class="am-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20c1.4-3.4 4.1-5.1 7.4-5.1s6 1.7 7.4 5.1"/></svg></div>
+      <div class="am-form">
+        <div class="am-field"><label class="am-field-l" for="cn">اسم العميل <span class="star">*</span></label>
+          <input class="am-field-i" id="cn" placeholder="اسم العميل"></div>
+        <div class="am-field"><label class="am-field-l" for="cp">الهاتف <span class="star">*</span></label>
+          <input class="am-field-i num" id="cp" inputmode="tel" placeholder="01xxxxxxxxx" oninput="phoneHint('cp')">
+          <span class="am-field-h" id="cp_msg"></span></div>
+        <div class="am-field"><label class="am-field-l" for="cwa">رقم الواتساب <span class="star">*</span></label>
+          <input class="am-field-i num" id="cwa" inputmode="tel" placeholder="01xxxxxxxxx" oninput="phoneHint('cwa')">
+          <span class="am-field-h" id="cwa_msg"></span></div>
+        <div class="am-field"><label class="am-field-l" for="cjob">المهنة</label>
+          <input class="am-field-i" id="cjob" placeholder="المهنة (اختياري)"></div>
+        <div class="am-field"><label class="am-field-l" for="creq">العميل كان عايز إيه؟</label>
+          <textarea class="am-field-i area" id="creq" rows="2" placeholder="تفاصيل الطلب (اختياري)"></textarea></div>
+        <div class="am-field"><label class="am-field-l" for="cpr">المشروع</label>
+          <div class="am-field-sel"><select class="am-field-i" id="cpr"><option value="">— بدون —</option>${projSelectOpts()}</select></div>
+          ${projHint()}</div>
+        <div class="am-form-btns"><button class="primary" onclick="addClient()">إضافة العميل</button></div>
+      </div></div>`;
 }
 function notesBlock(){ const n=D.notes||[];
   return `<div class="card"><b>الإشعارات</b>${n.map(x=>`<p>${x.seen?'':'🔔 '}عميل <b>${e(x.client||'-')}</b> مهتم بمشروع <b>${e(x.project||'-')}</b> — ${e(x.body||'')} <span class="muted">(من ${e(x.from||'-')} · ${dsp(x.at)})</span>
