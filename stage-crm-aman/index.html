@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1120Z-stage-ui119">
+<meta name="aman-build" content="20261215T1320Z-stage-ui120">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1846,14 +1846,14 @@ function finHubPage(){
     <div class="toolbar" style="margin-bottom:4px">${btn('acc','المحاسبة ومراجعة الحسابات')}${btn('finance','الخطة المالية')}${btn('accdec','الخصومات')}${btn('stats','تقرير الأرقام')}${btn('daily','تقرير الشركة اليومي')}</div></div>`;
 }
 async function leadsByOpen(id,name){
-  LS={sales:id,name:name||'',threads:null,loading:true}; view='leadsby'; render();
+  LS={sales:id,name:name||'',threads:null,loading:true}; pushView('leadsby'); render();
   try{ const r=await api('aman_crm_lead_threads',{p_token:tok,p_sales_id:id}); LS={sales:id,name:name||'',threads:(r&&r.threads)||[],loading:false}; }
   catch(err){ LS={sales:id,name:name||'',threads:[],loading:false,err:err.message}; }
   render();
 }
 function leadsByPage(r){
   const L=(LS&&LS.threads)||[];
-  const back='<div class="card"><button class="alt sm" onclick="LS=null;go(\'team\')">رجوع</button></div>';
+  const back='<div class="card"><button class="alt sm" onclick="LS=null;__amanBackTo(\'team\')">رجوع</button></div>';
   if(LS&&LS.err) return back+'<div class="card"><b>ليدز '+e(LS.name||'')+'</b><div class="note">'+e(LS.err)+'</div></div>';
   return back+'<div class="card"><b>ليدز '+e((LS&&LS.name)||'')+' ('+num(L.length)+')</b>'+
     '<div class="muted" style="margin:4px 0 8px">الدوس على أي ليد بيفتح المحادثة كاملة مع المتابعة والتحويل لعميل.</div>'+
@@ -1866,7 +1866,7 @@ function leadsByPage(r){
     '</div>';
 }
 async function salesCardOpen(id){
-  SC={loading:true,card:null,err:null}; view='salescard'; render();
+  SC={loading:true,card:null,err:null}; pushView('salescard'); render();
   try{ const r=await api('aman_crm_sales_card',{p_token:tok,p_user_id:id});
        SC={loading:false,card:((r&&r.cards)||[])[0]||null,err:null}; }
   catch(e){ SC={loading:false,card:null,err:e.message}; }
@@ -1874,7 +1874,7 @@ async function salesCardOpen(id){
 }
 function salesCardPage(r){
   const c=(SC&&SC.card)||null;
-  const back='<div class="card"><button class="alt sm" onclick="go(\'team\')">رجوع</button></div>';
+  const back='<div class="card"><button class="alt sm" onclick="__amanBackTo(\'team\')">رجوع</button></div>';
   if(SC&&SC.err) return back+'<div class="card"><b>كارت السيلز</b><div class="note">'+e(SC.err)+'</div></div>';
   if(!c) return back+'<div class="card"><b>كارت السيلز</b><div class="muted">'+(SC&&SC.loading?'بتحميل…':'مفيش بيانات')+'</div></div>';
   const cl=c.client_list||[];
@@ -1915,13 +1915,13 @@ function scVal(k,v){
 }
 let SCC=null;
 async function scClientOpen(cid){
-  SCC={cid:cid,loading:true,f:null,err:null}; view='scclient'; render();
+  SCC={cid:cid,loading:true,f:null,err:null}; pushView('scclient'); render();
   try{ const f=await api('aman_crm_client_follow',{p_token:tok,p_client_id:cid}); SCC={cid:cid,loading:false,f:f,err:null}; }
   catch(e){ SCC={cid:cid,loading:false,f:null,err:e.message}; }
   render();
 }
 function scClientPage(r){
-  const back="go('salescard')";
+  const back="__amanBackTo('salescard')";
   if(!SCC||SCC.loading) return CDB_STYLE+'<div class="card muted">بيحمّل بيانات العميل…</div>';
   if(SCC.err) return CDB_STYLE+'<div class="card"><b>بيانات العميل</b><div class="note">'+e(SCC.err)+'</div><button class="alt sm" style="margin-top:8px" onclick="'+back+'">رجوع لكارت السيلز</button></div>';
   const c=(D.clients||[]).filter(function(x){return String(x.id)===String(SCC.cid);})[0];
@@ -1959,7 +1959,7 @@ function staffPage(){
     +(list.length>STF_SHOWN?'<button class="alt" style="width:100%;min-height:44px;margin-top:8px" onclick="staffMore()">عرض المزيد ('+num(list.length-STF_SHOWN)+')</button>':'')+'</div>';
 }
 async function staffOpen(id){
-  view='staffday'; SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
+  pushView('staffday'); SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
   try{ const r=await api('aman_crm_emp_day',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
   catch(e){ SD={user:SD&&SD.user,loading:false,err:e.message}; }
   render();
@@ -1995,7 +1995,7 @@ function staffDayPage(){
   return CDB_STYLE
    +'<div class="cdb-dwrap">'
     +'<div class="card cdb-sec"><div class="cdb-dh">'
-      +'<button class="cdb-ic" onclick="go(\'staff\')" aria-label="رجوع" title="رجوع" style="margin-inline-end:6px">'+CDB_ICONS.back+'</button>'
+      +'<button class="cdb-ic" onclick="__amanBackTo(\'staff\')" aria-label="رجوع" title="رجوع" style="margin-inline-end:6px">'+CDB_ICONS.back+'</button>'
       +'<span class="cdb-av lg">'+e(cdbInit(u.name))+'</span>'
       +'<div class="cdb-dt"><b class="cdb-nm-big">'+e(u.name||'')+'</b><span class="cdb-prof">'+e(roleLabel(u))+'</span></div>'
       +'<button class="cdb-ic edit" onclick="stfEditToggle()" aria-label="تعديل" title="تعديل">'+CDB_ICONS.edit+'</button>'
@@ -2021,7 +2021,7 @@ function staffDayPage(){
         +'<button class="alt" style="flex:1;min-height:44px" onclick="staffRole('+u.id+')">تغيير الدور</button>'
         +'<button class="'+(u.status==='approved'?'no':'ok')+'" style="flex:1;min-height:44px" onclick="staffSuspend('+u.id+',\''+(u.status==='approved'?'pending':'approved')+'\')">'+(u.status==='approved'?'إيقاف':'تفعيل')+'</button>'
       +'</div></div>'
-    +'<button class="alt" style="width:100%;min-height:44px" onclick="go(\'staff\')">رجوع للموظفين</button>'
+    +'<button class="alt" style="width:100%;min-height:44px" onclick="__amanBackTo(\'staff\')">رجوع للموظفين</button>'
    +'</div>';
 }
 function stfEditToggle(){ const e=document.getElementById('stfEditCard'); if(!e) return; e.style.display=(e.style.display==='none'?'block':'none'); if(e.style.display==='block'){ try{ e.scrollIntoView({block:'start'}); }catch(_){} } }
@@ -2164,6 +2164,7 @@ try{ window.addEventListener('popstate', function(){
   try{
     if(document.getElementById('ammodal')){ amClose(); return; }
     if(document.body.classList.contains('dropopen')||document.body.classList.contains('navopen')){ document.body.classList.remove('dropopen'); document.body.classList.remove('navopen'); return; }
+    if(HSTEPS>0) HSTEPS--;
     const prev=VHIST.length?VHIST.pop():null;
     view=prev||((typeof startView==='function'&&D&&D.me)?startView():'public');
     msg=''; render();
@@ -2239,9 +2240,21 @@ function statsCsv(){
 }
 let VHIST=[];
 function go(v){
-  try{ if(typeof v==='string'&&v.indexOf('hub_')===0){ var _its=hubItems(v.slice(4)); if(_its&&_its.length===1) v=_its[0][1]; } }catch(e){} if(v!=='publisher'&&view==='publisher'){PUBKIT.version++;PUBKIT.items=[];PUBKIT.id='';PUBKIT.proj='';PUBKIT.grp='';PUBKIT.phone='';PUBKIT.categories=[];} if(v==='publisher')setTimeout(()=>{if(view==='publisher'&&canOpenPublisher())pubLoadAll();},0); const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); }catch(e){} } view=v; msg=''; try{ const _sv=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(['publisher','opps','resell','reselladm','clients','projects','unitassign','gmsections','pp','public'].indexOf(v)>=0){ loadSections().then(function(){ var _n=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(view===v&&_n!==_sv) render(); }).catch(function(){}); } }catch(e){} try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
+  try{ if(typeof v==='string'&&v.indexOf('hub_')===0){ var _its=hubItems(v.slice(4)); if(_its&&_its.length===1) v=_its[0][1]; } }catch(e){} if(v!=='publisher'&&view==='publisher'){PUBKIT.version++;PUBKIT.items=[];PUBKIT.id='';PUBKIT.proj='';PUBKIT.grp='';PUBKIT.phone='';PUBKIT.categories=[];} if(v==='publisher')setTimeout(()=>{if(view==='publisher'&&canOpenPublisher())pubLoadAll();},0); const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); if(HSTEPS<25) HSTEPS++; }catch(e){} } view=v; msg=''; try{ const _sv=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(['publisher','opps','resell','reselladm','clients','projects','unitassign','gmsections','pp','public'].indexOf(v)>=0){ loadSections().then(function(){ var _n=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(view===v&&_n!==_sv) render(); }).catch(function(){}); } }catch(e){} try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
   if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='brokers'){ loadBrokersRefresh().then(render); } if(v==='notifs'){ notifMarkAll(true); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
-window.__amanBack=function(){ try{ if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; } if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
+/* خطوات تاريخ التنقل: كل شاشة فرعية بتتفتح بتسجّل خطوة، فزر الرجوع بيرجع للشاشة اللي جيت منها بالظبط */
+var HSTEPS=0;
+function pushView(v){ try{ if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); if(HSTEPS<25) HSTEPS++; }catch(e){} } view=v; }catch(e){ view=v; } }
+window.__amanBack=function(){ try{
+  if(HSTEPS>0){ try{ history.back(); return true; }catch(e){} }
+  if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; }
+  if(view!==startView()){ view=startView(); render(); return true; } return false; }catch(e){ return false; } };
+/* رجوع لشاشة معيّنة كخطة بديلة لو مفيش خطوة تاريخ (فتح مباشر أو استرجاع شاشة) */
+window.__amanBackTo=function(fb){ try{
+  if(HSTEPS>0){ try{ history.back(); return true; }catch(e){} }
+  if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; }
+  if(fb&&fb!==view){ view=fb; msg=''; render(); return true; }
+  return false; }catch(e){ return false; } };
 function startView(){ const r=D.me.role; return r==='client'?'my':'public'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
   const ov=document.createElement('div'); ov.className='welc-ov';
@@ -2530,7 +2543,7 @@ async function projectPhotoOpen(id){
 function projectPhotoPage(){
   const p=(D.projects||[]).find(x=>x.id===PHOTO_PROJ);
   if(!p) return '<div class="card">المشروع مش متاح</div>';
-  return `<div class="card"><button class="alt sm" onclick="go('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
+  return `<div class="card"><button class="alt sm" onclick="__amanBackTo('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
     <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
     <label for="project-images">اختيار الصور</label><input id="project-images" type="file" accept="image/jpeg,image/png,image/webp" multiple ${PHOTO_BUSY?'disabled':''}>
     <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
@@ -2627,7 +2640,7 @@ function unitBookBtn(d,x,TYP){
  const msg='عايز أحجز: '+((d&&d.name)||'')+' · '+((TYP&&(TYP[x.type]||x.type))||'وحدة')+(x.no?' · وحدة '+x.no:'')+'\n'+lk.href;
  return `<a class="btn wa sm" style="display:inline-flex;margin-top:8px" href="https://wa.me/${e(to)}?text=${encodeURIComponent(msg)}">احجز الآن</a>`;
 }
-function openPub(id){ view='pp'; PPID=id; PD=null; render(); Promise.all([api('aman_crm_public_project',{p_id:id}),api('aman_crm_project_photos',{p_id:id}).catch(()=>[])]).then(([d,photos])=>{if(PPID===id){PD={...d,photos};render();}}).catch(err=>{if(PPID===id){flash(err.message,true);view='public';render();}}); }
+function openPub(id){ pushView('pp'); PPID=id; PD=null; render(); Promise.all([api('aman_crm_public_project',{p_id:id}),api('aman_crm_project_photos',{p_id:id}).catch(()=>[])]).then(([d,photos])=>{if(PPID===id){PD={...d,photos};render();}}).catch(err=>{if(PPID===id){flash(err.message,true);view='public';render();}}); }
 let PD=null, PPID=null;
 
 function loginBox(){
@@ -4171,18 +4184,18 @@ async function cdbMarkContact(id){
     render();
   }catch(e){ flash(e.message||'مقدرتش أسجل التواصل',true); }
 }
-function cdbOpenDetail(id){ CDBD_ID=String(id); view='cdbdetail'; render(); }
+function cdbOpenDetail(id){ CDBD_ID=String(id); pushView('cdbdetail'); render(); }
 function cdbDetailRow(lbl,val){ return '<div class="cdb-dr"><span class="cdb-dl">'+e(lbl)+'</span><span class="cdb-dv">'+(val||'<span class="cdb-mut">غير محدد</span>')+'</span></div>'; }
 function cdbDetailPage(r){
   const all=((D&&D.clients)||[]);
   const c=all.filter(function(x){ return String(x.id)===String(CDBD_ID); })[0];
-  if(!c) return CDB_STYLE+'<div class="card"><b>العميل مش موجود</b><div class="muted" style="margin-top:6px">القايمة اتحدثت — ارجع للعملاء واختار تاني.</div><button class="alt sm" style="margin-top:8px" onclick="go(\'clienthub\')">رجوع للعملاء</button></div>';
-  return cdbDetailHTML(c,{back:"go('clienthub')",backLabel:'رجوع للعملاء'});
+  if(!c) return CDB_STYLE+'<div class="card"><b>العميل مش موجود</b><div class="muted" style="margin-top:6px">القايمة اتحدثت — ارجع للعملاء واختار تاني.</div><button class="alt sm" style="margin-top:8px" onclick="__amanBackTo(\'clienthub\')">رجوع للعملاء</button></div>';
+  return cdbDetailHTML(c,{back:"__amanBackTo('clienthub')",backLabel:'رجوع للعملاء'});
 }
 /* ui31: نفس شاشة التفاصيل للسيلز والمدير — الكود واحد، والفرق في زرار الرجوع ووضع التواصل */
 function cdbDetailHTML(c,opt){
   opt=opt||{}; const ADM=(opt.mode==='admin');
-  const BACK=(opt.back||"go('clienthub')"), BACKL=(opt.backLabel||'رجوع للعملاء');
+  const BACK=(opt.back||"__amanBackTo('clienthub')"), BACKL=(opt.backLabel||'رجوع للعملاء');
   const nm=String(c.name||'').trim(), st=CSTLAB[c.status]||c.status||'';
   const last=cdbLast(c), tel=String(c.phone||'').replace(/[^0-9+]/g,''), wa=waph(c.whatsapp||c.phone||'');
   const canEdit=cdbCanEdit(c);
@@ -5306,13 +5319,13 @@ function leadCard(){
     <div class="muted" style="margin-top:8px">دي طلبات التواصل اللي مساعد أمان سجّلها. مفيش حساب للزائر — الاسم والتليفون ونص الطلب بس.</div></div>`;
 }
 async function leadOpen(id){
-  LCHAT={id:id,data:null}; view='leadthread'; render();
+  LCHAT={id:id,data:null}; pushView('leadthread'); render();
   try{ LCHAT.data=await api('aman_crm_lead_thread',{p_token:tok,p_id:id}); }catch(e){ LCHAT.data=null; }
   try{ await api('aman_crm_lead_read',{p_token:tok,p_id:id}); }catch(e){}
   try{ LT=await api('aman_crm_lead_threads',{p_token:tok}); }catch(e){}
   render();
 }
-function leadBack(){ LCHAT=null; view=(LS?'leadsby':'chat'); render(); }
+function leadBack(){ LCHAT=null; __amanBackTo(LS?'leadsby':'chat'); }
 async function leadToClient(id){
   try{
     const r=await api('aman_crm_lead_to_client',{p_token:tok,p_lead_id:id});
@@ -5829,7 +5842,7 @@ function saveDeal(){ call('aman_crm_deal_save',{p_id:null,p_project_id:Number(va
 function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
   const np=prompt('السعر',d.price); if(np===null)return; const npd=prompt('المدفوع',d.paid); if(npd===null)return;
   call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }
-function openProject(id){ PID=id; SALE=null; view='units'; msg=''; render(); }
+function openProject(id){ PID=id; SALE=null; pushView('units'); msg=''; render(); }
 function openSale(id){ SALE={id:id}; render(); }
 /* ===== مؤشر حالة النشر ===== */
 function pubBadge(st,reason){
