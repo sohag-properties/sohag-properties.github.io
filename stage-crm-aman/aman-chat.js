@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0655Z-amanchat
+   BUILD: 20261215T0705Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0655Z-amanchat';
+  var BUILD = '20261215T0705Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -473,6 +473,7 @@
     S.el = el; S.token = opts.token || ''; S.onBack = opts.onBack || null;
     S.view = 'list'; S.conv = null; S.data = null; S.err = ''; S.alive = true;
     ensureCss(); ensureFont();
+    if (!S.token) { el.innerHTML = '<div class="ac"><div class="ac-empty">سجّل الدخول الأول عشان تشوف الشات.</div></div>'; return Promise.resolve(); }
     el.innerHTML = '<div class="ac"><div class="ac-loading">جاري التحميل…</div></div>';
     el.addEventListener('click', onClick);
     el.addEventListener('keydown', onKey);
@@ -521,10 +522,11 @@
   function attach(token) {
     var el = document.getElementById('amanchat');
     if (!el) return false;
-    if (S.el === el && S.alive) return true;
+    var tk = token || S.token;
+    if (S.el === el && S.alive && S.token === tk) return true;
     if (S.alive) stopPoll();
-    S.token = token || S.token;
-    mount(el, { token: S.token, onBack: S.onBack });
+    S.token = tk;
+    mount(el, { token: tk, onBack: S.onBack });
     return true;
   }
 
