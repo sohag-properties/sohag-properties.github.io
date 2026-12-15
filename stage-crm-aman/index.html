@@ -988,9 +988,9 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2030Z-stage-ui102">
+<meta name="aman-build" content="20261215T2045Z-stage-ui103">
 <script src="aman-cards.js"></script>
-<script src="aman-chat.js?v=2"></script>
+<script src="aman-chat.js?v=3"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1059,7 +1059,10 @@ const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>{const v=Number(ar2en(n==null?0:n));return isNaN(v)?'0':v.toLocaleString('en-US',{maximumFractionDigits:2});};
 const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
-const cur=n=>num(n)+' ج.م';
+function moneyNum(v){ if(typeof v==='number') return isFinite(v)?v:0; var t=String(v==null?'':v).trim();
+  t=t.replace(/[\u0660-\u0669]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[\u066C,\s\u00A0]/g,'');
+  var n=Number(t); return isFinite(n)?n:0; }
+const cur=n=>num(moneyNum(n))+' ج.م';
 /* صور المشروعات محفوظة نسبة لجذر الموقع (co/...) — والصفحة على الستيج في مجلد فرعي فنظبط المسار */
 function imgFix(u){ try{ var s2=String(u==null?'':u).trim(); if(!s2) return ''; if(/^(https?:|data:|blob:|\/)/i.test(s2)) return s2; if(/^co\//i.test(s2)) return '../'+s2; return s2; }catch(err){ return u; } }
 function waNum(raw){
@@ -5456,7 +5459,17 @@ function apptPage(r){
     <label>اسم العميل</label><input id="an" placeholder="اسم العميل">
     <label>التليفون</label><input id="aph" placeholder="01xxxxxxxxx">
     <label>المشروع</label><select id="apr" onchange="projPick('apr')"><option value="">— بدون —</option>${(D.projects||[]).map(p=>`<option value="${p.id}">${e(p.name)}</option>`).join('')}${isMgrRole()?'<option value="__new">➕ إضافة مشروع جديد…</option>':''}</select>${projHint()}${isMgrRole()?projNewBox('apr'):''}
-    <label>الميعاد</label><input id="adt" type="datetime-local">
+    <label>الميعاد</label>
+    <div class="row" style="gap:6px;flex-wrap:nowrap;margin-bottom:6px">
+      <select id="adt_d" aria-label="اليوم">${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}"${n===new Date().getDate()?' selected':''}>${num(n)}</option>`).join('')}</select>
+      <select id="adt_m" aria-label="الشهر">${AM_MON.map((m,i)=>`<option value="${i+1}"${i===new Date().getMonth()?' selected':''}>${m}</option>`).join('')}</select>
+      <select id="adt_y" aria-label="السنة">${[0,1,2].map(k=>{const y=new Date().getFullYear()+k;return `<option value="${y}">${num(y)}</option>`;}).join('')}</select>
+    </div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap">
+      <select id="adt_h" aria-label="الساعة">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}"${n===10?' selected':''}>${num(n)}</option>`).join('')}</select>
+      <select id="adt_mi" aria-label="الدقيقة">${['00','15','30','45'].map(m=>`<option value="${m}">${num(m)}</option>`).join('')}</select>
+      <select id="adt_ap" aria-label="صباح أو مساء"><option value="ص">ص</option><option value="م" selected>م</option></select>
+    </div>
     <label>ملاحظة</label><textarea id="ano" rows="2" placeholder="مثال: معاينة الوحدة / مكالمة متابعة"></textarea>
     ${r==='admin'?`<label>السيلز المسؤول</label><select id="asl"><option value="">— أنا —</option>${(D.users||[]).filter(u=>u.role==='sales').map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select>`:''}
     <input type="hidden" id="aid" value="">
@@ -5473,14 +5486,16 @@ function apptPick(){
   const o=sel.options[sel.selectedIndex];
   if(o&&o.value){ $('#an').value=o.dataset.n||''; $('#aph').value=o.dataset.p||''; }
 }
-function apptReset(){ ['aid','an','aph','adt','ano'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const a=$('#ac'); if(a)a.value=''; const pr=$('#apr'); if(pr)pr.value=''; const h=$('#af'); if(h)h.textContent='موعد جديد'; }
+function apptReset(){ ['aid','an','aph','ano','adt_d','adt_m','adt_y','adt_h','adt_mi','adt_ap'].forEach(k=>{const el=$('#'+k); if(el)el.value=''}); const a=$('#ac'); if(a)a.value=''; const pr=$('#apr'); if(pr)pr.value=''; const h=$('#af'); if(h)h.textContent='موعد جديد'; }
 async function apptSave(){
-  const dt=val('adt');
-  if(!dt){ flash('حدد تاريخ ووقت الموعد',true); return; }
+  const dd=val('adt_d'), dmo=val('adt_m'), dy=val('adt_y'), dh=val('adt_h'), dmi=val('adt_mi'), dap=val('adt_ap');
+  if(!dd||!dmo||!dy||!dh){ flash('حدد تاريخ ووقت الموعد',true); return; }
+  let hh=Number(dh)%12; if(dap==='م') hh+=12;
+  const dt=new Date(Number(dy),Number(dmo)-1,Number(dd),hh,Number(dmi||0),0).toISOString();
   const sel=$('#ac'); const cid=(sel&&sel.value)?Number(sel.value):null;
   const id=val('aid');
   await call('aman_crm_appt_save',{p_id:id?Number(id):null,p_client_id:cid,p_name:val('an'),p_phone:val('aph'),
-    p_project_id:val('apr')?Number(val('apr')):null,p_at:new Date(dt).toISOString(),p_note:val('ano'),
+    p_project_id:val('apr')?Number(val('apr')):null,p_at:dt,p_note:val('ano'),
     p_sales_id:($('#asl')&&$('#asl').value)?Number($('#asl').value):null},'تم حفظ الموعد');
 }
 async function apptSet(id,st){
