@@ -945,7 +945,8 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1000Z-stage-ui64">
+<meta name="aman-build" content="20261215T1015Z-stage-ui65">
+<script src="aman-cards.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1572,7 +1573,24 @@ function userCards(u,adm){
     }).join('')
     +'</div></div>';
 }
+/* ui63: كارت الشخص pcard2 من aman-cards.js — العقد النهائي للمصمم */
 function staffCard(u){
+  try{
+    if(window.AmanCards && typeof AmanCards.staff==='function'){
+      const L=(LATMAP||{})[u.id]||null;
+      return AmanCards.staff(u,{
+        click:'staffOpen('+u.id+')',
+        roleLabel:roleLabel(u),
+        att:L,
+        shift:(SHIFT||'10:00'),
+        friday:(new Date().getDay()===5),
+        dupName:stfDupName(u)
+      });
+    }
+  }catch(e){}
+  return staffCardLegacy(u);
+}
+function staffCardLegacy(u){
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
   const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
   /* المسافة من آخر نقطة مسجلة فعلاً (last_pos) مش من صف بصمة النهاردة */
