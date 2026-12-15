@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0435Z-amanchat
+   BUILD: 20261215T0445Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0435Z-amanchat';
+  var BUILD = '20261215T0445Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -71,7 +71,7 @@
 
   /* ---------------- الستايل ---------------- */
   var CSS = [
-    '.ac{--ac-h:min(74vh,620px);--ac-ink:var(--am-ink,#12172b);--ac-mut:var(--am-muted,#5f6676);--ac-sur:var(--am-surface,#fff);--ac-sur2:var(--am-surface-2,#f4f5f9);--ac-line:var(--am-line,#d9dceb);--ac-pri:var(--am-primary,#0b1550);--ac-pri2:var(--am-primary-soft,#e8ebf7);--ac-acc:var(--am-accent,#d79f14);--ac-ok:var(--am-ok,#1f9d5b);--ac-danger:var(--am-danger,#c0392b);display:flex;flex-direction:column;min-height:0;height:var(--ac-h);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ac-ink);text-align:start;direction:rtl}',
+    '.ac{position:relative;--ac-h:min(74vh,620px);--ac-ink:var(--am-ink,#12172b);--ac-mut:var(--am-muted,#5f6676);--ac-sur:var(--am-surface,#fff);--ac-sur2:var(--am-surface-2,#f4f5f9);--ac-line:var(--am-line,#d9dceb);--ac-pri:var(--am-primary,#0b1550);--ac-pri2:var(--am-primary-soft,#e8ebf7);--ac-acc:var(--am-accent,#d79f14);--ac-ok:var(--am-ok,#1f9d5b);--ac-danger:var(--am-danger,#c0392b);display:flex;flex-direction:column;min-height:0;height:var(--ac-h);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ac-ink);text-align:start;direction:rtl}',
     '.ac *{box-sizing:border-box}',
     '.ac-num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}',
     '.ac-card{background:var(--ac-sur);border:1px solid var(--ac-line);border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:var(--am-shadow-1,0 1px 8px rgba(11,21,80,.10))}',
@@ -96,24 +96,45 @@
     '.ac-btn{display:block;width:100%;min-height:44px;border-radius:12px;border:1px dashed var(--ac-line);background:var(--ac-sur);color:var(--ac-pri);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}',
     '.ac-btn:active{background:var(--ac-sur2)}',
     '.ac-note{font-size:11.5px;line-height:1.7;color:var(--ac-mut);margin:8px 2px 0}',
-    '.ac-msgs{flex:1;min-height:0;overflow-y:auto;padding:12px 10px;background:var(--am-bg,#f6f4ee);display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(circle at 1px 1px,rgba(120,120,140,.13) 1px,transparent 0);background-size:16px 16px}',
-    '.ac-day{align-self:center;margin:6px 0 8px;padding:4px 12px;border-radius:12px;background:var(--am-surface,#fff);border:1px solid var(--am-line,#d9dceb);font-size:11.5px;font-weight:700;color:var(--ac-mut);box-shadow:var(--am-shadow-1,0 1px 8px rgba(11,21,80,.08))}',
-    '.ac-m{display:flex;flex-direction:row;align-items:flex-end;gap:6px;max-width:100%}',
-    '.ac-m.mine{justify-content:flex-start}',
-    '.ac-m.other{justify-content:flex-end}',
-    '.ac-m.cont{margin-top:-4px}',
-    '.ac-av2{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac-pri2);color:var(--ac-pri);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1}',
-    '.ac-av2.ghost{visibility:hidden}',
-    '.ac-wrap{max-width:78%;display:flex;flex-direction:column;min-width:0}',
-    '.ac-m.mine .ac-wrap{align-items:flex-end}',
-    '.ac-from{font-size:12px;font-weight:700;color:var(--ac-mut);margin:0 6px 3px}',
-    '.ac-b{position:relative;padding:7px 10px 6px;border-radius:16px;font-size:14px;line-height:1.65;background:var(--ac-sur);color:var(--ac-ink);white-space:pre-wrap;word-break:break-word;border:1px solid var(--ac-line);box-shadow:0 1px 2px rgba(11,21,80,.06)}',
-    '.ac-m.other .ac-b{border-bottom-left-radius:4px}',
-    '.ac-m.mine .ac-b{background:var(--ac-pri);color:var(--am-primary-ink,#fff);border-color:var(--ac-pri);border-bottom-right-radius:4px}',
-    '.ac-t{float:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.72;margin-inline-start:8px;vertical-align:bottom;position:relative;top:2px;white-space:nowrap}',
-    '.ac-m.mine .ac-t{color:rgba(255,255,255,.85)}',
-    '.ac-tick{font-size:12px;letter-spacing:-2px;opacity:.9}',
-    '.ac-tick.read{color:#7fe3ff;opacity:1}',
+    '.chat{background:var(--am-chat-bg,#f6f4ee);background-image:radial-gradient(rgba(11,21,80,.045) 1px, transparent 1px);background-size:14px 14px;padding:12px 12px 16px;border-radius:12px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}',
+    '.chat-day{display:block;width:max-content;margin:8px auto 14px;padding:4px 12px;border-radius:999px;background:var(--am-surface-2,#f4f5f9);border:1px solid var(--am-line,#d9dceb);font-size:11px;font-weight:700;color:var(--am-muted,#5f6676)}',
+    '.chat-row{display:flex;align-items:flex-end;gap:8px;margin-bottom:8px}',
+    '.chat-row.them{justify-content:flex-start}',
+    '.chat-row.me{justify-content:flex-end}',
+    '.chat-row.cont{margin-bottom:2px}',
+    '.chat-av{flex:none;width:28px;height:28px;border-radius:50%;background:var(--am-primary-soft,#e8ebf7);color:var(--am-primary,#0b1550);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-bottom:2px}',
+    '.chat-av.ghost{visibility:hidden}',
+    '.bub-wrap{display:flex;flex-direction:column;gap:2px;max-width:78%}',
+    '.chat-name{font-size:12px;font-weight:700;color:var(--am-ink-2,#3a4157);margin-inline-start:4px}',
+    '.bub{max-width:78%;padding:8px 12px 6px;font-size:14px;line-height:1.55;position:relative;box-shadow:0 1px 2px rgba(11,21,80,.06);white-space:pre-wrap;word-break:break-word}',
+    '.bub-wrap .bub{max-width:100%}',
+    '.chat-row.them .bub{background:var(--am-surface,#fff);color:var(--am-ink,#12172b);border:1px solid var(--am-line,#d9dceb);border-radius:16px 16px 4px 16px}',
+    '.chat-row.them .bub::after{content:"";position:absolute;bottom:0;inset-inline-end:-6px;width:0;height:0;border:6px solid transparent;border-top-color:var(--am-surface,#fff);border-inline-end-color:var(--am-surface,#fff)}',
+    '.chat-row.me .bub{background:var(--am-primary,#0b1550);color:#fff;border:1px solid var(--am-primary,#0b1550);border-radius:16px 16px 16px 4px}',
+    '.chat-row.me .bub::after{content:"";position:absolute;bottom:0;inset-inline-start:-6px;width:0;height:0;border:6px solid transparent;border-top-color:var(--am-primary,#0b1550);border-inline-start-color:var(--am-primary,#0b1550)}',
+    '.bub-meta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;margin-inline-start:8px;float:inline-end;opacity:.75;font-variant-numeric:tabular-nums;unicode-bidi:isolate}',
+    '.chat-row.them .bub-meta{color:var(--am-muted,#5f6676)}',
+    '.chat-row.me .bub-meta{color:#c9d0f5}',
+    '.ticks{font-style:normal;font-size:11px}',
+    '.ticks.read{color:#7fd3a3}',
+    '.chat.flip .chat-row.me{justify-content:flex-start}',
+    '.chat.flip .chat-row.them{justify-content:flex-end}',
+    '.chat.flip .chat-row.me .bub{border-radius:16px 16px 4px 16px}',
+    '.chat.flip .chat-row.them .bub{border-radius:16px 16px 16px 4px}',
+    '.chat.flip .chat-row.me .bub::after{inset-inline-start:auto;inset-inline-end:-6px;border-inline-start-color:transparent;border-inline-end-color:var(--am-primary,#0b1550);border-top-color:var(--am-primary,#0b1550)}',
+    '.chat.flip .chat-row.them .bub::after{inset-inline-end:auto;inset-inline-start:-6px;border-inline-end-color:transparent;border-inline-start-color:var(--am-surface,#fff);border-top-color:var(--am-surface,#fff)}',
+    '.msg-menu{position:absolute;z-index:40;min-width:150px;background:var(--am-surface,#fff);border:1px solid var(--am-line,#d9dceb);border-radius:12px;box-shadow:var(--am-shadow-lg,0 10px 28px rgba(11,21,80,.22));overflow:hidden}',
+    '.msg-menu button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid var(--am-line,#d9dceb);background:transparent;color:var(--am-ink,#12172b);font-family:inherit;font-size:13.5px;font-weight:700;text-align:start}',
+    '.msg-menu button:last-child{border-bottom:0}',
+    '.msg-menu button.danger{color:var(--am-danger,#c0392b)}',
+    '.bub.sel{outline:2px solid var(--am-accent,#d79f14);outline-offset:2px}',
+    'body.dark{--am-chat-bg:#0e1533}',
+    'body.dark .chat{background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px)}',
+    'body.dark .chat-row.them .bub{background:#1b2340;color:#e9ecf7;border-color:#2b3557}',
+    'body.dark .chat-row.them .bub::after{border-top-color:#1b2340;border-inline-end-color:#1b2340}',
+    'body.dark .chat-row.me .bub{background:#243063;color:#eef1fb;border-color:#33408a}',
+    'body.dark .chat-row.me .bub::after{border-top-color:#243063;border-inline-start-color:#243063}',
+    'body.dark .chat-row.me .bub-meta{color:#b9c3ee}',
     '.ac-in{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--ac-line);background:var(--ac-sur)}',
     '.ac-in input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--ac-line);background:var(--am-surface-2,#f4f5f9);color:var(--ac-ink);font-family:inherit;font-size:14px;padding:0 14px}',
     '.ac-in input:focus{outline:2px solid var(--ac-pri2);border-color:var(--ac-pri)}',
@@ -229,27 +250,26 @@
       var at = new Date(m.created_at).getTime();
       var dayKey = new Date(m.created_at).toDateString();
       if (dayKey !== lastDay) {
-        out += '<div class="ac-day">' + esc(dayLabel(m.created_at)) + '</div>';
+        out += '<div class="chat-day">' + esc(dayLabel(m.created_at)) + '</div>';
         lastDay = dayKey; lastFrom = null;
       }
       var cont = (lastFrom === m.from_user) && (at - lastAt < 5 * 60000);
       var showName = !m.mine && isGroup && !cont;
-      var av = '';
-      if (!m.mine) {
-        av = isGroup ? '<span class="ac-av2' + (cont ? ' ghost' : '') + '">' + esc(initial(m.from_name)) + '</span>' : '';
+      var av = m.mine ? '' : (isGroup ? '<span class="chat-av' + (cont ? ' ghost' : '') + '">' + esc(initial(m.from_name)) + '</span>' : '');
+      var meta = '<span class="bub-meta">' + fmtTime(m.created_at) +
+        (m.mine ? '<i class="ticks' + (Number(m.readers) > 0 ? ' read' : '') + '">' +
+          (Number(m.readers) > 0 ? '✓✓' : '✓') + '</i>' : '') + '</span>';
+      var bub = '<div class="bub" data-mid="' + m.id + '">' + esc(m.body) + meta + '</div>';
+      if (m.mine) {
+        out += '<div class="chat-row me' + (cont ? ' cont' : '') + '"><div class="bub-wrap">' + bub + '</div></div>';
+      } else {
+        out += '<div class="chat-row them' + (cont ? ' cont' : '') + '">' + av +
+          '<div class="bub-wrap">' + (showName ? '<span class="chat-name">' + esc(m.from_name || '') + '</span>' : '') + bub + '</div></div>';
       }
-      out += '<div class="ac-m ' + (m.mine ? 'mine' : 'other') + (cont ? ' cont' : '') + '">' + av +
-        '<span class="ac-wrap">' +
-        (showName ? '<span class="ac-from">' + esc(m.from_name || '') + '</span>' : '') +
-        '<span class="ac-b">' + esc(m.body) +
-        '<span class="ac-t">' + fmtTime(m.created_at) +
-        (m.mine ? '<span class="ac-tick' + (Number(m.readers) > 0 ? ' read' : '') + '">' +
-          (Number(m.readers) > 0 ? '✓✓' : '✓') + '</span>' : '') +
-        '</span></span></span></div>';
       lastFrom = m.from_user; lastAt = at;
     });
     if (!msgs.length) out = '<div class="ac-empty">مفيش رسايل لسه — ابدأ المحادثة.</div>';
-    return '<div class="ac-card ac-thread"><div class="ac-msgs" id="ac-msgs">' + out + '</div>' +
+    return '<div class="ac-card ac-thread"><div class="chat flip" id="ac-msgs">' + out + '</div>' +
       '<div class="ac-in"><input id="ac-input" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send">' +
       '<button class="ac-send" id="ac-send" data-act="send" aria-label="إرسال">' +
       '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.85.7L4 9.6l10 2.4-10 2.4-1.45 6.3a.6.6 0 0 0 .85.7z"/></svg>' +
@@ -259,8 +279,8 @@
   function dayLabel(iso) {
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
     var now = new Date(), y = new Date(now.getTime() - 86400000);
-    if (sameDay(d, now)) return 'اليوم';
-    if (sameDay(d, y)) return 'أمس';
+    if (sameDay(d, now)) return 'النهاردة';
+    if (sameDay(d, y)) return 'إمبارح';
     var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     return bdi(d.getDate()) + ' ' + months[d.getMonth()];
   }
@@ -343,6 +363,48 @@
     else if (act === 'back') back();
     else if (act === 'send') send();
   }
+  var LP = { t: null, bub: null };
+  function closeMenu() {
+    var m = S.el && S.el.querySelector('.msg-menu');
+    if (m) m.remove();
+    var b = S.el && S.el.querySelector('.bub.sel');
+    if (b) b.classList.remove('sel');
+  }
+  function openMenu(bub) {
+    closeMenu();
+    var txt = bub.getAttribute('data-body') || '';
+    bub.classList.add('sel');
+    var menu = document.createElement('div');
+    menu.className = 'msg-menu';
+    menu.innerHTML = '<button data-mm="copy">نسخ</button><button data-mm="reply">رد</button>';
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mm]'); if (!b) return;
+      var act = b.getAttribute('data-mm');
+      if (act === 'copy') { try { navigator.clipboard.writeText(txt); } catch (x) {} }
+      if (act === 'reply') {
+        var inp = S.el.querySelector('#ac-input');
+        if (inp) { inp.value = '> ' + txt.split('\n')[0].slice(0, 120) + '\n'; inp.focus(); }
+      }
+      closeMenu();
+    });
+    S.el.querySelector('.ac').appendChild(menu);
+    var r = bub.getBoundingClientRect(), pr = S.el.getBoundingClientRect();
+    var top = r.bottom - pr.top + 4;
+    if (top + 100 > pr.height) top = Math.max(4, r.top - pr.top - 100);
+    menu.style.top = top + 'px';
+    menu.style.insetInlineStart = Math.max(8, Math.min(r.left - pr.left, pr.width - 170)) + 'px';
+  }
+  function onDown(ev) {
+    var bub = ev.target.closest ? ev.target.closest('.bub') : null;
+    closeMenu();
+    if (!bub) return;
+    bub.setAttribute('data-body', bub.textContent.replace(/\s*✓+\s*$/, '').trim());
+    LP.bub = bub;
+    clearTimeout(LP.t);
+    LP.t = setTimeout(function () { openMenu(bub); }, 450);
+  }
+  function onUp() { clearTimeout(LP.t); }
+
   function onKey(ev) {
     if (ev.key === 'Enter' && ev.target && ev.target.id === 'ac-input') { ev.preventDefault(); send(); }
   }
@@ -383,6 +445,10 @@
     el.innerHTML = '<div class="ac"><div class="ac-loading">جاري التحميل…</div></div>';
     el.addEventListener('click', onClick);
     el.addEventListener('keydown', onKey);
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('scroll', onUp, true);
     startPoll();
     return Promise.all([loadTargets(), loadThreads()])
       .catch(function (e) { setErr(e); })
@@ -394,6 +460,10 @@
     if (S.el) {
       S.el.removeEventListener('click', onClick);
       S.el.removeEventListener('keydown', onKey);
+      S.el.removeEventListener('pointerdown', onDown);
+      S.el.removeEventListener('pointerup', onUp);
+      S.el.removeEventListener('pointercancel', onUp);
+      S.el.removeEventListener('scroll', onUp, true);
       S.el.innerHTML = '';
     }
     S.el = null;
