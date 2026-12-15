@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2215Z-stage-ui109">
+<meta name="aman-build" content="20261215T2230Z-stage-ui110">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=3"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1060,6 +1060,8 @@ let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* نفس الحماية بس من غير تحويل الأرقام — للتواريخ المنسّقة عربي */
+const eD=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>{const v=Number(ar2en(n==null?0:n));return isNaN(v)?'0':v.toLocaleString('en-US',{maximumFractionDigits:2});};
 const dnum=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 function moneyNum(v){ if(typeof v==='number') return isFinite(v)?v:0; var t=String(v==null?'':v).trim();
@@ -1745,8 +1747,8 @@ function devicesPage(){
         '<div class="devst"><span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
         '<div class="t devline">يوزر: <bdi class="devv">'+e(x.username||'—')+'</bdi>'+(x.key?' · <bdi class="devv" dir="ltr">'+e(x.key)+'</bdi>':'')+(x.regs!=null&&Number(x.regs)>1?' · <bdi class="devv">'+num(x.regs)+' تسجيل مدموج</bdi>':'')+'</div>'+
         '<div class="t devline">تطبيق: <bdi class="devv">'+e((function(){ var a=String(x.app||x.platform||'').trim(), m=String(x.model||'').trim(); if(m&&a&&a.toLowerCase()===m.toLowerCase()) return m; return [a,m].filter(Boolean).join(' · '); })()||'—')+'</bdi></div>'+
-        '<div class="t devline">أول تسجيل: <bdi class="devv">'+e(dDev(x.first_seen))+'</bdi></div>'+
-        '<div class="t devline">آخر ظهور: <bdi class="devv">'+e(dDev(x.last_seen))+'</bdi></div></div>';
+        '<div class="t devline">أول تسجيل: <bdi class="devv dtl">'+eD(dDev(x.first_seen))+'</bdi></div>'+
+        '<div class="t devline">آخر ظهور: <bdi class="devv dtl">'+eD(dDev(x.last_seen))+'</bdi></div></div>';
     }).join(''):'<div class="muted">مفيش أجهزة مسجلة لحد دلوقتي</div>')+'</div>';
 }
 async function loadDevices(){ try{ DEV=await api('aman_crm_devices_list',{p_token:tok}); }catch(e){ DEV={items:[],err:e.message}; } return DEV; }
@@ -2933,7 +2935,7 @@ function myAttPage(){
     ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
     ${reg
-      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+e(dDev(a.device.last_seen)):''}</span></div>
+      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+eD(dDev(a.device.last_seen)):''}</span></div>
          <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
            ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
            ${openS?'<button class="danger" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
@@ -3707,7 +3709,7 @@ function cdbShortDate(s){
 }
 function cdbContactBadge(c){
   const last=cdbLast(c);
-  if(last&&last.at) return '<span class="cdb-bd cdb-bd-ok">تم التواصل</span><span class="cdb-date dtl">آخر تواصل '+e(cdbShortDate(last.at))+'</span>';
+  if(last&&last.at) return '<span class="cdb-bd cdb-bd-ok">تم التواصل</span><span class="cdb-date dtl">آخر تواصل '+eD(cdbShortDate(last.at))+'</span>';
   return '<span class="cdb-bd cdb-bd-no">لم يتم التواصل</span>';
 }
 function cdbInit(nm){ return (String(nm||'').trim().charAt(0))||'؟'; }
@@ -4283,7 +4285,7 @@ function silentCard(r){
    <div class="muted" style="margin:4px 0 8px">العميل اللي عدّاد تواصله صفر، أو آخر تواصل معاه عدّى ${num(SIL.days||3)} أيام. الرقم بيتغير من الإعدادات.</div>
    ${rows.length?rows.slice(0,25).map(function(x){return `<div class="nrow" style="display:block;border-bottom:1px solid rgba(0,0,0,.06);padding:6px 0">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${e(x.name)}</b><span class="muted">${e(x.phone||'')}</span></div>
-      <div class="t">${x.count?('تواصل: '+num(x.count)+' · آخر تواصل '+e(dAny(x.last))):'مفيش تواصل ولا مرة'}${x.days!=null?(' · فات '+num(x.days)+' يوم'):''}${isMgr&&x.owner?(' · '+e(x.owner)):''}</div>
+      <div class="t">${x.count?('تواصل: '+num(x.count)+' · آخر تواصل '+eD(dAny(x.last))):'مفيش تواصل ولا مرة'}${x.days!=null?(' · فات '+num(x.days)+' يوم'):''}${isMgr&&x.owner?(' · '+e(x.owner)):''}</div>
       <div class="row" style="gap:6px;margin-top:4px"><button class="alt sm" onclick="followOpen(${x.id})">سجل المتابعة</button>
         ${x.phone?`<a class="btn wa sm" href="https://wa.me/${waph(x.phone)}">واتساب</a>`:''}</div></div>`;}).join(''):'<div class="muted">مفيش عملاء ساكتين — تمام</div>'}
   </div>`;
