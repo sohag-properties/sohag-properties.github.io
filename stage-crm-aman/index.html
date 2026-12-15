@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1238Z-stage-ui131">
+<meta name="aman-build" content="20261215T1242Z-stage-ui133">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3771,12 +3771,12 @@ function cdbBadge(c){
   return '<span class="cdb-bd cdb-bd-'+k+'">'+e(st)+'</span>';
 }
 /* ui31: كارت العميل مكوّن واحد — بيستخدمه السيلز والمدير والإدارة بنفس الشكل */
-function cdbCard(c,clickFn,extra){
+function cdbCard(c,clickFn,extra,noEmpty){
   const nm=String(c.name||'').trim(), req=String(c.request_note||'').trim();
   const tel=(typeof shTel==='function'?shTel(c.phone):('+'+String(c.phone||'').replace(/[^0-9]/g,''))).replace(/^\+/,''), wa=waph(c.whatsapp||c.phone||'');
   return '<div class="cdb-c" role="button" tabindex="0" onclick="'+(clickFn||'cdbOpenDetail')+'('+c.id+')">'
         +'<div class="cdb-c-h"><span class="cdb-av">'+e(typeof shInit==='function'?shInit(nm):cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
-        +'<div class="cdb-c-r">'+(req?e(req):'<span class="cdb-mut">مفيش طلب مسجل</span>')+'</div>'
+        +'<div class="cdb-c-r">'+(req?e(req):(noEmpty?'':'<span class="cdb-mut">مفيش طلب مسجل</span>'))+'</div>'
         +(extra||'')
         +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
         +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
@@ -4274,12 +4274,13 @@ const SH_STYLE='<style>'
  +'.shmid.on{border-style:solid;border-color:var(--am-primary);color:var(--am-primary)}'
  +'.shtevals{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 4px}'
  +'.shtevals .fchip{flex:0 0 auto;min-height:44px}'
- +'.shitem{border:1px solid var(--am-line);border-radius:14px;overflow:hidden;margin:0 0 10px;background:var(--am-surface)}'
- +'.shitem .cdb-c{border:0;border-radius:0;padding:10px 12px}'
+ +'.shitem{background:var(--am-surface)}'
+ +'.shitem .cdb-c{border-bottom:1px solid #d9dceb;border-radius:0;margin:0;padding:9px 10px}'
+
  +'.shitem .cdb-c-h{gap:10px}'
  +'.shitem .cdb-bd{margin-inline-start:8px}'
  +'.shitem .cdb-c-r{margin-top:6px}'
- +'.shitem .cdb-c-ct{display:none}'
+ +'.shitem .cdb-c-ct{display:flex;gap:8px;align-items:center;flex-wrap:wrap}'
  +'.shitem .cdb-c-f{gap:10px;flex-wrap:wrap}'
  +'.shitem .cdb-c-f .cdb-mini{display:inline-flex;align-items:center;gap:6px}'
  +'.shitem .cdb-ic{width:44px;height:44px;min-width:44px}'
@@ -4412,22 +4413,48 @@ function shReportBox(c){
    +'<div class="row" style="gap:8px;margin-top:8px"><button class="ok" id="shRepBtn" onclick="shReportSave('+c.id+')">حفظ ونقل لـ«تم التواصل»</button>'
    +'<button class="alt" onclick="event.stopPropagation();SHEET_OPEN=null;render()">إلغاء</button></div></div>';
 }
+const SH_STLAB={new:'لم يتم التواصل',follow:'جاري التواصل معاه',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم'};
+function shChangesTxt(ch){
+  try{
+    const k=Object.keys(ch||{}); if(!k.length) return '';
+    return k.map(function(key){
+      const v=ch[key]||[]; const f=function(x){
+        if(x===null||x===undefined||x==='') return '—';
+        if(key==='الحالة'||key==='حالة الشيت') return SH_STLAB[x]||CSTLAB[x]||String(x);
+        if(key==='الجدية') return LEVEL[x]||String(x);
+        return String(x);
+      };
+      return key+': '+f(v[0])+' ← '+f(v[1]);
+    }).join(' · ');
+  }catch(e){ return ''; }
+}
+function shDateHi(iso){ try{ var d=new Date(String(iso).replace(' ','T')); if(isNaN(d.getTime())) return String(iso||''); return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}); }catch(e){ return String(iso||''); } }
+function shStateLine(c){
+  const st=shState(c), last=(CDB&&CDB[String(c.id)])||null;
+  if(st==='contacted') return '<span class="cdb-bd cdb-bd-ok">'+shStateLbl('contacted')+'</span>'+(last&&last.at?('<span class="cdb-date dtl">آخر تواصل '+e(shDateHi(last.at))+'</span>'):'');
+  if(st==='follow') return '<span class="cdb-bd cdb-bd-d">'+shStateLbl('follow')+'</span>';
+  return '<span class="cdb-bd cdb-bd-no">'+shStateLbl('new')+'</span>';
+}
 function shRowHTML(c){
   const nm=String(c.name||'').trim(), wa=waph(c.whatsapp||c.phone||''), tel=shTel(c.phone);
-  const ev=String(c.seriousness||'');
-  const ctry=String(c.country||'').trim(), own=String(c.owns_note||'').trim(), need=String(c.request_note||'').trim();
-  const last=cdbLast(c);
-  const extra='<div class="shmeta">'
-    +(ev?'<span class="shpill '+ev+'">'+e(LEVEL[ev]||ev)+'</span>':'')
-    +(ctry?'<span class="shtag">البلد: '+e(ctry)+'</span>':'')
-    +(own?'<span class="shtag">عنده: '+e(own)+'</span>':'')
-    +'</div>'
-    +(last&&last.at?('<div class="shlast">آخر تواصل '+e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')+'</div>'):'');
-  let acts='';
-  if(shState(c)!=='contacted'){ acts+='<button class="alt" onclick="event.stopPropagation();shMove('+c.id+',\'follow\')">جاري التواصل</button>'; acts+='<button class="ok" onclick="event.stopPropagation();shMove('+c.id+',\'contacted\')">تم التواصل</button>'; }
-  else { acts+='<button class="ok" onclick="event.stopPropagation();shMove('+c.id+',\'contacted\')">تسجيل تواصل جديد</button>'; }
-  return '<div class="shitem" data-id="'+c.id+'">'
-    +cdbCard(c,'shCardOpen',extra)
+  const ev=String(c.seriousness||''), ctry=String(c.country||'').trim(), own=String(c.owns_note||'').trim(), need=String(c.request_note||'').trim();
+  const bits=[]; if(need) bits.push('محتاج: '+need); if(own) bits.push('عنده: '+own); if(ctry) bits.push('البلد: '+ctry);
+  const reqTxt=bits.join(' · ');
+  const evPill=ev?('<span class="cdb-bd cdb-bd-d">'+e(LEVEL[ev]||ev)+'</span>'):'';
+  const acts=(shState(c)!=='contacted')
+    ? '<button class="alt sm" onclick="shMove('+c.id+',\'follow\')">'+shStateLbl('follow')+'</button><button class="ok sm" onclick="shMove('+c.id+',\'contacted\')">'+shStateLbl('contacted')+'</button>'
+    : '<button class="ok sm" onclick="shMove('+c.id+',\'contacted\')">تسجيل تواصل جديد</button>';
+  const card='<div class="cdb-c" role="button" tabindex="0" onclick="shCardOpen('+c.id+')">'
+    +'<div class="cdb-c-h"><span class="cdb-av">'+e(shInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+evPill+'</div>'
+    +'<div class="cdb-c-r">'+(reqTxt?e(reqTxt):'')+'</div>'
+    +'<div class="cdb-c-ct">'+shStateLine(c)+'</div>'
+    +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
+      +'<span class="cdb-mini"><span class="shphone">'+e(shPhone(c.phone)||'غير محدد')+'</span></span>'
+      +'<span class="cdb-acts">'
+        +(tel?'<a class="cdb-ic" href="tel:'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
+        +(wa?'<a class="cdb-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation();cdbLog('+c.id+')" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'')
+      +'</span></div></div>';
+  return '<div class="shitem">'+card
     +'<div class="shacts">'+acts+'</div>'
     +(SHEET_OPEN===String(c.id)?shReportBox(c):'')
     +'</div>';
@@ -4486,7 +4513,7 @@ function sheetCardPage(r){
    +(SHC_ERR?('<div class="muted">'+e(SHC_ERR)+'</div>'):'')
    +((!SHC_F)?'<div class="muted">بيحمّل…</div>':(contacts.length?contacts.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.by||'غير معروف')+'</b><span class="cdb-mut">'+e(cdbShortDate(x.at))+'</span>'+(x.channel?'<span class="cdb-bd">'+e(x.channel)+'</span>':'')+'</div><div class="shlog-b">'+e(x.note||'—')+'</div></div>'; }).join(''):'<div class="cdb-mut">مفيش تقارير تواصل لسه</div>'))
    +'</div>'
-   +(edits.length?('<div class="card cdb-sec"><span class="cdb-sec-t">آخر تعديلات على البيانات</span>'+edits.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.by||'')+'</b><span class="cdb-mut">'+e(cdbShortDate(x.at))+'</span></div><div class="shlog-b">'+e(JSON.stringify(x.changes||{}).replace(/م2/g,'م²')).slice(0,220)+'</div></div>'; }).join('')+'</div>'):'')
+   +(edits.length?('<div class="card cdb-sec"><span class="cdb-sec-t">آخر تعديلات على البيانات</span>'+edits.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.by||'')+'</b><span class="cdb-mut">'+e(cdbShortDate(x.at))+'</span></div><div class="shlog-b">'+e(shChangesTxt(x.changes))+'</div></div>'; }).join('')+'</div>'):'')
    +'</div>';
 }
 
