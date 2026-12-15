@@ -7379,6 +7379,9 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   var n=0; var t=setInterval(function(){ n++;
     var done=false;
     try{
+      var entered=false;
+      var btns=[].slice.call(document.querySelectorAll('button'));
+      for(var i=0;i<btns.length;i++){ if((btns[i].textContent||'').trim()==='دخول'){ var card=btns[i].closest('div'); var t=card?card.textContent:''; if(t && t.indexOf('سوهاج الجديدة')>=0){ btns[i].click(); entered=true; break; } } }
       var el=document.querySelector('[data-pid="'+String(id).replace(/"/g,'')+'"]');
       if(el){ el.click(); done=true; }
       else if(typeof window.openImageGallery==='function'){ window.openImageGallery(id,0); done=true; }
