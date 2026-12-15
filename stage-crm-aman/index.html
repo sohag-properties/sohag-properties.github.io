@@ -878,7 +878,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0245Z-stage-ui33">
+<meta name="aman-build" content="20261215T0300Z-stage-ui34">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1296,28 +1296,41 @@ async function geoDo(){
   catch(e){ flash(e.message,true); }
 }
 function stateChip(on,tracker){ if(tracker===false) return '<span class="stchip off">مفيش تطبيق متابعة</span>'; return '<span class="stchip'+(on?'':' off')+'">'+(on?'متصل':'غير متصل')+'</span>'; }
+/* ui34: كارت الموظف على نفس مكوّن كارت العميل (cdbCard) — نفس الأفاتار والاسم والشارة والصفوف والأيقونات */
+function staffStatusBadge(u){
+  const ok=(u.status==='approved');
+  return '<span class="cdb-bd cdb-bd-'+(ok?'s':'l')+'">'+(ok?'نشط':'موقوف')+'</span>';
+}
+function staffAttToday(u,L){
+  const isFri=(new Date().getDay()===5);
+  if(L&&L.in) return 'حاضر '+e(L.in)+(L.out?(' · خروج '+e(L.out)):' · لسه شغال')+(Number(L.late_min||0)>0?(' · متأخر '+num(L.late_min)+' د'):'');
+  return isFri?'إجازة أسبوعية (الجمعة)':'غايب — مفيش بصمة';
+}
+function staffRow(lbl,val,extra){
+  return '<div class="cdb-dr"><span class="cdb-dl">'+e(lbl)+'</span><span class="cdb-dv">'+(val||'<span class="cdb-mut">غير محدد</span>')+'</span>'+(extra||'')+'</div>';
+}
 function staffCard(u){
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
-  const sv=((D&&D.deals)||[]).filter(function(x){return x.sales_id===u.id;}).reduce(function(a,x){return a+Number(x.price||0);},0);
-  const late=Number((L&&L.late_min)||0);
-  const isFri=(new Date().getDay()===5);
-  const att=(L&&L.in)?('بصمة '+e(L.in)+(L.out?' · خروج '+e(L.out):' · لسه شغال')+(late>0?' · متأخر '+num(late)+' دقيقة':'')):(isFri?'إجازة أسبوعية (الجمعة) — مفيش بصمة':'غايب — مفيش بصمة النهاردة');
-  return '<div class="scard">'+
-    '<div class="scard-h"><span class="dot" style="background:'+(!hasTr?'#9aa0a6':(on?'#1f9d5b':'#d64545'))+'"></span><b>'+e(u.name)+'</b><span class="tag n">'+e(roleLabel(u))+'</span>'+stateChip(on,u.tracker)+'</div>'+
-    '<div class="scard-r"><span>التليفون</span><b class="dtl">'+e(u.phone||'—')+'</b></div>'+
-    '<div class="scard-r"><span>الحالة</span><b>'+(u.status==='approved'?'نشط':'موقوف')+'</b></div>'+
-    '<div class="scard-r"><span>الحضور بالبصمة</span><b style="white-space:normal">'+att+'</b></div>'+
-    '<div class="scard-r"><span>الحضور اللحظي</span><b>'+(!hasTr?'مفيش تطبيق متابعة':(on?'متصل الآن':(u.last_seen?'آخر ظهور '+clockTime(u.last_seen):'لسه ما دخلش')))+'</b></div>'+
-    (on&&!L?.in?'<div class="scard-r"><span>ملاحظة</span><b style="white-space:normal">فاتح التطبيق من غير بصمة</b></div>':'')+
-    '<div class="scard-g">'+
-      '<div><span>عملاء</span><b>'+num(u.clients_n)+'</b></div>'+
-      '<div><span>مواعيد</span><b>'+num(u.appts_today)+'</b></div>'+
-      '<div><span>تواصل النهاردة</span><b>'+num(u.msgs_today)+'</b></div>'+
-      '<div><span>مبيعاته</span><b>'+cur(sv)+'</b></div>'+
-    '</div>'+
-    (u.role==='sales'||u.role==='sales_manager'?'<button class="ok sm" onclick="salesCardOpen('+u.id+')">كارت السيلز ›</button> ':'')+'<button class="alt sm" onclick="staffOpen('+u.id+')">تفاصيل الموظف ›</button>'+
-  '</div>';
+  const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
+  const act=hasTr?(on?'متصل دلوقتي':(u.last_seen?('آخر ظهور '+clockTime(u.last_seen)):'لسه ما دخلش')):'مفيش تطبيق متابعة';
+  const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' متر من المكتب'):'';
+  const acts='<span class="cdb-acts">'
+    +(tel?'<a class="cdb-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
+    +(wa?'<a class="cdb-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'')
+    +'</span>';
+  return '<div class="cdb-c stf-c" role="button" tabindex="0" onclick="staffOpen('+u.id+')">'
+    +'<div class="cdb-c-h"><span class="cdb-av">'+e(cdbInit(u.name))+'</span>'
+      +'<span style="flex:1;min-width:0"><b class="cdb-c-n">'+e(u.name||'')+'</b><i class="cdb-c-sub">'+e(roleLabel(u))+'</i></span>'
+      +staffStatusBadge(u)+'</div>'
+    +'<div class="cdb-rows" style="margin-top:6px">'
+      +staffRow('التليفون',(tel?('<span dir="ltr">'+e(cdbLocalPhone(u.phone))+'</span>'):''),acts)
+      +staffRow('الحضور اليوم',staffAttToday(u,L))
+      +staffRow('آخر نشاط',act)
+      +(dist?staffRow('المسافة عن المكتب',dist):'')
+    +'</div></div>';
 }
+let STF_SHOWN=6;
+function staffMore(){ STF_SHOWN+=6; render(); }
 function hardReload(){ try{ NAVINT=true; }catch(e){} try{ const u=new URL(location.href); u.searchParams.set('v',String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(true); } }
 function umMsg(t,err){ const d=document.getElementById('umsg'); if(!d) return; d.style.display='block'; d.className='note'; d.style.borderInlineStart='4px solid '+(err?'#b3261e':'#0a7a3d'); d.textContent=t; }
 function devicesPage(){
@@ -1516,10 +1529,11 @@ function scClientPage(r){
 function staffPage(){
   const list=(STAFF||[]).filter(function(u){ return STAFF_ROLES.indexOf(u.role)>=0; });
   if(!list.length) return geoCard()+'<div class="card"><b>الموظفون</b><p class="muted">'+(STAFF? 'مفيش موظفين':'بتحميل…')+'</p><button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>';
-  return geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون ('+num(list.length)+')</b>'+
+  return CDB_STYLE+geoCard()+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>الموظفون ('+num(list.length)+')</b>'+
     '<button class="alt sm" onclick="Promise.all([loadStaff(),loadGeo()]).then(render)">تحديث</button></div>'+
-    '<div class="muted" style="margin:6px 0">كارت لكل موظف: حالته دلوقتي، آخر ظهور، حضوره النهاردة، وعدّاد شغله. النقطة الخضراء = متصل، الحمراء = مش متصل.</div>'+
-    '<div class="scards">'+list.map(staffCard).join('')+'</div></div>';
+    '<div class="muted" style="margin:6px 0">كارت لكل موظف زي كارت العميل بالظبط: الاسم والدور والشارة، وحضوره النهاردة وآخر نشاطه. دوس على الكارت تفتح تفاصيله.</div>'+
+    '<div class="cdb-grid">'+list.slice(0,STF_SHOWN).map(staffCard).join('')+'</div>'
+    +(list.length>STF_SHOWN?'<button class="alt" style="width:100%;min-height:44px;margin-top:8px" onclick="staffMore()">عرض المزيد ('+num(list.length-STF_SHOWN)+')</button>':'')+'</div>';
 }
 async function staffOpen(id){
   view='staffday'; SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
@@ -1527,23 +1541,50 @@ async function staffOpen(id){
   catch(e){ SD={user:SD&&SD.user,loading:false,err:e.message}; }
   render();
 }
+/* ui34: تفاصيل الموظف بنفس ستايل تفاصيل العميل */
 function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<p class="muted">مفيش نقاط موقع لليوم ده.</p>';
-  const attLine=at?('<div class="t">دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':'')+'</div>'):'<p class="muted">'+((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده')+'.</p>';
-  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="t">'+kindAr(p.kind)+' · '+num(Math.round(p.dist||0))+' متر من المكتب · '+dsp(p.at)+'</div>'; }).join('')||'<div class="t">—</div>';
-  return '<div class="card"><button class="alt sm" onclick="go(\'staff\')">رجوع</button>'+
-    '<h3 style="margin:10px 0 4px">'+e(u.name||'')+'</h3>'+
-    '<div class="t">'+e(roleLabel(u))+' · '+(u.status==='approved'?'نشط':'موقوف')+' · '+(isOnline(u)?'متصل دلوقتي':'آخر ظهور: '+agoText(u.last_seen))+'</div>'+
-    attLine+
-    '<div style="margin-top:10px"><b>حركة اليوم</b>'+map+'</div>'+
-    '<div style="margin-top:8px"><b>آخر النقاط</b>'+trail+'</div>'+
-    '<div class="amrow" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+
-      '<button class="alt sm" onclick="staffRole('+u.id+')">تغيير الدور</button>'+
-      '<button class="'+(u.status==='approved'?'no':'ok')+' sm" onclick="staffSuspend('+u.id+',\''+(u.status==='approved'?'pending':'approved')+'\')">'+(u.status==='approved'?'إيقاف':'تفعيل')+'</button>'+
-    '</div></div>';
+  const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
+    :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
+  const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log"><span class="cdb-mut">'+dsp(p.at)+'</span> '+e(kindAr(p.kind))+' · '+num(Math.round(p.dist||0))+' متر من المكتب</div>'; }).join('')||'<div class="cdb-mut">مفيش نقاط</div>';
+  const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
+  const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
+  const act=hasTr?(on?'متصل دلوقتي':(u.last_seen?('آخر ظهور '+clockTime(u.last_seen)):'لسه ما دخلش')):'مفيش تطبيق متابعة';
+  const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' متر من المكتب'):'';
+  return CDB_STYLE
+   +'<div class="cdb-dwrap">'
+    +'<div class="card cdb-sec"><div class="cdb-dh">'
+      +'<span class="cdb-av lg">'+e(cdbInit(u.name))+'</span>'
+      +'<div class="cdb-dt"><b class="cdb-nm-big">'+e(u.name||'')+'</b><span class="cdb-prof">'+e(roleLabel(u))+'</span></div>'
+      +'<button class="cdb-ic edit" onclick="stfEditToggle()" aria-label="تعديل" title="تعديل">'+CDB_ICONS.edit+'</button>'
+    +'</div></div>'
+    +'<div class="cdb-btns">'
+      +(tel?'<a class="cdb-btn call" href="tel:+'+e(tel)+'">'+CDB_ICONS.call+'<span>اتصال</span></a>':'')
+      +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
+    +'</div>'
+    +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات الموظف</span><div class="cdb-rows">'
+      +staffRow('الحالة','<span class="cdb-bd cdb-bd-'+(u.status==='approved'?'s':'l')+'">'+(u.status==='approved'?'نشط':'موقوف')+'</span>')
+      +staffRow('الدور',e(roleLabel(u)))
+      +staffRow('التليفون',tel?('<span dir="ltr">'+e(cdbLocalPhone(u.phone))+'</span>'):'')
+      +staffRow('آخر نشاط',act)
+      +(dist?staffRow('المسافة عن المكتب',dist):'')
+    +'</div></div>'
+    +'<div class="card cdb-sec"><span class="cdb-sec-t">حضور اليوم</span>'
+      +'<div class="cdb-rows">'+staffRow('البصمة',e(attLine))+'</div>'
+      +'<div style="margin-top:8px"><b style="font-size:12.5px;color:var(--am-ink-2)">حركة اليوم</b>'+map+'</div>'
+      +'<div class="cdb-logs" style="margin-top:8px">'+trail+'</div>'
+    +'</div>'
+    +'<div class="card cdb-sec" id="stfEditCard" style="display:none"><span class="cdb-sec-t">تعديل الموظف</span>'
+      +'<div class="amrow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+        +'<button class="alt" style="flex:1;min-height:44px" onclick="staffRole('+u.id+')">تغيير الدور</button>'
+        +'<button class="'+(u.status==='approved'?'no':'ok')+'" style="flex:1;min-height:44px" onclick="staffSuspend('+u.id+',\''+(u.status==='approved'?'pending':'approved')+'\')">'+(u.status==='approved'?'إيقاف':'تفعيل')+'</button>'
+      +'</div></div>'
+    +'<button class="alt" style="width:100%;min-height:44px" onclick="go(\'staff\')">رجوع للموظفين</button>'
+   +'</div>';
 }
+function stfEditToggle(){ const e=document.getElementById('stfEditCard'); if(!e) return; e.style.display=(e.style.display==='none'?'block':'none'); if(e.style.display==='block'){ try{ e.scrollIntoView({block:'start'}); }catch(_){} } }
 function staffRole(id){
   const roles=[['admin','مدير'],['sales_manager','مدير مبيعات'],['sales','سيلز'],['accountant','محاسب'],['broker','بروكر'],['client','عميل']];
   amModal('<h3>تغيير الدور</h3><p>الدور الجديد للموظف ده.</p>'+
@@ -3508,6 +3549,8 @@ const CDB_STYLE='<style>'
  +'.cdb-log{padding:4px 0;border-bottom:1px dashed var(--am-line)}'
  +'.cdb-log:last-child{border-bottom:0}'
  +'.cdb-mini{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--am-muted);background:var(--am-surface-2);border:1px solid var(--am-line);border-radius:999px;padding:2px 8px}'
+ +'.cdb-c-sub{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--am-muted);margin-top:2px}'
+ +'.stf-c .cdb-dr{min-height:44px;padding:4px 0}' +'.stf-c .cdb-acts{margin-inline-start:8px}'
  +'.cdb-tw{overflow-x:auto;background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-radius)}'
  +'.cdb-tbl{width:100%;min-width:430px;border-collapse:collapse}'
  +'.cdb-tbl th{font-size:11.5px;color:var(--am-muted);text-align:right;padding:8px;border-bottom:1px solid var(--am-line);background:var(--am-surface-2);position:sticky;top:0}'
