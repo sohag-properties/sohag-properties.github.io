@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2215Z-stage-ui174">
+<meta name="aman-build" content="20261215T2225Z-stage-ui175">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1938,7 +1938,7 @@ function leadsByPage(r){
 }
 async function salesCardOpen(id){
   SC={loading:true,card:null,err:null}; pushView('salescard'); render();
-  try{ const r=await api('aman_crm_sales_card',{p_token:tok,p_user_id:id});
+  try{ const r=await api('aman_crm_sales_card_v2',{p_token:tok,p_user_id:id});
        SC={loading:false,card:((r&&r.cards)||[])[0]||null,err:null}; }
   catch(e){ SC={loading:false,card:null,err:e.message}; }
   render();
@@ -2464,7 +2464,7 @@ function hubCards(){
   return '<div class="hubgrid">'+home+out+'</div>';
 }
 let SHC=null, SHC_LOADING=false;
-async function loadSalesHub(){ try{ const r=await api('aman_crm_sales_card',{p_token:tok,p_user_id:null}); SHC=(r&&r.cards)||[]; }catch(e){ SHC=[]; } }
+async function loadSalesHub(){ try{ const r=await api('aman_crm_sales_card_v2',{p_token:tok,p_user_id:null}); SHC=(r&&r.cards)||[]; }catch(e){ SHC=[]; } }
 function salesHubBlock(){
   var rl=(D&&D.me&&D.me.role)||'';
   if(['admin','general_manager','sales_manager'].indexOf(rl)<0) return '';
