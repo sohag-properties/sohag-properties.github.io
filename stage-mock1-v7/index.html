@@ -3603,7 +3603,7 @@ const nzA = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,''
     function createPropertyCardHTML(item) {
       item = pubItem(item);
       const priceStr = Number(item.totalPrice || 0).toLocaleString('ar-EG');
-      const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
+      const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\nلينك الإعلان: ${location.origin + location.pathname.replace(/[^/]*$/, '') + '?ad=' + item.id}`);
 
       let extraSpecsHTML = '';
       if (oppActive(item)) {
