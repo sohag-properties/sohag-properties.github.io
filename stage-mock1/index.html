@@ -1,5 +1,24 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="410";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head>
+<script>
+/* عزل تخزين صفحة الستيدج (قرار المالك ١٥ ديسمبر): كل مفاتيحها ببادئة stg_
+   السبب: الستيدج واللايف على نفس النطاق، وأي مفتاح مشترك بيخلي داتا الستيدج تظهر على اللايف لدقيقتين. */
+(function(){
+  var P='stg_';
+  try{
+    var ls=window.localStorage, ss=window.sessionStorage;
+    [ls,ss].forEach(function(st){
+      if(!st||st.__stgWrapped) return;
+      var g=st.getItem.bind(st), s2=st.setItem.bind(st), r=st.removeItem.bind(st);
+      st.getItem=function(k){ return g(P+k); };
+      st.setItem=function(k,v){ return s2(P+k,v); };
+      st.removeItem=function(k){ return r(P+k); };
+      try{ Object.defineProperty(st,'__stgWrapped',{value:true}); }catch(e){ st.__stgWrapped=true; }
+    });
+  }catch(e){}
+})();
+</script>
+<script>var SOHAG_BUILD="410";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
