@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="417";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="418";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -2878,6 +2878,20 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     ];
 
     let properties = JSON.parse(localStorage.getItem('abuelhamd_properties') || 'null') || [];
+    /* v600 (١٦ ديسمبر): البانل بيضيف عرض أسهم كإعلان «فرصة» — نفس مسار حفظ الإعلانات الموجود */
+    window.__sohagAddOffer = function (rec) {
+      try {
+        properties.unshift(rec);
+        var ok = safeSaveStorage('abuelhamd_properties', properties);
+        try { updateStats(); } catch (e) {}
+        try { handleSearchFilter(); } catch (e) {}
+        return !!ok;
+      } catch (e) { return false; }
+    };
+    window.__sohagUploadPhoto = function (blob) { try { return uploadPhotoToCloud(blob); } catch (e) { return Promise.resolve(null); } };
+    window.__sohagPropsList = function () {
+      try { return properties.map(function (p) { return { id: p.id, title: p.title, category: p.category, subcategory: p.subcategory, location: p.location }; }); } catch (e) { return []; }
+    };
     window.__props = properties;
     window.__propsLoading = !localStorage.getItem('abuelhamd_properties');
     let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
@@ -7395,6 +7409,134 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     }catch(e){}
   }
   var n=0; var t=setInterval(function(){ n++; if(typeof window.premOpen==='function'){ clearInterval(t); boot(); } if(n>20) clearInterval(t); },500);
+})();
+</script>
+<button class="admin-only-btn" onclick="try{openOfferPanel()}catch(e){}" style="position:fixed;bottom:88px;left:12px;z-index:9990;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:14px;padding:10px 14px;font:900 13px Cairo,sans-serif;box-shadow:0 8px 20px -8px #000;cursor:pointer">👑 عرض أسهم</button>
+<script>/* v600 (١٦ ديسمبر): شاشة إدخال «عرض أسهم» في البانل — العرض هو نفسه إعلان قسم «فرصة».
+   الحقول: اسم الأصل، النوع (قسم/قسم فرعي)، الموقع، المساحة، سعر الأصل، سعر السهم كاش،
+   العائد المتوقع، مدة العائد بالأشهر، وصف، صور، لينك فيديو، ربط اختياري بإعلان، مدة الظهور.
+   الحفظ بيروح لمسار حفظ الإعلانات الموجود في التطبيق (__sohagAddOffer) — مفيش مسار كتابة جديد. */
+(function () {
+  'use strict';
+  if (window.__offerPanel) return; window.__offerPanel = 1;
+  var CATS = [['malls', 'مول تجاري'], ['lands', 'أرض'], ['apartments', 'وحدة سكنية'], ['compounds', 'وحدة كمبوند'], ['factories', 'مصنع/مخزن'], ['houses', 'منزل/فيلا']];
+  var imgs = [];
+  function el(id) { return document.getElementById(id); }
+  function val(id) { var e = el(id); return e ? (e.value || '').trim() : ''; }
+  function num(id) { var v = parseFloat(String(val(id)).replace(/[^\d.]/g, '')); return isFinite(v) ? v : 0; }
+
+  function subsFor(cat) {
+    var list = (window.__sohagPropsList ? window.__sohagPropsList() : []).filter(function (p) { return p.category === cat && p.subcategory; });
+    var seen = [], out = [];
+    list.forEach(function (p) { if (seen.indexOf(p.subcategory) < 0) { seen.push(p.subcategory); out.push(p.subcategory); } });
+    return out;
+  }
+  function fillSubs() {
+    var cat = val('ofCat'), sel = el('ofSub'); if (!sel) return;
+    var subs = subsFor(cat);
+    sel.innerHTML = subs.map(function (s) { return '<option value="' + s.replace(/"/g, '&quot;') + '">' + s + '</option>'; }).join('');
+  }
+  function fillLinks() {
+    var sel = el('ofLink'); if (!sel) return;
+    var list = window.__sohagPropsList ? window.__sohagPropsList() : [];
+    sel.innerHTML = '<option value="">— مفيش ربط —</option>' + list.map(function (p) {
+      return '<option value="' + p.id + '">' + (p.title || p.id) + (p.location ? ' — ' + p.location : '') + '</option>';
+    }).join('');
+  }
+  function renderImgs() {
+    var box = el('ofImgs'); if (!box) return;
+    box.innerHTML = imgs.length ? imgs.map(function (u, i) {
+      return '<div style="position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid #2a3b55"><img src="' + u + '" style="width:100%;height:100%;object-fit:cover"><button type="button" data-rm="' + i + '" style="position:absolute;top:2px;left:2px;background:#7a1f1f;color:#fff;border:0;border-radius:6px;width:18px;height:18px;font:900 11px Cairo,sans-serif;cursor:pointer">×</button></div>';
+    }).join('') : '<div style="font-size:11px;color:#93a7c2">لازم صورة واحدة على الأقل</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-rm]'), function (b) {
+      b.onclick = function () { imgs.splice(+b.getAttribute('data-rm'), 1); renderImgs(); };
+    });
+  }
+  function msg(t, bad) { var m = el('ofMsg'); if (m) { m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t || ''; } }
+
+  async function pickImages(inp) {
+    var files = inp.files ? Array.prototype.slice.call(inp.files) : [];
+    if (!files.length) return;
+    msg('بنرفع الصور…');
+    for (var i = 0; i < files.length; i++) {
+      try {
+        var url = window.__sohagUploadPhoto ? await window.__sohagUploadPhoto(files[i]) : null;
+        if (url) { imgs.push(url); renderImgs(); }
+      } catch (e) { }
+    }
+    msg(imgs.length ? ('اترفعت ' + imgs.length + ' صورة ✓') : 'الصور ما اترفعتش — جرّب تاني', !imgs.length);
+    inp.value = '';
+  }
+
+  window.openOfferPanel = function () {
+    var m = el('offerModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'offerModal';
+      m.className = 'fixed inset-0 z-[99998] hidden items-start justify-center bg-black/70 p-3 overflow-auto';
+      m.innerHTML = '<div style="max-width:560px;width:100%;margin:auto;background:#0b1626;border:1px solid #c9a24a55;border-radius:18px;padding:16px;direction:rtl;font-family:Cairo,sans-serif">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-weight:900;color:#e8c658;font-size:16px">👑 عرض أسهم جديد</div><button type="button" id="ofClose" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">إغلاق</button></div>'
+        + '<div style="font-size:11.5px;color:#93a7c2;line-height:1.7;margin-bottom:10px">العرض ده هيتحفظ كإعلان في قسم «فرصة» — يعني بيظهر في قسم فرصة وفي كارت «عروضي» عند المشتركين الذهبيين.</div>'
+        + '<div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">اسم الأصل</div><input id="ofTitle" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:8px">'
+        + '<div style="display:flex;gap:8px"><div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">النوع</div><select id="ofCat" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></select></div>'
+        + '<div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">القسم الفرعي</div><select id="ofSub" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></select></div></div>'
+        + '<div style="font-size:12px;color:#94a3b8;margin:8px 0 4px">الموقع / المجاورة</div><input id="ofLoc" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:8px">'
+        + '<div style="display:flex;gap:8px"><div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">المساحة (م²)</div><input id="ofArea" inputmode="decimal" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></div>'
+        + '<div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">سعر الأصل (جنيه)</div><input id="ofTotal" inputmode="decimal" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></div></div>'
+        + '<div style="display:flex;gap:8px"><div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">سعر السهم كاش (جنيه)</div><input id="ofShare" inputmode="decimal" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></div>'
+        + '<div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">العائد المتوقع (جنيه)</div><input id="ofReturn" inputmode="decimal" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></div>'
+        + '<div style="width:120px"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">مدة العائد (شهر)</div><input id="ofMonths" inputmode="numeric" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></div></div>'
+        + '<div style="font-size:12px;color:#94a3b8;margin:8px 0 4px">وصف العرض</div><textarea id="ofDesc" rows="3" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;resize:vertical"></textarea>'
+        + '<div style="font-size:12px;color:#94a3b8;margin:8px 0 4px">صور (لازم صورة واحدة على الأقل)</div><input type="file" id="ofImgsInput" accept="image/*" multiple style="width:100%;font-size:12px;color:#cbd5e1;margin-bottom:6px"><div id="ofImgs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>'
+        + '<div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">لينك فيديو (اختياري)</div><input id="ofVideo" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:8px">'
+        + '<div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">ربط بإعلان موجود (اختياري)</div><select id="ofLink" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:8px"></select>'
+        + '<div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">مدة الظهور (أيام)</div><input id="ofDays" inputmode="numeric" value="30" style="width:120px;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:10px">'
+        + '<button type="button" id="ofSave" style="width:100%;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:12px;font:900 15px Cairo,sans-serif;cursor:pointer">حفظ العرض ونشره في «فرصة»</button>'
+        + '<div id="ofMsg" style="min-height:18px;margin-top:8px;font-size:12.5px;text-align:center"></div>'
+        + '</div>';
+      document.body.appendChild(m);
+      el('ofCat').innerHTML = CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
+      el('ofCat').onchange = fillSubs;
+      el('ofClose').onclick = function () { m.classList.add('hidden'); m.classList.remove('flex'); };
+      el('ofImgsInput').onchange = function () { pickImages(this); };
+      el('ofSave').onclick = saveOffer;
+      fillSubs(); fillLinks(); renderImgs();
+    }
+    fillLinks(); fillSubs(); renderImgs();
+    m.classList.remove('hidden'); m.classList.add('flex');
+  };
+
+  function saveOffer() {
+    var title = val('ofTitle'), cat = val('ofCat'), sub = val('ofSub'), loc = val('ofLoc');
+    var area = num('ofArea'), total = num('ofTotal'), share = num('ofShare'), ret = num('ofReturn'), months = num('ofMonths');
+    var days = num('ofDays') || 30, desc = val('ofDesc');
+    if (title.length < 3) { msg('اكتب اسم الأصل', true); return; }
+    if (!cat || !sub) { msg('اختار النوع والقسم الفرعي', true); return; }
+    if (!loc) { msg('اكتب الموقع', true); return; }
+    if (!(area > 0)) { msg('اكتب المساحة', true); return; }
+    if (!(total > 0)) { msg('اكتب سعر الأصل', true); return; }
+    if (!(share > 0)) { msg('اكتب سعر السهم كاش', true); return; }
+    if (!(ret > 0)) { msg('اكتب العائد المتوقع', true); return; }
+    if (!(months > 0)) { msg('اكتب مدة العائد بالأشهر', true); return; }
+    if (!imgs.length) { msg('لازم صورة واحدة على الأقل', true); return; }
+    var now = Date.now();
+    var rec = {
+      id: 'prop-' + now,
+      title: title, category: cat, subcategory: sub, location: loc,
+      area: area, totalPrice: total,
+      notes: desc, images: imgs.slice(), videoUrl: val('ofVideo'),
+      opportunity: 'true', oppStartedAt: now, oppExpiresAt: now + days * 864e5,
+      offer: { sharePrice: share, expectedReturn: ret, returnMonths: months, desc: desc, linkedListingId: val('ofLink') },
+      createdAt: now
+    };
+    var ok = window.__sohagAddOffer ? window.__sohagAddOffer(rec) : false;
+    if (!ok) { msg('مش اتحفظ — جرّب تاني أو راجع السحابة', true); return; }
+    msg('اتحفظ العرض وظهر في قسم «فرصة» ✓');
+    imgs = [];
+    ['ofTitle', 'ofLoc', 'ofArea', 'ofTotal', 'ofShare', 'ofReturn', 'ofMonths', 'ofDesc', 'ofVideo'].forEach(function (id) { var e = el(id); if (e) e.value = ''; });
+    renderImgs();
+    setTimeout(function () { var m = el('offerModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }, 1400);
+  }
 })();
 </script>
 </body></html>
