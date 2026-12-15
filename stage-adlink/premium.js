@@ -3505,12 +3505,15 @@ draw(); } catch (e) { } };
     if (m % 12 === 0) { var y = m / 12; return ar(y) + (y === 1 ? ' سنة' : ' سنوات'); }
     return ar(m) + ' شهر';
   }
-  /* كارت العرض: كل الأرقام من prem_offers — مفيش أي رقم مكتوب في الكود */
+  /* كارت العرض: كل الأرقام من إعلان «فرصة» نفسه (opportunity + offer) — مفيش أي رقم في الكود */
   function offersHTML() {
     if (!OFFERS.length) return '';
     return OFFERS.map(function (o) {
       var type = o.asset_type ? '<span style="background:#122340;border:1px solid #2a3b55;color:#c9d6e6;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;flex:0 0 auto">' + esc(o.asset_type) + '</span>' : '';
       function row(l, v) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0"><span style="color:#93a7c2">' + l + '</span><span style="color:#fff;font-weight:900">' + v + '</span></div>'; }
+      var booked = !!o.booked;
+      var btn = '<button type="button" data-offer="' + esc(o.id) + '" class="pmOfferBtn" style="width:100%;margin-top:9px;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:11px;padding:10px;font:900 13px Cairo,sans-serif;cursor:pointer">' + (booked ? 'اتسجل طلبك ✓ — كلّم الإدارة' : 'احجز العرض') + '</button>';
+      var link = o.linked_listing ? '<div style="font-size:10.5px;color:#7c8ba1;margin-top:4px">مربوط بإعلان ' + esc(String(o.linked_listing)) + '</div>' : '';
       return '<div style="background:#0e1b2e;border:1px solid #c9a24a44;border-radius:14px;padding:12px;margin-top:8px">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-size:13.5px;font-weight:900;color:#fff">' + esc(o.asset_name || '') + '</div>' + type + '</div>'
         + '<div style="margin-top:7px;border-top:1px solid #22314a;padding-top:6px">'
@@ -3519,20 +3522,38 @@ draw(); } catch (e) { } };
         + row('مدة العائد', durAr(o.return_months))
         + '</div>'
         + (o.note ? '<div style="font-size:11px;color:#93a7c2;margin-top:6px;line-height:1.7">' + esc(o.note) + '</div>' : '')
-        + '<button type="button" onclick="try{pmOfferContact(' + o.id + ')}catch(e){}" style="width:100%;margin-top:9px;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:11px;padding:10px;font:900 13px Cairo,sans-serif;cursor:pointer">احجز العرض</button>'
+        + link + btn
         + '</div>';
     }).join('');
   }
-  window.pmOfferContact = function (id) {
-    var o = null;
-    for (var i = 0; i < OFFERS.length; i++) { if (String(OFFERS[i].id) === String(id)) o = OFFERS[i]; }
-    if (!o) return;
+  function offerById(id) {
+    for (var i = 0; i < OFFERS.length; i++) { if (String(OFFERS[i].id) === String(id)) return OFFERS[i]; }
+    return null;
+  }
+  function offerWa(o) {
     var t = 'استفسار عن عرض: ' + (o.asset_name || '') + (o.asset_type ? ' — ' + o.asset_type : '')
       + (o.share_price_egp != null ? '\nسعر السهم: ' + o.share_price_egp + ' جنيه' : '')
       + (o.expected_return_egp != null ? '\nالعائد المتوقع: ' + o.expected_return_egp + ' جنيه' : '')
       + (o.return_months ? '\nمدة العائد: ' + o.return_months + ' شهر' : '');
-    window.open('https://wa.me/201112303616?text=' + encodeURIComponent(t), '_blank');
+    try { window.open('https://wa.me/201112303616?text=' + encodeURIComponent(t), '_blank'); } catch (e) { }
+  }
+  /* الحجز بيتسجل في الداتا الأول، وبعدين واتساب — حتى لو العميل ما كمّلش على واتساب الطلب مسجّل */
+  window.pmOfferBook = function (btn) {
+    var id = btn && btn.getAttribute ? btn.getAttribute('data-offer') : btn;
+    var o = offerById(id);
+    if (!o) return;
+    if (o.booked) { offerWa(o); return; }
+    btn.disabled = true; btn.textContent = 'بنسجّل طلبك…';
+    rpc('prem_offer_book', { p_token: tok(), p_listing_id: String(o.id) })
+      .then(function () { o.booked = true; paint(); offerWa(o); })
+      .catch(function () { btn.disabled = false; btn.textContent = 'احجز العرض'; offerWa(o); });
   };
+  function bindOfferButtons() {
+    var bs = document.querySelectorAll('#pmProfBody .pmOfferBtn');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function (ev) { ev.preventDefault(); try { window.pmOfferBook(this); } catch (e) { } };
+    }
+  }
   function bigCard(key, title, sub, icon) {
     var c = cardVal(key), val = '—', unit = '', note = '';
     if (c) {
@@ -3594,6 +3615,7 @@ draw(); } catch (e) { } };
       + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>')
       + '</div>'
       + offersHTML();
+    try { bindOfferButtons(); } catch (eB) { }
     var sp = document.getElementById('pmSwPhone');
     if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
     var sn = document.getElementById('pmSwNotify');
