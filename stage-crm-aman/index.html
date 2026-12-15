@@ -618,7 +618,8 @@ body.dropopen #dropmenu{display:flex;flex-direction:column;gap:8px;max-height:76
 
 /* ===== كارت التذكير: خلفية مميزة ===== */
 .remcard{background:#fdf7ea;border:1.5px solid #ecdcb4}
-.remcard .remhsum{font-size:12px;color:#7a6231;flex:1 1 100%;margin-top:2px}
+.remcard .remhsum{font-size:12px;color:#7a6231;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.remcard>.foldh>b{flex:0 0 auto;min-width:0}
 .remcard:not(.closed) .remhsum{display:none}
 .card.remcard.closed{padding-block:12px}
 .card.remcard.closed>.foldh:first-child{margin:0;padding:0;border-bottom:0}
@@ -970,7 +971,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1640Z-stage-ui85">
+<meta name="aman-build" content="20261215T1650Z-stage-ui86">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
