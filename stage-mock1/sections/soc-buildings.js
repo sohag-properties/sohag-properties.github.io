@@ -49,9 +49,43 @@
     'مجاورة 36': { label: 'مجاورة 36', cad: null, unit: null, skip: 'مضلعات مجاورة ٣٦ في الكاد هي مضلعات مجاورة ٢٨ — مش بنحسب منها' }
   };
 
+  /* نتائج أوديت ١٥ ديسمبر ٢٠٢٦ على تصدير الداتابيز (٧٨٣ عمارة) مقابل مضلعات cl_all.
+     أرقام محسوبة مش تقديرية: بتتعرض على الكارت كمصدرها، ومفيش رقم مخترع. */
+  var AUDIT = {
+    'إسكان عمارات': 'أوديت ١٥ ديسمبر: ٢٧٠ عمارة، ٢٦٤ ليها مضلع، ٦٩ إحداثيها المخزّن مزحوم ٩٫٤–١٧٫١ م عن الكاد، ٦ بلا مضلع (٤٢، ٤٣، ٥٧، ١٩٨، ٢٦٩، ٢٧٠)',
+    'عمارات الشرطة': 'أوديت ١٥ ديسمبر: ١٦ عمارة، ١٦ ليها مضلع، كل الإحداثيات مطابقة',
+    'عمارات عثمان - الحي الأول': 'أوديت ١٥ ديسمبر: ١٣٧ عمارة، ١٣٧ ليها مضلع، كل الإحداثيات مطابقة',
+    'عماير عثمان (إسكان اجتماعي)': 'أوديت ١٥ ديسمبر: ٤٧ عمارة، ٤٧ ليها مضلع، كل الإحداثيات مطابقة',
+    'عماير عثمان': 'أوديت ١٥ ديسمبر: ٢٨ عمارة، ولا واحدة ليها مضلع في الكاد',
+    'منطقة 138 عمارة': 'أوديت ١٥ ديسمبر: ١٣٨ عمارة، ١٣٧ ليها مضلع، ناقص رقم ١١١',
+    'منطقة الـ 50 عمارة': 'أوديت ١٥ ديسمبر: ٥٠ عمارة، ٤٨ ليها مضلع، ناقص ٥٠ و٦٥',
+    'منطقة 41 عمارة': 'أوديت ١٥ ديسمبر: ٤١ عمارة، ٤٠ ليها مضلع، ناقص رقم ٢٤',
+    'عمارات القاهرة إسكان اجتماعي - الحي الأول': 'أوديت ١٥ ديسمبر: ٢١ عمارة، ولا واحدة ليها مضلع في الكاد',
+    'عماير الشريف': 'أوديت ١٥ ديسمبر: ٢٠ عمارة، ولا واحدة ليها مضلع في الكاد',
+    'عماير البندق': 'أوديت ١٥ ديسمبر: ٣ عمارات، ولا واحدة ليها مضلع في الكاد',
+    'عمارات البندق مجاورة 36': 'أوديت ١٥ ديسمبر: ١٢ عمارة، ولا واحدة ليها مضلع في الكاد'
+  };
+
   /* أسماء بديلة بتيجي من PM_VIEW_LABEL أو من العناوين المختصرة */
   var ALIAS = {};
   Object.keys(AREAS).forEach(function (k) { ALIAS[AREAS[k].label] = k; });
+
+  /* الكاد → إحداثيات (نفس تحويل premium.js v382 مع تصحيح الإزاحة) */
+  function spC(lat, lon) {
+    var K0 = 111320, cc = Math.cos(lat * Math.PI / 180);
+    return [-2.37 / K0, 8.25 / (K0 * cc)];
+  }
+  function cadToGeo(X, Y) {
+    var lo = CADK.A * X + CADK.B * Y + CADK.C, la = CADK.D * X + CADK.E * Y + CADK.F;
+    var s = spC(la, lo);
+    return [la + s[0], lo + s[1]];
+  }
+  function centroid(poly) {
+    var x = 0, y = 0, n = (poly || []).length - 1;
+    if (n < 1) return null;
+    for (var i = 0; i < n; i++) { x += poly[i][0]; y += poly[i][1]; }
+    return [x / n, y / n];
+  }
 
   function areaOfPoly(poly) {
     if (!poly || poly.length < 4) return 0;
@@ -79,7 +113,7 @@
     var out = {};
     Object.keys(AREAS).forEach(function (name) {
       var cfg = AREAS[name];
-      var rec = { nums: {}, stats: null, polys: 0, note: cfg.skip || null };
+      var rec = { nums: {}, geo: {}, stats: null, polys: 0, note: cfg.skip || null };
       if (cfg.cad && raw && raw[cfg.cad]) {
         var arr = raw[cfg.cad], areas = [];
         arr.forEach(function (e) {
@@ -87,7 +121,12 @@
           var a = areaOfPoly(e && e[1]);
           if (!num) return;
           rec.polys++;
-          if (a > 20 && a < 5000) { rec.nums[num] = Math.round(a); areas.push(a); }
+          if (a > 20 && a < 5000) {
+            rec.nums[num] = Math.round(a);
+            areas.push(a);
+            var c0 = centroid(e[1]);
+            if (c0) { var g0 = cadToGeo(c0[0], c0[1]); rec.geo[num] = [+g0[0].toFixed(6), +g0[1].toFixed(6)]; }
+          }
         });
         if (areas.length) {
           rec.stats = {
@@ -102,7 +141,7 @@
       if (!rec.stats && !cfg.skip) {
         var m = null;
         try { m = matchByPoints(cfg.cad || name); } catch (e) { m = null; }
-        if (m) { rec.nums = m.nums; rec.stats = m.stats; rec.matched = m.matched; rec.polys = m.matched || 0; rec.pts = m.total; rec.owners = m.owners; }
+        if (m) { rec.nums = m.nums; rec.geo = m.geo || {}; rec.stats = m.stats; rec.matched = m.matched; rec.polys = m.matched || 0; rec.pts = m.total; rec.owners = m.owners; }
       }
       out[name] = rec;
     });
@@ -166,7 +205,7 @@
   function matchByPoints(name) {
     var pts = (window.pmBldgPts && window.pmBldgPts[name]) || null;
     if (!pts || !pts.length) return null;
-    var polys = allPolygons(), nums = {}, areas = [], owners = {}, matched = 0;
+    var polys = allPolygons(), nums = {}, geo = {}, areas = [], owners = {}, matched = 0;
     pts.forEach(function (q) {
       var num = String(q && q[0] != null ? q[0] : '').trim();
       var la = +(q && q[1]), lo = +(q && q[2]);
@@ -182,11 +221,17 @@
       matched++;
       owners[hit.a] = (owners[hit.a] || 0) + 1;
       var a = areaOfPoly(hit.p);
-      if (a > 20 && a < 5000) { nums[num] = Math.round(a); areas.push(a); }
+      if (a > 20 && a < 5000) {
+        nums[num] = Math.round(a);
+        areas.push(a);
+        var c1 = centroid(hit.p);
+        if (c1) { var g1 = cadToGeo(c1[0], c1[1]); geo[num] = [+g1[0].toFixed(6), +g1[1].toFixed(6)]; }
+      }
     });
     if (!matched) return null;
     return {
       nums: nums,
+      geo: geo,
       stats: areas.length ? {
         polygons: areas.length,
         median: Math.round(median(areas)),
@@ -216,6 +261,8 @@
   var OWNER_AREA = { 'إسكان الشباب': 19847.386 };
 
   /* سطر الكارت: عدد + متوسط مساحة المبنى من الكاد + مساحة الوحدة لو مسجّلة */
+  function hasPolyCount(rec) { return (rec && (rec.polys || rec.matched)) || 0; }
+
   function cardLine(name) {
     var cfg = AREAS[name], rec = IDX[name];
     if (!cfg || !rec) return '';
@@ -223,6 +270,7 @@
     var bits = [];
     if (count) bits.push(count.toLocaleString('ar-EG') + ' عمارة');
     if (rec.stats) bits.push('متوسط مساحة المبنى من الكاد ' + rec.stats.median.toLocaleString('ar-EG') + ' م²');
+    if (hasPolyCount(rec)) bits.push(hasPolyCount(rec).toLocaleString('ar-EG') + ' عمارة ليها مضلع في الكاد');
     if (cfg.unit) bits.push('الوحدة ' + cfg.unit.toLocaleString('ar-EG') + ' م²');
     /* البادج تظهر بس لما مفيش مضلع ومفيش مساحة معروضة — مش لمجرد غياب stats */
     var hasPoly = (rec.polys || 0) > 0 || (rec.matched || 0) > 0;
@@ -232,6 +280,7 @@
       else bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
     }
     if (cfg.skip) bits.push(cfg.skip);
+    if (AUDIT[name]) bits.push(AUDIT[name]);
     return bits.join(' · ');
   }
 
@@ -337,7 +386,7 @@
       var num = numberNear(el);
       var val = num ? rec.nums[num] : null;
       var txt;
-      if (val) txt = val.toLocaleString('ar-EG') + ' م²';
+      if (val) txt = val.toLocaleString('ar-EG') + ' م² (من الكاد)';
       else if (AREAS[name].skip) txt = 'مش محسوبة — ' + AREAS[name].skip;
       else if (rowHasArea(el, t)) txt = '—'; /* الكارت بيوري مساحة أصلاً: ممنوع بادج يناقضها */
       else if (OWNER_AREA[name]) txt = 'المساحة من كاد المالك ' + OWNER_AREA[name].toLocaleString('ar-EG') + ' م²';
@@ -430,6 +479,23 @@
     },
     cardLine: function (name) { return cardLine(ALIAS[name] || name); },
     descCheck: descCheck,
+    /* سجل عمارة واحدة: المساحة والإحداثيات من الكاد مع مصدرها */
+    building: function (name, num) {
+      var rec = IDX[name] || IDX[ALIAS[name]];
+      if (!rec) return null;
+      var k = String(num);
+      var a = (rec.nums || {})[k] || null;
+      var g = (rec.geo || {})[k] || null;
+      return {
+        num: k, area: a, areaSrc: a ? 'cad' : null,
+        lat: g ? g[0] : null, lon: g ? g[1] : null, coordSrc: g ? 'cad' : null,
+        hasPolygon: !!a
+      };
+    },
+    geo: function (name, num) {
+      var rec = IDX[name] || IDX[ALIAS[name]];
+      return rec && rec.geo ? (rec.geo[String(num)] || null) : null;
+    },
     refresh: run
   };
 
