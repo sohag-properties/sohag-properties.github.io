@@ -1295,7 +1295,53 @@ function forsaNotifPreview(){
     +'<div class="fm">أمان · دلوقتي</div></div>'
     +'<div class="muted" style="margin-top:8px">بيتبعت أوتوماتيك لحظة حفظ الفرصة، لكل حساب مفعّل عنده جهاز مسجل. مفيش اختيار للجمهور ومفيش إرسال يدوي.</div></div>';
 }
-function isOnline(x){ try{ return !!(x&&typeof x==='object'&&x.online===true); }catch(e){ return false; } }
+/* الوجود: مصدر واحد لكل الشاشات ولكل الأدوار.
+   online = آخر نبضة من التطبيق المفتوح خلال نافذة السماحية، ومفيش خروج بعدها.
+   الحالة بتتحسب من الساعة المحلية كمان، فالشارة بتتقلب لوحدها لما النبض يقف. */
+const PRS_WIN_MS=120000;
+let PRS_LIVE={}, PRS_FETCH=0;
+function prsOf(u){
+  try{
+    if(!u||typeof u!=='object') return {online:false,last:0};
+    const live=(u.id!=null&&PRS_LIVE[u.id])?PRS_LIVE[u.id]:null;
+    const pr=(live&&live.presence)||u.presence||null;
+    const lp=pr&&pr.last_pulse?Date.parse(String(pr.last_pulse)):0;
+    const lv=pr&&pr.left_at?Date.parse(String(pr.left_at)):0;
+    const ls=(lp?0:(live&&live.last_seen?Date.parse(String(live.last_seen)):(u.last_seen?Date.parse(String(u.last_seen).replace(' ','T')):0)));
+    const online=!!lp && (Date.now()-lp)<PRS_WIN_MS && !(lv&&lv>=lp);
+    return {online:online,last:lp||ls||0};
+  }catch(e){ return {online:false,last:0}; }
+}
+function isOnline(x){ return prsOf(x).online; }
+function presenceChipHTML(u){
+  const st=stfPresence(u);
+  const on=st.k==='on';
+  return '<span class="stchip'+(on?'':' off')+'" data-prs="'+(u&&u.id!=null?u.id:'')+'" data-on="'+(on?'1':'0')+'">'+e(st.t)+'</span>';
+}
+function presencePaint(el,u){
+  const st=stfPresence(u), on=st.k==='on';
+  el.setAttribute('data-on',on?'1':'0');
+  if(el.textContent!==st.t) el.textContent=st.t;
+  el.className='stchip'+(on?'':' off');
+}
+function presenceTick(){
+  try{
+    document.querySelectorAll('[data-prs]').forEach(function(el){
+      const id=Number(el.getAttribute('data-prs'));
+      if(!id) return;
+      const u=PRS_LIVE[id]||(STAFF||[]).find(function(x){return x.id===id;})||((D&&D.users)||[]).find(function(x){return x.id===id;});
+      if(u) presencePaint(el,u);
+    });
+  }catch(e){}
+}
+async function presenceLive(){
+  if(!tok) return;
+  try{
+    const r=await api('aman_crm_presence_all',{p_token:tok});
+    (r||[]).forEach(function(x){ if(x&&x.id!=null) PRS_LIVE[x.id]=x; });
+    presenceTick();
+  }catch(e){}
+}
 let PRS=null,PRS_AT=0;
 function presencePulse(){
   try{ if(!tok) return; if(document.visibilityState!=='visible') return; if(Date.now()-PRS_AT<45000) return; PRS_AT=Date.now();
@@ -1402,19 +1448,19 @@ function stfLastPoint(p){
 function stfSeenText(ts){
   try{ if(!ts) return ''; const d=new Date(String(ts).replace(' ','T')); if(isNaN(d.getTime())) return '';
     const now=new Date(); const hm=stfTime(d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'));
-    if(d.toDateString()===now.toDateString()) return 'آخر ظهور '+hm;
+    if(d.toDateString()===now.toDateString()) return 'آخر ظهور النهاردة '+hm;
     const y=new Date(now.getTime()-86400000);
     if(d.toDateString()===y.toDateString()) return 'آخر ظهور أمس '+hm;
     return 'آخر ظهور '+stfDayLabel(ts)+' '+hm;
   }catch(e){ return ''; }
 }
 function stfPresence(u){
-  /* الوجود الحقيقي = نبضة التطبيق (online) — جلسة الويب لوحدها ما تعتبرش «متصل الآن» */
-  if(u&&u.online===true) return {k:'on',t:'متصل الآن'};
-  const ls=u&&u.last_seen?new Date(String(u.last_seen).replace(' ','T')).getTime():0;
-  if(!ls||isNaN(ls)) return {k:'none',t:'لسه ما دخلش'};
-  const t=stfSeenText(u.last_seen);
-  return {k:'off',t:t||('آخر ظهور '+clockTime(u.last_seen))};
+  /* الوجود الحقيقي = نبضة التطبيق مفتوح قدام الشخص — الويب والتطبيق زي بعض، وكل الأدوار زي بعض */
+  const p=prsOf(u);
+  if(p.online) return {k:'on',t:'متصل الآن'};
+  if(!p.last||isNaN(p.last)) return {k:'none',t:'لسه ما دخلش'};
+  const t=stfSeenText(new Date(p.last).toISOString());
+  return {k:'off',t:t||('آخر ظهور '+clockTime(p.last))};
 }
 function shiftStarted(){
   try{ const m=String(SHIFT||'10:00').match(/(\d{1,2}):(\d{2})/); if(!m) return true;
@@ -4258,15 +4304,15 @@ function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo
 function deptCard(icon,label,sub,onclick,uid){
   let chip='';
   let st=null;
-  if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?(stfSeenText(st.last_seen)||('آخر ظهور '+clockTime(st.last_seen))):'لسه ما دخلش')+'</small>'; } }
+  if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ chip=presenceChipHTML(st); } }
   if(uid!=null&&(!st||['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0)){
     const nm=String((st&&st.name)||label||'').trim();
     const av=(st&&st.photo)?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':personSvg(genderOf(nm));
     const on=st?isOnline(st):false, hasTr=st?(st.tracker!==false):false;
-    const statTxt=st?(hasTr?(on?'متصل':'غير متصل'):'مفيش تطبيق متابعة'):'';
-    const statCol=st?(hasTr?(on?'#1f9d5b':'#d64545'):'#9aa0a6'):'';
-    const last=st?(st.last_seen?(stfSeenText(st.last_seen)||('آخر ظهور '+clockTime(st.last_seen))):'لسه ما دخلش'):'';
-    const parts=[sub,statTxt,last].filter(function(t){return t;});
+    const prsTxt=st?stfPresence(st).t:'';
+    const statTxt=st?(hasTr?prsTxt:'مفيش تطبيق متابعة'):'';
+    const statCol=st?(hasTr?(on?'#1f9d5b':'#6b7280'):'#9aa0a6'):'';
+    const parts=[sub,statTxt].filter(function(t){return t;});
     const line=parts.map(function(t){ return (t===statTxt&&statTxt)?('<span style="color:'+statCol+';font-weight:800">'+e(t)+'</span>'):e(t); }).join(' · ');
     return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(line?'<span class="ln">'+line+'</span>':'')+'</span></button>';
   }
@@ -4320,7 +4366,10 @@ function gmDash(){
     return deptCard('brokers',b.name,num(x.deals||0)+' بيعة · '+cur(x.value||0),"go('brokers')",b.id);
   });
   const accs=byRole(['accountant']).map(function(u){ return deptCard('acc',u.name,'محاسب',"go('acc')",u.id); });
-  accs.push(deptCard('acc','مراجعة الحسابات',money('remaining')+' مستحق',"go('acc')"));
+  const accRem=(ut&&ut.remaining!=null)?Number(ut.remaining):(ACC?Number((accMoney()||{}).remaining||0):null);
+  const accSub=(accRem!=null?cur(accRem):'—')+' مستحق'
+    +(ut&&Number(ut.unlinked_sold||0)>0?' · '+num(ut.unlinked_sold)+' وحدة مبيعة مش مربوطة بالدفتر':'');
+  accs.push(deptCard('acc','مراجعة الحسابات',accSub,"go('acc')"));
   accs.push(deptCard('finance','المرتبات والخصومات','',"accGo('accpayroll')"));
   accs.push(deptCard('finance','التزامات علينا',money('payables_total'),"accGo('accpay')"));
   const cl=[
@@ -4690,7 +4739,7 @@ function notifsPage(r){
   return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
-      <div style="flex:1"><b>${e(fmtNums(ntxt(n.title)))}</b>${n.body?`<div class="bd">${e(fmtNums(ntxt(n.body)))}</div>`:''}
+      <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
       <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
       <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
@@ -4753,7 +4802,8 @@ function routeOpen(r){
     flash('الإشعار ده مش مربوط بشاشة في التطبيق — مفيش مصدر يتفتح',true);
   }catch(e){ flash('مش قادر أفتح القسم ده',true); }
 }
-function fmtNums(t){ try{ return String(t==null?'':t).replace(/(\d{4,})(?:\.(\d+))?/g,function(m,ip,dp){ const g=ip.replace(/\B(?=(\d{3})+(?!\d))/g,','); return dp? g+'.'+dp : g; }); }catch(e){ return t; } }
+/* fmtNums اتشالت: كانت بتحط فواصل على أي ٤ أرقام ورا بعض في نص حر، فتحوّل 01000299325 لـ01,000,299,325
+   وRMX3840 لـRMX3,840. الأرقام المالية بتتنسّق عند مصدرها (cur/num)، والمعرّفات ما بتتلمسش. */
 function ntChange(){
   const k=$('#ntk'); if(!k)return;
   const v=k.value, L=ctList(v), w=$('#ntpw');
@@ -5359,6 +5409,7 @@ async function pollTick(){ if(!tok)return;
     if(_el<0) _el=0; if(_el>30) _el=30;
     if(_el>0){ try{ await api('aman_crm_heartbeat',{p_token:tok,p_seconds:_el}); }catch(e){} }
   }
+  if(Date.now()-(PRS_FETCH||0)>=20000){ PRS_FETCH=Date.now(); presenceLive(); }
   const before=(NB&&NB.unread)||0;
   try{ const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
     if(nb.unread>before){
