@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1150Z-stage-ui72">
+<meta name="aman-build" content="20261215T1205Z-stage-ui73">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3637,14 +3637,9 @@ function cdbRowsMarkup(rows){
   if(CDB_LAYOUT==='b'){
     return '<div class="cdb-grid">'+rows.map(function(c){ return cdbCard(c); }).join('')+'</div>';
   }
+  /* ui73: مفيش مسار تاني بيرسم العملاء — الجدول اتشال، كل الصفحات بنفس الكارت */
   if(CDB_LAYOUT==='c'){
-    return '<div class="cdb-tw"><table class="cdb-tbl"><thead><tr><th>الاسم</th><th>مطلوب</th><th>الحالة</th><th>المسؤول</th></tr></thead><tbody>'
-      +rows.map(function(c){
-        const nm=String(c.name||'').trim(), req=String(c.request_note||'').trim();
-        return '<tr onclick="cdbEditOpen('+c.id+')"><td><b>'+(nm?e(nm):'بدون اسم')+'</b></td>'
-          +'<td class="cdb-td-req">'+(req?e(req):'<span class="cdb-mut">غير محدد</span>')+'</td>'
-          +'<td>'+cdbBadge(c)+'</td><td>'+(String(c.owner||'').trim()?e(c.owner):'<span class="cdb-mut">غير محدد</span>')+'</td></tr>';
-      }).join('')+'</tbody></table></div>';
+    return '<div class="cdb-grid">'+rows.map(function(c){ return cdbCard(c); }).join('')+'</div>';
   }
   return '<div class="cdb-list">'+rows.map(function(c){
     const nm=String(c.name||'').trim(), req=String(c.request_note||'').trim();
