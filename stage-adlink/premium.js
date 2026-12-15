@@ -426,10 +426,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     var S = 'text-align:center;font-size:12px;color:#cbd5e1;margin-top:4px';
     var CT = ';margin-top:58px;padding-top:52px;position:relative';
     shell('<div class="pmDC pmHero pmCard" style="' + C + CT + ';animation-delay:.02s"><div class="pmAur"></div><div class="pmSheen"></div><div style="' + MED + '"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div><div class="pmShimT" style="text-align:center;font-weight:900;font-size:19px">أهلاً ' + esc(me.display_name) + '</div><div style="text-align:center;margin-top:5px"><span class="pmPlan">' + esc(me.plan || 'عضوية ذهبية') + '</span></div><div style="margin-top:12px;color:#cbd5e1;font-size:11.5px;text-align:center;position:relative">المتبقي من اشتراكك</div><div id="left"></div><div style="margin-top:9px;font-size:11.5px;color:#94a3b8;text-align:center;position:relative">تاريخ الانتهاء: ' + new Date(end).toLocaleString('ar-EG') + '</div><div style="text-align:center;position:relative"><button onclick="premLogout()" style="' + B2 + ';margin-top:10px">تسجيل خروج</button></div></div>' +
+      (window.pmProfileCard?window.pmProfileCard():'') +
       '<div class="pmDC pmCard" onclick="premHome()" style="' + C + CT + ';animation-delay:.12s;cursor:pointer"><div class="pmSheen"></div><div style="' + MED + '"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div><div style="' + T + '">أقسام الخدمات الذهبية</div><div style="' + S + '">الأراضي والإسكان — نماذج العقود — طلب المعاينة</div><div style="text-align:center;color:#4ade80;font-weight:800;font-size:13.5px;margin-top:8px;position:relative">◀ اضغط للدخول</div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.2s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5"/></svg></div><div style="' + T + '">نماذج العقود</div><div style="' + S + '">جاهزة للطباعة</div><div id="tpls" style="font-size:13px;margin-top:8px;position:relative">...</div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.28s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></div><div style="' + T + '">طلب استشارة أو معاينة</div><div style="' + S + '">ابعت طلبك والإدارة ترد عليك</div><div style="margin-top:8px;position:relative"><select id="rk" style="' + I + '"><option value="consultation">استشارة</option><option value="inspection">معاينة</option></select><textarea id="rm" rows="4" placeholder="اكتب تفاصيل طلبك" style="' + I + '"></textarea><input id="rph" placeholder="رقم موبايل للتواصل (اختياري)" style="' + I + '"><button onclick="premReq()" style="' + B + ';width:100%">إرسال للإدارة</button><div id="premMsg" style="margin-top:8px;font-size:13px"></div></div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.36s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2-9h12l2 9v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg></div><div style="' + T + '">طلباتي ووارد الإدارة</div><div style="' + S + '">حالة طلباتك وردود الإدارة عليها</div><div id="mine" style="font-size:13px;margin-top:8px;position:relative">...</div></div>');
+    try{ if(window.pmProfileLoad) window.pmProfileLoad(); }catch(eP){}
     clearInterval(timer);
     function tick() { var s = Math.max(0, Math.floor((end - (Date.now() + offset)) / 1000)); var e = document.getElementById('left'); if (e) { var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; e.innerHTML = '<div class="pmTiles">' + [[d, 'يوم'], [h, 'ساعة'], [mi, 'دقيقة'], [se, 'ثانية']].map(function (p) { return '<div class="pmTile"><div class="pmTN">' + p[0] + '</div><div class="pmTL">' + p[1] + '</div></div>'; }).join('') + '</div>'; } if (s <= 0) out('انتهى اشتراكك'); }
     tick(); timer = setInterval(tick, 1000);
@@ -3426,4 +3428,241 @@ draw(); } catch (e) { } };
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
     else document.addEventListener('DOMContentLoaded', function () { mo.observe(document.body, { childList: true, subtree: true }); });
   } catch (e) { }
+})();
+
+/* ===== v600 (١٦ ديسمبر ٢٠٢٦ ١:٠٤ص): البروفايل الكامل جوه لوحة المشترك =====
+   نقل شاشة البروفايل اللي اتعملت ١٤ ديسمبر (stage-app/stage-profile) لجوه premium.js بتاع اللايف:
+   الصورة، رقم الموبايل وحالته، تعديل البيانات، العضوية والحالة والبداية والنهاية،
+   إظهار الموبايل، الإشعارات، كروت الدردشة الذهبية، أسهمي وعروضي.
+   كل البيانات من prem_profile_get / prem_profile_save — مفيش أي بيانات محلية. */
+(function () {
+  'use strict';
+  if (window.__pmProfV1) return; window.__pmProfV1 = 1;
+  var API = 'https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  function tok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
+  function rpc(fn, b) {
+    return fetch(API + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(b) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          if (!r.ok) { var m = ''; try { m = (JSON.parse(t) || {}).message || ''; } catch (e) { } throw new Error(m || 'تعذر الاتصال بالسيرفر'); }
+          return t ? JSON.parse(t) : null;
+        });
+      });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function tm(iso) { var d = new Date(iso), h = d.getHours(), ap = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12; return ar(h12) + ':' + ar(('0' + d.getMinutes()).slice(-2)) + ' ' + ap; }
+  function kindAr(k) { return ({ individual: 'فردية', gold: 'ذهبية', platinum: 'بلاتينيوم', vip: 'VIP', review: 'مراجعة' })[k] || 'ذهبية'; }
+  function dt(iso) { try { return new Date(iso).toLocaleDateString('ar-EG'); } catch (e) { return '—'; } }
+  var P = null;
+
+  var TILE = 'background:#0b1626;border:1px solid #22314a;border-radius:11px;padding:8px 9px';
+  var TL = 'color:#94a3b8;font-size:10.5px';
+  var TV = 'color:#fff;font-weight:900;font-size:12.5px;margin-top:2px';
+
+  window.pmProfileCard = function () {
+    if (!tok()) return '';
+    return '<div class="pmDC pmCard" id="pmProfCard" style="background:linear-gradient(165deg,#122340,#0b1626);border:1px solid #c9a24a55;border-radius:18px;padding:14px;margin-bottom:14px;position:relative">'
+      + '<div class="pmSheen"></div>'
+      + '<div id="pmProfBody" style="position:relative"><div style="text-align:center;color:#7c8ba1;font-size:12px;padding:6px">بيتحمّل…</div></div>'
+      + '</div>';
+  };
+
+  function togglesHTML() {
+    var on = '#6ee7a8', off = '#8fa3bd';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12.5px;color:#cbd5e1">'
+      + '<span>إظهار رقم الموبايل</span><span id="pmSwPhone" role="button" style="cursor:pointer;font-weight:900;color:' + (P.show_phone ? on : off) + '">' + (P.show_phone ? 'مفتوح' : 'مقفول') + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#cbd5e1">'
+      + '<span>الإشعارات</span><span id="pmSwNotify" role="button" style="cursor:pointer;font-weight:900;color:' + (P.notify_on ? on : off) + '">' + (P.notify_on ? 'مفتوح' : 'مقفول') + '</span></div>'
+      + '<div id="pmProfMsg" style="min-height:14px;font-size:11.5px;color:#6ee7a8;margin-top:4px"></div>';
+  }
+
+  function chatHTML() {
+    if (typeof window.goldChatOpen !== 'function') return '';
+    return '<div style="margin-top:10px;border-top:1px solid #22314a;padding-top:10px">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+      + '<div style="font-size:12.5px;font-weight:900;color:#fff">كروت الدردشة الذهبية <span id="pmGcBadge" style="display:none;background:#7a1f1f;color:#ffd9d9;border:1px solid #a33;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900"></span></div>'
+      + '<button type="button" id="pmGcOpen" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:10px;padding:6px 11px;font:900 12px Cairo,sans-serif;cursor:pointer">افتح الدردشة</button>'
+      + '</div>'
+      + '<div id="pmGcLast" style="font-size:11.5px;color:#7c8ba1;margin-top:5px">دردشة المشتركين الذهبيين — رسايل، بلاغ، وحجب</div>'
+      + '</div>';
+  }
+
+  function paint() {
+    var host = document.getElementById('pmProfBody'); if (!host || !P) return;
+    var ph = P.phone ? esc(P.phone) : 'مفيش رقم مسجّل';
+    var badge = P.phone ? (P.phone_confirmed
+      ? '<span style="background:#12301f;color:#6ee7a8;border:1px solid #1f5c3a;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">مؤكد</span>'
+      : '<span style="background:#3a2a10;color:#f0c46a;border:1px solid #6b5220;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">غير مؤكد</span>') : '';
+    var hidden = (P.phone && !P.show_phone) ? '<span style="background:#2a1f0a;color:#f0c46a;border:1px solid #6b5220;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">مخفي</span>' : '';
+    var ava = (P.photo_b64 || P.photo_url)
+      ? '<img src="' + esc(P.photo_b64 || P.photo_url) + '" style="width:100%;height:100%;object-fit:cover">'
+      : esc(String(P.display_name || '؟').trim().charAt(0));
+    host.innerHTML =
+      '<div style="display:flex;align-items:center;gap:11px">'
+      + '<div style="width:58px;height:58px;border-radius:50%;border:2.5px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;font-weight:900;color:#e8c658;font-size:20px">' + ava + '</div>'
+      + '<div style="flex:1;min-width:0">'
+      + '<div style="font-size:15px;font-weight:900;color:#fff">' + esc(P.display_name || '') + '</div>'
+      + '<div dir="ltr" style="font-size:12px;color:#94a3b8;margin-top:3px;text-align:right">' + ph + '</div>'
+      + '<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">' + badge + hidden + '</div>'
+      + '</div>'
+      + '<button type="button" onclick="try{pmProfEdit()}catch(e){}" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:10px;padding:8px 11px;font:900 12px Cairo,sans-serif;cursor:pointer;flex:0 0 auto">تعديل البيانات</button>'
+      + '</div>'
+      + (P.bio ? '<div style="margin-top:9px;font-size:12px;color:#cbd5e1;line-height:1.7">' + esc(P.bio) + '</div>' : '')
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px">'
+      + '<div style="' + TILE + '"><div style="' + TL + '">العضوية</div><div style="' + TV + '">' + esc(P.plan || kindAr(P.kind)) + '</div></div>'
+      + '<div style="' + TILE + '"><div style="' + TL + '">حالة الحساب</div><div style="' + TV + ';color:' + (P.status === 'active' ? '#6ee7a8' : '#f0c46a') + '">' + (P.status === 'active' ? 'ساري' : 'منتهي') + '</div></div>'
+      + '<div style="' + TILE + '"><div style="' + TL + '">البداية</div><div style="' + TV + '">' + dt(P.start_at) + '</div></div>'
+      + '<div style="' + TILE + '"><div style="' + TL + '">النهاية</div><div style="' + TV + '">' + dt(P.end_at) + '</div></div>'
+      + '</div>'
+      + togglesHTML()
+      + chatHTML()
+      + '<div style="margin-top:10px;display:flex;justify-content:space-between;font-size:12px;color:#8fa3bd"><span>أسهمي</span><span style="color:#f0c46a;font-weight:800">قريبًا</span></div>'
+      + '<div style="margin-top:5px;display:flex;justify-content:space-between;font-size:12px;color:#8fa3bd"><span>عروضي</span><span style="color:#f0c46a;font-weight:800">قريبًا</span></div>';
+    var sp = document.getElementById('pmSwPhone');
+    if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
+    var sn = document.getElementById('pmSwNotify');
+    if (sn) sn.onclick = function () { saveToggle(P.show_phone, !P.notify_on); };
+    var gb = document.getElementById('pmGcOpen');
+    if (gb) gb.onclick = function () { try { window.goldChatOpen(); } catch (e) { } };
+    if (typeof window.goldChatUnread === 'function') {
+      try {
+        window.goldChatUnread(function (n) {
+          var bd = document.getElementById('pmGcBadge'); if (!bd) return;
+          if (n > 0) { bd.textContent = ar(n); bd.style.display = 'inline-block'; } else { bd.style.display = 'none'; }
+        });
+      } catch (e) { }
+    }
+    if (typeof window.goldChatOpen === 'function') chatPreview();
+  }
+
+  function chatPreview() {
+    var box = document.getElementById('pmGcLast'); if (!box || !tok()) return;
+    rpc('prem_gold_list', { p_token: tok(), p_after: 0, p_limit: 3 }).then(function (j) {
+      var rows = (j && j.rows) || [];
+      if (!rows.length) { box.textContent = 'لسه مفيش رسايل في الدردشة الذهبية'; return; }
+      box.innerHTML = rows.slice(-3).map(function (r) {
+        return '<div style="background:#0e1a2b;border:1px solid #22314a;border-radius:10px;padding:6px 8px;margin-top:5px">'
+          + '<div style="font-size:10.5px;font-weight:900;color:' + (r.mine ? '#e8c658' : '#9fb3cc') + '">' + (r.mine ? 'أنا' : esc(r.name || 'مشترك')) + ' <span style="color:#6b7f99;font-weight:700">' + tm(r.at) + '</span></div>'
+          + '<div style="font-size:11.5px;line-height:1.6;margin-top:2px;color:#cbd5e1;white-space:pre-wrap;word-break:break-word">' + esc(r.body) + '</div></div>';
+      }).join('');
+    }).catch(function () { });
+  }
+
+  function saveToggle(a, b) {
+    rpc('prem_profile_save', { p_token: tok(), p_display_name: P.display_name, p_bio: P.bio || '', p_photo_b64: '', p_show_phone: a, p_notify_on: b, p_phone2: P.phone2 || '' })
+      .then(function (j) { P = j; paint(); flash('اتحفظ ✅'); })
+      .catch(function (e) { flash(e.message, true); });
+  }
+  function flash(t, bad) {
+    var m = document.getElementById('pmProfMsg'); if (!m) return;
+    m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t;
+    setTimeout(function () { if (m) m.textContent = ''; }, 2500);
+  }
+
+  window.pmProfileLoad = function () {
+    var host = document.getElementById('pmProfBody');
+    if (!host) return;
+    if (!tok()) { host.innerHTML = ''; return; }
+    rpc('prem_profile_get', { p_token: tok() }).then(function (j) { P = j; paint(); })
+      .catch(function (e) {
+        host.innerHTML = '<div style="text-align:center;color:#f0c46a;font-size:12px;padding:6px">تعذر تحميل البروفايل: ' + esc(e.message) + '</div>';
+      });
+  };
+
+  /* ===== شاشة تعديل البيانات ===== */
+  var pic = '';
+  window.pmProfEdit = function () {
+    if (!P) return;
+    var old = document.getElementById('pmProfEditOv'); if (old) old.remove();
+    pic = '';
+    var IN = 'width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:10px 12px;color:#fff;font:600 13.5px Cairo,sans-serif;margin-bottom:9px;outline:none';
+    var ov = document.createElement('div');
+    ov.id = 'pmProfEditOv';
+    ov.setAttribute('dir', 'rtl');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#08111d;overflow:auto;padding:16px 14px 26px;-webkit-overflow-scrolling:touch';
+    var ava0 = (P.photo_b64 || P.photo_url)
+      ? '<img id="pmEdAva" src="' + esc(P.photo_b64 || P.photo_url) + '" style="width:100%;height:100%;object-fit:cover">'
+      : '<span id="pmEdAva">' + esc(String(P.display_name || '؟').trim().charAt(0)) + '</span>';
+    ov.innerHTML =
+      '<div style="max-width:520px;margin:0 auto">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'
+      + '<div style="font-size:16px;font-weight:900;color:#e6c36a">تعديل بياناتي</div>'
+      + '<button type="button" id="pmEdClose" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12.5px Cairo,sans-serif;cursor:pointer">رجوع</button>'
+      + '</div>'
+      + '<div style="text-align:center;margin-bottom:14px">'
+      + '<div id="pmEdAvaBox" style="width:92px;height:92px;margin:0 auto;border-radius:50%;border:2.5px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:900;color:#e8c658;font-size:30px">' + ava0 + '</div>'
+      + '<div style="display:flex;gap:7px;justify-content:center;margin-top:10px">'
+      + '<label style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:7px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">صورة من الجهاز<input type="file" id="pmEdFile" accept="image/*" style="display:none"></label>'
+      + '<button type="button" id="pmEdCam" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:7px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">كاميرا</button>'
+      + '</div>'
+      + '<input type="file" id="pmEdFile2" accept="image/*" capture="user" style="display:none">'
+      + '</div>'
+      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">الاسم</div>'
+      + '<input id="pmEdName" maxlength="40" value="' + esc(P.display_name || '') + '" style="' + IN + '">'
+      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">نبذة عنك (اختياري — ١٦٠ حرف)</div>'
+      + '<textarea id="pmEdBio" maxlength="160" rows="3" style="' + IN + ';resize:vertical">' + esc(P.bio || '') + '</textarea>'
+      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">رقم موبايل إضافي (اختياري)</div>'
+      + '<input id="pmEdPhone2" inputmode="tel" value="' + esc(P.phone2 || '') + '" style="' + IN + '">'
+      + '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:10px 12px;margin:6px 0 10px">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#cbd5e1"><span>إظهار رقم الموبايل للمشتركين</span><span id="pmEdSwPhone" role="button" style="cursor:pointer;font-weight:900;color:' + (P.show_phone ? '#6ee7a8' : '#8fa3bd') + '">' + (P.show_phone ? 'مفتوح' : 'مقفول') + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#cbd5e1;margin-top:8px"><span>الإشعارات</span><span id="pmEdSwNotify" role="button" style="cursor:pointer;font-weight:900;color:' + (P.notify_on ? '#6ee7a8' : '#8fa3bd') + '">' + (P.notify_on ? 'مفتوح' : 'مقفول') + '</span></div>'
+      + '</div>'
+      + '<button type="button" id="pmEdSave" style="width:100%;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:12px;font:900 15px Cairo,sans-serif;cursor:pointer">حفظ البيانات</button>'
+      + '<div id="pmEdMsg" style="min-height:18px;margin-top:9px;font-size:13px;text-align:center"></div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    var st = { show: !!P.show_phone, notify: !!P.notify_on };
+    function setAva(url) {
+      var b = document.getElementById('pmEdAvaBox');
+      if (b) b.innerHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover">';
+    }
+    function wire(inp) {
+      if (!inp) return;
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var m = Math.min(im.width, im.height), S = 320, c = document.createElement('canvas');
+            c.width = S; c.height = S;
+            c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
+            pic = c.toDataURL('image/jpeg', 0.82); setAva(pic);
+          };
+          im.onerror = function () { msg('الصورة مش مقروءة — جرّب صورة تانية', true); };
+          im.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+      });
+    }
+    wire(document.getElementById('pmEdFile'));
+    wire(document.getElementById('pmEdFile2'));
+    document.getElementById('pmEdCam').onclick = function () { var f2 = document.getElementById('pmEdFile2'); if (f2) f2.click(); };
+    document.getElementById('pmEdClose').onclick = function () { ov.remove(); };
+    var sp = document.getElementById('pmEdSwPhone'), sn = document.getElementById('pmEdSwNotify');
+    sp.onclick = function () { st.show = !st.show; sp.textContent = st.show ? 'مفتوح' : 'مقفول'; sp.style.color = st.show ? '#6ee7a8' : '#8fa3bd'; };
+    sn.onclick = function () { st.notify = !st.notify; sn.textContent = st.notify ? 'مفتوح' : 'مقفول'; sn.style.color = st.notify ? '#6ee7a8' : '#8fa3bd'; };
+    function msg(t, bad) { var m = document.getElementById('pmEdMsg'); if (m) { m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t; } }
+    document.getElementById('pmEdSave').onclick = function () {
+      var btn = this; btn.disabled = true; btn.textContent = 'بيتحفظ…'; msg('');
+      rpc('prem_profile_save', {
+        p_token: tok(),
+        p_display_name: document.getElementById('pmEdName').value,
+        p_bio: document.getElementById('pmEdBio').value,
+        p_photo_b64: pic,
+        p_show_phone: st.show,
+        p_notify_on: st.notify,
+        p_phone2: document.getElementById('pmEdPhone2').value
+      }).then(function (j) {
+        P = j; pic = ''; ov.remove();
+        try { var h = document.querySelector('.pmShimT'); if (h && P.display_name) h.textContent = 'أهلاً ' + P.display_name; } catch (e) { }
+        paint(); flash('اتحفظ ✅');
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'حفظ البيانات';
+        msg(e.message || 'مش اتحفظ', true);
+      });
+    };
+  };
 })();
