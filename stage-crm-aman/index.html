@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1350Z-stage-ui122">
+<meta name="aman-build" content="20261215T1400Z-stage-ui123">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4309,7 +4309,7 @@ function clientsDbPage(r){
       +'<input type="file" id="impadm" accept=".xlsx,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/csv" style="display:none" onchange="clientsImport(null,this)">'
       +'</div>'
       +'<div class="muted" style="font-size:12px;margin:0 0 8px">الشيت لازم فيه «الاسم» و«التليفون»، وأعمدة «عنده» و«محتاج» و«الحالة» و«المهنة» و«واتساب» بتتقري لو موجودة. العملاء بيتسجلوا باسمك — وتقدر توزّعهم من تاب «توزيع على السيلز».</div>'):'')
-    +(canAll?'':('<div class="row" style="margin:0 0 8px"><button class="alt sm" style="min-height:44px;width:100%" onclick="clientsExportMine()">تنزيل شيتي ('+num(n0)+')</button></div>'))
+    +(canAll?'':('<div class="row" style="margin:0 0 8px"><button class="alt sm" style="min-height:44px;width:100%" onclick="clientsExportMine()">تنزيل شيتي ('+cdbEmpWord(n0)+')</button></div>'))
     +''  /* ui76: مفيش مبدّل شكل عرض — نموذج ٢ هو الوحيد */
     +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار: عارض للبيع · طلب العميل</div>'
     +cdbEditCard()
@@ -6648,6 +6648,7 @@ function cdbSheetRows(list){
   });
   return rows;
 }
+function cdbEmpWord(n){ n=Number(n)||0; if(n===1) return 'عميل واحد'; if(n===2) return 'عميلين'; if(n>=3&&n<=10) return num(n)+' عملاء'; return num(n)+' عميل'; }
 function cdbFileWord(n){ n=Number(n)||0; if(n===1) return 'ملف واحد'; if(n===2) return 'ملفين'; if(n>=3&&n<=10) return num(n)+' ملفات'; return num(n)+' ملف'; }
 function cdbSafeName(s){ return String(s||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim()||'سيلز'; }
 function cdbClientsOf(salesId){ return ((D&&D.clients)||[]).filter(function(c){ return String(c.owner_id)===String(salesId); }); }
@@ -6695,7 +6696,7 @@ function clientsSalesExportCard(){
     +(withC.length?('<button class="alt" style="min-height:44px;width:100%;margin-bottom:6px" onclick="clientsExportAllSales()">تنزيل الكل ('+cdbFileWord(withC.length)+')</button>'):'')
     +(sales.length?sales.map(function(u){
         var n=cnt(u);
-        return '<div class="nrow"><div style="flex:1"><b>'+e(u.name||'')+'</b><div class="t">'+(n?num(n)+' عميل':'مفيش عملاء')+'</div></div>'
+        return '<div class="nrow"><div style="flex:1"><b>'+e(u.name||'')+'</b><div class="t">'+(n?cdbEmpWord(n):'مفيش عملاء')+'</div></div>'
           +(n?('<button class="alt sm" onclick="clientsExportSales('+u.id+')">تنزيل</button>'):'')
           +'</div>';
       }).join(''):'<div class="muted">مفيش حسابات سيلز.</div>')
