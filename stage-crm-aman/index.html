@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1720Z-stage-ui155">
+<meta name="aman-build" content="20261215T1735Z-stage-ui156">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -6058,6 +6058,31 @@ function loadCard(){ return '<div class="sk"><div class="skc"><div class="skl s"
 /* ui150: الحارس القديم كان بيقلب كل رقم عربي لرقم لاتيني بره .dtl — بقى بيحترم أرقام المصدر.
    الأرقام اللي بتيجي من الداتابيز أو من كلام المدير تفضل زي ما هي، والأرقام اللاتينية (فلوس/تليفونات) زي ما هي كمان. */
 function startDigitsGuard(){ try{ window.__digGuard=1; }catch(e){} }
+/* ui156: تمريرة واحدة على النص المعروض تحوّل أي تاريخ/وقت لأرقام عربية — القيم الكمية (فلوس/عدادات/تليفونات) ما تتلمسش */
+function amLocalizeDates(root){
+  try{
+    const host=root||document.body; if(!host) return;
+    const MON='يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
+    const rxTime=/(\d{1,2}):(\d{2})\s*([صم])(?!\S)/g;
+    const rxISO=/(\d{4})-(\d{2})-(\d{2})/g;
+    const rxMon=new RegExp('(\\d{1,2})\\s+('+MON+')\\s+(\\d{4})','g');
+    const rxSlash=/(\d{1,2})\/(\d{1,2})\/(\d{4})/g;
+    const walk=document.createTreeWalker(host,NodeFilter.SHOW_TEXT,null);
+    const hits=[]; let n;
+    while((n=walk.nextNode())){
+      const v=n.nodeValue; if(!v||!/[0-9]/.test(v)) continue;
+      const pe=n.parentElement; if(!pe) continue;
+      if(pe.closest('input,textarea,script,style,select,[contenteditable="true"]')) continue;
+      let t=v;
+      t=t.replace(rxTime,function(m,h,mm){ return amFmtTime(h,mm); });
+      t=t.replace(rxISO,function(m,y,mo,d){ return amFmtDate(y,mo,d); });
+      t=t.replace(rxMon,function(m,d,mon,y){ return arD(String(Number(d))+' '+mon+' '+y); });
+      t=t.replace(rxSlash,function(m,d,mo,y){ const a=Number(d), b=Number(mo); if(b<1||b>12||a<1||a>31) return m; return amFmtDate(y,b,a); });
+      if(t!==v) hits.push([n,t]);
+    }
+    for(let i=0;i<hits.length;i++) hits[i][0].nodeValue=hits[i][1];
+  }catch(e){}
+}
 function enDigitsIn(root){ void root; }
 /* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
 let KFSTATE={};
@@ -6108,6 +6133,7 @@ function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
+  try{ amLocalizeDates(app); }catch(e){}
   if(view==='chat'){ try{ if(window.AmanChat&&AmanChat.attach) AmanChat.attach(tok); }catch(e){} try{ setTimeout(amChatIconFix,50); }catch(e){} }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
   try{ syncBell(); }catch(e){}
