@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0830Z-amanchat
+   BUILD: 20261215T0845Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0830Z-amanchat';
+  var BUILD = '20261215T0845Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -277,9 +277,9 @@
     if (S.conv && S.conv.grp) sub = 'الفريق كله';
     else {
       var pr = S.pres || {};
-      sub = pr.state === 'online' ? 'متصل الآن'
+      sub = pr.state === 'online' ? esc('متصل الآن')
           : pr.state === 'offline' ? 'آخر ظهور ' + fmtWhen(pr.last_at)
-          : roleLabelOf(d.peer || peerOf(S.conv && S.conv.with));
+          : esc(roleLabelOf(d.peer || peerOf(S.conv && S.conv.with)));
     }
     var out = '', lastDay = '', lastFrom = null, lastAt = 0;
     for (var i = 0; i < msgs.length; i++) {
@@ -287,7 +287,7 @@
       var at = new Date(m.created_at).getTime();
       var dayKey = new Date(m.created_at).toDateString();
       if (dayKey !== lastDay) {
-        out += '<div class="tday">' + esc(dayLabel(m.created_at)) + '</div>';
+        out += '<div class="tday">' + dayLabel(m.created_at) + '</div>';
         lastDay = dayKey; lastFrom = null;
       }
       var cont = (lastFrom === m.from_user) && (at - lastAt < 5 * 60000);
@@ -307,7 +307,7 @@
     return '<div class="ac-card ac-thread"><div class="tchat' + side + '">' +
       '<div class="tchat-hd"><button class="tchat-back" data-act="back" aria-label="رجوع">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' +
-      '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + esc(String(sub).replace(/<[^>]*>/g, '')) + '</span></div>' +
+      '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + String(sub) + '</span></div>' +
       '<span class="tchat-av">' + esc(initial(nm)) + '</span></div>' +
       '<div class="tchat-body" id="ac-msgs">' + out + '</div>' +
       '<div class="tchat-in"><button class="tchat-send" id="ac-send" data-act="send" aria-label="إرسال" disabled>' +
