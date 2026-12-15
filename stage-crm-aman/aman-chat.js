@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0800Z-amanchat
+   BUILD: 20261215T0815Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0800Z-amanchat';
+  var BUILD = '20261215T0815Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -27,18 +27,21 @@
   }
   function bdi(v, dir) { return '<bdi dir="' + (dir || 'ltr') + '" class="ac-num">' + esc(v) + '</bdi>'; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* أرقام عربية زي باقي التطبيق (arD) */
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  function arD(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (c) { return ARD.charAt(+c); }); }
   function fmtTime(iso) {
     if (!iso) return '';
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
     var h = d.getHours(), p = h < 12 ? 'ص' : 'م', h12 = h % 12; if (h12 === 0) h12 = 12;
-    return bdi(h12 + ':' + pad(d.getMinutes())) + ' ' + p;
+    return bdi(arD(h12 + ':' + pad(d.getMinutes()))) + ' ' + p;
   }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   var AM_MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtWhen(iso) {
     if (!iso) return '';
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
-    return bdi(d.getDate()) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(d.getFullYear()) + ' · ' + fmtTime(iso);
+    return bdi(arD(d.getDate())) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(arD(d.getFullYear())) + ' · ' + fmtTime(iso);
   }
   function initial(name) { var s = String(name || '').trim(); return s ? s.charAt(0) : '؟'; }
 
@@ -202,7 +205,7 @@
       '<span class="ac-main"><span class="ac-nm">' + esc(o.title) + '</span>' +
       '<span class="ac-sub">' + esc(o.sub || '') + '</span></span>' +
       '<span class="ac-meta">' + (o.at ? '<span class="ac-time">' + fmtWhen(o.at) + '</span>' : '') +
-      (unread ? '<span class="ac-nb">' + (unread > 99 ? '99+' : bdi(unread)) + '</span>' : '') + '</span>' +
+      (unread ? '<span class="ac-nb">' + (unread > 99 ? '٩٩+' : bdi(arD(unread))) + '</span>' : '') + '</span>' +
       '</button>';
   }
 
@@ -317,7 +320,7 @@
     var now = new Date(), y = new Date(now.getTime() - 86400000);
     if (sameDay(d, now)) return 'النهاردة';
     if (sameDay(d, y)) return 'إمبارح';
-    return bdi(d.getDate()) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(d.getFullYear());
+    return bdi(arD(d.getDate())) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(arD(d.getFullYear()));
   }
 
   function headerHtml() {
