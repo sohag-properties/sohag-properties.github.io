@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0640Z-amanchat
+   BUILD: 20261215T0655Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0640Z-amanchat';
+  var BUILD = '20261215T0655Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -34,13 +34,11 @@
     return bdi(h12 + ':' + pad(d.getMinutes())) + ' ' + p;
   }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  var AM_MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtWhen(iso) {
     if (!iso) return '';
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
-    var now = new Date(), y = new Date(now.getTime() - 86400000);
-    if (sameDay(d, now)) return fmtTime(iso);
-    if (sameDay(d, y)) return 'إمبارح ' + fmtTime(iso);
-    return bdi(pad(d.getDate()) + '/' + pad(d.getMonth() + 1)) + ' ' + fmtTime(iso);
+    return bdi(d.getDate()) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(d.getFullYear()) + ' · ' + fmtTime(iso);
   }
   function initial(name) { var s = String(name || '').trim(); return s ? s.charAt(0) : '؟'; }
 
@@ -134,8 +132,8 @@
     '.tchat.side-right .trow.them .tbub{border-radius:16px 16px 4px 16px}',
     '.tchat.side-right .trow.me .tbub::after{inset-inline-end:auto;inset-inline-start:-5px;border-inline-end-color:transparent;border-inline-start-color:var(--tb-me-bg);border-top-color:var(--tb-me-bg)}',
     '.tchat.side-right .trow.them .tbub::after{inset-inline-start:auto;inset-inline-end:-5px;border-inline-start-color:transparent;border-inline-end-color:var(--tb-them-bg);border-top-color:var(--tb-them-bg)}',
-    'body.dark .tchat{--tb-them-bg:#1b2340;--tb-them-ink:#e9ecf7;--tb-me-bg:#243063;--tb-me-ink:#eef1fb;--tb-meta-me:#b9c3ee;--tb-meta-them:#9aa3bf;--tch-bar:#141b36;--tch-line:#27304f;--tch-f-bg:#1b2340;--tch-f-ink:#eef1fb;--tday-bg:rgba(255,255,255,.07);--tday-ink:#9aa3bf;--tch-sub:#8fe0b4}',
-    'body.dark{--am-chat-bg:#0e1533}',
+    'body.dark .tchat{--tb-them-bg:#232e57;--tb-them-ink:#e9ecf7;--tb-me-bg:#243063;--tb-me-ink:#eef1fb;--tb-meta-me:#b9c3ee;--tb-meta-them:#9aa3bf;--tch-bar:#141b36;--tch-line:#27304f;--tch-f-bg:#1b2340;--tch-f-ink:#eef1fb;--tday-bg:rgba(255,255,255,.07);--tday-ink:#9aa3bf;--tch-sub:#8fe0b4}',
+    'body.dark{--am-chat-bg:#070c1c}',
     'body.dark .tchat-t span{color:#8fe0b4}',
     '.ac-in{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--ac-line);background:var(--ac-sur)}',
     '.ac-in input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--ac-line);background:var(--am-surface-2,#f4f5f9);color:var(--ac-ink);font-family:inherit;font-size:14px;padding:0 14px}',
@@ -304,8 +302,7 @@
     var now = new Date(), y = new Date(now.getTime() - 86400000);
     if (sameDay(d, now)) return 'النهاردة';
     if (sameDay(d, y)) return 'إمبارح';
-    var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return bdi(d.getDate()) + ' ' + months[d.getMonth()];
+    return bdi(d.getDate()) + ' ' + AM_MON[d.getMonth()] + ' ' + bdi(d.getFullYear());
   }
 
   function headerHtml() {
