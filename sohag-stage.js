@@ -105,7 +105,7 @@
   }
   function home() {
     st.view = 'home';
-    var chips = TYPES.map(function (t) {
+    var chips = '<button type="button" class="am-chip' + (st.type ? '' : ' on') + '" onclick="sohagSetType(\'\')">الكل</button>' + TYPES.map(function (t) {
       var on = st.type === t;
       return '<button type="button" class="am-chip' + (on ? ' on' : '') + '" onclick="sohagSetType(\'' + t + '\')">' + t + '</button>';
     }).join('');
