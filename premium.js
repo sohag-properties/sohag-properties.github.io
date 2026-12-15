@@ -3360,7 +3360,7 @@ draw(); } catch (e) { } };
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=491 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
+   المصدر الوحيد: desc-geom.json?v=492 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
@@ -3394,7 +3394,7 @@ draw(); } catch (e) { } };
   }
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=491').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=492').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
