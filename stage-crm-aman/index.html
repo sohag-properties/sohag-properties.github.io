@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1850Z-stage-ui159">
+<meta name="aman-build" content="20261215T1855Z-stage-ui160">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3115,7 +3115,7 @@ function attBoardPage(filtered=false){
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
    ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'ما ضغطش حضور'}</span></div>
-     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">ما ضغطش حضور · دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:'<div class="muted">ما ضغطش حضور</div>'))}
+     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:''))}
      <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
      <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
