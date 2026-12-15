@@ -76,16 +76,29 @@ body.dark .nfb-h b{color:var(--gold2)}
 .nrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .t{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .bd{font-size:13px;color:var(--mut);margin-top:2px;line-height:19px;overflow:visible;display:block;padding-bottom:2px}
-/* ===== صفوف الإشعارات (ui145): ارتفاع ثابت + عدّاد في سطر مستقل + مساحة لمس ٤٤ ===== */
+/* ===== الإشعارات (ui146): تجميع بالأيام + شرائح فلتر + إيقاع صف ٨٨ ===== */
+.nrowN{height:88px;padding:5px 0;align-items:flex-start;overflow:hidden}
+.nrowN.exp{height:auto;overflow:visible}
+.nrowN .nm{flex:1;min-width:0}
 .nrowN .dot{background:var(--am-warn)}
 .nrowN.read .dot{background:var(--am-muted)}
-.nrowN .nm{flex:1;min-width:0}
+.nrowN.unread{background:var(--am-primary-soft)}
 .nrowN .nti{display:block;font-size:14px;font-weight:700;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nrowN .nmt{font-size:12px;color:var(--mut);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nrowN .ncnt{font-size:12px;color:var(--mut);line-height:18px;min-height:18px;white-space:nowrap;overflow:visible}
+.nrowN .nmt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);line-height:18px;min-width:0}
+.nrowN .nwhen{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrowN .nbadge{flex:0 0 auto;font-size:11px;line-height:16px;padding:0 6px;border-radius:999px;background:var(--am-surface-2);border:1px solid var(--am-line);color:var(--am-muted);white-space:nowrap}
+.nrowN .nchev{flex:0 0 auto;color:var(--am-muted);display:inline-flex;align-items:center}
 .nrowN .nbd{font-size:13px;color:var(--mut);line-height:19px;height:38px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nrow.nrowN .nndel{width:44px;height:44px;border-radius:12px}
-button.ndelall{background:var(--am-danger-bg);color:var(--am-danger-ink);border:1.5px solid var(--am-danger-line);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.nrowN.exp .nbd{height:auto;display:block;-webkit-line-clamp:unset;overflow:visible}
+.nrow.nrowN .nndel{width:44px;height:44px;border-radius:12px;color:var(--am-muted);align-self:flex-start}
+.nrow.nrowN .nndel:active{background:var(--am-danger-bg);color:var(--am-danger-ink)}
+.ndh{position:sticky;top:var(--hh,56px);z-index:2;background:var(--card);padding:7px 0 5px;font-size:12px;font-weight:800;color:var(--am-muted)}
+.nchips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.nmore{background:transparent;border:0;border-radius:9px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;padding:0}
+.nmore:active{background:var(--am-surface-2)}
+.nmenu{position:absolute;top:46px;inset-inline-end:0;z-index:6;background:var(--card);border:1px solid var(--am-line);border-radius:12px;box-shadow:var(--sh2);padding:6px;min-width:196px}
+.nmenu button{display:block;width:100%;text-align:start;background:transparent;border:0;border-radius:8px;padding:10px 12px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+.nmenu button.ndanger{color:var(--am-danger-ink);background:var(--am-danger-bg)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
 .tw table{min-width:520px}
 #ucalc,#ucalc b,#ucalc span{color:var(--ink)}
@@ -123,6 +136,7 @@ body.dark tr:nth-child(even) td{background:rgba(255,255,255,.03)}
 body.dark .nrow{border-bottom-color:var(--line)}
 body.dark .nrow.read .dot{background:#3a4364}
 body.dark .nrowN.read .dot{background:var(--am-muted)}
+body.dark .nrowN.unread{background:var(--am-primary-soft)}
 body.dark .demo{background:#3a2c05;color:#ffdf8a}
 body.dark .foot{background:#0d1533;color:#c3cae2}
 body.dark .foot a,body.dark .foot b{color:#eef1fb}
@@ -1002,7 +1016,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1430Z-stage-ui145">
+<meta name="aman-build" content="20261215T1445Z-stage-ui146">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1067,7 +1081,7 @@ function IC(n,s){ return '<svg class="am-ic" width="'+s+'" height="'+s+'" viewBo
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
 let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null, SHIFT=null, ATTMAP=null;
-let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, BRDEL=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false, NBALL=false;
+let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, BRDEL=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false, NB_SHOW=20, NB_FILTER='all', NB_OPEN=0;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5298,23 +5312,61 @@ function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g
     if(/أمان|أندرويد|Android|تطبيق/i.test(head)) v=head.replace(/[·\s]+$/,'');
     else v=head+m[1]+'جهاز أندرويد'; }
   return v; }
-function notifsPage(r){
-  const items=(NB&&NB.items)||[];
-  const cap=15, shown=(NBALL?items:items.slice(0,cap));
-  const more=(items.length>cap&&!NBALL);
-  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="ndelall" onclick="notifDelAll()">${IC('delete',14)}حذف الكل</button>`:''}</span></div>
-    ${shown.map(n=>`<div class="nrow nrowN ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
+function notifDayKey(v){
+  if(!v) return '';
+  var t=String(v).replace(' ','T'), d=new Date(t);
+  if(isNaN(d)){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v)); return m?m[1]+'-'+m[2]+'-'+m[3]:''; }
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function notifDayLabel(k){
+  if(!k) return '';
+  var kd=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  var t=new Date();
+  if(k===kd(t)) return 'اليوم';
+  if(k===kd(new Date(t.getTime()-86400000))) return 'أمس';
+  return arD(dSh(k));
+}
+function notifRow(n){
+  const exp=(NB_OPEN===n.id);
+  const meta=(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?('من '+e(n.from_name)+' · '):'';
+  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
       <span class="dot"></span>
-      <div class="nm"><span class="nti">${eD(ntxt(n.title))}</span>
-      <div class="nmt">${(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}</div>
-      <div class="ncnt">${n.total_targets>1?`شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi>`:''}</div>
+      <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
+      <div class="nmt"><span class="nwhen">${meta}${dsp(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
       <div class="nbd">${n.body?eD(ntxt(n.body)):''}</div></div>
-      <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
-    </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
-    ${more?`<button class="alt" style="margin-top:10px;width:100%" onclick="notifShowAll()">عرض كل الإشعارات (<bdi class="dtl">${arD(num(items.length))}</bdi>)</button>`:''}
+      <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
+    </div>`;
+}
+function notifsPage(r){
+  const all=(NB&&NB.items)||[];
+  const unread=all.filter(n=>!n.is_read).length;
+  const items=(NB_FILTER==='unread'?all.filter(n=>!n.is_read):all);
+  const shown=items.slice(0,NB_SHOW);
+  const groups=[], idx={};
+  shown.forEach(function(n){ const k=notifDayKey(n.created_at); if(!(k in idx)){ idx[k]=groups.length; groups.push({k:k,rows:[]}); } groups[idx[k]].rows.push(n); });
+  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b>الإشعارات</b>
+      <span style="position:relative">
+        <button class="nmore" aria-label="خيارات" aria-haspopup="true" onclick="notifMenu(event)">${IC('menu',18)}</button>
+        <div class="nmenu" id="nmenu" hidden>
+          ${unread?`<button onclick="notifMenuClose();notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}
+          ${all.length?`<button class="ndanger" onclick="notifMenuClose();notifDelAll()">حذف كل الإشعارات</button>`:''}
+        </div>
+      </span></div>
+    <div class="nchips">
+      <button type="button" class="fchip${NB_FILTER==='all'?' on':''}" aria-pressed="${NB_FILTER==='all'?'true':'false'}" onclick="notifFilter('all')">الكل</button>
+      <button type="button" class="fchip${NB_FILTER==='unread'?' on':''}" aria-pressed="${NB_FILTER==='unread'?'true':'false'}" onclick="notifFilter('unread')">غير مقروء (<bdi class="dtl">${arD(num(unread))}</bdi>)</button>
+    </div>
+    ${groups.map(g=>`<div class="ndh">${notifDayLabel(g.k)}</div>${g.rows.map(notifRow).join('')}`).join('')||`<p class="muted">${NB_FILTER==='unread'?'مفيش إشعارات غير مقروءة':'مفيش إشعارات لسه'}</p>`}
+    ${items.length>NB_SHOW?`<button class="alt" style="width:100%;min-height:44px;margin-top:8px" onclick="notifMore()">عرض المزيد (<bdi class="dtl">${arD(num(items.length-NB_SHOW))}</bdi>)</button>`:''}
   </div>`;
 }
-function notifShowAll(){ NBALL=true; render(); }
+function notifFilter(f){ NB_FILTER=f; NB_SHOW=20; NB_OPEN=0; render(); }
+function notifMore(){ NB_SHOW+=20; render(); }
+function notifTap(id,route){ if(!route){ NB_OPEN=(NB_OPEN===id?0:id); render(); return; } markNotif(id); setTimeout(function(){ routeOpen(route); },350); }
+function notifMenu(e){ if(e){ e.stopPropagation(); } var m=document.getElementById('nmenu'); if(!m) return; var open=!m.hidden; m.hidden=open; if(!open){ setTimeout(function(){ document.addEventListener('click',notifMenuAway,{once:true}); },0); } }
+function notifMenuAway(){ var m=document.getElementById('nmenu'); if(m) m.hidden=true; }
+function notifMenuClose(){ var m=document.getElementById('nmenu'); if(m) m.hidden=true; }
 function notifSendPage(r){
  const canSend=(r==='admin'||r==='general_manager');
  if(!canSend) return '<div class="card"><b>مش مسموح</b><div class="muted">إرسال الإشعارات للإدارة والمبيعات بس.</div></div>';
@@ -6077,6 +6129,7 @@ function inPlaceTick(){
 }
 function syncNotifRows(){
   try{
+    if(NB_FILTER!=='all'){ render(); return; }
     let list=document.querySelector('main .card .nrow');
     list=list?list.parentElement:null;
     if(!list){ render(); return; }
@@ -6084,13 +6137,15 @@ function syncNotifRows(){
     const fresh=((NB&&NB.items)||[]).filter(n=>!have.has(String(n.id)));
     fresh.reverse().forEach(function(n){
       const d=document.createElement('div');
-      d.className='nrow nrowN'+(n.is_read?' read':'');
+      d.className='nrow nrowN '+(n.is_read?'read':'unread');
       d.setAttribute('data-nid',n.id);
-      d.setAttribute('onclick',"notifOpen("+n.id+",'"+String(n.route||'').replace(/'/g,'')+"')");
-      d.innerHTML='<span class="dot"></span><div class="nm"><span class="nti">'+eD(ntxt(n.title))+'</span>'+
-        '<div class="nmt">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div>'+
-        '<div class="ncnt">'+(n.total_targets>1?'شافها <bdi class="dtl">'+arD(num(n.readers))+'</bdi> من <bdi class="dtl">'+arD(num(n.total_targets))+'</bdi>':'')+'</div>'+
-        '<div class="nbd">'+(n.body?eD(ntxt(n.body)):'')+'</div></div>';
+      if(n.route) d.setAttribute('onclick',"notifTap("+n.id+",'"+String(n.route).replace(/'/g,'')+"')");
+      d.innerHTML='<span class="dot"></span><div class="nm"><div class="nti">'+eD(ntxt(n.title))+'</div>'+
+        '<div class="nmt"><span class="nwhen">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</span>'+
+        (n.total_targets>1?'<span class="nbadge">شافها <bdi class="dtl">'+arD(num(n.readers))+'</bdi> من <bdi class="dtl">'+arD(num(n.total_targets))+'</bdi></span>':'')+
+        (n.route?'<span class="nchev">'+IC('chevron-left',14)+'</span>':'')+'</div>'+
+        '<div class="nbd">'+(n.body?eD(ntxt(n.body)):'')+'</div></div>'+
+        '<button class="nndel" aria-label="حذف الإشعار" onclick="event.stopPropagation();notifDelOne('+n.id+')">'+IC('delete',16)+'</button>';
       list.insertBefore(d, list.firstChild);
     });
   }catch(e){}
