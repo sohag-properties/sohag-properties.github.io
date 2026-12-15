@@ -532,6 +532,13 @@ body.dark .hubitem svg{stroke:#f0c14b}
 .hubtitle{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .hubtitle svg{width:22px;height:22px;stroke:#0b1550;fill:none;stroke-width:1.8}
 body.dark .hubtitle svg{stroke:#e9ecf7}
+/* ===== ui33: أزرار شاشات الـhub أكبر ومتساوية العرض (طلب المالك 15/12) ===== */
+.hubitems{grid-template-columns:1fr!important;gap:8px!important;margin-top:8px!important}
+.hubitem{min-height:56px!important;padding:0 16px!important;font-size:15px!important;font-weight:700!important;
+ gap:10px!important;border-radius:14px!important;box-sizing:border-box;width:100%}
+.hubitem svg{width:22px!important;height:22px!important;flex:0 0 22px!important}
+.hubitem span{font-size:15px;font-weight:700;line-height:1.4}
+@media(min-width:600px){.hubitems{grid-template-columns:1fr 1fr!important}}
 .backbar{display:flex;margin:0 0 12px}
 .backbar button,.backbar button.alt{background:var(--am-primary);color:var(--am-primary-ink);border:1px solid var(--am-primary);box-shadow:var(--am-shadow-1)}
 .backbar button:hover,.backbar button.alt:hover{background:var(--am-primary-hover);border-color:var(--am-primary-hover);color:var(--am-primary-ink)}
@@ -871,7 +878,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0230Z-stage-ui32">
+<meta name="aman-build" content="20261215T0245Z-stage-ui33">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
