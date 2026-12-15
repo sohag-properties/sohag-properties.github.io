@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1050Z-stage-ui68">
+<meta name="aman-build" content="20261215T1105Z-stage-ui69">
 <script src="aman-cards.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
@@ -1475,7 +1475,7 @@ function shiftStarted(){
 }
 function staffStatusBadge(u){
   const p=stfPresence(u);
-  return '<span class="stf-slot"><span class="stf-pb '+p.k+'" data-prs="'+(u&&u.id!=null?u.id:'')+'" data-mode="stf" data-on="'+(p.k==='on'?'1':'0')+'">'+e(p.t)+'</span></span>';
+  return '<span class="stf-slot"><span class="stf-pb '+p.k+'" data-prs="'+(u&&u.id!=null?u.id:'')+'" data-mode="text" data-on="'+(p.k==='on'?'1':'0')+'">'+e(p.t)+'</span></span>';
 }
 function staffAttToday(u,L){
   const isFri=(new Date().getDay()===5);
@@ -1869,7 +1869,6 @@ function staffDayPage(){
       +staffRow('حالة الحساب',(u.status==='approved'?'مفعّل':'موقوف'))
       +staffRow('الدور',e(roleLabel(u)))
       +staffRow('التليفون',tel?('<span dir="ltr">'+e(fmtPhone(u.phone))+'</span>'):'مفيش رقم')
-      +staffRow('آخر نشاط',act)
       +(dist?staffRow('المسافة عن المكتب',dist):'')
     +'</div></div>'
     +'<div class="card cdb-sec"><span class="cdb-sec-t">حضور اليوم</span>'
