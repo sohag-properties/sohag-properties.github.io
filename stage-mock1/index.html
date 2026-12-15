@@ -2,24 +2,32 @@
 <html lang="ar" dir="rtl"><head>
 <script>
 /* عزل تخزين صفحة الستيدج (قرار المالك ١٥ ديسمبر): كل مفاتيحها ببادئة stg_
-   السبب: الستيدج واللايف على نفس النطاق، وأي مفتاح مشترك بيخلي داتا الستيدج تظهر على اللايف لدقيقتين. */
+   السبب: الستيدج واللايف على نفس النطاق، وأي مفتاح مشترك بيخلي داتا الستيدج تظهر على اللايف لدقيقتين.
+   بنعمل الترقيع على Storage.prototype نفسه عشان أي سكربت بيستخدم الطريقة المباشرة ما يفلت. */
 (function(){
   var P='stg_';
   try{
-    var ls=window.localStorage, ss=window.sessionStorage;
-    [ls,ss].forEach(function(st){
-      if(!st||st.__stgWrapped) return;
-      var g=st.getItem.bind(st), s2=st.setItem.bind(st), r=st.removeItem.bind(st);
-      st.getItem=function(k){ return g(P+k); };
-      st.setItem=function(k,v){ return s2(P+k,v); };
-      st.removeItem=function(k){ return r(P+k); };
-      try{ Object.defineProperty(st,'__stgWrapped',{value:true}); }catch(e){ st.__stgWrapped=true; }
-    });
-  /* تنظيف أي مفاتيح قديمة غير معزولة (نسخة ستيدج متكاشة عند المستخدم) — ممنوع تفضل في المتصفح */
-  try{
-    ['abuelhamd_properties','abuelhamd_pending','abuelhamd_drafts','abuelhamd_news','abuelhamd_cloud_v2','abuelhamd_sync_meta','abuelhamd_cloud_dirty','abuelhamd_hidden_sections','abuelhamd_malls','abuelhamd_my_alerts','abuelhamd_logs','abuelhamd_admins'].forEach(function(k){ try{ ls.removeItem(k); }catch(e){} });
+    var SP=window.Storage && window.Storage.prototype;
+    if(SP && !SP.__stgWrapped){
+      var g=SP.getItem, s2=SP.setItem, r=SP.removeItem;
+      SP.getItem=function(k){ return g.call(this, P+String(k)); };
+      SP.setItem=function(k,v){ return s2.call(this, P+String(k), v); };
+      SP.removeItem=function(k){ return r.call(this, P+String(k)); };
+      try{ Object.defineProperty(SP,'__stgWrapped',{value:true}); }catch(e){ SP.__stgWrapped=true; }
+    }
   }catch(e){}
-  }catch(e){}
+  /* تنظيف أي مفاتيح قديمة غير معزولة (نسخة ستيدج متكاشة عند المستخدم) */
+  function purge(){
+    try{
+      ['abuelhamd_properties','abuelhamd_pending','abuelhamd_drafts','abuelhamd_news','abuelhamd_cloud_v2','abuelhamd_sync_meta','abuelhamd_cloud_dirty','abuelhamd_hidden_sections','abuelhamd_malls','abuelhamd_malls_sale','abuelhamd_my_alerts','abuelhamd_logs','abuelhamd_admins','abuelhamd_submit_queue','abuelhamd_dark_mode','abuelhamd_app_theme'].forEach(function(k){
+        try{ window.Storage.prototype.removeItem.call(window.localStorage,k); }catch(e){}
+        try{ window.localStorage.removeItem(k); }catch(e){}
+      });
+    }catch(e){}
+  }
+  purge();
+  try{ document.addEventListener('DOMContentLoaded',purge); window.addEventListener('load',purge); }catch(e){}
+  setTimeout(purge,800); setTimeout(purge,2500);
 })();
 </script>
 <script>var SOHAG_BUILD="410";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
