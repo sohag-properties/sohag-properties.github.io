@@ -942,7 +942,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0845Z-stage-ui59">
+<meta name="aman-build" content="20261215T0900Z-stage-ui60">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -5932,22 +5932,27 @@ function accNoData(){
 function accDash(){
   const nd=accNoData(); if(nd) return nd;
   const m=accMoney(), pend=accPend(), due=accDue();
-  const net=(Number(m.remaining||0)-Number(m.payables_total||0));
-  return `<div class="kpi">
-    ${accKpi('إجمالي المبيعات',cur(m.total_value||0),`الواصل ${cur((Number(m.total_value||0)-Number(m.remaining||0)))}`)}
-    ${accKpi('الإيراد',cur((Number(m.total_value||0)-Number(m.remaining||0))),'الواصل فعليًا من الدفتر')}
-    ${accKpi('المستحق لينا (برة)',cur(m.remaining||0),`متأخرات ${cur(m.overdue||0)}`)}
-    ${accKpi('التزامات علينا',cur(m.payables_total||0),`مستحق الآن ${cur(m.payables_due||0)}`)}
-    ${accKpi('صافي الموقف',cur(net),'اللي لينا ناقص اللي علينا')}
+  /* مصدر واحد: المبيعات والمحصل والمتبقي من aman_crm_units_totals (وحدات مبيعة + دفتر).
+     اللي مصدره الدفتر لوحده بيقول «—» وسببه لما الدفتر فاضي — مش صفر جنب ٢٣ مليون. */
+  const ledgerHas=Number(m.total_value||0)>0;
+  const payablesN=accPayList().length, payablesVal=Number(m.payables_total||0);
+  const utSales=Number((UT&&UT.sales_total)||0), utColl=Number((UT&&UT.collected)||0), utRem=Number((UT&&UT.remaining)||0);
+  const net=utRem-payablesVal;
+  const ledgerNote=ledgerHas?'':'<div class="note" style="margin:8px 0">دفتر المحاسبة فاضي: مفيش أي بيع ولا جدول أقساط مسجّل فيه. أرقام المبيعات تحت من الوحدات المبيعة، وأي خانة مصدرها الدفتر بتظهر «—» لحد ما يتسجّل بيع فيه.</div>';
+  return ledgerNote+`<div class="kpi">
+    ${accKpi('إجمالي المبيعات',cur(utSales),'الوحدات المبيعة + دفتر المحاسبة')}
+    ${accKpi('المحصل',cur(utColl),'المدفوع فعليًا')}
+    ${accKpi('الأقساط المتبقية',cur(utRem),'إجمالي المبيعات ناقص المحصل')}
   </div>
   <div class="kpi">
-    ${accKpi('إجمالي المبيعات',cur((UT&&UT.sales_total)||0),'الوحدات المبيعة + دفتر المحاسبة')}
-    ${accKpi('المحصل',cur((UT&&UT.collected)||0),'المدفوع فعليًا')}
-    ${accKpi('الأقساط المتبقية',cur((UT&&UT.remaining)||0),'إجمالي المبيعات ناقص المحصل')}
+    ${accKpi('الواصل من الدفتر',ledgerHas?cur(Number(m.total_value||0)-Number(m.remaining||0)):'—',ledgerHas?'مقدم + أقساط مؤكدة':'الدفتر فاضي')}
+    ${accKpi('المستحق لينا (برة)',ledgerHas?cur(Number(m.remaining||0)):'—',ledgerHas?('متأخرات '+cur(m.overdue||0)):'الدفتر فاضي')}
+    ${accKpi('التزامات علينا',payablesN?cur(payablesVal):'—',payablesN?('مستحق الآن '+cur(m.payables_due||0)):'مفيش التزامات مسجّلة')}
+    ${accKpi('صافي الموقف',cur(net),'اللي لينا (أقساط متبقية) ناقص اللي علينا')}
   </div>
   <div class="kpi">
-    ${accKpi('أقساط مستحقة هذا الشهر',cur(m.due_month||0))}
-    ${accKpi('أقساط بانتظار تأكيد المدير',cur(m.pending||0))}
+    ${accKpi('أقساط مستحقة هذا الشهر',ledgerHas?cur(m.due_month||0):'—',ledgerHas?'':'محتاج جدول أقساط في الدفتر')}
+    ${accKpi('أقساط بانتظار تأكيد المدير',ledgerHas?cur(m.pending||0):'—',ledgerHas?'':'مفيش جدول أقساط')}
     ${accKpi('مرتبات الشهر',cur(m.payroll_net||0),`غير مصروف ${cur(m.payroll_unpaid||0)}`)}
     ${accKpi('الشهر',(ACC.period||''),`تاريخ اليوم ${ACC.today||''}`)}
   </div>
