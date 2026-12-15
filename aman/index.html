@@ -1017,9 +1017,9 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1800Z-live-ui154">
-<script src="aman-cards.js?v=5"></script>
-<script src="aman-chat.js?v=5"></script>
+<meta name="aman-build" content="20261215T2215Z-live-ui179">
+<script src="aman-cards.js?v=6"></script>
+<script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1130,7 +1130,7 @@ const ICONS={
  projects:IC('project',20),
  resell:IC('refresh',20),
  clients:IC('client',20),
- users:IC('lock',20),
+ users:IC('user',20),
  team:IC('team',20),
  finance:IC('cash',20),
  daily:IC('calendar',20),
@@ -1177,7 +1177,6 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok});
 async function checkFresh(force){
   /* ui153: بنجيب ملف نسخة صغير (build.txt) بدل الصفحة كلها، وبنشغّله بالتوازي مع التحميل — مش قبله */
   try{
-    if(!force && sessionStorage.getItem('aman_fresh')==='1') return;
     const meta=document.querySelector('meta[name="aman-build"]');
     const mine=meta?meta.content:'';
     if(!mine) return;
@@ -1274,7 +1273,7 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
   try{ const B=await api('aman_crm_att_board',{p_token:tok}); if(B&&B.shift_start) SHIFT=B.shift_start; ATTMAP={}; ((B&&B.rows)||[]).forEach(function(x){ ATTMAP[x.user_id]=x; }); }catch(e){ if(!SHIFT) SHIFT='10:00'; ATTMAP=ATTMAP||{}; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
-function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
+function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); return amFmtTime(d.getHours(),d.getMinutes()); }catch(e){ return '—'; } }
 /* ===== أيقونة شخص حسب النوع + صورة لو موجودة ===== */
 const FEM_NAMES=('بسنت,رويده,نوره,نورا,نورهان,هند,اسماء,فاطمه,عائشه,مريم,مارى,ماريا,ساره,هبه,منى,ندى,رانيا,رنا,دينا,شيماء,ايمان,ياسمين,سلمى,سمر,هدى,عبير,امال,ولاء,دعاء,رضوى,نهى,اسراء,ايه,بسمه,جميله,حنان,رحمه,زينب,سعاد,سهام,شروق,صفاء,عزه,علياء,غاده,فرح,كوثر,لمياء,ليلى,لبنى,مروه,منال,مها,مى,مي,ناديه,نجلاء,نسرين,نعمه,هاله,وفاء,يارا,حبيبه,جنه,جنى,ملك,ميرنا,ماريان,كرستين,مارتينا,جومانا,ريم,رغد,شهد,اسيل,جواهر,اروى,امنيه,امل,ابتسام,اخلاص,ازهار,الهام,انوار,بدريه,تحيه,ثريا,حياه,خديجه,رشا,زهراء,سعيده,سلوى,سناء,شريفه,صابرين,صباح,صفيه,ضحى,عايده,عفت,فاتن,فردوس,كاميليا,لطيفه,ماجده,محاسن,مديحه,مرفت,منيره,ميسون,نادره,نبيله,نجوى,نرمين,نفيسه,هدايه,هويدا,ورده,يسرا,يمنى,اميره,رولا,روبى,سوزان,سيلفيا,شيرين,عفاف,كريمان,لورا,مارينا,منار,ميرفت,نيفين,هدير,مى,دعاء,رحاب,سماح,سميره,شاديه,عبله,فتحيه,قدرية,نعيمه,وسام,وئام,ايمان,بشرى,بشرى,تهانى,حوريه,سعاده,سهام,شفيقه,صافيه,عزيزه,فتحيه,كريمه,مباركه,نجاه,هدى,وجدى,يسريه').split(',');
 function nameKey(x){ return String(x||'').toLowerCase()
@@ -1505,11 +1504,19 @@ function kindAr(k){ const v=String(k==null?'':k).trim(); if(!v) return 'حركة
   return KINDAR[v]||KINDAR[v.toLowerCase()]||'حركة مسجّلة'; }
 /* ===== تاريخ بالعرض المفهوم: 12/12/2026 ===== */
 const AM_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function amDate(d,mo,y){ return String(Number(d))+' '+AM_MON[Number(mo)-1]+' '+y; }
+/* ===== ui155: فورمات واحد للتاريخ والوقت في كل التطبيق (قرار المالك: توحيد عربي) =====
+   التاريخ والوقت: أرقام عربية دائمًا. الكميات (فلوس/عدادات/تليفونات/جداول) تفضل لاتيني — ومحدش يستخدم الدوال دي عليها. */
+function amFmtDate(y,mo,d){ return arD(String(Number(d))+' '+AM_MON[Number(mo)-1]+' '+y); }
+function amFmtDayMon(mo,d){ return arD(String(Number(d))+' '+AM_MON[Number(mo)-1]); }
+function amFmtTime(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return arD(h12+':'+String(mm).padStart(2,'0')+' '+ap); }
+function amFmtDT(y,mo,d,hh,mm){ return amFmtDate(y,mo,d)+' · '+amFmtTime(hh,mm); }
+/* وقت جاي أصلاً بصيغة ١٢ ساعة مع ص/م — بنحترم ص/م اللي في المصدر ومش بنحسبها من الأول */
+function amFmtTimeKeep(hh,mm,ap){ var h=Number(hh), h12=h%12; if(h12===0) h12=12; return arD(h12+':'+String(mm).padStart(2,'0')+' '+(ap==='م'?'م':'ص')); }
+function amDate(d,mo,y){ return amFmtDate(y,mo,d); }
 function arD(s){ return String(s==null?'':s).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
 function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?amDate(m[3],m[2],m[1]):t; }
-function t12h(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return h12+':'+String(mm).padStart(2,'0')+' '+ap; }
-function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(amDate(m[3],m[2],m[1])+' · '+t12h(m[4],m[5])):t; }
+function t12h(hh,mm){ return amFmtTime(hh,mm); }
+function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?amFmtDT(m[1],m[2],m[3],m[4],m[5]):t; }
 /* أي تاريخ جاي من السيرفر (ISO أو 12-12-2026) بيتعرض بصيغة واحدة: 12 ديسمبر 2026 · 4:27 م */
 function dAny(s){ var v=String(s==null?'':s).trim(); if(!v) return '';
   /* ISO أو «2026-12-12 12:04 م» أو «12-12-2026» — كلها لنفس الصيغة العربية */
@@ -1518,6 +1525,8 @@ function dAny(s){ var v=String(s==null?'':s).trim(); if(!v) return '';
     if(m[4]!=null){ var h=Number(m[4]), ap=m[6]||(h<12?'ص':'م'), h12=h%12; if(h12===0) h12=12;
       return arD(d+' · '+h12+':'+m[5]+' '+ap); }
     return arD(d); }
+  var mMD=/^(\d{1,2})[-\/](\d{1,2})[ ,]+(\d{1,2}):(\d{2})\s*([صم])?$/.exec(v);
+  if(mMD){ return amFmtDayMon(mMD[1],mMD[2])+' · '+(mMD[5]?amFmtTimeKeep(mMD[3],mMD[4],mMD[5]):amFmtTime(mMD[3],mMD[4])); }
   var m3=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(v);
   if(m3){ var d3=amDate(m3[1],m3[2],m3[3]);
     if(m3[4]!=null){ var h3=Number(m3[4]); return arD(d3+' · '+(h3%12===0?12:h3%12)+':'+m3[5]+' '+(h3<12?'ص':'م')); }
@@ -1893,7 +1902,7 @@ function staffHubPage(){
   const rep=Object.entries(staffReportModes).map(([v,t])=>`<button type="button" class="${v===SR.mode?'':'alt'}" style="${cell}" aria-pressed="${v===SR.mode}" onclick="staffMode('${v}')" ${u?'':'disabled'}>${t}</button>`).join('');
   return `<div class="card"><div class="am-card-hd" style="margin-bottom:12px"><div class="t"><b>الموظفون</b></div></div>
     <div style="${grid};margin:0 0 14px">
-      <button type="button" onclick="go('staff')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
+      <button type="button" onclick="go('att')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
       <button type="button" class="alt" onclick="go('devices')" style="${cell}">الأجهزة</button>
     </div>
     <label style="display:block;margin-top:14px" for="staff-report-user">اختار الموظف لعرض تقاريره</label>
@@ -1915,7 +1924,7 @@ async function leadsByOpen(id,name){
 }
 function leadsByPage(r){
   const L=(LS&&LS.threads)||[];
-  const back='<div class="card"><button class="alt sm" onclick="LS=null;__amanBackTo(\'team\')">رجوع</button></div>';
+  const back='<div class="row" style="margin:0 0 8px"><button class="alt sm" onclick="LS=null;__amanBackTo(\'team\')">رجوع</button></div>';
   if(LS&&LS.err) return back+'<div class="card"><b>ليدز '+e(LS.name||'')+'</b><div class="note">'+e(LS.err)+'</div></div>';
   return back+'<div class="card"><b>ليدز '+e((LS&&LS.name)||'')+' ('+num(L.length)+')</b>'+
     '<div class="muted" style="margin:4px 0 8px">الدوس على أي ليد بيفتح المحادثة كاملة مع المتابعة والتحويل لعميل.</div>'+
@@ -1929,14 +1938,14 @@ function leadsByPage(r){
 }
 async function salesCardOpen(id){
   SC={loading:true,card:null,err:null}; pushView('salescard'); render();
-  try{ const r=await api('aman_crm_sales_card',{p_token:tok,p_user_id:id});
+  try{ const r=await api('aman_crm_sales_card_v2',{p_token:tok,p_user_id:id});
        SC={loading:false,card:((r&&r.cards)||[])[0]||null,err:null}; }
   catch(e){ SC={loading:false,card:null,err:e.message}; }
   render();
 }
 function salesCardPage(r){
   const c=(SC&&SC.card)||null;
-  const back='<div class="card"><button class="alt sm" onclick="__amanBackTo(\'team\')">رجوع</button></div>';
+  const back='<div class="row" style="margin:0 0 8px"><button class="alt sm" onclick="__amanBackTo(\'team\')">رجوع</button></div>';
   if(SC&&SC.err) return back+'<div class="card"><b>كارت السيلز</b><div class="note">'+e(SC.err)+'</div></div>';
   if(!c) return back+'<div class="card"><b>كارت السيلز</b><div class="muted">'+(SC&&SC.loading?'بتحميل…':'مفيش بيانات')+'</div></div>';
   const cl=c.client_list||[];
@@ -2024,7 +2033,7 @@ function staffPage(){
 }
 async function staffOpen(id){
   pushView('staffday'); SD={user:(STAFF||[]).find(function(x){return x.id===id;})||null,day:null,loading:true}; render();
-  try{ const r=await api('aman_crm_emp_day',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
+  try{ const r=await api('aman_crm_emp_day_v2',{p_token:tok,p_user_id:id}); SD=Object.assign(SD||{},{day:r,loading:false}); }
   catch(e){ SD={user:SD&&SD.user,loading:false,err:e.message}; }
   render();
 }
@@ -2033,8 +2042,8 @@ function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0">'+IC('empty',24)+'<b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
-  const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · مفيش تسجيل خروج')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
-    :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
+  const attLine=at?('حضور: '+(at.check_in?dsp(at.check_in):'ما ضغطش حضور')+' · انصراف: '+(at.check_out?dsp(at.check_out):'ما ضغطش انصراف')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':'')+(at.auto_old?' · اتسجل تلقائي قبل التحديث':''))
+    :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'ما ضغطش حضور ولا انصراف');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
   const locLine=(u&&u.last_pos&&u.last_pos.at)?('<div class="cdb-mut">آخر موقع من التطبيق '+dsp(u.last_pos.at)+((u.last_pos.dist!=null)?(' · '+num(Math.round(u.last_pos.dist))+' م'):'')+'</div>'):'';
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
@@ -2050,10 +2059,10 @@ function staffDayPage(){
         const co=at.check_out?new Date(String(at.check_out)).getTime():0;
         const T=function(t){ const q=arD(clockTime(t)).split(' ');
           return '<bdi class="dtl" dir="ltr">'+q[0]+'</bdi>'+(q[1]?' '+q[1]:''); };
-        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">مفيش تسجيل خروج</span>');
+        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">ما ضغطش انصراف</span>')+(at.auto_old?' · <span class="cdb-mut">اتسجل تلقائي قبل التحديث</span>':'');
       }
     }catch(_){}
-    return 'مفيش تسجيل حضور';
+    return 'ما ضغطش حضور';
   })();
   const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' متر من المكتب'):'';
   return CDB_STYLE
@@ -2067,6 +2076,7 @@ function staffDayPage(){
     +'<div class="cdb-btns">'
       +(tel?'<a class="cdb-btn call" href="tel:+'+e(tel)+'">'+CDB_ICONS.call+'<span>اتصال</span></a>':'')
       +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
+      +((u.role==='sales'||u.role==='sales_manager')?'<button class="cdb-btn" onclick="salesCardOpen('+u.id+')">'+IC('team',20)+'<span>شغله</span></button>':'')
     +'</div>'
     +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات الموظف</span><div class="cdb-rows">'
       +staffRow('الحضور','<span style="font-weight:600">'+attVal+'</span>')
@@ -2403,9 +2413,9 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
-    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['العملاء','clienthub'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['العملاء','clienthub'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
@@ -2453,14 +2463,28 @@ function hubCards(){
   var home=(navListFor().some(function(x){return x[1]==='dash';}))?'<button class="hubcard home" onclick="go(\'dash\')">'+(ICONS.dash||'')+'<b>لوحة التحكم</b><span class="cnt">الرئيسية</span></button>':'';
   return '<div class="hubgrid">'+home+out+'</div>';
 }
+let SHC=null, SHC_LOADING=false;
+async function loadSalesHub(){ try{ const r=await api('aman_crm_sales_card_v2',{p_token:tok,p_user_id:null}); SHC=(r&&r.cards)||[]; }catch(e){ SHC=[]; } }
+function salesHubBlock(){
+  var rl=(D&&D.me&&D.me.role)||'';
+  if(['admin','general_manager','sales_manager'].indexOf(rl)<0) return '';
+  if(!SHC){ if(!SHC_LOADING){ SHC_LOADING=true; loadSalesHub().then(function(){ SHC_LOADING=false; render(); }); }
+    return '<div class="card"><b>السيلز</b><div class="muted" style="margin:6px 0">بيتحمّل…</div></div>'; }
+  if(!SHC.length) return '<div class="card"><b>السيلز</b><div class="muted" style="margin:6px 0">مفيش حسابات سيلز.</div></div>';
+  return '<div class="card"><b>السيلز ('+num(SHC.length)+')</b>'
+    +'<div class="muted" style="margin:4px 0 8px">دوس على أي سيلز تشوف كل شغله: العملاء والليدز والمتابعات، والتعديل من عندك.</div>'
+    +'<div class="hubitems">'+SHC.map(function(x){
+        return '<button class="hubitem" onclick="salesCardOpen('+x.id+')">'+(ICONS.team||'')+'<span>'+e(x.name||'')+' · '+num(x.clients||0)+' عميل · '+num(x.leads_total||0)+' ليد</span></button>';
+      }).join('')+'</div></div>';
+}
 function hubPage(k){
   var h=null; for(var i=0;i<HUBS.length;i++){ if(HUBS[i].k===k) h=HUBS[i]; }
   if(!h) return '<div class="card">الشاشة مش موجودة</div>';
   if(k==='team'){
     var avail=(navListFor()||[]).map(function(x){return x[1];});
-    var want=[['الموظفون','staffhub'],['المستخدمون','users'],['العملاء','clientsdb'],['البروكر','brokers']].filter(function(w){return avail.indexOf(w[1])>=0;});
+    var want=[['الموظفون','att'],['المستخدمون','users'],['العملاء','clienthub'],['البروكر','brokers']].filter(function(w){return avail.indexOf(w[1])>=0;});
     if(want.length) return '<div class="card"><div class="hubtitle">'+(ICONS[h.ic]||ICONS.dash)+'<b>'+e(h.t)+'</b></div>'
-      +'<div class="hubitems">'+want.map(function(x){ return '<button class="hubitem" onclick="go(\''+x[1]+'\')">'+(ICONS[x[1]]||'')+'<span>'+e(x[0])+'</span></button>'; }).join('')+'</div></div>';
+      +'<div class="hubitems">'+want.map(function(x){ return '<button class="hubitem" onclick="go(\''+x[1]+'\')">'+(ICONS[x[1]]||'')+'<span>'+e(x[0])+'</span></button>'; }).join('')+'</div></div>'+salesHubBlock();
   }
   var items=hubItems(k);
   if(!items.length) return '<div class="card"><b>'+e(h.t)+'</b><div class="muted">مفيش بنود متاحة لحسابك.</div></div>';
@@ -3003,15 +3027,14 @@ function geoPos(){ return new Promise((res,rej)=>{
     e=>rej(new Error('لازم تسمح للمتصفح يعرف مكانك عشان تقدر تسجّل')),
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
-function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); }catch(e){} },300000); }
+function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping_v3',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){} },300000); }
 async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'تسجيل الحضور والانصراف للسيلز بس'}; return; }
   try{ let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
-    ATT=await api('aman_crm_att_me',args); ATT.geo=!!g; startPings(); }catch(e){ ATT={err:e.message}; }
+    ATT=await api('aman_crm_att_me_v2',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
-async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } }
-async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(k==='in'?('تم تسجيل الحضور الساعة '+(r&&r.at?r.at:new Date().toTimeString().slice(0,5))):'تم تسجيل المغادرة'); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
-async function attCheckout(){ try{ const g=await geoPos(); const r=await api('aman_crm_att_checkout_manual',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash(r.msg||'تم تسجيل المغادرة'); }catch(e){ flash(e.message||'مش قادر أسجل المغادرة',true); } await loadAttMe(); render(); }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v4',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
+async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash((r&&r.msg)||(k==='in'?'تم تسجيل الحضور':'تم تسجيل الانصراف')); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
@@ -3039,33 +3062,29 @@ function myAttPage(){
       <button class="alt sm" onclick="trackEnable()">محتاج تربط جهاز؟</button></div>${linkCodeBox()}</div>`;
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   const reg=!!(a.device&&a.device.registered);
-  const openS=ss.filter(function(x){return !x.out;})[0]||null;
-  return `<div class="card"><b>حضوري النهارده</b>
-    <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
+  const stChips=(t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'')+(t&&t.out?'<span class="tag">مسجّل انصراف '+e(t.out)+' ✓</span>':'');
+  const primary=(t&&t.in&&!t.out)?'<button class="alt" onclick="attPunch(\'out\')">تسجيل انصراف</button>'
+              :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')" style="background:#0d5c33;color:#fff">سجّل حضوري</button>');
+  const deviceLine=reg?('<span class="tag">الجهاز مفعّل ✓</span>'+(a.device&&a.device.name?'<span class="muted">'+e(a.device.name)+'</span>':'')):'<span class="tag n">الجهاز مش مفعّل</span>';
+  return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضوري النهارده</b>
+    <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap"><bdi class="dtl">${arD(String(a.radius))}</bdi> متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
-    ${a.geo===false?'<div class="muted" style="margin:4px 0">المتصفح مش عارف مكانك دلوقتي — الأزرار اللي تحت هتطلب الموقع لما تدوس عليها.</div>':''}
-    <div style="margin:8px 0">${t?`أول دخول <b>${e(t.in||'—')}</b> · آخر خروج <b>${e(t.out||'—')}</b>${t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}`:'<span class="muted">مسجّلتش حضور النهارده</span>'}</div>
-    <div class="muted" style="margin-bottom:6px">الحضور بيتسجل تلقائي أول ما تدخل نطاق المكتب، والانصراف بيتسجل لما تخرج (بعد ١٠ دقايق برّه).</div>
-    ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
-      ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
-    ${reg
-      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+eD(dDev(a.device.last_seen)):''}</span></div>
-         <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
-           ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
-           ${openS?'<button class="danger" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
-           <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
-         <div class="muted" style="margin-top:6px">الحضور بيتسجل تلقائي أول ما تدخل النطاق، وزرار «تسجيل انصراف» بيقفل الجلسة المفتوحة على طول.</div>`
-      : `<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ok sm" onclick="trackEnable()">فعّل تسجيل الحضور على الجهاز</button>
-           ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="alt sm" onclick="attPunch(\'in\')">تسجيل حضور يدوي</button>'}
-           <button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>${linkCodeBox()}`}
+    ${a.geo===false?'<div class="muted" style="margin:4px 0">مش قادرين نحدد مكانك دلوقتي. دوس «تحديث» واسمح للمتصفح بالموقع.</div>':''}
+    <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">اتسجل تلقائي قبل التحديث</span>':''}</div>
+    <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره النطاق المسموح (<bdi class="dtl">${arD(String(a.radius))}</bdi> متر) الطلب بيترفض. المهمة خارج المكتب ليها طلب موافقة من المدير.</div>
+    <div class="row" style="margin:10px 0;flex-wrap:wrap;align-items:center;gap:8px">${primary}${stChips}<button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
+    <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${deviceLine}${reg?'':'<button class="alt sm" onclick="trackEnable()">اربط جهازي</button>'}</div>
+    ${ss.length?`<div class="muted" style="margin:10px 0 4px">وجودك في النطاق (للتحقق بس، مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
+      ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:''}
+    ${reg?'':linkCodeBox()}
    </div>
-   <div class="card"><b>رفع شيت عملائي</b>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>رفع شيت عملائي</b>
     <div class="note" style="margin:8px 0">الشيت لازم يكون فيه <b>اسم العميل + رقم التليفون + حالة العميل أو تفاصيله</b>. الصف الناقص مش هيتضاف وهينزل في تقرير «بيانات ناقصة» بالحقول الناقصة. الرقم المسجل عند أي سيلز مش هيتكرر.</div>
     <input type="file" id="impself" accept=".xlsx,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/csv,text/comma-separated-values,application/octet-stream" onchange="clientsImport(null,this)">
     <div class="muted" style="margin-top:6px">الرفع بيتسجل على اسمك انت بس.</div></div>
-   <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
-     ${ds.map(x=>`<tr><td>${dsp(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
-   <div class="card"><b>مهمة خارج المكتب</b>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
+     ${ds.map(x=>`<tr><td>${dsp(x.d)}${x.auto_old?'<div class="muted" style="font-size:11px">اتسجل تلقائي قبل التحديث</div>':''}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>مهمة خارج المكتب</b>
     <div class="muted">المهمة لازم موافقة المدير، والمعتمد بس بيتحسب وقت عمل.</div>
     <input id="mt" placeholder="سبب المهمة (مثال: زيارة موقع)">
     <input id="mp" placeholder="المكان (اختياري)">
@@ -3073,7 +3092,7 @@ function myAttPage(){
     <input id="mn" placeholder="ملاحظات (اختياري)">
     <button onclick="missionReq()">ابعت طلب المهمة</button>
     ${(MSM&&MSM.rows||[]).length?`<div style="margin-top:10px">${(MSM.rows||[]).slice(0,5).map(x=>`<div class="muted">${dsp(x.d)} · ${e(x.from)}→${e(x.to)} · ${e(x.title)} ${x.status==='approved'?'<span class="tag">معتمدة</span>':x.status==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'}</div>`).join('')}</div>`:''}</div>
-   <div class="card"><b>طلب إجازة</b>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>طلب إجازة</b>
     <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
     <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
     <input id="lvr" placeholder="السبب (اختياري)"><button onclick="attLeave()">أرسل الطلب</button>
@@ -3101,25 +3120,40 @@ function attBoardPage(filtered=false){
   if(!b) return loadCard();
   if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
   const rows=filtered?(b.rows||[]).filter(staffMatch):(b.rows||[]), lvs=filtered?[]:(b.leaves||[]), rp=filtered?[]:(b.report||[]);
-  return `<div class="card"><b>حضور النهارده</b>
-    <div class="muted">${e(b.office||'')} · النطاق المسموح ${b.radius} متر</div>
-    <div class="row" style="margin-top:8px"><button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
-   ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
-      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'مفيش بصمة مسجلة'}</span></div>
-     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.in_dist!=null?`<div class="muted">لسه ما سجّلش انصراف · دخل على ${num(Math.round(x.in_dist))} م من المكتب</div>`:'<div class="muted">لسه ما سجّلش انصراف</div>')}
-     <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
-     <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
-     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
+  const rk=function(x){ return x.inside_no_punch?0:((x.pressed_in&&!x.pressed_out)?1:(x.pressed_in?2:3)); };
+  const flt=function(x){ return ATTB_FILTER==='all'?true:(ATTB_FILTER==='in'?!!x.pressed_in:(ATTB_FILTER==='noout'?!!(x.pressed_in&&!x.pressed_out):(ATTB_FILTER==='inside'?!!x.inside_no_punch:true))); };
+  const rowsS=rows.filter(flt).slice().sort(function(a,b2){ return ATTB_SORT==='status'?(rk(a)-rk(b2)):0; });
+  const sm=b.sum||{};
+  return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضور النهارده</b>
+    <div class="muted">${e(b.office||'')} · النطاق المسموح <bdi class="dtl">${arD(String(b.radius))}</bdi> متر</div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span class="tag">حضر ${num(sm.came||0)}</span><span class="tag w">ما جاش ${num(sm.absent||0)}</span><span class="tag n">جوّه وما ضغطش حضور ${num(sm.inside_no_punch||0)}</span></div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+      <button class="fchip${ATTB_FILTER==='all'?' on':''}" onclick="attFilter('all')">الكل</button>
+      <button class="fchip${ATTB_FILTER==='inside'?' on':''}" onclick="attFilter('inside')">جوّه وما ضغطش حضور</button>
+      <button class="fchip${ATTB_FILTER==='noout'?' on':''}" onclick="attFilter('noout')">ما ضغطش انصراف</button>
+      <button class="fchip${ATTB_FILTER==='in'?' on':''}" onclick="attFilter('in')">ضغط حضور</button>
+      <button class="alt sm" onclick="attSort()">ترتيب: ${ATTB_SORT==='status'?'الحالة':'الاسم'}</button>
+      <button class="alt" onclick="loadAttBoard().then(render)">تحديث</button></div></div>
+   ${rowsS.map(x=>`<div class="card" style="max-width:720px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:flex-start">
+      <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'ما ضغطش حضور'}</span></div>
+     ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:''))}
+     ${x.auto_old?'<div class="muted">اتسجل تلقائي قبل التحديث</div>':''}
+     ${x.inside_no_punch?'<div class="muted"><span class="tag n">جوّه وما ضغطش حضور</span></div>':''}
+     <div class="muted">الدوام ${amFmtTime((x.shift_start||'10:00').split(':')[0],(x.shift_start||'10:00').split(':')[1])}–${amFmtTime((x.shift_end||'18:00').split(':')[0],(x.shift_end||'18:00').split(':')[1])}${x.ot_min>0?' <span class="tag">عمل إضافي '+num(x.ot_min)+' دقيقة</span>':''}</div>
+     <div class="muted">نشاط التطبيق: ${x.app_at?(x.app_live&&x.loc_recent?e('متصل دلوقتي · آخر نشاط '+x.app_at):e('آخر نشاط '+x.app_at)):'مفيش نشاط مسجل'}</div>
+     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · على بعد '+(Number(x.last_dist)>=1000?(Math.round(Number(x.last_dist)/100)/10)+' كم':String(Math.round(Number(x.last_dist)))+' متر'):''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
       <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
-   <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
-     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>`);
+   <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات العمل</th><th>تأخير</th></tr>
+     ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div><div style="height:96px"></div>`);
 }
 
 
-let ATTM=null;
+let ATTM=null, ATTB_SORT='name', ATTB_FILTER='all';
+function attSort(){ ATTB_SORT=(ATTB_SORT==='name'?'status':'name'); render(); }
+function attFilter(f){ ATTB_FILTER=f; render(); }
 async function loadAttMonth(){
   const el=document.getElementById('attm');
   let [y,m]=cairoDay().split('-').map(Number);
@@ -3240,8 +3274,12 @@ function dtISO(s){ if(s===null||s===undefined||s==='') return ''; try{ const d=n
 const todayISO=()=>dISO(new Date());
 function isoHTML(s){ return s? '<span class="dtl">'+dSh(s)+'</span>' : 'غير محدد'; }
 function dsp(s){ if(s===null||s===undefined||s==='') return ''; const t=String(s);
-  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+arD(dSh(t))+'</span>';
-  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+arD(dShT(t))+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+amFmtDate(t.slice(0,4),t.slice(5,7),t.slice(8,10))+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+dShT(t)+'</span>';
+  const md=/^(\d{1,2})[-\/](\d{1,2})[ ,]+(\d{1,2}):(\d{2})\s*([صم])?$/.exec(t);
+  if(md) return '<span class="dtl">'+amFmtDayMon(md[1],md[2])+' · '+(md[5]?amFmtTimeKeep(md[3],md[4],md[5]):amFmtTime(md[3],md[4]))+'</span>';
+  const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if(iso) return '<span class="dtl">'+amFmtDate(iso[1],iso[2],iso[3])+'</span>';
   return e(t); }
 function dtxt(s){ return s? '<span class="dtl">'+arD(dSh(s))+'</span>' : 'غير محدد'; }
 function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
@@ -3293,7 +3331,7 @@ function profPage(){
   const rl={admin:'مدير',general_manager:'مدير عام',sales_manager:'مدير مبيعات',sales:'سيلز',broker:'بروكر',accountant:'محاسب',client:'عميل'}[me.role]||me.role||'';
   const myClients=(D&&D.clients||[]).length, myDeals=(D&&D.deals||[]).length;
   const att=(typeof ATT!=='undefined'&&ATT)||null;
-  const attTxt=att&&att.check_in?('دخل '+dsp(att.check_in)+(att.check_out?' · خرج '+dsp(att.check_out):' · مفيش تسجيل خروج')):((new Date().getDay()===5)?'إجازة أسبوعية (الجمعة)':'مفيش بصمة النهاردة');
+  const attTxt=(att&&att.today&&att.today.in)?('حضور '+att.today.in+(att.today.out?' · انصراف '+att.today.out:' · ما ضغطش انصراف')):((new Date().getDay()===5)?'إجازة أسبوعية (الجمعة)':'ما ضغطش حضور النهاردة');
   return '<div class="card"><b>بياناتي</b>'
     +'<div style="margin-top:8px"><div class="nrow"><span>الاسم</span><b>'+e(me.name||'')+'</b></div>'
     +'<div class="nrow"><span>الدور</span><b>'+e(rl)+'</b></div>'
@@ -4891,7 +4929,7 @@ function teamPage(r){
    <div class="tw" style="overflow-x:auto"><table style="min-width:720px">
     <tr><th>السيلز</th><th>عملاء</th><th>تواصلات</th><th>جادين</th><th>مبيعات</th><th>قيمة المبيعات</th><th>آخر ٧ أيام</th><th>تقرير النهارده</th></tr>
     ${s.map(x=>{ const u=(usg.find(z=>z.name===x.name)||{}), d=(rp.find(z=>z.name===x.name)||{});
-      return `<tr><td>${e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td><td>${hm(u.week_seconds)}</td>
+      return `<tr><td>${x.id?`<a href="#" onclick="event.preventDefault();salesCardOpen(${x.id});return false" style="text-decoration:underline">${e(x.name)}</a>`:e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td><td>${hm(u.week_seconds)}</td>
         <td class="muted">${d.contacts!==undefined?('تواصل '+num(d.contacts)+' · عملاء '+num(d.new_clients)+' · مبيعات '+num(d.deals)):'—'}</td></tr>`; }).join('')
       ||'<tr><td colspan="8" class="muted">لا يوجد سيلز</td></tr>'}
    </table></div>
@@ -4961,7 +4999,7 @@ function gmDash(){
   const admins=byRole(['admin']).filter(function(u){ return !u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')',u.id); });
   const sales=byRole(['sales','sales_manager']).map(function(u){
     const x=stS.find(function(z){return z.id===u.id;})||{};
-    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','openStaff('+u.id+')',u.id);
+    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','salesCardOpen('+u.id+')',u.id);
   });
   const brokers=byRole(['broker']).map(function(b){
     const x=stB.find(function(z){return z.id===b.id;})||{};
@@ -4987,7 +5025,7 @@ function gmDash(){
     deptCard('reselladm','طلبات الريسيل','',"go('reselladm')")
   ];
   const team=[
-    deptCard('staff','الموظفون','حضور وانصراف',"go('staff')"),
+    deptCard('att','الموظفون','الحضور والانصراف',"go('att')"),
     deptCard('att','الحضور','',"go('att')"),
     deptCard('latedec','تأخيرات اليوم','',"go('latedec')"),
     deptCard('attmon','تقرير الحضور','',"go('attmon')")
@@ -5367,12 +5405,13 @@ function notifDayLabel(k){
 function notifRow(n){
   const exp=(NB_OPEN===n.id);
   const meta=(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?('من '+e(n.from_name)+' · '):'';
-  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
+  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" style="max-width:720px;margin:0 auto" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
       <span class="dot"></span>
       <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
       <div class="nmt"><span class="nwhen">${notifTime(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
       <div class="nbd">${n.body?eD(ntxt(n.body)):''}</div></div>
-      <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
+      <span class="nmore" role="button" aria-label="خيارات" title="خيارات" style="cursor:pointer;padding:0 8px;font-size:18px;line-height:1;flex:0 0 auto" onclick="event.stopPropagation();const b=this.nextElementSibling;b.style.display=(b.style.display==='none'?'inline-block':'none')">⋯</span>
+      <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" style="display:none" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
     </div>`;
 }
 function notifsPage(r){
@@ -5394,7 +5433,7 @@ function notifsPage(r){
       </span>`:''}</div>
     <div class="nchips">
       <button type="button" class="fchip${NB_FILTER==='all'?' on':''}" aria-pressed="${NB_FILTER==='all'?'true':'false'}" onclick="notifFilter('all')">الكل</button>
-      <button type="button" class="fchip${NB_FILTER==='unread'?' on':''}" aria-pressed="${NB_FILTER==='unread'?'true':'false'}" onclick="notifFilter('unread')">غير مقروء (<bdi class="dtl">${arD(num(unread))}</bdi>)</button>
+      <button type="button" class="fchip${NB_FILTER==='unread'?' on':''}" aria-pressed="${NB_FILTER==='unread'?'true':'false'}" onclick="notifFilter('unread')">غير مقروء (${arD(num(unread))})</button>
     </div>
     ${groups.map(g=>`<div class="ndh">${notifDayLabel(g.k)}</div>${g.rows.map(notifRow).join('')}`).join('')||`<p class="muted">${NB_FILTER==='unread'?'مفيش إشعارات غير مقروءة':'مفيش إشعارات لسه'}</p>`}
     ${items.length>NB_SHOW?`<button class="alt" style="width:100%;min-height:44px;margin-top:8px" onclick="notifMore()">عرض المزيد (<bdi class="dtl">${arD(num(items.length-NB_SHOW))}</bdi>)</button>`:''}
@@ -6046,6 +6085,34 @@ function loadCard(){ return '<div class="sk"><div class="skc"><div class="skl s"
 /* ui150: الحارس القديم كان بيقلب كل رقم عربي لرقم لاتيني بره .dtl — بقى بيحترم أرقام المصدر.
    الأرقام اللي بتيجي من الداتابيز أو من كلام المدير تفضل زي ما هي، والأرقام اللاتينية (فلوس/تليفونات) زي ما هي كمان. */
 function startDigitsGuard(){ try{ window.__digGuard=1; }catch(e){} }
+/* ui156: تمريرة واحدة على النص المعروض تحوّل أي تاريخ/وقت لأرقام عربية — القيم الكمية (فلوس/عدادات/تليفونات) ما تتلمسش */
+function amLocalizeDates(root){
+  try{
+    const host=root||document.body; if(!host) return;
+    const MON='يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
+    const rxTime=/(\d{1,2}):(\d{2})\s*([صم])(?!\S)/g;
+    const rxISO=/(\d{4})-(\d{2})-(\d{2})/g;
+    const rxISOAr=/[\u0660-\u0669]{4}-[\u0660-\u0669]{2}-[\u0660-\u0669]{2}/g;
+    const ar2lat=function(x){ return String(x).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); }); };
+    const rxMon=new RegExp('(\\d{1,2})\\s+('+MON+')\\s+(\\d{4})','g');
+    const rxSlash=/(\d{1,2})\/(\d{1,2})\/(\d{4})/g;
+    const walk=document.createTreeWalker(host,NodeFilter.SHOW_TEXT,null);
+    const hits=[]; let n;
+    while((n=walk.nextNode())){
+      const v=n.nodeValue; if(!v||!/[0-9]/.test(v)) continue;
+      const pe=n.parentElement; if(!pe) continue;
+      if(pe.closest('input,textarea,script,style,select,[contenteditable="true"]')) continue;
+      let t=v;
+      t=t.replace(rxTime,function(m,h,mm,ap){ return amFmtTimeKeep(h,mm,ap); });
+      t=t.replace(rxISOAr,function(m){ const v=ar2lat(m); return amFmtDate(v.slice(0,4),v.slice(5,7),v.slice(8,10)); });
+      t=t.replace(rxISO,function(m,y,mo,d){ return amFmtDate(y,mo,d); });
+      t=t.replace(rxMon,function(m,d,mon,y){ return arD(String(Number(d))+' '+mon+' '+y); });
+      t=t.replace(rxSlash,function(m,d,mo,y){ const a=Number(d), b=Number(mo); if(b<1||b>12||a<1||a>31) return m; return amFmtDate(y,b,a); });
+      if(t!==v) hits.push([n,t]);
+    }
+    for(let i=0;i<hits.length;i++) hits[i][0].nodeValue=hits[i][1];
+  }catch(e){}
+}
 function enDigitsIn(root){ void root; }
 /* كروت الأرقام على الموبايل: قائمة مستدلة مدمجة — مقفولة افتراضيًا، ضغطة تفتح وضغطة تقفل */
 let KFSTATE={};
@@ -6096,6 +6163,7 @@ function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
+  try{ amLocalizeDates(app); }catch(e){}
   if(view==='chat'){ try{ if(window.AmanChat&&AmanChat.attach) AmanChat.attach(tok); }catch(e){} try{ setTimeout(amChatIconFix,50); }catch(e){} }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
   try{ syncBell(); }catch(e){}

@@ -495,9 +495,11 @@
     el.addEventListener('pointercancel', onUp);
     el.addEventListener('scroll', onUp, true);
     startPoll();
-    return Promise.all([loadTargets(), loadThreads()])
-      .catch(function (e) { setErr(e); })
-      .then(function () { render(); });
+    /* الشاشة بترسم أول ما المحادثات توصل؛ قايمة الأهداف (للبدء بمحادثة جديدة) بتتحمّل في الخلفية
+       عشان ما تحتجزش القايمة كلها وراها. */
+    var pl = loadThreads().catch(setErr).then(function () { render(); });
+    var pt = loadTargets().catch(function () {});
+    return Promise.all([pl, pt]);
   }
 
   function unmount() {
