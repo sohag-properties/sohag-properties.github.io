@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1918Z-stage-ui165">
+<meta name="aman-build" content="20261215T1925Z-stage-ui166">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3049,7 +3049,7 @@ function myAttPage(){
   const reg=!!(a.device&&a.device.registered);
   const stChips=(t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'')+(t&&t.out?'<span class="tag">مسجّل انصراف '+e(t.out)+' ✓</span>':'');
   const primary=(t&&t.in&&!t.out)?'<button class="alt" onclick="attPunch(\'out\')">تسجيل انصراف</button>'
-              :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')">سجّل حضوري</button>');
+              :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')" style="background:#0d5c33;color:#fff">سجّل حضوري</button>');
   const deviceLine=reg?('<span class="tag">الجهاز مفعّل ✓</span>'+(a.device&&a.device.name?'<span class="muted">'+e(a.device.name)+'</span>':'')):'<span class="tag n">الجهاز مش مفعّل</span>';
   return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
@@ -5010,7 +5010,7 @@ function gmDash(){
     deptCard('reselladm','طلبات الريسيل','',"go('reselladm')")
   ];
   const team=[
-    deptCard('staff','الموظفون','حضور وانصراف',"go('staff')"),
+    deptCard('att','الموظفون','الحضور والانصراف',"go('att')"),
     deptCard('att','الحضور','',"go('att')"),
     deptCard('latedec','تأخيرات اليوم','',"go('latedec')"),
     deptCard('attmon','تقرير الحضور','',"go('attmon')")
