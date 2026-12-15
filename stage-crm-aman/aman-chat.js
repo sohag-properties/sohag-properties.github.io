@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0705Z-amanchat
+   BUILD: 20261215T0745Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0705Z-amanchat';
+  var BUILD = '20261215T0745Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -206,16 +206,27 @@
       '</button>';
   }
 
+  /* رسايل التجربة: عرض بس — مش بتظهر في معاينة القايمة، والثريد اللي كله تجربة مبيظهرش.
+     مفيش حذف من الداتابيز. السيرفر (aman_chat_threads) بيفلترها أصلًا، ده احتياط للنسخة القديمة. */
+  function isTestMsg(s) {
+    var t = String(s == null ? '' : s).replace(/^\s+|\s+$/g, '');
+    return t === 'تجربة' || t.indexOf('تجربة:') === 0 || t.indexOf('تجربة ') === 0;
+  }
+
   function listHtml() {
     var T = S.threads || {}, rows = [], html = '';
     var isClient = S.targets && S.targets.my_role === 'client';
     if (T.group && S.targets && S.targets.can_group) {
+      var gTest = isTestMsg(T.group.last);
       rows.push(rowHtml({ grp: true, title: T.group.title || 'جروب العمل', sub: 'الفريق كله',
-        last: T.group.last, at: T.group.last_at, unread: T.group.unread }));
+        last: gTest ? '' : T.group.last, at: gTest ? '' : T.group.last_at, unread: T.group.unread }));
     }
     (T.threads || []).forEach(function (t) {
-      rows.push(rowHtml({ title: t.name, sub: roleLabelOf(t) + (t.last ? ' · ' + t.last : ''),
-        at: t.last_at, unread: t.unread, with: t.user_id }));
+      if (t.real === false) return;                       /* ثريد كله رسايل تجربة */
+      var tTest = isTestMsg(t.last);
+      var sub = roleLabelOf(t) + (tTest ? ' · —' : (t.last ? ' · ' + t.last : ''));
+      rows.push(rowHtml({ title: t.name, sub: sub,
+        at: tTest ? '' : t.last_at, unread: t.unread, with: t.user_id }));
     });
     if (isClient) {
       html += '<div class="ac-note" style="margin:0 0 10px">قناتك الوحيدة للتواصل مع الشركة هي <b>مدير المبيعات</b>. مفيش محادثة مباشرة مع السيلز أو الإدارة.</div>';
