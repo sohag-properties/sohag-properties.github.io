@@ -56,7 +56,7 @@
       + '<button type="button" id="gcX" style="background:#22314a;border:0;color:#cbd5e1;border-radius:10px;padding:8px 11px;font:900 12px Cairo,sans-serif;cursor:pointer">إغلاق ✕</button>'
       + '</div>'
       + '<div id="gcList"></div>'
-      + '<div id="gcErr" style="display:none;padding:6px 14px;font:800 11.5px Cairo,sans-serif;color:#fca5a5;background:#2a1215"></div>'
+      + '<div id="gcErr" style="display:none;padding:6px 14px;font:800 11.5px Cairo,sans-serif;color:#f0cd6d;background:#241c08;border-top:1px solid #6b5220"></div>'
       + '<div id="gcFoot"><textarea id="gcIn" placeholder="اكتب رسالتك…" rows="1"></textarea><button type="button" id="gcSend">إرسال</button></div>';
     document.body.appendChild(w);
     document.getElementById('gcX').onclick = close;
@@ -136,7 +136,27 @@
         paint(rows, false);
         err('');
         if (full === true) return;
-      }).catch(function (e) { err(e.message); });
+      }).catch(function (e) {
+        if (/الذهبيين/.test(e.message || '')) { notGold(); return; }
+        err(e.message);
+        var s = document.getElementById('gcSub'); if (s) s.textContent = 'مش قادر أوصل دلوقتي';
+      });
+  }
+
+  /* حساب مش عضوية ذهبية: حالة هادية بلون الهوية بدل شريط أحمر، ومفيش مربع كتابة */
+  function notGold() {
+    var f = document.getElementById('gcFoot'); if (f) f.style.display = 'none';
+    var b = document.getElementById('gcBlocked'); if (b) b.style.display = 'none';
+    var sub = document.getElementById('gcSub'); if (sub) sub.textContent = 'لمشتركي العضوية الذهبية';
+    var l = listEl();
+    if (l) l.innerHTML = '<div style="flex:1 1 auto"></div>'
+      + '<div style="margin:0 auto;max-width:420px;background:linear-gradient(165deg,#122340,#0b1626);border:1px solid #c9a24a55;border-radius:16px;padding:18px 16px;text-align:center">'
+      + '<div style="font-size:30px;line-height:1">\u{1F451}</div>'
+      + '<div style="font-weight:900;color:#e8c658;margin-top:8px;font-size:14px">الدردشة الذهبية لمشتركي العضوية الذهبية</div>'
+      + '<div style="color:#93a7c2;font-size:12px;line-height:1.8;margin-top:6px">حسابك الحالي مش عضوية ذهبية، فالدردشة مش متاحة عليه. لو عندك عضوية ذهبية وظهرت الرسالة دي، كلّم الإدارة على 01112303616.</div>'
+      + '</div>';
+    err('');
+    if (timer) { clearInterval(timer); timer = null; }
   }
 
   function poll() {

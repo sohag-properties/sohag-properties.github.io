@@ -3480,6 +3480,7 @@ draw(); } catch (e) { } };
 
   function chatHTML() {
     if (typeof window.goldChatOpen !== 'function') return '';
+    if (P && String(P.kind || '') !== 'gold') return '';
     return '<div style="margin-top:10px;border-top:1px solid #22314a;padding-top:10px">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
       + '<div style="font-size:12.5px;font-weight:900;color:#fff">كروت الدردشة الذهبية <span id="pmGcBadge" style="display:none;background:#7a1f1f;color:#ffd9d9;border:1px solid #a33;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900"></span></div>'
