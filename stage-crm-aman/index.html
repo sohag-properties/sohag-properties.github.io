@@ -958,7 +958,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1445Z-stage-ui80">
+<meta name="aman-build" content="20261215T1500Z-stage-ui81">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -5231,6 +5231,22 @@ function leadPage(){
     ${l.phone?`<a class="btn alt" href="tel:${e(l.phone)}" style="margin-top:8px">اتصال</a>`:''}
   </div>`;
 }
+
+/* ui81: أيقونة الإرسال من المكتبة (ic-send) — تتطبق على أي نسخة من موديول الشات بدون لمس ملفه */
+function amChatIconFix(){
+  try{
+    var b=document.getElementById('ac-send'); if(!b) return;
+    if(!b.querySelector('svg use')) b.innerHTML=IC('send',20);
+  }catch(e){}
+}
+(function(){
+  try{
+    var mo=new MutationObserver(function(){ amChatIconFix(); });
+    mo.observe(document.body,{childList:true,subtree:true});
+    document.addEventListener('click',function(){ setTimeout(amChatIconFix,80); },true);
+    setTimeout(amChatIconFix,300);
+  }catch(e){}
+})();
 function chatPage(r){
   if(LCHAT) return leadPage();
   if(gmCanModerate()&&GCHAT.active)return gmChatPage();
@@ -5504,7 +5520,7 @@ function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
-  if(view==='chat'){ try{ if(window.AmanChat&&AmanChat.attach) AmanChat.attach(tok); }catch(e){} }
+  if(view==='chat'){ try{ if(window.AmanChat&&AmanChat.attach) AmanChat.attach(tok); }catch(e){} try{ setTimeout(amChatIconFix,50); }catch(e){} }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
   try{ syncBell(); }catch(e){}
   dnavSync();
