@@ -426,7 +426,9 @@ body.dark .welc-n{color:var(--gold2)}
 .scard-h .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;display:inline-block}
 .devrow .devst{margin:6px 0 2px;display:flex}
 .devrow b{display:block;line-height:1.6;overflow-wrap:normal;word-break:normal}
-.devrow .t{overflow-wrap:normal;word-break:normal;line-height:1.7;white-space:normal}
+.devrow .t{overflow-wrap:normal;word-break:normal;line-height:1.75;white-space:normal}
+.devrow .devv{white-space:nowrap;unicode-bidi:isolate}
+.devrow .devline{display:block}
 .stchip{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--am-ok-bg);color:var(--am-ok-ink);border:1px solid var(--am-ok-line);white-space:nowrap}
 .stchip.off{background:var(--am-danger-bg);color:var(--am-danger-ink);border-color:var(--am-danger-line)}
 .dept .stchip{margin-top:2px}
@@ -972,7 +974,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1720Z-stage-ui87">
+<meta name="aman-build" content="20261215T1730Z-stage-ui88">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1696,11 +1698,12 @@ function devicesPage(){
     '<div class="muted" style="margin:4px 0 8px">الأجهزة اللي عليها تطبيق أمان سيلز بس هي اللي بتتسجل هنا — المتصفح مش بيسجّل جهاز. والتطبيق بيبلّغ المدير أول ما جهاز جديد يظهر.</div>'+
     (items.length?items.map(function(x){
       return '<div class="nrow devrow" style="display:block">'+
-        '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span>'+(x.key?' <span class="muted" dir="ltr" style="font-variant-numeric:tabular-nums">· '+e(x.key)+'</span>':'')+(x.regs!=null&&Number(x.regs)>1?' <span class="muted">· '+num(x.regs)+' تسجيل مدموج</span>':'')+'</b>'+
+        '<b>'+e(x.name)+'</b>'+
         '<div class="devst"><span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
-        '<div class="t">'+e((function(){ var a=String(x.app||x.platform||'').trim(), m=String(x.model||'').trim(); if(m&&a&&a.toLowerCase()===m.toLowerCase()) return m; return [a,m].filter(Boolean).join(' · '); })())+'</div>'+
-        '<div class="t">أول تسجيل: '+e(x.first_seen||'—')+'</div>'+
-        '<div class="t">آخر ظهور: '+e(x.last_seen||'—')+'</div></div>';
+        '<div class="t devline">يوزر: <bdi class="devv">'+e(x.username||'—')+'</bdi>'+(x.key?' · <bdi class="devv" dir="ltr">'+e(x.key)+'</bdi>':'')+(x.regs!=null&&Number(x.regs)>1?' · <bdi class="devv">'+num(x.regs)+' تسجيل مدموج</bdi>':'')+'</div>'+
+        '<div class="t devline">تطبيق: <bdi class="devv">'+e((function(){ var a=String(x.app||x.platform||'').trim(), m=String(x.model||'').trim(); if(m&&a&&a.toLowerCase()===m.toLowerCase()) return m; return [a,m].filter(Boolean).join(' · '); })()||'—')+'</bdi></div>'+
+        '<div class="t devline">أول تسجيل: <bdi class="devv">'+e(x.first_seen||'—')+'</bdi></div>'+
+        '<div class="t devline">آخر ظهور: <bdi class="devv">'+e(x.last_seen||'—')+'</bdi></div></div>';
     }).join(''):'<div class="muted">مفيش أجهزة مسجلة لحد دلوقتي</div>')+'</div>';
 }
 async function loadDevices(){ try{ DEV=await api('aman_crm_devices_list',{p_token:tok}); }catch(e){ DEV={items:[],err:e.message}; } return DEV; }
