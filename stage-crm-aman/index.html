@@ -936,7 +936,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0645Z-stage-ui51">
+<meta name="aman-build" content="20261215T0700Z-stage-ui52">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1296,10 +1296,15 @@ function presencePulse(){
     api('aman_crm_presence_pulse',{p_token:tok,p_platform:(window.AndroidAman?'android':'web')}).catch(function(){});
   }catch(e){}
 }
+function presenceLeave(){
+  try{ if(!tok) return; api('aman_crm_presence_leave',{p_token:tok}).catch(function(){}); }catch(e){}
+}
 function startPresence(){ if(PRS) return; PRS_AT=0; presencePulse(); PRS=setInterval(presencePulse,60000);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ PRS_AT=0; presencePulse();
-    try{ sessionStorage.removeItem('aman_fresh'); }catch(e){} checkFresh(true); } });
+    try{ sessionStorage.removeItem('aman_fresh'); }catch(e){} checkFresh(true); }
+    else { presenceLeave(); } });
   document.addEventListener('pointerdown',function(){ if(Date.now()-PRS_AT>=45000) presencePulse(); },{passive:true});
+  try{ window.addEventListener('pagehide',function(){ presenceLeave(); }); }catch(e){}
 }
 function stopPresence(){ try{ if(PRS) clearInterval(PRS); }catch(e){} PRS=null; PRS_AT=0; }
 function mapUrl(lat,lon){ return 'https://www.openstreetmap.org/export/embed.html?bbox='+(lon-0.01)+','+(lat-0.008)+','+(lon+0.01)+','+(lat+0.008)+'&layer=mapnik&marker='+lat+','+lon; }
