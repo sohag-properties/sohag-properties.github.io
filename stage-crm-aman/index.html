@@ -322,6 +322,12 @@ ul{padding-right:18px;margin:8px 0}
 .botbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 body.dark .botbar{background:#151a2e;border-top-color:rgba(255,255,255,.14)}
 main{padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important}
+.ucard{background:var(--am-surface);border:1px solid var(--am-line);border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--am-shadow-1)}
+.ucard-h{font-size:15px;line-height:19px;font-weight:800;color:var(--am-ink);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.ucard-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--am-line)}
+.ucard-r:last-child{border-bottom:0;padding-bottom:0}
+.ucard-k{font-size:12px;font-weight:600;color:var(--am-muted)}
+.ucard-v{font-size:13px;font-weight:700;color:var(--am-ink);font-variant-numeric:tabular-nums}
 .usg-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .cdb-grid{min-width:0}
 .cdb-c{min-width:0;max-width:100%}
@@ -936,7 +942,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0730Z-stage-ui54">
+<meta name="aman-build" content="20261215T0800Z-stage-ui56">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1461,29 +1467,25 @@ function stfDupName(u){ try{ const n=stfNorm(u&&u.name); if(!n) return false;
 function hmDur(sec){ const h=Math.floor((sec||0)/3600), mn=Math.round(((sec||0)%3600)/60); return h?h+' س '+mn+' د':mn+' د'; }
 function usageCards(USG){
   if(!USG||!USG.length) return '';
-  const row=function(lbl,val,first){
-    return '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;'
-      +(first?'':'border-top:1px solid var(--am-line);')+'">'
-      +'<span style="font-size:12px;font-weight:600;color:var(--am-muted)">'+lbl+'</span>'
-      +'<span style="font-size:13px;font-weight:700;color:var(--am-ink);font-variant-numeric:tabular-nums;white-space:nowrap">'+val+'</span></div>';
-  };
-  return '<div class="card"><b>ساعات استخدام الفريق للتطبيق</b>'
-    +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
-    +USG.map(function(x){ return '<div style="border:1px solid var(--am-line);border-radius:12px;padding:12px 12px 4px;background:var(--am-surface)">'
-      +'<div style="font-size:15px;font-weight:800;color:var(--am-primary);line-height:1.4;margin-bottom:4px">'+e(x.name)+'</div>'
-      +row('النهاردة',hmDur(x.today_seconds),true)
-      +row('إمبارح',hmDur(x.yesterday_seconds))
-      +row('آخر ٧ أيام',hmDur(x.week_seconds))
+  const r=function(k,v){ return '<div class="ucard-r"><span class="ucard-k">'+k+'</span><span class="ucard-v">'+v+'</span></div>'; };
+  return '<div class="card">'
+    +'<div style="text-align:right;font-size:16px;font-weight:800;color:var(--am-primary);margin-bottom:10px">ساعات استخدام الفريق للتطبيق</div>'
+    +USG.map(function(x){ return '<div class="ucard">'
+      +'<div class="ucard-h">'+e(x.name)+'</div>'
+      +r('النهاردة',hmDur(x.today_seconds))
+      +r('إمبارح',hmDur(x.yesterday_seconds))
+      +r('آخر ٧ أيام',hmDur(x.week_seconds))
       +'</div>'; }).join('')
-    +'</div>'
-    +'<div class="muted" style="margin-top:10px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً.</div></div>';
+    +'<div style="margin-top:10px;text-align:right;font-size:12px;font-weight:600;color:var(--am-muted)">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً.</div></div>';
 }
 function usrSub(x){
   const nm=stfNorm(x&&x.name), un=stfNorm(x&&x.username);
   const rl=roleLabel(x);
   if(!x||!x.username) return rl+' · مفيش اسم دخول';
   if(nm&&un&&nm===un) return rl;
-  return rl+' · '+x.username;
+  const isPhone=/^[0-9+\s-]{7,}$/.test(String(x.username));
+  if(isPhone) return rl+' · <span dir="ltr" style="display:inline-block">'+e(fmtPhone(x.username)||x.username)+'</span>';
+  return rl+' · '+e(x.username);
 }
 function userCards(u,adm){
   const stt=function(x){
@@ -1507,7 +1509,7 @@ function userCards(u,adm){
         +'<div style="display:flex;align-items:flex-start;gap:10px">'
         +'<span style="flex:1;min-width:0">'
         +'<span style="display:block;font-size:15px;font-weight:800;color:var(--am-primary);line-height:1.4">'+e(x.name||'')+'</span>'
-        +'<span style="display:block;font-size:12px;font-weight:600;color:var(--am-muted);margin-top:2px">'+e(usrSub(x))+'</span>'
+        +'<span style="display:block;font-size:12px;font-weight:600;color:var(--am-muted);margin-top:2px;font-variant-numeric:tabular-nums">'+usrSub(x)+'</span>'
         +'</span>'+stt(x)+'</div>'
         +acts
         +'</div>';
