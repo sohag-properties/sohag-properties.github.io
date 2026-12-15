@@ -3623,10 +3623,13 @@ draw(); } catch (e) { } };
       + '</div>'
       + offersHTML();
     try { bindOfferButtons(); } catch (eB) { }
+    /* صورة الهيدر من نفس حقل صورة الكارت بالظبط. لو مفيش صورة: أول حرف من الاسم في دايرة أنيقة */
     var hv = document.getElementById('pmHeroAva');
     if (hv) {
       if (P.photo_b64 || P.photo_url) {
         hv.innerHTML = '<img src="' + esc(P.photo_b64 || P.photo_url) + '" style="width:100%;height:100%;object-fit:cover">';
+      } else {
+        hv.innerHTML = '<span style="font-weight:900;color:#e8c658;font-size:30px;line-height:1">' + esc(String(P.display_name || '؟').trim().charAt(0)) + '</span>';
       }
     }
     var sp = document.getElementById('pmSwPhone');
