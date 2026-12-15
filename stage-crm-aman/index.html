@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1455Z-stage-ui147">
+<meta name="aman-build" content="20261215T1505Z-stage-ui148">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -5333,7 +5333,7 @@ function notifRow(n){
   return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
       <span class="dot"></span>
       <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
-      <div class="nmt"><span class="nwhen">${dsp(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
+      <div class="nmt"><span class="nwhen">${dsp(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
       <div class="nbd">${n.body?eD(ntxt(n.body)):''}</div></div>
       <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
     </div>`;
@@ -6144,7 +6144,7 @@ function syncNotifRows(){
       d.innerHTML='<span class="dot"></span><div class="nm"><div class="nti">'+eD(ntxt(n.title))+'</div>'+
         '<div class="nmt"><span class="nwhen">'+esc(dtISO(n.created_at))+'</span>'+
         (n.total_targets>1?'<span class="nbadge">شافها <bdi class="dtl">'+arD(num(n.readers))+'</bdi> من <bdi class="dtl">'+arD(num(n.total_targets))+'</bdi></span>':'')+
-        '<span class="nfrom">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name):'')+'</span>'+
+        (n.total_targets>1?'':'<span class="nfrom">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name):'')+'</span>')+
         (n.route?'<span class="nchev">'+IC('chevron-left',14)+'</span>':'')+'</div>'+
         '<div class="nbd">'+(n.body?eD(ntxt(n.body)):'')+'</div></div>'+
         '<button class="nndel" aria-label="حذف الإشعار" onclick="event.stopPropagation();notifDelOne('+n.id+')">'+IC('delete',16)+'</button>';
