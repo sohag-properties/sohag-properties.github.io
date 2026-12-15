@@ -3471,8 +3471,13 @@ draw(); } catch (e) { } };
 
   function togglesHTML() {
     var on = '#6ee7a8', off = '#8fa3bd';
+    var hasPhone = !!(P.phone && String(P.phone).trim());
     return '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12.5px;color:#cbd5e1">'
-      + '<span>إظهار رقم الموبايل</span><span id="pmSwPhone" role="button" style="cursor:pointer;font-weight:900;color:' + (P.show_phone ? on : off) + '">' + (P.show_phone ? 'مفتوح' : 'مقفول') + '</span></div>'
+      + '<span>إظهار رقم الموبايل</span>'
+      + (hasPhone
+        ? '<span id="pmSwPhone" role="button" style="cursor:pointer;font-weight:900;color:' + (P.show_phone ? on : off) + '">' + (P.show_phone ? 'مفتوح' : 'مقفول') + '</span>'
+        : '<span style="color:#6b7f99;font-weight:800;font-size:11.5px">ضيف رقمك الأول من «تعديل البيانات»</span>')
+      + '</div>'
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#cbd5e1">'
       + '<span>الإشعارات</span><span id="pmSwNotify" role="button" style="cursor:pointer;font-weight:900;color:' + (P.notify_on ? on : off) + '">' + (P.notify_on ? 'مفتوح' : 'مقفول') + '</span></div>'
       + '<div id="pmProfMsg" style="min-height:14px;font-size:11.5px;color:#6ee7a8;margin-top:4px"></div>';
