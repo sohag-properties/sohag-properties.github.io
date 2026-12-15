@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2015Z-stage-ui171">
+<meta name="aman-build" content="20261215T2035Z-stage-ui172">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2042,7 +2042,7 @@ function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0">'+IC('empty',24)+'<b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
-  const attLine=at?('حضور: '+(at.check_in?dsp(at.check_in):'ما ضغطش حضور')+' · انصراف: '+(at.check_out?dsp(at.check_out):'ما ضغطش انصراف')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':'')+(at.auto_old?' · تلقائي (النظام القديم)':''))
+  const attLine=at?('حضور: '+(at.check_in?dsp(at.check_in):'ما ضغطش حضور')+' · انصراف: '+(at.check_out?dsp(at.check_out):'ما ضغطش انصراف')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':'')+(at.auto_old?' · اتسجل تلقائي قبل التحديث':''))
     :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'ما ضغطش حضور ولا انصراف');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
   const locLine=(u&&u.last_pos&&u.last_pos.at)?('<div class="cdb-mut">آخر موقع من التطبيق '+dsp(u.last_pos.at)+((u.last_pos.dist!=null)?(' · '+num(Math.round(u.last_pos.dist))+' م'):'')+'</div>'):'';
@@ -2059,7 +2059,7 @@ function staffDayPage(){
         const co=at.check_out?new Date(String(at.check_out)).getTime():0;
         const T=function(t){ const q=arD(clockTime(t)).split(' ');
           return '<bdi class="dtl" dir="ltr">'+q[0]+'</bdi>'+(q[1]?' '+q[1]:''); };
-        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">ما ضغطش انصراف</span>')+(at.auto_old?' · <span class="cdb-mut">تلقائي (النظام القديم)</span>':'');
+        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">ما ضغطش انصراف</span>')+(at.auto_old?' · <span class="cdb-mut">اتسجل تلقائي قبل التحديث</span>':'');
       }
     }catch(_){}
     return 'ما ضغطش حضور';
@@ -3018,7 +3018,7 @@ async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sale
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
     ATT=await api('aman_crm_att_me_v2',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
-async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v3',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v4',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
 async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash((r&&r.msg)||(k==='in'?'تم تسجيل الحضور':'تم تسجيل الانصراف')); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
@@ -3055,7 +3055,7 @@ function myAttPage(){
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap"><bdi class="dtl">${arD(String(a.radius))}</bdi> متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">مش قادرين نحدد مكانك دلوقتي. دوس «تحديث» واسمح للمتصفح بالموقع.</div>':''}
-    <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">تلقائي (النظام القديم)</span>':''}</div>
+    <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">اتسجل تلقائي قبل التحديث</span>':''}</div>
     <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره النطاق المسموح (<bdi class="dtl">${arD(String(a.radius))}</bdi> متر) الطلب بيترفض. المهمة خارج المكتب ليها طلب موافقة من المدير.</div>
     <div class="row" style="margin:10px 0;flex-wrap:wrap;align-items:center;gap:8px">${primary}${stChips}<button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${deviceLine}${reg?'':'<button class="alt sm" onclick="trackEnable()">اربط جهازي</button>'}</div>
@@ -3063,13 +3063,13 @@ function myAttPage(){
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:''}
     ${reg?'':linkCodeBox()}
    </div>
-   <div class="card"><b>رفع شيت عملائي</b>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>رفع شيت عملائي</b>
     <div class="note" style="margin:8px 0">الشيت لازم يكون فيه <b>اسم العميل + رقم التليفون + حالة العميل أو تفاصيله</b>. الصف الناقص مش هيتضاف وهينزل في تقرير «بيانات ناقصة» بالحقول الناقصة. الرقم المسجل عند أي سيلز مش هيتكرر.</div>
     <input type="file" id="impself" accept=".xlsx,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/csv,text/comma-separated-values,application/octet-stream" onchange="clientsImport(null,this)">
     <div class="muted" style="margin-top:6px">الرفع بيتسجل على اسمك انت بس.</div></div>
-   <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
-     ${ds.map(x=>`<tr><td>${dsp(x.d)}${x.auto_old?'<div class="muted" style="font-size:11px">تلقائي (النظام القديم)</div>':''}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
-   <div class="card"><b>مهمة خارج المكتب</b>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
+     ${ds.map(x=>`<tr><td>${dsp(x.d)}${x.auto_old?'<div class="muted" style="font-size:11px">اتسجل تلقائي قبل التحديث</div>':''}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>مهمة خارج المكتب</b>
     <div class="muted">المهمة لازم موافقة المدير، والمعتمد بس بيتحسب وقت عمل.</div>
     <input id="mt" placeholder="سبب المهمة (مثال: زيارة موقع)">
     <input id="mp" placeholder="المكان (اختياري)">
@@ -3077,7 +3077,7 @@ function myAttPage(){
     <input id="mn" placeholder="ملاحظات (اختياري)">
     <button onclick="missionReq()">ابعت طلب المهمة</button>
     ${(MSM&&MSM.rows||[]).length?`<div style="margin-top:10px">${(MSM.rows||[]).slice(0,5).map(x=>`<div class="muted">${dsp(x.d)} · ${e(x.from)}→${e(x.to)} · ${e(x.title)} ${x.status==='approved'?'<span class="tag">معتمدة</span>':x.status==='rejected'?'<span class="tag w">مرفوضة</span>':'<span class="tag w">بانتظار الموافقة</span>'}</div>`).join('')}</div>`:''}</div>
-   <div class="card"><b>طلب إجازة</b>
+   <div class="card" style="max-width:720px;margin:0 auto"><b>طلب إجازة</b>
     <div class="row"><input id="lvf" type="date" style="flex:1"><input id="lvt" type="date" style="flex:1"></div>
     <select id="lvk"><option value="annual">إجازة سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option></select>
     <input id="lvr" placeholder="السبب (اختياري)"><button onclick="attLeave()">أرسل الطلب</button>
@@ -3111,10 +3111,10 @@ function attBoardPage(filtered=false){
   const sm=b.sum||{};
   return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضور النهارده</b>
     <div class="muted">${e(b.office||'')} · النطاق المسموح <bdi class="dtl">${arD(String(b.radius))}</bdi> متر</div>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span class="tag">حضر ${num(sm.came||0)}</span><span class="tag w">ما جاش ${num(sm.absent||0)}</span><span class="tag n">جوّه النطاق وما ضغطش ${num(sm.inside_no_punch||0)}</span></div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span class="tag">حضر ${num(sm.came||0)}</span><span class="tag w">ما جاش ${num(sm.absent||0)}</span><span class="tag n">جوّه وما ضغطش حضور ${num(sm.inside_no_punch||0)}</span></div>
     <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
       <button class="fchip${ATTB_FILTER==='all'?' on':''}" onclick="attFilter('all')">الكل</button>
-      <button class="fchip${ATTB_FILTER==='inside'?' on':''}" onclick="attFilter('inside')">جوّه وما ضغطش</button>
+      <button class="fchip${ATTB_FILTER==='inside'?' on':''}" onclick="attFilter('inside')">جوّه وما ضغطش حضور</button>
       <button class="fchip${ATTB_FILTER==='noout'?' on':''}" onclick="attFilter('noout')">ما ضغطش انصراف</button>
       <button class="fchip${ATTB_FILTER==='in'?' on':''}" onclick="attFilter('in')">ضغط حضور</button>
       <button class="alt sm" onclick="attSort()">ترتيب: ${ATTB_SORT==='status'?'الحالة':'الاسم'}</button>
@@ -3122,16 +3122,16 @@ function attBoardPage(filtered=false){
    ${rowsS.map(x=>`<div class="card" style="max-width:720px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:flex-start">
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'ما ضغطش حضور'}</span></div>
      ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:''))}
-     ${x.auto_old?'<div class="muted">تلقائي (النظام القديم)</div>':''}
-     ${x.inside_no_punch?'<div class="muted"><span class="tag n">جوّه النطاق وما ضغطش حضور</span></div>':''}
+     ${x.auto_old?'<div class="muted">اتسجل تلقائي قبل التحديث</div>':''}
+     ${x.inside_no_punch?'<div class="muted"><span class="tag n">جوّه وما ضغطش حضور</span></div>':''}
      <div class="muted">الدوام ${amFmtTime((x.shift_start||'10:00').split(':')[0],(x.shift_start||'10:00').split(':')[1])}–${amFmtTime((x.shift_end||'18:00').split(':')[0],(x.shift_end||'18:00').split(':')[1])}${x.ot_min>0?' <span class="tag">عمل إضافي '+num(x.ot_min)+' دقيقة</span>':''}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?(x.app_live&&x.loc_recent?e('متصل دلوقتي · آخر نشاط '+x.app_at):e('آخر نشاط '+x.app_at)):'مفيش نشاط مسجل'}</div>
-     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · على بعد '+String(Math.round(x.last_dist))+' متر':''):'— مفيش نقاط لسه'}</div>
+     <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · على بعد '+(Number(x.last_dist)>=1000?(Math.round(Number(x.last_dist)/100)/10)+' كم':String(Math.round(Number(x.last_dist)))+' متر'):''):'— مفيش نقاط لسه'}</div>
      ${x.last_lat?`<a class="btn alt sm" style="display:inline-block;margin-top:6px" target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.last_lat},${x.last_lon}">آخر موقع على الخريطة</a>`:''}</div>`).join('')||'<div class="card muted">مفيش بيانات حضور للموظف المختار</div>'}`+(filtered?'':`
    <div class="card"><b>طلبات إجازة بانتظار الموافقة</b>${lvs.length?lvs.map(x=>`<div style="margin:8px 0"><b>${e(x.name)}</b> · ${dsp(x.from)} → ${dsp(x.to)} · ${x.kind==='sick'?'مرضية':x.kind==='unpaid'?'بدون راتب':'سنوية'}
       ${x.reason?'<div class="muted">'+e(x.reason)+'</div>':''}
       <div class="row" style="margin-top:6px"><button class="ok sm" onclick="lvSet(${x.id},'approved')">موافقة</button><button class="no sm" onclick="lvSet(${x.id},'rejected')">رفض</button></div></div>`).join(''):'<div class="muted">مفيش طلبات</div>'}</div>
-   <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات</th><th>تأخير</th></tr>
+   <div class="card"><b>تقرير آخر ٣٠ يوم</b>${rp.length?`<table><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات العمل</th><th>تأخير</th></tr>
      ${rp.map(x=>`<tr><td>${e(x.name)}</td><td>${x.days}</td><td>${x.hours==null?'—':x.hours}</td><td>${x.late}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div><div style="height:96px"></div>`);
 }
 
