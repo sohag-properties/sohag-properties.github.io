@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1300Z-stage-ui140">
+<meta name="aman-build" content="20261215T1305Z-stage-ui141">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4457,7 +4457,7 @@ function shDateHi(v){
 }
 function shStateLine(c){
   const st=shState(c), last=(CDB&&CDB[String(c.id)])||null;
-  if(st==='contacted') return '<span class="cdb-bd cdb-bd-ok">'+shStateLbl('contacted')+'</span>'+(last&&last.at?('<span class="cdb-date dtl">آخر تواصل '+e(shDateHi(last.at))+'</span>'):'');
+  if(st==='contacted') return '<span class="cdb-bd cdb-bd-ok">'+shStateLbl('contacted')+'</span>'+(last&&last.at?('<span class="cdb-date dtl">آخر تواصل '+e(shHi(shDateHi(last.at)))+'</span>'):'');
   if(st==='follow') return '<span class="cdb-bd cdb-bd-d">'+shStateLbl('follow')+'</span>';
   return '<span class="cdb-bd cdb-bd-no">'+shStateLbl('new')+'</span>';
 }
