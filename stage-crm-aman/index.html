@@ -942,7 +942,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0830Z-stage-ui58">
+<meta name="aman-build" content="20261215T0845Z-stage-ui59">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1322,6 +1322,7 @@ function presencePaint(el,u){
   const st=stfPresence(u), on=st.k==='on';
   el.setAttribute('data-on',on?'1':'0');
   if(el.textContent!==st.t) el.textContent=st.t;
+  if(el.getAttribute('data-mode')==='text'){ el.style.color=(on?'#1f9d5b':'#6b7280'); return; }
   el.className='stchip'+(on?'':' off');
 }
 function presenceTick(){
@@ -4313,7 +4314,7 @@ function deptCard(icon,label,sub,onclick,uid){
     const statTxt=st?(hasTr?prsTxt:'مفيش تطبيق متابعة'):'';
     const statCol=st?(hasTr?(on?'#1f9d5b':'#6b7280'):'#9aa0a6'):'';
     const parts=[sub,statTxt].filter(function(t){return t;});
-    const line=parts.map(function(t){ return (t===statTxt&&statTxt)?('<span style="color:'+statCol+';font-weight:800">'+e(t)+'</span>'):e(t); }).join(' · ');
+    const line=parts.map(function(t){ return (t===statTxt&&statTxt)?('<span data-prs="'+(st&&st.id!=null?st.id:'')+'" data-mode="text" data-on="'+(on?'1':'0')+'" style="color:'+statCol+';font-weight:800">'+e(t)+'</span>'):e(t); }).join(' · ');
     return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(line?'<span class="ln">'+line+'</span>':'')+'</span></button>';
   }
   return '<button class="dept" onclick="'+onclick+'"><span class="ic">'+(ICONS[icon]||ICONS.dash)+'</span><b>'+e(label)+'</b>'+(sub?'<small>'+sub+'</small>':'')+chip+'</button>';
