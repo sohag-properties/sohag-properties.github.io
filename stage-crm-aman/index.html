@@ -941,11 +941,23 @@ button.alt{background:var(--am-surface-2);color:var(--am-ink);border:1px solid v
 button.alt:hover{background:var(--am-hover);border-color:var(--am-primary)}
 button.ok{background:var(--am-ok);color:var(--am-ok-ink)}
 button.no{background:var(--am-danger);color:var(--am-danger-ink)}
+/* ui77: هيدر 375/360 — مفيش خروج برّه الشاشة وزرار ☰ جوه الشريط وظاهر بالكامل */
+@media(max-width:480px){
+header{padding:7px 9px;gap:6px;min-height:52px}
+.hlogo{height:30px;padding:1px}
+.hwho{flex:1 1 auto;min-width:0;overflow:hidden}
+.hwho b{font-size:12px;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hwho small{display:none}
+.hact{flex:0 0 auto;gap:4px;margin-inline-start:auto}
+.hact .hic,#notifbtn,#chatbtn{width:34px;height:34px;min-width:34px;border-radius:9px;font-size:11.5px}
+.hact #navbtn{font-size:16px}
+#notifbtn .nb,#chatbtn .nb{top:-5px;inset-inline-end:-4px;min-width:16px;height:16px;font-size:10px}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1250Z-stage-ui76">
+<meta name="aman-build" content="20261215T1305Z-stage-ui77">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3736,7 +3748,7 @@ function clientsDbList(){
       +'<div class="cdb-count">بيّن '+num(Math.min(CDB_SHOWN,all.length))+' من '+num(all.length)+'</div>'
     +'</div>';
 }
-function cdbRedraw(){ try{ CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
+function cdbRedraw(){ try{ if(!(CDB_SHOWN>=4)) CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
