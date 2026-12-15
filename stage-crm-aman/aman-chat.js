@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0425Z-amanchat
+   BUILD: 20261215T0435Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0425Z-amanchat';
+  var BUILD = '20261215T0435Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -96,17 +96,29 @@
     '.ac-btn{display:block;width:100%;min-height:44px;border-radius:12px;border:1px dashed var(--ac-line);background:var(--ac-sur);color:var(--ac-pri);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}',
     '.ac-btn:active{background:var(--ac-sur2)}',
     '.ac-note{font-size:11.5px;line-height:1.7;color:var(--ac-mut);margin:8px 2px 0}',
-    '.ac-msgs{flex:1;min-height:0;overflow-y:auto;padding:10px 12px;background:var(--ac-sur);display:flex;flex-direction:column;gap:8px}',
-    '.ac-m{display:flex;flex-direction:column;align-items:flex-start;max-width:100%}',
-    '.ac-m.mine{align-items:flex-end}',
-    '.ac-b{max-width:82%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.6;background:var(--ac-sur2);color:var(--ac-ink);white-space:pre-wrap;word-break:break-word;border:1px solid var(--ac-line)}',
-    '.ac-m.mine .ac-b{background:var(--ac-pri);color:var(--am-primary-ink,#fff);border-color:var(--ac-pri)}',
-    '.ac-mt{font-size:11px;font-weight:600;color:var(--ac-mut);margin-top:3px;padding:0 4px;display:flex;gap:6px;align-items:center}',
-    '.ac-seen{color:var(--ac-ok);font-weight:700}',
+    '.ac-msgs{flex:1;min-height:0;overflow-y:auto;padding:12px 10px;background:var(--am-bg,#f6f4ee);display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(circle at 1px 1px,rgba(120,120,140,.13) 1px,transparent 0);background-size:16px 16px}',
+    '.ac-day{align-self:center;margin:6px 0 8px;padding:4px 12px;border-radius:12px;background:var(--am-surface,#fff);border:1px solid var(--am-line,#d9dceb);font-size:11.5px;font-weight:700;color:var(--ac-mut);box-shadow:var(--am-shadow-1,0 1px 8px rgba(11,21,80,.08))}',
+    '.ac-m{display:flex;flex-direction:row;align-items:flex-end;gap:6px;max-width:100%}',
+    '.ac-m.mine{justify-content:flex-start}',
+    '.ac-m.other{justify-content:flex-end}',
+    '.ac-m.cont{margin-top:-4px}',
+    '.ac-av2{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac-pri2);color:var(--ac-pri);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1}',
+    '.ac-av2.ghost{visibility:hidden}',
+    '.ac-wrap{max-width:78%;display:flex;flex-direction:column;min-width:0}',
+    '.ac-m.mine .ac-wrap{align-items:flex-end}',
+    '.ac-from{font-size:12px;font-weight:700;color:var(--ac-mut);margin:0 6px 3px}',
+    '.ac-b{position:relative;padding:7px 10px 6px;border-radius:16px;font-size:14px;line-height:1.65;background:var(--ac-sur);color:var(--ac-ink);white-space:pre-wrap;word-break:break-word;border:1px solid var(--ac-line);box-shadow:0 1px 2px rgba(11,21,80,.06)}',
+    '.ac-m.other .ac-b{border-bottom-left-radius:4px}',
+    '.ac-m.mine .ac-b{background:var(--ac-pri);color:var(--am-primary-ink,#fff);border-color:var(--ac-pri);border-bottom-right-radius:4px}',
+    '.ac-t{float:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.72;margin-inline-start:8px;vertical-align:bottom;position:relative;top:2px;white-space:nowrap}',
+    '.ac-m.mine .ac-t{color:rgba(255,255,255,.85)}',
+    '.ac-tick{font-size:12px;letter-spacing:-2px;opacity:.9}',
+    '.ac-tick.read{color:#7fe3ff;opacity:1}',
     '.ac-in{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--ac-line);background:var(--ac-sur)}',
-    '.ac-in input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--ac-line);background:var(--ac-sur);color:var(--ac-ink);font-family:inherit;font-size:14px;padding:0 12px}',
+    '.ac-in input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--ac-line);background:var(--am-surface-2,#f4f5f9);color:var(--ac-ink);font-family:inherit;font-size:14px;padding:0 14px}',
     '.ac-in input:focus{outline:2px solid var(--ac-pri2);border-color:var(--ac-pri)}',
-    '.ac-send{flex:none;height:42px;min-width:64px;border-radius:10px;border:0;background:var(--ac-pri);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}',
+    '.ac-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ac-pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+    '.ac-send svg{width:20px;height:20px}',
     '.ac-send:disabled{opacity:.5}',
     '.ac-empty{padding:18px 12px;text-align:center;font-size:12.5px;color:var(--ac-mut)}',
     '.ac-err{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:var(--am-danger-bg,#fdeeed);border:1px solid var(--am-danger-line,#f3c3bf);color:var(--am-danger-ink,#7d1d13);font-size:12.5px;font-weight:700}',
@@ -211,20 +223,46 @@
   /* ---------------- الرسم: المحادثة ---------------- */
   function threadHtml() {
     var d = S.data || {}, msgs = d.messages || [];
-    var name = d.title || (S.conv && S.conv.grp ? 'جروب العمل' : '');
-    var sub = S.conv && S.conv.grp ? 'الفريق كله' : roleLabelOf(d.peer || peerOf(S.conv && S.conv.with));
-    var body = msgs.length ? msgs.map(function (m) {
-      return '<div class="ac-m' + (m.mine ? ' mine' : '') + '">' +
-        '<div class="ac-b">' + esc(m.body) + '</div>' +
-        '<div class="ac-mt">' + (m.mine ? '' : '<span>' + esc(m.from_name || '') + '</span>') +
-        '<span>' + fmtWhen(m.created_at) + '</span>' +
-        (m.mine ? '<span class="' + (Number(m.readers) > 0 ? 'ac-seen' : '') + '">' +
-          (Number(m.readers) > 0 ? 'تم الفتح ✓' : 'لم يُفتح بعد') + '</span>' : '') +
-        '</div></div>';
-    }).join('') : '<div class="ac-empty">مفيش رسايل لسه — ابدأ المحادثة.</div>';
-    return '<div class="ac-card ac-thread"><div class="ac-msgs" id="ac-msgs">' + body + '</div>' +
+    var isGroup = !!(S.conv && S.conv.grp);
+    var out = '', lastDay = '', lastFrom = null, lastAt = 0;
+    msgs.forEach(function (m) {
+      var at = new Date(m.created_at).getTime();
+      var dayKey = new Date(m.created_at).toDateString();
+      if (dayKey !== lastDay) {
+        out += '<div class="ac-day">' + esc(dayLabel(m.created_at)) + '</div>';
+        lastDay = dayKey; lastFrom = null;
+      }
+      var cont = (lastFrom === m.from_user) && (at - lastAt < 5 * 60000);
+      var showName = !m.mine && isGroup && !cont;
+      var av = '';
+      if (!m.mine) {
+        av = isGroup ? '<span class="ac-av2' + (cont ? ' ghost' : '') + '">' + esc(initial(m.from_name)) + '</span>' : '';
+      }
+      out += '<div class="ac-m ' + (m.mine ? 'mine' : 'other') + (cont ? ' cont' : '') + '">' + av +
+        '<span class="ac-wrap">' +
+        (showName ? '<span class="ac-from">' + esc(m.from_name || '') + '</span>' : '') +
+        '<span class="ac-b">' + esc(m.body) +
+        '<span class="ac-t">' + fmtTime(m.created_at) +
+        (m.mine ? '<span class="ac-tick' + (Number(m.readers) > 0 ? ' read' : '') + '">' +
+          (Number(m.readers) > 0 ? '✓✓' : '✓') + '</span>' : '') +
+        '</span></span></span></div>';
+      lastFrom = m.from_user; lastAt = at;
+    });
+    if (!msgs.length) out = '<div class="ac-empty">مفيش رسايل لسه — ابدأ المحادثة.</div>';
+    return '<div class="ac-card ac-thread"><div class="ac-msgs" id="ac-msgs">' + out + '</div>' +
       '<div class="ac-in"><input id="ac-input" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send">' +
-      '<button class="ac-send" id="ac-send" data-act="send">إرسال</button></div></div>';
+      '<button class="ac-send" id="ac-send" data-act="send" aria-label="إرسال">' +
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.85.7L4 9.6l10 2.4-10 2.4-1.45 6.3a.6.6 0 0 0 .85.7z"/></svg>' +
+      '</button></div></div>';
+  }
+
+  function dayLabel(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    var now = new Date(), y = new Date(now.getTime() - 86400000);
+    if (sameDay(d, now)) return 'اليوم';
+    if (sameDay(d, y)) return 'أمس';
+    var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    return bdi(d.getDate()) + ' ' + months[d.getMonth()];
   }
 
   function headerHtml() {
