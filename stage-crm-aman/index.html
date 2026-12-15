@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0945Z-stage-ui62">
+<meta name="aman-build" content="20261215T0955Z-stage-ui63">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2734,7 +2734,7 @@ function resellAdminPage(r){
   const pend=items.filter(x=>x.status==='pending');
   return `<div class="card"><b>طلبات الريسيل</b>
     <div class="muted" style="margin-bottom:8px">أي إعلان ريسيل لازم موافقة مدير المبيعات أو المدير قبل ما يظهر للناس. الطلبات الجديدة بتوصلك كإشعار كمان.</div>
-    <div class="muted">بانتظار الموافقة: <b>${num(pend.length)}</b> · منشور: <b>${num(items.filter(x=>x.status==='approved').length)}</b></div>
+    <div class="muted">إجمالي الطلبات: <b>${num(items.length)}</b> · بانتظار الموافقة: <b>${num(pend.length)}</b> · منشور: <b>${num(items.filter(x=>x.status==='approved').length)}</b> · مرفوض: <b>${num(items.filter(x=>x.status==='rejected').length)}</b></div>
     <div class="row" style="margin-top:8px"><button class="alt" onclick="loadResell().then(render)">تحديث</button></div></div>`
    +(items.length?items.map(it=>rsCard(it,true)).join(''):'<div class="card muted">مفيش طلبات</div>');
 }
