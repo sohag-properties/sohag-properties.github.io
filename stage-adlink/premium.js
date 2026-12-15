@@ -3505,7 +3505,7 @@ draw(); } catch (e) { } };
     var note = (c && c.note) ? esc(c.note) : (c ? '' : 'لسه مفيش بيانات');
     return '<div style="background:linear-gradient(165deg,#16294a,#0b1626);border:1px solid #c9a24a66;border-radius:14px;padding:11px 12px;position:relative;overflow:hidden">'
       + '<div class="pmSheen"></div>'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;position:relative"><div style="font-size:12.5px;font-weight:900;color:#e8c658">' + title + '</div><div style="font-size:19px;line-height:1">' + icon + '</div></div>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;position:relative"><div style="font-size:12.5px;font-weight:900;color:#e8c658">' + title + '</div><div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a55;display:flex;align-items:center;justify-content:center;flex:0 0 auto">' + icon + '</div></div>'
       + '<div style="margin-top:7px;display:flex;align-items:baseline;gap:5px;position:relative"><span style="font-size:25px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1">' + val + '</span><span style="font-size:11px;color:#93a7c2;font-weight:800">' + unit + '</span></div>'
       + '<div style="font-size:10.5px;color:#7c8ba1;margin-top:3px;position:relative">' + note + '</div>'
       + '<div style="font-size:10.5px;color:#6b7f99;margin-top:5px;position:relative">' + sub + '</div>'
@@ -3543,8 +3543,8 @@ draw(); } catch (e) { } };
       + togglesHTML()
       + chatHTML()
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">'
-      + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '\u{1F4C8}')
-      + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '\u{1F3F7}')
+      + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-7"/><path d="M3 21h18"/></svg>')
+      + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>')
       + '</div>';
     var sp = document.getElementById('pmSwPhone');
     if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
