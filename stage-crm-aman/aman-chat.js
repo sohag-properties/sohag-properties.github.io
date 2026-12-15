@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0605Z-amanchat
+   BUILD: 20261215T0615Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0605Z-amanchat';
+  var BUILD = '20261215T0615Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -294,7 +294,7 @@
     return '<div class="ac-card ac-thread"><div class="tchat' + side + '">' +
       '<div class="tchat-hd"><button class="tchat-back" data-act="back" aria-label="رجوع">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' +
-      '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + esc(sub) + '</span></div>' +
+      '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + esc(String(sub).replace(/<[^>]*>/g, '')) + '</span></div>' +
       '<span class="tchat-av">' + esc(initial(nm)) + '</span></div>' +
       '<div class="tchat-body" id="ac-msgs">' + out + '</div>' +
       '<div class="tchat-in"><button class="tchat-send" id="ac-send" data-act="send" aria-label="إرسال" disabled>' +
