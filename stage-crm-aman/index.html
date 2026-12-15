@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1400Z-stage-ui123">
+<meta name="aman-build" content="20261215T1420Z-stage-ui124">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1879,7 +1879,9 @@ function salesCardPage(r){
   if(!c) return back+'<div class="card"><b>كارت السيلز</b><div class="muted">'+(SC&&SC.loading?'بتحميل…':'مفيش بيانات')+'</div></div>';
   const cl=c.client_list||[];
   const st=function(x){ return x.follow==='done'?'فيها متابعة مسجلة':'مفيش متابعة مسجلة'; };
-  return CDB_STYLE+back+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+  return CDB_STYLE+back
+   +(CDB_EDIT_ID?'<div style="margin-bottom:10px">'+cdbEditCard()+'</div>':'')
+   +'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
     '<b>'+e(c.name||'')+'</b><span class="tag">'+(c.role==='sales_manager'?'مدير مبيعات':'سيلز')+'</span></div>'+
     '<div class="t">'+e(c.phone||'')+(c.office?' · '+e(c.office):'')+'</div>'+
     '<div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0">'+
@@ -4202,6 +4204,7 @@ function cdbDetailHTML(c,opt){
   /* ui30: نفس الرقم بيتقارن بالشكل المحلي (01… / +201…) — قبل كده كان الفرق في الصيغة يخلي الرقم يظهر مرتين */
   const waDiff=(wa&&cdbLocalPhone(c.whatsapp)&&cdbLocalPhone(c.whatsapp)!==cdbLocalPhone(c.phone));
   return CDB_STYLE
+   +(CDB_EDIT_ID?'<div class="cdb-dwrap"><div style="margin-bottom:10px">'+cdbEditCard()+'</div></div>':'')
    +'<div class="cdb-dwrap">'
     /* ١) الهيدر */
     +'<div class="card cdb-sec"><div class="cdb-dh">'
