@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="413";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="414";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6872,7 +6872,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="cadfix.js?v=413"></script><script src="premium.js?v=511"></script>
+<script src="cadfix.js?v=413"></script><script src="premium.js?v=600"></script><script src="gold-chat.js?v=517"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -7381,4 +7381,20 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script src="sections/homes.js?v=410" defer onerror="this.remove()"></script>
 <script src="sections/soc-buildings.js?v=410" defer onerror="this.remove()"></script>
 <script src="appstate.js?v=1"></script>
+<script>/* spAutoProfile (١٦ ديسمبر): مشترك محفوظ على الجهاز → البروفايل يفتح لوحده */
+(function(){
+  function boot(){
+    try{
+      var until=Number(localStorage.getItem('prem_remember_until')||0);
+      var tok=localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok');
+      if(!tok) return;
+      if(until && until < Date.now()){ localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); return; }
+      if(typeof window.premOpen!=='function') return;
+      if(new URLSearchParams(location.search).get('ad')) return;
+      setTimeout(function(){ try{ window.premOpen(); }catch(e){} }, 1200);
+    }catch(e){}
+  }
+  var n=0; var t=setInterval(function(){ n++; if(typeof window.premOpen==='function'){ clearInterval(t); boot(); } if(n>20) clearInterval(t); },500);
+})();
+</script>
 </body></html>

@@ -149,8 +149,7 @@
     var b = document.getElementById('gcBlocked'); if (b) b.style.display = 'none';
     var sub = document.getElementById('gcSub'); if (sub) sub.textContent = 'لمشتركي العضوية الذهبية';
     var l = listEl();
-    if (l) l.innerHTML = '<div style="flex:1 1 auto"></div>'
-      + '<div style="margin:0 auto;max-width:420px;background:linear-gradient(165deg,#122340,#0b1626);border:1px solid #c9a24a55;border-radius:16px;padding:18px 16px;text-align:center">'
+    if (l) l.innerHTML = '<div style="margin:auto;max-width:420px;background:linear-gradient(165deg,#122340,#0b1626);border:1px solid #c9a24a55;border-radius:16px;padding:18px 16px;text-align:center">'
       + '<div style="font-size:30px;line-height:1">\u{1F451}</div>'
       + '<div style="font-weight:900;color:#e8c658;margin-top:8px;font-size:14px">الدردشة الذهبية لمشتركي العضوية الذهبية</div>'
       + '<div style="color:#93a7c2;font-size:12px;line-height:1.8;margin-top:6px">حسابك الحالي مش عضوية ذهبية، فالدردشة مش متاحة عليه. لو عندك عضوية ذهبية وظهرت الرسالة دي، كلّم الإدارة على 01112303616.</div>'
