@@ -6999,6 +6999,9 @@ async function clientsImport(salesId, inp){
     var iWa=hdrIndex(hdr,['واتس','whatsapp']);
     var iProf=hdrIndex(hdr,['مهنة','وظيفة','profession']);
     var iCountry=hdrIndex(hdr,['بلد','البلد','country','city','مدينة']);
+    var iCont=hdrIndex(hdr,['تم التواصل','حالة التواصل','حالة المتابعة','contacted']);
+    var iCDate=hdrIndex(hdr,['تاريخ التواصل','ميعاد التواصل','تاريخ','date']);
+    var iCRep=hdrIndex(hdr,['تقرير','التقرير','ملاحظات التواصل','report']);
     var iSer=hdrIndex(hdr,['جاد','جدي','serious']);
     var rows=[];
     for(var i=1;i<table.length;i++){
@@ -7014,6 +7017,9 @@ async function clientsImport(salesId, inp){
         whatsapp:iWa>=0?String(r0[iWa]||'').trim():'',
         profession:iProf>=0?String(r0[iProf]||'').trim():'',
         country:iCountry>=0?String(r0[iCountry]||'').trim():'',
+        contacted:(function(v){ var t=String(v||'').trim(); if(!t) return ''; return /تم|نعم|ايوه|أيوه|contacted|yes|done|تواصل/i.test(t)?'1':''; })(iCont>=0?r0[iCont]:''),
+        contact_at:iCDate>=0?String(r0[iCDate]||'').trim():'',
+        contact_note:iCRep>=0?String(r0[iCRep]||'').trim():'',
         seriousness:iSer>=0?String(r0[iSer]||'').trim():''
       });
     }
