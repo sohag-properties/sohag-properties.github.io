@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1233Z-stage-ui129">
+<meta name="aman-build" content="20261215T1236Z-stage-ui130">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4280,6 +4280,8 @@ const SH_STYLE='<style>'
  +'.shitem .cdb-bd{margin-inline-start:8px}'
  +'.shitem .cdb-c-r{margin-top:6px}'
  +'.shitem .cdb-c-ct{margin-top:4px}'
+ +'.shitem .cdb-c-f{gap:10px;flex-wrap:wrap}'
+ +'.shitem .cdb-c-f .cdb-mini{display:inline-flex;align-items:center;gap:6px}'
  +'.shitem .cdb-ic{width:44px;height:44px;min-width:44px}'
  +'.shitem .cdb-acts{gap:8px}'
  +'.shacts{border-top:1px solid var(--am-line);padding:8px 12px 10px;margin:0}'
@@ -4438,7 +4440,7 @@ function shListHTML(){
 }
 function sheetPage(r){
   if(!CDB_OK){ cdbLoad(); return '<div class="card muted">بيحمّل شيت العملاء…</div>'; }
-  return SH_STYLE+'<div class="card shthead"><b>شيت العملاء</b>'
+  return CDB_STYLE+SH_STYLE+'<div class="card shthead"><b>شيت العملاء</b>'
    +'<div class="muted" style="font-size:12.5px;margin:4px 0 8px">كل سيلز بيرفع شيت عملاياه، وكل عميل في قايمة واحدة بس حسب حالته.</div>'
    +'<div id="shCounts">'+shCountsHTML()+'</div>'
    +'<div class="shsearch">'+IC('search',18)+'<input id="shQ" placeholder="ابحث باسم أو رقم العميل" value="'+e(SHQ)+'" oninput="shSearch(this.value)"></div>'
