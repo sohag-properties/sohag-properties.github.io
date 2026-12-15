@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1605Z-stage-ui151">
+<meta name="aman-build" content="20261215T1625Z-stage-ui152">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1145,7 +1145,8 @@ async function api(fn,args){
   return t?JSON.parse(t):null;
 }
 function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
-async function refresh(){ D=await api('aman_crm_data',{p_token:tok}); try{ if(typeof remWatch==='function') remWatch(); }catch(e){} MY=null; CP=null; CA=null;
+async function refresh(){ D=await api('aman_crm_data',{p_token:tok});
+  if(D&&D.me) window.AMNETERR=''; try{ if(typeof remWatch==='function') remWatch(); }catch(e){} MY=null; CP=null; CA=null;
   const R=(D&&D.me&&D.me.role)||'';
   const isAdm=(R==='admin'||R==='general_manager'), isMgr=(R==='admin'||R==='general_manager'||R==='sales_manager');
   if(R==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
@@ -1190,6 +1191,38 @@ async function checkFresh(force){
     }
   }catch(e){}
 }
+/* ===== ui152: الإقلاع ما يسيبش المستخدم على واجهة الزائر لو التوكن سليم ===== */
+function amRetryCardHtml(){
+  const m=String(window.AMNETERR||'').slice(0,140);
+  return '<main><div class="card" style="margin:16px 12px;text-align:center">'+
+    '<b>مش قادر أوصل للسيرفر</b>'+
+    '<p class="muted" style="margin:8px 0">النت فصل أو السيرفر مش بيرد. حسابك لسه مسجل، مش محتاج تكتب الباسورد تاني.</p>'+
+    '<button type="button" onclick="amRetryBoot()">إعادة المحاولة</button>'+
+    (m?'<div class="muted" style="font-size:11px;margin-top:8px;word-break:break-word">'+e(m)+'</div>':'')+
+    '</div></main>';
+}
+function amBootFailed(){ return !!(tok&&(!D||!D.me)); }
+async function amLoadWithRetry(){
+  const waits=[0,1500,3000]; let last=null;
+  for(let i=0;i<waits.length;i++){
+    if(waits[i]) await new Promise(function(r){ setTimeout(r,waits[i]); });
+    try{ await refresh(); if(D&&D.me){ window.AMNETERR=''; return true; } last=new Error('استجابة فاضية من السيرفر'); }
+    catch(e){ last=e; const m=String(e&&e.message||''); if(/معاينة|سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(m)) throw e; }
+  }
+  throw (last||new Error('مفيش اتصال'));
+}
+async function amRetryBoot(){
+  window.AMNETERR='';
+  try{
+    await amLoadWithRetry();
+    view=startView();
+    try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; }
+    startBadgePoll(); try{ startPresence(); }catch(e){} try{ setTimeout(function(){ registerDevice(); },1200); }catch(e){}
+    window.AMNETERR=''; render();
+  }catch(err){
+    window.AMNETERR=String(err&&err.message||err||'مفيش اتصال'); render();
+  }
+}
 async function boot(){
   startDigitsGuard();
   await checkFresh();
@@ -1199,7 +1232,7 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; } startBadgePoll(); }
+  if(tok){ try{ await amLoadWithRetry(); view=startView(); try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; } startBadgePoll(); }
     catch(err){
       var _m=String(err&&err.message||'');
       if(/معاينة/.test(_m)){ await enterPreview('manager'); return render(); }
@@ -1207,22 +1240,8 @@ async function boot(){
       if(/سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(_m)){ tok=''; _st.del('aman_tok'); D=null; try{ localStorage.setItem('aman_expired','1'); }catch(e){} }
       else { window.AMNETERR=_m||'مفيش اتصال'; try{ amErrSend('boot: '+_m); }catch(e){} }
     } }
-  if(window.AMNETERR&&tok&&!D){ try{
-    const app=document.getElementById('app');
-    if(app){
-      const card=document.createElement('div'); card.className='card'; card.style.margin='16px 12px'; card.style.textAlign='center';
-      const b=document.createElement('b'); b.textContent='مش قادر أوصل للسيرفر'; card.appendChild(b);
-      const p2=document.createElement('p'); p2.className='muted'; p2.style.margin='8px 0';
-      p2.textContent='النت فصل أو السيرفر مش بيرد. حسابك لسه مسجل، مش محتاج تكتب الباسورد تاني.'; card.appendChild(p2);
-      const btn=document.createElement('button'); btn.textContent='إعادة المحاولة';
-      btn.onclick=function(){ window.AMNETERR=''; location.reload(); }; card.appendChild(btn);
-      const sm=document.createElement('div'); sm.className='muted'; sm.style.fontSize='11px'; sm.style.marginTop='8px'; sm.style.wordBreak='break-word';
-      sm.textContent=String(window.AMNETERR).slice(0,140); card.appendChild(sm);
-      const mn=document.createElement('main'); mn.appendChild(card); app.innerHTML=''; app.appendChild(mn);
-      return;
-    }
-  }catch(e){} }
-  if(tok){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
+  if(amBootFailed()){ render(); return; }
+  if(tok&&D){ setTimeout(function(){ registerDevice(); },1200); startPresence(); }
   if(await adOpenFromUrl())return;
   render();
 }
@@ -2294,7 +2313,7 @@ window.__amanBackTo=function(fb){ try{
   if(VHIST&&VHIST.length){ view=VHIST.pop(); msg=''; render(); return true; }
   if(fb&&fb!==view){ view=fb; msg=''; render(); return true; }
   return false; }catch(e){ return false; } };
-function startView(){ const r=D.me.role; return r==='client'?'my':'public'; }
+function startView(){ const r=(D&&D.me&&D.me.role)||''; return r==='client'?'my':'public'; }
 function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
   const ov=document.createElement('div'); ov.className='welc-ov';
   ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
@@ -6054,6 +6073,11 @@ function markZeros(){ try{ document.querySelectorAll(".kf .kpi b,.kpi b,.scard-g
 function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
   try{ if(PV&&PV.on){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
   const app=$('#app'); if(!app) return;
+  /* ui152: توكن سليم وبيانات مش موجودة = فشل إقلاع، مش زائر */
+  if(amBootFailed()){
+    app.innerHTML=amRetryCardHtml(); app.setAttribute('data-shell','bootfail');
+    return;
+  }
   const key=(D&&D.me)?('r:'+D.me.role+':'+D.me.id):'anon';
   const shell=app.querySelector('header'), m=app.querySelector('main');
   if(shell&&m&&app.getAttribute('data-shell')===key){
@@ -6107,6 +6131,7 @@ let POLLT=null;
 /* ===== تحديث في المكان: ممنوع إعادة رسم الشاشة مع البول ===== */
 function inPlaceTick(){
   updateUnread();
+  if(amBootFailed()||window.AMNETERR) return;
   if(view==='notifs'){
     const card=document.querySelector('main .card');
     const items=(NB&&NB.items)||[];
