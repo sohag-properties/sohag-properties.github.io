@@ -958,7 +958,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1400Z-stage-ui78b">
+<meta name="aman-build" content="20261215T1425Z-stage-ui79">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2351,7 +2351,7 @@ function enhanceSelects(root){
 function backBar(){
   try{
     if(!D) return '';
-    if(view==='chat'&&CHAT) return '';
+    if(view==='chat') return ''; /* ui79: الشات الجديد له زرار رجوع جوه كارت المحادثة — مفيش شريط رجوع برّه */
     if(view==='public'||view==='pp'||view==='adpublic') return '';
     if(view===startView()) return '';
     return '<div class="backbar"><button class="alt sm" onclick="__amanBack()">← رجوع</button></div>';
@@ -4964,6 +4964,20 @@ function notifPing(){
   const it=((NB&&NB.items)||[])[0];
   if(it && !it.is_read) try{ new Notification('أمان — '+it.title,{body:it.body||''}); }catch(e){}
 }
+/* ui79: كروت البروكرات — نفس نموذج كروت العملاء والموظفين، بدون سكرول أفقي */
+const BRK_STYLE='<style>'
+ +'.brk{display:grid;gap:8px;margin:10px 0 0}'
+ +'.brk-c{border:1px solid rgba(11,21,80,.10);border-radius:14px;padding:10px 12px;background:var(--am-surface,#fff);box-shadow:0 2px 8px rgba(11,21,80,.06)}'
+ +'.brk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
+ +'.brk-n{flex:1;min-width:0;font-size:14.5px;font-weight:800;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'.brk-m{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--am-muted,#5a6070)}'
+ +'.brk-row{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:inherit}'
+ +'.brk-row svg{flex:0 0 auto;opacity:.75}'
+ +'.brk-num{direction:ltr;font-variant-numeric:tabular-nums;font-weight:800;color:var(--am-ink,#111)}'
+ +'.brk-kpi b{font-weight:800;color:var(--am-ink,#111)}'
+ +'.brk-a{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}'
+ +'body.dark .brk-c{border-color:rgba(255,255,255,.12)}'
+ +'</style>';
 function brokersPage(r){
   const rows=BR||[];
   const adm=(r==='admin'||r==='sales_manager');
@@ -4984,18 +4998,31 @@ function brokersPage(r){
     <button onclick="saveBroker()">حفظ البروكر</button>
     <button class="alt" onclick="resetBroker()">جديد</button>
     <div class="muted" style="margin-top:8px">مفيش حساب للبروكر غير المسجل — بيتسجل في بيانات الشركة بس، ومش بيستقبل رسايل ولا إشعارات جوه التطبيق.</div></div>`;
-  const row=b=>`<tr><td>${e(b.name)}</td><td>${kindTag(b)}</td><td>${e(b.office||'—')}</td><td class="muted">${e(b.phone||'—')}</td>
-      <td>${stTag(b)}</td><td>${num(b.deals)}</td><td>${num(b.total)}</td>
-      ${adm?`<td style="white-space:nowrap"><button class="alt sm" onclick="editBrokerFill(${b.id})">تعديل</button> <button class="no sm" onclick="delBroker(${b.id})">حذف</button></td>`:''}</tr>`;
-  const head=`<tr><th>الاسم</th><th>النوع</th><th>المكتب</th><th>التليفون</th><th>الحالة</th><th>عمليات</th><th>إجمالي</th>${adm?'<th></th>':''}</tr>`;
-  const tws='<div class="tw" style="overflow-x:auto"><table style="min-width:700px">';
-  return form
-   +`<div class="card"><b>البروكرات المسجلين (${num(reg.length)})</b>${tws}${head}
-      ${reg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات مسجلين</td></tr>`}
-    </table></div></div>`
-   +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b>${tws}${head}
-      ${unreg.map(row).join('')||`<tr><td colspan="${adm?8:7}" class="muted">مفيش بروكرات غير مسجلين</td></tr>`}
-    </table></div>
+  const wab=t=>{ const d=String(t||'').replace(/\D/g,''); return d? ('https://wa.me/'+(d.length===11&&d[0]==='0'?('2'+d):d)) : ''; };
+  const numOr=v=>(v===null||v===undefined||v==='')?'—':num(v);
+  const card=b=>{
+    const w=wab(b.phone);
+    return '<div class="brk-c">'
+      +'<div class="brk-h"><b class="brk-n">'+e(b.name||'—')+'</b>'+kindTag(b)+'</div>'
+      +'<div class="brk-m">'
+        +(b.phone
+            ? '<a class="brk-row" href="tel:+'+e(String(b.phone).replace(/\D/g,''))+'">'+IC('call',16)+'<span class="brk-num">'+e(b.phone)+'</span></a>'
+            : '<span class="brk-row">'+IC('call',16)+'<span>مفيش رقم مسجل</span></span>')
+        +(b.office?'<span class="brk-row">'+IC('project',16)+'<span>'+e(b.office)+'</span></span>':'')
+        +stTag(b)
+      +'</div>'
+      +'<div class="brk-m brk-kpi"><span>عمليات <b>'+numOr(b.deals)+'</b></span><span>إجمالي <b>'+numOr(b.total)+'</b></span></div>'
+      +((adm||w)?'<div class="brk-a">'
+          +(w?'<a class="cdb-btn wa" href="'+w+'" target="_blank" rel="noopener">'+IC('whatsapp',16)+'<span>واتساب</span></a>':'')
+          +(adm?'<button class="alt sm" onclick="editBrokerFill('+b.id+')">تعديل</button> <button class="no sm" onclick="delBroker('+b.id+')">حذف</button>':'')
+        +'</div>':'')
+    +'</div>';
+  };
+  return BRK_STYLE+form
+   +`<div class="card"><b>البروكرات المسجلين (${num(reg.length)})</b>
+      <div class="brk">${reg.map(card).join('')||'<div class="muted">مفيش بروكرات مسجلين</div>'}</div></div>`
+   +`<div class="card"><b>البروكرات غير المسجلين (${num(unreg.length)})</b>
+      <div class="brk">${unreg.map(card).join('')||'<div class="muted">مفيش بروكرات غير مسجلين</div>'}</div>
     <div class="muted" style="margin-top:8px">البروكر غير المسجل مسجل في بيانات الشركة بس — بيتسجل بواسطة السيلز أو المدير.</div></div>`
    +(adm?deletedBrokersCard():'');
 }
