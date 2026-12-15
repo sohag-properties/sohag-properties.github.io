@@ -73,7 +73,7 @@ body.dark .nfb-h b{color:var(--gold2)}
 .nrow.read .dot{background:#c9cbd4}
 .nrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .t{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nrow .bd{font-size:13px;color:var(--mut);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.nrow .bd{font-size:13px;color:var(--mut);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;min-height:38px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
 .tw table{min-width:520px}
 #ucalc,#ucalc b,#ucalc span{color:var(--ink)}
@@ -418,6 +418,7 @@ body.dark .welc-n{color:var(--gold2)}
   .kf .kpi b{font-size:13px;margin-top:1px;letter-spacing:0}
   .kf .kpi small{font-size:12px;line-height:1.25;margin-top:1px}
   body.dark .kf{background:#141b36}
+  body.dark .kf-h{color:#e9ecf7}
 }
 
 .unit .mrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -983,7 +984,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1900Z-stage-ui96">
+<meta name="aman-build" content="20261215T1920Z-stage-ui97">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4849,14 +4850,17 @@ function splashMount(){
   document.body.appendChild(el);
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
-function ntxt(s){ return String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1'); }
+function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1');
+  v=v.replace(/\s*[.،]\s*$/,'');
+  v=v.replace(/(·\s*)([A-Z][A-Z0-9-]{2,})\s*$/,'$1جهاز أندرويد');
+  return v; }
 function notifsPage(r){
   const items=(NB&&NB.items)||[];
   return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
     ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
       <div style="flex:1"><b>${e(ntxt(n.title))}</b>${n.body?`<div class="bd">${e(ntxt(n.body))}</div>`:''}
-      <div class="t">${n.from_name?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
+      <div class="t">${(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها ${num(n.readers)} من ${num(n.total_targets)}`:''}</div></div>
       <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
   </div>`;
@@ -5623,7 +5627,7 @@ function syncNotifRows(){
       d.setAttribute('onclick',"notifOpen("+n.id+",'"+String(n.route||'').replace(/'/g,'')+"')");
       d.innerHTML='<span class="dot"></span><div style="flex:1"><b>'+esc(n.title)+'</b>'+
         (n.body?'<div class="bd">'+esc(ntxt(n.body))+'</div>':'')+
-        '<div class="t">'+(n.from_name?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div></div>';
+        '<div class="t">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div></div>';
       list.insertBefore(d, list.firstChild);
     });
   }catch(e){}
