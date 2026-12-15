@@ -975,7 +975,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1755Z-stage-ui90">
+<meta name="aman-build" content="20261215T1810Z-stage-ui91">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1421,9 +1421,11 @@ const KINDAR={check_in:'تسجيل حضور',check_out:'تسجيل انصراف'
 function kindAr(k){ const v=String(k==null?'':k).trim(); if(!v) return 'حركة مسجّلة';
   return KINDAR[v]||KINDAR[v.toLowerCase()]||'حركة مسجّلة'; }
 /* ===== تاريخ بالعرض المفهوم: 12/12/2026 ===== */
-function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]):t; }
+const AM_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function amDate(d,mo,y){ return String(Number(d))+' '+AM_MON[Number(mo)-1]+' '+y; }
+function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?amDate(m[3],m[2],m[1]):t; }
 function t12h(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return h12+':'+String(mm).padStart(2,'0')+' '+ap; }
-function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(m[3]+'/'+m[2]+'/'+m[1]+' · '+t12h(m[4],m[5])):t; }
+function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(amDate(m[3],m[2],m[1])+' · '+t12h(m[4],m[5])):t; }
 /* ===== خريطة نقطية نظيفة بترخيص صغير (بدون نص OpenStreetMap الكبير) ===== */
 function tileMapHtml(lat,lon,h,id){
   try{
@@ -1455,7 +1457,8 @@ function geoCard(){
   const g=GEO||{};
   return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>نطاق العمل (النطاق الجغرافي)</b>'+
     '<button class="alt sm" onclick="geoEdit()">تعديل</button></div>'+
-    '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · '+Number(g.lat||0).toFixed(6)+', '+Number(g.lon||0).toFixed(6)+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
+    '<div class="t">'+(g.label?e(g.label):'مقر الشركة')+' · نصف القطر '+num(g.radius_m||0)+'م</div>'+
+    (g.lat&&g.lon?'<div style="margin:6px 0"><a class="btn alt sm" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(Number(g.lat).toFixed(6)+','+Number(g.lon).toFixed(6))+'" target="_blank" rel="noopener">'+IC('pin',16)+'<span>افتح على الخريطة</span></a></div>':'')+
     '<div class="t">الخروج من النطاق بيتسجل، والإشعار للمدير عند الخروج والرجوع.</div></div>';
 }
 function geoEdit(){
@@ -2700,7 +2703,7 @@ function rsEditForm(it){
 function rsCard(it,mod){
   if(mod&&RSEID===it.id) return rsEditForm(it);
   const wa=waNum(it.sales_phone);
-  const st=it.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':it.status==='rejected'?'<span class="tag w">مرفوض</span>':'<span class="tag">منشور · '+rsKind(it.kind)+'</span>';
+  const st=it.status==='pending'?'<span class="tag w">بانتظار الموافقة</span>':it.status==='rejected'?'<span class="tag r">مرفوض</span>':'<span class="tag">منشور · '+rsKind(it.kind)+'</span>';
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
     <b style="flex:1">${e(it.project||'وحدة')}${it.unit_no?' · وحدة '+e(it.unit_no):''}</b>
     ${st}</div>
@@ -5394,7 +5397,7 @@ async function chatSend(){
   render();
   setTimeout(()=>{ const box=document.querySelector('.card div[style*="overflow-y"]'); if(box)box.scrollTop=box.scrollHeight; },50);
 }
-function fmtDT(s){ const v=dShT(s); return v? '\u2066'+v+'\u2069' : ''; }
+function fmtDT(s){ const v=dShT(s); return v? '<bdi>'+v+'</bdi>' : ''; }
 function apptPage(r){
   const rows=AP||[];
   const open=rows.filter(a=>a.status==='open');
