@@ -7421,6 +7421,14 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script>/* spLightbox + spLoc: معرض ملء الشاشة + زرار اللوكيشن للقسم الذهبي */
 (function(){
   function ready(fn){ if(document.readyState!=='loading') fn(); else document.addEventListener('DOMContentLoaded',fn); }
+  // التقط رقم الإعلان المفتوح مهما كان مصدر الفتح
+  ready(function(){
+    if(window.openImageGallery && !window.__spWrap){
+      window.__spWrap=1;
+      var _o=window.openImageGallery;
+      window.openImageGallery=function(id,i){ try{ window.spCurId=id; }catch(e){} return _o.apply(this,arguments); };
+    }
+  });
   ready(function(){
     var modal=document.getElementById('imageGalleryModal');
     if(!modal) return;
@@ -7440,7 +7448,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
           b.type='button'; b.id='spLocBtn';
           b.className='bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0';
           b.innerHTML='<i class="fa-solid fa-location-dot"></i> اللوكيشن';
-          b.setAttribute('onclick',"event.stopPropagation(); if(window.activeGalleryPropId) spLoc(window.activeGalleryPropId);");
+          b.setAttribute('onclick',"event.stopPropagation(); if(window.spCurId) spLoc(window.spCurId);");
           bar.insertBefore(b, bar.querySelector('button'));
         }
       }
@@ -7460,7 +7468,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     }
     document.addEventListener('click',function(e){
       var t=e.target && e.target.closest ? e.target.closest('#spLocBtn') : null;
-      if(t){ e.preventDefault(); e.stopPropagation(); if(window.activeGalleryPropId) spLoc(window.activeGalleryPropId); }
+      if(t){ e.preventDefault(); e.stopPropagation(); if(window.spCurId) spLoc(window.spCurId); }
     },true);
     document.addEventListener('keydown',function(e){
       if(modal.classList.contains('hidden')) return;
