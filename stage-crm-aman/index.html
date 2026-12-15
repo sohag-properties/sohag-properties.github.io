@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2005Z-stage-ui170">
+<meta name="aman-build" content="20261215T2015Z-stage-ui171">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2412,9 +2412,9 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
     :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['العملاء','clienthub'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist'],['الخطة المالية','finance']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','staffhub'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
     :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
@@ -3052,11 +3052,11 @@ function myAttPage(){
               :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')" style="background:#0d5c33;color:#fff">سجّل حضوري</button>');
   const deviceLine=reg?('<span class="tag">الجهاز مفعّل ✓</span>'+(a.device&&a.device.name?'<span class="muted">'+e(a.device.name)+'</span>':'')):'<span class="tag n">الجهاز مش مفعّل</span>';
   return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضوري النهارده</b>
-    <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${num(a.radius)} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
+    <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap"><bdi class="dtl">${arD(String(a.radius))}</bdi> متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">مش قادرين نحدد مكانك دلوقتي. دوس «تحديث» واسمح للمتصفح بالموقع.</div>':''}
     <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">تلقائي (النظام القديم)</span>':''}</div>
-    <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره النطاق المسموح (${num(a.radius)} متر) الطلب بيترفض. المهمة خارج المكتب ليها طلب موافقة من المدير.</div>
+    <div class="muted" style="margin-bottom:6px">الوقت بيتسجل لما تدوس إنت. مكانك بيتحقق منه، ولو بره النطاق المسموح (<bdi class="dtl">${arD(String(a.radius))}</bdi> متر) الطلب بيترفض. المهمة خارج المكتب ليها طلب موافقة من المدير.</div>
     <div class="row" style="margin:10px 0;flex-wrap:wrap;align-items:center;gap:8px">${primary}${stChips}<button class="alt sm" onclick="loadAttMe().then(render)">تحديث</button></div>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${deviceLine}${reg?'':'<button class="alt sm" onclick="trackEnable()">اربط جهازي</button>'}</div>
     ${ss.length?`<div class="muted" style="margin:10px 0 4px">وجودك في النطاق (للتحقق بس، مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
@@ -3110,7 +3110,7 @@ function attBoardPage(filtered=false){
   const rowsS=rows.filter(flt).slice().sort(function(a,b2){ return ATTB_SORT==='status'?(rk(a)-rk(b2)):0; });
   const sm=b.sum||{};
   return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضور النهارده</b>
-    <div class="muted">${e(b.office||'')} · النطاق المسموح ${num(b.radius)} متر</div>
+    <div class="muted">${e(b.office||'')} · النطاق المسموح <bdi class="dtl">${arD(String(b.radius))}</bdi> متر</div>
     <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span class="tag">حضر ${num(sm.came||0)}</span><span class="tag w">ما جاش ${num(sm.absent||0)}</span><span class="tag n">جوّه النطاق وما ضغطش ${num(sm.inside_no_punch||0)}</span></div>
     <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
       <button class="fchip${ATTB_FILTER==='all'?' on':''}" onclick="attFilter('all')">الكل</button>
