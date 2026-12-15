@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0555Z-amanchat
+   BUILD: 20261215T0605Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0555Z-amanchat';
+  var BUILD = '20261215T0605Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -104,19 +104,20 @@
     '.tchat-t b{font-size:15px;line-height:19px;font-weight:800;color:var(--am-ink,#12172b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.tchat-t span{font-size:12px;line-height:15px;font-weight:600;color:var(--am-ok-ink,#0d5c33);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.tchat-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--am-primary-soft,#e8ebf7);color:var(--am-primary,#0b1550);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}',
-    '.tchat-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 8px}',
+    '.tchat-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 12px 8px}',
     '.tday{display:block;width:max-content;margin:6px auto 12px;padding:3px 10px;border-radius:999px;background:rgba(11,21,80,.06);font-size:11px;font-weight:700;color:var(--am-muted,#5f6676)}',
     '.trow{display:flex;margin-bottom:2px}',
     '.trow.them{justify-content:flex-start}',
     '.trow.me{justify-content:flex-end}',
     '.trow.gap{margin-bottom:10px}',
-    '.tbub{max-width:75%;padding:7px 11px 6px;font-size:14.5px;line-height:1.45;position:relative;word-break:break-word;white-space:pre-wrap}',
+    '.tbub{max-width:calc(75% - 4px);padding:7px 11px 6px;font-size:14.5px;line-height:1.45;position:relative;word-break:break-word;white-space:pre-wrap}',
     '.trow.them .tbub{background:#eef0f3;color:var(--am-ink,#12172b);border-radius:16px 16px 16px 4px}',
     '.trow.them .tbub::after{content:"";position:absolute;bottom:0;inset-inline-start:-5px;border:5px solid transparent;border-top-color:#eef0f3;border-inline-start-color:#eef0f3}',
     '.trow.me .tbub{background:var(--am-primary,#0b1550);color:#fff;border-radius:16px 16px 4px 16px}',
     '.trow.me .tbub::after{content:"";position:absolute;bottom:0;inset-inline-end:-5px;border:5px solid transparent;border-top-color:var(--am-primary,#0b1550);border-inline-end-color:var(--am-primary,#0b1550)}',
     '.tname{display:block;font-size:12px;font-weight:700;color:var(--am-primary,#0b1550);margin-bottom:2px}',
-    '.tmeta{display:inline-flex;align-items:center;gap:3px;float:inline-end;margin:2px 8px 0 0;font-size:11px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;unicode-bidi:isolate}',
+    '.tmeta{display:block;clear:both;text-align:left;margin:3px 0 0;font-size:11px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;unicode-bidi:isolate;line-height:1.2}',
+    '.tmeta .tick{margin-inline-start:4px}',
     '.trow.them .tmeta{color:var(--am-muted,#5f6676)}',
     '.trow.me .tmeta{color:#c9d0f5}',
     '.tick{font-style:normal;color:#8fe0b4}',
@@ -164,7 +165,7 @@
 
   /* ---------------- الحالة ---------------- */
   var CHAT_SIDE = 'out-right';
-  var S = { side: CHAT_SIDE, token: '', el: null, onBack: null, view: 'list', me: null,
+  var S = { side: CHAT_SIDE, pres: null, token: '', el: null, onBack: null, view: 'list', me: null,
             targets: null, threads: null, conv: null, data: null,
             err: '', busy: false, timer: null, alive: false };
 
@@ -190,7 +191,13 @@
     var c = S.conv; if (!c) return Promise.resolve();
     var args = { p_token: S.token };
     if (c.grp) args.p_grp = c.grp; else args.p_with = c.with;
-    return call('aman_chat_msgs', args).then(function (r) { S.data = r; });
+    var peerId = c.grp ? null : c.with;
+    return call('aman_chat_msgs', args).then(function (r) {
+      S.data = r;
+      if (!peerId) { S.pres = null; return; }
+      return call('aman_chat_presence', { p_token: S.token, p_user: peerId })
+        .then(function (p) { S.pres = p; }).catch(function () { S.pres = null; });
+    });
   }
 
   /* ---------------- الرسم: القائمة ---------------- */
@@ -253,7 +260,14 @@
     var isGroup = !!(S.conv && S.conv.grp);
     var side = (S.side === 'out-right') ? ' side-right' : '';
     var nm = d.title || (S.conv && S.conv.grp ? 'جروب العمل' : '');
-    var sub = (S.conv && S.conv.grp) ? 'الفريق كله' : roleLabelOf(d.peer || peerOf(S.conv && S.conv.with));
+    var sub;
+    if (S.conv && S.conv.grp) sub = 'الفريق كله';
+    else {
+      var pr = S.pres || {};
+      sub = pr.state === 'online' ? 'متصل الآن'
+          : pr.state === 'offline' ? 'آخر ظهور ' + fmtWhen(pr.last_at)
+          : roleLabelOf(d.peer || peerOf(S.conv && S.conv.with));
+    }
     var out = '', lastDay = '', lastFrom = null, lastAt = 0;
     for (var i = 0; i < msgs.length; i++) {
       var m = msgs[i], nxt = msgs[i + 1];
