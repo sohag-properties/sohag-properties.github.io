@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2035Z-stage-ui172">
+<meta name="aman-build" content="20261215T2155Z-stage-ui173">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2076,6 +2076,7 @@ function staffDayPage(){
     +'<div class="cdb-btns">'
       +(tel?'<a class="cdb-btn call" href="tel:+'+e(tel)+'">'+CDB_ICONS.call+'<span>اتصال</span></a>':'')
       +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
+      +((u.role==='sales'||u.role==='sales_manager')?'<button class="cdb-btn" onclick="salesCardOpen('+u.id+')">'+IC('team',20)+'<span>شغله</span></button>':'')
     +'</div>'
     +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات الموظف</span><div class="cdb-rows">'
       +staffRow('الحضور','<span style="font-weight:600">'+attVal+'</span>')
@@ -4914,7 +4915,7 @@ function teamPage(r){
    <div class="tw" style="overflow-x:auto"><table style="min-width:720px">
     <tr><th>السيلز</th><th>عملاء</th><th>تواصلات</th><th>جادين</th><th>مبيعات</th><th>قيمة المبيعات</th><th>آخر ٧ أيام</th><th>تقرير النهارده</th></tr>
     ${s.map(x=>{ const u=(usg.find(z=>z.name===x.name)||{}), d=(rp.find(z=>z.name===x.name)||{});
-      return `<tr><td>${e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td><td>${hm(u.week_seconds)}</td>
+      return `<tr><td>${x.id?`<a href="#" onclick="event.preventDefault();salesCardOpen(${x.id});return false" style="text-decoration:underline">${e(x.name)}</a>`:e(x.name)}</td><td>${num(x.clients)}</td><td>${num(x.contacts)}</td><td>${num(x.serious)}</td><td>${num(x.deals)}</td><td>${cur(x.sold)}</td><td>${hm(u.week_seconds)}</td>
         <td class="muted">${d.contacts!==undefined?('تواصل '+num(d.contacts)+' · عملاء '+num(d.new_clients)+' · مبيعات '+num(d.deals)):'—'}</td></tr>`; }).join('')
       ||'<tr><td colspan="8" class="muted">لا يوجد سيلز</td></tr>'}
    </table></div>
@@ -4984,7 +4985,7 @@ function gmDash(){
   const admins=byRole(['admin']).filter(function(u){ return !u.is_gm; }).map(function(u){ return deptCard('team',u.name,'مدير','openStaff('+u.id+')',u.id); });
   const sales=byRole(['sales','sales_manager']).map(function(u){
     const x=stS.find(function(z){return z.id===u.id;})||{};
-    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','openStaff('+u.id+')',u.id);
+    return deptCard('team',u.name,num(x.clients||0)+' عميل · '+num(x.deals||0)+' بيعة','salesCardOpen('+u.id+')',u.id);
   });
   const brokers=byRole(['broker']).map(function(b){
     const x=stB.find(function(z){return z.id===b.id;})||{};
