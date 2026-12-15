@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2245Z-stage-ui177">
+<meta name="aman-build" content="20261215T2255Z-stage-ui178">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1130,7 +1130,7 @@ const ICONS={
  projects:IC('project',20),
  resell:IC('refresh',20),
  clients:IC('client',20),
- users:IC('lock',20),
+ users:IC('user',20),
  team:IC('team',20),
  finance:IC('cash',20),
  daily:IC('calendar',20),
@@ -1924,7 +1924,7 @@ async function leadsByOpen(id,name){
 }
 function leadsByPage(r){
   const L=(LS&&LS.threads)||[];
-  const back='<div class="card"><button class="alt sm" onclick="LS=null;__amanBackTo(\'team\')">رجوع</button></div>';
+  const back='<div class="row" style="margin:0 0 8px"><button class="alt sm" onclick="LS=null;__amanBackTo(\'team\')">رجوع</button></div>';
   if(LS&&LS.err) return back+'<div class="card"><b>ليدز '+e(LS.name||'')+'</b><div class="note">'+e(LS.err)+'</div></div>';
   return back+'<div class="card"><b>ليدز '+e((LS&&LS.name)||'')+' ('+num(L.length)+')</b>'+
     '<div class="muted" style="margin:4px 0 8px">الدوس على أي ليد بيفتح المحادثة كاملة مع المتابعة والتحويل لعميل.</div>'+
@@ -1945,7 +1945,7 @@ async function salesCardOpen(id){
 }
 function salesCardPage(r){
   const c=(SC&&SC.card)||null;
-  const back='<div class="card"><button class="alt sm" onclick="__amanBackTo(\'team\')">رجوع</button></div>';
+  const back='<div class="row" style="margin:0 0 8px"><button class="alt sm" onclick="__amanBackTo(\'team\')">رجوع</button></div>';
   if(SC&&SC.err) return back+'<div class="card"><b>كارت السيلز</b><div class="note">'+e(SC.err)+'</div></div>';
   if(!c) return back+'<div class="card"><b>كارت السيلز</b><div class="muted">'+(SC&&SC.loading?'بتحميل…':'مفيش بيانات')+'</div></div>';
   const cl=c.client_list||[];
