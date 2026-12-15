@@ -64,6 +64,14 @@
         },600);
         if(s.prem && typeof window.premOpen==='function'){ try{window.premOpen();}catch(e){} }
         setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
+        /* تحميل بيانات الصفحة بعدنا كان بيرجّع التاب الافتراضي — بنعيد التثبيت مرة كمان بعد ما يستقر */
+        setTimeout(function(){
+          try{
+            var act=document.querySelector('.tab-btn.bg-gold-500');
+            if(s.t && typeof switchTab==='function' && (!act || act.id!=='tab-'+s.t)){ switchTab(s.t); }
+            window.scrollTo(0, s.y||0);
+          }catch(e){}
+        }, 1600);
         try{ if(history.pushState && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
       }catch(e){}
     })();
