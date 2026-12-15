@@ -71,7 +71,7 @@
 
   /* ---------------- الستايل ---------------- */
   var CSS = [
-    '.ac{--ac-ink:var(--am-ink,#12172b);--ac-mut:var(--am-muted,#5f6676);--ac-sur:var(--am-surface,#fff);--ac-sur2:var(--am-surface-2,#f4f5f9);--ac-line:var(--am-line,#d9dceb);--ac-pri:var(--am-primary,#0b1550);--ac-pri2:var(--am-primary-soft,#e8ebf7);--ac-acc:var(--am-accent,#d79f14);--ac-ok:var(--am-ok,#1f9d5b);--ac-danger:var(--am-danger,#c0392b);display:flex;flex-direction:column;min-height:0;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ac-ink);text-align:start;direction:rtl}',
+    '.ac{--ac-h:min(74vh,620px);--ac-ink:var(--am-ink,#12172b);--ac-mut:var(--am-muted,#5f6676);--ac-sur:var(--am-surface,#fff);--ac-sur2:var(--am-surface-2,#f4f5f9);--ac-line:var(--am-line,#d9dceb);--ac-pri:var(--am-primary,#0b1550);--ac-pri2:var(--am-primary-soft,#e8ebf7);--ac-acc:var(--am-accent,#d79f14);--ac-ok:var(--am-ok,#1f9d5b);--ac-danger:var(--am-danger,#c0392b);display:flex;flex-direction:column;min-height:0;height:var(--ac-h);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ac-ink);text-align:start;direction:rtl}',
     '.ac *{box-sizing:border-box}',
     '.ac-num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}',
     '.ac-card{background:var(--ac-sur);border:1px solid var(--ac-line);border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:var(--am-shadow-1,0 1px 8px rgba(11,21,80,.10))}',
@@ -110,7 +110,8 @@
     '.ac-send:disabled{opacity:.5}',
     '.ac-empty{padding:18px 12px;text-align:center;font-size:12.5px;color:var(--ac-mut)}',
     '.ac-err{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:var(--am-danger-bg,#fdeeed);border:1px solid var(--am-danger-line,#f3c3bf);color:var(--am-danger-ink,#7d1d13);font-size:12.5px;font-weight:700}',
-    '.ac-pick{max-height:100%;overflow-y:auto}',
+    '.ac-pick{flex:1;min-height:0;overflow-y:auto}',
+    '.ac-thread{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}',
     '.ac-loading{padding:16px;text-align:center;font-size:12.5px;color:var(--ac-mut)}',
     '@media(max-width:380px){.ac-b{max-width:88%}.ac-row{min-height:62px;padding:10px 11px}.ac-av{width:36px;height:36px;font-size:14px}}'
   ].join('\n');
@@ -180,9 +181,10 @@
       html += '<div class="ac-note" style="margin:0 0 10px">قناتك الوحيدة للتواصل مع الشركة هي <b>مدير المبيعات</b>. مفيش محادثة مباشرة مع السيلز أو الإدارة.</div>';
     }
     if (!rows.length) {
-      html += '<div class="ac-empty">مفيش محادثات لسه.</div>';
+      html += '<div class="ac-card"><div class="ac-empty">مفيش محادثات لسه.</div></div>';
+    } else {
+      html += '<div class="ac-card">' + rows.join('') + '</div>';
     }
-    html += rows.join('');
     return html;
   }
 
@@ -193,7 +195,7 @@
     P.forEach(function (p) { var k = roleLabelOf(p); if (!seen[k]) { seen[k] = 1; order.push(k); } });
     var out = '';
     order.forEach(function (k) {
-      out += '<div class="ac-sec">' + esc(k) + '</div>';
+      out += '<div class="ac-sec">' + esc(k) + '</div><div class="ac-card">';
       P.forEach(function (p) {
         if (roleLabelOf(p) !== k) return;
         out += '<button class="ac-row" data-act="open" data-grp="0" data-with="' + p.id + '">' +
@@ -201,6 +203,7 @@
           '<span class="ac-main"><span class="ac-nm">' + esc(p.name) + '</span>' +
           '<span class="ac-sub">' + esc(roleLabelOf(p) + (p.office ? ' · ' + p.office : '')) + '</span></span></button>';
       });
+      out += '</div>';
     });
     return out;
   }
@@ -219,9 +222,9 @@
           (Number(m.readers) > 0 ? 'تم الفتح ✓' : 'لم يُفتح بعد') + '</span>' : '') +
         '</div></div>';
     }).join('') : '<div class="ac-empty">مفيش رسايل لسه — ابدأ المحادثة.</div>';
-    return '<div class="ac-msgs" id="ac-msgs">' + body + '</div>' +
+    return '<div class="ac-card ac-thread"><div class="ac-msgs" id="ac-msgs">' + body + '</div>' +
       '<div class="ac-in"><input id="ac-input" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send">' +
-      '<button class="ac-send" id="ac-send" data-act="send">إرسال</button></div>';
+      '<button class="ac-send" id="ac-send" data-act="send">إرسال</button></div></div>';
   }
 
   function headerHtml() {
@@ -364,6 +367,15 @@
     }).catch(function () { return 0; });
   }
 
+  /* فتح محادثة مع مستخدم بعينه من أي زرار في التطبيق (بدل chatOpen القديمة) */
+  function openWith(userId) {
+    var el = document.getElementById('amanchat');
+    if (!el) return false;
+    if (S.el !== el || !S.alive) { S.token = S.token || ''; mount(el, { token: S.token, onBack: S.onBack }); }
+    setTimeout(function () { openConv(false, userId); }, 30);
+    return true;
+  }
+
   /* بيتنادى من render() بعد ما الصفحة تترسم: لو فيه #amanchat بيركّبه مرة واحدة */
   function attach(token) {
     var el = document.getElementById('amanchat');
@@ -375,5 +387,5 @@
     return true;
   }
 
-  global.AmanChat = { BUILD: BUILD, mount: mount, attach: attach, unmount: unmount, unread: unread, css: ensureCss };
+  global.AmanChat = { BUILD: BUILD, mount: mount, attach: attach, openWith: openWith, unmount: unmount, unread: unread, css: ensureCss };
 })(typeof window !== 'undefined' ? window : this);
