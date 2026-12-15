@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1226Z-stage-ui125">
+<meta name="aman-build" content="20261215T1231Z-stage-ui127">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4261,7 +4261,7 @@ const SHEET_STATES=[['new','لم يتم التواصل'],['follow','جاري ا�
 let SHT='new', SHQ='', SHEV='', SHEET_OPEN=null;
 const SH_STYLE='<style>'
  +'.shhubtabs .chgrid{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}'
- +'.shhubtabs .chgrid .chcell{flex:0 0 auto;min-height:44px;min-width:96px;white-space:nowrap}'
+ +'.shhubtabs .chgrid .chcell{flex:0 0 auto;width:auto!important;max-width:none;min-height:44px;min-width:0;padding:0 14px;white-space:nowrap}'
  +'.shcards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}'
  +'.shbig{border-radius:14px;padding:10px 12px;border:2px solid;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;background:transparent;min-height:72px}'
  +'.shbig-l{font-size:13px;font-weight:800}'
@@ -4273,7 +4273,10 @@ const SH_STYLE='<style>'
  +'.shmid.on{border-style:solid;border-color:var(--am-primary);color:var(--am-primary)}'
  +'.shtevals{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px}'
  +'.shtevals .fchip{flex:0 0 auto;min-height:44px}'
- +'.shrow{position:relative;padding:10px 12px}'
+ +'.shrow{position:relative;padding:10px 12px;display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;overflow:hidden}'
+ +'.shrow-h,.shmeta,.shneed,.shfoot,.shacts,.shlast{padding-inline-start:0}'
+ +'.shrow-h .cdb-av{flex:none}'
+ +'.shrow-n{min-width:0}'
  +'.shrow .shchev{position:absolute;inset-inline-start:6px;top:50%;transform:translateY(-50%);color:var(--am-muted);font-size:20px;font-weight:800;pointer-events:none}'
  +'.shrow-h{display:flex;align-items:center;gap:6px;padding-inline-start:16px}'
  +'.shrow-n{font-size:15.5px;font-weight:800;color:var(--am-primary);word-break:break-word;flex:1;min-width:0}'
