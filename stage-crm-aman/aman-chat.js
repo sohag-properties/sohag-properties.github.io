@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0615Z-amanchat
+   BUILD: 20261215T0625Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0615Z-amanchat';
+  var BUILD = '20261215T0625Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
@@ -116,8 +116,9 @@
     '.trow.me .tbub{background:var(--am-primary,#0b1550);color:#fff;border-radius:16px 16px 4px 16px}',
     '.trow.me .tbub::after{content:"";position:absolute;bottom:0;inset-inline-end:-5px;border:5px solid transparent;border-top-color:var(--am-primary,#0b1550);border-inline-end-color:var(--am-primary,#0b1550)}',
     '.tname{display:block;font-size:12px;font-weight:700;color:var(--am-primary,#0b1550);margin-bottom:2px}',
-    '.tmeta{display:block;clear:both;text-align:left;margin:3px 0 0;font-size:11px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;unicode-bidi:isolate;line-height:1.2}',
-    '.tmeta .tick{margin-inline-start:4px}',
+    '.tmeta{display:block;clear:both;text-align:left;margin:5px 0 0;font-size:11px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;unicode-bidi:isolate;line-height:1.2}',
+    '.tmeta .tick{margin-inline-start:3px;letter-spacing:-1px;color:#c9d0f5}',
+    '.tmeta .tick.read{color:#8fe0b4}',
     '.trow.them .tmeta{color:var(--am-muted,#5f6676)}',
     '.trow.me .tmeta{color:#c9d0f5}',
     '.tick{font-style:normal;color:#8fe0b4}',
@@ -141,6 +142,7 @@
     'body.dark .trow.me .tbub{background:#243063;color:#eef1fb}',
     'body.dark .trow.me .tbub::after{border-top-color:#243063;border-inline-end-color:#243063}',
     'body.dark .tchat-f{background:#1b2340;border-color:#27304f;color:#eef1fb}',
+    'body.dark .tchat-t span{color:#8fe0b4}',
     '.ac-in{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--ac-line);background:var(--ac-sur)}',
     '.ac-in input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--ac-line);background:var(--am-surface-2,#f4f5f9);color:var(--ac-ink);font-family:inherit;font-size:14px;padding:0 14px}',
     '.ac-in input:focus{outline:2px solid var(--ac-pri2);border-color:var(--ac-pri)}',
@@ -286,7 +288,7 @@
         (showName ? '<span class="tname">' + esc(m.from_name || '') + '</span>' : '') +
         esc(m.body) +
         '<span class="tmeta">' + fmtTime(m.created_at) +
-        (m.mine ? '<i class="tick">' + (Number(m.readers) > 0 ? '✓✓' : '✓') + '</i>' : '') +
+        (m.mine ? '<i class="tick' + (Number(m.readers) > 0 ? ' read' : '') + '">✓✓</i>' : '') +
         '</span></div></div>';
       lastFrom = m.from_user; lastAt = at;
     }
