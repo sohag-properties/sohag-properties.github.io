@@ -7556,4 +7556,21 @@ function spLoc(id){
   var t=setInterval(function(){ tries++; bind(); if(window.__spVid || tries>20) clearInterval(t); },500);
 })();
 </script>
+<script>/* spAutoProfile: مشترك محفوظ على الجهاز → البروفايل يفتح لوحده */
+(function(){
+  function boot(){
+    try{
+      var until=Number(localStorage.getItem('prem_remember_until')||0);
+      var tok=localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok');
+      if(!tok) return;
+      if(until && until < Date.now()){ localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); return; }
+      if(typeof window.premOpen!=='function') return;
+      // ما يفتحش البروفايل لو المستخدم فاتح صفحة إعلان معيّنة
+      if(new URLSearchParams(location.search).get('ad')) return;
+      setTimeout(function(){ try{ window.premOpen(); }catch(e){} }, 1200);
+    }catch(e){}
+  }
+  var n=0; var t=setInterval(function(){ n++; if(typeof window.premOpen==='function'){ clearInterval(t); boot(); } if(n>20) clearInterval(t); },500);
+})();
+</script>
 </body></html>
