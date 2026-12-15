@@ -1,6 +1,6 @@
 /* ============================================================================
    aman-chat.js — شات أمان: محادثات الفريق + القناة الوحيدة للعميل (مدير المبيعات)
-   BUILD: 20261215T0415Z-amanchat
+   BUILD: 20261215T0425Z-amanchat
    ----------------------------------------------------------------------------
    - مستقل: الستايل بيتحقن مرة واحدة في <style id="aman-chat-css">، ومفيش اعتماد
      على كلاسات وقت التشغيل (.stf-*) ولا على CSS برّه.
@@ -14,7 +14,7 @@
    ============================================================================ */
 (function (global) {
   'use strict';
-  var BUILD = '20261215T0415Z-amanchat';
+  var BUILD = '20261215T0425Z-amanchat';
   var SB = 'https://nfjofcshfnemunbanhry.supabase.co';
   var KEY = 'sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
   var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap';
