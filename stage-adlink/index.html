@@ -7389,13 +7389,15 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         }
         return;
       }
+      var gm=document.getElementById('imageGalleryModal');
+      if(gm && !gm.classList.contains('hidden')) { clearInterval(t); return; }
       var gal=document.querySelector('#imgGallery');
       if(gal && gal.offsetParent!==null) { clearInterval(t); return; }
       var el=document.querySelector('[data-pid="'+String(id).replace(/"/g,'')+'"]');
       if(el) el.click();
       else if(typeof window.openImageGallery==='function') window.openImageGallery(id,0);
     }catch(e){}
-    if(n>40) clearInterval(t);
+    if(n>15) clearInterval(t);
   },600);
 }catch(e){}})();
 </script>
@@ -7416,12 +7418,12 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     if(!modal) return;
     var stage=document.getElementById('galleryStage');
     var img=document.getElementById('galleryMainImg');
-    function full(){ modal.classList.add('sp-lb'); }
+    function full(){ if(!modal.classList.contains('sp-lb')) modal.classList.add('sp-lb'); }
     function unfull(){ modal.classList.remove('sp-lb'); if(img) img.classList.remove('sp-zoom'); }
     // لما المعرض يفتح: خليه ملء الشاشة
     var obs=new MutationObserver(function(){
       var open=!modal.classList.contains('hidden');
-      if(open) full(); else unfull();
+      if(open){ if(!modal.classList.contains('sp-lb')) full(); } else if(modal.classList.contains('sp-lb')) unfull();
       // زرار اللوكيشن جوه شريط المعرض
       if(open && !document.getElementById('spLocBtn')){
         var bar=document.querySelector('#imageGalleryModal .flex.items-center.justify-between');
