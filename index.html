@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="420";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="421";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -2890,8 +2890,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     };
     window.__sohagUploadPhoto = function (blob) { try { return uploadPhotoToCloud(blob); } catch (e) { return Promise.resolve(null); } };
     window.__sohagPropsList = function () {
-      try { return properties.map(function (p) { return { id: p.id, title: p.title, category: p.category, subcategory: p.subcategory, location: p.location }; }); } catch (e) { return []; }
+      try { return properties.map(function (p) { return { id: p.id, title: p.title, category: p.category, subcategory: p.subcategory, location: p.location, createdAt: p.createdAt, opportunity: p.opportunity, offer: p.offer || null, hidden: !!p.hidden, sold: !!p.sold }; }); } catch (e) { return []; }
     };
+    window.__sohagAdminRpc = function (fn, body) { try { return adminRpc(fn, body); } catch (e) { return Promise.reject(e); } };
     window.__props = properties;
     window.__propsLoading = !localStorage.getItem('abuelhamd_properties');
     let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
@@ -7412,18 +7413,19 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 })();
 </script>
 <button class="admin-only-btn" onclick="try{openOfferPanel()}catch(e){}" style="position:fixed;bottom:88px;left:12px;z-index:9990;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:14px;padding:10px 14px;font:900 13px Cairo,sans-serif;box-shadow:0 8px 20px -8px #000;cursor:pointer">👑 عرض أسهم</button>
-<script>/* v600 (١٦ ديسمبر): شاشة إدخال «عرض أسهم» في البانل — العرض هو نفسه إعلان قسم «فرصة».
-   الحقول: اسم الأصل، النوع (قسم/قسم فرعي)، الموقع، المساحة، سعر الأصل، سعر السهم كاش،
-   العائد المتوقع، مدة العائد بالأشهر، وصف، صور، لينك فيديو، ربط اختياري بإعلان، مدة الظهور.
-   الحفظ بيروح لمسار حفظ الإعلانات الموجود في التطبيق (__sohagAddOffer) — مفيش مسار كتابة جديد. */
+<script>/* v600 (١٦ ديسمبر): شاشة العروض في البانل — ٣ تابات: عرض جديد / طلبات الحجز / تقرير اليوم.
+   العرض = إعلان «فرصة» نفسه (مفيش سجل متوازي)، والحجز بيتسجل في prem_offer_bookings. */
 (function () {
   'use strict';
   if (window.__offerPanel) return; window.__offerPanel = 1;
   var CATS = [['malls', 'مول تجاري'], ['lands', 'أرض'], ['apartments', 'وحدة سكنية'], ['compounds', 'وحدة كمبوند'], ['factories', 'مصنع/مخزن'], ['houses', 'منزل/فيلا']];
-  var imgs = [];
+  var imgs = [], bookings = null;
   function el(id) { return document.getElementById(id); }
   function val(id) { var e = el(id); return e ? (e.value || '').trim() : ''; }
   function num(id) { var v = parseFloat(String(val(id)).replace(/[^\d.]/g, '')); return isFinite(v) ? v : 0; }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function money(v) { try { return Number(v || 0).toLocaleString('ar-EG'); } catch (e) { return ar(v || 0); } }
+  function dt(v) { try { var d = new Date(v); return d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 
   function subsFor(cat) {
     var list = (window.__sohagPropsList ? window.__sohagPropsList() : []).filter(function (p) { return p.category === cat && p.subcategory; });
@@ -7468,7 +7470,62 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     inp.value = '';
   }
 
-  window.openOfferPanel = function () {
+  function tab(name) {
+    ['ofPaneNew', 'ofPaneBook', 'ofPaneReport'].forEach(function (id) {
+      var p = el(id); if (p) p.style.display = (id === name) ? '' : 'none';
+    });
+    ['tabNew', 'tabBook', 'tabReport'].forEach(function (id) {
+      var b = el(id); if (!b) return;
+      var on = (id === 'tab' + name.replace('ofPane', ''));
+      b.style.background = on ? 'linear-gradient(180deg,#f0cd6d,#d8ab3f)' : '#1b2b44';
+      b.style.color = on ? '#20180a' : '#cbd5e1';
+    });
+    if (name === 'ofPaneBook') loadBookings();
+    if (name === 'ofPaneReport') loadReport();
+  }
+
+  function loadBookings() {
+    var box = el('ofBookList'); if (!box) return;
+    box.innerHTML = '<div style="color:#93a7c2;font-size:12px;padding:8px">بيتحمّل…</div>';
+    if (!window.__sohagAdminRpc) { box.innerHTML = '<div style="color:#f87171;font-size:12px">مفيش جلسة أدمن</div>'; return; }
+    window.__sohagAdminRpc('admin_offer_bookings', {}).then(function (rows) {
+      bookings = rows || [];
+      if (!bookings.length) { box.innerHTML = '<div style="color:#93a7c2;font-size:12.5px;padding:10px;text-align:center">مفيش طلبات حجز لسه</div>'; return; }
+      box.innerHTML = '<div style="font-size:12px;color:#e8c658;font-weight:900;margin-bottom:6px">' + ar(bookings.length) + ' طلب</div>' + bookings.map(function (b) {
+        return '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:9px 11px;margin-bottom:7px">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:900;font-size:12.5px;color:#fff">' + (b.asset || '') + '</div><div style="font-size:11px;color:#7c8ba1">' + dt(b.at) + '</div></div>'
+          + '<div style="font-size:12px;color:#cbd5e1;margin-top:4px">' + (b.name || '') + (b.phone ? ' — <span dir="ltr">' + b.phone + '</span>' : '') + '</div>'
+          + (b.note ? '<div style="font-size:11.5px;color:#93a7c2;margin-top:3px">' + b.note + '</div>' : '')
+          + '</div>';
+      }).join('');
+    }).catch(function (e) { box.innerHTML = '<div style="color:#f87171;font-size:12px">' + (e && e.message ? e.message : 'تعذر التحميل') + '</div>'; });
+  }
+
+  function loadReport() {
+    var box = el('ofReport'); if (!box) return;
+    var start = new Date(); start.setHours(0, 0, 0, 0);
+    var props = window.__sohagPropsList ? window.__sohagPropsList() : [];
+    var newToday = props.filter(function (p) { return Number(p.createdAt || 0) >= start.getTime(); });
+    var offersAll = props.filter(function (p) { return p.offer && p.offer.sharePrice; });
+    var activeOffers = offersAll.filter(function (p) { return !p.hidden && !p.sold; });
+    function card(l, v, note) { return '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:#93a7c2">' + l + '</div><div style="font-size:20px;font-weight:900;color:#fff;margin-top:3px">' + v + '</div>' + (note ? '<div style="font-size:10.5px;color:#7c8ba1;margin-top:2px">' + note + '</div>' : '') + '</div>'; }
+    box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + card('عروض أسهم منشورة', ar(activeOffers.length), 'من إجمالي ' + ar(offersAll.length))
+      + card('إعلانات جديدة النهاردة', ar(newToday.length), '')
+      + '</div><div id="ofRepBook" style="margin-top:10px"><div style="color:#93a7c2;font-size:12px">بيتحمّل طلبات الحجز…</div></div>';
+    if (!window.__sohagAdminRpc) return;
+    window.__sohagAdminRpc('admin_offer_bookings', {}).then(function (rows) {
+      var all = rows || [];
+      var today = all.filter(function (b) { return new Date(b.at).getTime() >= start.getTime(); });
+      var host = el('ofRepBook'); if (!host) return;
+      host.innerHTML = '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:#93a7c2">طلبات حجز النهاردة</div><div style="font-size:20px;font-weight:900;color:#fff;margin-top:3px">' + ar(today.length) + '</div><div style="font-size:10.5px;color:#7c8ba1;margin-top:2px">إجمالي كل الطلبات: ' + ar(all.length) + '</div></div>'
+        + (today.length ? today.map(function (b) {
+          return '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;border-top:1px solid #22314a;padding-top:5px">' + (b.asset || '') + ' — ' + (b.name || '') + (b.phone ? ' — <span dir="ltr">' + b.phone + '</span>' : '') + '</div>';
+        }).join('') : '');
+    }).catch(function () { });
+  }
+
+  window.openOfferPanel = function (which) {
     var m = el('offerModal');
     if (!m) {
       m = document.createElement('div');
@@ -7476,8 +7533,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
       m.className = 'fixed inset-0 hidden items-start justify-center bg-black/70 p-3 overflow-auto';
       m.style.zIndex = '1000001';
       m.innerHTML = '<div style="max-width:560px;width:100%;margin:auto;background:#0b1626;border:1px solid #c9a24a55;border-radius:18px;padding:16px;direction:rtl;font-family:Cairo,sans-serif">'
-        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-weight:900;color:#e8c658;font-size:16px">👑 عرض أسهم جديد</div><button type="button" id="ofClose" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">إغلاق</button></div>'
-        + '<div style="font-size:11.5px;color:#93a7c2;line-height:1.7;margin-bottom:10px">العرض ده هيتحفظ كإعلان في قسم «فرصة» — يعني بيظهر في قسم فرصة وفي كارت «عروضي» عند المشتركين الذهبيين.</div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:900;color:#e8c658;font-size:16px">👑 العروض والحجوزات</div><button type="button" id="ofClose" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">إغلاق</button></div>'
+        + '<div style="display:flex;gap:6px;margin-bottom:10px"><button type="button" id="tabNew" style="flex:1;border:1px solid #2a3b55;border-radius:10px;padding:7px;font:900 12px Cairo,sans-serif;cursor:pointer">عرض جديد</button><button type="button" id="tabBook" style="flex:1;border:1px solid #2a3b55;border-radius:10px;padding:7px;font:900 12px Cairo,sans-serif;cursor:pointer">طلبات الحجز</button><button type="button" id="tabReport" style="flex:1;border:1px solid #2a3b55;border-radius:10px;padding:7px;font:900 12px Cairo,sans-serif;cursor:pointer">تقرير اليوم</button></div>'
+        + '<div id="ofPaneNew">'
+        + '<div style="font-size:11.5px;color:#93a7c2;line-height:1.7;margin-bottom:10px">العرض ده هيتحفظ كإعلان في قسم «فرصة» — يعني بيظهر في قسم فرصة وفي كارت «عروضي» عند المشتركين الذهبيين، وبيوصل إشعار للمشتركين مرة واحدة وقت النشر.</div>'
         + '<div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">اسم الأصل</div><input id="ofTitle" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:8px">'
         + '<div style="display:flex;gap:8px"><div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">النوع</div><select id="ofCat" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></select></div>'
         + '<div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">القسم الفرعي</div><select id="ofSub" style="width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif"></select></div></div>'
@@ -7494,6 +7553,9 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         + '<div style="font-size:12px;color:#94a3b8;margin:6px 0 4px">مدة الظهور (أيام)</div><input id="ofDays" inputmode="numeric" value="30" style="width:120px;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:9px 11px;color:#fff;font:600 13px Cairo,sans-serif;margin-bottom:10px">'
         + '<button type="button" id="ofSave" style="width:100%;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:12px;font:900 15px Cairo,sans-serif;cursor:pointer">حفظ العرض ونشره في «فرصة»</button>'
         + '<div id="ofMsg" style="min-height:18px;margin-top:8px;font-size:12.5px;text-align:center"></div>'
+        + '</div>'
+        + '<div id="ofPaneBook" style="display:none"><div id="ofBookList"></div></div>'
+        + '<div id="ofPaneReport" style="display:none"><div id="ofReport"></div></div>'
         + '</div>';
       document.body.appendChild(m);
       el('ofCat').innerHTML = CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
@@ -7501,9 +7563,13 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
       el('ofClose').onclick = function () { m.classList.add('hidden'); m.classList.remove('flex'); };
       el('ofImgsInput').onchange = function () { pickImages(this); };
       el('ofSave').onclick = saveOffer;
+      el('tabNew').onclick = function () { tab('ofPaneNew'); };
+      el('tabBook').onclick = function () { tab('ofPaneBook'); };
+      el('tabReport').onclick = function () { tab('ofPaneReport'); };
       fillSubs(); fillLinks(); renderImgs();
     }
     fillLinks(); fillSubs(); renderImgs();
+    tab(which === 'book' ? 'ofPaneBook' : (which === 'report' ? 'ofPaneReport' : 'ofPaneNew'));
     m.classList.remove('hidden'); m.classList.add('flex');
   };
 
