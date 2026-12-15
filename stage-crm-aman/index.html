@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1253Z-stage-ui138">
+<meta name="aman-build" content="20261215T1258Z-stage-ui139">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4439,6 +4439,7 @@ function shChangesTxt(ch){
     }).join(' · ');
   }catch(e){ return ''; }
 }
+function shHi(x){ return String(x==null?'':x).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
 function shDateHi(v){
   try{
     var raw=String(v||'').trim(); if(!raw) return '';
@@ -4451,7 +4452,7 @@ function shDateHi(v){
       d=new Date(parseInt(m[1],10),parseInt(m[2],10)-1,parseInt(m[3],10),hh,parseInt(m[5],10));
     } else { d=new Date(raw.replace(' ','T')); }
     if(!d||isNaN(d.getTime())) return raw;
-    return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+    return shHi(d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}));
   }catch(e){ return String(v||''); }
 }
 function shStateLine(c){
@@ -4495,6 +4496,8 @@ function sheetPage(r){
   return CDB_STYLE+SH_STYLE+'<div class="card shthead"><b>شيت العملاء</b>'
    +'<div class="muted" style="font-size:12.5px;margin:4px 0 8px">'+((D&&D.me&&D.me.role==='sales')?'عملاؤك من الشيت اللي رفعته، وكل عميل في قايمة واحدة بس حسب حالته.':'شيتات السيلز، وكل عميل في قايمة واحدة بس حسب حالته.')+'</div>'
    +'<div id="shCounts">'+shCountsHTML()+'</div>'
+   +'<div class="row" style="gap:8px;margin:0 0 8px"><button class="alt" style="min-height:44px;flex:1" onclick="document.getElementById(\'shimp\').click()">رفع شيت</button></div>'
+   +'<input type="file" id="shimp" accept=".xlsx,.xls,.csv,text/csv" style="display:none" onchange="clientsImport(null,this)">'
    +'<div class="shsearch">'+IC('search',18)+'<input id="shQ" placeholder="ابحث باسم أو رقم العميل" value="'+e(SHQ)+'" oninput="shSearch(this.value)"></div>'
    +shEvalHTML()
    +(shCanManage()?('<button type="button" class="shmid'+(SHSHOWDUPS?' on':'')+'" onclick="SHSHOWDUPS=!SHSHOWDUPS;if(SHSHOWDUPS)shDupsLoad();render()">المكرر '+((SHDUPS&&SHDUPS.length)?('('+num(SHDUPS.length)+')'):'')+'</button>'):'')
@@ -4569,6 +4572,7 @@ function sheetCardPage(r){
    +'</div></div>'
    +'<div class="card cdb-sec"><span class="cdb-sec-t">الحالة</span>'
    +'<div class="shcards" style="grid-template-columns:1fr 1fr 1fr;margin:0">'+SHEET_STATES.map(function(s){ return '<button type="button" class="shbig '+(s[0]==='new'?'no':(s[0]==='contacted'?'ok':'mid'))+(shState(c)===s[0]?' on':'')+'" style="min-height:56px" onclick="shMove('+c.id+',\''+s[0]+'\')"><span class="shbig-l">'+s[1]+'</span></button>'; }).join('')+'</div>'
+   +(SHEET_OPEN===String(c.id)?shReportBox(c):'')
    +'<div class="shgrp">التقييم</div><div class="shtevals">'+[['serious','جاد'],['warm','انتظار'],['review','مراجعة'],['cold','مش جاد']].map(function(x){ return '<button type="button" class="fchip'+(String(c.seriousness||'')===x[0]?' on':'')+'" onclick="shEvalSet('+c.id+',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>'
    +(mgr?'<div class="shgrp">البلد</div><div class="row" style="gap:8px"><input id="shCountry" placeholder="البلد" value="'+e(c.country||'')+'" style="flex:1;min-height:44px"><button class="alt" onclick="shCountrySave('+c.id+')">حفظ البلد</button></div>'
      +'<div class="shgrp">تحويل العميل لسيلز</div><div class="row" style="gap:8px"><select id="shOwner" style="flex:1;min-height:44px"><option value="">— اختار السيلز —</option>'+sales.map(function(u){ return '<option value="'+u.id+'"'+(String(c.owner_id)===String(u.id)?' selected':'')+'>'+e(u.name)+'</option>'; }).join('')+'</select><button class="alt" onclick="shAssign('+c.id+')">تحويل</button></div>'
@@ -7130,11 +7134,13 @@ async function clientsImport(salesId, inp){
     var res=await api('aman_crm_clients_import',{p_token:tok,p_sales_id:salesId,p_rows:rows,p_filename:f.name});
     CIMP=res;
     try{
-      SHLASTDUP=((res.rejected_rows||[]).filter(function(x){ return String(x.reason||'').indexOf('مكرر')>=0; }));
+      var _rej=(res.rejected_rows||res.rejected||[]);
+      SHLASTDUP=(_rej.filter(function(x){ return String(x.reason||'').indexOf('مكرر')>=0; }));
+      SHDUPS=null;
     }catch(e){ SHLASTDUP=[]; }
     if((res.rejected||0)>0){
       var rej=[['الصف','الاسم','التليفون','سبب الرفض','الحقول الناقصة','صاحب الرقم']];
-      (res.rejected_rows||[]).forEach(function(x){ rej.push([x.row,x.name,x.phone,x.reason,((x.missing&&x.missing.length)?x.missing.join('، '):''),x.owner||'']); });
+      (res.rejected_rows||res.rejected||[]).forEach(function(x){ rej.push([x.row,x.name,x.phone,x.reason,((x.missing&&x.missing.length)?x.missing.join('، '):''),x.owner||'']); });
       saveBlob(xlsxBytes('مرفوض — مكرر', rej), 'مرفوض-مكرر.xlsx');
     }
     var _bp=(res.rejected_phone||0), _bo=(res.rejected_other||0);
