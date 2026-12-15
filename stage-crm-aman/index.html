@@ -936,7 +936,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0715Z-stage-ui53">
+<meta name="aman-build" content="20261215T0730Z-stage-ui54">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1471,12 +1471,19 @@ function usageCards(USG){
     +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
     +USG.map(function(x){ return '<div style="border:1px solid var(--am-line);border-radius:12px;padding:12px 12px 4px;background:var(--am-surface)">'
       +'<div style="font-size:15px;font-weight:800;color:var(--am-primary);line-height:1.4;margin-bottom:4px">'+e(x.name)+'</div>'
-      +row('إمبارح',hmDur(x.yesterday_seconds),true)
+      +row('النهاردة',hmDur(x.today_seconds),true)
+      +row('إمبارح',hmDur(x.yesterday_seconds))
       +row('آخر ٧ أيام',hmDur(x.week_seconds))
-      +row('النهاردة',hmDur(x.today_seconds))
       +'</div>'; }).join('')
     +'</div>'
     +'<div class="muted" style="margin-top:10px">بتحسب الوقت اللي التطبيق مفتوح فيه على شاشة المستخدم فعلاً.</div></div>';
+}
+function usrSub(x){
+  const nm=stfNorm(x&&x.name), un=stfNorm(x&&x.username);
+  const rl=roleLabel(x);
+  if(!x||!x.username) return rl+' · مفيش اسم دخول';
+  if(nm&&un&&nm===un) return rl;
+  return rl+' · '+x.username;
 }
 function userCards(u,adm){
   const stt=function(x){
@@ -1500,7 +1507,7 @@ function userCards(u,adm){
         +'<div style="display:flex;align-items:flex-start;gap:10px">'
         +'<span style="flex:1;min-width:0">'
         +'<span style="display:block;font-size:15px;font-weight:800;color:var(--am-primary);line-height:1.4">'+e(x.name||'')+'</span>'
-        +'<span style="display:block;font-size:12px;font-weight:600;color:var(--am-muted);margin-top:2px">'+e(roleLabel(x))+' · '+e(x.username||'مفيش اسم دخول')+'</span>'
+        +'<span style="display:block;font-size:12px;font-weight:600;color:var(--am-muted);margin-top:2px">'+e(usrSub(x))+'</span>'
         +'</span>'+stt(x)+'</div>'
         +acts
         +'</div>';
