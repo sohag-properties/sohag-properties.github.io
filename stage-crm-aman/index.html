@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1912Z-stage-ui163">
+<meta name="aman-build" content="20261215T1915Z-stage-ui164">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -5384,8 +5384,8 @@ function notifRow(n){
       <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
       <div class="nmt"><span class="nwhen">${notifTime(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
       <div class="nbd">${n.body?eD(ntxt(n.body)):''}</div></div>
-      <details class="nmenu" onclick="event.stopPropagation()"><summary aria-label="خيارات" title="خيارات" style="list-style:none;cursor:pointer;font-size:18px;line-height:1">⋯</summary>
-        <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button></details>
+      <span class="nmore" role="button" aria-label="خيارات" title="خيارات" style="cursor:pointer;padding:0 8px;font-size:18px;line-height:1;flex:0 0 auto" onclick="event.stopPropagation();const b=this.nextElementSibling;b.style.display=(b.style.display==='none'?'inline-block':'none')">⋯</span>
+      <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" style="display:none" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
     </div>`;
 }
 function notifsPage(r){
