@@ -5043,7 +5043,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const sub = document.getElementById('clientSubcategory').value;
       const catalog = getCatalog();
       const locs = (catalog[cat] && catalog[cat][sub]) ? catalog[cat][sub] : [];
-      document.getElementById('clientLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('') + (cat === 'malls' ? '<option value="__newmall__">＋ مول غير موجود في القائمة</option>' : '');
+      document.getElementById('clientLocation').innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('') + (cat === 'malls' ? '<option value="__newmall__">＋ إضافة مول جديد</option>' : '');
       onClientLocationChange();
     }
 
