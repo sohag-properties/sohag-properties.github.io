@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1258Z-stage-ui139">
+<meta name="aman-build" content="20261215T1300Z-stage-ui140">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3623,7 +3623,7 @@ function cdbMatch(c,q){
 }
 const CSTLAB={new:'جديد',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم',follow:'متابعة'};
 let CDB_BUSY=false;
-async function cdbLoad(){ if(CDB_BUSY) return; CDB_BUSY=true; try{ CDB=await api('aman_crm_client_contacts_map',{p_token:tok})||{}; }catch(e){ CDB={}; } CDB_OK=true; CDB_BUSY=false; render(); }
+async function cdbLoad(){ if(CDB_BUSY) return; CDB_BUSY=true; setTimeout(function(){ if(!CDB_OK){ CDB_OK=true; CDB_BUSY=false; render(); } },9000); try{ CDB=await api('aman_crm_client_contacts_map',{p_token:tok})||{}; }catch(e){ CDB={}; } CDB_OK=true; CDB_BUSY=false; render(); }
 function cdbParse(raw){
   let v=String(raw==null?'':raw).trim()
     .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660))
@@ -4492,7 +4492,7 @@ function shListHTML(){
   return '<div class="cdb-grid">'+rows.map(shRowHTML).join('')+'</div>';
 }
 function sheetPage(r){
-  if(!CDB_OK){ if(!CDB_BUSY) cdbLoad(); return '<div class="card muted">بيحمّل شيت العملاء…</div>'; }
+  if(!CDB_OK && !CDB_BUSY){ cdbLoad(); }
   return CDB_STYLE+SH_STYLE+'<div class="card shthead"><b>شيت العملاء</b>'
    +'<div class="muted" style="font-size:12.5px;margin:4px 0 8px">'+((D&&D.me&&D.me.role==='sales')?'عملاؤك من الشيت اللي رفعته، وكل عميل في قايمة واحدة بس حسب حالته.':'شيتات السيلز، وكل عميل في قايمة واحدة بس حسب حالته.')+'</div>'
    +'<div id="shCounts">'+shCountsHTML()+'</div>'
