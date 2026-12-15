@@ -945,8 +945,9 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1135Z-stage-ui71">
+<meta name="aman-build" content="20261215T1150Z-stage-ui72">
 <script src="aman-cards.js"></script>
+<script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -2200,8 +2201,9 @@ function startBadgePoll(){ try{ if(BP) return; BP=setInterval(async function(){ 
   const th=await api('aman_crm_threads',{p_token:tok}); TH=th;
   const nb=await api('aman_crm_general_notifs',{p_token:tok}); NB=nb;
   syncBell();
+  try{ if(window.AmanChat&&AmanChat.unread) AmanChat.unread(tok).then(function(n){ window.AMCHAT_UNREAD=n; syncBell(); }).catch(function(){}); }catch(e){}
   if(view==='notifs'&&Number(nb&&nb.unread||0)>0){ notifMarkAll(true); } }catch(e){} },60000); }catch(e){} }
-function chatUnreadN(){ try{ const th=TH||{}; let n=Number((th.group&&th.group.unread)||0);
+function chatUnreadN(){ if(typeof window.AMCHAT_UNREAD==='number') return window.AMCHAT_UNREAD; try{ const th=TH||{}; let n=Number((th.group&&th.group.unread)||0);
   (th.threads||[]).forEach(function(t){ n+=Number(t.unread||0); }); return n; }catch(e){ return 0; } }
 function syncBell(){ const b=document.getElementById('notifbtn'), c=document.getElementById('chatbtn');
   const n=Number((NB&&NB.unread)||0), m=chatUnreadN();
@@ -2595,7 +2597,7 @@ function botSess(){
 async function botOpenSales(id){
   if(!tok||D?.me?.role!=='client') return;
   try{CT=await api('aman_crm_chat_targets',{p_token:tok}); if(!(CT.sales||[]).some(x=>Number(x.id)===id)) throw Error('السيلز ده مش مسند ليك دلوقتي');
-    TH=await api('aman_crm_threads',{p_token:tok});go('chat');await chatOpen('u'+id);
+    TH=await api('aman_crm_threads',{p_token:tok});go('chat');chatOpenWith(id);
   }catch(e){flash(e.message,true);}
 }
 function botPage(){
@@ -3424,7 +3426,7 @@ async function bookNow(pid){
   const pr=(D.projects||[]).find(x=>x.id===pid)||{};
   const salesId=pr.sales_id || (((CT&&CT.sales)||[])[0]||{}).id;
   if(!salesId){ flash('مفيش سيلز مسؤول عن المشروع ده — كلّم الشركة',true); return; }
-  await chatOpen('u'+salesId);
+  chatOpenWith(salesId);
   setTimeout(()=>{ const el=$('#cm'); if(el){ el.value='عايز أحجز وحدة في مشروع '+(pr.name||'')+' — ممكن تفاصيل الحجز؟'; el.focus(); } }, 500);
 }
 function stats(){
@@ -5170,6 +5172,7 @@ function leadPage(){
 function chatPage(r){
   if(LCHAT) return leadPage();
   if(gmCanModerate()&&GCHAT.active)return gmChatPage();
+  if(!CHAT) return '<div id="amanchat"></div>';
   const th=TH||{group:null,threads:[]};
   if(!CHAT){
     const g=th.group;
@@ -5235,6 +5238,10 @@ function chatPage(r){
       <button onclick="chatSend()">إرسال</button></div>
   </div>`;
 }
+function chatOpenWith(id){
+  try{ if(window.AmanChat&&typeof AmanChat.openWith==='function'){ AmanChat.openWith(id); return; } }catch(e){}
+  chatOpen('u'+id);
+}
 async function chatOpen(key){
   if(key==='work') CHAT={grp:'work'}; else CHAT={with:Number(key.slice(1))};
   await chatLoad(); render();
@@ -5267,7 +5274,7 @@ function ctOpen(){
   if(v==='all_brokers'){ const L=(CT&&CT.brokers)||[]; if(!L.length){ flash('الشات مع البروكرات موقوف لحسابك حسب سياسة الصلاحيات',true); return; } CHAT={bc:true}; MS=null; render(); return; }
   const p=$('#ctp'); const id=p?p.value:'';
   if(!id){ flash('اختار مين الأول',true); return; }
-  chatOpen('u'+id);
+  chatOpenWith(id);
 }
 async function chatLoad(){
   if(!CHAT) return;
@@ -5435,6 +5442,7 @@ function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(
     app.setAttribute('data-shell',key);
     const m2=app.querySelector('main'); if(m2) VCACHE[view]=m2.innerHTML;
   }
+  if(view==='chat'){ try{ if(window.AmanChat&&AmanChat.attach) AmanChat.attach(tok); }catch(e){} }
   if(view==='chat'&&!CHAT){ const sel=$('#ct'); if(sel&&sel.options.length===1) setTimeout(ctChange,30); }
   try{ syncBell(); }catch(e){}
   dnavSync();
