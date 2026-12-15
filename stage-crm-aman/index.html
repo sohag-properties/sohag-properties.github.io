@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1655Z-stage-ui154">
+<meta name="aman-build" content="20261215T1720Z-stage-ui155">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1274,7 +1274,7 @@ async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token
   try{ const B=await api('aman_crm_att_board',{p_token:tok}); if(B&&B.shift_start) SHIFT=B.shift_start; ATTMAP={}; ((B&&B.rows)||[]).forEach(function(x){ ATTMAP[x.user_id]=x; }); }catch(e){ if(!SHIFT) SHIFT='10:00'; ATTMAP=ATTMAP||{}; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
-function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
+function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); return amFmtTime(d.getHours(),d.getMinutes()); }catch(e){ return '—'; } }
 /* ===== أيقونة شخص حسب النوع + صورة لو موجودة ===== */
 const FEM_NAMES=('بسنت,رويده,نوره,نورا,نورهان,هند,اسماء,فاطمه,عائشه,مريم,مارى,ماريا,ساره,هبه,منى,ندى,رانيا,رنا,دينا,شيماء,ايمان,ياسمين,سلمى,سمر,هدى,عبير,امال,ولاء,دعاء,رضوى,نهى,اسراء,ايه,بسمه,جميله,حنان,رحمه,زينب,سعاد,سهام,شروق,صفاء,عزه,علياء,غاده,فرح,كوثر,لمياء,ليلى,لبنى,مروه,منال,مها,مى,مي,ناديه,نجلاء,نسرين,نعمه,هاله,وفاء,يارا,حبيبه,جنه,جنى,ملك,ميرنا,ماريان,كرستين,مارتينا,جومانا,ريم,رغد,شهد,اسيل,جواهر,اروى,امنيه,امل,ابتسام,اخلاص,ازهار,الهام,انوار,بدريه,تحيه,ثريا,حياه,خديجه,رشا,زهراء,سعيده,سلوى,سناء,شريفه,صابرين,صباح,صفيه,ضحى,عايده,عفت,فاتن,فردوس,كاميليا,لطيفه,ماجده,محاسن,مديحه,مرفت,منيره,ميسون,نادره,نبيله,نجوى,نرمين,نفيسه,هدايه,هويدا,ورده,يسرا,يمنى,اميره,رولا,روبى,سوزان,سيلفيا,شيرين,عفاف,كريمان,لورا,مارينا,منار,ميرفت,نيفين,هدير,مى,دعاء,رحاب,سماح,سميره,شاديه,عبله,فتحيه,قدرية,نعيمه,وسام,وئام,ايمان,بشرى,بشرى,تهانى,حوريه,سعاده,سهام,شفيقه,صافيه,عزيزه,فتحيه,كريمه,مباركه,نجاه,هدى,وجدى,يسريه').split(',');
 function nameKey(x){ return String(x||'').toLowerCase()
@@ -1505,11 +1505,17 @@ function kindAr(k){ const v=String(k==null?'':k).trim(); if(!v) return 'حركة
   return KINDAR[v]||KINDAR[v.toLowerCase()]||'حركة مسجّلة'; }
 /* ===== تاريخ بالعرض المفهوم: 12/12/2026 ===== */
 const AM_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function amDate(d,mo,y){ return String(Number(d))+' '+AM_MON[Number(mo)-1]+' '+y; }
+/* ===== ui155: فورمات واحد للتاريخ والوقت في كل التطبيق (قرار المالك: توحيد عربي) =====
+   التاريخ والوقت: أرقام عربية دائمًا. الكميات (فلوس/عدادات/تليفونات/جداول) تفضل لاتيني — ومحدش يستخدم الدوال دي عليها. */
+function amFmtDate(y,mo,d){ return arD(String(Number(d))+' '+AM_MON[Number(mo)-1]+' '+y); }
+function amFmtDayMon(mo,d){ return arD(String(Number(d))+' '+AM_MON[Number(mo)-1]); }
+function amFmtTime(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return arD(h12+':'+String(mm).padStart(2,'0')+' '+ap); }
+function amFmtDT(y,mo,d,hh,mm){ return amFmtDate(y,mo,d)+' · '+amFmtTime(hh,mm); }
+function amDate(d,mo,y){ return amFmtDate(y,mo,d); }
 function arD(s){ return String(s==null?'':s).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
 function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?amDate(m[3],m[2],m[1]):t; }
-function t12h(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return h12+':'+String(mm).padStart(2,'0')+' '+ap; }
-function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(amDate(m[3],m[2],m[1])+' · '+t12h(m[4],m[5])):t; }
+function t12h(hh,mm){ return amFmtTime(hh,mm); }
+function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?amFmtDT(m[1],m[2],m[3],m[4],m[5]):t; }
 /* أي تاريخ جاي من السيرفر (ISO أو 12-12-2026) بيتعرض بصيغة واحدة: 12 ديسمبر 2026 · 4:27 م */
 function dAny(s){ var v=String(s==null?'':s).trim(); if(!v) return '';
   /* ISO أو «2026-12-12 12:04 م» أو «12-12-2026» — كلها لنفس الصيغة العربية */
@@ -1518,6 +1524,8 @@ function dAny(s){ var v=String(s==null?'':s).trim(); if(!v) return '';
     if(m[4]!=null){ var h=Number(m[4]), ap=m[6]||(h<12?'ص':'م'), h12=h%12; if(h12===0) h12=12;
       return arD(d+' · '+h12+':'+m[5]+' '+ap); }
     return arD(d); }
+  var mMD=/^(\d{1,2})[-\/](\d{1,2})[ ,]+(\d{1,2}):(\d{2})\s*([صم])?$/.exec(v);
+  if(mMD){ return amFmtDayMon(mMD[1],mMD[2])+' · '+amFmtTime(mMD[3],mMD[4]); }
   var m3=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(v);
   if(m3){ var d3=amDate(m3[1],m3[2],m3[3]);
     if(m3[4]!=null){ var h3=Number(m3[4]); return arD(d3+' · '+(h3%12===0?12:h3%12)+':'+m3[5]+' '+(h3<12?'ص':'م')); }
@@ -3240,8 +3248,12 @@ function dtISO(s){ if(s===null||s===undefined||s==='') return ''; try{ const d=n
 const todayISO=()=>dISO(new Date());
 function isoHTML(s){ return s? '<span class="dtl">'+dSh(s)+'</span>' : 'غير محدد'; }
 function dsp(s){ if(s===null||s===undefined||s==='') return ''; const t=String(s);
-  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+arD(dSh(t))+'</span>';
-  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+arD(dShT(t))+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return '<span class="dtl">'+amFmtDate(t.slice(0,4),t.slice(5,7),t.slice(8,10))+'</span>';
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(t)) return '<span class="dtl">'+dShT(t)+'</span>';
+  const md=/^(\d{1,2})[-\/](\d{1,2})[ ,]+(\d{1,2}):(\d{2})\s*([صم])?$/.exec(t);
+  if(md) return '<span class="dtl">'+amFmtDayMon(md[1],md[2])+' · '+amFmtTime(md[3],md[4])+'</span>';
+  const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if(iso) return '<span class="dtl">'+amFmtDate(iso[1],iso[2],iso[3])+'</span>';
   return e(t); }
 function dtxt(s){ return s? '<span class="dtl">'+arD(dSh(s))+'</span>' : 'غير محدد'; }
 function addMonths(iso,m){ const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)); const d=x?new Date(Number(x[1]),Number(x[2])-1,Number(x[3])):new Date(iso); if(isNaN(d)) return null; d.setMonth(d.getMonth()+m); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
