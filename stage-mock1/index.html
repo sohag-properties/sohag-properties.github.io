@@ -28,6 +28,8 @@
   purge();
   try{ document.addEventListener('DOMContentLoaded',purge); window.addEventListener('load',purge); }catch(e){}
   setTimeout(purge,800); setTimeout(purge,2500);
+  /* المزامنة بتكتب مفاتيح تانية بعد ثانيتين — بنكرر التنظيف أول ٣٠ ثانية */
+  try{ var _n=0; var _iv=setInterval(function(){ purge(); if(++_n>10) clearInterval(_iv); },3000); }catch(e){}
 })();
 </script>
 <script>var SOHAG_BUILD="410";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
