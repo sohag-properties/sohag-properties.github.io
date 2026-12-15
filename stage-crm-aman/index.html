@@ -209,7 +209,7 @@ header{flex-wrap:nowrap;gap:8px;padding:8px 12px;min-height:56px;align-items:cen
 @media(max-width:640px){.hact .hic{width:38px;height:38px;min-width:38px}.hwho b{font-size:12px}.hwho small{font-size:12px}header{padding:7px 10px;min-height:52px}.hlogo{height:34px}}
 @media(max-width:379px){.hwho{flex:none;min-width:0}.hwho b{font-size:12px}.hwho small{font-size:12px}}
 /* الاسم في الهيدر يفضل كامل: نشيل الدور على العروض الضيقة بدل ما نقص الاسم */
-@media(max-width:400px){.hwho small{display:none}.hwho b{flex:1 1 auto;min-width:0}}
+@media(max-width:400px){.hwho small{display:none}.hwho b{flex:1 1 auto;min-width:0}header{padding:7px 8px;gap:5px}.hact .hic{width:34px;height:34px;min-width:34px}.hact{gap:4px}}
 @media(max-width:640px){#notifbtn,#chatbtn{width:40px;height:40px;min-width:40px;margin-inline-start:0}}
 #navmask{display:none}
 button.alt{background:#efece2;color:var(--ink)}
@@ -988,7 +988,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2015Z-stage-ui101">
+<meta name="aman-build" content="20261215T2030Z-stage-ui102">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=2"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4861,7 +4861,11 @@ function splashMount(){
   document.body.appendChild(el);
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
-function isTestNotif(n){ try{ var s=[(n&&n.from_name)||'',(n&&n.username)||''].join(' '); return /(^|[^A-Za-z])test|تجريبي/i.test(s); }catch(e){ return false; } }
+function isTestNotif(n){ try{ var f=String((n&&n.from_name)||''), b=String((n&&n.body)||''), s=f+' '+b;
+  /* حساب تجريبي: يوزرنيم فيه test بين قوسين، أو الجسم بيبدأ بـ«تجريبي —» / «تجربة » */
+  if(/\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(s)) return true;
+  if(/^(تجريبي\s*—|تجربة\s)/.test(b.trim())) return true;
+  return /(^|[^A-Za-z])test/i.test(f); }catch(e){ return false; } }
 function nbClean(nb){ try{ if(!nb||!nb.items) return nb; var it=nb.items.filter(function(n){ return !isTestNotif(n); }); if(it.length===nb.items.length) return nb; var o={}; for(var k in nb) o[k]=nb[k]; o.items=it; return o; }catch(e){ return nb; } }
 function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1');
   v=v.replace(/\s*[.،]\s*$/,'');
