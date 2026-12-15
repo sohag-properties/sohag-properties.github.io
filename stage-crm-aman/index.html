@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2200Z-stage-ui108">
+<meta name="aman-build" content="20261215T2215Z-stage-ui109">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=3"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1448,9 +1448,16 @@ function t12h(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===
 function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(amDate(m[3],m[2],m[1])+' · '+t12h(m[4],m[5])):t; }
 /* أي تاريخ جاي من السيرفر (ISO أو 12-12-2026) بيتعرض بصيغة واحدة: 12 ديسمبر 2026 · 4:27 م */
 function dAny(s){ var v=String(s==null?'':s).trim(); if(!v) return '';
-  if(/^\d{4}-\d{2}-\d{2}/.test(v)){ var o=(v.length>10?dShT(v):dSh(v))||v; if(o===v){ var d=new Date(v.replace(' ','T')); if(!isNaN(d.getTime())) o=amDate(d.getDate(),d.getMonth()+1,d.getFullYear())+(v.length>10?(' · '+(d.getHours()%12===0?12:d.getHours()%12)+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'ص':'م')):''); } return arD(o); }
-  var m=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(v);
-  if(m){ var d=amDate(m[1],m[2],m[3]); if(m[4]!=null){ var hh=Number(m[4]); return arD(d+' · '+(hh%12===0?12:hh%12)+':'+m[5]+' '+(hh<12?'ص':'م')); } return arD(d); }
+  /* ISO أو «2026-12-12 12:04 م» أو «12-12-2026» — كلها لنفس الصيغة العربية */
+  var m=/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?\s*([صم])?)?/.exec(v);
+  if(m){ var d=amDate(m[3],m[2],m[1]);
+    if(m[4]!=null){ var h=Number(m[4]), ap=m[6]||(h<12?'ص':'م'), h12=h%12; if(h12===0) h12=12;
+      return arD(d+' · '+h12+':'+m[5]+' '+ap); }
+    return arD(d); }
+  var m3=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(v);
+  if(m3){ var d3=amDate(m3[1],m3[2],m3[3]);
+    if(m3[4]!=null){ var h3=Number(m3[4]); return arD(d3+' · '+(h3%12===0?12:h3%12)+':'+m3[5]+' '+(h3<12?'ص':'م')); }
+    return arD(d3); }
   return v; }
 /* تواريخ الأجهزة بتيجي من السيرفر جاهزة بصيغة 12/12/2026 4:27 م — بنحوّلها لنفس صيغة باقي التطبيق */
 function dDev(s){ const v=String(s==null?'':s).trim(); if(!v) return '—';
@@ -3700,7 +3707,7 @@ function cdbShortDate(s){
 }
 function cdbContactBadge(c){
   const last=cdbLast(c);
-  if(last&&last.at) return '<span class="cdb-bd cdb-bd-ok">تم التواصل</span><span class="cdb-date">آخر تواصل '+e(cdbShortDate(last.at))+'</span>';
+  if(last&&last.at) return '<span class="cdb-bd cdb-bd-ok">تم التواصل</span><span class="cdb-date dtl">آخر تواصل '+e(cdbShortDate(last.at))+'</span>';
   return '<span class="cdb-bd cdb-bd-no">لم يتم التواصل</span>';
 }
 function cdbInit(nm){ return (String(nm||'').trim().charAt(0))||'؟'; }
