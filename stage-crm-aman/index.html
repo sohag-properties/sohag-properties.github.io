@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2315Z-stage-ui115">
+<meta name="aman-build" content="20261215T2330Z-stage-ui116">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3542,7 +3542,7 @@ function stats(){
    <div><span class="muted">محجوزة</span><b>${num(rs)}</b></div>
    <div><span class="muted">تم بيعها</span><b>${num(sd)}</b></div>
    <div><span class="muted">غير متاحة</span><b>${num(na)}</b></div>
-   ${seeP?`<div><span class="muted">قيمة الوحدات</span><b>${cur(val)}</b></div>`:''}
+   ${seeP?`<div><span class="muted">قيمة كل الوحدات</span><b>${cur(val)}</b></div>`:''}
    <div><span class="muted">${D.me.role==='broker'?'عمولتي':'عملاء'}</span><b>${D.me.role==='broker'?cur(comm):num((D.clients||[]).length)}</b></div>
   </div>`;
 }
@@ -4487,7 +4487,7 @@ function gmDash(){
   const kpi='<div class="kpi">'
     +'<div><span class="muted">الوحدات المتاحة</span><b>'+num(av)+'</b></div>'
     +'<div><span class="muted">الوحدات المباعة</span><b>'+num(sd)+'</b></div>'
-    +'<div><span class="muted">قيمة الوحدات</span><b>'+cur(val)+'</b></div>'
+    +'<div><span class="muted">قيمة كل الوحدات</span><b>'+cur(val)+'</b></div>'
     +'<div><span class="muted">العملاء</span><b>'+num(clients)+'</b></div>'
     +'<div><span class="muted">إجمالي المبيعات</span><b>'+cur(soldVal)+'</b><small class="muted" style="display:block">قيمة الوحدات المبيعة + دفتر المحاسبة</small></div>'
     +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b>'+ledgerNote+'</div>'
@@ -4606,7 +4606,7 @@ function pvSalesCards(){
 function pvPage(){
   var k=PV.k||{}, ps=PV.projects||[];
   var head='<div class="card"><b>شاشة '+pvName(PV.role)+'</b><div class="muted" style="margin-top:4px">معاينة للقراءة فقط — الأرقام من قاعدة أمان نفسها، ومن غير أي حساب موظف ومن غير أي كتابة.</div></div>';
-  var units=pvKpi([['إجمالي الوحدات',num(k.units_total||0)],['متاح',num(k.units_available||0)],['محجوز',num(k.units_reserved||0)],['مباع',num(k.units_sold||0)],['قيمة الوحدات',pvMoney(k.units_value)]]);
+  var units=pvKpi([['إجمالي الوحدات',num(k.units_total||0)],['متاح',num(k.units_available||0)],['محجوز',num(k.units_reserved||0)],['مباع',num(k.units_sold||0)],['قيمة كل الوحدات',pvMoney(k.units_value)]]);
   var plist='<div class="card"><b>المشاريع ('+num(k.projects||0)+')</b>'+(ps.length?'<table><tr><th>المشروع</th><th>القسم</th><th>وحدات متاحة</th><th>يبدأ من</th></tr>'+ps.map(function(p){ return '<tr><td>'+e(p.name||'')+'</td><td>'+e(p.section||'—')+'</td><td>'+num(p.available||0)+'</td><td>'+(p.price_from?pvMoney(p.price_from):'—')+'</td></tr>'; }).join('')+'</table>':'<div class="muted">مفيش مشاريع</div>')+'</div>';
   if(PV.role==='manager'){
     return head+units+pvKpi([['العملاء',num(k.clients||0)],['عمليات البيع',num(k.deals||0)],['قيمة المبيعات',pvMoney(k.deals_value)],['مواعيد النهاردة',num(k.appts_today||0)]])+pvLeadsCard()+pvSalesCards()+plist;
@@ -4878,11 +4878,10 @@ function splashMount(){
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
 function isTestText(s){ var v=String(s==null?'':s).trim(); return /\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(v) || /^(تجريبي|تجربة)\s*[—:\-]/.test(v) || /^تجربة\s/.test(v); }
-/* إشعارات الحسابات التجريبية: قايمة IDs ثابتة بس — مفيش أي مطابقة نص على اسم أو جسم.
-   الحسابات التجريبية (test-sales #12، test-client #14) اتمسحت خلاص، فمش هييجي منها إشعار جديد.
-   عرض بس: مفيش حذف من الداتابيز. */
-var TEST_NOTIF_IDS=[46,50,96];
-function isTestNotif(n){ try{ return !!n && TEST_NOTIF_IDS.indexOf(Number(n.id))>=0; }catch(e){ return false; } }
+/* إشعارات الحسابات التجريبية: القاعدة من السيرفر — الإشعار مرسله حساب مش موجود (متمسوح) = حساب تجريبي.
+   الـRPC بيرجّع is_test، والكلاينت بيقرأه. مفيش IDs مكتوبة هنا ومفيش أي مطابقة نص.
+   تحذير: لو اتمسح حساب حقيقي، إشعاراته القديمة هتختفي كمان — ساعتها نضيف عمود is_test صريح على الجدول. */
+function isTestNotif(n){ try{ return !!n && n.is_test === true; }catch(e){ return false; } }
 function nbClean(nb){ try{ if(!nb||!nb.items) return nb; var hid=0; var it=nb.items.filter(function(n){ if(!isTestNotif(n)) return true; if(!n.is_read) hid++; return false; }); if(it.length===nb.items.length) return nb; var o={}; for(var k in nb) o[k]=nb[k]; o.items=it; o.unread=Math.max(0,(Number(nb.unread)||0)-hid); return o; }catch(e){ return nb; } }
 function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1');
   v=v.replace(/\s*[.،]\s*$/,'');
