@@ -990,7 +990,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2115Z-stage-ui106">
+<meta name="aman-build" content="20261215T2130Z-stage-ui107">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js?v=3"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4866,6 +4866,7 @@ function splashMount(){
   document.body.appendChild(el);
   setTimeout(()=>{ if(document.getElementById('splash')) splashDone(false); }, 9000);
 }
+function isTestText(s){ var v=String(s==null?'':s).trim(); return /\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(v) || /^(تجريبي|تجربة)\s*[—:\-]/.test(v) || /^تجربة\s/.test(v); }
 function isTestNotif(n){ try{ var f=String((n&&n.from_name)||''), b=String((n&&n.body)||''), s=f+' '+b;
   /* حساب تجريبي: يوزرنيم فيه test بين قوسين، أو الجسم بيبدأ بـ«تجريبي —» / «تجربة » */
   if(/\(\s*[a-z0-9._-]*test[a-z0-9._-]*\s*\)/i.test(s)) return true;
@@ -4874,6 +4875,7 @@ function isTestNotif(n){ try{ var f=String((n&&n.from_name)||''), b=String((n&&n
 function nbClean(nb){ try{ if(!nb||!nb.items) return nb; var it=nb.items.filter(function(n){ return !isTestNotif(n); }); if(it.length===nb.items.length) return nb; var o={}; for(var k in nb) o[k]=nb[k]; o.items=it; return o; }catch(e){ return nb; } }
 function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g,'رقم الطلب ').replace(/#(\d)/g,'$1');
   v=v.replace(/\s*[.،]\s*$/,'');
+  v=v.replace(/\)\s*\.\s*/g,') · ');
   /* آخر جزء بعد «·» لو كود موديل/منصة: لو قبله اسم تطبيق نشيله، ولو مفيش نكتب «جهاز أندرويد» */
   var m=/(·\s*)([A-Za-z][A-Za-z0-9 _-]{2,})\s*$/.exec(v);
   if(m){ var head=v.slice(0,m.index);
@@ -5322,7 +5324,7 @@ function chatPage(r){
     const g=th.group;
     const rows=[];
     if(g) rows.push({key:'work',title:'جروب العمل',sub:(r==='admin'?'المدير والسيلز':'كل السيلز'),last:g.last,unread:g.unread,at:g.last_at});
-    (th.threads||[]).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(t.role==='broker'?'بروكر مسجل':(ROLE[t.role]||t.role)),last:t.last,unread:t.unread,at:t.last_at}));
+    (th.threads||[]).filter(t=>!isTestText(t.name)).forEach(t=>rows.push({key:'u'+t.user_id,title:t.name,sub:(t.role==='broker'?'بروكر مسجل':(ROLE[t.role]||t.role)),last:(isTestText(t.last)?'':t.last),unread:t.unread,at:t.last_at}));
     const kinds = r==='admin'
       ? [['managers','مدير المبيعات'],['accountants','المحاسب'],['sales','سيلز'],['broker','بروكر'],['all_sales','كل السيلز'],['all_brokers','كل البروكر']]
       : r==='sales_manager'
@@ -5465,11 +5467,11 @@ function apptPage(r){
     <div class="row" style="gap:6px;flex-wrap:nowrap;margin-bottom:6px">
       <select id="adt_d" aria-label="اليوم">${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}"${n===new Date().getDate()?' selected':''}>${num(n)}</option>`).join('')}</select>
       <select id="adt_m" aria-label="الشهر">${AM_MON.map((m,i)=>`<option value="${i+1}"${i===new Date().getMonth()?' selected':''}>${m}</option>`).join('')}</select>
-      <select id="adt_y" aria-label="السنة">${[0,1,2].map(k=>{const y=new Date().getFullYear()+k;return `<option value="${y}">${num(y)}</option>`;}).join('')}</select>
+      <select id="adt_y" aria-label="السنة">${[0,1,2].map(k=>{const y=new Date().getFullYear()+k;return `<option value="${y}">${y}</option>`;}).join('')}</select>
     </div>
     <div class="row" style="gap:6px;flex-wrap:nowrap">
       <select id="adt_h" aria-label="الساعة">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}"${n===10?' selected':''}>${num(n)}</option>`).join('')}</select>
-      <select id="adt_mi" aria-label="الدقيقة">${['00','15','30','45'].map(m=>`<option value="${m}">${num(m)}</option>`).join('')}</select>
+      <select id="adt_mi" aria-label="الدقيقة">${['00','15','30','45'].map(m=>`<option value="${m}">${m}</option>`).join('')}</select>
       <select id="adt_ap" aria-label="صباح أو مساء"><option value="ص">ص</option><option value="م" selected>م</option></select>
     </div>
     <label>ملاحظة</label><textarea id="ano" rows="2" placeholder="مثال: معاينة الوحدة / مكالمة متابعة"></textarea>
