@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="419";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="420";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -7447,7 +7447,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     var box = el('ofImgs'); if (!box) return;
     box.innerHTML = imgs.length ? imgs.map(function (u, i) {
       return '<div style="position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid #2a3b55"><img src="' + u + '" style="width:100%;height:100%;object-fit:cover"><button type="button" data-rm="' + i + '" style="position:absolute;top:2px;left:2px;background:#7a1f1f;color:#fff;border:0;border-radius:6px;width:18px;height:18px;font:900 11px Cairo,sans-serif;cursor:pointer">×</button></div>';
-    }).join('') : '<div style="font-size:11px;color:#93a7c2">لازم صورة واحدة على الأقل</div>';
+    }).join('') : '';
     Array.prototype.forEach.call(box.querySelectorAll('[data-rm]'), function (b) {
       b.onclick = function () { imgs.splice(+b.getAttribute('data-rm'), 1); renderImgs(); };
     });
