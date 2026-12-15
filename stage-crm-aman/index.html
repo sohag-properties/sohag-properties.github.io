@@ -76,6 +76,16 @@ body.dark .nfb-h b{color:var(--gold2)}
 .nrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .t{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .bd{font-size:13px;color:var(--mut);margin-top:2px;line-height:19px;overflow:visible;display:block;padding-bottom:2px}
+/* ===== صفوف الإشعارات (ui145): ارتفاع ثابت + عدّاد في سطر مستقل + مساحة لمس ٤٤ ===== */
+.nrowN .dot{background:var(--am-warn)}
+.nrowN.read .dot{background:var(--am-muted)}
+.nrowN .nm{flex:1;min-width:0}
+.nrowN .nti{display:block;font-size:14px;font-weight:700;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrowN .nmt{font-size:12px;color:var(--mut);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrowN .ncnt{font-size:12px;color:var(--mut);line-height:18px;min-height:18px;white-space:nowrap;overflow:visible}
+.nrowN .nbd{font-size:13px;color:var(--mut);line-height:19px;height:38px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nrow.nrowN .nndel{width:44px;height:44px;border-radius:12px}
+button.ndelall{background:var(--am-danger-bg);color:var(--am-danger-ink);border:1.5px solid var(--am-danger-line);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
 .tw table{min-width:520px}
 #ucalc,#ucalc b,#ucalc span{color:var(--ink)}
@@ -112,6 +122,7 @@ body.dark table{color:var(--ink)}
 body.dark tr:nth-child(even) td{background:rgba(255,255,255,.03)}
 body.dark .nrow{border-bottom-color:var(--line)}
 body.dark .nrow.read .dot{background:#3a4364}
+body.dark .nrowN.read .dot{background:var(--am-muted)}
 body.dark .demo{background:#3a2c05;color:#ffdf8a}
 body.dark .foot{background:#0d1533;color:#c3cae2}
 body.dark .foot a,body.dark .foot b{color:#eef1fb}
@@ -991,7 +1002,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1425Z-stage-ui144">
+<meta name="aman-build" content="20261215T1430Z-stage-ui145">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1056,7 +1067,7 @@ function IC(n,s){ return '<svg class="am-ic" width="'+s+'" height="'+s+'" viewBo
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
 let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null, SHIFT=null, ATTMAP=null;
-let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, BRDEL=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
+let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, BRDEL=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false, NBALL=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
 const e=s=>ar2en(String(s==null?'':s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5289,15 +5300,21 @@ function ntxt(s){ var v=String(s==null?'':s).replace(/رقم الطلب\s*#\s*/g
   return v; }
 function notifsPage(r){
   const items=(NB&&NB.items)||[];
-  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="alt sm" onclick="notifDelAll()">حذف الكل</button>`:''}</span></div>
-    ${items.map(n=>`<div class="nrow ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
+  const cap=15, shown=(NBALL?items:items.slice(0,cap));
+  const more=(items.length>cap&&!NBALL);
+  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>الإشعارات</b><span style="display:flex;gap:6px;flex-wrap:wrap">${(NB&&NB.unread)?`<button class="sm" onclick="notifMarkAll(false)">تعليم الكل كمقروء</button>`:''}${items.length?`<button class="ndelall" onclick="notifDelAll()">${IC('delete',14)}حذف الكل</button>`:''}</span></div>
+    ${shown.map(n=>`<div class="nrow nrowN ${n.is_read?'read':''}" data-nid="${n.id}" onclick="notifOpen(${n.id},'${e(n.route||'')}')">
       <span class="dot"></span>
-      <div style="flex:1"><b>${eD(ntxt(n.title))}</b>${n.body?`<div class="bd">${eD(ntxt(n.body))}</div>`:''}
-      <div class="t">${(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}${n.total_targets>1?` · شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi>`:''}</div></div>
+      <div class="nm"><span class="nti">${eD(ntxt(n.title))}</span>
+      <div class="nmt">${(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+e(n.from_name)+' · ':''}${dsp(n.created_at)}</div>
+      <div class="ncnt">${n.total_targets>1?`شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi>`:''}</div>
+      <div class="nbd">${n.body?eD(ntxt(n.body)):''}</div></div>
       <button class="nndel" title="حذف الإشعار" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
     </div>`).join('')||'<p class="muted">مفيش إشعارات لسه</p>'}
+    ${more?`<button class="alt" style="margin-top:10px;width:100%" onclick="notifShowAll()">عرض كل الإشعارات (<bdi class="dtl">${arD(num(items.length))}</bdi>)</button>`:''}
   </div>`;
 }
+function notifShowAll(){ NBALL=true; render(); }
 function notifSendPage(r){
  const canSend=(r==='admin'||r==='general_manager');
  if(!canSend) return '<div class="card"><b>مش مسموح</b><div class="muted">إرسال الإشعارات للإدارة والمبيعات بس.</div></div>';
@@ -6067,12 +6084,13 @@ function syncNotifRows(){
     const fresh=((NB&&NB.items)||[]).filter(n=>!have.has(String(n.id)));
     fresh.reverse().forEach(function(n){
       const d=document.createElement('div');
-      d.className='nrow'+(n.is_read?' read':'');
+      d.className='nrow nrowN'+(n.is_read?' read':'');
       d.setAttribute('data-nid',n.id);
       d.setAttribute('onclick',"notifOpen("+n.id+",'"+String(n.route||'').replace(/'/g,'')+"')");
-      d.innerHTML='<span class="dot"></span><div style="flex:1"><b>'+esc(n.title)+'</b>'+
-        (n.body?'<div class="bd">'+esc(ntxt(n.body))+'</div>':'')+
-        '<div class="t">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div></div>';
+      d.innerHTML='<span class="dot"></span><div class="nm"><span class="nti">'+eD(ntxt(n.title))+'</span>'+
+        '<div class="nmt">'+((n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?'من '+esc(n.from_name)+' · ':'')+esc(dtISO(n.created_at))+'</div>'+
+        '<div class="ncnt">'+(n.total_targets>1?'شافها <bdi class="dtl">'+arD(num(n.readers))+'</bdi> من <bdi class="dtl">'+arD(num(n.total_targets))+'</bdi>':'')+'</div>'+
+        '<div class="nbd">'+(n.body?eD(ntxt(n.body)):'')+'</div></div>';
       list.insertBefore(d, list.firstChild);
     });
   }catch(e){}
