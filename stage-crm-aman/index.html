@@ -958,7 +958,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1500Z-stage-ui81">
+<meta name="aman-build" content="20261215T1520Z-stage-ui82">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1008,14 +1008,14 @@ try{ setInterval(function(){ try{ if(document.visibilityState==='visible') scree
 <div id="amsprite" style="display:none" aria-hidden="true"></div>
 <script>
 /* ui78: مكتبة الأيقونات الرسمية — مصدر واحد. مفيش أيقونة inline برّه المكتبة */
-var IC_LIB='https://sohag-properties.github.io/design-system/icons.svg?v=46';
+var IC_LIB='https://sohag-properties.github.io/design-system/icons.svg?v=60';
 function IC(n,s){ return '<svg class="am-ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#ic-'+n+'"/></svg>'; }
 (function(){ try{
   var box=document.getElementById('amsprite'); if(!box) return;
-  try{ var c=localStorage.getItem('aman_icons_v46'); if(c) box.innerHTML=c; }catch(e){}
-  fetch(IC_LIB,{cache:'force-cache'}).then(function(r){ return r.text(); }).then(function(t){
+  try{ var c=localStorage.getItem('aman_icons_v60'); if(c) box.innerHTML=c; }catch(e){}
+  fetch(IC_LIB,{cache:'no-cache'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/<svg[\s\S]*<\/svg>/); var b=m?m[0]:t;
-    box.innerHTML=b; try{ localStorage.setItem('aman_icons_v46',b); }catch(e){}
+    box.innerHTML=b; try{ localStorage.setItem('aman_icons_v60',b); }catch(e){}
   }).catch(function(){});
 }catch(e){} })();
 </script>
@@ -1051,7 +1051,7 @@ const roleLabel=function(u){ if(!u) return ''; return u.is_gm?'مدير عام':
 const BRAND={name:'أمان',line1:'للتطوير العقاري',line2:'سوهاج الجديدة'};
 const STL={available:'متاح',reserved:'حجز',sold:'تم البيع',unavailable:'غير متاح'};
 const ICONS={
- dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ dash:IC('home',20),
  projects:IC('project',20),
  resell:IC('refresh',20),
  clients:IC('client',20),
@@ -1628,7 +1628,7 @@ function staffCard(u){
         /* مدخل شات زي كارت العميل — بيختفي لو الشات مع النفس مش مسموح */
         const self=(D&&D.me&&String(D.me.id)===String(u.id));
         if(!self){
-          const ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.6a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.3A8 8 0 1 1 21 11.6z"/></svg>';
+          const ic=IC('chat',18);
           const st='width:36px;height:36px;min-width:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-primary);text-decoration:none';
           const btn='<a href="#" style="'+st+'" onclick="event.stopPropagation();chatOpenWith('+u.id+');return false" aria-label="شات" title="شات">'+ic+'</a>';
           const k=h.indexOf('<span class="pcard2-v pcard2-tel"');
@@ -1884,7 +1884,7 @@ async function staffOpen(id){
 function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
-  const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0 0 7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
+  const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0">'+IC('empty',24)+'<b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
   const attLine=at?('دخول: '+dsp(at.check_in)+(at.check_out?' · خروج: '+dsp(at.check_out):' · لسه شغال')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
     :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'مفيش بصمة لليوم ده');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
@@ -2204,7 +2204,7 @@ ICONS.clientsdb=IC('client',20);
 ICONS.latedec=IC('clock',20);
 ICONS.my=IC('cash',20);
 ICONS.deals=IC('star',20);
-ICONS.login='<svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>';
+ICONS.login=IC('login',20);
 ICONS.notifs=IC('bell',20);
 ICONS.assist=IC('star',20);
 ICONS.chat=IC('chat',20);
@@ -2364,12 +2364,12 @@ function header(){
   <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">${IC('menu',20)}</button>${D?`<button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>${IC('publish',20)}</button>`:''}</div>
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
-    const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
+    const tile=x=>`<button class="${view===x[1]?'on':''}" onclick="go('${x[1]}')" data-v="${x[1]}">${ICONS[x[1]]||IC('grid',20)}<span class="lb">${x[0]}</span>${x[1]==='notifs'&&NB&&NB.unread?`<span class="nb">${NB.unread}</span>`:''}</button>`;
     const dk=document.body.classList.contains('dark');
-    let u=`<button onclick="themeToggle()" title="الوضع الليلي / النهاري"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lb">${dk?'الوضع النهاري':'الوضع الليلي'}</span></button>`;
+    let u=`<button onclick="themeToggle()" title="الوضع الليلي / النهاري">${IC('theme',20)}<span class="lb">${dk?'الوضع النهاري':'الوضع الليلي'}</span></button>`;
     if(D){ u+=`<button class="wide" onclick="pw()">${IC('lock',20)}<span class="lb">تغيير كلمة المرور</span></button>`;
-           u+=`<button class="wide" onclick="askLogout()" id="dlogout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lb">خروج (${e(D.me.name)})</span></button>`; }
-    else { u+=`<button onclick="go('login')"><svg viewBox="0 0 24 24"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="lb">دخول</span></button>`; }
+           u+=`<button class="wide" onclick="askLogout()" id="dlogout">${IC('logout',20)}<span class="lb">خروج (${e(D.me.name)})</span></button>`; }
+    else { u+=`<button onclick="go('login')">${IC('login',20)}<span class="lb">دخول</span></button>`; }
     return ((D&&D.me)?('<div class="dracct"><b>'+e(D.me.name||'')+'</b><small>'+e(RLAB[D.me.role]||'')+'</small></div>'):'')+hubCards()+'<div class="drutils">'+u+'</div>';
   })()}</div></header>${D?(()=>{ const items=[...L,...(gmCanModerate()?[['إدارة الأقسام','gmsections']]:[]),...(canOpenPublisher()?[['لوحة النشر','publisher']]:[])].filter(function(x){return HIDDEN.indexOf(x[1])<0 && x[1]!=='notifs';});
     return `<div class="dnav" id="dnav">${items.map(function(x){return `<button class="${view===x[1]?'on':''}" data-v="${x[1]}" onclick="go('${x[1]}')">${e(x[0])}</button>`;}).join('')}</div>`; })():''}`;
@@ -2734,7 +2734,7 @@ function resellPage(p){
   const form=(RSFORM&&canAdd)?`<div class="card">
     <div class="am-card-hd"><div class="t"><b>إضافة وحدة ريسيل</b><small>الحقول اللي عليها * مطلوبة</small></div>${IC('unit',20)}</div>
     <div class="am-form">
-      <div class="am-group-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 4.5v-2M16 4.5v-2"/></svg>بيانات الوحدة</div>
+      <div class="am-group-t">${IC('info',16)}بيانات الوحدة</div>
       <div class="am-field"><label class="am-field-l" for="rsp">المشروع <span class="star">*</span></label>
         <div class="am-field-sel"><select class="am-field-i" id="rsp" onchange="rsProjPick()"><option value="">اختار المشروع…</option>${projSelectOpts()}</select></div>
         ${projHint()}</div>
@@ -2743,7 +2743,7 @@ function resellPage(p){
         <span class="am-field-h">اكتب رقم الوحدة زي ما هو في كشف المشروع</span></div>
       <div class="am-field"><label class="am-field-l" for="rsk">النوع <span class="star">*</span></label>
         <div class="am-field-sel"><select class="am-field-i" id="rsk">${secOpts()}</select></div></div>
-      <div class="am-group-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17M8 7.5h6.5a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7"/></svg>السعر والملاحظات</div>
+      <div class="am-group-t">${IC('info',16)}السعر والملاحظات</div>
       <div class="am-grid2">
         <div class="am-field"><label class="am-field-l" for="rsa">المساحة <span class="star">*</span></label>
           <span class="am-inp"><input class="am-field-i num" id="rsa" type="number" inputmode="decimal" placeholder="120" style="padding-inline-start:40px"><span class="am-inp-suf">م²</span></span></div>
@@ -2760,7 +2760,7 @@ function resellPage(p){
    <div class="card"><div class="am-card-hd" style="margin-bottom:10px"><div class="t"><b>وحدات الريسيل</b><small>وحدات معروضة للبيع من ملاكها — غير وحدات المشروع الأساسية</small></div></div>
      <div style="font-size:12px;font-weight:600;color:var(--am-muted)">الإضافة لأصحاب الحسابات بس — القائمة ظاهرة للجميع.</div></div>
    ${(!items.length&&!RSFORM)?`<div class="card"><div class="am-empty">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5v9L12 20l-9-5.5z"/><path d="M3 9.5 12 15l9-5.5M12 15v5"/></svg>
+     ${IC('empty',24)}
      <b>مفيش وحدات ريسيل لسه</b>
      <span>أضف أول وحدة من الزرار تحت، وبعد الحفظ يظهر للسيلر.</span>
      ${canAdd?'<button class="primary" style="width:100%;min-height:48px;margin-top:4px" onclick="RSFORM=true;render()">أضف أول وحدة</button>':'<button class="alt" style="width:100%;min-height:48px;margin-top:4px" onclick="go(\'login\')">سجّل دخول عشان تضيف وحدتك</button>'}
@@ -3602,10 +3602,10 @@ function cdbEditCancel(){ CDB_EDIT_ID=null; render(); }
 const CDB_ICONS={
  back:IC('back',18),
  user:IC('user',16),
- tag:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.4V4h8.4L21 13.6 13.6 21 3 12.4z"/><circle cx="7.6" cy="8" r="1.3"/></svg>',
+ tag:IC('tag',16),
  phone:IC('call',16),
- owner:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c1-2.8 3.1-4.2 5.5-4.2S13.5 16.2 14.5 19"/><path d="M16 6.5h5M18.5 4v5"/></svg>',
- grid:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+ owner:IC('owner',16),
+ grid:IC('grid',16),
  call:IC('call',18),
  wa:IC('whatsapp',18),
  edit:IC('edit',18)
