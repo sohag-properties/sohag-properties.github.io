@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T2305Z-stage-ui179">
+<meta name="aman-build" content="20261215T2340Z-stage-ui180">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3594,7 +3594,7 @@ async function clSearch(){
   const inp=document.getElementById('clq'); CLQ=inp?inp.value:'';
   if(!CLQ.trim()){ CLR=null; render(); return; }
   CLBUSY=true; render();
-  try{ CLR=await api('aman_crm_clients_search',{p_token:tok,p_q:CLQ.trim()}); }
+  try{ CLR=await api('aman_crm_clients_search_v2',{p_token:tok,p_q:CLQ.trim()}); }
   catch(e){ CLR={count:0,rows:[],err:e.message}; flash(e.message||'البحث مش شغال',true); }
   CLBUSY=false; render();
 }
@@ -5036,7 +5036,7 @@ function gmDash(){
     deptCard('finance','الخطة المالية','',"go('finance')"),
     deptCard('notifs','الإشعارات',(NB&&NB.unread?num(NB.unread):''),"go('notifs')"),
     deptCard('assist','مساعد أمان','',"go('assist')"),
-    deptCard('users','المستخدمون',num(usr.length)+' حساب',"go('users')")
+    deptCard('users','المستخدمون',num(usr.filter(function(x){return x.status!=='deleted';}).length)+' حساب',"go('users')")
   ];
   const salesWarn=(function(){ const n=((D.users)||[]).filter(function(u){return u.role==='sales'&&u.status==='approved';}).length;
     return n?'':'<div class="card" style="border:2px solid #b3261e"><b style="color:#b3261e">مفيش ولا سيلز في الشركة</b><div class="muted" style="margin-top:6px">العملاء مش هيقدروا يفتحوا محادثة لحد ما تضيف سيلز من «المستخدمون»، وبعدها أسند كل عميل لسيلز من كارت العميل في شاشة «العملاء».</div></div>'; })();
