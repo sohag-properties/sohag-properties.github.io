@@ -165,10 +165,26 @@ def main():
                 elif x["type"] == "ممر": desc = "واجهة ممر " + x["dir"] + " (عرض " + str(x["width_m"] if x["width_m"] else "أكتر من ٣٠") + " م)"
                 else: desc = "واجهة شارع " + x["dir"] + " (عرض " + str(x["width_m"]) + " م)"
             else:
-                base = "دبل فيس " + dirs[0] + " " + dirs[1]
-                if "ممر" in kinds: base += " — ناصية ممر " + dirs[kinds.index("ممر")]
-                elif any(f["is_main"] for f in fac): base += " — ناصية على الشارع الرئيسي"
-                desc = base
+                # إصلاح ١٥ ديسمبر: لو أفضل وجهين بنفس الاتجاه (شرقي شرقي) الوصف بيطلع مكرر —
+                # بناخد أفضل وجه باتجاه مختلف، ولو مفيش نرجع لوصف وجه واحد.
+                if dirs[0] == dirs[1]:
+                    _alt = [x for x in fac if x["dir"] != dirs[0]]
+                    if _alt:
+                        fac = [fac[0], _alt[0]] if fac[0]["dir"] != _alt[0]["dir"] else [_alt[0]]
+                    else:
+                        fac = [fac[0]]
+                    dirs = [x["dir"] for x in fac]
+                    kinds = [x["type"] for x in fac]
+                if len(fac) == 1:
+                    x = fac[0]
+                    if x["is_main"]: desc = "تطل على الشارع الرئيسي " + x["dir"]
+                    elif x["type"] == "ممر": desc = "واجهة ممر " + x["dir"]
+                    else: desc = "واجهة شارع " + x["dir"] + " (عرض " + str(x["width_m"]) + " م)"
+                base = "دبل فيس " + dirs[0] + " " + dirs[1] if len(fac) > 1 else desc
+                if len(fac) > 1:
+                    if "ممر" in kinds: base += " — ناصية ممر " + dirs[kinds.index("ممر")]
+                    elif any(f["is_main"] for f in fac): base += " — ناصية على الشارع الرئيسي"
+                    desc = base
         rec["desc"] = desc
         rec["needs_confirm"] = bool(conf)
         rec["facade_types"] = [{"dir": x["dir"], "type": x["type"], "width_m": x.get("width_m"), "is_main": x["is_main"]} for x in fac]
