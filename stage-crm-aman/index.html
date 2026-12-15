@@ -975,7 +975,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1810Z-stage-ui91">
+<meta name="aman-build" content="20261215T1820Z-stage-ui92">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1426,6 +1426,12 @@ function amDate(d,mo,y){ return String(Number(d))+' '+AM_MON[Number(mo)-1]+' '+y
 function dSh(s){ const t=dISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m?amDate(m[3],m[2],m[1]):t; }
 function t12h(hh,mm){ var h=Number(hh), ap=(h<12?'ص':'م'), h12=h%12; if(h12===0)h12=12; return h12+':'+String(mm).padStart(2,'0')+' '+ap; }
 function dShT(s){ const t=dtISO(s); const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(t); return m?(amDate(m[3],m[2],m[1])+' · '+t12h(m[4],m[5])):t; }
+/* تواريخ الأجهزة بتيجي من السيرفر جاهزة بصيغة 12/12/2026 4:27 م — بنحوّلها لنفس صيغة باقي التطبيق */
+function dDev(s){ const v=String(s==null?'':s).trim(); if(!v) return '—';
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s،,]+(\d{1,2}):(\d{2})\s*([صم])\s*م?)?$/.exec(v);
+  if(m){ const d=amDate(m[1],m[2],m[3]); if(m[4]!=null){ const hh=Number(m[4]); return d+' · '+(hh%12===0?12:hh%12)+':'+m[5]+' '+m[6]; } return d; }
+  if(/^\d{4}-\d{2}-\d{2}/.test(v)) return dShT(v);
+  return v; }
 /* ===== خريطة نقطية نظيفة بترخيص صغير (بدون نص OpenStreetMap الكبير) ===== */
 function tileMapHtml(lat,lon,h,id){
   try{
@@ -1706,8 +1712,8 @@ function devicesPage(){
         '<div class="devst"><span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
         '<div class="t devline">يوزر: <bdi class="devv">'+e(x.username||'—')+'</bdi>'+(x.key?' · <bdi class="devv" dir="ltr">'+e(x.key)+'</bdi>':'')+(x.regs!=null&&Number(x.regs)>1?' · <bdi class="devv">'+num(x.regs)+' تسجيل مدموج</bdi>':'')+'</div>'+
         '<div class="t devline">تطبيق: <bdi class="devv">'+e((function(){ var a=String(x.app||x.platform||'').trim(), m=String(x.model||'').trim(); if(m&&a&&a.toLowerCase()===m.toLowerCase()) return m; return [a,m].filter(Boolean).join(' · '); })()||'—')+'</bdi></div>'+
-        '<div class="t devline">أول تسجيل: <bdi class="devv">'+e(x.first_seen||'—')+'</bdi></div>'+
-        '<div class="t devline">آخر ظهور: <bdi class="devv">'+e(x.last_seen||'—')+'</bdi></div></div>';
+        '<div class="t devline">أول تسجيل: <bdi class="devv">'+e(dDev(x.first_seen))+'</bdi></div>'+
+        '<div class="t devline">آخر ظهور: <bdi class="devv">'+e(dDev(x.last_seen))+'</bdi></div></div>';
     }).join(''):'<div class="muted">مفيش أجهزة مسجلة لحد دلوقتي</div>')+'</div>';
 }
 async function loadDevices(){ try{ DEV=await api('aman_crm_devices_list',{p_token:tok}); }catch(e){ DEV={items:[],err:e.message}; } return DEV; }
@@ -2894,7 +2900,7 @@ function myAttPage(){
     ${ss.length?`<table><tr><th>دخل</th><th>خرج</th><th>المدة</th><th>الطريقة</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
     ${reg
-      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+e(a.device.last_seen):''}</span></div>
+      ? `<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">الجهاز متسجل ✓</span><span class="muted">${e((a.device&&a.device.name)||'تطبيق أمان سيلز')}${a.device&&a.device.last_seen?' · آخر ظهور '+e(dDev(a.device.last_seen)):''}</span></div>
          <div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px">
            ${t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'<button class="ok" onclick="attPunch(\'in\')">تسجيل حضور</button>'}
            ${openS?'<button class="danger" onclick="attCheckout()">تسجيل انصراف</button>':'<span class="tag n">مفيش جلسة مفتوحة</span>'}
