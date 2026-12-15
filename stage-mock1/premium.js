@@ -812,7 +812,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* staging v72: تصحيح محلي CAD→قمر صناعي من نقاط ضبط على أسطح عمارات حقيقية (شريف/بندق/عثمان/138/41/50/36). IDW + تلاشي بعيد عن النقاط، الأماكن البعيدة بدون تصحيح */
     var SPCTL = [[26.436241, 31.665497, 10.16, -2.67], [26.436744, 31.665335, 8.02, -1.6], [26.441139, 31.668947, 7.75, -2.14], [26.426038, 31.66757, 9.63, -2.67], [26.421883, 31.672131, 7.49, -2.14], [26.422622, 31.675421, 5.88, -2.14], [26.383937, 31.679698, 8.83, -3.21]];
     function spCorr(lat, lon) { var K0 = 111320, cc = Math.cos(lat * Math.PI / 180); return [-2.37 / K0, 8.25 / (K0 * cc)]; } /* v73: إزاحة عامة واحدة (8.25 م شرق، 2.37 م جنوب) لكل الكاد، الدوران والمقياس مش مؤثرين */
-    function px(lat, lon) { var cr = spCorr(lat, lon); return [(lon + cr[1] - lon0) * kx, -(lat + cr[0] - lat0) * ky]; }
+    function px(lat, lon) { return [(lon - lon0) * kx, -(lat - lat0) * ky]; } /* v506: spCorr بتتضاف مرة واحدة بس في cad2lon/cad2lat — كانت بتتضاف تاني هنا فالماركر كان بيتزح 8.25م شرق */
     areas.forEach(function (a) { a.m = a.p.map(function (q) { return px(q[1], q[2]); }); var cx = 0, cy = 0; a.m.forEach(function (m) { cx += m[0]; cy += m[1]; }); a.cx = cx / a.m.length; a.cy = cy / a.m.length; });
     pts.forEach(function (q) { q.m = px(q.lat, q.lon); }); var bnd = (D.boundary && D.boundary.p) ? D.boundary.p.map(function (q) { return px(q[0], q[1]); }) : null;
     /* === staging v26: خريطة القمر الصناعي + خطوط الكاد + المناطق المسجلة مضيئة (طلب المالك ٣ ديسمبر ٤:٢١ص و٤:٢٥ص) === */
