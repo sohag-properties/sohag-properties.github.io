@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1855Z-stage-ui160">
+<meta name="aman-build" content="20261215T1900Z-stage-ui161">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -2042,7 +2042,7 @@ function staffDayPage(){
   const u=(SD&&SD.user)||{}; const d=(SD&&SD.day)||{}; const tr=d.track||[]; const at=d.attendance||null;
   const last=tr.length?tr[tr.length-1]:null;
   const map=last?tileMapHtml(last.lat,last.lon,210,'sdmap'):'<div class="am-empty" style="padding:14px 0">'+IC('empty',24)+'<b style="font-size:13px">مفيش حركة مسجّلة النهاردة</b></div>';
-  const attLine=at?('حضور: '+(at.check_in?dsp(at.check_in):'ما ضغطش حضور')+' · انصراف: '+(at.check_out?dsp(at.check_out):'ما ضغطش انصراف')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':''))
+  const attLine=at?('حضور: '+(at.check_in?dsp(at.check_in):'ما ضغطش حضور')+' · انصراف: '+(at.check_out?dsp(at.check_out):'ما ضغطش انصراف')+(at.in_dist!=null?' · '+num(Math.round(at.in_dist))+' متر من المكتب':'')+(at.auto_old?' · تلقائي (النظام القديم)':''))
     :((d&&d.weekend)?'الجمعة — إجازة أسبوعية، مفيش بصمة':'ما ضغطش حضور ولا انصراف');
   const trail=tr.slice(-8).reverse().map(function(p){ return '<div class="cdb-log">'+stfLastPoint(p)+'</div>'; }).join('')||'';
   const locLine=(u&&u.last_pos&&u.last_pos.at)?('<div class="cdb-mut">آخر موقع من التطبيق '+dsp(u.last_pos.at)+((u.last_pos.dist!=null)?(' · '+num(Math.round(u.last_pos.dist))+' م'):'')+'</div>'):'';
@@ -2059,7 +2059,7 @@ function staffDayPage(){
         const co=at.check_out?new Date(String(at.check_out)).getTime():0;
         const T=function(t){ const q=arD(clockTime(t)).split(' ');
           return '<bdi class="dtl" dir="ltr">'+q[0]+'</bdi>'+(q[1]?' '+q[1]:''); };
-        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">ما ضغطش انصراف</span>');
+        return 'حاضر '+T(ci)+(co?(' · خروج '+T(co)):' · <span class="cdb-mut">ما ضغطش انصراف</span>')+(at.auto_old?' · <span class="cdb-mut">تلقائي (النظام القديم)</span>':'');
       }
     }catch(_){}
     return 'ما ضغطش حضور';
@@ -3052,7 +3052,7 @@ function myAttPage(){
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap">${a.radius} متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
     <div style="margin:8px 0">المسافة من المكتب: <b>${a.dist==null?'—':num(Math.round(a.dist))+' م'}</b> ${a.inside===true?'<span class="tag">جوّه النطاق</span>':a.inside===false?'<span class="tag w">برّه النطاق</span>':''}</div>
     ${a.geo===false?'<div class="muted" style="margin:4px 0">المتصفح مش عارف مكانك دلوقتي — الأزرار اللي تحت هتطلب الموقع لما تدوس عليها.</div>':''}
-    <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}</div>
+    <div style="margin:8px 0">حضور <b>${t&&t.in?e(t.in):'<span class="muted">ما ضغطتش حضور</span>'}</b> · انصراف <b>${t&&t.out?e(t.out):'<span class="muted">ما ضغطتش انصراف</span>'}</b>${t&&t.hours!=null?' · ساعات <b>'+t.hours+'</b>':''}${t&&t.auto_old?' <span class="tag n">تلقائي (النظام القديم)</span>':''}</div>
     <div class="muted" style="margin-bottom:6px">وقت الحضور والانصراف بيتسجّل من ضغطتك انت. النطاق بيتحقق وينبّهك بس، ومش بيسجّل وقت بدالك.</div>
     ${ss.length?`<div class="muted" style="margin:4px 0">وجودك في النطاق (للتحقق بس — مش وقت حضور):</div><table><tr><th>دخل النطاق</th><th>خرج</th><th>المدة</th><th>المصدر</th></tr>
       ${ss.map(x=>`<tr><td>${e(x.in)}</td><td>${x.out?e(x.out):'<span class="tag">مفتوحة</span>'}</td><td>${num(x.mins)} دقيقة</td><td class="muted">${x.auto?'تلقائي':'يدوي'}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش جلسات النهارده</div>'}
@@ -3073,7 +3073,7 @@ function myAttPage(){
     <input type="file" id="impself" accept=".xlsx,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/csv,text/comma-separated-values,application/octet-stream" onchange="clientsImport(null,this)">
     <div class="muted" style="margin-top:6px">الرفع بيتسجل على اسمك انت بس.</div></div>
    <div class="card"><b>آخر ٧ أيام</b>${ds.length?`<table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات</th></tr>
-     ${ds.map(x=>`<tr><td>${dsp(x.d)}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
+     ${ds.map(x=>`<tr><td>${dsp(x.d)}${x.auto_old?'<div class="muted" style="font-size:11px">تلقائي (النظام القديم)</div>':''}</td><td>${e(x.in||'—')}</td><td>${e(x.out||'—')}</td><td>${x.hours==null?'—':x.hours}</td></tr>`).join('')}</table>`:'<div class="muted">مفيش سجلات</div>'}</div>
    <div class="card"><b>مهمة خارج المكتب</b>
     <div class="muted">المهمة لازم موافقة المدير، والمعتمد بس بيتحسب وقت عمل.</div>
     <input id="mt" placeholder="سبب المهمة (مثال: زيارة موقع)">
@@ -3116,6 +3116,7 @@ function attBoardPage(filtered=false){
    ${rows.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
       <b>${e(x.name)}</b><span class="tag ${x.in?'':'w'}">${x.in?'بصمة حضور '+e(x.in):'ما ضغطش حضور'}</span></div>
      ${x.out?`<div class="muted">بصمة انصراف ${e(x.out)}${x.hours!=null?' · ساعات '+x.hours:''}${x.in_dist!=null?' · دخل على '+num(Math.round(x.in_dist))+' م من المكتب':''}</div>`:(x.pressed_in?`<div class="muted">ما ضغطش انصراف</div>`:(x.in_dist!=null?`<div class="muted">دخل النطاق على ${num(Math.round(x.in_dist))} م من المكتب</div>`:''))}
+     ${x.auto_old?'<div class="muted">تلقائي (النظام القديم)</div>':''}
      <div class="muted">الدوام ${e((x.shift_start||'10:00'))}–${e((x.shift_end||'18:00'))} · ${e(shiftState(x.shift_start,x.shift_end))}</div>
      <div class="muted">نشاط التطبيق: ${x.app_at?e('آخر نشاط '+x.app_at)+(x.app_live?' · متصل دلوقتي':''):'مفيش نشاط مسجل'}</div>
      <div class="muted">آخر موقع من التطبيق ${x.last_at?dsp(x.last_at)+(x.last_dist!=null?' · '+num(Math.round(x.last_dist))+' م':''):'— مفيش نقاط لسه'}</div>
