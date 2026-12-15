@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1120Z-stage-ui70">
+<meta name="aman-build" content="20261215T1135Z-stage-ui71">
 <script src="aman-cards.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
@@ -1338,6 +1338,7 @@ function presenceTick(){
       const u=PRS_LIVE[id]||(STAFF||[]).find(function(x){return x.id===id;})||((D&&D.users)||[]).find(function(x){return x.id===id;});
       if(u) presencePaint(el,u);
     });
+    try{ if(window.AmanCards&&typeof AmanCards.presenceTick==='function') AmanCards.presenceTick(PRS_LIVE); }catch(e){}
   }catch(e){}
 }
 async function presenceLive(){
@@ -1866,7 +1867,7 @@ function staffDayPage(){
       +(wa?'<a class="cdb-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+CDB_ICONS.wa+'<span>واتساب</span></a>':'')
     +'</div>'
     +'<div class="card cdb-sec"><span class="cdb-sec-t">بيانات الموظف</span><div class="cdb-rows">'
-      +staffRow('الوجود',staffStatusBadge(u))
+      +staffRow('الوجود','<span data-prs="'+(u&&u.id!=null?u.id:'')+'" data-mode="text" data-on="'+(u&&u.online===true?'1':'0')+'" style="font-weight:600">'+e(stfPresence(u).t)+'</span>')
       +staffRow('حالة الحساب',(u.status==='approved'?'مفعّل':'موقوف'))
       +staffRow('الدور',e(roleLabel(u)))
       +staffRow('التليفون',tel?('<span dir="ltr">'+e(fmtPhone(u.phone))+'</span>'):'مفيش رقم')
