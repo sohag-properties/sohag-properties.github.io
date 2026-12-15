@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1220Z-stage-ui74">
+<meta name="aman-build" content="20261215T1235Z-stage-ui75">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1595,6 +1595,17 @@ function staffCard(u){
         if(j>=0){
           const tag='<span class="pcard2-v';
           h=h.slice(0,j)+'<span data-prs="'+u.id+'" data-mode="text" data-on="'+(u.online===true?'1':'0')+'" class="pcard2-v'+h.slice(j+tag.length);
+        }
+      }catch(e){}
+      try{
+        /* مدخل شات زي كارت العميل — بيختفي لو الشات مع النفس مش مسموح */
+        const self=(D&&D.me&&String(D.me.id)===String(u.id));
+        if(!self){
+          const ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.6a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.3A8 8 0 1 1 21 11.6z"/></svg>';
+          const st='width:36px;height:36px;min-width:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--am-line-strong);background:var(--am-surface-2);color:var(--am-primary);text-decoration:none';
+          const btn='<a href="#" style="'+st+'" onclick="event.stopPropagation();chatOpenWith('+u.id+');return false" aria-label="شات" title="شات">'+ic+'</a>';
+          const k=h.indexOf('<span class="pcard2-v pcard2-tel"');
+          if(k>=0) h=h.slice(0,k)+btn+h.slice(k);
         }
       }catch(e){}
       return h;
