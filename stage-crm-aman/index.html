@@ -404,12 +404,12 @@ body.dark .welc-n{color:var(--gold2)}
 .scard{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:6px}
 .scard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
 .scard-h .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;display:inline-block}
-.stchip{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(31,157,91,.12);color:#177a47;white-space:nowrap}
-.stchip.off{background:rgba(214,69,69,.12);color:#b03030}
+.stchip{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--am-ok-bg);color:var(--am-ok-ink);border:1px solid var(--am-ok-line);white-space:nowrap}
+.stchip.off{background:var(--am-danger-bg);color:var(--am-danger-ink);border-color:var(--am-danger-line)}
 .dept .stchip{margin-top:2px}
-.dept small.mut{font-size:10.5px;color:var(--mut);white-space:nowrap}
-body.dark .stchip{background:rgba(31,157,91,.2);color:#5fd39b}
-body.dark .stchip.off{background:rgba(214,69,69,.2);color:#ff9a9a}
+.dept small.mut{font-size:12px;color:var(--am-muted);white-space:nowrap}
+body.dark .stchip{background:var(--am-ok-bg);color:var(--am-ok-ink)}
+body.dark .stchip.off{background:var(--am-danger-bg);color:var(--am-danger-ink)}
 .scard-h b{font-size:16px;color:var(--navy)}
 .scard-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:1px dashed rgba(11,21,80,.08);padding-bottom:5px}
 .scard-r span{color:var(--mut);white-space:nowrap}
@@ -748,10 +748,9 @@ body.dark .card{box-shadow:0 2px 12px rgba(0,0,0,.45)!important}
 .card.amc-bad{background:var(--amc-bad)!important}
 .card.amc-gold{background:var(--amc-gold)!important}
 .card.amc-muted,.card.muted{background:var(--amc-muted)!important}
-.card>.row:first-child,.card>b:first-child,.card>.foldh:first-child{margin:-16px -16px 12px!important;padding:11px 16px!important;border-radius:17px 17px 0 0!important;border-bottom:1px solid var(--amc-line);background:rgba(11,21,80,.055)}
-body.dark .card>.row:first-child,body.dark .card>b:first-child,body.dark .card>.foldh:first-child{background:rgba(255,255,255,.065)}
-.card>.row:first-child>b,.card>b:first-child,.card>.foldh:first-child>b{color:#0b1550!important;font-size:15.5px;font-weight:800}
-body.dark .card>.row:first-child>b,body.dark .card>b:first-child,body.dark .card>.foldh:first-child>b{color:#ffffff!important}
+.card>.row:first-child,.card>b:first-child,.card>.foldh:first-child{margin:0 0 12px;padding:0 0 10px;border-radius:0;border-bottom:1px solid var(--am-line);background:none}
+.card>.row:first-child>b,.card>b:first-child,.card>.foldh:first-child>b{color:var(--am-primary);font-size:15.5px;font-weight:800}
+body.dark .card>.row:first-child>b,body.dark .card>b:first-child,body.dark .card>.foldh:first-child>b{color:var(--am-ink)}
 .card .muted{color:var(--amc-mut)}
 /* ===== aman ui8: clients list bar/rows follow card tokens (dark + light) ===== */
 #cdbBar{background:var(--amc-base)!important;border:1px solid var(--amc-line);box-shadow:0 1px 8px rgba(11,21,80,.10)!important}
@@ -830,13 +829,12 @@ html,body{overscroll-behavior:none!important}
 #app main,#app .card,#app .depts,#app .tw,#app nav,#app #dropmenu,#app #cdbList{overscroll-behavior:contain}
 #app nav,#app #dropmenu,#app #cdbList,#app .ambody{-webkit-overflow-scrolling:touch}
 /* كروت لوحة التحكم أصغر */
-.depts{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important;gap:7px!important}
-.dept{min-height:74px!important;padding:8px 6px!important;gap:3px!important;border-radius:12px!important;border-top-width:2px!important}
-.dept .ic{width:28px!important;height:28px!important;border-radius:9px!important}
-.dept .ic svg{width:16px!important;height:16px!important}
-.dept b{font-size:11px!important;line-height:1.25!important}
-.dept small{font-size:9.5px!important;line-height:1.2!important}
-.dept .stchip{transform:scale(.86);transform-origin:center}
+.depts{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.dept{min-height:82px;padding:10px 8px;gap:4px;border-radius:12px;border-top-width:2px}
+.dept .ic{width:28px;height:28px;border-radius:9px}
+.dept .ic svg{width:16px;height:16px}
+.dept b{font-size:12px;font-weight:800;line-height:1.3}
+.dept small{font-size:12px;font-weight:600;line-height:1.25}
 /* القائمة الجانبية أصغر وأسلس */
 #app nav a,#app nav button{font-size:13px!important;padding:8px 10px!important;min-height:0!important}
 #app nav{overscroll-behavior:contain}
@@ -929,7 +927,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0520Z-stage-ui47">
+<meta name="aman-build" content="20261215T0600Z-stage-ui49">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -977,7 +975,7 @@ try{ setInterval(function(){ try{ if(document.visibilityState==='visible') scree
 <script>
 const SB='https://nfjofcshfnemunbanhry.supabase.co', KEY='sb_publishable_iGxbXIgK6sdMDWavVRq6lA_fVY46SVz';
 const _st={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
-let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null;
+let HIDDEN=[], OWNER_TOK='', STAFF=null, SD=null, MYF=null, LATMAP=null, ATT_TODAY=null, SHIFT=null, ATTMAP=null;
 let tok=_st.get('aman_tok')||'', D=null, P=null, ST=null, RPT=null, U=null, PID=null, SALE=null, NB=null, BR=null, BRDEL=null, AP=null, TH=null, MS=null, CHAT=null, LT=null, LCHAT=null, SC=null, LS=null, USG=null, AS=null, CT=null, PSEC=null, PSECPUB=null, MY=null, CP=null, CA=null, OPP=null, BOTMS=[], RS=null, RSFORM=false, REGT='client', view='public', msg='', msgErr=false;
 const $=s=>document.querySelector(s);
 const ar2en=s=>String(s).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
@@ -1079,12 +1077,12 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await refresh(); view=startView(); try{ amRestoreScreen(); }catch(e){} startBadgePoll(); }
+  if(tok){ try{ await refresh(); view=startView(); try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; } startBadgePoll(); }
     catch(err){
       var _m=String(err&&err.message||'');
       if(/معاينة/.test(_m)){ await enterPreview('manager'); return render(); }
       /* نسجّل خروج بس لو السيرفر قال إن الجلسة مش صالحة. أي مشكلة نت أو سيرفر مايوقّعش المستخدم */
-      if(/سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(_m)){ tok=''; _st.del('aman_tok'); D=null; }
+      if(/سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(_m)){ tok=''; _st.del('aman_tok'); D=null; try{ localStorage.setItem('aman_expired','1'); }catch(e){} }
       else { window.AMNETERR=_m||'مفيش اتصال'; try{ amErrSend('boot: '+_m); }catch(e){} }
     } }
   if(window.AMNETERR&&tok&&!D){ try{
@@ -1106,19 +1104,27 @@ async function boot(){
   if(await adOpenFromUrl())return;
   render();
 }
-function amSaveScreen(){ try{ if(!D||!D.me) return; localStorage.setItem('aman_screen_v1',JSON.stringify({v:view,pid:PID||null,t:Date.now()})); }catch(e){} }
-function amRestoreScreen(){ try{ const s=JSON.parse(localStorage.getItem('aman_screen_v1')||'null'); if(!s||!s.v) return false;
-  if(Date.now()-Number(s.t||0)>7200000) return false;
+let SCREEN_RESTORED=false, SCR_Y=0;
+function amSaveScreen(){ try{ if(!D||!D.me) return; if(!SCREEN_RESTORED) return;
+  localStorage.setItem('aman_screen_v1',JSON.stringify({v:view,pid:PID||null,y:Math.round(window.scrollY||0),t:Date.now()})); }catch(e){} }
+function amRestoreScreen(){ try{ const s=JSON.parse(localStorage.getItem('aman_screen_v1')||'null'); SCREEN_RESTORED=true;
+  if(!s||!s.v) return false;
+  if(Date.now()-Number(s.t||0)>43200000) return false;
   const ok=(navListFor()||[]).map(function(x){return x[1];}).concat(['dash','notifs','public','prof']);
   if(ok.indexOf(s.v)<0) return false;
-  view=s.v; if(s.pid) PID=s.pid; return true; }catch(e){ return false; } }
+  view=s.v; if(s.pid) PID=s.pid; SCR_Y=Number(s.y||0);
+  if(SCR_Y>0) setTimeout(function(){ try{ window.scrollTo(0,SCR_Y); }catch(e){} },150);
+  return true; }catch(e){ return false; } }
+try{ window.addEventListener('pagehide',function(){ amSaveScreen(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') amSaveScreen(); }); }catch(e){}
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
 
 
 /* ===== شاشة الموظفين (للمدير): حضور + موقع + عدادات + تغيير دور ===== */
 async function loadStaff(){ try{ const r=await api('aman_crm_employees',{p_token:tok}); STAFF=(r&&r.items)||[]; }catch(e){ STAFF=[]; msg=e.message; }
-  try{ const L=await api('aman_crm_late_day',{p_token:tok}); LATMAP={}; ((L&&L.rows)||[]).forEach(function(x){ LATMAP[x.user_id]=x; }); }catch(e){ LATMAP={}; } }
+  try{ const L=await api('aman_crm_late_day',{p_token:tok}); LATMAP={}; ((L&&L.rows)||[]).forEach(function(x){ LATMAP[x.user_id]=x; }); }catch(e){ LATMAP={}; }
+  try{ const B=await api('aman_crm_att_board',{p_token:tok}); if(B&&B.shift_start) SHIFT=B.shift_start; ATTMAP={}; ((B&&B.rows)||[]).forEach(function(x){ ATTMAP[x.user_id]=x; }); }catch(e){ if(!SHIFT) SHIFT='10:00'; ATTMAP=ATTMAP||{}; } }
 function agoText(ts){ try{ if(!ts) return 'لسه ما دخلش'; const d=(Date.now()-new Date(ts).getTime())/60000;
   if(d<1) return 'دلوقتي'; if(d<60) return Math.round(d)+' دقيقة'; if(d<1440) return Math.round(d/60)+' ساعة'; return Math.round(d/1440)+' يوم'; }catch(e){ return ''; } }
 function clockTime(ts){ try{ if(!ts) return '—'; const d=new Date(ts); let h=d.getHours(); const m=d.getMinutes(); const ap=(h<12?'ص':'م'); let h12=h%12; if(h12===0) h12=12; return h12+':'+String(m).padStart(2,'0')+' '+ap; }catch(e){ return '—'; } }
@@ -1360,7 +1366,8 @@ function stfDayLabel(at){
     if(same) return 'اليوم';
     const y=new Date(now.getTime()-86400000);
     if(d.toDateString()===y.toDateString()) return 'أمس';
-    return d.toISOString().slice(0,10);
+    const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    return d.getDate()+' '+MON[d.getMonth()];
   }catch(e){ return ''; }
 }
 function stfLastPoint(p){
@@ -1372,12 +1379,27 @@ function stfLastPoint(p){
   return 'آخر نقطة: '+(isToday?'':(day+' · '))+'<span dir="ltr">'+e(stfTime(hm))+'</span> · '+num(Math.round(p.dist||0))+' م من المكتب';
 }
 /* ui42: شارة الوجود حقيقية من آخر نشاط (presence pulse) — وحالة الحساب عنصر منفصل */
+function stfSeenText(ts){
+  try{ if(!ts) return ''; const d=new Date(String(ts).replace(' ','T')); if(isNaN(d.getTime())) return '';
+    const now=new Date(); const hm=stfTime(d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'));
+    if(d.toDateString()===now.toDateString()) return 'آخر ظهور '+hm;
+    const y=new Date(now.getTime()-86400000);
+    if(d.toDateString()===y.toDateString()) return 'آخر ظهور أمس '+hm;
+    return 'آخر ظهور '+stfDayLabel(ts)+' '+hm;
+  }catch(e){ return ''; }
+}
 function stfPresence(u){
-  const ls=u&&u.last_seen?new Date(u.last_seen).getTime():0;
-  if(!ls||isNaN(ls)) return {k:'none',t:'مش دخل التطبيق'};
-  const mins=(Date.now()-ls)/60000;
-  if(mins<=5) return {k:'on',t:'متصل الآن'};
-  return {k:'off',t:'آخر ظهور '+clockTime(u.last_seen)};
+  /* الوجود الحقيقي = نبضة التطبيق (online) — جلسة الويب لوحدها ما تعتبرش «متصل الآن» */
+  if(u&&u.online===true) return {k:'on',t:'متصل الآن'};
+  const ls=u&&u.last_seen?new Date(String(u.last_seen).replace(' ','T')).getTime():0;
+  if(!ls||isNaN(ls)) return {k:'none',t:'لسه ما دخلش'};
+  const t=stfSeenText(u.last_seen);
+  return {k:'off',t:t||('آخر ظهور '+clockTime(u.last_seen))};
+}
+function shiftStarted(){
+  try{ const m=String(SHIFT||'10:00').match(/(\d{1,2}):(\d{2})/); if(!m) return true;
+    const n=new Date(); return (n.getHours()*60+n.getMinutes())>=(Number(m[1])*60+Number(m[2]));
+  }catch(e){ return true; }
 }
 function staffStatusBadge(u){
   const p=stfPresence(u);
@@ -1386,7 +1408,9 @@ function staffStatusBadge(u){
 function staffAttToday(u,L){
   const isFri=(new Date().getDay()===5);
   if(L&&L.in) return 'حاضر '+e(L.in)+(L.out?(' · خروج '+e(L.out)):' · لسه شغال')+(Number(L.late_min||0)>0?(' · متأخر '+num(L.late_min)+' د'):'');
-  return isFri?'إجازة أسبوعية (الجمعة)':'غايب — مفيش بصمة';
+  if(isFri) return 'إجازة أسبوعية (الجمعة)';
+  if(!shiftStarted()) return 'الشيفت لسه ما بدأش · يبدأ '+stfTime(SHIFT||'10:00');
+  return 'غايب — مفيش بصمة';
 }
 function staffRow(lbl,val,extra){
   return '<div class="cdb-dr"><span class="cdb-dl">'+e(lbl)+'</span><span class="cdb-dv">'+(val||'<span class="cdb-mut">غير محدد</span>')+'</span>'+(extra||'')+'</div>';
@@ -1409,15 +1433,22 @@ function staffAttBadge(u,L){
     return '<span class="stf-bd ok">حاضر</span>';
   }
   if(isFri) return '<span class="stf-bd off">إجازة</span>';
+  if(!shiftStarted()) return '<span class="stf-bd wait">الشيفت ما بدأش</span>';
   return '<span class="stf-bd no">غايب</span>';
 }
 function staffCard(u){
   const on=isOnline(u), hasTr=(u.tracker!==false), L=(LATMAP||{})[u.id]||null;
   const tel=String(u.phone||'').replace(/[^0-9+]/g,''), wa=waph(u.phone||'');
-  const dist=(L&&L.dist!=null)?(num(Math.round(L.dist))+' م من المكتب'):'';
-  const acc=(u&&u.status&&u.status!=='approved')?'موقوف':'';
-  const meta=[acc,dist].filter(function(x){return x;}).join(' · ')||'مفيش مسافة مسجّلة';
-  const attDet=(L&&L.in)?(('بصمة ')+'<span dir="ltr">'+e(stfTime(L.in))+'</span>'+(L.out?(' · خروج <span dir="ltr">'+e(stfTime(L.out))+'</span>'):' · لسه شغال')):'مفيش بصمة مسجّلة النهاردة';
+  /* المسافة من آخر نقطة مسجلة فعلاً (last_pos) مش من صف بصمة النهاردة */
+  const LP=(u&&u.last_pos)||null, TB=(ATTMAP||{})[u.id]||null;
+  const dVal=(LP&&LP.dist!=null)?LP.dist:((TB&&TB.last_dist!=null)?TB.last_dist:null);
+  const dAt=(LP&&LP.at)||null;
+  const dDay=dAt?stfDayLabel(dAt):'';
+  const dist=(dVal!=null)?(num(Math.round(Number(dVal)))+' م من المكتب'+((dDay&&dDay!=='اليوم')?(' · '+dDay):'')):'';
+  const acc=(u&&u.status==='pending')?'بانتظار الموافقة':((u&&u.status&&u.status!=='approved')?'موقوف':'');
+  const meta=[acc,dist].filter(function(x){return x;}).join(' · ')||'مفيش نقاط مسجّلة';
+  const attDet=(L&&L.in)?(('بصمة ')+'<span dir="ltr">'+e(stfTime(L.in))+'</span>'+(L.out?(' · خروج <span dir="ltr">'+e(stfTime(L.out))+'</span>'):' · لسه شغال'))
+    :(!shiftStarted()?('الشيفت يبدأ <span dir="ltr">'+e(stfTime(SHIFT||'10:00'))+'</span>'):'مفيش بصمة مسجّلة النهاردة');
   const acts=(tel?'<a class="stf-ic" href="tel:+'+e(tel)+'" onclick="event.stopPropagation()" aria-label="اتصال" title="اتصال">'+CDB_ICONS.call+'</a>':'')
     +(wa?'<a class="stf-ic wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="واتساب" title="واتساب">'+CDB_ICONS.wa+'</a>':'');
   return '<div class="cdb-c stf-c" role="button" tabindex="0" onclick="staffOpen('+u.id+')">'
@@ -1909,7 +1940,7 @@ function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id
   ov.innerHTML='<div class="welc-card"><div class="welc-h">أهلاً وسهلاً</div><div class="welc-n">'+e(D.me.name||'')+'</div><p>نظام إدارة عملاء شركة أمان جاهز للشغل: المشاريع والوحدات، العملاء والمواعيد، والبروكرات والحضور.</p><button onclick="this.closest(\'.welc-ov\').remove()">ابدأ</button></div>';
   document.body.appendChild(ov); }catch(x){} }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
-  tok=r.token; BOTMS=[];
+  tok=r.token; BOTMS=[]; try{ localStorage.removeItem('aman_expired'); }catch(e){}
   if(r.user&&r.user.preview_only){ _st.set('aman_tok',tok); await enterPreview('manager'); return; }
   const remEl=document.getElementById('rem'); const remember=remEl?!!remEl.checked:true;
   if(remember){ _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} }
@@ -1918,7 +1949,9 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
     try{ localStorage.removeItem('aman_tok'); }catch(e){}
     try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
   }
-  PHOTO_IDS=[]; SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh(); view=startView(); startBadgePoll(); startPresence(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
+  PHOTO_IDS=[]; SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh();
+  if(!amRestoreScreen()) view=startView();
+  startBadgePoll(); startPresence(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
 /* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
 const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
@@ -2288,8 +2321,10 @@ function openPub(id){ view='pp'; PPID=id; PD=null; render(); Promise.all([api('a
 let PD=null, PPID=null;
 
 function loginBox(){
-  return `<div class="login">${msgBox()}<div class="card"><div class="lgwrap"><img src="aman-logo.jpg" alt="شركة أمان للتطوير العقاري"></div><h3 style="margin-top:0;text-align:center">تسجيل الدخول</h3>
+  let exp=''; try{ if(localStorage.getItem('aman_expired')==='1'){ exp='<div class="note" style="margin-bottom:10px">انتهت الجلسة — سجّل الدخول تاني</div>'; } }catch(e){}
+  return `<div class="login">${msgBox()}${exp}<div class="card"><div class="lgwrap"><img src="aman-logo.jpg" alt="شركة أمان للتطوير العقاري"></div><h3 style="margin-top:0;text-align:center">تسجيل الدخول</h3>
    <label>اسم المستخدم</label><input id="u" autocomplete="username">
+   <div class="muted" style="margin:6px 0 10px;font-size:12px">اكتب رقم الموبايل المسجل عند الشركة، أو اسمك زي ما اتسجل عندهم</div>
    <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
    <label style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;cursor:pointer;color:var(--ink);font-size:13px">
      <input type="checkbox" id="rem" checked style="width:18px;height:18px;margin:0">
@@ -2877,7 +2912,7 @@ function profPage(){
     +'<div class="nrow"><span>الدور</span><b>'+e(rl)+'</b></div>'
     +'<div class="nrow"><span>اسم الدخول</span><b>'+e(me.username||'—')+'</b></div>'
     +'<div class="nrow"><span>التليفون</span><b>'+e(me.phone||'—')+'</b></div>'
-    +'<div class="nrow"><span>الحالة</span><b>'+(me.status==='approved'?'نشط':'موقوف')+'</b></div></div>'
+    +'<div class="nrow"><span>الحساب</span><b>'+(me.status==='approved'?'مفعّل':'موقوف')+'</b></div></div>'
     +'<div class="nrow"><span>إصدار التطبيق</span><b style="font-size:12px">'+e((document.querySelector('meta[name=aman-build]')||{}).content||'—')+'</b></div></div>'
     +'<div class="amrow" style="margin-top:12px"><button class="alt" onclick="pw()">تغيير كلمة المرور</button><button class="alt" onclick="hardReload()">تحديث النسخة</button></div></div>'
     +'<div class="card"><b>شغلي</b>'
@@ -3695,13 +3730,13 @@ const CDB_STYLE='<style>'
  +'.cdb-log:last-child{border-bottom:0}'
  +'.cdb-mini{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--am-muted);background:var(--am-surface-2);border:1px solid var(--am-line);border-radius:999px;padding:2px 8px}'
  +'.cdb-c-sub{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--am-muted);margin-top:2px}'
- +'.stf-c{padding:4px 10px;min-height:100px;box-sizing:border-box}'
+ +'.stf-c{padding:4px 10px;min-height:120px;box-sizing:border-box}'
  +'.stf-h{display:flex;align-items:center;gap:8px}'
  +'.stf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;min-height:34px;justify-content:center}'
  +'.stf-c .cdb-av{width:28px;height:28px;font-size:12.5px}'
- +'.stf-n{font-size:14.5px;line-height:1.2;font-weight:var(--am-fw-800);color:var(--am-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
- +'.stf-role{font-style:normal;font-size:11.5px;font-weight:var(--am-fw-600);color:var(--am-muted);margin-inline-start:6px}'
- +'.stf-meta{font-size:11.5px;font-weight:var(--am-fw-600);color:var(--am-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+ +'.stf-n{font-size:14.5px;line-height:1.25;font-weight:var(--am-fw-800);color:var(--am-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+ +'.stf-role{font-style:normal;font-size:12px;font-weight:var(--am-fw-600);color:var(--am-muted);margin-inline-start:6px}'
+ +'.stf-meta{font-size:12px;font-weight:var(--am-fw-600);color:var(--am-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
  +'.stf-p{display:flex;align-items:center;gap:8px;margin-top:2px}'
  +'.stf-tel{font-size:14px;font-weight:var(--am-fw-600);color:var(--am-ink);font-variant-numeric:tabular-nums;flex:1;min-width:0}'
  +'.stf-nophone{font-size:12px;font-weight:var(--am-fw-600);color:var(--am-muted);flex:1}'
@@ -3711,17 +3746,18 @@ const CDB_STYLE='<style>'
  +'.stf-ic::after{content:"";position:absolute;inset:-5px;border-radius:14px}'
  +'.stf-acts{gap:8px}'
  +'.stf-a{display:flex;align-items:center;gap:8px;margin-top:2px}'
- +'.stf-adet{font-size:11.5px;font-weight:var(--am-fw-600);color:var(--am-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+ +'.stf-adet{font-size:12px;font-weight:var(--am-fw-600);color:var(--am-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
  +'.stf-slot{flex:0 1 auto;min-width:96px;max-width:52%;display:flex;justify-content:flex-end}'
- +'.stf-pb{font-size:10.5px;padding:2px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:var(--am-fw-800);padding:2px 8px;border-radius:999px;flex:none;white-space:nowrap}'
+ +'.stf-pb{font-size:12px;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:var(--am-fw-800);border-radius:999px;flex:none;white-space:nowrap}'
  +'.stf-pb.on{background:var(--am-ok-bg);color:var(--am-ok-ink);border:1px solid var(--am-ok-line)}'
  +'.stf-pb.off,.stf-pb.none{background:var(--am-surface-2);color:var(--am-muted);border:1px solid var(--am-line)}'
  +'.stf-pb.stop{background:var(--am-danger-bg);color:var(--am-danger-ink);border:1px solid var(--am-danger-line);margin-inline-start:4px}'
- +'.stf-bd{font-size:11px;font-weight:var(--am-fw-800);padding:2px 8px;border-radius:999px;flex:none}'
+ +'.stf-bd{font-size:12px;font-weight:var(--am-fw-800);padding:2px 8px;border-radius:999px;flex:none}'
  +'.stf-bd.ok{background:var(--am-ok-bg);color:var(--am-ok-ink);border:1px solid var(--am-ok-line)}'
  +'.stf-bd.late{background:var(--am-accent-soft,var(--am-surface-2));color:var(--am-ink);border:1px solid var(--am-accent-line,var(--am-line))}'
  +'.stf-bd.no{background:var(--am-danger-bg);color:var(--am-danger-ink);border:1px solid var(--am-danger-line)}'
- +'.stf-bd.off{background:var(--am-surface-2);color:var(--am-muted);border:1px solid var(--am-line)}' +'.stf-c .cdb-acts{margin-inline-start:8px}'
+ +'.stf-bd.off{background:var(--am-surface-2);color:var(--am-muted);border:1px solid var(--am-line)}'
+ +'.stf-bd.wait{background:var(--am-surface-2);color:var(--am-ink);border:1px solid var(--am-line)}' +'.stf-c .cdb-acts{margin-inline-start:8px}'
  +'.cdb-tw{overflow-x:auto;background:var(--am-surface);border:1px solid var(--am-line);border-radius:var(--am-radius)}'
  +'.cdb-tbl{width:100%;min-width:430px;border-collapse:collapse}'
  +'.cdb-tbl th{font-size:11.5px;color:var(--am-muted);text-align:right;padding:8px;border-bottom:1px solid var(--am-line);background:var(--am-surface-2);position:sticky;top:0}'
@@ -4132,14 +4168,14 @@ function openStaff(id){ Promise.all([STAFF?Promise.resolve():loadStaff(),loadGeo
 function deptCard(icon,label,sub,onclick,uid){
   let chip='';
   let st=null;
-  if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش')+'</small>'; } }
+  if(uid!=null){ st=(STAFF||[]).find(function(x){return x.id===uid;}); if(st){ const on=isOnline(st); chip=stateChip(on)+'<small class="mut">'+(st.last_seen?(stfSeenText(st.last_seen)||('آخر ظهور '+clockTime(st.last_seen))):'لسه ما دخلش')+'</small>'; } }
   if(uid!=null&&(!st||['admin','general_manager','sales','sales_manager','accountant'].indexOf(st.role)>=0)){
     const nm=String((st&&st.name)||label||'').trim();
     const av=(st&&st.photo)?'<img src="'+e(st.photo)+'" alt="'+e(nm)+'">':personSvg(genderOf(nm));
     const on=st?isOnline(st):false, hasTr=st?(st.tracker!==false):false;
     const statTxt=st?(hasTr?(on?'متصل':'غير متصل'):'مفيش تطبيق متابعة'):'';
     const statCol=st?(hasTr?(on?'#1f9d5b':'#d64545'):'#9aa0a6'):'';
-    const last=st?(st.last_seen?('آخر ظهور '+clockTime(st.last_seen)):'لسه ما دخلش'):'';
+    const last=st?(st.last_seen?(stfSeenText(st.last_seen)||('آخر ظهور '+clockTime(st.last_seen))):'لسه ما دخلش'):'';
     const parts=[sub,statTxt,last].filter(function(t){return t;});
     const line=parts.map(function(t){ return (t===statTxt&&statTxt)?('<span style="color:'+statCol+';font-weight:800">'+e(t)+'</span>'):e(t); }).join(' · ');
     return '<button class="pcard-h" onclick="'+onclick+'"><span class="av">'+av+'</span><span class="bd"><b>'+e(nm)+'</b>'+(line?'<span class="ln">'+line+'</span>':'')+'</span></button>';
