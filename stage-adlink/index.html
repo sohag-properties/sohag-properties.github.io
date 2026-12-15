@@ -7376,18 +7376,27 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script>/* spDeepLink: لينك مباشر لكل إعلان ?ad=<id> */
 (function(){try{
   var id=new URLSearchParams(location.search).get('ad'); if(!id) return;
-  var n=0; var t=setInterval(function(){ n++;
-    var done=false;
+  var n=0, entered=false;
+  var t=setInterval(function(){ n++;
     try{
-      var entered=false;
-      var btns=[].slice.call(document.querySelectorAll('button'));
-      for(var i=0;i<btns.length;i++){ if((btns[i].textContent||'').trim()==='دخول'){ var card=btns[i].closest('div'); var t=card?card.textContent:''; if(t && t.indexOf('سوهاج الجديدة')>=0){ btns[i].click(); entered=true; break; } } }
+      if(!entered){
+        var btns=[].slice.call(document.querySelectorAll('button'));
+        for(var i=0;i<btns.length;i++){
+          if((btns[i].textContent||'').trim()==='دخول'){
+            var card=btns[i].closest('div'); var tx=card?card.textContent:'';
+            if(tx && tx.indexOf('سوهاج الجديدة')>=0){ btns[i].click(); entered=true; break; }
+          }
+        }
+        return;
+      }
+      var gal=document.querySelector('#imgGallery');
+      if(gal && gal.offsetParent!==null) { clearInterval(t); return; }
       var el=document.querySelector('[data-pid="'+String(id).replace(/"/g,'')+'"]');
-      if(el){ el.click(); done=true; }
-      else if(typeof window.openImageGallery==='function'){ window.openImageGallery(id,0); done=true; }
+      if(el) el.click();
+      else if(typeof window.openImageGallery==='function') window.openImageGallery(id,0);
     }catch(e){}
-    if(done||n>25) clearInterval(t);
-  },400);
+    if(n>40) clearInterval(t);
+  },600);
 }catch(e){}})();
 </script>
 </body></html>
