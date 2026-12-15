@@ -958,7 +958,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1520Z-stage-ui82">
+<meta name="aman-build" content="20261215T1610Z-stage-ui83">
 <script src="aman-cards.js"></script>
 <script src="aman-chat.js"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1684,7 +1684,7 @@ function devicesPage(){
       return '<div class="nrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">'+
         '<b>'+e(x.name)+' <span class="muted">· يوزر: '+e(x.username||'')+'</span>'+(x.key?' <span class="muted" dir="ltr" style="font-variant-numeric:tabular-nums">· '+e(x.key)+'</span>':'')+(x.regs!=null&&Number(x.regs)>1?' <span class="muted">· '+num(x.regs)+' تسجيل مدموج</span>':'')+'</b>'+
         '<span class="stchip'+(x.online?'':' off')+'">'+(x.online?'متصل':'غير متصل')+'</span></div>'+
-        '<div class="t">'+e(x.app||x.platform||'')+(x.model?' · '+e(x.model):'')+'</div>'+
+        '<div class="t">'+e((function(){ var a=String(x.app||x.platform||'').trim(), m=String(x.model||'').trim(); if(m&&a&&a.toLowerCase()===m.toLowerCase()) return m; return [a,m].filter(Boolean).join(' · '); })())+'</div>'+
         '<div class="t">أول تسجيل: '+e(x.first_seen||'')+' · آخر ظهور: '+e(x.last_seen||'')+'</div></div>';
     }).join(''):'<div class="muted">مفيش أجهزة مسجلة لحد دلوقتي</div>')+'</div>';
 }
