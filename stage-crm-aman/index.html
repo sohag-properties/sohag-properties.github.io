@@ -945,7 +945,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0955Z-stage-ui63">
+<meta name="aman-build" content="20261215T1000Z-stage-ui64">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -1526,6 +1526,7 @@ function usageCards(USG){
     +'<div style="text-align:right;font-size:16px;font-weight:800;color:var(--am-primary);margin-bottom:10px">ساعات استخدام الفريق للتطبيق</div>'
     +USG.map(function(x){ return '<div class="ucard">'
       +'<div class="ucard-h">'+e(x.name)+'</div>'
+      +'<div style="font-size:11px;font-weight:600;color:var(--am-muted);margin:-4px 0 6px">'+e(stfPresence({id:x.id,presence:{last_pulse:x.last_pulse,left_at:x.left_at,online:x.online}}).t)+'</div>'
       +r('النهاردة',hmDur(x.today_seconds))
       +r('إمبارح',hmDur(x.yesterday_seconds))
       +r('آخر ٧ أيام',hmDur(x.week_seconds))
