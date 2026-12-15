@@ -7552,7 +7552,8 @@ function spLoc(id){
       }catch(e){ return orig.apply(this,arguments); }
     };
   }
-  if(document.readyState!=='loading') setTimeout(bind,1200); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(bind,1200); });
+  var tries=0;
+  var t=setInterval(function(){ tries++; bind(); if(window.__spVid || tries>20) clearInterval(t); },500);
 })();
 </script>
 </body></html>
