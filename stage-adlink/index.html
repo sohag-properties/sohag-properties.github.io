@@ -7399,4 +7399,90 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   },600);
 }catch(e){}})();
 </script>
+<style id="spLightboxCss">
+#imageGalleryModal.sp-lb{background:rgba(0,0,0,.97)!important;padding:0!important}
+#imageGalleryModal.sp-lb > div{max-width:none!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;background:#000!important;display:flex;flex-direction:column;padding:0!important}
+#imageGalleryModal.sp-lb #galleryStage{flex:1 1 auto;height:auto!important;border-radius:0!important;background:#000!important}
+#imageGalleryModal.sp-lb #galleryMainImg{max-height:100vh!important;max-width:100vw!important;cursor:zoom-in}
+#imageGalleryModal.sp-lb #galleryMainImg.sp-zoom{cursor:zoom-out;max-height:none!important;max-width:none!important;width:auto;height:auto}
+#imageGalleryModal.sp-lb #galleryThumbs{display:none!important}
+#imageGalleryModal.sp-lb .sp-lb-bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,0))}
+</style>
+<script>/* spLightbox + spLoc: معرض ملء الشاشة + زرار اللوكيشن للقسم الذهبي */
+(function(){
+  function ready(fn){ if(document.readyState!=='loading') fn(); else document.addEventListener('DOMContentLoaded',fn); }
+  ready(function(){
+    var modal=document.getElementById('imageGalleryModal');
+    if(!modal) return;
+    var stage=document.getElementById('galleryStage');
+    var img=document.getElementById('galleryMainImg');
+    function full(){ modal.classList.add('sp-lb'); }
+    function unfull(){ modal.classList.remove('sp-lb'); if(img) img.classList.remove('sp-zoom'); }
+    // لما المعرض يفتح: خليه ملء الشاشة
+    var obs=new MutationObserver(function(){
+      var open=!modal.classList.contains('hidden');
+      if(open) full(); else unfull();
+      // زرار اللوكيشن جوه شريط المعرض
+      if(open && !document.getElementById('spLocBtn')){
+        var bar=document.querySelector('#imageGalleryModal .flex.items-center.justify-between');
+        if(bar){
+          var b=document.createElement('button');
+          b.type='button'; b.id='spLocBtn';
+          b.className='bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-black rounded-full px-3 py-1.5 cursor-pointer shrink-0';
+          b.innerHTML='<i class="fa-solid fa-location-dot"></i> اللوكيشن';
+          b.onclick=function(ev){ ev.stopPropagation(); if(window.activeGalleryPropId) spLoc(window.activeGalleryPropId); };
+          bar.insertBefore(b, bar.querySelector('button'));
+        }
+      }
+    });
+    obs.observe(modal,{attributes:true,attributeFilter:['class']});
+    // تكبير/تصغير بالدوس + سحب للتنقل
+    if(img){
+      img.addEventListener('click',function(e){ e.stopPropagation(); img.classList.toggle('sp-zoom'); });
+    }
+    if(stage){
+      var x0=null;
+      stage.addEventListener('touchstart',function(e){ if(e.touches.length===1) x0=e.touches[0].clientX; },{passive:true});
+      stage.addEventListener('touchend',function(e){
+        if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null;
+        if(Math.abs(dx)>40){ if(dx>0) stepGallerySlide(-1); else stepGallerySlide(1); }
+      },{passive:true});
+    }
+    document.addEventListener('keydown',function(e){
+      if(modal.classList.contains('hidden')) return;
+      if(e.key==='ArrowLeft') stepGallerySlide(1);
+      if(e.key==='ArrowRight') stepGallerySlide(-1);
+      if(e.key==='Escape') closeImageGallery();
+    });
+  });
+})();
+
+function spLoc(id){
+  var tok=null; try{ tok=localStorage.getItem('prem_tok'); }catch(e){}
+  function msg(txt,sub){
+    var old=document.getElementById('spLocMsg'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='spLocMsg';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML='<div style="background:#0b1b33;color:#fff;border:1px solid #d4af37;border-radius:18px;max-width:340px;padding:18px;text-align:center;font-family:inherit">'
+      +'<div style="font-size:34px;color:#f2d98b;margin-bottom:6px">👑</div>'
+      +'<div style="font-size:15px;font-weight:900;margin-bottom:6px">'+txt+'</div>'
+      +'<div style="font-size:12.5px;line-height:1.9;color:#cbd5e1">'+sub+'</div>'
+      +'<button type="button" onclick="document.getElementById(\'spLocMsg\').remove()" style="margin-top:12px;background:linear-gradient(135deg,#f2d98b,#d4af37);color:#3a2c05;border:0;border-radius:12px;padding:9px 18px;font-weight:900;font-size:13px">تمام</button></div>';
+    document.body.appendChild(d);
+  }
+  if(!tok){ msg('اللوكيشن لمشتركي القسم الذهبي فقط','اشترك في الخدمات الذهبية وهتشوف موقع القطعة على الخريطة وتفتحها على جوجل ماب بضغطة واحدة.'); return; }
+  fetch(SUPABASE_URL+'/rest/v1/rpc/prem_listing_loc',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_token:tok})})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+    .then(function(res){
+      if(!res.ok || !res.j || res.j.ok!==true){
+        if(!res.ok && String(res.j&&res.j.message||'').indexOf('SUB_EXPIRED')>=0) localStorage.removeItem('prem_tok');
+        msg('اللوكيشن لمشتركي القسم الذهبي فقط','اشترك في الخدمات الذهبية وهتشوف موقع القطعة على الخريطة وتفتحها على جوجل ماب بضغطة واحدة.');
+        return;
+      }
+      var la=res.j.lat, lo=res.j.lon;
+      window.open('https://www.google.com/maps/place/'+la+','+lo+'/@'+la+','+lo+',19z/data=!3m1!1e3','_blank','noopener');
+    })
+    .catch(function(){ msg('مش قادر أفتح اللوكيشن دلوقتي','جرّب تاني بعد شوية.'); });
+}
+</script>
 </body></html>
