@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1249Z-stage-ui136">
+<meta name="aman-build" content="20261215T1253Z-stage-ui138">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -4497,10 +4497,15 @@ function sheetPage(r){
    +'<div id="shCounts">'+shCountsHTML()+'</div>'
    +'<div class="shsearch">'+IC('search',18)+'<input id="shQ" placeholder="ابحث باسم أو رقم العميل" value="'+e(SHQ)+'" oninput="shSearch(this.value)"></div>'
    +shEvalHTML()
+   +(shCanManage()?('<button type="button" class="shmid'+(SHSHOWDUPS?' on':'')+'" onclick="SHSHOWDUPS=!SHSHOWDUPS;if(SHSHOWDUPS)shDupsLoad();render()">المكرر '+((SHDUPS&&SHDUPS.length)?('('+num(SHDUPS.length)+')'):'')+'</button>'):'')
    +'</div>'
+   +(SHSHOWDUPS&&shCanManage()?shDupsHTML():'')
+   +(SHLASTDUP.length?('<div class="card"><b>مكرر من آخر رفع ('+num(SHLASTDUP.length)+')</b><div class="muted" style="font-size:12.5px;margin:4px 0 6px">الأسماء دي موجودة عند سيلز تاني — مفيش دمج تلقائي.</div>'+SHLASTDUP.map(function(x){ return '<div class="shlog"><div class="shlog-h"><b>'+e(x.name||'')+'</b><span class="cdb-mut" dir="ltr">'+e(x.phone||'')+'</span></div><div class="muted" style="font-size:12.5px">موجود عند: '+e(x.owner||'—')+'</div></div>'; }).join('')+'</div>'):'')
    +'<div id="shList">'+shListHTML()+'</div>';
 }
 let SHC_ID=null, SHC_F=null, SHC_ERR=null;
+let SHDUPS=null, SHSHOWDUPS=false;
+let SHLASTDUP=[];
 function shCardOpen(id){ SHC_ID=String(id); SHC_F=null; SHC_ERR=null; pushView('sheetc'); render(); shCardLoad(); }
 function shCardLoad(){ const id=SHC_ID; api('aman_crm_client_follow',{p_token:tok,p_client_id:Number(id)}).then(function(f){ SHC_F=f||{}; render(); }).catch(function(e){ SHC_ERR=e.message||'مش قادر أجيب سجل التواصل'; render(); }); }
 function shClientById(){ const id=SHC_ID; return ((D&&D.clients)||[]).filter(function(x){ return String(x.id)===String(id); })[0]; }
@@ -4512,6 +4517,32 @@ function shDelReportDo(rid){
    .then(function(){ return api('aman_crm_data',{p_token:tok}); })
    .then(function(d){ if(d) D=d; flash('اتحذف التقرير'); shCardLoad(); render(); })
    .catch(function(e){ flash(e.message||'مش قادر أحذف التقرير',true); });
+}
+function shDupsLoad(){
+  if(SHDUPS!==null) return;
+  api('aman_crm_client_dups_list',{p_token:tok}).then(function(r){ SHDUPS=r||[]; render(); }).catch(function(){ SHDUPS=[]; });
+}
+function shDupAssign(id){
+  var el=document.getElementById('shdsel'+id); var v=el?el.value:'';
+  if(!v){ flash('اختار السيلز',true); return; }
+  api('aman_crm_client_dups_resolve',{p_token:tok,p_id:Number(id),p_sales_id:Number(v)})
+   .then(function(){ SHDUPS=null; return api('aman_crm_data',{p_token:tok}); })
+   .then(function(d){ if(d) D=d; flash('اتحوّل العميل للسيلز'); render(); })
+   .catch(function(e){ flash(e.message||'مش قادر أحوّل',true); });
+}
+function shDupsHTML(){
+  const sales=(D.users||[]).filter(function(u){ return (u.role==='sales'||u.role==='sales_manager')&&u.status==='approved'; });
+  if(SHDUPS===null) return '<div class="card muted">بيحمّل المكرر…</div>';
+  if(!SHDUPS.length) return '<div class="card muted">مفيش مكرر مفتوح.</div>';
+  return '<div class="card"><b>المكرر ('+num(SHDUPS.length)+')</b>'
+   +'<div class="muted" style="font-size:12.5px;margin:4px 0 8px">عملاء اتكرروا في أكتر من شيت. مفيش دمج تلقائي — راجع مين اتواصل معاه وحوّله للسيلز الصح.</div>'
+   +SHDUPS.map(function(d){
+      return '<div class="shlog"><div class="shlog-h"><b>'+e(d.name||'')+'</b><span class="cdb-mut" dir="ltr">'+e(d.phone||'')+'</span></div>'
+       +'<div class="muted" style="font-size:12.5px;margin:2px 0 6px">موجود عند: '+e(d.owner||'—')+' · رفعه: '+e(d.uploader||'—')+' · تواصلات: '+num(d.contacts||0)+'</div>'
+       +'<div class="row" style="gap:8px"><select id="shdsel'+d.id+'" style="flex:1;min-height:44px"><option value="">— حوّله لسيلز —</option>'
+       +sales.map(function(u){ return '<option value="'+u.id+'"'+(String(d.owner_id)===String(u.id)?' selected':'')+'>'+e(u.name)+'</option>'; }).join('')+'</select>'
+       +'<button class="alt" onclick="shDupAssign('+d.id+')">تحويل</button></div></div>';
+    }).join('')+'</div>';
 }
 function shEvalSet(id,v){ api('aman_crm_client_set_seriousness',{p_token:tok,p_id:Number(id),p_level:v||null}).then(function(){ return api('aman_crm_data',{p_token:tok}); }).then(function(d){ if(d) D=d; flash('اتحفظ التقييم'); render(); }).catch(function(e){ flash(e.message||'مش قادر أحفظ التقييم',true); }); }
 function shCountrySave(id){ const el=document.getElementById('shCountry'); const v=el?String(el.value||'').trim():''; api('aman_crm_client_set_country',{p_token:tok,p_client_id:Number(id),p_country:v}).then(function(){ return api('aman_crm_data',{p_token:tok}); }).then(function(d){ if(d) D=d; flash('اتحفظ البلد'); render(); }).catch(function(e){ flash(e.message||'مش قادر أحفظ البلد',true); }); }
@@ -7098,6 +7129,9 @@ async function clientsImport(salesId, inp){
     if(!rows.length) throw new Error('مفيش صفوف فيها اسم وتليفون');
     var res=await api('aman_crm_clients_import',{p_token:tok,p_sales_id:salesId,p_rows:rows,p_filename:f.name});
     CIMP=res;
+    try{
+      SHLASTDUP=((res.rejected_rows||[]).filter(function(x){ return String(x.reason||'').indexOf('مكرر')>=0; }));
+    }catch(e){ SHLASTDUP=[]; }
     if((res.rejected||0)>0){
       var rej=[['الصف','الاسم','التليفون','سبب الرفض','الحقول الناقصة','صاحب الرقم']];
       (res.rejected_rows||[]).forEach(function(x){ rej.push([x.row,x.name,x.phone,x.reason,((x.missing&&x.missing.length)?x.missing.join('، '):''),x.owner||'']); });
