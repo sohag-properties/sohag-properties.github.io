@@ -942,7 +942,7 @@ button.no{background:var(--am-danger);color:var(--am-danger-ink)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T0815Z-stage-ui57">
+<meta name="aman-build" content="20261215T0830Z-stage-ui58">
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -3011,7 +3011,7 @@ function unitSched(u){
 function unitCard(u){
   const tot=Number(u.total)||0, down=Number(u.down_amount)||0, rem=(u.remaining==null?null:Number(u.remaining)), paid=Number(u.paid)||0;
   const sched=unitSched(u);
-  const today=new Date().toISOString().slice(0,10);
+  const today=cairoDay();
   const next=sched.find(x=>x.due&&x.due>=today);
   const st=STL[u.status]||u.status||'';
   const depAmt=(u.deposit_amount==null?null:Number(u.deposit_amount));
@@ -4329,7 +4329,7 @@ function gmDash(){
   const sd=us.filter(function(x){return x.status==='sold';}).length;
   const val=us.filter(function(x){return x.price;}).reduce(function(t,x){return t+Number(x.price||0);},0);
   const clients=(D.clients||[]).length;
-  const today=new Date().toISOString().slice(0,10);
+  const today=cairoDay();
   const ap=((AP&&AP.items)||[]).filter(function(a){return String(a.at||'').slice(0,10)===today;}).length;
   const dl=((D.deals)||[]).filter(function(x){return String(x.created_at||'').slice(0,10)===today;}).length;
   const png=((ATT_TODAY)||[]).length;
@@ -4339,14 +4339,17 @@ function gmDash(){
   const collVal=(ut.collected!=null)?Number(ut.collected):0;
   const remVal=(ut.remaining!=null)?Number(ut.remaining):(soldVal-collVal);
   const mm=accMoney();
-  const money=k=>ACC?cur(mm[k]||0):'—';
+  /* عدادات الدفتر ما تتكتبش صفر وهي مش مسجّلة: الدفتر فاضي = «—» مع سببها، مش 0 */
+  const ledgerHas=!!(ACC&&Number(mm.total_value||0)>0);
+  const money=k=>ACC?(ledgerHas?cur(mm[k]||0):'—'):'—';
+  const ledgerNote=ledgerHas?'':'<small class="muted" style="display:block">دفتر المحاسبة فاضي — مفيش جدول أقساط مسجّل</small>';
   const kpi='<div class="kpi">'
     +'<div><span class="muted">الوحدات المتاحة</span><b>'+num(av)+'</b></div>'
     +'<div><span class="muted">الوحدات المباعة</span><b>'+num(sd)+'</b></div>'
     +'<div><span class="muted">قيمة الوحدات</span><b>'+cur(val)+'</b></div>'
     +'<div><span class="muted">العملاء</span><b>'+num(clients)+'</b></div>'
     +'<div><span class="muted">إجمالي المبيعات</span><b>'+cur(soldVal)+'</b><small class="muted" style="display:block">قيمة الوحدات المبيعة + دفتر المحاسبة</small></div>'
-    +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b></div>'
+    +'<div><span class="muted">أقساط مستحقة الشهر ده</span><b>'+money('due_month')+'</b>'+ledgerNote+'</div>'
     +'<div><span class="muted">المتأخرات</span><b>'+money('overdue')+'</b></div>'
     +'<div><span class="muted">المحصل</span><b>'+cur(collVal)+'</b><small class="muted" style="display:block">المدفوع فعليًا</small></div>'
     +'<div><span class="muted">الأقساط المتبقية</span><b>'+cur(remVal)+'</b><small class="muted" style="display:block">إجمالي المبيعات ناقص المحصل</small></div>'
@@ -4994,7 +4997,7 @@ function assistFacts(){
   const P=D.projects||[], UU=(U&&U.units)||[], DL=D.deals||[], CL=D.clients||[];
   const av=UU.filter(u=>u.status==='available').length, rs=UU.filter(u=>u.status==='reserved').length,
         sd=UU.filter(u=>u.status==='sold').length, na=UU.filter(u=>u.status==='unavailable').length;
-  const today=new Date().toISOString().slice(0,10);
+  const today=cairoDay();
   const monthKey=today.slice(0,7);
   const mDeals=DL.filter(d=>String(d.at||'').slice(0,7)===monthKey);
   const mValue=mDeals.reduce((a,d)=>a+Number(d.price||0),0);
