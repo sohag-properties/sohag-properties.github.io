@@ -991,7 +991,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1320Z-stage-ui120">
+<meta name="aman-build" content="20261215T1340Z-stage-ui121">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3877,7 +3877,7 @@ function clientsDbList(){
       +'<div class="cdb-count">بيّن '+num(Math.min(CDB_SHOWN,all.length))+' من '+num(all.length)+'</div>'
     +'</div>';
 }
-function cdbRedraw(){ try{ if(!(CDB_SHOWN>=4)) CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; }catch(e){} }
+function cdbRedraw(){ try{ if(!(CDB_SHOWN>=4)) CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; var _eb=document.getElementById('cdbExpBtn'); if(_eb){ _eb.textContent='تنزيل المعروض ('+num(cdbRows().rows.length)+')'; } }catch(e){} }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
@@ -4304,9 +4304,16 @@ function clientsDbPage(r){
     +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
     +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
     +'</div>'
+    +(canAll?('<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 6px">'
+      +'<label class="alt sm" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;width:100%">رفع شيت عملاء<input type="file" id="impadm" accept=".xlsx,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/csv" style="display:none" onchange="clientsImport(null,this)"></label>'
+      +'</div>'
+      +'<div class="muted" style="font-size:12px;margin:0 0 8px">الشيت لازم فيه «الاسم» و«التليفون»، وأعمدة «عنده» و«محتاج» و«الحالة» و«المهنة» و«واتساب» بتتقري لو موجودة. العملاء بيتسجلوا باسمك — وتقدر توزّعهم من تاب «توزيع على السيلز».</div>'):'')
+    +(canAll?'':('<div class="row" style="margin:0 0 8px"><button class="alt sm" style="min-height:44px;width:100%" onclick="clientsExportMine()">تنزيل شيتي ('+num(n0)+')</button></div>'))
     +''  /* ui76: مفيش مبدّل شكل عرض — نموذج ٢ هو الوحيد */
     +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار: عارض للبيع · طلب العميل</div>'
     +cdbEditCard()
+    +(canAll?clientsSalesExportCard():'')
+    +(CIMP?('<div class="card"><b>آخر رفع شيت</b><div class="muted" style="margin-top:6px">اتضاف '+num(CIMP.added||0)+' عميل · اترفض '+num(CIMP.rejected||0)+' من '+num(CIMP.total||0)+' صف</div>'+((CIMP.rejected_rows&&CIMP.rejected_rows.length)?('<div class="t">'+CIMP.rejected_rows.slice(0,5).map(function(x){return e(x.name||'')+' · '+e(x.phone||'')+' — '+e(x.reason||'');}).join('<br>')+'</div>'):'')+'</div>'):'')
     +'<div id="cdbList">'+clientsDbList()+'</div>';
 }
 function cdbLog(id){
@@ -6441,7 +6448,7 @@ function zipStore(files){
   files.forEach(function(f){
     var name=utf8(f.name), data=f.data, crc=crc32(data);
     var lh=new Uint8Array(30+name.length), dv=new DataView(lh.buffer);
-    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0,true);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
     dv.setUint16(8,0,true); dv.setUint16(10,0,true); dv.setUint16(12,0,true);
     dv.setUint32(14,crc,true); dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
     dv.setUint16(26,name.length,true); dv.setUint16(28,0,true);
@@ -6449,7 +6456,7 @@ function zipStore(files){
     parts.push(lh, data);
     var ch=new Uint8Array(46+name.length), cv=new DataView(ch.buffer);
     cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
-    cv.setUint16(8,0,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
     cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
     cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
     cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
@@ -6632,6 +6639,66 @@ async function clientsExport(salesId){
   }catch(e){ flash(e.message||'حصل خطأ',true); }
   render();
 }
+/* ===== تنزيل شيت لكل سيلز: نفس أعمدة الرفع + عمود السيلز المسؤول ===== */
+function cdbSheetRows(list){
+  var rows=[['الاسم','التليفون','واتساب','الحالة','المهنة','محتاج','عنده','جاد','السيلز المسؤول']];
+  (list||[]).forEach(function(c){
+    rows.push([c.name||'',c.phone||'',c.whatsapp||'',c.status||'',c.profession||'',c.request_note||'',c.owns_note||'',c.seriousness||'',c.owner||c.sales_name||'']);
+  });
+  return rows;
+}
+function cdbSafeName(s){ return String(s||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim()||'سيلز'; }
+function cdbClientsOf(salesId){ return ((D&&D.clients)||[]).filter(function(c){ return String(c.owner_id)===String(salesId); }); }
+function cdbSalesList(){ return ((D&&D.users)||[]).filter(function(u){ return u.role==='sales'&&u.status==='approved'; }); }
+function clientsExportSales(salesId){
+  try{
+    var u=cdbSalesList().filter(function(x){ return String(x.id)===String(salesId); })[0]||{};
+    var list=cdbClientsOf(salesId);
+    if(!list.length){ flash('مفيش عملاء على السيلز ده',true); return; }
+    var nm=cdbSafeName(u.name||'سيلز');
+    var ok=saveBlob(xlsxBytes('عملاء '+nm, cdbSheetRows(list)), 'عملاء '+nm+'.xlsx');
+    flash(ok?('اتنزل «عملاء '+nm+'.xlsx» — '+num(list.length)+' عميل'):'مقدرتش أنزّل الملف', !ok);
+  }catch(e){ flash(e.message||'حصل خطأ في التصدير',true); }
+}
+function clientsExportMine(){
+  try{
+    var list=(D&&D.clients)||[];
+    if(!list.length){ flash('مفيش عملاء عندك',true); return; }
+    var nm=cdbSafeName((D&&D.me&&D.me.name)||'سيلز');
+    var ok=saveBlob(xlsxBytes('عملاء '+nm, cdbSheetRows(list)), 'عملاء '+nm+'.xlsx');
+    flash(ok?('اتنزل «عملاء '+nm+'.xlsx» — '+num(list.length)+' عميل'):'مقدرتش أنزّل الملف', !ok);
+  }catch(e){ flash(e.message||'حصل خطأ في التصدير',true); }
+}
+function clientsExportAllSales(){
+  try{
+    var files=[];
+    cdbSalesList().forEach(function(u){
+      var list=cdbClientsOf(u.id);
+      if(!list.length) return;
+      var nm=cdbSafeName(u.name||'سيلز');
+      files.push({name:'عملاء '+nm+'.xlsx', data:xlsxBytes('عملاء '+nm, cdbSheetRows(list))});
+    });
+    if(!files.length){ flash('مفيش عملاء على أي سيلز',true); return; }
+    if(files.length===1){ var ok1=saveBlob(files[0].data, files[0].name); flash(ok1?('اتنزل «'+files[0].name+'»'):'مقدرتش أنزّل الملف', !ok1); return; }
+    var ok=saveBlob(zipStore(files), 'عملاء أمان — '+files.length+' سيلز.zip', 'application/zip');
+    flash(ok?('اتنزل ملف مضغوط فيه '+num(files.length)+' ملف'):'مقدرتش أنزّل الملف', !ok);
+  }catch(e){ flash(e.message||'حصل خطأ في التصدير',true); }
+}
+function clientsSalesExportCard(){
+  var sales=cdbSalesList();
+  var withC=sales.filter(function(u){ return cdbClientsOf(u.id).length>0; });
+  var cnt=function(u){ return cdbClientsOf(u.id).length; };
+  return '<div class="card"><b>تنزيل شيت لكل سيلز</b>'
+    +'<div class="muted" style="margin:6px 0">ملف إكسل لكل سيلز بعملائه، بنفس أعمدة شيت الرفع + عمود «السيلز المسؤول»، عشان الملف يرجع يترفع تاني من غير ما يتكسر.</div>'
+    +(withC.length?('<button class="alt" style="min-height:44px;width:100%;margin-bottom:6px" onclick="clientsExportAllSales()">تنزيل الكل ('+num(withC.length)+' ملف'+')</button>'):'')
+    +(sales.length?sales.map(function(u){
+        var n=cnt(u);
+        return '<div class="nrow"><div style="flex:1"><b>'+e(u.name||'')+'</b><div class="t">'+(n?num(n)+' عميل':'مفيش عملاء')+'</div></div>'
+          +(n?('<button class="alt sm" onclick="clientsExportSales('+u.id+')">تنزيل</button>'):'')
+          +'</div>';
+      }).join(''):'<div class="muted">مفيش حسابات سيلز.</div>')
+    +'</div>';
+}
 function clientsCopy(){
   if(!CEXP||!CEXP.rows) { flash('اعمل تصدير الأول',true); return; }
   var t=CEXP.csv || CEXP.rows.map(function(r){ return r.join('\t'); }).join('\n');
@@ -6731,6 +6798,7 @@ async function clientsImport(salesId, inp){
       +((_bo-(res.incomplete||0))>0?(' — '+((_bo-(res.incomplete||0)))+' مكرر'):''));
   }catch(e){ flash(e.message||'الملف مش مقروء',true); }
   if(inp) inp.value='';
+  try{ await refresh(); }catch(e){}
   render();
 }
 
