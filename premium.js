@@ -3455,6 +3455,7 @@ draw(); } catch (e) { } };
   function kindAr(k) { return ({ individual: 'فردية', gold: 'ذهبية', platinum: 'بلاتينيوم', vip: 'VIP', review: 'مراجعة' })[k] || 'ذهبية'; }
   function dt(iso) { try { return new Date(iso).toLocaleDateString('ar-EG'); } catch (e) { return '—'; } }
   var P = null;
+  var OFFERS = [], MYSH = null; /* عروض الأسهم وحصص المشترك — من الداتا */
 
   var TILE = 'background:#0b1626;border:1px solid #22314a;border-radius:11px;padding:8px 9px';
   var TL = 'color:#94a3b8;font-size:10.5px';
@@ -3497,11 +3498,58 @@ draw(); } catch (e) { } };
     for (var i = 0; i < list.length; i++) { if (list[i] && String(list[i].key || '') === key) return list[i]; }
     return null;
   }
+  function money(v) { try { return Number(v || 0).toLocaleString('ar-EG'); } catch (e) { return ar(v || 0); } }
+  function durAr(m) {
+    m = Number(m || 0);
+    if (!m) return '—';
+    if (m % 12 === 0) { var y = m / 12; return ar(y) + (y === 1 ? ' سنة' : ' سنوات'); }
+    return ar(m) + ' شهر';
+  }
+  /* كارت العرض: كل الأرقام من prem_offers — مفيش أي رقم مكتوب في الكود */
+  function offersHTML() {
+    if (!OFFERS.length) return '';
+    return OFFERS.map(function (o) {
+      var type = o.asset_type ? '<span style="background:#122340;border:1px solid #2a3b55;color:#c9d6e6;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;flex:0 0 auto">' + esc(o.asset_type) + '</span>' : '';
+      function row(l, v) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0"><span style="color:#93a7c2">' + l + '</span><span style="color:#fff;font-weight:900">' + v + '</span></div>'; }
+      return '<div style="background:#0e1b2e;border:1px solid #c9a24a44;border-radius:14px;padding:12px;margin-top:8px">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-size:13.5px;font-weight:900;color:#fff">' + esc(o.asset_name || '') + '</div>' + type + '</div>'
+        + '<div style="margin-top:7px;border-top:1px solid #22314a;padding-top:6px">'
+        + row('سعر السهم كاش', money(o.share_price_egp) + ' جنيه')
+        + row('العائد المتوقع', money(o.expected_return_egp) + ' جنيه')
+        + row('مدة العائد', durAr(o.return_months))
+        + '</div>'
+        + (o.note ? '<div style="font-size:11px;color:#93a7c2;margin-top:6px;line-height:1.7">' + esc(o.note) + '</div>' : '')
+        + '<button type="button" onclick="try{pmOfferContact(' + o.id + ')}catch(e){}" style="width:100%;margin-top:9px;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:11px;padding:10px;font:900 13px Cairo,sans-serif;cursor:pointer">احجز العرض</button>'
+        + '</div>';
+    }).join('');
+  }
+  window.pmOfferContact = function (id) {
+    var o = null;
+    for (var i = 0; i < OFFERS.length; i++) { if (String(OFFERS[i].id) === String(id)) o = OFFERS[i]; }
+    if (!o) return;
+    var t = 'استفسار عن عرض: ' + (o.asset_name || '') + (o.asset_type ? ' — ' + o.asset_type : '')
+      + (o.share_price_egp != null ? '\nسعر السهم: ' + o.share_price_egp + ' جنيه' : '')
+      + (o.expected_return_egp != null ? '\nالعائد المتوقع: ' + o.expected_return_egp + ' جنيه' : '')
+      + (o.return_months ? '\nمدة العائد: ' + o.return_months + ' شهر' : '');
+    window.open('https://wa.me/201112303616?text=' + encodeURIComponent(t), '_blank');
+  };
   function bigCard(key, title, sub, icon) {
-    var c = cardVal(key);
-    var val = (c && c.value != null && c.value !== '') ? ar(c.value) : '—';
-    var unit = (c && c.unit) ? esc(c.unit) : '';
-    var note = (c && c.note) ? esc(c.note) : (c ? '' : 'لسه مفيش بيانات');
+    var c = cardVal(key), val = '—', unit = '', note = '';
+    if (c) {
+      val = (c.value != null && c.value !== '') ? ar(c.value) : '—';
+      unit = c.unit ? esc(c.unit) : '';
+      note = c.note ? esc(c.note) : '';
+    } else if (key === 'shares') {
+      var n = (MYSH && MYSH.shares) ? Number(MYSH.shares) : 0;
+      val = ar(n); unit = n === 1 ? 'حصة' : 'حصة';
+      note = n > 0 ? ('بمبلغ ' + money(MYSH.paid_egp) + ' جنيه') : 'مفيش حصص مسجّلة';
+    } else if (key === 'offers') {
+      var k = OFFERS.length;
+      val = ar(k); unit = k === 1 ? 'عرض' : 'عروض';
+      note = k > 0 ? 'التفاصيل تحت' : 'مفيش عروض متاحة دلوقتي';
+    } else {
+      note = 'لسه مفيش بيانات';
+    }
     return '<div style="background:linear-gradient(165deg,#16294a,#0b1626);border:1px solid #c9a24a66;border-radius:14px;padding:11px 12px;position:relative;overflow:hidden">'
       + '<div class="pmSheen"></div>'
       + '<div style="display:flex;align-items:center;justify-content:space-between;position:relative"><div style="font-size:12.5px;font-weight:900;color:#e8c658">' + title + '</div><div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a55;display:flex;align-items:center;justify-content:center;flex:0 0 auto">' + icon + '</div></div>'
@@ -3544,7 +3592,8 @@ draw(); } catch (e) { } };
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">'
       + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-7"/><path d="M3 21h18"/></svg>')
       + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>')
-      + '</div>';
+      + '</div>'
+      + offersHTML();
     var sp = document.getElementById('pmSwPhone');
     if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
     var sn = document.getElementById('pmSwNotify');
@@ -3590,6 +3639,8 @@ draw(); } catch (e) { } };
     var host = document.getElementById('pmProfBody');
     if (!host) return;
     if (!tok()) { host.innerHTML = ''; return; }
+    rpc('prem_offers_list', { p_token: tok() }).then(function (l) { OFFERS = l || []; paint(); }).catch(function () { });
+    rpc('prem_shares_mine', { p_token: tok() }).then(function (m) { MYSH = m || null; paint(); }).catch(function () { });
     rpc('prem_profile_get', { p_token: tok() }).then(function (j) { P = j; paint(); })
       .catch(function (e) {
         host.innerHTML = '<div style="text-align:center;color:#f0c46a;font-size:12px;padding:6px">تعذر تحميل البروفايل: ' + esc(e.message) + '</div>';
