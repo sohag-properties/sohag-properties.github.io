@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261215T1625Z-stage-ui152">
+<meta name="aman-build" content="20261215T1645Z-stage-ui153">
 <script src="aman-cards.js?v=5"></script>
 <script src="aman-chat.js?v=5"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1063,7 +1063,7 @@ function screenBeacon(){ try{
 }catch(e){} }
 try{ setInterval(function(){ try{ if(document.visibilityState==='visible') screenBeacon(); }catch(e){} },60000); }catch(e){}
 </script>
-<div id="app"></div>
+<div id="app"><main aria-busy="true"><div class="sk"><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div><div class="skc"><div class="skl s"></div><div class="skl m"></div><div class="skl l"></div></div></div></main></div>
 <div id="amsprite" style="display:none" aria-hidden="true"></div>
 <script>
 /* ui78: مكتبة الأيقونات الرسمية — مصدر واحد. مفيش أيقونة inline برّه المكتبة */
@@ -1175,57 +1175,31 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok});
 }
 /* ===== تحديث ذاتي: لو الصفحة المخزّنة قديمة، نعيد تحميل النسخة الجديدة ===== */
 async function checkFresh(force){
+  /* ui153: بنجيب ملف نسخة صغير (build.txt) بدل الصفحة كلها، وبنشغّله بالتوازي مع التحميل — مش قبله */
   try{
     if(!force && sessionStorage.getItem('aman_fresh')==='1') return;
     const meta=document.querySelector('meta[name="aman-build"]');
     const mine=meta?meta.content:'';
     if(!mine) return;
-    const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
-    const t=await r.text();
-    const m=t.match(/name="aman-build" content="([^"]+)"/);
-    if(m&&m[1]&&m[1]!==mine){
+    let remote='';
+    try{ const r=await fetch('build.txt?_='+Date.now(),{cache:'no-store'}); if(r&&r.ok){ remote=String(await r.text()).trim().slice(0,80); } }catch(e){}
+    if(!remote){
+      /* لو الملف مش موجود (نشرة قديمة) نرجع للصفحة — بس بعد أول رسم */
+      try{ const r2=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r2.text(); const m=t.match(/name="aman-build" content="([^"]+)"/); remote=m?m[1]:''; }catch(e){}
+    }
+    if(remote && remote!==mine){
+      let cur=''; try{ cur=new URL(location.href).searchParams.get('v')||''; }catch(e){}
+      if(cur===remote) return; /* جربنا النسخة دي بالفعل — ممنوع لوب إعادة تحميل */
       sessionStorage.setItem('aman_fresh','1');
       try{ NAVINT=true; }catch(e){}
-      const u=new URL(location.href); u.searchParams.set('v',m[1]);
+      const u=new URL(location.href); u.searchParams.set('v',remote);
       location.replace(u.toString());
     }
   }catch(e){}
 }
-/* ===== ui152: الإقلاع ما يسيبش المستخدم على واجهة الزائر لو التوكن سليم ===== */
-function amRetryCardHtml(){
-  const m=String(window.AMNETERR||'').slice(0,140);
-  return '<main><div class="card" style="margin:16px 12px;text-align:center">'+
-    '<b>مش قادر أوصل للسيرفر</b>'+
-    '<p class="muted" style="margin:8px 0">النت فصل أو السيرفر مش بيرد. حسابك لسه مسجل، مش محتاج تكتب الباسورد تاني.</p>'+
-    '<button type="button" onclick="amRetryBoot()">إعادة المحاولة</button>'+
-    (m?'<div class="muted" style="font-size:11px;margin-top:8px;word-break:break-word">'+e(m)+'</div>':'')+
-    '</div></main>';
-}
-function amBootFailed(){ return !!(tok&&(!D||!D.me)); }
-async function amLoadWithRetry(){
-  const waits=[0,1500,3000]; let last=null;
-  for(let i=0;i<waits.length;i++){
-    if(waits[i]) await new Promise(function(r){ setTimeout(r,waits[i]); });
-    try{ await refresh(); if(D&&D.me){ window.AMNETERR=''; return true; } last=new Error('استجابة فاضية من السيرفر'); }
-    catch(e){ last=e; const m=String(e&&e.message||''); if(/معاينة|سجّل الدخول|غير مصرح|صلاحية|42501|401/.test(m)) throw e; }
-  }
-  throw (last||new Error('مفيش اتصال'));
-}
-async function amRetryBoot(){
-  window.AMNETERR='';
-  try{
-    await amLoadWithRetry();
-    view=startView();
-    try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; }
-    startBadgePoll(); try{ startPresence(); }catch(e){} try{ setTimeout(function(){ registerDevice(); },1200); }catch(e){}
-    window.AMNETERR=''; render();
-  }catch(err){
-    window.AMNETERR=String(err&&err.message||err||'مفيش اتصال'); render();
-  }
-}
 async function boot(){
   startDigitsGuard();
-  await checkFresh();
+  try{ checkFresh().catch(function(){}); }catch(e){}
   try{ HIDDEN=await api('aman_crm_hidden_sections')||[]; }catch(e){ HIDDEN=[]; }
   applyBrand();
   countVisit();
