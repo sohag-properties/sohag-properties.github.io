@@ -1635,17 +1635,30 @@ function m2KvView(key,title,note){
   $('m2kvReload').onclick=function(){ m2KvLoad(key); };
   m2KvLoad(key);
 }
+/* نفس منطق mallClean بتاع التطبيق — عشان اللوحة والفورم يعرضوا نفس الحاجة */
+function mallClean(arr){
+  var seen={}, out=[];
+  (arr||[]).forEach(function(m){
+    m=String(m).replace(/شانص/g,'تشانس');
+    if(/العوامي/.test(m)){ if(seen['__awami'])return; seen['__awami']=1; out.push('مول العوامي'); return; }
+    var k=m.replace(/[\s]/g,'').replace(/مول/g,'');
+    if(seen[k])return; seen[k]=1; out.push(m);
+  });
+  return out;
+}
 function m2KvLoad(key){
   m2Rpc('admin_kv_get',{p_token:null,p_key:key}).then(function(v){
     var arr=Array.isArray(v)?v:[];
     var b=$('m2kvBody'); if(!b) return;
     if(key==='abuelhamd_malls'){
-      b.innerHTML='<div class="mut" style="margin-bottom:6px">'+arr.length+' مول</div>'
-        +arr.map(function(n,i){ return '<div style="display:flex;justify-content:space-between;gap:8px;border:1px solid #1b2337;border-radius:10px;padding:7px;margin-bottom:5px"><span style="font-size:12px;font-weight:800">'+esc(String(n))+'</span><button class="btn-bad btn-sm" data-del="'+i+'">حذف</button></div>'; }).join('')
+      /* قرار الأستاذ ١٦ ديسمبر: اللوحة تعرض نفس اللي الفورم بيعرضه (بعد mallClean) — مش المصفوفة الخام */
+      var clean=mallClean(arr);
+      b.innerHTML='<div class="mut" style="margin-bottom:6px">'+clean.length+' مول</div>'
+        +clean.map(function(n){ return '<div style="display:flex;justify-content:space-between;gap:8px;border:1px solid #1b2337;border-radius:10px;padding:7px;margin-bottom:5px"><span style="font-size:12px;font-weight:800">'+esc(String(n))+'</span><button class="btn-bad btn-sm" data-delname="'+esc(String(n))+'">حذف</button></div>'; }).join('')
         +'<div class="row" style="gap:6px;margin-top:8px"><input id="m2kvNew" placeholder="اسم مول جديد" style="flex:1"><button class="btn-gold btn-sm" id="m2kvAdd">إضافة</button></div>';
-      Array.prototype.forEach.call(b.querySelectorAll('[data-del]'),function(el){ el.onclick=function(){
-        var i=+el.getAttribute('data-del'); if(!confirm('حذف «'+arr[i]+'» من القائمة؟')) return;
-        var nv=arr.slice(); nv.splice(i,1);
+      Array.prototype.forEach.call(b.querySelectorAll('[data-delname]'),function(el){ el.onclick=function(){
+        var nm=el.getAttribute('data-delname'); if(!confirm('حذف «'+nm+'» من القائمة؟')) return;
+        var nv=arr.filter(function(x){ return String(x)!==String(nm); });
         m2Rpc('admin_kv_set',{p_token:null,p_key:key,p_value:nv,p_actor:'الإدارة'}).then(function(){ toast('اتحفظ ✓'); m2KvLoad(key); }).catch(function(e){ toast('فشل — '+String(e&&e.message||e)); });
       }; });
       $('m2kvAdd').onclick=function(){ var v=($('m2kvNew').value||'').trim(); if(!v) return;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="477";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="478";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -4692,7 +4692,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
     function mallNorm(t) {
       const raw = String(t || '').trim().replace(/\s+/g, ' ');
-      const key = raw.toLowerCase().replace(/[\u064B-\u0652\u0640\s]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+      let key = raw.toLowerCase().replace(/[\u064B-\u0652\u0640\s]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+      /* قرار الأستاذ ١٦ ديسمبر: «مول» في الأول أو الآخر مش بتفرق — «مول العوامي» = «العوامي مول» */
+      const trimmed = key.replace(/^مول/, '').replace(/مول$/, '');
+      if (trimmed) key = trimmed;
       return { raw, key };
     }
     function mallFind(name) { const k = mallNorm(name).key; if (!k) return null; return mallsList.find(m => mallNorm(m).key === k) || null; }
@@ -7156,7 +7159,7 @@ function openPubPanel(){
     document.body.appendChild(o);
   }
   var f=document.getElementById('pubPanelFrame');
-  if(!f.getAttribute('src'))f.setAttribute('src','panel/index.html?embed=1');
+  if(!f.getAttribute('src'))f.setAttribute('src','panel/index.html?embed=1&v='+(typeof SOHAG_BUILD!=='undefined'?SOHAG_BUILD:'0'));
   o.style.display='flex';
 }
 function closePubPanel(){var o=document.getElementById('pubPanelBox');if(o)o.style.display='none';}
