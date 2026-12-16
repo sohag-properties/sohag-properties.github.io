@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="431";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="432";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -291,6 +291,9 @@ var SHOW_TILE_MARK=false; /* tiled page overlay removed per owner 7:47pm; set tr
 @keyframes sgGlow{0%,100%{box-shadow:0 0 0 3px #e6c36a,0 0 44px #e6c36a70}50%{box-shadow:0 0 0 4px #f2d98a,0 0 78px #e6c36ab0}}
 @keyframes sgUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 /* منع سحب-للتحديث (pull-to-refresh) اللي كان بيعمل ريلود للصفحة ويخلي شاشة الخدمات الذهبية تختفي */ html,body{overscroll-behavior:none}#premModal{overscroll-behavior:none}
+/* v432: شريط سفلي ثابت للزراير العايمة — عشان متغطيش أي كارت */
+#bottomBar{position:fixed;left:0;right:0;bottom:0;height:60px;background:#0b1626;border-top:1px solid #22314a;z-index:44;pointer-events:none}
+body.has-bottom-bar{padding-bottom:66px}
 </style>
 <div id="stageGate">
   <div class="wrap">
@@ -364,7 +367,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
   </div>
 
   <!-- زر الوضع الليلي/النهاري الثابت (منفصل عن أيقونة الألوان) -->
-  <button type="button" id="nightDayFab" onclick="toggleNightDayFab()" title="الوضع الليلي / النهاري" aria-label="الوضع الليلي / النهاري" style="position:fixed;bottom:16px;right:16px;width:46px;height:46px;z-index:45;border-radius:9999px;background:#0f1f35;color:#facc15;border:2px solid #eab308;box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+  <button type="button" id="nightDayFab" onclick="toggleNightDayFab()" title="الوضع الليلي / النهاري" aria-label="الوضع الليلي / النهاري" style="position:fixed;bottom:7px;right:12px;width:44px;height:44px;z-index:45;border-radius:9999px;background:#0f1f35;color:#facc15;border:2px solid #eab308;box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">
     <i id="nightDayFabIcon" class="fa-solid fa-moon"></i>
   </button>
 
@@ -6109,7 +6112,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
   </script>
 
 <script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=410"></script>
-<script src="chat.js?v=410"></script>
+<script src="chat.js?v=520"></script>
 <script src="admin-chats.js?v=410"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script>/* ١٥ ديسمبر: لو نسخة الصفحة على السيرفر اتغيرت، الصفحة المفتوحة بتحدّث نفسها لوحدها */
@@ -6908,7 +6911,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="cadfix.js?v=413"></script><script src="premium.js?v=611"></script><script src="gold-chat.js?v=518"></script>
+<script src="cadfix.js?v=413"></script><script src="premium.js?v=611"></script><script src="gold-chat.js?v=520"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -7433,7 +7436,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   var n=0; var t=setInterval(function(){ n++; if(typeof window.premOpen==='function'){ clearInterval(t); boot(); } if(n>20) clearInterval(t); },500);
 })();
 </script>
-<button class="admin-only-btn" onclick="try{openOfferPanel()}catch(e){}" style="position:fixed;bottom:88px;left:12px;z-index:9990;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:14px;padding:10px 14px;font:900 13px Cairo,sans-serif;box-shadow:0 8px 20px -8px #000;cursor:pointer">👑 عرض أسهم</button>
+<button class="admin-only-btn" onclick="try{openOfferPanel()}catch(e){}" style="position:fixed;bottom:7px;left:64px;z-index:9990;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:14px;padding:10px 14px;font:900 13px Cairo,sans-serif;box-shadow:0 8px 20px -8px #000;cursor:pointer">👑 عرض أسهم</button>
 <script>/* v600 (١٦ ديسمبر): شاشة العروض في البانل — ٣ تابات: عرض جديد / طلبات الحجز / تقرير اليوم.
    العرض = إعلان «فرصة» نفسه (مفيش سجل متوازي)، والحجز بيتسجل في prem_offer_bookings. */
 (function () {
@@ -7627,4 +7630,6 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   }
 })();
 </script>
+<div id="bottomBar"></div>
+<script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 </body></html>
