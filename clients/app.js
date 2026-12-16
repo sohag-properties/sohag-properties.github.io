@@ -170,7 +170,7 @@ function suggest(k,cb){
       var hay=(p.title||'')+' '+(p.location||'')+' '+(p.subcategory||'');
       ['شقة','محل','أرض','منزل','فيلا','مكتب','مخزن','تجار','سكن'].forEach(function(w){if(want.indexOf(w)>-1&&hay.indexOf(w)>-1)sc+=2});
       return {p:p,sc:sc};
-    }).filter(function(x){return x.sc>=3}).sort(function(a,b){return b.sc-a.sc}).slice(0,3).map(function(x){return x.p});
+    }).filter(function(x){return x.sc>=2}).sort(function(a,b){return b.sc-a.sc}).slice(0,3).map(function(x){return x.p});
     cb(scored);
   });
 }
