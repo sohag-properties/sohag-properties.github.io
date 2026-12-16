@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="455";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="459";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -2905,6 +2905,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     window.__sohagAdminRpc = function (fn, body) { try { return adminRpc(fn, body); } catch (e) { return Promise.reject(e); } };
     window.__props = properties;
     window.__propsLoading = !localStorage.getItem('abuelhamd_properties');
+    /* v459: شبكة أمان — الأقسام الفاضية ما تفضلش «جاري تحميل العروض» للأبد لو التحميل اتأخر أو فشل */
+    setTimeout(function () { if (window.__propsLoading) { window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {} } }, 4000);
     let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
     let newsItems = JSON.parse(localStorage.getItem('abuelhamd_news') || 'null') || DEFAULT_NEWS;
     let adminAccounts = JSON.parse(localStorage.getItem('abuelhamd_admins') || 'null') || DEFAULT_ADMINS;
@@ -3578,6 +3580,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           }
         }
         try { localStorage.setItem('abuelhamd_cloud_v2', '1'); } catch (_) {}
+        /* v459: الزائر المجهول بيمشي على المسار ده (مش cloudPullAll) — لازم نطفي علم التحميل هنا كمان */
+        window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {}
         await cloudFlushAll();
         cloudConnected = true;
         setInterval(() => { cloudFlushAll().then(cloudPoll); }, 15000);
@@ -7464,7 +7468,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     var cards = 0, emptyEl = null, i, el;
     for (i = 0; i < pg.children.length; i++) {
       el = pg.children[i];
-      if (el.textContent && el.textContent.indexOf('لا توجد عروض مطابقة') !== -1) emptyEl = el; else cards++;
+      var __t = el.textContent || ''; if (__t.indexOf('لا توجد عروض مطابقة') !== -1 || __t.indexOf('جاري تحميل العروض') !== -1) emptyEl = el; else cards++;
     }
     var total = cards + mallsSale.length;
     var counter = document.getElementById('resultsCounter');
