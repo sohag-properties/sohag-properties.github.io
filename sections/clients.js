@@ -13,7 +13,7 @@
   function tok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
   var ST = { new: ['جديد', 'bg-sky-100 text-sky-800 border-sky-200'], talk: ['اتكلمنا', 'bg-emerald-100 text-emerald-800 border-emerald-200'], see: ['معاينة', 'bg-violet-100 text-violet-800 border-violet-200'], neg: ['تفاوض', 'bg-amber-100 text-amber-900 border-amber-200'], won: ['تم البيع', 'bg-emerald-600 text-white border-emerald-700'], lost: ['مرفوض', 'bg-rose-100 text-rose-800 border-rose-200'] };
   var ORD = ['new', 'talk', 'see', 'neg', 'won', 'lost'];
-  var D = [], A = [], CUR = null, V = 'list', Q = '', CH = 'all', LOADED = false, BUSY = false;
+  var D = [], A = [], CUR = null, V = 'list', Q = '', CH = 'all', LOADED = false, BUSY = false, LOAD_ERR = null, LOAD_ERR_MSG = '';
   var IS_OWNER = null, ALLC = null;
   var MSGS = {}, REMINDER_ON = {};
 
@@ -71,14 +71,28 @@
   function loadAll() {
     if (DEMO) { var x = demoLoad(); D = x.d; A = x.a; LOADED = true; render(); return Promise.resolve(); }
     var t = tok();
-    if (!t) { LOADED = true; render(); return Promise.resolve(); }
-    BUSY = true; render();
+    /* v486: مفيش توكن ≠ مفيش عملاء */
+    if (!t) { LOAD_ERR = 'session'; LOAD_ERR_MSG = ''; LOADED = true; render(); return Promise.resolve(); }
+    BUSY = true; LOAD_ERR = null; LOAD_ERR_MSG = ''; render();
     return rpc('prem_clients_list', { p_token: t }).then(function (l) {
       D = Array.isArray(l) ? l : [];
       return rpc('owner_appts_list', { p_token: t }).then(function (a) { A = Array.isArray(a) ? a : []; IS_OWNER = true; })
         .catch(function (e) { A = []; if (String(e && e.message || e).indexOf('OWNER_ONLY') > -1) IS_OWNER = false; });
     }).catch(function (e) {
-      toast('تعذّر تحميل العملاء — ' + String(e.message || e).slice(0, 60));
+      /* v486: محاولة تانية لوحدها قبل ما نعرض خطأ — عشان timeout عابر ما يبقاش «مش قادر أجيب» */
+      var m = String(e && e.message || e);
+      if (/SUB_EXPIRED|انتهت الجلسة/.test(m)) { LOAD_ERR = 'session'; LOAD_ERR_MSG = m.slice(0, 90); return; }
+      return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+        return rpc('prem_clients_list', { p_token: t });
+      }).then(function (l) {
+        D = Array.isArray(l) ? l : [];
+        return rpc('owner_appts_list', { p_token: t }).then(function (a) { A = Array.isArray(a) ? a : []; IS_OWNER = true; })
+          .catch(function () { A = []; });
+      }).catch(function (e2) {
+        var m2 = String(e2 && e2.message || e2);
+        LOAD_ERR = /SUB_EXPIRED|انتهت الجلسة/.test(m2) ? 'session' : 'error';
+        LOAD_ERR_MSG = m2.slice(0, 90);
+      });
     }).then(function () { BUSY = false; LOADED = true; render(); });
   }
   function saveClient(p) {
@@ -223,8 +237,12 @@
       + (IS_OWNER === false ? '' : '<button type="button" onclick="ocAllClients()" class="bg-white border border-slate-200 text-navy-900 text-[11px] font-black px-3 py-2 rounded-xl"><i class="fa-solid fa-users"></i> كل المشتركين</button>')
       + '</div>' + pills()
       + (BUSY ? '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-black text-slate-500">بجيب العملاء…</div>'
-        : (list.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + list.map(cardHTML).join('') + '</div>'
-          : '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><i class="fa-solid fa-user-slash text-2xl text-slate-300"></i><div class="text-xs font-black text-slate-600 mt-2">' + (D.length ? 'مفيش عميل مطابق للفلتر' : 'مفيش عملاء لسه — ابدأ بعميل جديد أو ارفع شيت') + '</div></div>')));
+        : (LOAD_ERR === 'session'
+          ? '<div class="bg-white rounded-2xl border border-amber-300 p-6 text-center"><i class="fa-solid fa-lock text-2xl text-amber-500"></i><div class="text-xs font-black text-navy-900 mt-2">الجلسة انتهت — سجّل دخول تاني عشان تشوف عملاءك</div><div class="text-[11px] font-bold text-slate-500 mt-1">عملاءك محفوظين ومش متأثرين.</div><button type="button" onclick="try{window.premOpen()}catch(e){}" class="mt-3 bg-gold-500 text-navy-950 text-[11px] font-black px-4 py-2 rounded-xl">تسجيل الدخول</button></div>'
+          : (LOAD_ERR === 'error'
+            ? '<div class="bg-white rounded-2xl border border-red-300 p-6 text-center"><i class="fa-solid fa-triangle-exclamation text-2xl text-red-500"></i><div class="text-xs font-black text-navy-900 mt-2">مش قادر أجيب العملاء دلوقتي</div><div class="text-[11px] font-bold text-slate-500 mt-1">' + esc(LOAD_ERR_MSG) + '</div><button type="button" onclick="try{ocRetry()}catch(e){}" class="mt-3 bg-navy-900 text-white text-[11px] font-black px-4 py-2 rounded-xl">حاول تاني</button></div>'
+            : (list.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + list.map(cardHTML).join('') + '</div>'
+              : '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><i class="fa-solid fa-user-slash text-2xl text-slate-300"></i><div class="text-xs font-black text-slate-600 mt-2">' + (D.length ? 'مفيش عميل مطابق للفلتر' : 'مفيش عملاء لسه — ابدأ بعميل جديد أو ارفع شيت') + '</div></div>')))));
   }
   function viewProfile() {
     var k = cur(); if (!k) return viewList();
@@ -396,6 +414,7 @@
   }
 
   /* ---------- أفعال ---------- */
+  window.ocRetry = function () { try { loadAll(); } catch (e) { } };
   window.ocGo = function (v) { V = v; if (v === 'list') CUR = null; render(); window.scrollTo(0, 0); };
   window.ocOpen = function (id) { CUR = id; V = 'profile'; render(); window.scrollTo(0, 0); };
   window.ocFilter = function (s) { CH = s; render(); };
