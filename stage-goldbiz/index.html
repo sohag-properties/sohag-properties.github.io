@@ -32,6 +32,28 @@ body{margin:0;background:radial-gradient(circle at 50% 0,#16294a,#070d18 60%);fo
 .offer .price{font-size:12px;color:#e8c658;font-weight:900;margin-top:4px;white-space:normal;line-height:1.5}
 .offer img,.offer .ph{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:linear-gradient(140deg,#22314a,#0e1b2e);display:flex;align-items:center;justify-content:center;color:#6b7f99;font-size:11px}
 .hidden{display:none}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.s-new{background:#14243f;color:#7ea8f5;border:1px solid #2b4a80}
+.s-talk{background:#241a3f;color:#b79bf5;border:1px solid #4a3a80}
+.s-see{background:#0f2c33;color:#6ed9e0;border:1px solid #1f5c66}
+.s-neg{background:#3a2a10;color:#f0c46a;border:1px solid #6b5220}
+.s-won{background:#12301f;color:#6ee7a8;border:1px solid #1f5c3a}
+.s-lost{background:#3a1418;color:#f28b93;border:1px solid #6b2530}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{color:#93a7c2;font-weight:800;text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-size:10.5px;white-space:nowrap}
+.tbl td{padding:8px 4px;border-bottom:1px solid #16243a;vertical-align:middle}
+.bubble{max-width:82%;padding:8px 11px;border-radius:14px;font-size:12.5px;line-height:1.7;margin-top:8px}
+.bub-in{background:#16243a;border:1px solid #22314a;border-top-right-radius:4px;margin-right:auto}
+.bub-out{background:linear-gradient(160deg,#3a2f12,#2a2210);border:1px solid #6b5220;border-top-left-radius:4px;margin-left:auto}
+.bub-sys{background:#0f1e14;border:1px dashed #2b6b45;color:#8fe0b0;font-size:11px;text-align:center;margin:8px auto;border-radius:10px;max-width:100%}
+.sharecard{background:#0e1b2e;border:1px solid #6b5220;border-radius:12px;padding:9px;margin-top:6px;font-size:11.5px}
+.mini{background:#122340;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:8px 10px;font:900 12px Cairo,sans-serif;cursor:pointer}
+.act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.act button{flex:1 1 0;min-width:110px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat div{background:#0e1b2e;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
+.stat b{display:block;font-size:15px;color:#e8c658;font-weight:900}
+.stat span{font-size:10px;color:#93a7c2}
 .tag{background:#122340;border:1px solid #2a3b55;color:#c9d6e6;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800}
 </style></head><body>
 <div class="wrap">
@@ -59,12 +81,26 @@ body{margin:0;background:radial-gradient(circle at 50% 0,#16294a,#070d18 60%);fo
 
   <!-- ٢) قايمة الشركات -->
   <div id="v-list" class="hidden">
+    <div class="card" style="margin-bottom:12px">
+      <div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:13.5px">📈 كارت الصفقات</div><span class="tag">ديسمبر</span></div>
+      <div class="stat"><div><b>٧</b><span>صفقات مفتوحة</span></div><div><b>١٨٫٤ م</b><span>قيمة الصفقات</span></div><div><b>٣</b><span>تم البيع</span></div></div>
+    </div>
     <div class="small" style="margin-bottom:10px">٤ شركات مسجّلة — بيانات تجريبية</div>
     <div id="coList"></div>
+    <button class="mini" style="width:100%;margin-top:10px" onclick="openAdmin()">👑 لوحة المالك — الشركات</button>
   </div>
 
   <!-- ٣) بروفايل الشركة -->
   <div id="v-co" class="hidden"></div>
+
+  <!-- ٤) شيت العملاء -->
+  <div id="v-sheet" class="hidden"></div>
+
+  <!-- ٥) شات بين الشركات -->
+  <div id="v-chat" class="hidden"></div>
+
+  <!-- ٧) لوحة المالك للشركات -->
+  <div id="v-admin" class="hidden"></div>
 </div>
 
 <script>
@@ -84,10 +120,11 @@ var OFFERS = {
 };
 function el(id){return document.getElementById(id)}
 function go(v){
-  ['v-gate','v-list','v-co'].forEach(function(x){ el(x).classList.add('hidden'); });
+  ['v-gate','v-list','v-co','v-sheet','v-chat','v-admin'].forEach(function(x){ el(x).classList.add('hidden'); });
   el('v-'+v).classList.remove('hidden');
   el('hBack').style.display = (v==='gate')?'none':'';
-  el('hTitle').textContent = (v==='gate')?'الخدمات الذهبية':(v==='list'?'القسم الذهبي — شركات':'بروفايل الشركة');
+  var T={gate:'الخدمات الذهبية',list:'القسم الذهبي — شركات',co:'بروفايل الشركة',sheet:'شيت العملاء',chat:'محادثة',admin:'لوحة المالك — الشركات'};
+  el('hTitle').textContent = T[v]||'الخدمات الذهبية';
   window.scrollTo(0,0);
 }
 function renderList(){
@@ -107,16 +144,127 @@ function openCo(id){
     + '<div class="row"><div class="logo" style="width:64px;height:64px;font-size:22px;border-radius:18px">'+c.initial+'</div>'
     + '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:17px">'+c.name+'</div><div class="small" style="margin-top:3px">'+c.act+'</div>'
     + '<div style="margin-top:5px"><span class="badge '+(c.status==='on'?'b-on':'b-new')+'">'+(c.status==='on'?'نشِطة':'جديدة')+'</span></div></div>'
-    + '<button class="back" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0" onclick="alert(\'محادثة شركة ↔ شركة — في المرحلة الجاية\')">💬 محادثة</button></div>'
+    + '<button class="back" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0" onclick="openChat(\''+c.id+'\')">💬 محادثة</button></div>'
     + '<div class="meta"><span>العنوان <b>'+c.addr+'</b></span><span dir="ltr">'+c.phone+'</span><span>من <b>'+c.since+'</b></span></div>'
     + '</div>'
     + '<div class="card"><div style="font-weight:900;font-size:13.5px;margin-bottom:8px">معروضاتها ('+offs.length+')</div>'
     + offs.map(function(o){ return '<div class="offer"><div class="ph">صورة</div><div class="body"><div style="font-weight:900;font-size:12.5px;line-height:1.5">'+o.t+'</div><div class="price">'+o.p+'</div><div style="margin-top:4px"><span class="tag">'+o.tag+'</span></div></div></div>'; }).join('')
     + '</div>'
     + '<div class="card"><div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:13.5px">شيت العملاء</div><span class="tag">'+c.clients+' عميل</span></div>'
-    + '<div class="small" style="margin-top:8px">الجدول (اسم/موبايل/مهتم بإيه/ميزانية/المرحلة/ملاحظات/تذكير) في المرحلة الجاية.</div>'
-    + '<button class="goldbtn" style="margin-top:10px" onclick="alert(\'شيت العملاء — المرحلة الجاية\')">افتح شيت العملاء</button></div>';
+    + '<div class="small" style="margin-top:8px">اسم / موبايل / مهتم بإيه / ميزانية / المرحلة / ملاحظات / تذكير.</div>'
+    + '<button class="goldbtn" style="margin-top:10px" onclick="openSheet(\''+c.id+'\')">افتح شيت العملاء</button></div>';
   go('co');
+}
+/* ===== ٤) شيت العملاء ===== */
+var STAGES = {new:['جديد','s-new'],talk:['اتكلمنا','s-talk'],see:['معاينة','s-see'],neg:['تفاوض','s-neg'],won:['تم البيع','s-won'],lost:['مرفوض','s-lost']};
+var CLIENTS = {
+  c1:[
+    {n:'أحمد سيد',ph:'0100 555 1122',want:'أرض ٥٠٠ م²',bud:'١٫٩ م',st:'neg',note:'عايز تقسيط ٦ شهور',rem:'تذكير بكرة'},
+    {n:'منى عبد الله',ph:'0100 555 2233',want:'وحدة كنان ١٢٥ م²',bud:'٦٠٠ ألف',st:'see',note:'معاينة يوم الخميس',rem:'الخميس ٤ عصراً'},
+    {n:'محمود فتحي',ph:'0100 555 3344',want:'محل في زين مول',bud:'١٢ م',st:'talk',note:'سأل عن العائد',rem:'—'},
+    {n:'سارة إبراهيم',ph:'0100 555 4455',want:'أرض مجاورة ١١',bud:'١٫٨ م',st:'new',note:'من فيسبوك',rem:'اتصال النهاردة'},
+    {n:'خالد رمضان',ph:'0100 555 5566',want:'وحدة كنان',bud:'٦٥٠ ألف',st:'won',note:'دفع مقدم ٥٠ ألف',rem:'—'},
+    {n:'ياسمين حسن',ph:'0100 555 6677',want:'مول تجاري',bud:'١٠ م',st:'lost',note:'اختارت شركة تانية',rem:'—'}
+  ],
+  c2:[
+    {n:'عمرو زكي',ph:'0100 666 1122',want:'شقة المستثمر الصغير',bud:'٢ م',st:'talk',note:'محتاج تفاصيل التقسيط',rem:'بكرة'},
+    {n:'هالة سمير',ph:'0100 666 2233',want:'شقة ١٢٥ م²',bud:'٢ م',st:'new',note:'من واتساب',rem:'—'}
+  ],
+  c3:[{n:'طارق منير',ph:'0100 777 1122',want:'محل متاجر',bud:'٢٫٥ م',st:'see',note:'عايز يشوف العائد',rem:'السبت'}],
+  c4:[{n:'شركة النور',ph:'0100 888 1122',want:'مصنع ١٠٠٠ م²',bud:'٦ م',st:'neg',note:'مفاوضة على السعر',rem:'الاتنين'}]
+};
+function openSheet(id){
+  var c = COS.filter(function(x){return x.id===id})[0];
+  var rows = CLIENTS[id]||[];
+  var counts = {};
+  rows.forEach(function(r){ counts[r.st]= (counts[r.st]||0)+1; });
+  var chips = Object.keys(STAGES).map(function(k){
+    return '<span class="chip '+STAGES[k][1]+'" style="margin:0 0 6px 6px">'+STAGES[k][0]+' '+(counts[k]||0)+'</span>';
+  }).join('');
+  el('v-sheet').innerHTML = '<div class="card"><div style="font-weight:900;font-size:14px">'+c.name+' — شيت العملاء</div>'
+    + '<div class="small" style="margin-top:4px">'+rows.length+' عميل — كل عميل بمرحلة</div>'
+    + '<div style="margin-top:9px">'+chips+'</div></div>'
+    + '<div class="card" style="padding:12px 10px"><table class="tbl"><thead><tr><th>العميل</th><th>مهتم بإيه</th><th>ميزانية</th><th>المرحلة</th></tr></thead><tbody>'
+    + rows.map(function(r){
+        return '<tr><td><div style="font-weight:900;font-size:12px">'+r.n+'</div><div class="small" dir="ltr" style="font-size:10.5px">'+r.ph+'</div></td>'
+          + '<td>'+r.want+'<div class="small" style="font-size:10px;margin-top:2px">'+r.note+'</div></td>'
+          + '<td style="white-space:nowrap;color:#e8c658;font-weight:900">'+r.bud+'</td>'
+          + '<td><span class="chip '+STAGES[r.st][1]+'">'+STAGES[r.st][0]+'</span><div class="small" style="font-size:10px;margin-top:3px">'+r.rem+'</div></td></tr>';
+      }).join('')
+    + '</tbody></table>'
+    + '<div class="small" style="margin-top:10px">ضغط على أي عميل يفتح بطاقته: تعديل المرحلة، ملاحظات، تذكير، وتحويله لصفقة.</div>'
+    + '<button class="goldbtn" style="margin-top:10px" onclick="openChat(\''+c.id+'\')">💬 محادثة الشركة</button></div>';
+  go('sheet');
+}
+
+/* ===== ٥) الشات بين الشركات ===== */
+var CHATS = {
+  c1:[{w:'in',t:'مساء الخير، عرض أرض مجاورة ١١ لسه متاح؟'},
+      {w:'out',t:'متاح. ٥٠٠ م² بسعر ١٫٨٥ مليون.'},
+      {w:'in',t:'ممكن تفاصيل التقسيط؟'},
+      {w:'out',t:'٤٠٪ مقدم والباقي ٦ شهور.',share:{t:'أرض ٥٠٠ م² — مجاورة ١١',p:'١٬٨٥٠٬٠٠٠ جنيه',tag:'أراضي'}},
+      {w:'in',t:'تمام، هبعتلك عميل جاد بكرة.'}]
+};
+function openChat(id){
+  var c = COS.filter(function(x){return x.id===id})[0];
+  var other = (id==='c1')?COS[1]:COS[0];
+  renderChat(c, other, CHATS[id]||[{w:'in',t:'أهلاً، فيه عروض جديدة؟'}]);
+}
+function renderChat(c, other, msgs){
+  el('v-chat').innerHTML = '<div class="card" style="padding:12px">'
+    + '<div class="row" style="justify-content:space-between"><div class="row" style="gap:9px"><div class="logo" style="width:40px;height:40px;font-size:15px;border-radius:12px">'+other.initial+'</div>'
+    + '<div><div style="font-weight:900;font-size:13.5px">'+other.name+'</div><div class="small" style="font-size:10.5px">شركة مسجّلة — '+other.act+'</div></div></div>'
+    + '<span class="badge b-on">نشِطة</span></div>'
+    + '<div style="margin-top:12px">'
+    + msgs.map(function(m){
+        if(m.w==='sys') return '<div class="bub-sys">'+m.t+'</div>';
+        var inner = m.t + (m.share? '<div class="sharecard"><div style="font-weight:900;font-size:11.5px">'+m.share.t+'</div><div style="color:#e8c658;font-weight:900;margin-top:3px">'+m.share.p+'</div><div style="margin-top:4px"><span class="tag">'+m.share.tag+'</span></div></div>' : '');
+        return '<div class="bubble '+(m.w==='in'?'bub-in':'bub-out')+'">'+inner+'</div>';
+      }).join('')
+    + '</div>'
+    + '<div class="act"><button class="mini" onclick="shareOffer(\''+c.id+'\')">📤 شارك عرض</button>'
+    + '<button class="mini" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0" onclick="toClient(\''+c.id+'\')">➕ حوّل لعميل</button></div>'
+    + '<div class="small" style="margin-top:9px">«شارك عرض» يبعت كارت العرض في الشات. «حوّل لعميل» يضيفه في شيت العملاء بمرحلة «جديد».</div>'
+    + '</div>';
+  go('chat');
+  window.__chat = {c:c, other:other, msgs:msgs};
+}
+function shareOffer(id){
+  var o = (OFFERS[id]||[])[0];
+  window.__chat.msgs.push({w:'out',t:'العرض ده ممكن يهمك:',share:o});
+  renderChat(window.__chat.c, window.__chat.other, window.__chat.msgs);
+}
+function toClient(id){
+  var nm = (window.__chat.other.name||'').split(' ')[0];
+  window.__chat.msgs.push({w:'sys',t:'✅ اتحوّل لعميل — «عميل من '+window.__chat.other.name+'» اتضاف في شيت العملاء بمرحلة «جديد»'});
+  renderChat(window.__chat.c, window.__chat.other, window.__chat.msgs);
+}
+
+/* ===== ٧) لوحة المالك — الشركات ===== */
+var AUDIT = [
+  {who:'النخيل للعقارات', what:'عدّلت سعر عرض «أرض مجاورة ١١»', when:'منذ ١٨ دقيقة'},
+  {who:'بيت الشرق للتسويق', what:'أضافت معروض جديد', when:'منذ ساعة'},
+  {who:'أبناء الصعيد', what:'سجّلت شركة جديدة', when:'النهاردة ١١ ص'},
+  {who:'دلتا للاستثمار', what:'حوّلت عميل لمرحلة «تم البيع»', when:'امبارح ٧ م'}
+];
+function openAdmin(){
+  var tot = COS.reduce(function(a,c){return a+c.offers},0);
+  var cl = COS.reduce(function(a,c){return a+c.clients},0);
+  el('v-admin').innerHTML = '<div class="card"><div style="font-weight:900;font-size:14px">👑 لوحة المالك — الشركات</div>'
+    + '<div class="stat"><div><b>'+COS.length+'</b><span>شركات</span></div><div><b>'+tot+'</b><span>معروض</span></div><div><b>'+cl+'</b><span>عميل</span></div></div>'
+    + '<div class="small" style="margin-top:9px">الإدارة بتشوف الأرقام والنشاط، مش أسماء العملاء ولا محادثاتهم.</div></div>'
+    + '<div class="card" style="padding:12px 10px">'
+    + COS.map(function(c){
+        return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #16243a">'
+          + '<div class="row" style="gap:9px"><div class="logo" style="width:36px;height:36px;font-size:14px;border-radius:11px">'+c.initial+'</div>'
+          + '<div><div style="font-weight:900;font-size:12.5px">'+c.name+'</div><div class="small" style="font-size:10px">'+c.offers+' معروض · '+c.clients+' عميل · '+c.last+'</div></div></div>'
+          + '<button class="mini" style="padding:6px 9px;font-size:11px">'+(c.status==='on'?'إيقاف':'تفعيل')+'</button></div>';
+      }).join('')
+    + '</div>'
+    + '<div class="card"><div style="font-weight:900;font-size:13px;margin-bottom:8px">مين عمل إيه</div>'
+    + AUDIT.map(function(a){ return '<div style="padding:7px 0;border-bottom:1px solid #16243a"><div style="font-size:11.5px"><b>'+a.who+'</b> — '+a.what+'</div><div class="small" style="font-size:10px;margin-top:2px">'+a.when+'</div></div>'; }).join('')
+    + '</div>';
+  go('admin');
 }
 renderList();
 </script>
