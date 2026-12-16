@@ -24,7 +24,7 @@
   function shell(h) { var m = root(); if (m.style.display !== 'none' && m.innerHTML) { if (!coNP) { coStack.push(m.innerHTML); coDepth++; try { history.pushState({ co: coDepth }, ''); } catch (e) { } } } else { coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { } } m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function img(b, w, r) { if (!b) return ''; var t = b.charAt(0) === 'i' ? 'image/png' : 'image/jpeg'; return '<img src="data:' + t + ';base64,' + b + '" style="width:' + w + 'px;height:' + w + 'px;object-fit:contain;border-radius:' + r + 'px;background:#fff">'; }
   /* v411: قرار المالك — القسم على اللايف «قريباً» بس. القسم الكامل على الستيدج (stage-goldbiz). */
-  window.CO_SOON = false;
+  window.CO_SOON = true;
   window.coSoon = function () {
     var m = root();
     coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { }
