@@ -6283,7 +6283,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   window.addEventListener('popstate', function(ev){
     if (window.__coBack && window.__coBack()) return;
-    if (window.__wsBack && window.__wsBack()) return;
+    if (window.__wsBack && window.__wsBack(ev)) return;
     if (window.__instBack && window.__instBack()) return;
     if (window.__shBack && window.__shBack()) return;
     if (window.__pmBack && window.__pmBack(ev)) return;
@@ -7042,7 +7042,7 @@ header nav{display:block!important}
 <script src="installments.js?v=410"></script><script src="imgreview.js?v=410"></script>
 <script src="adminar.js?v=410"></script>
 <script src="numhint.js?v=410"></script>
-<script src="wholesale.js?v=410"></script>
+<script src="wholesale-stage.js?v=1"></script>
 <script src="layout.js?v=410"></script>
 <script src="storage-fix.js?v=410"></script>
 <script>
@@ -7489,7 +7489,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script src="sections/land.js?v=410" defer onerror="this.remove()"></script>
 <script src="sections/homes.js?v=410" defer onerror="this.remove()"></script>
 <script src="sections/soc-buildings.js?v=410" defer onerror="this.remove()"></script>
-<script src="appstate-stage.js?v=2"></script>
+<script src="appstate-stage.js?v=3"></script>
 <script>
 try{localStorage.setItem('sohag_state','on');}catch(e){}
 </script>

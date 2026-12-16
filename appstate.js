@@ -2,6 +2,8 @@
    بيفضل مقفول لحد ما يتحط ?state=1 أو localStorage.sohag_state='on' */
 (function(){
   var KEY='sohag_nav_state_v1', MAX_AGE=2*60*60*1000; // ساعتين
+  /* v479: طول الهيستوري وقت تحميل الصفحة — قبل أي pushState من التطبيق */
+  var HL0 = (history.length || 0);
   function on(){
     try{
       if(/[?&]state=1/.test(location.search)) return true;
@@ -15,7 +17,7 @@
   function snap(){
     try{
       var act=document.querySelector('.tab-btn.bg-gold-500');var cur=(act&&act.id&&act.id.indexOf('tab-')===0)?act.id.slice(4):'latest';
-      var s={t:cur,q:val('searchInput'),sub:val('filterSubcat'),st:val('filterStatus'),so:val('sortSelect'),y:(window.scrollY||0),ts:Date.now()};
+      var s={t:cur,q:val('searchInput'),sub:val('filterSubcat'),st:val('filterStatus'),so:val('sortSelect'),y:(window.scrollY||0),hl:(history.length||0),ts:Date.now()};
       try{ s.prem = !!(document.getElementById('premShell') && !document.getElementById('premShell').classList.contains('hidden')); }catch(e){}
       localStorage.setItem(KEY,JSON.stringify(s));
     }catch(e){}
@@ -33,13 +35,19 @@
       return s;
     }catch(e){ return null; }
   }
+  /* v479: مسار الاسترجاع كان بيضيف entries زيادة (switchTab الملفوف + pushState بتاعنا)
+     ودي كانت بتاكل ضغطات الرجوع. بنقفل pushState طول فترة الاسترجاع بس. */
   function apply(){
     var s=read(); if(!s) return;
+    var _ps = history.pushState;
+    try { history.pushState = function () { }; } catch (e) { }
+    setTimeout(function () { try { history.pushState = _ps; } catch (e) { } }, 2200);
     var tries=0;
     (function go(){
       tries++;
       var ready=(document.querySelectorAll('#propertiesGrid > *').length>0) || tries>14;
       if(!ready){ setTimeout(go,150); return; }
+      var hlDiff = !!(s.hl && HL0 !== s.hl);
       try{
         if(typeof switchTab==='function' && s.t){ switchTab(s.t); }
         var set=function(id,v){var e=document.getElementById(id); if(e&&v!=null&&v!==''){e.value=v;}};
@@ -61,8 +69,26 @@
           }catch(e){}
         },600);
         if(s.prem && typeof window.premOpen==='function'){ try{window.premOpen();}catch(e){} }
-        setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
-        try{ if(history.pushState && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
+        if(!hlDiff) setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
+        try{ if(history.pushState && !hlDiff && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
+        /* v479: تحميل بيانات الصفحة بيرجّع التاب الافتراضي بعدنا — بنعيد التثبيت كذا مرة
+           لحد ما المحتوى يستقر، وبنوقف أول ما المستخدم يلمس الشاشة. */
+        try{
+          var _um=false;
+          ['pointerdown','touchstart','keydown','wheel'].forEach(function(ev){
+            try{ window.addEventListener(ev,function(){_um=true;},{once:true,passive:true}); }catch(e){}
+          });
+          [700,1400,2100,2800,3500].forEach(function(ms){
+            setTimeout(function(){
+              if(_um) return;
+              try{
+                var act=document.querySelector('.tab-btn.bg-gold-500');
+                if(s.t && typeof switchTab==='function' && (!act || act.id!=='tab-'+s.t)){ switchTab(s.t); }
+                if(!hlDiff) window.scrollTo(0, s.y||0);
+              }catch(e){}
+            }, ms);
+          });
+        }catch(e){}
       }catch(e){}
     })();
   }
