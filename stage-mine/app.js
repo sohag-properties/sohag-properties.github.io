@@ -87,13 +87,14 @@ function vCard(){
      +'<a class="btn gold" style="display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none" href="tel:+'+waNum(k.phone)+'">📞 اتصال</a>'
      +'<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;background:#0f2a1c;border-color:#1f5c3a;color:#6ee7a8" target="_blank" rel="noopener" href="'+waHref(k,'hello')+'">💬 واتساب</a>'
    +'</div>'
+   +'<button class="btn" style="margin-bottom:10px;background:#12203a;border:1px solid #2a4a7a;color:#8fb4ea" onclick="OFFC=!OFFC;render()">📤 إرسال عرض / عرض سعر</button>'
    +'<div class="card"><div class="mut" style="margin-bottom:7px">مطلوب</div><div style="font-weight:900;font-size:13px;line-height:1.8">'+esc(k.want||'مفيش طلب مسجل')+'</div></div>'
    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات التواصل</div>'
      +'<div class="fldrow" style="border-bottom:0"><span class="k">الموبايل</span><span class="v" dir="ltr">'+esc(k.phone||'غير محدد')+'</span></div>'
      +(k.phone2?'<div class="fldrow" style="border-bottom:0"><span class="k">واتساب</span><span class="v" dir="ltr">'+esc(k.phone2)+'</span></div>':'')+'</div>'
    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات العميل</div>'
      +'<div class="fldrow"><span class="k">الحالة</span><span class="v"><span class="pill '+ST[k.stage][1]+'">'+ST[k.stage][0]+'</span></span></div>'
-     +row('الجدية',k.serious)+row('المسؤول',k.owner_name)+row('المشروع / الوحدة',k.project)
+     +row('الجدية',k.serious)+row('المسؤول',k.owner_name||OWNER)+row('المشروع / الوحدة',k.project)
      +'<div class="fldrow"><span class="k">آخر متابعة</span><span class="v">'+esc(k.last_contact_at?dateTxt(k.last_contact_at):'غير محدد')+(k.last_contact_by?' · '+esc(k.last_contact_by):'')+'</span></div>'
    +'</div>'
    +'<div class="card"><div class="mut" style="margin-bottom:4px">المرحلة</div><div class="chips">'
@@ -105,10 +106,8 @@ function vCard(){
      +'<div class="mut" style="margin:12px 0 4px">الملاحظات</div>'
      +(notes.length?notes.map(function(n){return '<div class="note"><span style="font-weight:700;line-height:1.7">'+esc(n.t)+'</span><span class="mut" style="white-space:nowrap">'+esc(n.at)+'</span></div>'}).join(''):'<div class="mut">مفيش ملاحظات مسجلة</div>')
    +'</div>'
-   +'<div class="card"><div class="between" style="display:flex;justify-content:space-between;align-items:center"><div class="mut">عرض / عرض سعر</div><button class="chip" onclick="OFFC=!OFFC;render()">'+(OFFC?'إغلاق':'فتح')+'</button></div>'
-     +(OFFC?'<textarea id="ot" class="inp" placeholder="اكتب العرض">'+esc(offerText(k))+'</textarea>'
-       +'<div class="two" style="margin-top:9px"><button class="btn ghost" onclick="copyOffer()">انسخ</button><button class="btn gold" onclick="sendOffer()">ابعته واتساب</button></div>':'')
-   +'</div>'
+   +(OFFC?'<div class="card"><div class="mut" style="margin-bottom:6px">عرض / عرض سعر</div><textarea id="ot" class="inp" placeholder="اكتب العرض">'+esc(offerText(k))+'</textarea>'
+       +'<div class="two" style="margin-top:9px"><button class="btn ghost" onclick="OFFC=false;render()">إغلاق</button><button class="btn gold" onclick="sendOffer()">ابعته واتساب</button></div></div>':'')
    +'<button class="btn ghost" onclick="go(\'list\')">رجوع للعملاء</button>';
 }
 function row(k,v){return '<div class="fldrow"><span class="k">'+k+'</span><span class="v">'+esc(v||'غير محدد')+'</span></div>'}
@@ -144,7 +143,7 @@ window.back=function(){V='list';render()};
 window.renderList=renderList;
 window.addClient=function(){
   var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
-  var p={name:n,phone:el('np').value.trim(),phone2:el('np2').value.trim(),job:el('nj').value.trim(),want:el('nw').value.trim(),budget:el('nb').value.trim(),serious:el('ns').value.trim(),project:el('npj').value.trim(),stage:'new',source:'manual'};
+  var p={name:n,phone:el('np').value.trim(),phone2:el('np2').value.trim(),job:el('nj').value.trim(),want:el('nw').value.trim(),budget:el('nb').value.trim(),serious:el('ns').value.trim(),project:el('npj').value.trim(),stage:'new',source:'manual',owner_name:OWNER};
   var no=el('no').value.trim(); if(no){p.notes=[{t:no,at:nowTxt()}];p.last_contact_at=new Date().toISOString();p.last_contact_by=OWNER}
   save(p).then(function(r){return load().then(function(){if(r&&r.id){CUR=r.id;V='card'}else{V='list'}render()})}).catch(function(e){alert('مش اتحفظ: '+e.message)});
 };
