@@ -365,10 +365,11 @@
       });
   };
   function noToken() {
-    return shell('<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center">'
+    /* v467: من غير توكن مفيش أي زرار إجراء — شاشة القفل بس (كان «عميل جديد» بيبان ويضغط من غير فايدة) */
+    return '<div class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-6 text-center mt-4">'
       + '<i class="fa-solid fa-lock text-2xl text-slate-300"></i>'
       + '<div class="text-sm font-black text-navy-900 mt-2">قسم العملاء للإدارة بس</div>'
-      + '<div class="text-[11px] font-bold text-slate-500 mt-1">سجّل دخولك من التطبيق الأول، وبعدها افتح القسم تاني.</div></div>');
+      + '<div class="text-[11px] font-bold text-slate-500 mt-1">سجّل دخولك من التطبيق الأول، وبعدها افتح القسم تاني.</div></div>';
   }
 
   function render() {
@@ -547,7 +548,18 @@
     window.ocDemo = function () { DEMO = true; var x = demoLoad(); D = x.d; A = x.a; LOADED = true; V = 'list'; render(); };
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
-  setTimeout(mount, 1200);
+  /* v467: فتح #clients مباشرة كان بيطلّع «هل تريد الخروج من التطبيق؟» — لأن الراوتر بيعتبر أي حالة
+     مش معروفة خروج، ومفيش أي hash routing لللأقسام. بنعمل الاتنين: نفتح القسم، ونحط حالة تنقّل معروفة. */
+  function openFromHash() {
+    try {
+      if (String(location.hash || '').replace('#', '') !== 'clients') return;
+      if (!document.getElementById('clientsSection')) return;
+      window.switchTab('clients');
+      try { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'tab:clients' }, ''); } catch (_) {}
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); openFromHash(); });
+  else { mount(); openFromHash(); }
+  setTimeout(function () { mount(); openFromHash(); }, 1200);
+  window.addEventListener('hashchange', openFromHash);
 })();
