@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="462";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="463";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3605,6 +3605,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         try { localStorage.setItem('abuelhamd_cloud_v2', '1'); } catch (_) {}
         /* v459: الزائر المجهول بيمشي على المسار ده (مش cloudPullAll) — لازم نطفي علم التحميل هنا كمان */
         window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {}
+        /* v463: بعد وصول البيانات الدرج/التابات بيتبنوا من جديد، فبندي الإخفاء ضربة تانية بعد كل رسم */
+        try { if (typeof applySectionVisibilityUI === 'function') applySectionVisibilityUI(); } catch (_) {}
+        [400, 1500, 3000].forEach(function (ms) {
+          setTimeout(function () { try { if (typeof applySectionVisibilityUI === 'function') applySectionVisibilityUI(); } catch (_) {} }, ms);
+        });
         await cloudFlushAll();
         cloudConnected = true;
         setInterval(() => { cloudFlushAll().then(cloudPoll); }, 15000);
