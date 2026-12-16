@@ -9,7 +9,9 @@ if(DEMO&&/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(DK)}ca
 var OWNER='محمد علي';
 var ORD=['new','talk','see','neg','won','lost'];
 var ST={new:['جديد','p-new'],talk:['اتكلمنا','p-talk'],see:['معاينة','p-see'],neg:['تفاوض','p-neg'],won:['تم البيع','p-won'],lost:['مرفوض','p-lost']};
-var A=[], D=[], V='list', CUR=null, SQ='', CH='all', DELA={}, CSVROWS=null, CED=false, OFFC=false;
+var A=[], D=[], V='list', CUR=null;
+/* الحالة اللي بتتقرا/بتتكتب من onclick و oninput لازم تكون على window */
+window.SQ=''; window.CH='all'; window.DELA={}; window.CSVROWS=null; window.CED=false; window.OFFC=false; window.APTF=false;
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -374,5 +376,6 @@ window.doImport=function(){
     save(p).then(function(){ok++;next()}).catch(function(e){fail.push(r.name+': '+e.message);next()});
   })();
 };
+window.render=render;
 load().then(function(){render()}).catch(function(){render()});
 })();
