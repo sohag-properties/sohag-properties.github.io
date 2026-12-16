@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="439";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="440";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -7654,7 +7654,8 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 <script>/* v436: زر الرجوع = خطوة واحدة، وتأكيد قبل الخروج من التطبيق (نعم/لا) */
 (function(){
-  var confirmOpen=false;
+  var confirmOpen=false, exiting=false, lastY=0;
+  window.addEventListener('scroll',function(){ try{ lastY=window.scrollY||0; }catch(e){} },{passive:true});
   function overlayOpen(){
     var ids=['premModal','coModal','wsModal','gcWrap','pmStyleModal','sectionsManagerModal'];
     for(var i=0;i<ids.length;i++){
@@ -7669,7 +7670,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   function ask(){
     if(confirmOpen) return;
     confirmOpen=true;
-    var keepY = window.scrollY || 0;
+    var keepY = (window.scrollY || lastY || 0);
     var d=document.createElement('div');
     d.id='sohagExitAsk';
     d.style.cssText='position:fixed;inset:0;z-index:1000003;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px';
@@ -7678,12 +7679,13 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
       +'<div style="display:flex;gap:8px;margin-top:14px"><button id="sohagExitYes" style="flex:1;background:#5a1f1f;color:#ffdede;border:0;border-radius:12px;padding:12px;font:900 14px Cairo,sans-serif;cursor:pointer">نعم</button>'
       +'<button id="sohagExitNo" style="flex:1;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0;border-radius:12px;padding:12px;font:900 14px Cairo,sans-serif;cursor:pointer">لا</button></div></div>';
     document.body.appendChild(d);
-    document.getElementById('sohagExitYes').onclick=function(){ confirmOpen=false; d.remove(); try{ history.back(); }catch(e){} };
+    document.getElementById('sohagExitYes').onclick=function(){ confirmOpen=false; exiting=true; d.remove(); try{ history.go(-1); }catch(e){} };
     document.getElementById('sohagExitNo').onclick=function(){ confirmOpen=false; d.remove(); arm(); try{ window.scrollTo(0, keepY); }catch(e){} setTimeout(function(){ try{ window.scrollTo(0, keepY); }catch(e){} }, 60); };
   }
   arm();
   window.addEventListener('popstate',function(ev){
     if(ev && ev.__pmHandled) return;
+    if(exiting) return;            /* «نعم»: خروج من أول دوسة — منعرضش النافذة تاني */
     if(confirmOpen) return;
     if(overlayOpen()){ arm(); return; }
     ask();
