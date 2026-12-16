@@ -23,7 +23,21 @@
   };
   function shell(h) { var m = root(); if (m.style.display !== 'none' && m.innerHTML) { if (!coNP) { coStack.push(m.innerHTML); coDepth++; try { history.pushState({ co: coDepth }, ''); } catch (e) { } } } else { coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { } } m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function img(b, w, r) { if (!b) return ''; var t = b.charAt(0) === 'i' ? 'image/png' : 'image/jpeg'; return '<img src="data:' + t + ';base64,' + b + '" style="width:' + w + 'px;height:' + w + 'px;object-fit:contain;border-radius:' + r + 'px;background:#fff">'; }
+  /* v411: قرار المالك — القسم على اللايف «قريباً» بس. القسم الكامل على الستيدج (stage-goldbiz). */
+  window.CO_SOON = true;
+  window.coSoon = function () {
+    var m = root();
+    coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { }
+    m.style.display = 'block'; document.body.style.overflow = 'hidden';
+    m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>'
+      + '<div style="' + C + ';margin-top:26px;text-align:center;padding:26px 16px">'
+      + '<div style="font-size:38px;line-height:1">🏢</div>'
+      + '<div style="font-weight:900;font-size:20px;color:#e6c36a;margin-top:10px">قريباً</div>'
+      + '<div style="font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.9">قسم الشركات داخل المدينة هيفتح قريب — الشركات ومشروعاتها ووحداتها في مكان واحد.</div>'
+      + '</div></div>';
+  };
   window.coOpen = function () {
+    if (window.CO_SOON) { window.coSoon(); return; }
     shell('<div style="' + C + '">...</div>');
     fetch(URL_ + '/rest/v1/rpc/companies_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (l) { D = (Array.isArray(l) ? l : []).concat(window.STAGE_CO || []); /* v18: منع تكرار نفس الشركة بالاسم (رد السيرفر + STAGE_CO) — بنسيب أول ظهور */ var _seen = {}; D = D.filter(function (c) { var n = String((c && c.name) || '').replace(/\s+/g, ' ').trim(); if (_seen[n]) return false; _seen[n] = 1; return true; }); try { window.CO_LIST = D; } catch (e) {} coNP = true; try { list(); } finally { coNP = false; } }).catch(function () { coNP = true; shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); coNP = false; });
   };
@@ -176,5 +190,5 @@
     document.body.appendChild(o); setTimeout(done, 2400);
   };
   window.coList = list;
-  (function btn() { function add() { if (document.getElementById('coBtn')) return; var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return; var b = document.createElement('button'); b.id = 'coBtn'; b.type = 'button'; b.onclick = window.coOpen; b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer'; b.textContent = '🏢 الشركات داخل المدينة'; h.insertBefore(b, h.firstChild); } if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add); })();
+  (function btn() { function add() { if (document.getElementById('coBtn')) return; var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return; var b = document.createElement('button'); b.id = 'coBtn'; b.type = 'button'; b.onclick = window.coSoon; b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer'; b.textContent = '🏢 الشركات · قريباً'; h.insertBefore(b, h.firstChild); } if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add); })();
 })();
