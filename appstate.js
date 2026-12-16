@@ -9,7 +9,7 @@
     }catch(e){}
     return false;
   }
-  if(!on()) { window.__appstateOn=false; return; }
+  /* v2: اتفتح دايمًا (طلب المالك ٣:٠٩ ص) — التطبيق يرجع لنفس الشاشة والموضع بعد الخروج */
   window.__appstateOn=true;
   function val(id){var e=document.getElementById(id);return e?e.value:'';}
   function snap(){

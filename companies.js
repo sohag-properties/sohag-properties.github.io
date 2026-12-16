@@ -36,6 +36,11 @@
       + '<div style="font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.9">قسم الشركات داخل المدينة هيفتح قريب — الشركات ومشروعاتها ووحداتها في مكان واحد.</div>'
       + '</div></div>';
   };
+  /* v412: زر الرجوع في الأندرويد/السحب كان بيقفل القسم ويطلّع للرئيسية — بقى خطوة واحدة */
+  window.addEventListener('popstate', function (ev) {
+    if (ev && ev.__pmHandled) return;
+    try { if (window.__coBack && window.__coBack()) { if (ev) ev.__pmHandled = true; } } catch (e) { }
+  });
   window.coOpen = function () {
     if (window.CO_SOON) { window.coSoon(); return; }
     shell('<div style="' + C + '">...</div>');

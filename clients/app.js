@@ -115,7 +115,7 @@ function vList(){
   var cnt={};ORD.forEach(function(s){cnt[s]=D.filter(function(k){return k.stage===s}).length});
   return hd('كروت العملاء',(DEMO?'وضع تجربة — بيانات وهمية · ':'')+D.length+' عميل')
    +'<div class="sticky"><button class="btn gold" onclick="go(\'add\')">+ إضافة عميل</button></div>'
-   +'<button class="btn ghost" style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="V=\'appts\';render()">📅 المواعيد'+(todayCount()?' <span class="pill p-neg" style="min-width:34px;min-height:26px;padding:4px 9px">'+todayCount()+' النهاردة</span>':'')+'</button>'
+   +'<button class="btn ghost" style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="go(\'appts\')">📅 المواعيد'+(todayCount()?' <span class="pill p-neg" style="min-width:34px;min-height:26px;padding:4px 9px">'+todayCount()+' النهاردة</span>':'')+'</button>'
    +'<div class="card" style="padding:11px"><input class="inp" style="margin-top:0" placeholder="ابحث بالاسم أو الموبايل" value="'+esc(SQ)+'" oninput="SQ=this.value;renderList()">'
    +'<div class="chips" style="margin-top:9px">'
      +'<button class="chip '+(CH==='all'?'on':'')+'" onclick="CH=\'all\';renderList()">الكل '+D.length+'</button>'
@@ -260,9 +260,10 @@ function vImport(){
    +'</div>'+prev;
 }
 /* ---------- actions ---------- */
-window.go=function(v){V=v;CUR=(v==='card'||v==='chat')?CUR:null;window.scrollTo(0,0);render()};
-window.openClient=function(id){CUR=id;V='card';CED=false;OFFC=false;window.scrollTo(0,0);render()};
-window.back=function(){V='list';render()};
+function pushNav(v,c){try{history.pushState({v:v,cur:c||null},'')}catch(e){}}
+window.go=function(v){V=v;if(v!=='card'&&v!=='chat')CUR=null;pushNav(v,CUR);window.scrollTo(0,0);render()};
+window.openClient=function(id){CUR=id;V='card';CED=false;OFFC=false;pushNav('card',id);window.scrollTo(0,0);render()};
+window.back=function(){try{history.back()}catch(e){V='list';render()}};
 window.renderList=renderList;
 window.addClient=function(){
   var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
@@ -391,5 +392,16 @@ window.doImport=function(){
   })();
 };
 window.render=render;
+/* رجوع خطوة واحدة + استرجاع الشاشة بعد الخروج من التطبيق */
+try{history.replaceState({v:'list'},'')}catch(e){}
+window.addEventListener('popstate',function(ev){var st=ev&&ev.state;if(!st||!st.v)return;V=st.v;CUR=st.cur||null;CED=false;OFFC=false;APTF=false;try{window.scrollTo(0,st.y||0)}catch(e){}render()});
+(function(){var K='mine_ui_v1';
+ function save(){try{localStorage.setItem(K,JSON.stringify({v:V,cur:CUR,y:window.scrollY||0,ts:Date.now()}))}catch(e){}}
+ window.addEventListener('scroll',function(){clearTimeout(window.__mt);window.__mt=setTimeout(save,300)},{passive:true});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+ window.addEventListener('pagehide',save);
+ window.addEventListener('pageshow',function(){try{var s=JSON.parse(localStorage.getItem(K)||'null');if(!s||!s.v||Date.now()-(s.ts||0)>7200000)return;if(s.v!=='list'){V=s.v;CUR=s.cur||null;render();setTimeout(function(){try{window.scrollTo(0,s.y||0)}catch(e){}} ,200)}}catch(e){}});
+})();
+
 load().then(function(){render()}).catch(function(){render()});
 })();

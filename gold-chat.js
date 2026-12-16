@@ -200,13 +200,22 @@
     }).catch(function (e) { err(e.message); });
   }
 
+  var gcHist = false;
+  window.addEventListener('popstate', function (ev) {
+    if (ev && ev.__pmHandled) return;
+    if (!gcHist) return;
+    gcHist = false; close();
+    if (ev) ev.__pmHandled = true;
+  });
   function open() {
     if (!tok()) { alert('سجّل دخولك الأول'); return; }
+    if (!gcHist) { gcHist = true; try { history.pushState({ gc: 1 }, ''); } catch (e) { gcHist = false; } }
     shell(); load(true);
     if (timer) clearInterval(timer);
     timer = setInterval(poll, 12000);
   }
   function close() {
+    if (gcHist) { gcHist = false; try { history.back(); } catch (e) { } }
     if (timer) { clearInterval(timer); timer = null; }
     var w = document.getElementById('gcWrap'); if (w) w.parentNode.removeChild(w);
     try { window.dispatchEvent(new Event('goldchat-closed')); } catch (e) { }
