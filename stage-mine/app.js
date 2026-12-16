@@ -61,7 +61,8 @@ function cards(list){
      +'<div class="pc-top"><span class="pc-av">'+esc(ini(k.name))+'</span>'
      +'<div style="flex:1;min-width:0"><div class="pc-n">'+esc(k.name)+'</div><div class="pc-sub">'+(k.job?esc(k.job)+' · ':'')+esc(k.want||'مفيش طلب مسجل')+'</div></div>'
      +'<span class="pill '+ST[k.stage][1]+'">'+ST[k.stage][0]+'</span></div>'
-     +'<div class="pc-row"><span class="pc-ph" dir="ltr">'+esc(k.phone||'—')+'</span><span class="mut">'+esc(k.last_contact_at?dateTxt(k.last_contact_at):'مفيش تواصل مسجّل')+'</span></div>'
+     +'<div class="pc-row"><span class="pc-ph" dir="ltr">'+esc(k.phone||'—')+'</span><span style="display:flex;align-items:center;gap:8px"><span class="mut">'+esc(k.last_contact_at?dateTxt(k.last_contact_at):'مفيش تواصل مسجّل')+'</span>'
+     +'<button class="chip" style="min-width:52px;min-height:34px;'+(DELA[k.id]?'background:#2c1216;border-color:#6b2530;color:#f28b93':'')+'" onclick="event.stopPropagation();delClient(\''+k.id+'\')">'+(DELA[k.id]?'تأكيد؟':'🗑')+'</button></span></div>'
      +'</div>';
   }).join('');
 }
@@ -172,6 +173,11 @@ window.sendOffer=function(){
   var k=cur(); var t=el('ot').value||offerText(k);
   window.open('https://wa.me/'+waNum(k.phone||k.phone2)+'?text='+encodeURIComponent(t),'_blank');
   rpc('owner_client_note',{p_token:TOK,p_id:k.id,p_text:'اتبعتله عرض: '+(t.split('\n')[0]||''),p_by:OWNER}).then(load).then(function(){render()}).catch(function(){});
+};
+window.delClient=function(id){
+  if(!DELA[id]){DELA[id]=1;renderList();setTimeout(function(){delete DELA[id];if(V==='list')renderList()},4000);return}
+  delete DELA[id];
+  rpc('owner_client_del',{p_token:TOK,p_id:id}).then(load).then(function(){if(CUR===id){CUR=null;V='list'}render()}).catch(function(e){alert('مش اتحذف: '+e.message)});
 };
 window.pickContacts=function(){
   if(!navigator.contacts||!navigator.contacts.select){alert('جهات الاتصال متاحة من متصفح الموبايل (كروم على أندرويد) — من الكمبيوتر ارفع شيت بدلها.');return}
