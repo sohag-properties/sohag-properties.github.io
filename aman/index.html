@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261216T1228Z-live-ui182">
+<meta name="aman-build" content="20261216T1240Z-live-ui183">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3057,7 +3057,54 @@ async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sale
     ATT=await api('aman_crm_att_me_v2',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
 async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v4',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
-async function attPunch(k){ try{ const g=await geoPos(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); flash((r&&r.msg)||(k==='in'?'تم تسجيل الحضور':'تم تسجيل الانصراف')); }catch(e){ flash(e.message||'مش قادر أسجل',true); } await loadAttMe(); render(); }
+/* نتيجة أي ضغطة بصمة: رسالة واضحة الأول، والكارت ما يتغيّرش غير لما الموظف يقرا ويضغط «تمام» */
+function attResult(title,body){
+  amModal('<h3 style="margin:0 0 10px">'+title+'</h3><div style="margin:0 0 14px;line-height:1.8">'+body+'</div>'
+    +'<div class="amrow"><button class="ok" style="flex:1;min-height:48px" onclick="amClose();loadAttMe().then(render)">تمام</button></div>');
+}
+function attNoGeo(what){
+  attResult('لم يتم تسجيل '+what,'<b>مش قادر أحدد مكانك.</b><div class="muted" style="margin-top:6px">اسمح للمتصفح بالوصول للموقع، وجرب تاني وانت في مقر العمل.</div>');
+}
+function attReject(what,m){
+  const txt=String(m||'');
+  if(/مش في المقر|مقر العمل|برّه النطاق|المسافة|المقر/.test(txt)){
+    attResult('لم يتم تسجيل '+what,'<b style="font-size:15px">الرجاء التواجد في مقر العمل.</b><div class="muted" style="margin-top:8px">'+e(txt)+'</div>');
+  } else {
+    attResult('لم يتم تسجيل '+what,'<div>'+e(txt||'حصل خطأ غير متوقع — جرب تاني')+'</div>');
+  }
+}
+async function attPunch(k){
+  const what=(k==='in')?'الحضور':'الانصراف';
+  let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
+  if(!g){ attNoGeo(what); return; }
+  try{
+    const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc});
+    const at=(r&&r.at)?('<b>'+e(r.at)+'</b>'):'';
+    attResult((k==='in')?'تم تسجيل الحضور':'تم تسجيل الانصراف',
+      ((k==='in')?'حضورك اتسجل':'انصرافك اتسجل')+(at?(' الساعة '+at):'')+' ✓'
+      +((r&&r.msg)?('<div class="muted" style="margin-top:8px">'+e(r.msg)+'</div>'):''));
+  }catch(err){ attReject(what,err&&err.message); }
+}
+/* مغادرة العمل: بتسجل الانصراف وبتقفل جلسة الحضور في نفس الوقت */
+async function attLeaveWork(){
+  let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
+  if(!g){ attNoGeo('المغادرة'); return; }
+  try{
+    let extra='';
+    try{
+      const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:'out',p_lat:g.lat,p_lon:g.lon,p_acc:g.acc});
+      if(r&&r.at) extra='انصرافك اتسجل الساعة <b>'+e(r.at)+'</b>';
+    }catch(e1){
+      const m1=String(e1&&e1.message||'');
+      if(!/مسجّل انصراف|مسجل انصراف/.test(m1)) throw e1;
+    }
+    const c=await api('aman_crm_att_checkout_manual',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc});
+    attResult('تم تسجيل المغادرة',
+      '<b>نهاية يوم العمل — تم تسجيل المغادرة</b> ✓'
+      +(extra?('<div class="muted" style="margin-top:8px">'+extra+'</div>'):'')
+      +((c&&c.msg)?('<div class="muted" style="margin-top:6px">'+e(c.msg)+'</div>'):''));
+  }catch(err){ attReject('المغادرة',err&&err.message); }
+}
 async function attLeave(){ try{
   const r=await api('aman_crm_leave_req',{p_token:tok,p_from:val('lvf'),p_to:val('lvt'),p_kind:val('lvk'),p_reason:val('lvr')});
   flash(r.msg||'تم'); await loadAttMe(); render(); }catch(e){ flash(e.message,true); } }
@@ -3088,7 +3135,7 @@ function myPunchCard(){
   let btn='';
   if(!a||a.err) btn='<button class="ok" style="width:100%;min-height:52px;font-size:16px;background:#0d5c33;color:#fff" onclick="go(\'myatt\')">سجّل حضوري</button>';
   else if(!din) btn='<button class="ok" style="width:100%;min-height:52px;font-size:16px;background:#0d5c33;color:#fff" onclick="attPunch(\'in\')">سجّل حضوري</button>';
-  else if(!dout) btn='<button class="alt" style="width:100%;min-height:52px;font-size:16px" onclick="attPunch(\'out\')">تسجيل انصراف</button>';
+  else if(!dout) btn='<button class="alt" style="width:100%;min-height:52px;font-size:16px" onclick="attLeaveWork()">مغادرة العمل</button>';
   else btn='<div class="tag">تم تسجيل الحضور والانصراف ✓</div>';
   return '<div class="card" id="punchcard"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px"><b>حضورك النهاردة</b><span class="muted">'+line+'</span></div>'+btn+'</div>';
 }
@@ -3102,8 +3149,8 @@ function myAttPage(){
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   const reg=!!(a.device&&a.device.registered);
   const stChips=(t&&t.in?'<span class="tag">مسجّل حضور '+e(t.in)+' ✓</span>':'')+(t&&t.out?'<span class="tag">مسجّل انصراف '+e(t.out)+' ✓</span>':'');
-  const primary=(t&&t.in&&!t.out)?'<button class="alt" onclick="attPunch(\'out\')">تسجيل انصراف</button>'
-              :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')" style="background:#0d5c33;color:#fff">سجّل حضوري</button>');
+  const primary=(t&&t.in&&!t.out)?'<button class="alt" onclick="attLeaveWork()" style="min-height:48px">مغادرة العمل</button>'
+              :((t&&t.in)?'':'<button class="ok" onclick="attPunch(\'in\')" style="background:#0d5c33;color:#fff;min-height:48px">سجّل حضوري</button>');
   const deviceLine=reg?('<span class="tag">الجهاز مفعّل ✓</span>'+(a.device&&a.device.name?'<span class="muted">'+e(a.device.name)+'</span>':'')):'<span class="tag n">الجهاز مش مفعّل</span>';
   return `<div class="card" style="max-width:720px;margin:0 auto"><b>حضوري النهارده</b>
     <div class="muted">${e(a.office||'')} · النطاق المسموح <span style="white-space:nowrap"><bdi class="dtl">${arD(String(a.radius))}</bdi> متر</span> · مواعيد العمل <span style="white-space:nowrap">${e(a.work_start||'09:00')} – ${e(a.work_end||'18:00')}</span></div>
