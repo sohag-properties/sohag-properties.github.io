@@ -584,6 +584,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <button type="button" onclick="switchTab('news')" id="tab-news" data-section-key="news" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-newspaper text-sky-400"></i> أخبار الجهاز
           </button>
+          <button type="button" onclick="switchTab('videos')" id="tab-videos" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-video text-gold-400"></i> فيديوهات تهمك
+          </button>
           <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow()" id="tab-gate" title="رجوع لشاشة اختيار المدينة" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-city text-gold-400"></i> المدن
           </button>
@@ -617,6 +620,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <button type="button" data-section-key="citymap" onclick="selectSectionFromDrawer('citymap')" class="section-managed-el bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-map"></i> خريطة المدينة</button>
               <button type="button" data-section-key="landmarks" onclick="selectSectionFromDrawer('landmarks')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-landmark text-gold-400"></i> المعالم</button>
               <button type="button" data-section-key="news" onclick="selectSectionFromDrawer('news')" class="section-managed-el bg-navy-800 hover:bg-sky-500 hover:text-navy-950 text-sky-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-newspaper"></i> أخبار الجهاز</button>
+<button type="button" id="drawer-videos" onclick="switchTab('videos');toggleFlexibleMenuDrawer(false)" class="bg-navy-800 hover:bg-sky-500 hover:text-navy-950 text-sky-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-video"></i> فيديوهات تهمك</button>
               <button type="button" onclick="selectSectionFromDrawer('pending')" class="admin-only-btn bg-amber-500/20 hover:bg-amber-500 hover:text-navy-950 text-amber-300 border border-amber-400/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-inbox"></i> طلبات العملاء</button>
               <button type="button" onclick="selectSectionFromDrawer('chats')" class="admin-only-btn bg-teal-500/20 hover:bg-teal-500 hover:text-navy-950 text-teal-300 border border-teal-400/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-comments"></i> المحادثات</button>
             </div>
@@ -751,6 +755,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       </div>
       <div id="landmarksList" class="space-y-4"></div>
     </section>
+    <section id="videosSection" class="hidden space-y-4"></section>
 
     <section id="calculatorSection" class="hidden space-y-4">
       <div class="bg-navy-900 text-white p-4 rounded-2xl border border-gold-500/40 space-y-3">
@@ -4013,6 +4018,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       newsSec.classList.add('hidden');
       if (mapSec) mapSec.classList.add('hidden');
       if (lmSec) lmSec.classList.add('hidden');
+      var vSec = document.getElementById('videosSection');
+      if (vSec) vSec.classList.add('hidden');
       pendSec.classList.add('hidden');
       if (chatsSec) chatsSec.classList.add('hidden');
       if (calcSec) calcSec.classList.add('hidden');
@@ -4020,6 +4027,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (tab === 'news') {
         newsSec.classList.remove('hidden');
         renderNews();
+        return;
+      }
+      if (tab === 'videos') {
+        var vBox = document.getElementById('videosSection');
+        if (vBox) { vBox.classList.remove('hidden'); if (typeof window.renderVideos === 'function') window.renderVideos(); }
         return;
       }
       if (tab === 'landmarks') {
@@ -7919,4 +7931,6 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <div id="bottomBar"></div>
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
+  <script src="home-ds495.js?v=1"></script>
+  <script src="videos-ds494.js?v=1"></script>
 </body></html>
