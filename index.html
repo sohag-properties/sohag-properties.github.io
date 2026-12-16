@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="464";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="465";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3574,7 +3574,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     async function initCloudSync() {
       try {
         const tok0 = await cloudToken();
-        const res = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok0) + '?select=key,value,updated_at', { headers: cloudHeaders(null, tok0) });
+        /* v465: بنسحب مفاتيح التطبيق بس — الجدول فيه نسخ احتياطية كبيرة (١٦٤١ ك.ب + ٤٣٢ ك.ب) الزائر مش محتاجها،
+           وكان بيحمّل ٢٫٩ م.ب عشان يرسم ٣٠ كارت. */
+        const SYNC_KEYS_Q = ['abuelhamd_properties', 'abuelhamd_pending', 'abuelhamd_news', 'abuelhamd_hidden_sections', 'abuelhamd_malls', 'abuelhamd_malls_sale'];
+        const res = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok0) + '?select=key,value,updated_at&key=in.(' + SYNC_KEYS_Q.join(',') + ')', { headers: cloudHeaders(null, tok0) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const byKey = {};
@@ -3582,7 +3585,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         const meta = syncMetaGet();
         const migrated = localStorage.getItem('abuelhamd_cloud_v2') === '1';
         const dirty = cloudDirtyGet();
-        for (const key of CLOUD_SYNC_KEYS) {
+        /* v465: الإعلانات الأول عشان الكروت ترسم بدري مش بعد ما نخلص باقي المفاتيح */
+        const applyKeys = ['abuelhamd_properties'].concat(CLOUD_SYNC_KEYS.filter(function (k) { return k !== 'abuelhamd_properties'; }));
+        if (applyKeys.indexOf('abuelhamd_malls_sale') === -1) applyKeys.push('abuelhamd_malls_sale');
+        for (const key of applyKeys) {
           const localRaw = localStorage.getItem(key);
           if (key in byKey) {
             const cloudUpdated = Date.parse(byKey[key].updated_at) || 0;
@@ -4043,7 +4049,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       else list.sort((a, b) => __pubT(b) - __pubT(a));
 
       const counter = document.getElementById('resultsCounter');
-      if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = '...'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
+      if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = 'بيحمّل…'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
       if (counter) counter.textContent = `${list.length} عرض`;
 
       const grid = document.getElementById('propertiesGrid');
