@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="448";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="449";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6250,25 +6250,25 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   });
   /* آخر موضع اسكرول معروف — بيتحفظ مع أي reload/«افتح التطبيق تاني» */
   (function(){
-    var userMoved = false;
-    try {
-      var y0 = sessionStorage.getItem('sohag_last_y');
-      if (y0 && Number(y0) > 40) {
-        var target = Number(y0), tries = 0;
+    var target = 0, restoring = false, userMoved = false, iv = null;
+    try { var y0 = sessionStorage.getItem('sohag_last_y'); target = y0 ? Number(y0) : 0; } catch (_) {}
+    if (target > 40) {
+      restoring = true;
+      var tries = 0;
+      try { window.scrollTo(0, target); } catch (_) {}
+      iv = setInterval(function(){
+        tries++;
+        if (userMoved || tries > 30) { restoring = false; clearInterval(iv); return; }
         try { window.scrollTo(0, target); } catch (_) {}
-        var iv = setInterval(function(){
-          tries++;
-          if (userMoved || tries > 14) { clearInterval(iv); return; }
-          try { window.scrollTo(0, target); } catch (_) {}
-          if (Math.abs((window.scrollY || 0) - target) < 4) clearInterval(iv);
-        }, 350);
-      }
-    } catch (_) {}
+        if (Math.abs((window.scrollY || 0) - target) < 4) { restoring = false; clearInterval(iv); }
+      }, 350);
+    }
     ['wheel','touchstart','keydown'].forEach(function(ev){
-      window.addEventListener(ev, function(){ userMoved = true; }, { passive: true });
+      window.addEventListener(ev, function(){ userMoved = true; restoring = false; if (iv) clearInterval(iv); }, { passive: true });
     });
     var t = null;
     window.addEventListener('scroll', function(){
+      if (restoring) return;
       if (t) return;
       t = setTimeout(function(){
         t = null;
