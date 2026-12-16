@@ -2338,7 +2338,7 @@ function statsCsv(){
 let VHIST=[];
 function go(v){
   try{ if(typeof v==='string'&&v.indexOf('hub_')===0){ var _its=hubItems(v.slice(4)); if(_its&&_its.length===1) v=_its[0][1]; } }catch(e){} if(v!=='publisher'&&view==='publisher'){PUBKIT.version++;PUBKIT.items=[];PUBKIT.id='';PUBKIT.proj='';PUBKIT.grp='';PUBKIT.phone='';PUBKIT.categories=[];} if(v==='publisher')setTimeout(()=>{if(view==='publisher'&&canOpenPublisher())pubLoadAll();},0); const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); if(HSTEPS<25) HSTEPS++; }catch(e){} } view=v; msg=''; try{ const _sv=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(['publisher','opps','resell','reselladm','clients','projects','unitassign','gmsections','pp','public'].indexOf(v)>=0){ loadSections().then(function(){ var _n=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(view===v&&_n!==_sv) render(); }).catch(function(){}); } }catch(e){} try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='brokers'){ loadBrokersRefresh().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
+  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='brokers'){ loadBrokersRefresh().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='dash'&&D?.me?.role==='sales'){ if(!ATT){ loadAttMe().then(function(){ if(view==='dash') render(); }); } } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
 /* خطوات تاريخ التنقل: كل شاشة فرعية بتتفتح بتسجّل خطوة، فزر الرجوع بيرجع للشاشة اللي جيت منها بالظبط */
 var HSTEPS=0;
 function pushView(v){ try{ if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); if(HSTEPS<25) HSTEPS++; }catch(e){} } view=v; }catch(e){ view=v; } }
@@ -2436,10 +2436,10 @@ const NGRP=[
   ['الموقع',['public']],
   ['الحساب',['login']]
 ];
-function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
-    :r==='sales'?[['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['العملاء','clienthub'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist']]
-    :r==='sales_manager'?[['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
-    :r==='accountant'?[['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
+function navFor(r){ if(r==='general_manager') r='admin'; return (r==='admin'?[['حضوري','myatt'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['البروكرات','brokers'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+    :r==='sales'?[['حضوري','myatt'],['بياناتي','prof'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['فرص استثمارية','opps'],['العملاء','clienthub'],['المواعيد','appts'],['البروكرات','brokers'],['ريسيل','resell'],['مساعد أمان','assist']]
+    :r==='sales_manager'?[['حضوري','myatt'],['لوحة التحكم','dash'],['المشاريع','projects'],['الوحدات','units'],['العملاء','clienthub'],['المواعيد','appts'],['فرص استثمارية','opps'],['البروكرات','brokers'],['السيلز','team'],['المبيعات','deals'],['الريسيل','resell'],['طلبات الريسيل','reselladm'],['الموظفون','att'],['المالية','finhub'],['المستخدمون','users'],['مساعد أمان','assist']]
+    :r==='accountant'?[['حضوري','myatt'],['لوحة المحاسب','acc'],['سجل المبيعات','accsales'],['التزاماتنا','accpay'],['المرتبات','accpayroll'],['سجل التدقيق','accaudit'],['الحضور','att'],['تأخيرات اليوم','latedec'],['تقرير الحضور','attmon'],['الإشعارات','notifs']]
     :r==='client'?[['بياناتي','my'],['المشاريع','projects'],['ريسيل','resellpub'],['فرص استثمارية','opps'],['الإشعارات','notifs']]
     :[['لوحة التحكم','dash'],['المشاريع','projects'],['ريسيل','resell'],['تنبيهات العملاء','notes'],['الإشعارات','notifs']])
    ; }
@@ -3051,7 +3051,7 @@ function geoPos(){ return new Promise((res,rej)=>{
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
 function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping_v3',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){} },300000); }
-async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager'].indexOf(rl)<0){ ATT={err:'تسجيل الحضور والانصراف للسيلز بس'}; return; }
+async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager','accountant'].indexOf(rl)<0){ ATT={err:'تسجيل الحضور والانصراف للسيلز بس'}; return; }
   try{ let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
     ATT=await api('aman_crm_att_me_v2',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
@@ -3076,6 +3076,22 @@ function copyLinkCode(){ const c=LINKCODE||'';
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(c).then(function(){flash('اتنسخ الكود')},function(){fallbackCopy(c)}); return; } }catch(e){}
   fallbackCopy(c); }
 function fallbackCopy(c){ try{ const t=document.createElement('textarea'); t.value=c; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); flash('اتنسخ الكود'); }catch(e){ flash('انسخ الكود يدوي: '+c,true); } }
+/* كارت الحضور في وش لوحة التحكم — الزرار أول حاجة قدام الموظف */
+function myPunchCard(){
+  const a=(typeof ATT!=='undefined')?ATT:null;
+  const t=a&&a.today;
+  const din=t&&t.in, dout=t&&t.out;
+  let line='';
+  if(din&&dout) line='حضور '+e(din)+' · انصراف '+e(dout);
+  else if(din) line='حضور '+e(din)+' · ما ضغطش انصراف';
+  else if(a&&!a.err) line='ما ضغطش حضور النهاردة';
+  let btn='';
+  if(!a||a.err) btn='<button class="ok" style="width:100%;min-height:52px;font-size:16px;background:#0d5c33;color:#fff" onclick="go(\'myatt\')">سجّل حضوري</button>';
+  else if(!din) btn='<button class="ok" style="width:100%;min-height:52px;font-size:16px;background:#0d5c33;color:#fff" onclick="attPunch(\'in\')">سجّل حضوري</button>';
+  else if(!dout) btn='<button class="alt" style="width:100%;min-height:52px;font-size:16px" onclick="attPunch(\'out\')">تسجيل انصراف</button>';
+  else btn='<div class="tag">تم تسجيل الحضور والانصراف ✓</div>';
+  return '<div class="card" id="punchcard"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px"><b>حضورك النهاردة</b><span class="muted">'+line+'</span></div>'+btn+'</div>';
+}
 function myAttPage(){
   const num=dnum;
   const a=ATT;
@@ -5176,7 +5192,7 @@ function body(){
   if(view==='public') return publicPage();
   if(view==='pp') return pubProjPage();
   if(view==='dash'&&(r==='admin'||r==='general_manager')) return gmDash();
-  if(view==='dash') return m+stats()+''+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
+  if(view==='dash') return m+((r==='sales')?myPunchCard():'')+stats()+''+((r==='admin'||r==='sales_manager')?adminFollowUp():`<div class="card"><b>إيه اللي عندك دلوقتي</b><ul>
     ${r==='sales'?`<li>${num((D.clients||[]).length)} عميل عندك · ${num((D.deals||[]).length)} عملية بيع باسمك</li>`:''}
     ${r==='broker'?`<li>${num((D.notes||[]).length)} إشعار · للتواصل مع السيلز استخدم الشات، وللحجز دوس «احجز الآن» جوه المشروع.</li>`:''}
     </ul></div>`);
@@ -5509,6 +5525,7 @@ function routeOpen(r){
     if(head==='resellpub'){ go('resellpub'); return; }
     if(head==='appts'){ go('appts'); return; }
     if(head==='missions'){ go(D&&D.me&&D.me.role==='sales'?'myatt':'att'); return; }
+    if(head==='myatt'){ go('myatt'); return; }
     if(head==='stats'){ go('stats'); return; }
     if(head==='accsales'||head==='acc'||head==='installment'||head==='sale'){
       go('accsales');
