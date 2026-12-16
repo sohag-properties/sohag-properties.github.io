@@ -1206,6 +1206,10 @@ function showView(v){
   window.scrollTo(0,0);
 }
 function boot(){
+  if(PANELDEMO){ try{ unlock(); }catch(e){}
+    var __hideLk=function(){ try{ var lk=document.getElementById('lockScreen'); if(lk){ lk.style.display='none'; lk.classList.add('hide'); lk.classList.remove('lock'); } }catch(e){} };
+    __hideLk(); setTimeout(__hideLk,150); setTimeout(__hideLk,700); setTimeout(__hideLk,1800); setTimeout(__hideLk,3000);
+  }
   if(window.AdImg)AdImg.init('adz.json').then(function(){renderAds();}).catch(function(){});
   S.settings=Object.assign({},DEF,load(K.set,{}));
   S.groups=load(K.groups,[]);
@@ -1355,7 +1359,28 @@ function m2Req(path,token,body){
 }
 /* نفس جلسة الأدمن بتاعة اللوحة (maprpc.js) — باسورد واحد بس للصفحة كلها */
 function m2TokP(){ return (typeof window.SPAdminToken==='function') ? window.SPAdminToken() : Promise.reject(new Error('أداة الدخول مش محمّلة')); }
-function m2Rpc(fn,body){ return m2TokP().then(function(t){return m2Req('/rest/v1/rpc/'+fn,t,body);}); }
+/* ?paneldemo=1 — وضع معاينة ببيانات وهمية من غير PIN ومن غير أي لمس للداتابيز.
+   الغرض الوحيد: التحقق البصري قبل النشر. */
+var PANELDEMO=/[?&]paneldemo=1(&|$)/.test(location.search);
+var DEMO_PROPS=[
+  {id:'demo-p1',title:'شقة 120 م² — مجاورة 12 (تجربة)',category:'apartments',subcategory:'إسكان متميز فيلات',location:'مجاورة 12',area:'120',totalPrice:'1500000',hidden:false,sold:false,images:2,createdAt:'1797000000000'},
+  {id:'demo-p2',title:'منزل 150 م² — الحي الثامن (تجربة)',category:'houses',subcategory:'منازل الإسكان المتميز والفيلات',location:'الحي الثامن',area:'150',totalPrice:'900000',hidden:true,sold:false,images:1,createdAt:'1796900000000'},
+  {id:'demo-p3',title:'أرض 225 م² — مجاورة 22 (تجربة)',category:'lands',subcategory:'أراضي متميزة — مرفقة',location:'مجاورة 22',area:'225',totalPrice:'750000',hidden:false,sold:false,images:3,createdAt:'1796800000000'}
+];
+var DEMO_FULL={}; DEMO_PROPS.forEach(function(x){ DEMO_FULL[x.id]=Object.assign({},x,{notes:'وصف تجريبي للإعلان — وضع معاينة فقط.'}); });
+function demoRpcM2(fn,body){
+  if(fn==='admin_props_list') return Promise.resolve(DEMO_PROPS.slice());
+  if(fn==='admin_prop_get') return Promise.resolve(DEMO_FULL[body&&body.p_id]||DEMO_PROPS[0]);
+  if(fn==='admin_prop_patch'){ var f=DEMO_FULL[body.p_id]||{}; Object.assign(f,body.p_patch||{}); DEMO_FULL[body.p_id]=f;
+    DEMO_PROPS.forEach(function(x){ if(x.id===body.p_id) Object.assign(x,body.p_patch||{}); }); return Promise.resolve(f); }
+  if(fn==='admin_prop_flag'){ DEMO_PROPS.forEach(function(x){ if(x.id===body.p_id) x.hidden=!!body.p_hidden; }); return Promise.resolve({ok:true}); }
+  if(fn==='admin_kv_get'){ var m={abuelhamd_news:[{id:'n1',title:'خبر تجربة ١'},{id:'n2',title:'خبر تجربة ٢'}],abuelhamd_malls:['الداون تاون','مول الجامعة','سنتر مول']}; return Promise.resolve((m[body.p_key]||[])); }
+  if(fn==='admin_kv_set'){ return Promise.resolve({ok:true,count:(body.p_value||[]).length}); }
+  if(fn==='admin_versions_list'){ return Promise.resolve([{id:1,reason:'اختبار',at:new Date().toISOString(),count:3}]); }
+  if(fn==='admin_props_rollback'){ return Promise.resolve({ok:true,count:3}); }
+  return Promise.reject(new Error('demo: '+fn));
+}
+function m2Rpc(fn,body){ if(PANELDEMO && (fn.indexOf('admin_prop')===0 || fn.indexOf('admin_kv_')===0 || fn.indexOf('admin_versions')===0)) return demoRpcM2(fn,body); return m2TokP().then(function(t){return m2Req('/rest/v1/rpc/'+fn,t,body);}); }
 function m2RpcAnon(fn,body){ return m2Req('/rest/v1/rpc/'+fn,M2_KEY,body); }
 
 /* --- تاب الألوان --- */
@@ -1548,6 +1573,65 @@ function m2PropEdit(id){
   }).catch(function(e){ toast('تعذّر فتح الإعلان — '+String(e&&e.message||e)); });
 }
 
+
+function m2KvView(key,title,note){
+  $('m2view').innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>'+title+'</b><button class="btn-ghost btn-sm" id="m2kvReload">تحديث</button></div>'
+   +'<div class="mut" style="margin-top:6px">'+note+'</div>'
+   +'<div id="m2kvBody" class="mut" style="margin-top:8px">بيحمّل…</div></div>';
+  $('m2kvReload').onclick=function(){ m2KvLoad(key); };
+  m2KvLoad(key);
+}
+function m2KvLoad(key){
+  m2Rpc('admin_kv_get',{p_token:null,p_key:key}).then(function(v){
+    var arr=Array.isArray(v)?v:[];
+    var b=$('m2kvBody'); if(!b) return;
+    if(key==='abuelhamd_malls'){
+      b.innerHTML='<div class="mut" style="margin-bottom:6px">'+arr.length+' مول</div>'
+        +arr.map(function(n,i){ return '<div style="display:flex;justify-content:space-between;gap:8px;border:1px solid #1b2337;border-radius:10px;padding:7px;margin-bottom:5px"><span style="font-size:12px;font-weight:800">'+esc(String(n))+'</span><button class="btn-bad btn-sm" data-del="'+i+'">حذف</button></div>'; }).join('')
+        +'<div class="row" style="gap:6px;margin-top:8px"><input id="m2kvNew" placeholder="اسم مول جديد" style="flex:1"><button class="btn-gold btn-sm" id="m2kvAdd">إضافة</button></div>';
+      Array.prototype.forEach.call(b.querySelectorAll('[data-del]'),function(el){ el.onclick=function(){
+        var i=+el.getAttribute('data-del'); if(!confirm('حذف «'+arr[i]+'» من القائمة؟')) return;
+        var nv=arr.slice(); nv.splice(i,1);
+        m2Rpc('admin_kv_set',{p_token:null,p_key:key,p_value:nv,p_actor:'الإدارة'}).then(function(){ toast('اتحفظ ✓'); m2KvLoad(key); }).catch(function(e){ toast('فشل — '+String(e&&e.message||e)); });
+      }; });
+      $('m2kvAdd').onclick=function(){ var v=($('m2kvNew').value||'').trim(); if(!v) return;
+        var nv=arr.concat([v]);
+        m2Rpc('admin_kv_set',{p_token:null,p_key:key,p_value:nv,p_actor:'الإدارة'}).then(function(){ toast('اتضاف ✓'); m2KvLoad(key); }).catch(function(e){ toast('فشل — '+String(e&&e.message||e)); });
+      };
+      return;
+    }
+    b.innerHTML='<div class="mut" style="margin-bottom:6px">'+arr.length+' خبر — التعديل في الصندوق تحت (JSON)</div>'
+      +'<textarea id="m2kvJson" rows="10" style="width:100%;font-family:monospace;font-size:11px" dir="ltr">'+esc(JSON.stringify(arr,null,2))+'</textarea>'
+      +'<div class="row" style="margin-top:8px"><button class="btn-gold btn-sm" id="m2kvSave">حفظ القائمة</button></div>';
+    $('m2kvSave').onclick=function(){
+      var txt=$('m2kvJson').value, parsed;
+      try{ parsed=JSON.parse(txt); }catch(e){ toast('JSON غلط — '+e.message); return; }
+      if(!Array.isArray(parsed)){ toast('لازم قائمة []'); return; }
+      m2Rpc('admin_kv_set',{p_token:null,p_key:key,p_value:parsed,p_actor:'الإدارة'}).then(function(r){ toast('اتحفظ ✓ ('+(r&&r.count||parsed.length)+')'); })
+        .catch(function(e){ toast('فشل — '+String(e&&e.message||e)); });
+    };
+  }).catch(function(e){ var b=$('m2kvBody'); if(b) b.innerHTML='<span style="color:#f28b93">تعذّر التحميل — '+esc(String(e&&e.message||e))+'</span>'; });
+}
+function m2VersionsView(){
+  $('m2view').innerHTML='<div class="card"><b>🕘 نسخ الإعلانات</b>'
+   +'<div class="mut" style="margin-top:6px">كل تعديل/إخفاء بيسيب نسخة كاملة قبل التغيير. الرجوع بياخد نسخة احتياطية من الحالة الحالية الأول.</div>'
+   +'<div id="m2vBody" class="mut" style="margin-top:8px">بيحمّل…</div></div>';
+  m2Rpc('admin_versions_list',{p_token:null,p_key:'abuelhamd_properties'}).then(function(l){
+    var arr=Array.isArray(l)?l:[], b=$('m2vBody'); if(!b) return;
+    if(!arr.length){ b.innerHTML='<div class="mut">مفيش نسخ مسجّلة لسه.</div>'; return; }
+    b.innerHTML=arr.map(function(v){
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #1b2337;border-radius:10px;padding:7px;margin-bottom:5px">'
+        +'<div><div style="font-size:11.5px;font-weight:800">#'+v.id+' · '+esc(String(v.reason||''))+'</div><div class="mut" style="font-size:10px">'+esc(String(v.at||'').slice(0,16).replace('T',' '))+' · '+v.count+' إعلان</div></div>'
+        +'<button class="btn-gold btn-sm" data-rb="'+v.id+'">رجوع</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(b.querySelectorAll('[data-rb]'),function(el){ el.onclick=function(){
+      if(!confirm('رجوع للنسخة #'+el.getAttribute('data-rb')+'؟')) return;
+      m2Rpc('admin_props_rollback',{p_token:null,p_version:+el.getAttribute('data-rb'),p_actor:'الإدارة'}).then(function(r){ toast('اترجعت ✓ ('+(r&&r.count||0)+' إعلان)'); m2PropsLoad(true); })
+        .catch(function(e){ toast('فشل — '+String(e&&e.message||e)); });
+    }; });
+  }).catch(function(e){ var b=$('m2vBody'); if(b) b.innerHTML='<span style="color:#f28b93">تعذّر التحميل — '+esc(String(e&&e.message||e))+'</span>'; });
+}
+
 /* --- تشغيل --- */
 var m2Tab='colors';
 function m2Render(){
@@ -1556,6 +1640,9 @@ function m2Render(){
     +'<button data-m2="sections" class="'+(m2Tab==='sections'?'on':'')+'">🧩 الأقسام</button>'
     +'<button data-m2="log" class="'+(m2Tab==='log'?'on':'')+'">📋 السجل</button>'
     +'<button data-m2="props" class="'+(m2Tab==='props'?'on':'')+'">🏠 الإعلانات</button>'
+    +'<button data-m2="news" class="'+(m2Tab==='news'?'on':'')+'">📰 الأخبار</button>'
+    +'<button data-m2="malls" class="'+(m2Tab==='malls'?'on':'')+'">🏪 المولات</button>'
+    +'<button data-m2="versions" class="'+(m2Tab==='versions'?'on':'')+'">🕘 النسخ</button>'
     +'</div>';
   $('m2root').innerHTML=tabs+'<div id="m2view"></div>';
   Array.prototype.forEach.call($('m2tabs').querySelectorAll('[data-m2]'),function(b){b.onclick=function(){
@@ -1565,8 +1652,23 @@ function m2Render(){
   if(m2Tab==='colors'){ m2RpcAnon('ui_styles').then(function(s){m2Cur=(s&&typeof s==='object')?s:{};m2ColorsView();}).catch(function(){m2Cur={};m2ColorsView();}); }
   else if(m2Tab==='sections'){ m2SectionsView(); m2SectionsBind(); }
   else if(m2Tab==='props'){ m2PropsView(); }
+  else if(m2Tab==='news'){ m2KvView('abuelhamd_news','📰 الأخبار','كل خبر في القائمة. الحفظ بياخد نسخة احتياطية قبل الكتابة.'); }
+  else if(m2Tab==='malls'){ m2KvView('abuelhamd_malls','🏪 المولات','قايمة أسماء المولات اللي بتظهر في فورم الإضافة.'); }
+  else if(m2Tab==='versions'){ m2VersionsView(); }
   else { m2LogView(); }
 }
+
+/* ?paneldemo=1 — إخفاء قفل اللوحة نهائياً في وضع المعاينة (مفيش PIN، مفيش داتابيز) */
+(function(){
+  if(!/[?&]paneldemo=1(&|$)/.test(location.search)) return;
+  function hideLk(){
+    var lk=document.getElementById('lockScreen');
+    if(lk){ lk.style.display='none'; lk.style.visibility='hidden'; lk.classList.add('hide'); }
+  }
+  try{ if(typeof unlock==='function') unlock(); }catch(e){}
+  hideLk();
+  [100,400,900,1600,2600,4000].forEach(function(ms){ setTimeout(hideLk, ms); });
+})();
 
 </script>
 </body>

@@ -543,6 +543,7 @@
         return;
       }
       if (sec2) sec2.classList.add('hidden');
+      window.__ocNavPushed = false;
       return _st.apply(this, arguments);
     };
     window.ocDemo = function () { DEMO = true; var x = demoLoad(); D = x.d; A = x.a; LOADED = true; V = 'list'; render(); };
@@ -555,11 +556,34 @@
       if (String(location.hash || '').replace('#', '') !== 'clients') return;
       if (!document.getElementById('clientsSection')) return;
       window.switchTab('clients');
-      try { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'tab:clients' }, ''); } catch (_) {}
+      /* لازم نسجّل الحالة في navStack بتاع التطبيق كمان، مش في history بس —
+         وإلا زرار الرجوع بيلاقي ستاك فاضي ويطلّع «هل تريد الخروج من التطبيق؟» */
+      try {
+        if (Array.isArray(window.navStack) && !window.__ocNavPushed) {
+          window.navStack.push({ type: 'tab', from: 'latest' });
+          window.__ocNavPushed = true;
+        }
+        history.replaceState({ navRoot: true }, '');
+        history.pushState({ nav: 'tab:clients' }, '');
+      } catch (_) {}
     } catch (_) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); openFromHash(); });
   else { mount(); openFromHash(); }
   setTimeout(function () { mount(); openFromHash(); }, 1200);
   window.addEventListener('hashchange', openFromHash);
+
+  /* v469: زرار الرجوع والقسم مفتوح — التطبيق بيطلّع «هل تريد الخروج؟» قبل ما نقدر نتدخّل
+     (الـlistener بتاعه متسجل قبلنا)، فبنقفل الرسالة ونرجع للتاب السابق فوراً. */
+  window.addEventListener('popstate', function () {
+    try {
+      var sec = document.getElementById('clientsSection');
+      if (!sec || sec.classList.contains('hidden')) return;
+      var ex = document.getElementById('exitConfirmModal');
+      if (ex && !ex.classList.contains('hidden')) {
+        ex.classList.add('hidden');
+        window.switchTab('latest');
+      }
+    } catch (_) {}
+  });
 })();
