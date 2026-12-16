@@ -7573,4 +7573,110 @@ function spLoc(id){
   var n=0; var t=setInterval(function(){ n++; if(typeof window.premOpen==='function'){ clearInterval(t); boot(); } if(n>20) clearInterval(t); },500);
 })();
 </script>
+<script>/* v601 (١٦ ديسمبر): محرر ألوان/أنماط العناصر — للمالك/الأدمن.
+   التعديلات بتتخزن في prem_ui_styles وتتطبق على كل الأجهزة، وكل حفظ بيتسجل في prem_admin_audit (مين وامتى). */
+(function () {
+  'use strict';
+  if (window.__pmUiEd) return; window.__pmUiEd = 1;
+  var API = 'https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var T = [
+    { k: 'hero', n: 'هيدر البروفايل', sel: '.pmHero', f: ['bg', 'bd'] },
+    { k: 'profcard', n: 'كارت البروفايل', sel: '#pmProfCard', f: ['bg', 'bd'] },
+    { k: 'bigcard', n: 'كارت أسهمي / عروضي', sel: '.pmBigCard', f: ['bg', 'bd', 'fg'] },
+    { k: 'chatbtn', n: 'زرار الدردشة', sel: '#pmChatBtn', f: ['bg', 'fg'] },
+    { k: 'heroname', n: 'اسم الترحيب', sel: '.pmShimT', f: ['fg'] }
+  ];
+  var LAB = { bg: 'الخلفية', bd: 'الحدود', fg: 'لون النص' };
+  var cur = {};
+  function rpc(fn, body) {
+    return fetch(API + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) })
+      .then(function (r) { return r.text().then(function (t) { if (!r.ok) { var m = ''; try { m = (JSON.parse(t) || {}).message || ''; } catch (e) { } throw new Error(m || 'تعذر الاتصال'); } return t ? JSON.parse(t) : null; }); });
+  }
+  function cssFor(st) {
+    var css = '';
+    T.forEach(function (t) {
+      var r = st[t.k]; if (!r) return;
+      var rules = [];
+      if (r.bg) rules.push('background:' + r.bg + '!important');
+      if (r.bd) rules.push('border-color:' + r.bd + '!important');
+      if (r.fg) rules.push('color:' + r.fg + '!important');
+      if (rules.length) css += t.sel + '{' + rules.join(';') + '}';
+    });
+    return css;
+  }
+  function apply(st) {
+    var el = document.getElementById('pmUiCss');
+    if (!el) { el = document.createElement('style'); el.id = 'pmUiCss'; document.head.appendChild(el); }
+    el.textContent = cssFor(st);
+  }
+  window.__pmUiApply = apply;
+  rpc('ui_styles', {}).then(function (st) { cur = st || {}; apply(cur); }).catch(function () { });
+
+  window.openStylePanel = function () {
+    var m = document.getElementById('pmStyleModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'pmStyleModal';
+      m.className = 'fixed inset-0 hidden items-start justify-center bg-black/70 p-3 overflow-auto';
+      m.style.zIndex = '1000002';
+      m.innerHTML = '<div style="max-width:560px;width:100%;margin:auto;background:#0b1626;border:1px solid #c9a24a55;border-radius:18px;padding:16px;direction:rtl;font-family:Cairo,sans-serif">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-weight:900;color:#e8c658;font-size:16px">🎨 ألوان وأنماط</div><button type="button" id="stClose" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">إغلاق</button></div>'
+        + '<div style="font-size:11.5px;color:#93a7c2;line-height:1.7;margin-bottom:10px">التغيير بيظهر فورًا (معاينة). «حفظ» بينزّله لكل الأجهزة وبيسجل مين عمله وامتى. «افتراضي» بيرجّع العنصر زي ما كان.</div>'
+        + '<div id="stRows"></div>'
+        + '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="stSave" style="flex:1;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:11px;font:900 14px Cairo,sans-serif;cursor:pointer">حفظ</button><button type="button" id="stUndo" style="flex:0 0 auto;background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:12px;padding:11px 14px;font:900 13px Cairo,sans-serif;cursor:pointer">تراجع</button></div>'
+        + '<div id="stMsg" style="min-height:18px;margin-top:8px;font-size:12.5px;text-align:center"></div>'
+        + '</div>';
+      document.body.appendChild(m);
+      document.getElementById('stClose').onclick = function () { m.classList.add('hidden'); m.classList.remove('flex'); };
+      document.getElementById('stSave').onclick = save;
+      document.getElementById('stUndo').onclick = undo;
+      renderRows();
+    }
+    renderRows();
+    m.classList.remove('hidden'); m.classList.add('flex');
+  };
+
+  var history = [];
+  function renderRows() {
+    var host = document.getElementById('stRows'); if (!host) return;
+    host.innerHTML = T.map(function (t) {
+      var r = cur[t.k] || {};
+      return '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:10px 12px;margin-bottom:8px">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:12.5px;font-weight:900;color:#fff">' + t.n + '</div><button type="button" data-reset="' + t.k + '" style="background:#2a1f0a;border:1px solid #6b5220;color:#f0c46a;border-radius:8px;padding:3px 9px;font:900 11px Cairo,sans-serif;cursor:pointer">افتراضي</button></div>'
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'
+        + t.f.map(function (f) {
+          var v = r[f] || '#000000';
+          return '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#93a7c2">' + LAB[f] + '<input type="color" data-k="' + t.k + '" data-f="' + f + '" value="' + v + '" style="width:38px;height:26px;border:1px solid #2a3b55;border-radius:6px;background:#0b1626;padding:0;cursor:pointer"></label>';
+        }).join('')
+        + '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('input[type=color]'), function (inp) {
+      inp.oninput = function () {
+        var k = inp.getAttribute('data-k'), f = inp.getAttribute('data-f');
+        cur[k] = cur[k] || {}; cur[k][f] = inp.value;
+        apply(cur);  /* معاينة فورية */
+      };
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-reset]'), function (b) {
+      b.onclick = function () { delete cur[b.getAttribute('data-reset')]; apply(cur); renderRows(); msg('اتشال — لسه محتاج «حفظ»'); };
+    });
+  }
+  function msg(t, bad) { var m = document.getElementById('stMsg'); if (m) { m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t || ''; } }
+  function save() {
+    msg('بيتحفظ…');
+    if (!window.__sohagAdminRpc) { msg('مفيش جلسة أدمن', true); return; }
+    window.__sohagAdminRpc('admin_ui_styles_save', { p_payload: cur, p_actor: 'الإدارة' })
+      .then(function () { history.push(JSON.stringify(cur)); msg('اتحفظ واتسجل ✓'); })
+      .catch(function (e) { msg(e && e.message ? e.message : 'مش اتحفظ', true); });
+  }
+  function undo() {
+    if (!history.length) { msg('مفيش تعديل محفوظ أتراجع عنه', true); return; }
+    var prev = history.pop();
+    cur = JSON.parse(prev); apply(cur); renderRows();
+    if (window.__sohagAdminRpc) window.__sohagAdminRpc('admin_ui_styles_save', { p_payload: cur, p_actor: 'الإدارة' }).catch(function () { });
+    msg('تراجعت عن آخر حفظ ✓');
+  }
+})();
+</script>
 </body></html>

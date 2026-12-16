@@ -3578,7 +3578,7 @@ draw(); } catch (e) { } };
     } else {
       note = 'لسه مفيش بيانات';
     }
-    return '<div style="background:linear-gradient(165deg,#16294a,#0b1626);border:1px solid #c9a24a66;border-radius:14px;padding:11px 12px;position:relative;overflow:hidden">'
+    return '<div class="pmBigCard" style="background:linear-gradient(165deg,#16294a,#0b1626);border:1px solid #c9a24a66;border-radius:14px;padding:11px 12px;position:relative;overflow:hidden">'
       + '<div class="pmSheen"></div>'
       + '<div style="display:flex;align-items:center;justify-content:space-between;position:relative"><div style="font-size:12.5px;font-weight:900;color:#e8c658">' + title + '</div><div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a55;display:flex;align-items:center;justify-content:center;flex:0 0 auto">' + icon + '</div></div>'
       + '<div style="margin-top:7px;display:flex;align-items:baseline;gap:5px;position:relative"><span style="font-size:25px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1">' + val + '</span><span style="font-size:11px;color:#93a7c2;font-weight:800">' + unit + '</span></div>'
