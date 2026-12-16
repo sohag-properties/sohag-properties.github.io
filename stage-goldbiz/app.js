@@ -161,7 +161,7 @@ function renderClient(){
    +'<div class="fldrow" style="border-bottom:0"><span class="k">التذكير</span><span class="v">'+esc(k.rem||'—')+'</span></div>'
    +'<div class="mut" style="margin-top:8px">ملاحظات</div><div style="font-size:12px;line-height:1.8;margin-top:3px">'+esc(k.note||'—')+'</div></div>'
    +(rel.length?'<div class="between" style="margin:2px 2px 8px"><b class="kufi" style="font-size:12.5px">معروضات مهتم بيها</b><span class="mut">'+rel.length+'</span></div>'
-      +rel.map(function(o){return '<div class="off" onclick="alert(\'يفتح تفاصيل العرض\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div></div></div>'}).join(''):'')
+      +rel.map(function(o){return '<div class="off" onclick="openOffer(\''+o.id+'\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div></div></div>'}).join(''):'')
    +'<div class="card"><b class="kufi" style="font-size:12.5px">سجل النشاط</b>'
    +(acts.length?acts.map(function(a){return '<div class="fldrow"><span class="v" style="font-weight:700">'+esc(a.t)+'</span><span class="k" style="white-space:nowrap">'+esc(a.w)+'</span></div>'}).join(''):'<div class="mut" style="margin-top:6px">مفيش نشاط مسجّل</div>')
    +'</div>'
@@ -189,7 +189,7 @@ function renderChat(){
       if(m.w==='sys')return '<div class="sysline">'+esc(m.t)+'</div>';
       var inner=esc(m.t);
       if(m.share){var o=DB.offs.filter(function(x){return x.id===m.share})[0];
-        if(o)inner='<div class="ocard"><div class="im"><span class="tg">'+o.tag+'</span>صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div><div class="act"><button class="btn ghost tiny" onclick="alert(\'يفتح تفاصيل العرض\')">افتح</button><button class="btn gold tiny" onclick="convert(\''+o.id+'\')">↩ حوّل لعميل</button></div></div></div>';}
+        if(o)inner='<div class="ocard"><div class="im"><span class="tg">'+o.tag+'</span>صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div><div class="act"><button class="btn ghost tiny" onclick="openOffer(\''+o.id+'\')">افتح</button><button class="btn gold tiny" onclick="convert(\''+o.id+'\')">↩ حوّل لعميل</button></div></div></div>';}
       return '<div class="bub '+(m.w==='in'?'b-in':'b-out')+'">'+inner+'<span class="tm">'+esc(m.tm||'')+'</span></div>';
     }).join('')+'</div>';
 }
@@ -197,6 +197,18 @@ function sendMsg(){
   var i=el('msgIn'), v=i.value.trim(); if(!v)return;
   var ch=chatOf(CUR.co,CH.with); ch.msgs.push({w:'out',t:v,tm:now()}); i.value=''; save(); renderChat();
   setTimeout(function(){ch.msgs.push({w:'in',t:'تمام، وصلني.',tm:now()});save();if(CUR.view==='chat')renderChat()},900);
+}
+function openOffer(oid){
+  var o=DB.offs.filter(function(x){return x.id===oid})[0]; if(!o)return;
+  var own=co(o.co);
+  el('pick').classList.remove('hidden');
+  el('pick').innerHTML='<div class="in"><div class="between" style="margin-bottom:10px"><b class="kufi" style="font-size:14px">تفاصيل العرض</b><button class="ico ghost" onclick="el(\'pick\').classList.add(\'hidden\')">✕</button></div>'
+   +'<div class="ocard" style="margin-top:0"><div class="im" style="height:170px"><span class="tg">'+esc(o.tag)+'</span>صورة العقار</div><div class="bd">'
+   +'<div class="t" style="font-size:14px">'+esc(o.t)+'</div><div class="s" style="margin-top:5px">'+esc(o.s)+'</div>'
+   +'<div class="p" style="font-size:15px;margin-top:7px">'+esc(o.p)+'</div>'
+   +'<div class="mut" style="margin-top:8px">الشركة: '+esc(own.name)+' · '+esc(own.act)+'</div></div></div>'
+   +'<button class="btn gold" style="margin-top:11px" onclick="el(\'pick\').classList.add(\'hidden\');convert(\''+o.id+'\')">↩ حوّل لعميل في شيت '+esc(cs(CUR.co))+'</button>'
+   +'<button class="btn ghost" style="margin-top:8px" onclick="el(\'pick\').classList.add(\'hidden\')">إغلاق</button></div>';
 }
 function openPick(id){
   var list=offsOf(id);
