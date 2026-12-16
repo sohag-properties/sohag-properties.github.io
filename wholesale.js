@@ -19,7 +19,17 @@
     root().style.display = 'none'; document.body.style.overflow = '';
     try { window.scrollTo(0, pageY || 0); sessionStorage.setItem('sohag_last_y', String(pageY || 0)); } catch (e) {}
   }
-  window.wsClose = function () { hide(); if (hist) { hist = false; skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } setHash(''); };
+  window.wsClose = function () {
+    hide();
+    if (hist) {
+      hist = false; skipPop = true;
+      try { history.back(); } catch (e) { skipPop = false; }
+      /* v472: لو الـpopstate ما وصلش (بيحصل لما replaceState يلغي الرجوع)، skipPop بيفضل true
+         فياكل ضغطة الرجوع الجاية ويخلّي المستخدم يدوس مرتين. بنفكّه بعد ٦٠٠ms كضمان. */
+      setTimeout(function () { skipPop = false; }, 600);
+    }
+    setHash('');
+  };
   window.__wsBack = function () { if (skipPop) { skipPop = false; setHash(''); return true; } if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; } hist = false; return false; };
   function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
