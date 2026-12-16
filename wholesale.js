@@ -10,12 +10,13 @@
   var IN = 'width:100%;box-sizing:border-box;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:10px;padding:10px;font-size:14px;margin:4px 0 8px';
   var D = [], M = [], mode = 'ws', curMall = null, TITLE = '🏪 سوق الجملة', tab = 'shop', admin = false, tok = null, edit = null;
   function root() { var m = document.getElementById('wsModal'); if (!m) { m = document.createElement('div'); m.id = 'wsModal'; m.style.cssText = 'position:fixed;inset:0;z-index:9985;background:#0b1626;overflow:auto;direction:rtl;color:#fff;display:none'; document.body.appendChild(m); } return m; }
-  var hist = false, skipPop = false;
+  var hist = false, skipPop = false, gen = 0; /* v485: كل فتح بياخد رقم — أي رد متأخر لفتح قديم بيتجاهل */
   function layerOpen() { var m = document.getElementById('wsModal'); return !!m && m.style.display !== 'none' && m.style.display !== ''; }
   function setHash(h) { try { history.replaceState(history.state, '', location.pathname + location.search + (h || '')); } catch (e) { } }
   function pushLayer() { if (hist) { setHash('#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); return; } try { history.pushState({ ws: 1 }, '', location.pathname + location.search + '#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); hist = true; } catch (e) { } }
   var pageY = 0; /* v470: موضع الصفحة قبل فتح الطبقة — الرجوع لازم يرجع لنفس المكان */
   function hide() {
+    gen++; /* v485: أي رد جايّ لفتح اتقفل خلاص مايعملش رسم تاني */
     root().style.display = 'none'; document.body.style.overflow = '';
     try { window.scrollTo(0, pageY || 0); sessionStorage.setItem('sohag_last_y', String(pageY || 0)); } catch (e) {}
   }
@@ -31,16 +32,39 @@
     setHash('');
   };
   window.__wsBack = function () { if (skipPop) { skipPop = false; setHash(''); return true; } if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; } hist = false; return false; };
-  function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
+  /* v485: الهيدر وزرار الإغلاق بيتعملوا مرة واحدة ويفضلوا في الـDOM —
+     قبل كده كل إعادة رسم كانت بتستبدل الزرار نفسه، فالضغطة اللي بتقع وقت
+     وصول البيانات كانت بتضيع (mousedown على زرار اتمسح قبل mouseup). */
+  function shell(h) {
+    var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden';
+    var body = m.querySelector('#wsBody'), head = m.querySelector('#wsHead');
+    if (!body || !head) {
+      m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px">'
+        + '<div id="wsHead" style="display:flex;justify-content:space-between;align-items:center">'
+        + '<div id="wsTitle" style="font-weight:900;font-size:19px;color:#e6c36a"></div>'
+        + '<button type="button" id="wsCloseBtn" style="' + B2 + '">إغلاق ✕</button></div>'
+        + '<div id="wsBody"></div></div>';
+      body = m.querySelector('#wsBody');
+      var cb = m.querySelector('#wsCloseBtn');
+      if (cb) cb.onclick = function () { try { window.wsClose(); } catch (e) { } };
+    }
+    var t = m.querySelector('#wsTitle'); if (t) t.textContent = TITLE;
+    if (body) body.innerHTML = h;
+  }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   window.wsOpen = function (k) { pageY = Math.max(window.scrollY || 0, Number((function(){try{return sessionStorage.getItem('sohag_last_y')}catch(e){return 0}})()) || 0); mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
   window.mallOpen = function () { pageY = Math.max(window.scrollY || 0, Number((function(){try{return sessionStorage.getItem('sohag_last_y')}catch(e){return 0}})()) || 0); mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); pushLayer(); };
   function load() {
+    var my = ++gen;
     shell('<div style="' + C + '">...</div>');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).catch(function () { return null; }).then(function (t) {
+      if (my !== gen) return;
       tok = t; admin = !!t && (typeof isAdminMode !== 'undefined' && isAdminMode === true);
-      return Promise.all([admin ? rpc('admin_wholesale_list', {}, tok) : rpc('wholesale_public'), admin ? rpc('admin_malls_list', {}, tok) : rpc('malls_public')]).then(function (r) { D = r[0]; M = r[1]; draw(); });
-    }).catch(function () { shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); });
+      return Promise.all([admin ? rpc('admin_wholesale_list', {}, tok) : rpc('wholesale_public'), admin ? rpc('admin_malls_list', {}, tok) : rpc('malls_public')]).then(function (r) {
+        if (my !== gen) return; /* اتقفل قبل ما البيانات توصل — ما نفتحوش تاني */
+        D = r[0]; M = r[1]; draw();
+      });
+    }).catch(function () { if (my === gen) shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); });
   }
   /* معادلة المتبقي: غيّرها هنا (للمعاينة في النموذج) وفي دالة _ws_remaining في قاعدة البيانات (للعرض) */
   function REMAIN(total, down, paid) { return Math.max(total - (down + paid), 0); }
