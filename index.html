@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="429";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="430";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3177,6 +3177,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         if (key === 'abuelhamd_properties') {
           if (JSON.stringify(properties) === JSON.stringify(value)) return;
           properties = value;
+          try { propsSnapSet(value); } catch (e0) { }
           try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
           handleSearchFilter(); updateStats(); refreshLiveNewsTicker();
           window.__props = properties;
@@ -3361,16 +3362,33 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       b.innerHTML = '<div class="flex items-start gap-2"><i class="fa-solid fa-cloud-arrow-up mt-0.5"></i><div>⚠️ فيه تعديلات اتحفظت على جهازك بس ولسه ما اترفعتش للسحابة — بيحاول تلقائيًا كل 15 ثانية. لو البانر فضل ظاهر، شوف النت أو سجل دخول السحابة من جديد.' + reason + '</div></div>';
     }
 
+    /* v430: رفع الإعلانات المتغيرة بس (merge-by-id) — ممنوع رفع المصفوفة كلها من نسخة قديمة.
+       السيرفر (trigger c_props_guard) بيرفض أي _ts أقدم وبيحتفظ بالإعلانات الناقصة. */
+    function propsSnapGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_props_sent') || 'null'); } catch (e) { return null; } }
+    function propsSnapSet(list) { try { var m = {}; (list || []).forEach(function (p) { if (p && p.id) m[p.id] = JSON.stringify(p); }); localStorage.setItem('abuelhamd_props_sent', JSON.stringify(m)); } catch (e) { } }
+    function propsDelta(raw) {
+      try {
+        var arr = JSON.parse(raw); if (!Array.isArray(arr)) return null;
+        var snap = propsSnapGet(); if (!snap) return null;
+        var ch = arr.filter(function (p) { return p && p.id && snap[p.id] !== JSON.stringify(p); });
+        return ch;
+      } catch (e) { return null; }
+    }
     async function cloudFlushKey(key) {
       const raw = (key in cloudOverride) ? cloudOverride[key] : localStorage.getItem(key);
       if (raw === null) { cloudDirtyDel(key); return true; }
       const ts = new Date().toISOString();
+      let bodyRaw = raw;
+      if (key === 'abuelhamd_properties') {
+        const ch = propsDelta(raw);
+        if (ch && ch.length) { try { if (ch.length < JSON.parse(raw).length) bodyRaw = JSON.stringify(ch); } catch (e) { } }
+      }
       const tok = await cloudToken();
       if (!tok && !cloudCanWrite(key)) { cloudLastError = 'مفيش تسجيل دخول للسحابة على الجهاز ده — سجل دخول من إعدادات الإدارة'; updateCloudSyncBanner(); return true; } // بدون جلسة: سيب العلم متعلّم، هيرفع بعد تسجيل الدخول
       const res = await fetch(SUPABASE_URL + '/rest/v1/app_kv', {
         method: 'POST',
         headers: cloudHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }, tok),
-        body: '{"key":' + JSON.stringify(key) + ',"value":' + raw + ',"updated_at":' + JSON.stringify(ts) + '}'
+        body: '{"key":' + JSON.stringify(key) + ',"value":' + bodyRaw + ',"updated_at":' + JSON.stringify(ts) + '}'
       });
       if (!res.ok) {
         let msg = 'HTTP ' + res.status;
@@ -3379,6 +3397,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         throw new Error(msg);
       }
       syncMetaStamp(key, Date.parse(ts));
+      if (key === 'abuelhamd_properties') { try { propsSnapSet(JSON.parse(raw)); } catch (e) { } }
       if (cloudOverride[key] === raw) delete cloudOverride[key];
       cloudDirtyDel(key);
       if (cloudDirtyGet().length === 0) {
