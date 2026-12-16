@@ -238,12 +238,16 @@
       });
     }
     function injectHome() {
+      /* v411 (قرار المالك ١٦ ديسمبر): الرئيسية = آخر المعروض بس — مفيش إعلانات أقسام تانية تتخلط في «أحدث العروض» */
+      return;
       var row = document.querySelector('#homeBlocks .hb-row[data-k="latest"]'); if (!row || !items) return;
       if (row.querySelector('[data-wshb]')) return;
       placeWs(row, items, hbCard);
       var dots = document.querySelector('#homeBlocks .hb-dots[data-k="latest"]'); if (dots) items.forEach(function () { dots.insertAdjacentHTML('beforeend', '<b class="w-1.5 h-1.5 rounded-full bg-slate-300"></b>'); });
     }
     function inject() {
+      /* v411: ممنوع حقن إعلانات سوق الجملة جوه شبكة «أحدث العروض» — كان بيخلط إعلان قديم فوق الأحدث وبيخلي العدد غلط */
+      return;
       var g = document.getElementById('propertiesGrid'); if (!g || !items) return;
       var show = typeof currentTab !== 'undefined' && currentTab === 'latest';
       var have = g.querySelectorAll('[data-wshome]');
