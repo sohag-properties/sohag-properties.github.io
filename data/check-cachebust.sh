@@ -9,8 +9,8 @@ FAIL=0
 for f in $CHANGED; do
   base=$(basename "$f")
   # هل رقم النسخة في أي html اتغيّر في نفس التغييرات؟
-  NEWV=$(grep -ho "$base?v=[0-9]*" index.html panel/index.html 2>/dev/null | sort -u)
-  OLDV=$(git show HEAD:index.html 2>/dev/null | grep -ho "$base?v=[0-9]*" | sort -u)
+  NEWV=$(grep -ho "$base?v=[0-9]*" index.html panel/index.html clients/index.html 2>/dev/null | sort -u)
+  OLDV=$({ git show HEAD:index.html 2>/dev/null; git show HEAD:clients/index.html 2>/dev/null; } | grep -ho "$base?v=[0-9]*" | sort -u)
   OLDV2=$(git show HEAD:panel/index.html 2>/dev/null | grep -ho "$base?v=[0-9]*" | sort -u)
   if [ -n "$NEWV" ]; then
     if [ "$NEWV" = "$OLDV" ] || { [ -z "$OLDV" ] && [ "$NEWV" = "$OLDV2" ]; }; then
