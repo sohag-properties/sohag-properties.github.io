@@ -1,0 +1,188 @@
+var K='gbiz_v3';
+var SEED={
+ cos:[
+  {id:'c1',name:'شركة ابني للتطوير والاستثمار العقاري',act:'تطوير واستثمار عقاري',ini:'ن',st:'on',last:'آخر نشاط من ٣٠ دقيقة',phone:'0100 111 2233',addr:'سوهاج الجديدة — مجاورة ٢٨',since:'٢٠٢٤'},
+  {id:'c2',name:'بيت الشرق للتسويق العقاري',act:'وحدات سكنية',ini:'ب',st:'on',last:'آخر نشاط من ٥ دقايق',phone:'0100 222 3344',addr:'زين مول — الدور الثاني',since:'٢٠٢٥'},
+  {id:'c3',name:'أبناء الصعيد',act:'مولات ومحلات',ini:'أ',st:'new',last:'أول نشاط النهاردة',phone:'0100 333 4455',addr:'شارع الجمهورية',since:'٢٠٢٦'},
+  {id:'c4',name:'دلتا للاستثمار',act:'مصانع ومخازن',ini:'د',st:'on',last:'آخر نشاط من يوم',phone:'0100 444 5566',addr:'المنطقة الصناعية',since:'٢٠٢٥'}],
+ offs:[
+  {id:'o1',co:'c1',t:'منزل للبيع — الإسكان العائلي ١',s:'الإسكان العائلي · ١٦٩٫٧ م²',p:'٣٬٢٥٠٬٠٠٠ ج.م',tag:'عرض عقاري'},
+  {id:'o2',co:'c1',t:'الأراضي للبيع في مجاورة 22',s:'مجاورة 22 · ٢٢٠ م²',p:'٧٥٠٬٠٠٠ ج.م',tag:'عرض عقاري'},
+  {id:'o3',co:'c1',t:'الأراضي للبيع في مجاورة 32',s:'مجاورة 32 · ٢٧٦ م²',p:'١٬٨٥٠٬٠٠٠ ج.م',tag:'عرض عقاري'},
+  {id:'o4',co:'c1',t:'وحدة كمبوند كنان ١٢٥ م²',s:'كمبوند كنان · ١٢٥ م²',p:'٦٠٠٬٠٠٠ ج.م',tag:'عرض عقاري'},
+  {id:'o5',co:'c2',t:'شقة ١٢٥ م² — المستثمر الصغير',s:'المستثمر الصغير · ١٢٥ م²',p:'٢٬٠٠٠٬٠٠٠ ج.م',tag:'عرض عقاري'},
+  {id:'o6',co:'c3',t:'محل متاجر ومتشطب — عائد شهري',s:'زين مول · ٤٠ م²',p:'٢٬٥٠٠٬٠٠٠ ج.م',tag:'عرض عقاري'},
+  {id:'o7',co:'c4',t:'مصنع ١٠٠٠ م² — المنطقة الصناعية',s:'المنطقة الصناعية · ١٠٠٠ م²',p:'٦٬٠٠٠٬٠٠٠ ج.م',tag:'عرض عقاري'}],
+ cli:[
+  {id:'k1',co:'c1',n:'أحمد سيد',ph:'0100 555 1122',want:'منزل الإسكان العائلي ١',bud:'٣٫٢ م',st:'neg',note:'عايز تقسيط ٦ شهور',rem:'تذكير بكرة'},
+  {id:'k2',co:'c1',n:'منى عبد الله',ph:'0100 555 2233',want:'وحدة كنان ١٢٥ م²',bud:'٦٠٠ ألف',st:'see',note:'معاينة الخميس',rem:'الخميس ٤ عصراً'},
+  {id:'k3',co:'c1',n:'محمود فتحي',ph:'0100 555 3344',want:'أرض مجاورة 32',bud:'١٫٨ م',st:'talk',note:'سأل عن العائد',rem:'—'},
+  {id:'k4',co:'c1',n:'سارة إبراهيم',ph:'0100 555 4455',want:'أرض مجاورة 22',bud:'٧٥٠ ألف',st:'new',note:'من فيسبوك',rem:'اتصال النهاردة'},
+  {id:'k5',co:'c1',n:'خالد رمضان',ph:'0100 555 5566',want:'منزل الإسكان العائلي ١',bud:'٣٫٢ م',st:'won',note:'مقدم ٥٠ ألف',rem:'—'},
+  {id:'k6',co:'c1',n:'ياسمين حسن',ph:'0100 555 6677',want:'محل زين مول',bud:'٢٫٥ م',st:'lost',note:'اختارت شركة تانية',rem:'—'},
+  {id:'k7',co:'c2',n:'عمرو زكي',ph:'0100 666 1122',want:'شقة ١٢٥ م²',bud:'٢ م',st:'talk',note:'محتاج تفاصيل التقسيط',rem:'بكرة'},
+  {id:'k8',co:'c3',n:'طارق منير',ph:'0100 777 1122',want:'محل متاجر',bud:'٢٫٥ م',st:'see',note:'عايز يشوف العائد',rem:'السبت'},
+  {id:'k9',co:'c4',n:'شركة النور',ph:'0100 888 1122',want:'مصنع ١٠٠٠ م²',bud:'٦ م',st:'neg',note:'مفاوضة على السعر',rem:'الاتنين'}],
+ chats:[
+  {co:'c1',with:'c2',msgs:[
+    {w:'in',t:'عندنا عميل بيدور على وحدة في الإسكان العائلي، فيه متاح عندكم؟',tm:'١:٢٤ ص'},
+    {w:'out',t:'أيوه، فيه وحدة ١٦٩٫٧ م² على واجهة الشارع. دي التفاصيل:',tm:'١:٢٦ ص'},
+    {w:'out',t:'',share:'o1',tm:'١:٢٦ ص'},
+    {w:'in',t:'تمام، هكلّم العميل وأرد عليك.',tm:'١:٣١ ص'}]}],
+ deals:[
+  {id:'d1',co:'c1',client:'خالد رمضان',val:'٣٬٢٥٠٬٠٠٠ ج.م',st:'won',when:'١٢ ديسمبر'},
+  {id:'d2',co:'c2',client:'عمرو زكي',val:'٢٬٠٠٠٬٠٠٠ ج.م',st:'neg',when:'١٤ ديسمبر'},
+  {id:'d3',co:'c4',client:'شركة النور',val:'٦٬٠٠٠٬٠٠٠ ج.م',st:'neg',when:'١٥ ديسمبر'}]};
+var ST={new:['جديد','p-new'],talk:['اتكلمنا','p-talk'],see:['معاينة','p-see'],neg:['تفاوض','p-neg'],won:['تم البيع','p-won'],lost:['مرفوض','p-lost']};
+var ORD=['new','talk','see','neg','won','lost'];
+var DB=null, CUR={co:'c1',view:'gate',stack:[]};
+function load(){ try{DB=JSON.parse(localStorage.getItem(K))}catch(e){DB=null} if(!DB||!DB.cos){DB=JSON.parse(JSON.stringify(SEED));save()} }
+function save(){ try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){} }
+function el(i){return document.getElementById(i)}
+function co(id){return DB.cos.filter(function(c){return c.id===id})[0]}
+function offsOf(id){return DB.offs.filter(function(o){return o.co===id})}
+function cliOf(id){return DB.cli.filter(function(k){return k.co===id})}
+function dealsOf(id){return DB.deals.filter(function(d){return d.co===id})}
+function chatOf(a,b){var c=DB.chats.filter(function(x){return x.co===a&&x.with===b})[0]; if(!c){c={co:a,with:b,msgs:[]};DB.chats.push(c);save()} return c}
+function now(){var d=new Date();var h=d.getHours()%12||12;var m=('0'+d.getMinutes()).slice(-2);return h+':'+m+(d.getHours()<12?' ص':' م')}
+function esc(s){return String(s).replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
+function go(v,push){
+  if(push!==false&&CUR.view!==v)CUR.stack.push({v:CUR.view,co:CUR.co});
+  CUR.view=v; ['gate','list','co','sheet','chat','admin'].forEach(function(x){el('v-'+x).classList.add('hidden')});
+  el('v-'+v).classList.remove('hidden');
+  var M={gate:['القسم الذهبي','خدمات حصرية لأصحاب الاستثمار'],list:['القسم الذهبي','شركات'],co:['كارت الشركة','القسم الذهبي — شركات'],sheet:['شيت العملاء','مراحل العملاء'],chat:['المحادثة','شات بين الشركات'],admin:['لوحة المالك','الشركات']};
+  el('hT').textContent=M[v][0]; el('hS').textContent=M[v][1];
+  el('hBack').style.visibility=(v==='gate')?'hidden':'visible';
+  el('bar').classList.toggle('hidden',v!=='chat');
+  if(v==='list')renderList(); if(v==='co')renderCo(); if(v==='sheet')renderSheet(); if(v==='chat')renderChat(); if(v==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+function back(){var p=CUR.stack.pop(); if(!p){return go('gate',false)} CUR.co=p.co; go(p.v,false)}
+function renderList(){
+  var offN=DB.offs.length, cliN=DB.cli.length, dN=DB.deals.length;
+  var val=DB.deals.filter(function(d){return d.st==='won'}).length;
+  el('v-list').innerHTML='<div class="card gold"><div class="between"><div class="kufi" style="font-size:13.5px;font-weight:900">📈 كارت الصفقات</div><span class="chip hot">ديسمبر</span></div>'
+   +'<div class="sts"><div><span>معروضات</span><b>'+offN+'</b></div><div><span>عملاء</span><b>'+cliN+'</b></div><div><span>صفقات</span><b>'+dN+'</b></div></div>'
+   +'<div class="mut" style="margin-top:9px">اتقفلت '+val+' صفقة — الباقي شغال</div></div>'
+   +DB.cos.map(function(c){
+      var d=dealsOf(c.id).length;
+      return '<div class="card" style="cursor:pointer" onclick="openCo(\''+c.id+'\')"><div class="row">'
+       +'<div class="logo">'+c.ini+'</div><div style="flex:1;min-width:0">'
+       +'<div class="coname" style="min-height:0">'+esc(c.name)+'</div>'
+       +'<div class="mut" style="margin-top:3px">'+esc(c.act)+'</div></div>'
+       +'<span class="st '+c.st+'">'+(c.st==='on'?'● نشطة':'● جديدة')+'</span></div>'
+       +'<div class="sts"><div><span>معروضات</span><b>'+offsOf(c.id).length+'</b></div><div><span>عملاء</span><b>'+cliOf(c.id).length+'</b></div><div><span>صفقات</span><b>'+d+'</b></div></div></div>';
+    }).join('')
+   +'<button class="btn ghost" onclick="CUR.co=\'c1\';go(\'admin\')">👑 لوحة المالك — الشركات</button>'
+   +'<div class="ftr">بيانات تجريبية — نسخة ستيدج<br>بتتحفظ على الجهاز ومبتضيعش بالريفريش</div>';
+}
+function openCo(id){CUR.co=id;go('co')}
+function renderCo(){
+  var c=co(CUR.co), o=offsOf(c.id), k=cliOf(c.id), d=dealsOf(c.id);
+  var others=DB.cos.filter(function(x){return x.id!==c.id});
+  el('v-co').innerHTML='<div class="card"><div class="row" style="align-items:flex-start">'
+   +'<div style="flex:1;min-width:0"><div class="coname" style="font-size:16px">'+esc(c.name)+'</div>'
+   +'<div class="mut" style="margin-top:4px">'+esc(c.act)+'</div>'
+   +'<div style="margin-top:8px"><span class="st '+c.st+'">'+(c.st==='on'?'● نشطة':'● جديدة')+'</span> <span class="mut" style="margin-right:6px">'+c.last+'</span></div></div>'
+   +'<div class="logo">'+c.ini+'</div></div>'
+   +'<div class="sts"><div><span>معروضات</span><b>'+o.length+'</b></div><div><span>عميل</span><b>'+k.length+'</b></div><div><span>صفقات</span><b>'+d.length+'</b></div></div>'
+   +'<div class="two"><button class="btn ghost" onclick="openSheet(\''+c.id+'\')">🗂️ شيت العملاء</button><button class="btn gold" onclick="openChat(\''+c.id+'\')">💬 افتح الشات</button></div>'
+   +'<div class="mut" style="margin-top:10px;line-height:1.9">📍 '+esc(c.addr)+' · <span dir="ltr">'+c.phone+'</span><br>🗓️ مسجّلة من '+c.since+'</div></div>'
+   +'<div class="between" style="margin:4px 2px 8px"><b class="kufi" style="font-size:13px">آخر عروض الشركة</b><span class="mut">'+o.length+' معروضات</span></div>'
+   +o.map(function(x){return '<div class="off" onclick="openPick(\''+c.id+'\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(x.t)+'</div><div class="s">'+esc(x.s)+'</div><div class="p">'+x.p+'</div></div></div>'}).join('')
+   +'<button class="btn ghost tiny" style="margin-top:10px" onclick="openPick(\''+c.id+'\')">كل معروضات الشركة ('+o.length+')</button>';
+}
+var SQ={q:'',st:'all',add:false,edit:null};
+function openSheet(id){CUR.co=id;SQ={q:'',st:'all',add:false,edit:null};go('sheet')}
+function renderSheet(){
+  var c=co(CUR.co), all=cliOf(c.id);
+  var cnt={}; all.forEach(function(k){cnt[k.st]=(cnt[k.st]||0)+1});
+  var rows=all.filter(function(k){
+    var okQ=!SQ.q||(k.n+' '+k.ph+' '+k.want).indexOf(SQ.q)>-1;
+    var okS=SQ.st==='all'||k.st===SQ.st; return okQ&&okS});
+  el('v-sheet').innerHTML='<div class="card"><div class="between"><div><div class="kufi" style="font-size:13.5px;font-weight:900">'+esc(c.name)+'</div><div class="mut" style="margin-top:3px">'+all.length+' عميل — كل عميل بمرحلة</div></div><div class="logo sm">'+c.ini+'</div></div>'
+   +'<input class="srch" style="margin-top:11px" placeholder="ابحث بالاسم أو الموبايل أو الاهتمام" value="'+esc(SQ.q)+'" oninput="SQ.q=this.value;renderSheetKeep()">'
+   +'<div class="chips" style="margin-top:10px"><span class="chip'+(SQ.st==='all'?' hot':'')+'" onclick="SQ.st=\'all\';renderSheet()">الكل '+all.length+'</span>'
+   +ORD.map(function(s){return '<span class="chip'+(SQ.st===s?' hot':'')+'" onclick="SQ.st=\''+s+'\';renderSheet()">'+ST[s][0]+' '+(cnt[s]||0)+'</span>'}).join('')+'</div></div>'
+   +'<div class="card" style="padding:11px 10px"><table class="tbl"><thead><tr><th>العميل</th><th>مهتم بإيه</th><th>ميزانية</th><th>المرحلة</th><th></th></tr></thead><tbody>'
+   +(rows.length?rows.map(function(k){
+      if(SQ.edit===k.id){return '<tr><td colspan="5">'
+        +'<input class="inp" value="'+esc(k.n)+'" oninput="upd(\''+k.id+'\',\'n\',this.value)" placeholder="الاسم">'
+        +'<input class="inp" dir="ltr" value="'+esc(k.ph)+'" oninput="upd(\''+k.id+'\',\'ph\',this.value)" placeholder="الموبايل">'
+        +'<input class="inp" value="'+esc(k.want)+'" oninput="upd(\''+k.id+'\',\'want\',this.value)" placeholder="مهتم بإيه">'
+        +'<input class="inp" value="'+esc(k.bud)+'" oninput="upd(\''+k.id+'\',\'bud\',this.value)" placeholder="الميزانية">'
+        +'<input class="inp" value="'+esc(k.note)+'" oninput="upd(\''+k.id+'\',\'note\',this.value)" placeholder="ملاحظات">'
+        +'<div class="two"><button class="btn ghost tiny" onclick="delClient(\''+k.id+'\')">🗑 حذف</button><button class="btn gold tiny" onclick="SQ.edit=null;renderSheet()">حفظ</button></div></td></tr>'}
+      return '<tr><td><div style="font-weight:900;font-size:12px">'+esc(k.n)+'</div><div class="mut" dir="ltr" style="font-size:10px">'+esc(k.ph)+'</div></td>'
+        +'<td>'+esc(k.want)+'<div class="mut" style="font-size:10px;margin-top:2px">'+esc(k.note)+'</div></td>'
+        +'<td style="white-space:nowrap;color:var(--gold2);font-weight:900">'+esc(k.bud)+'</td>'
+        +'<td><span class="pill '+ST[k.st][1]+'" onclick="cycle(\''+k.id+'\')">'+ST[k.st][0]+'</span><div class="mut" style="font-size:9.5px;margin-top:3px">'+esc(k.rem||'—')+'</div></td>'
+        +'<td><button class="ico ghost" style="width:28px;height:28px;border-radius:9px;font-size:12px" onclick="SQ.edit=\''+k.id+'\';renderSheet()">✎</button></td></tr>'
+    }).join(''):'<tr><td colspan="5" class="mut" style="text-align:center;padding:16px">مفيش عملاء بالفلتر ده</td></tr>')
+   +'</tbody></table>'
+   +'<div class="mut" style="margin-top:10px">دوس على المرحلة عشان تتغير (جديد ← اتكلمنا ← معاينة ← تفاوض ← تم البيع ← مرفوض) وبتتحفظ على طول.</div>'
+   +'<button class="btn gold" style="margin-top:10px" onclick="SQ.add=!SQ.add;renderSheet()">'+(SQ.add?'إلغاء':'+ عميل جديد')+'</button>'
+   +(SQ.add?'<input id="nn" class="inp" placeholder="اسم العميل"><input id="np" class="inp" dir="ltr" placeholder="الموبايل"><input id="nw" class="inp" placeholder="مهتم بإيه"><input id="nb" class="inp" placeholder="الميزانية"><input id="no" class="inp" placeholder="ملاحظات"><button class="btn gold" style="margin-top:9px" onclick="addClient()">حفظ العميل</button>':'')
+   +'</div>';
+}
+function renderSheetKeep(){var v=document.activeElement&&document.activeElement.value;renderSheet();var s=el('v-sheet').querySelector('.srch');if(s){s.value=SQ.q;s.focus()}}
+function upd(id,f,v){var k=DB.cli.filter(function(x){return x.id===id})[0];if(k){k[f]=v;save()}}
+function cycle(id){var k=DB.cli.filter(function(x){return x.id===id})[0];if(!k)return;k.st=ORD[(ORD.indexOf(k.st)+1)%ORD.length];save();renderSheet()}
+function delClient(id){if(!confirm('تحذف العميل ده؟'))return;DB.cli=DB.cli.filter(function(x){return x.id!==id});save();SQ.edit=null;renderSheet()}
+function addClient(){
+  var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
+  DB.cli.push({id:'k'+Date.now(),co:CUR.co,n:n,ph:el('np').value.trim(),want:el('nw').value.trim(),bud:el('nb').value.trim(),st:'new',note:el('no').value.trim(),rem:'—'});
+  save();SQ.add=false;renderSheet();
+}
+var CH={with:null};
+function openChat(id){CUR.co=id;var others=DB.cos.filter(function(x){return x.id!==id});CH.with=(CH.with&&others.filter(function(x){return x.id===CH.with})[0])?CH.with:others[0].id;go('chat')}
+function renderChat(){
+  var me=co(CUR.co), you=co(CH.with), ch=chatOf(CUR.co,CH.with);
+  el('v-chat').innerHTML='<div class="card" style="padding:11px"><div class="between"><div class="row"><div class="logo sm">'+you.ini+'</div><div><div class="kufi" style="font-weight:900;font-size:13px">'+esc(you.name)+'</div><div class="mut" style="font-size:10px">'+esc(you.act)+' · <span class="st on" style="padding:1px 6px">نشطة</span></div></div></div>'
+   +'<button class="ico ghost" style="width:34px;height:34px;border-radius:10px" onclick="openPick(\''+CUR.co+'\')">📤</button></div></div>'
+   +'<div style="padding:0 2px 12px">'+ch.msgs.map(function(m){
+      if(m.w==='sys')return '<div class="sysline">'+esc(m.t)+'</div>';
+      var inner=esc(m.t);
+      if(m.share){var o=DB.offs.filter(function(x){return x.id===m.share})[0];
+        if(o)inner='<div class="ocard"><div class="im"><span class="tg">'+o.tag+'</span>صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div><div class="act"><button class="btn ghost tiny" onclick="alert(\'يفتح تفاصيل العرض\')">افتح</button><button class="btn gold tiny" onclick="convert(\''+o.id+'\')">↩ حوّل لعميل</button></div></div></div>';}
+      return '<div class="bub '+(m.w==='in'?'b-in':'b-out')+'">'+inner+'<span class="tm">'+esc(m.tm||'')+'</span></div>';
+    }).join('')+'</div>';
+}
+function sendMsg(){
+  var i=el('msgIn'), v=i.value.trim(); if(!v)return;
+  var ch=chatOf(CUR.co,CH.with); ch.msgs.push({w:'out',t:v,tm:now()}); i.value=''; save(); renderChat();
+  setTimeout(function(){ch.msgs.push({w:'in',t:'تمام، وصلني.',tm:now()});save();if(CUR.view==='chat')renderChat()},900);
+}
+function openPick(id){
+  var list=offsOf(id);
+  el('pick').classList.remove('hidden');
+  el('pick').innerHTML='<div class="in"><div class="between" style="margin-bottom:10px"><b class="kufi" style="font-size:14px">اختار عرض تشاركه</b><button class="ico ghost" onclick="el(\'pick\').classList.add(\'hidden\')">✕</button></div>'
+   +list.map(function(o){return '<div class="off" onclick="share(\''+o.id+'\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div></div></div>'}).join('')
+   +'<div class="mut" style="margin-top:10px;text-align:center">دوس على العرض ينزل في المحادثة</div></div>';
+}
+function share(oid){
+  var ch=chatOf(CUR.co,CH.with); ch.msgs.push({w:'out',t:'العرض ده ممكن يهمك:',share:oid,tm:now()});
+  save(); el('pick').classList.add('hidden'); go('chat',false);
+}
+function convert(oid){
+  var o=DB.offs.filter(function(x){return x.id===oid})[0]; var me=co(CUR.co), you=co(CH.with);
+  var ch=chatOf(CUR.co,CH.with);
+  DB.cli.push({id:'k'+Date.now(),co:CUR.co,n:'عميل من '+you.name,ph:'—',want:o.t,bud:o.p,st:'new',note:'اتحول من محادثة '+you.name,rem:'متابعة بكرة'});
+  DB.deals.push({id:'d'+Date.now(),co:CUR.co,client:'عميل من '+you.name,val:o.p,st:'new',when:'١٦ ديسمبر'});
+  ch.msgs.push({w:'sys',t:'✓ اتسجلت صفقة — العميل في شيت '+me.name});
+  ch.msgs.push({w:'in',t:'تمام، هكلّم العميل وأرد عليك.',tm:now()});
+  save(); go('chat',false);
+}
+function renderAdmin(){
+  var offN=DB.offs.length,cliN=DB.cli.length,dN=DB.deals.length;
+  el('v-admin').innerHTML='<div class="card gold"><div class="kufi" style="font-size:13.5px;font-weight:900">👑 لوحة المالك — الشركات</div>'
+   +'<div class="sts"><div><span>شركات</span><b>'+DB.cos.length+'</b></div><div><span>عملاء</span><b>'+cliN+'</b></div><div><span>صفقات</span><b>'+dN+'</b></div></div>'
+   +'<div class="mut" style="margin-top:9px">الإدارة بتشوف الأرقام والنشاط — مش أسماء العملاء ولا محادثاتهم.</div></div>'
+   +DB.cos.map(function(c){return '<div class="card" style="padding:11px"><div class="row"><div class="logo sm">'+c.ini+'</div><div style="flex:1;min-width:0"><div style="font-weight:900;font-size:12.5px">'+esc(c.name)+'</div>'
+     +'<div class="mut" style="font-size:10px;margin-top:2px">'+offsOf(c.id).length+' معروض · '+cliOf(c.id).length+' عميل · '+dealsOf(c.id).length+' صفقة · '+c.last+'</div></div>'
+     +'<button class="btn ghost tiny" style="width:auto;padding:6px 9px" onclick="toggleCo(\''+c.id+'\')">'+(c.st==='on'?'إيقاف':'تفعيل')+'</button></div></div>'}).join('')
+   +'<div class="card"><div class="kufi" style="font-size:13px;font-weight:900;margin-bottom:6px">الصفقات</div>'
+   +'<table class="tbl"><tbody>'+DB.deals.map(function(d){return '<tr><td><div style="font-weight:900;font-size:11.5px">'+esc(d.client)+'</div><div class="mut" style="font-size:10px">'+esc(co(d.co).name)+'</div></td><td style="color:var(--gold2);font-weight:900;white-space:nowrap">'+d.val+'</td><td><span class="pill '+ST[d.st][1]+'">'+ST[d.st][0]+'</span><div class="mut" style="font-size:9.5px;margin-top:3px">'+d.when+'</div></td></tr>'}).join('')+'</tbody></table></div>';
+}
+function toggleCo(id){var c=co(id);c.st=(c.st==='on')?'new':'on';save();renderAdmin()}
+load(); go('gate',false);

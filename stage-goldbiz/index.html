@@ -1,273 +1,128 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>القسم الذهبي — شركات (نسخة تجريبية)</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>القسم الذهبي — شركات (ستيدج)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;900&family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b1626;--navy2:#122340;--gold:#e8c658;--gold2:#d8ab3f;--line:#22314a;--muted:#93a7c2}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#16294a,#070d18 60%);font-family:Cairo,system-ui,sans-serif;color:#fff;min-height:100vh}
-.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.title{font-weight:900;color:var(--gold);font-size:19px;display:flex;align-items:center;gap:7px}
-.back{background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer}
-.card{background:linear-gradient(165deg,#122340,#0b1626);border:1px solid #c9a24a55;border-radius:18px;padding:16px;margin-bottom:12px}
-.gate{display:grid;gap:12px;grid-template-columns:1fr}
-.gatecard{background:linear-gradient(165deg,#16294a,#0b1626);border:1.5px solid #c9a24a66;border-radius:20px;padding:20px 16px;text-align:center;cursor:pointer;position:relative;overflow:hidden}
-.gatecard:active{transform:scale(.99)}
-.gatecard .ic{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a66}
-.gatecard h3{margin:0;font-size:17px;font-weight:900}
-.gatecard p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
-.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800}
-.b-on{background:#12301f;color:#6ee7a8;border:1px solid #1f5c3a}
-.b-new{background:#3a2a10;color:#f0c46a;border:1px solid #6b5220}
-.logo{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#20180a;background:linear-gradient(160deg,#f0cd6d,#d8ab3f);flex:0 0 auto}
-.row{display:flex;align-items:center;gap:11px}
-.meta{display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
-.meta b{color:#fff;font-weight:900}
-.goldbtn{width:100%;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:11px;font:900 14px Cairo,sans-serif;cursor:pointer}
-.small{font-size:11px;color:#7c8ba1}
-.offer{display:flex;gap:10px;background:#0e1b2e;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;align-items:flex-start}
-.offer .body{flex:1 1 auto;min-width:0;word-break:break-word;overflow-wrap:anywhere}
-.offer .price{font-size:12px;color:#e8c658;font-weight:900;margin-top:4px;white-space:normal;line-height:1.5}
-.offer img,.offer .ph{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:linear-gradient(140deg,#22314a,#0e1b2e);display:flex;align-items:center;justify-content:center;color:#6b7f99;font-size:11px}
-.hidden{display:none}
-.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
-.s-new{background:#14243f;color:#7ea8f5;border:1px solid #2b4a80}
-.s-talk{background:#241a3f;color:#b79bf5;border:1px solid #4a3a80}
-.s-see{background:#0f2c33;color:#6ed9e0;border:1px solid #1f5c66}
-.s-neg{background:#3a2a10;color:#f0c46a;border:1px solid #6b5220}
-.s-won{background:#12301f;color:#6ee7a8;border:1px solid #1f5c3a}
-.s-lost{background:#3a1418;color:#f28b93;border:1px solid #6b2530}
+:root{--bg:#05070f;--card:#0b1020;--card2:#0e1424;--line:#1e2536;--line2:#2a3145;--gold:#d79f14;--gold2:#f2c95c;--txt:#e6ebf5;--mut:#a8b0c4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans Arabic',system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#0c1224 0%,#05070f 60%)}
+.app{max-width:480px;margin:0 auto;padding:12px 14px 90px;min-height:100vh}
+h1,h2,h3,.kufi{font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.hdr .ttl{flex:1;text-align:center}
+.hdr .ttl b{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:17px;font-weight:900;line-height:1.3}
+.hdr .ttl span{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.ico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;flex:0 0 auto}
+.ico.ghost{background:transparent;border:1px solid var(--line2);color:var(--txt);cursor:pointer}
+.card{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card.gold{border-color:#6b5220;box-shadow:0 0 0 1px #d79f1422 inset}
+.gate{display:grid;gap:12px}
+.gcard{background:linear-gradient(170deg,#0e1424,#0a0f1c);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;display:flex;flex-direction:column;min-height:150px}
+.gcard.hot{border:1px solid #c9a24a88}
+.gcard:active{transform:scale(.995)}
+.gtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.gname{font-family:'Noto Kufi Arabic',sans-serif;font-size:20px;font-weight:900;display:flex;align-items:center;gap:7px}
+.gdesc{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:6px;max-width:76%}
+.chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:10px;padding:6px 11px;font-size:11px;font-weight:700;color:#cdd5e4;background:#0b1020}
+.chip.hot{border-color:#7a5f22;color:var(--gold2)}
+.genter{margin-top:auto;padding-top:12px;font-size:12px;font-weight:900;color:var(--gold2);display:flex;align-items:center;gap:6px}
+.vip{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;border-radius:8px;padding:2px 8px;font-size:10px;font-weight:900;font-family:'Noto Kufi Arabic',sans-serif}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;font-weight:900;font-size:20px;flex:0 0 auto}
+.logo.sm{width:40px;height:40px;border-radius:12px;font-size:15px}
+.coname{font-family:'Noto Kufi Arabic',sans-serif;font-weight:900;font-size:15.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+.mut{font-size:11px;color:var(--mut)}
+.st{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.st.on{background:#0f2a1c;border:1px solid #1f5c3a;color:#6ee7a8}
+.st.new{background:#2a2410;border:1px solid #6b5220;color:#f0c46a}
+.sts{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.sts div{text-align:center;border-left:1px solid var(--line)}
+.sts div:last-child{border-left:0}
+.sts span{display:block;font-size:10.5px;color:var(--mut);margin-bottom:4px}
+.sts b{display:block;font-size:14px;font-weight:900}
+.btn{width:100%;border:0;border-radius:13px;padding:12px;font:900 13.5px 'Noto Kufi Arabic',sans-serif;cursor:pointer}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;box-shadow:0 6px 18px #d79f1433}
+.btn.ghost{background:#0e1424;border:1px solid var(--line2);color:var(--txt)}
+.btn.tiny{padding:8px;font-size:11.5px;border-radius:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.off{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;margin-top:8px;align-items:flex-start}
+.off .ph{width:74px;height:64px;border-radius:11px;flex:0 0 auto;background:linear-gradient(150deg,#22314a,#101828);display:flex;align-items:center;justify-content:center;color:#5d6d85;font-size:10px}
+.off .bd{flex:1;min-width:0}
+.off .t{font-weight:900;font-size:12.5px;line-height:1.5}
+.off .s{font-size:10.5px;color:var(--mut);margin-top:3px}
+.off .p{font-size:12.5px;font-weight:900;color:var(--gold2);margin-top:5px}
+.hidden{display:none!important}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#070b14ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:9px 14px 12px}
+.bar .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:9px}
+.bar .fld{flex:1;background:#0e1424;border:1px solid var(--line2);border-radius:14px;padding:11px 13px;color:var(--txt);font:400 12.5px 'Noto Sans Arabic',sans-serif;outline:none}
+.bar .snd{width:44px;height:44px;border-radius:14px;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;font-size:16px;cursor:pointer}
+.bub{max-width:84%;padding:9px 12px;border-radius:15px;font-size:12.5px;line-height:1.75;margin-top:9px}
+.bub .tm{display:block;font-size:9.5px;color:#7b869c;margin-top:5px}
+.b-in{background:#121a2b;border:1px solid var(--line2);border-top-right-radius:5px;margin-right:auto}
+.b-out{background:linear-gradient(165deg,#3a2c0e,#241c09);border:1px solid #6b5220;border-top-left-radius:5px;margin-left:auto}
+.sysline{display:flex;align-items:center;gap:8px;margin:14px 0;color:var(--gold2);font-size:10.5px;font-weight:900}
+.sysline:before,.sysline:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d79f1400,#d79f14,#d79f1400)}
+.ocard{background:#0d1425;border:1px solid #a67c1c;border-radius:14px;overflow:hidden;margin-top:7px}
+.ocard .im{height:104px;background:linear-gradient(150deg,#22314a,#0e1424);display:flex;align-items:center;justify-content:center;color:#5d6d85;font-size:11px;position:relative}
+.ocard .im .tg{position:absolute;top:7px;right:7px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;border-radius:7px;padding:2px 7px;font-size:9.5px;font-weight:900}
+.ocard .bd{padding:9px}
+.ocard .t{font-weight:900;font-size:12.5px}
+.ocard .s{font-size:10.5px;color:var(--mut);margin-top:3px}
+.ocard .p{font-size:13px;font-weight:900;color:var(--gold2);margin-top:5px}
+.ocard .act{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
 .tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-.tbl th{color:#93a7c2;font-weight:800;text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-size:10.5px;white-space:nowrap}
-.tbl td{padding:8px 4px;border-bottom:1px solid #16243a;vertical-align:middle}
-.bubble{max-width:82%;padding:8px 11px;border-radius:14px;font-size:12.5px;line-height:1.7;margin-top:8px}
-.bub-in{background:#16243a;border:1px solid #22314a;border-top-right-radius:4px;margin-right:auto}
-.bub-out{background:linear-gradient(160deg,#3a2f12,#2a2210);border:1px solid #6b5220;border-top-left-radius:4px;margin-left:auto}
-.bub-sys{background:#0f1e14;border:1px dashed #2b6b45;color:#8fe0b0;font-size:11px;text-align:center;margin:8px auto;border-radius:10px;max-width:100%}
-.sharecard{background:#0e1b2e;border:1px solid #6b5220;border-radius:12px;padding:9px;margin-top:6px;font-size:11.5px}
-.mini{background:#122340;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:8px 10px;font:900 12px Cairo,sans-serif;cursor:pointer}
-.act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.act button{flex:1 1 0;min-width:110px}
-.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat div{background:#0e1b2e;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
-.stat b{display:block;font-size:15px;color:#e8c658;font-weight:900}
-.stat span{font-size:10px;color:#93a7c2}
-.tag{background:#122340;border:1px solid #2a3b55;color:#c9d6e6;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800}
+.tbl th{color:var(--mut);font-weight:900;text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-size:10px;white-space:nowrap}
+.tbl td{padding:9px 4px;border-bottom:1px solid #141b2b;vertical-align:top}
+.pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}
+.p-new{background:#101c33;border:1px solid #2b4a80;color:#7ea8f5}
+.p-talk{background:#1b1433;border:1px solid #4a3a80;color:#b79bf5}
+.p-see{background:#0d2530;border:1px solid #1f5c66;color:#6ed9e0}
+.p-neg{background:#2a2410;border:1px solid #6b5220;color:#f0c46a}
+.p-won{background:#0f2a1c;border:1px solid #1f5c3a;color:#6ee7a8}
+.p-lost{background:#2c1216;border:1px solid #6b2530;color:#f28b93}
+.inp{width:100%;background:#0b1020;border:1px solid var(--line2);border-radius:11px;padding:10px;color:var(--txt);font:400 12px 'Noto Sans Arabic',sans-serif;outline:none;margin-top:7px}
+.lbl{font-size:10.5px;color:var(--mut);margin-top:9px;display:block}
+.ftr{text-align:center;font-size:10px;color:#6b7689;line-height:1.8;margin:18px 0 6px}
+.pick{position:fixed;inset:0;background:#03060cee;z-index:60;padding:16px;overflow:auto}
+.pick .in{max-width:480px;margin:0 auto}
+.srch{width:100%;background:#0e1424;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--txt);font:400 12px 'Noto Sans Arabic',sans-serif;outline:none}
 </style></head><body>
-<div class="wrap">
-  <div class="head">
-    <div class="title">👑 <span id="hTitle">الخدمات الذهبية</span></div>
-    <button class="back" id="hBack" onclick="go('gate')" style="display:none">رجوع</button>
+<div class="app">
+  <div class="hdr">
+    <button class="ico ghost" id="hBack" onclick="back()" style="visibility:hidden">‹</button>
+    <div class="ttl"><b id="hT">القسم الذهبي</b><span id="hS">خدمات حصرية لأصحاب الاستثمار</span></div>
+    <div class="ico">👑</div>
   </div>
 
-  <!-- ١) البوابة -->
   <div id="v-gate">
-    <div class="small" style="text-align:center;margin-bottom:12px">اختار نوع حسابك</div>
     <div class="gate">
-      <div class="gatecard" onclick="alert('ده القسم اللي اتبنى بالفعل — الأفراد')">
-        <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div>
-        <h3>القسم الذهبي — أفراد</h3>
-        <p>بروفايلك، أسهمي، عروضي، الدردشة الذهبية</p>
+      <div class="gcard" onclick="alert('قسم الأفراد متبني بالفعل وموجود لايف')">
+        <div class="gtop"><div><div class="gname">أفراد</div><div class="gdesc">مشتركين ومستثمرين — عروضك ومحادثاتك</div></div><div class="ico">👤</div></div>
+        <div class="chips"><span class="chip">العروض</span><span class="chip">المحادثات</span><span class="chip">حسابي</span></div>
+        <div class="genter">‹ دخول</div>
       </div>
-      <div class="gatecard" onclick="go('list')">
-        <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/></svg></div>
-        <h3>القسم الذهبي — شركات</h3>
-        <p>شيت عملاء · شات شركات · عروض</p>
+      <div class="gcard hot" onclick="go('list')">
+        <div class="gtop"><div><div class="gname">شركات <span class="vip">مميّز</span></div><div class="gdesc">شيت عملاء · شات بين الشركات · مشاركة عروض</div></div><div class="ico">🏢</div></div>
+        <div class="chips"><span class="chip hot">العملاء</span><span class="chip hot">المحادثات</span><span class="chip hot">العروض</span></div>
+        <div class="genter">‹ دخول</div>
       </div>
     </div>
+    <div class="mut" style="text-align:center;margin:16px 4px">الشركات بتشوف عروض بعض، تشاركها، وتتابع عملاءها من مكان واحد</div>
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px"><div class="row" style="gap:8px"><span style="color:var(--gold2)">🛡️</span><b style="font-family:'Noto Kufi Arabic',sans-serif;font-size:12.5px;color:var(--gold2)">الخدمات الذهبية</b></div><span class="mut">مشتركين بس</span></div>
+    <div class="ftr">بوابة سوهاج العقارية — إدارة أ / محمد علي أبو الحمد<br><span dir="ltr">01112303616</span></div>
   </div>
 
-  <!-- ٢) قايمة الشركات -->
-  <div id="v-list" class="hidden">
-    <div class="card" style="margin-bottom:12px">
-      <div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:13.5px">📈 كارت الصفقات</div><span class="tag">ديسمبر</span></div>
-      <div class="stat"><div><b>٧</b><span>صفقات مفتوحة</span></div><div><b>١٨٫٤ م</b><span>قيمة الصفقات</span></div><div><b>٣</b><span>تم البيع</span></div></div>
-    </div>
-    <div class="small" style="margin-bottom:10px">٤ شركات مسجّلة — بيانات تجريبية</div>
-    <div id="coList"></div>
-    <button class="mini" style="width:100%;margin-top:10px" onclick="openAdmin()">👑 لوحة المالك — الشركات</button>
-  </div>
-
-  <!-- ٣) بروفايل الشركة -->
+  <div id="v-list" class="hidden"></div>
   <div id="v-co" class="hidden"></div>
-
-  <!-- ٤) شيت العملاء -->
   <div id="v-sheet" class="hidden"></div>
-
-  <!-- ٥) شات بين الشركات -->
   <div id="v-chat" class="hidden"></div>
-
-  <!-- ٧) لوحة المالك للشركات -->
   <div id="v-admin" class="hidden"></div>
 </div>
-
-<script>
-var COS = [
-  {id:'c1', name:'النخيل للعقارات', act:'أراضي وكمبوندات', initial:'ن', status:'on', offers:12, clients:34, last:'منذ ساعتين', phone:'0100 111 2233', addr:'سوهاج الجديدة — مجاورة ٢٨', since:'٢٠٢٤'},
-  {id:'c2', name:'بيت الشرق للتسويق', act:'وحدات سكنية', initial:'ب', status:'on', offers:8, clients:21, last:'منذ ٥ دقايق', phone:'0100 222 3344', addr:'زين مول — الدور الثاني', since:'٢٠٢٥'},
-  {id:'c3', name:'أبناء الصعيد', act:'مولات ومحلات', initial:'أ', status:'new', offers:3, clients:6, last:'أول نشاط النهاردة', phone:'0100 333 4455', addr:'شارع الجمهورية', since:'٢٠٢٦'},
-  {id:'c4', name:'دلتا للاستثمار', act:'مصانع ومخازن', initial:'د', status:'on', offers:5, clients:11, last:'منذ يوم', phone:'0100 444 5566', addr:'المنطقة الصناعية', since:'٢٠٢٥'}
-];
-var OFFERS = {
-  c1:[{t:'أرض ٥٠٠ م² — مجاورة ١١', p:'١٬٨٥٠٬٠٠٠ جنيه', tag:'أراضي'},
-      {t:'وحدة كمبوند كنان ١٢٥ م²', p:'٦٠٠٬٠٠٠ جنيه', tag:'كمبوندات'},
-      {t:'مول تجاري — زين مول', p:'١٢٬٠٠٠٬٠٠٠ جنيه', tag:'مولات'}],
-  c2:[{t:'شقة ١٢٥ م² — المستثمر الصغير', p:'٢٬٠٠٠٬٠٠٠ جنيه', tag:'وحدات'}],
-  c3:[{t:'محل متاجر ومتشطب — عائد شهري', p:'٢٬٥٠٠٬٠٠٠ جنيه', tag:'محلات'}],
-  c4:[{t:'مصنع ١٠٠٠ م² — المنطقة الصناعية', p:'٦٬٠٠٠٬٠٠٠ جنيه', tag:'مصانع'}]
-};
-function el(id){return document.getElementById(id)}
-function go(v){
-  ['v-gate','v-list','v-co','v-sheet','v-chat','v-admin'].forEach(function(x){ el(x).classList.add('hidden'); });
-  el('v-'+v).classList.remove('hidden');
-  el('hBack').style.display = (v==='gate')?'none':'';
-  var T={gate:'الخدمات الذهبية',list:'القسم الذهبي — شركات',co:'بروفايل الشركة',sheet:'شيت العملاء',chat:'محادثة',admin:'لوحة المالك — الشركات'};
-  el('hTitle').textContent = T[v]||'الخدمات الذهبية';
-  window.scrollTo(0,0);
-}
-function renderList(){
-  el('coList').innerHTML = COS.map(function(c){
-    return '<div class="card" onclick="openCo(\''+c.id+'\')">'
-      + '<div class="row"><div class="logo">'+c.initial+'</div>'
-      + '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:900;font-size:14.5px">'+c.name+'</div><span class="badge '+(c.status==='on'?'b-on':'b-new')+'">'+(c.status==='on'?'نشِطة':'جديدة')+'</span></div>'
-      + '<div class="small" style="margin-top:3px">'+c.act+'</div></div></div>'
-      + '<div class="meta"><span>معروضات <b>'+c.offers+'</b></span><span>عملاء <b>'+c.clients+'</b></span><span>آخر نشاط <b>'+c.last+'</b></span></div>'
-      + '</div>';
-  }).join('');
-}
-function openCo(id){
-  var c = COS.filter(function(x){return x.id===id})[0];
-  var offs = OFFERS[id]||[];
-  el('v-co').innerHTML = '<div class="card">'
-    + '<div class="row"><div class="logo" style="width:64px;height:64px;font-size:22px;border-radius:18px">'+c.initial+'</div>'
-    + '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:17px">'+c.name+'</div><div class="small" style="margin-top:3px">'+c.act+'</div>'
-    + '<div style="margin-top:5px"><span class="badge '+(c.status==='on'?'b-on':'b-new')+'">'+(c.status==='on'?'نشِطة':'جديدة')+'</span></div></div>'
-    + '<button class="back" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0" onclick="openChat(\''+c.id+'\')">💬 محادثة</button></div>'
-    + '<div class="meta"><span>📍 <b>'+c.addr+'</b></span><span>📞 <b dir="ltr">'+c.phone+'</b></span><span>🗓️ مسجّلة من <b>'+c.since+'</b></span></div>'
-    + '</div>'
-    + '<div class="card"><div style="font-weight:900;font-size:13.5px;margin-bottom:8px">معروضاتها ('+offs.length+')</div>'
-    + offs.map(function(o){ return '<div class="offer"><div class="ph">صورة</div><div class="body"><div style="font-weight:900;font-size:12.5px;line-height:1.5">'+o.t+'</div><div class="price">'+o.p+'</div><div style="margin-top:4px"><span class="tag">'+o.tag+'</span></div></div></div>'; }).join('')
-    + '</div>'
-    + '<div class="card"><div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:13.5px">شيت العملاء</div><span class="tag">'+c.clients+' عميل</span></div>'
-    + '<div class="small" style="margin-top:8px">اسم / موبايل / مهتم بإيه / ميزانية / المرحلة / ملاحظات / تذكير.</div>'
-    + '<button class="goldbtn" style="margin-top:10px" onclick="openSheet(\''+c.id+'\')">افتح شيت العملاء</button></div>';
-  go('co');
-}
-/* ===== ٤) شيت العملاء ===== */
-var STAGES = {new:['جديد','s-new'],talk:['اتكلمنا','s-talk'],see:['معاينة','s-see'],neg:['تفاوض','s-neg'],won:['تم البيع','s-won'],lost:['مرفوض','s-lost']};
-var CLIENTS = {
-  c1:[
-    {n:'أحمد سيد',ph:'0100 555 1122',want:'أرض ٥٠٠ م²',bud:'١٫٩ م',st:'neg',note:'عايز تقسيط ٦ شهور',rem:'تذكير بكرة'},
-    {n:'منى عبد الله',ph:'0100 555 2233',want:'وحدة كنان ١٢٥ م²',bud:'٦٠٠ ألف',st:'see',note:'معاينة يوم الخميس',rem:'الخميس ٤ عصراً'},
-    {n:'محمود فتحي',ph:'0100 555 3344',want:'محل في زين مول',bud:'١٢ م',st:'talk',note:'سأل عن العائد',rem:'—'},
-    {n:'سارة إبراهيم',ph:'0100 555 4455',want:'أرض مجاورة ١١',bud:'١٫٨ م',st:'new',note:'من فيسبوك',rem:'اتصال النهاردة'},
-    {n:'خالد رمضان',ph:'0100 555 5566',want:'وحدة كنان',bud:'٦٥٠ ألف',st:'won',note:'دفع مقدم ٥٠ ألف',rem:'—'},
-    {n:'ياسمين حسن',ph:'0100 555 6677',want:'مول تجاري',bud:'١٠ م',st:'lost',note:'اختارت شركة تانية',rem:'—'}
-  ],
-  c2:[
-    {n:'عمرو زكي',ph:'0100 666 1122',want:'شقة المستثمر الصغير',bud:'٢ م',st:'talk',note:'محتاج تفاصيل التقسيط',rem:'بكرة'},
-    {n:'هالة سمير',ph:'0100 666 2233',want:'شقة ١٢٥ م²',bud:'٢ م',st:'new',note:'من واتساب',rem:'—'}
-  ],
-  c3:[{n:'طارق منير',ph:'0100 777 1122',want:'محل متاجر',bud:'٢٫٥ م',st:'see',note:'عايز يشوف العائد',rem:'السبت'}],
-  c4:[{n:'شركة النور',ph:'0100 888 1122',want:'مصنع ١٠٠٠ م²',bud:'٦ م',st:'neg',note:'مفاوضة على السعر',rem:'الاتنين'}]
-};
-function openSheet(id){
-  var c = COS.filter(function(x){return x.id===id})[0];
-  var rows = CLIENTS[id]||[];
-  var counts = {};
-  rows.forEach(function(r){ counts[r.st]= (counts[r.st]||0)+1; });
-  var chips = Object.keys(STAGES).map(function(k){
-    return '<span class="chip '+STAGES[k][1]+'" style="margin:0 0 6px 6px">'+STAGES[k][0]+' '+(counts[k]||0)+'</span>';
-  }).join('');
-  el('v-sheet').innerHTML = '<div class="card"><div style="font-weight:900;font-size:14px">'+c.name+' — شيت العملاء</div>'
-    + '<div class="small" style="margin-top:4px">'+rows.length+' عميل — كل عميل بمرحلة</div>'
-    + '<div style="margin-top:9px">'+chips+'</div></div>'
-    + '<div class="card" style="padding:12px 10px"><table class="tbl"><thead><tr><th>العميل</th><th>مهتم بإيه</th><th>ميزانية</th><th>المرحلة</th></tr></thead><tbody>'
-    + rows.map(function(r){
-        return '<tr><td><div style="font-weight:900;font-size:12px">'+r.n+'</div><div class="small" dir="ltr" style="font-size:10.5px">'+r.ph+'</div></td>'
-          + '<td>'+r.want+'<div class="small" style="font-size:10px;margin-top:2px">'+r.note+'</div></td>'
-          + '<td style="white-space:nowrap;color:#e8c658;font-weight:900">'+r.bud+'</td>'
-          + '<td><span class="chip '+STAGES[r.st][1]+'">'+STAGES[r.st][0]+'</span><div class="small" style="font-size:10px;margin-top:3px">'+r.rem+'</div></td></tr>';
-      }).join('')
-    + '</tbody></table>'
-    + '<div class="small" style="margin-top:10px">ضغط على أي عميل يفتح بطاقته: تعديل المرحلة، ملاحظات، تذكير، وتحويله لصفقة.</div>'
-    + '<button class="goldbtn" style="margin-top:10px" onclick="openChat(\''+c.id+'\')">💬 محادثة الشركة</button></div>';
-  go('sheet');
-}
-
-/* ===== ٥) الشات بين الشركات ===== */
-var CHATS = {
-  c1:[{w:'in',t:'مساء الخير، عرض أرض مجاورة ١١ لسه متاح؟'},
-      {w:'out',t:'متاح. ٥٠٠ م² بسعر ١٫٨٥ مليون.'},
-      {w:'in',t:'ممكن تفاصيل التقسيط؟'},
-      {w:'out',t:'٤٠٪ مقدم والباقي ٦ شهور.',share:{t:'أرض ٥٠٠ م² — مجاورة ١١',p:'١٬٨٥٠٬٠٠٠ جنيه',tag:'أراضي'}},
-      {w:'in',t:'تمام، هبعتلك عميل جاد بكرة.'}]
-};
-function openChat(id){
-  var c = COS.filter(function(x){return x.id===id})[0];
-  var other = (id==='c1')?COS[1]:COS[0];
-  renderChat(c, other, CHATS[id]||[{w:'in',t:'أهلاً، فيه عروض جديدة؟'}]);
-}
-function renderChat(c, other, msgs){
-  el('v-chat').innerHTML = '<div class="card" style="padding:12px">'
-    + '<div class="row" style="justify-content:space-between"><div class="row" style="gap:9px"><div class="logo" style="width:40px;height:40px;font-size:15px;border-radius:12px">'+other.initial+'</div>'
-    + '<div><div style="font-weight:900;font-size:13.5px">'+other.name+'</div><div class="small" style="font-size:10.5px">شركة مسجّلة — '+other.act+'</div></div></div>'
-    + '<span class="badge b-on">نشِطة</span></div>'
-    + '<div style="margin-top:12px">'
-    + msgs.map(function(m){
-        if(m.w==='sys') return '<div class="bub-sys">'+m.t+'</div>';
-        var dealBox = m.deal? '<div class="sharecard" style="border-color:#2b6b45;background:#0f1e14"><div style="font-weight:900;font-size:11.5px">🤝 صفقة مبدئية — '+m.deal.name+'</div><div style="margin-top:4px;color:#8fe0b0;font-weight:900">'+m.deal.val+'</div><div style="margin-top:4px"><span class="chip s-new">'+m.deal.stage+'</span> <span class="small" style="font-size:10px">'+m.deal.when+'</span></div></div>' : '';
-        var inner = m.t + dealBox + (m.share? '<div class="sharecard"><div style="font-weight:900;font-size:11.5px">'+m.share.t+'</div><div style="color:#e8c658;font-weight:900;margin-top:3px">'+m.share.p+'</div><div style="margin-top:4px"><span class="tag">'+m.share.tag+'</span></div></div>' : '');
-        return '<div class="bubble '+(m.w==='in'?'bub-in':'bub-out')+'">'+inner+'</div>';
-      }).join('')
-    + '</div>'
-    + '<div class="act"><button class="mini" onclick="shareOffer(\''+c.id+'\')">📤 شارك عرض</button>'
-    + '<button class="mini" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0" onclick="toClient(\''+c.id+'\')">➕ حوّل لعميل</button></div>'
-    + '<div class="small" style="margin-top:9px">«شارك عرض» يبعت كارت العرض في الشات. «حوّل لعميل» يضيفه في شيت العملاء بمرحلة «جديد».</div>'
-    + '</div>';
-  go('chat');
-  window.__chat = {c:c, other:other, msgs:msgs};
-}
-function shareOffer(id){
-  var o = (OFFERS[id]||[])[0];
-  window.__chat.msgs.push({w:'out',t:'العرض ده ممكن يهمك:',share:o});
-  renderChat(window.__chat.c, window.__chat.other, window.__chat.msgs);
-}
-function toClient(id){
-  var nm = (window.__chat.other.name||'').split(' ')[0];
-  window.__chat.msgs.push({w:'sys',t:'✅ اتحوّل لعميل — اتضاف في شيت العملاء بمرحلة «جديد»'});
-  window.__chat.msgs.push({w:'out',t:'تم تسجيل الصفقة ✅',deal:{name:'عميل من '+window.__chat.other.name, val:'قيمة مبدئية ١٬٨٥٠٬٠٠٠ جنيه', stage:'جديد', when:'١٦ ديسمبر'}});
-  renderChat(window.__chat.c, window.__chat.other, window.__chat.msgs);
-}
-
-/* ===== ٧) لوحة المالك — الشركات ===== */
-var AUDIT = [
-  {who:'النخيل للعقارات', what:'عدّلت سعر عرض «أرض مجاورة ١١»', when:'منذ ١٨ دقيقة'},
-  {who:'بيت الشرق للتسويق', what:'أضافت معروض جديد', when:'منذ ساعة'},
-  {who:'أبناء الصعيد', what:'سجّلت شركة جديدة', when:'النهاردة ١١ ص'},
-  {who:'دلتا للاستثمار', what:'حوّلت عميل لمرحلة «تم البيع»', when:'امبارح ٧ م'}
-];
-function openAdmin(){
-  var tot = COS.reduce(function(a,c){return a+c.offers},0);
-  var cl = COS.reduce(function(a,c){return a+c.clients},0);
-  el('v-admin').innerHTML = '<div class="card"><div style="font-weight:900;font-size:14px">👑 لوحة المالك — الشركات</div>'
-    + '<div class="stat"><div><b>'+COS.length+'</b><span>شركات</span></div><div><b>'+tot+'</b><span>معروض</span></div><div><b>'+cl+'</b><span>عميل</span></div></div>'
-    + '<div class="small" style="margin-top:9px">الإدارة بتشوف الأرقام والنشاط، مش أسماء العملاء ولا محادثاتهم.</div></div>'
-    + '<div class="card" style="padding:12px 10px">'
-    + COS.map(function(c){
-        return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #16243a">'
-          + '<div class="row" style="gap:9px"><div class="logo" style="width:36px;height:36px;font-size:14px;border-radius:11px">'+c.initial+'</div>'
-          + '<div><div style="font-weight:900;font-size:12.5px">'+c.name+'</div><div class="small" style="font-size:10px">'+c.offers+' معروض · '+c.clients+' عميل · '+c.last+'</div></div></div>'
-          + '<button class="mini" style="padding:6px 9px;font-size:11px">'+(c.status==='on'?'إيقاف':'تفعيل')+'</button></div>';
-      }).join('')
-    + '</div>'
-    + '<div class="card"><div style="font-weight:900;font-size:13px;margin-bottom:8px">مين عمل إيه</div>'
-    + AUDIT.map(function(a){ return '<div style="padding:7px 0;border-bottom:1px solid #16243a"><div style="font-size:11.5px"><b>'+a.who+'</b> — '+a.what+'</div><div class="small" style="font-size:10px;margin-top:2px">'+a.when+'</div></div>'; }).join('')
-    + '</div>';
-  go('admin');
-}
-renderList();
-</script>
+<div id="bar" class="bar hidden"><div class="in"><button class="snd" onclick="sendMsg()">➤</button><input id="msgIn" class="fld" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMsg()"></div></div>
+<div id="pick" class="pick hidden"></div>
+<script src="app.js"></script>
 </body></html>
