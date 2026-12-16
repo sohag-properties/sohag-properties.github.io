@@ -137,6 +137,7 @@ function cards(list){
 }
 function renderList(){var l=el('lst');if(l)l.innerHTML=cards(D.filter(function(k){return (CH==='all'||k.stage===CH)&&(!SQ||(k.name||'').indexOf(SQ)>-1||digits(k.phone).indexOf(digits(SQ))>-1)}))}
 function cur(){return D.filter(function(x){return x.id===CUR})[0]}
+function dtLocal(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d.getTime()))return '';function p(n){return ('0'+n).slice(-2)}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
 var EX={none:'لسه متنفذش',prog:'جاري التنفيذ',done:'اتنفذ',no:'مش عايز'};
 function exTxt(v){return EX[v]||EX.none}
 function vCard(){
@@ -154,7 +155,7 @@ function vCard(){
      +'<input id="ewa" class="inp" dir="ltr" value="'+esc(k.wa||'')+'" placeholder="رقم واتساب المراسلة (لو مختلف)">'
      +'<select id="eex" class="inp">'+Object.keys(EX).map(function(x){return '<option value="'+x+'"'+((k.exec_state||'none')===x?' selected':'')+'>حالة التنفيذ: '+EX[x]+'</option>'}).join('')+'</select>'
      +'<label class="fldrow" style="cursor:pointer;gap:8px"><span class="k">محتاج تذكير</span><span class="v"><input id="erm" type="checkbox" '+(k.remind?'checked':'')+' style="width:20px;height:20px;accent-color:#e8b64c"></span></label>'
-     +'<input id="erat" class="inp" type="datetime-local" value="'+esc(k.remind_at?new Date(k.remind_at-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):'')+'">'
+     +'<input id="erat" class="inp" type="datetime-local" value="'+esc(dtLocal(k.remind_at))+'"'>'
      +'<input id="ew" class="inp" value="'+esc(k.want||'')+'" placeholder="مطلوب"><input id="eb" class="inp" value="'+esc(k.budget||'')+'" placeholder="الميزانية">'
      +'<input id="es" class="inp" value="'+esc(k.serious||'')+'" placeholder="الجدية"><input id="eo" class="inp" value="'+esc(k.owner_name||'')+'" placeholder="المسؤول">'
      +'<input id="epj" class="inp" value="'+esc(k.project||'')+'" placeholder="المشروع / الوحدة">'
