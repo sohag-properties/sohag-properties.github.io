@@ -90,6 +90,31 @@ h1,h2,h3,.kufi{font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif}
 .pick{position:fixed;inset:0;background:#03060cee;z-index:60;padding:16px;overflow:auto}
 .pick .in{max-width:480px;margin:0 auto}
 .srch{width:100%;background:#0e1424;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--txt);font:400 12px 'Noto Sans Arabic',sans-serif;outline:none}
+
+.pc{background:#0d1425;border:1px solid #1e2536;border-radius:14px;overflow:hidden;margin-bottom:9px;cursor:pointer;box-shadow:0 2px 10px #00000055}
+.pc:active{background:#101a2e}
+.pc-hd{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:52px;background:#101a2e;border-bottom:1px solid #1e2536}
+.pc-av{flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#f2c95c,#d79f14);color:#1a1204;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+.pc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pc-n{font-size:15px;line-height:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-r{font-size:11.5px;line-height:15px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-go{flex:none;color:#5d6d85;font-size:18px;line-height:1}
+.pc-bd{padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.pc-row{display:flex;align-items:center;gap:8px;min-width:0}
+.pc-btn{flex:none;width:40px;height:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+.pc-btn.call{background:linear-gradient(180deg,#f2c95c,#d79f14);color:#1a1204}
+.pc-btn.wa{background:#0f2a1c;border:1px solid #1f5c3a;color:#6ee7a8}
+.pc-v{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-tel{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;text-align:left;unicode-bidi:isolate}
+.pc-st{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:700}
+.pc-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pc-k{margin-inline-start:auto;flex:none}
+.addbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#05070f 70%,#05070fdd);padding:6px 0 10px}
+.empty{text-align:center;padding:26px 16px;border:1px dashed #2a3145;border-radius:16px;background:#0a1020}
+.empty .ic2{font-size:34px;margin-bottom:8px}
+.fldrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #141b2b;font-size:12px}
+.fldrow .k{color:var(--mut);font-size:11px;font-weight:700}
+.fldrow .v{font-weight:900;text-align:left}
 </style></head><body>
 <div class="app">
   <div class="hdr">
@@ -119,10 +144,11 @@ h1,h2,h3,.kufi{font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif}
   <div id="v-list" class="hidden"></div>
   <div id="v-co" class="hidden"></div>
   <div id="v-sheet" class="hidden"></div>
+  <div id="v-client" class="hidden"></div>
   <div id="v-chat" class="hidden"></div>
   <div id="v-admin" class="hidden"></div>
 </div>
 <div id="bar" class="bar hidden"><div class="in"><button class="snd" onclick="sendMsg()">➤</button><input id="msgIn" class="fld" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMsg()"></div></div>
 <div id="pick" class="pick hidden"></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body></html>

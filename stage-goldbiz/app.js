@@ -49,13 +49,13 @@ function now(){var d=new Date();var h=d.getHours()%12||12;var m=('0'+d.getMinute
 function esc(s){return String(s).replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
 function go(v,push){
   if(push!==false&&CUR.view!==v)CUR.stack.push({v:CUR.view,co:CUR.co});
-  CUR.view=v; ['gate','list','co','sheet','chat','admin'].forEach(function(x){el('v-'+x).classList.add('hidden')});
+  CUR.view=v; ['gate','list','co','sheet','client','chat','admin'].forEach(function(x){el('v-'+x).classList.add('hidden')});
   el('v-'+v).classList.remove('hidden');
-  var M={gate:['القسم الذهبي','خدمات حصرية لأصحاب الاستثمار'],list:['القسم الذهبي','شركات'],co:['كارت الشركة','القسم الذهبي — شركات'],sheet:['شيت العملاء','مراحل العملاء'],chat:['المحادثة','شات بين الشركات'],admin:['لوحة المالك','الشركات']};
+  var M={gate:['القسم الذهبي','خدمات حصرية لأصحاب الاستثمار'],list:['القسم الذهبي','شركات'],co:['كارت الشركة','القسم الذهبي — شركات'],sheet:['شيت العملاء','مراحل العملاء'],client:['كارت العميل','بياناته ونشاطه'],chat:['المحادثة','شات بين الشركات'],admin:['لوحة المالك','الشركات']};
   el('hT').textContent=M[v][0]; el('hS').textContent=M[v][1];
   el('hBack').style.visibility=(v==='gate')?'hidden':'visible';
   el('bar').classList.toggle('hidden',v!=='chat');
-  if(v==='list')renderList(); if(v==='co')renderCo(); if(v==='sheet')renderSheet(); if(v==='chat')renderChat(); if(v==='admin')renderAdmin();
+  if(v==='list')renderList(); if(v==='co')renderCo(); if(v==='sheet')renderSheet(); if(v==='client')renderClient(); if(v==='chat')renderChat(); if(v==='admin')renderAdmin();
   window.scrollTo(0,0);
 }
 function back(){var p=CUR.stack.pop(); if(!p){return go('gate',false)} CUR.co=p.co; go(p.v,false)}
@@ -93,53 +93,92 @@ function renderCo(){
    +o.map(function(x){return '<div class="off" onclick="openPick(\''+c.id+'\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(x.t)+'</div><div class="s">'+esc(x.s)+'</div><div class="p">'+x.p+'</div></div></div>'}).join('')
    +'<button class="btn ghost tiny" style="margin-top:10px" onclick="openPick(\''+c.id+'\')">كل معروضات الشركة ('+o.length+')</button>';
 }
-var SQ={q:'',st:'all',add:false,edit:null};
-function openSheet(id){CUR.co=id;SQ={q:'',st:'all',add:false,edit:null};go('sheet')}
+var SQ={q:'',st:'all',add:false}, CLC=null, CED=false;
+function openSheet(id){CUR.co=id;SQ={q:'',st:'all',add:false};go('sheet')}
+function digits(ph){var d=String(ph||'').replace(/\D/g,'');if(!d)return '';return '20'+d.replace(/^0+/,'')}
+function ini(n){return (String(n||'').trim().charAt(0))||'؟'}
+function telLink(k){var t=digits(k.ph);return t?('<div class="pc-row"><a class="pc-btn call" href="tel:+'+t+'" onclick="event.stopPropagation()" aria-label="اتصال">📞</a>'
+  +'<a class="pc-btn wa" href="https://wa.me/'+t+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="واتساب">💬</a>'
+  +'<span class="pc-v pc-tel" dir="ltr">'+esc(k.ph)+'</span></div>'):'<div class="pc-row"><span class="pc-v" style="color:#6b7689">مفيش رقم مسجّل</span></div>'}
+function clientCard(k){
+  return '<div class="pc" onclick="openClient(\''+k.id+'\')">'
+   +'<div class="pc-hd"><span class="pc-av">'+esc(ini(k.n))+'</span>'
+   +'<span class="pc-t"><span class="pc-n">'+esc(k.n)+'</span><span class="pc-r">عميل · '+esc(k.want||'—')+'</span></span><span class="pc-go">‹</span></div>'
+   +'<div class="pc-bd">'+telLink(k)
+   +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'مفيش تواصل مسجّل')+'</span><span class="pc-k"><span class="pill '+ST[k.st][1]+'">'+ST[k.st][0]+'</span></span></div>'
+   +'</div></div>';
+}
 function renderSheet(){
   var c=co(CUR.co), all=cliOf(c.id);
   var cnt={}; all.forEach(function(k){cnt[k.st]=(cnt[k.st]||0)+1});
   var rows=all.filter(function(k){
-    var okQ=!SQ.q||(k.n+' '+k.ph+' '+k.want).indexOf(SQ.q)>-1;
+    var okQ=!SQ.q||(k.n+' '+k.ph+' '+k.want+' '+k.note).indexOf(SQ.q)>-1;
     var okS=SQ.st==='all'||k.st===SQ.st; return okQ&&okS});
-  el('v-sheet').innerHTML='<div class="card"><div class="between"><div><div class="kufi" style="font-size:13.5px;font-weight:900">'+esc(c.name)+'</div><div class="mut" style="margin-top:3px">'+all.length+' عميل — كل عميل بمرحلة</div></div><div class="logo sm">'+c.ini+'</div></div>'
-   +'<input class="srch" style="margin-top:11px" placeholder="ابحث بالاسم أو الموبايل أو الاهتمام" value="'+esc(SQ.q)+'" oninput="SQ.q=this.value;renderSheetKeep()">'
-   +'<div class="chips" style="margin-top:10px"><span class="chip'+(SQ.st==='all'?' hot':'')+'" onclick="SQ.st=\'all\';renderSheet()">الكل '+all.length+'</span>'
-   +ORD.map(function(s){return '<span class="chip'+(SQ.st===s?' hot':'')+'" onclick="SQ.st=\''+s+'\';renderSheet()">'+ST[s][0]+' '+(cnt[s]||0)+'</span>'}).join('')+'</div></div>'
-   +'<div class="card" style="padding:11px 10px"><table class="tbl"><thead><tr><th>العميل</th><th>الميزانية</th><th>المرحلة</th><th>آخر تواصل</th><th></th></tr></thead><tbody>'
-   +(rows.length?rows.map(function(k){
-      if(SQ.edit===k.id){return '<tr><td colspan="5">'
-        +'<input class="inp" value="'+esc(k.n)+'" oninput="upd(\''+k.id+'\',\'n\',this.value)" placeholder="الاسم">'
-        +'<input class="inp" dir="ltr" value="'+esc(k.ph)+'" oninput="upd(\''+k.id+'\',\'ph\',this.value)" placeholder="الموبايل">'
-        +'<input class="inp" value="'+esc(k.want)+'" oninput="upd(\''+k.id+'\',\'want\',this.value)" placeholder="مهتم بإيه">'
-        +'<input class="inp" value="'+esc(k.bud)+'" oninput="upd(\''+k.id+'\',\'bud\',this.value)" placeholder="الميزانية">'
-        +'<input class="inp" value="'+esc(k.lc||'')+'" oninput="upd(\''+k.id+'\',\'lc\',this.value)" placeholder="آخر تواصل (مثال: النهاردة ١٢ م)">'
-        +'<input class="inp" value="'+esc(k.note)+'" oninput="upd(\''+k.id+'\',\'note\',this.value)" placeholder="ملاحظات">'
-        +'<input class="inp" value="'+esc(k.rem)+'" oninput="upd(\''+k.id+'\',\'rem\',this.value)" placeholder="تذكير">'
-        +'<div class="two"><button class="btn ghost tiny" onclick="delClient(\''+k.id+'\')">🗑 حذف</button><button class="btn gold tiny" onclick="SQ.edit=null;renderSheet()">حفظ</button></div></td></tr>'}
-      return '<tr><td><div style="font-weight:900;font-size:12px">'+esc(k.n)+'</div>'
-        +'<div class="mut" dir="ltr" style="font-size:10px">'+esc(k.ph)+'</div>'
-        +'<div class="mut" style="font-size:10px;margin-top:2px">'+esc(k.want)+'</div>'
-        +'<div class="mut" style="font-size:9.5px;margin-top:2px">'+esc(k.note)+'</div></td>'
-        +'<td style="white-space:nowrap;color:var(--gold2);font-weight:900">'+esc(k.bud)+'</td>'
-        +'<td><span class="pill '+ST[k.st][1]+'" onclick="cycle(\''+k.id+'\')">'+ST[k.st][0]+'</span><div class="mut" style="font-size:9.5px;margin-top:3px">'+esc(k.rem||'—')+'</div></td>'
-        +'<td class="mut" style="font-size:10px;white-space:nowrap">'+esc(k.lc||'—')+'</td>'
-        +'<td><button class="ico ghost" style="width:28px;height:28px;border-radius:9px;font-size:12px" onclick="SQ.edit=\''+k.id+'\';renderSheet()">✎</button></td></tr>'
-    }).join(''):'<tr><td colspan="5" class="mut" style="text-align:center;padding:16px">مفيش عملاء بالفلتر ده</td></tr>')
-   +'</tbody></table>'
-   +'<div class="mut" style="margin-top:10px">دوس على المرحلة تتغير وتتحفظ (جديد ← اتكلمنا ← معاينة ← تفاوض ← تم البيع ← مرفوض). ✎ للتعديل والحذف.</div>'
-   +'<button class="btn gold" style="margin-top:10px" onclick="SQ.add=!SQ.add;renderSheet()">'+(SQ.add?'إلغاء':'+ عميل جديد')+'</button>'
-   +(SQ.add?'<input id="nn" class="inp" placeholder="اسم العميل"><input id="np" class="inp" dir="ltr" placeholder="الموبايل"><input id="nw" class="inp" placeholder="مهتم بإيه"><input id="nb" class="inp" placeholder="الميزانية"><input id="nl" class="inp" placeholder="آخر تواصل (مثال: النهاردة ١٢ م)"><input id="no" class="inp" placeholder="ملاحظات"><button class="btn gold" style="margin-top:9px" onclick="addClient()">حفظ العميل</button>':'')
-   +'</div>';
+  var addForm = SQ.add ? '<div class="card" style="margin-top:8px"><b class="kufi" style="font-size:12.5px">عميل جديد</b>'
+    +'<input id="nn" class="inp" placeholder="اسم العميل"><input id="np" class="inp" dir="ltr" placeholder="الموبايل"><input id="nw" class="inp" placeholder="مهتم بإيه"><input id="nb" class="inp" placeholder="الميزانية"><input id="nl" class="inp" placeholder="آخر تواصل (النهاردة ٢ ص)"><input id="no" class="inp" placeholder="ملاحظات"><input id="nr" class="inp" placeholder="تذكير (بكرة ٥ م)">'
+    +'<button class="btn gold" style="margin-top:9px" onclick="addClient()">حفظ العميل</button></div>' : '';
+  el('v-sheet').innerHTML='<div class="addbar"><button class="btn gold" onclick="SQ.add=!SQ.add;renderSheet()">'+(SQ.add?'✕ إلغاء':'+ إضافة عميل')+'</button></div>'
+   +addForm
+   +'<div class="card" style="margin-top:10px"><div class="between"><div><div class="kufi" style="font-size:13px;font-weight:900">'+esc(c.name)+'</div><div class="mut" style="margin-top:3px">'+all.length+' عميل في الشيت</div></div><div class="logo sm">'+c.ini+'</div></div>'
+   +'<input class="srch" style="margin-top:10px" placeholder="ابحث بالاسم أو الموبايل أو الاهتمام" value="'+esc(SQ.q)+'" oninput="SQ.q=this.value;renderSheetKeep()">'
+   +'<div class="chips" style="margin-top:9px"><span class="chip'+(SQ.st==='all'?' hot':'')+'" onclick="SQ.st=\'all\';renderSheet()">الكل '+all.length+'</span>'
+   +ORD.map(function(x){return '<span class="chip'+(SQ.st===x?' hot':'')+'" onclick="SQ.st=\''+x+'\';renderSheet()">'+ST[x][0]+' '+(cnt[x]||0)+'</span>'}).join('')+'</div></div>'
+   +(all.length===0
+      ? '<div class="empty"><div class="ic2">🗂️</div><div style="font-weight:900;font-size:13.5px">الشيت فاضي</div><div class="mut" style="margin:6px 0 12px">ابدأ بإضافة أول عميل</div><button class="btn gold" onclick="SQ.add=true;renderSheet()">+ إضافة أول عميل</button></div>'
+      : (rows.length? rows.map(clientCard).join('') : '<div class="empty"><div class="mut">مفيش عملاء بالفلتر ده</div></div>'));
 }
-function renderSheetKeep(){var v=document.activeElement&&document.activeElement.value;renderSheet();var s=el('v-sheet').querySelector('.srch');if(s){s.value=SQ.q;s.focus()}}
+function renderSheetKeep(){var s0=SQ.q;renderSheet();var s=el('v-sheet').querySelector('.srch');if(s){s.value=s0;s.focus()}}
 function upd(id,f,v){var k=DB.cli.filter(function(x){return x.id===id})[0];if(k){k[f]=v;save()}}
-function cycle(id){var k=DB.cli.filter(function(x){return x.id===id})[0];if(!k)return;k.st=ORD[(ORD.indexOf(k.st)+1)%ORD.length];save();renderSheet()}
-function delClient(id){if(!confirm('تحذف العميل ده؟'))return;DB.cli=DB.cli.filter(function(x){return x.id!==id});save();SQ.edit=null;renderSheet()}
+function cycle(id){var k=DB.cli.filter(function(x){return x.id===id})[0];if(!k)return;
+  k.st=ORD[(ORD.indexOf(k.st)+1)%ORD.length];
+  k.act=(k.act||[]); k.act.unshift({t:'المرحلة اتغيرت لـ «'+ST[k.st][0]+'»',w:now()});
+  save(); if(CUR.view==='client')renderClient(); else renderSheet()}
+function delClient(id){if(!confirm('تحذف العميل ده؟'))return;DB.cli=DB.cli.filter(function(x){return x.id!==id});save();
+  if(CUR.view==='client'){CLC=null;go('sheet',false)} else renderSheet()}
 function addClient(){
   var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
-  DB.cli.push({id:'k'+Date.now(),co:CUR.co,n:n,ph:el('np').value.trim(),want:el('nw').value.trim(),bud:el('nb').value.trim(),st:'new',note:el('no').value.trim(),rem:'—',lc:'من ٣ أيام'});
-  save();SQ.add=false;renderSheet();
+  var k={id:'k'+Date.now(),co:CUR.co,n:n,ph:el('np').value.trim(),want:el('nw').value.trim(),bud:el('nb').value.trim(),st:'new',
+    note:el('no').value.trim(),rem:el('nr').value.trim()||'—',lc:el('nl').value.trim()||'لسه جديد',act:[{t:'اتضاف في الشيت',w:now()}]};
+  DB.cli.push(k); save(); SQ.add=false; CLC=k.id; CED=false; go('client');
 }
+function openClient(id){CLC=id;CED=false;go('client')}
+function cl(){return DB.cli.filter(function(x){return x.id===CLC})[0]}
+function renderClient(){
+  var k=cl(); if(!k){return go('sheet',false)}
+  var c=co(k.co);
+  var rel=DB.offs.filter(function(o){return o.co===k.co && (o.t.indexOf(k.want)>-1 || k.want.indexOf(o.s)>-1)});
+  var acts=(k.act||[]).slice(0,8);
+  el('v-client').innerHTML='<div class="pc" style="cursor:default"><div class="pc-hd" style="padding:12px"><span class="pc-av" style="width:52px;height:52px;font-size:20px">'+esc(ini(k.n))+'</span>'
+    +'<span class="pc-t"><span class="pc-n" style="font-size:17px;line-height:22px;white-space:normal">'+esc(k.n)+'</span>'
+    +'<span class="pc-r">عميل · '+esc(c.name)+'</span></span><span class="pill '+ST[k.st][1]+'" onclick="cycle(\''+k.id+'\')">'+ST[k.st][0]+'</span></div>'
+    +'<div class="pc-bd" style="gap:9px">'+telLink(k)
+    +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'—')+'</span></div></div></div>'
+   +'<div class="card">'
+   +'<div class="fldrow"><span class="k">مهتم بإيه</span><span class="v">'+esc(k.want||'—')+'</span></div>'
+   +'<div class="fldrow"><span class="k">الميزانية</span><span class="v" style="color:var(--gold2)">'+esc(k.bud||'—')+'</span></div>'
+   +'<div class="fldrow"><span class="k">المرحلة</span><span class="v"><span class="pill '+ST[k.st][1]+'" onclick="cycle(\''+k.id+'\')">'+ST[k.st][0]+'</span></span></div>'
+   +'<div class="fldrow"><span class="k">آخر تواصل</span><span class="v">'+esc(k.lc||'—')+'</span></div>'
+   +'<div class="fldrow" style="border-bottom:0"><span class="k">التذكير</span><span class="v">'+esc(k.rem||'—')+'</span></div>'
+   +'<div class="mut" style="margin-top:8px">ملاحظات</div><div style="font-size:12px;line-height:1.8;margin-top:3px">'+esc(k.note||'—')+'</div></div>'
+   +(rel.length?'<div class="between" style="margin:2px 2px 8px"><b class="kufi" style="font-size:12.5px">معروضات مهتم بيها</b><span class="mut">'+rel.length+'</span></div>'
+      +rel.map(function(o){return '<div class="off" onclick="alert(\'يفتح تفاصيل العرض\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div></div></div>'}).join(''):'')
+   +'<div class="card"><b class="kufi" style="font-size:12.5px">سجل النشاط</b>'
+   +(acts.length?acts.map(function(a){return '<div class="fldrow"><span class="v" style="font-weight:700">'+esc(a.t)+'</span><span class="k" style="white-space:nowrap">'+esc(a.w)+'</span></div>'}).join(''):'<div class="mut" style="margin-top:6px">مفيش نشاط مسجّل</div>')
+   +'</div>'
+   +(CED?'<div class="card"><b class="kufi" style="font-size:12.5px">تعديل بيانات العميل</b>'
+      +'<input id="en" class="inp" value="'+esc(k.n)+'" placeholder="الاسم"><input id="ep" class="inp" dir="ltr" value="'+esc(k.ph)+'" placeholder="الموبايل">'
+      +'<input id="ew" class="inp" value="'+esc(k.want)+'" placeholder="مهتم بإيه"><input id="eb" class="inp" value="'+esc(k.bud)+'" placeholder="الميزانية">'
+      +'<input id="elc" class="inp" value="'+esc(k.lc||'')+'" placeholder="آخر تواصل"><input id="er" class="inp" value="'+esc(k.rem||'')+'" placeholder="تذكير">'
+      +'<input id="eno" class="inp" value="'+esc(k.note)+'" placeholder="ملاحظات">'
+      +'<div class="two"><button class="btn ghost" onclick="CED=false;renderClient()">إلغاء</button><button class="btn gold" onclick="saveClient()">حفظ التعديل</button></div></div>':'')
+   +'<div class="two"><button class="btn ghost" onclick="delClient(\''+k.id+'\')">🗑 حذف</button><button class="btn gold" onclick="CED=true;renderClient()">✎ تعديل</button></div>'
+   +'<button class="btn ghost" style="margin-top:9px" onclick="go(\'sheet\',false)">رجوع للشيت</button>';
+}
+function saveClient(){var k=cl();if(!k)return;
+  k.n=el('en').value.trim()||k.n; k.ph=el('ep').value.trim(); k.want=el('ew').value.trim(); k.bud=el('eb').value.trim();
+  k.lc=el('elc').value.trim(); k.rem=el('er').value.trim(); k.note=el('eno').value.trim();
+  k.act=(k.act||[]); k.act.unshift({t:'بياناته اتعدلت',w:now()});
+  save(); CED=false; renderClient()}
 var CH={with:null};
 function openChat(id){CUR.co=id;var others=DB.cos.filter(function(x){return x.id!==id});CH.with=(CH.with&&others.filter(function(x){return x.id===CH.with})[0])?CH.with:others[0].id;go('chat')}
 function renderChat(){
@@ -173,7 +212,7 @@ function share(oid){
 function convert(oid){
   var o=DB.offs.filter(function(x){return x.id===oid})[0]; var me=co(CUR.co), you=co(CH.with);
   var ch=chatOf(CUR.co,CH.with);
-  DB.cli.push({id:'k'+Date.now(),co:CUR.co,n:'عميل من '+you.name,ph:'—',want:o.t,bud:o.p,st:'new',note:'اتحول من محادثة '+you.name,rem:'متابعة بكرة'});
+  DB.cli.push({id:'k'+Date.now(),co:CUR.co,n:'عميل من '+you.name,ph:'—',want:o.t,bud:o.p,st:'new',note:'اتحول من محادثة '+you.name,rem:'متابعة بكرة',lc:'النهاردة '+now(),act:[{t:'اتحول من محادثة '+you.name,w:now()}]});
   DB.deals.push({id:'d'+Date.now(),co:CUR.co,client:'عميل من '+you.name,val:o.p,st:'new',when:'١٦ ديسمبر'});
   ch.msgs.push({w:'sys',t:'✓ اتسجلت صفقة — العميل في شيت '+cs(me.id)});
   ch.msgs.push({w:'in',t:'تمام، هكلّم العميل وأرد عليك.',tm:now()});
