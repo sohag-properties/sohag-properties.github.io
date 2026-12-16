@@ -156,22 +156,37 @@ function loadProps(cb){
 }
 function wantNum(k){var t=ar2en(k.want||'');var m=t.match(/(\d{2,4})\s*(?:م|متر|م٢|م2)/);return m?Number(m[1]):0}
 function budgetNum(k){var t=ar2en(k.budget||'').replace(/[^0-9]/g,'');return t?Number(t):0}
+/* نوع الطلب — فلتر صارم: عميل طالب محل مايشوفش أرض */
+var TYPES=[{k:'محل',w:['محل','محلات','تجاري','تجارية','بدروم']},{k:'شقة',w:['شقة','شقق','سكني','سكنية','وحدة']},{k:'أرض',w:['أرض','ارض','أراضي','اراضي','قطعة','فدان']},{k:'منزل',w:['منزل','بيت','فيلا','فيلات','عائلي','دورين']},{k:'مكتب',w:['مكتب','إداري','اداري']},{k:'مخزن',w:['مخزن','مخازن','مصنع']}];
+function wantType(k){
+  var t=ar2en(k.want||'');
+  for(var i=0;i<TYPES.length;i++){var T=TYPES[i];for(var j=0;j<T.w.length;j++){if(t.indexOf(T.w[j])>-1)return T.k}}
+  return '';
+}
+function itemType(p){
+  var h=(p.title||'')+' '+(p.subcategory||'')+' '+(p.location||'')+' '+(p.category||'');
+  for(var i=0;i<TYPES.length;i++){var T=TYPES[i];for(var j=0;j<T.w.length;j++){if(h.indexOf(T.w[j])>-1)return T.k}}
+  return '';
+}
 function suggest(k,cb){
-  if(DEMO){return cb([])}
+  if(DEMO){return cb([],'demo')}
+  var typ=wantType(k);
+  if(!typ){return cb([],'notype')}
   loadProps(function(list){
-    if(!list||!list.length)return cb([]);
-    var area=wantNum(k), bud=budgetNum(k), want=ar2en(k.want||'');
-    var scored=list.filter(function(p){return p&&!p.hidden&&!p.sold}).map(function(p){
-      var sc=0;
-      var pa=Number(ar2en(p.area||0))||0;
-      if(area&&pa){var d=Math.abs(pa-area)/area;if(d<=0.2)sc+=3;else if(d<=0.35)sc+=1}
-      var pr=Number(ar2en(p.totalPrice||0))||0;
-      if(bud&&pr&&pr<=bud*1.1)sc+=2;
-      var hay=(p.title||'')+' '+(p.location||'')+' '+(p.subcategory||'');
-      ['شقة','محل','أرض','منزل','فيلا','مكتب','مخزن','تجار','سكن'].forEach(function(w){if(want.indexOf(w)>-1&&hay.indexOf(w)>-1)sc+=2});
-      return {p:p,sc:sc};
-    }).filter(function(x){return x.sc>=2}).sort(function(a,b){return b.sc-a.sc}).slice(0,3).map(function(x){return x.p});
-    cb(scored);
+    if(!list||!list.length)return cb([],'empty');
+    var area=wantNum(k), bud=budgetNum(k);
+    var out=list.filter(function(p){
+      return p && !p.hidden && !p.sold && itemType(p)===typ;
+    }).map(function(p){
+      var pa=Number(ar2en(p.area||0))||0, pr=Number(ar2en(p.totalPrice||0))||0;
+      var da=(area&&pa)?Math.abs(pa-area)/area:9, db=(bud&&pr)?Math.abs(pr-bud)/bud:9;
+      var why=[];
+      if(pa&&area&&da<=0.2)why.push(pa+' م² قريبة من طلبه');
+      if(pr&&bud&&pr<=bud*1.05)why.push('داخل ميزانيته');
+      if(!why.length)why.push('نفس النوع ('+typ+')');
+      return {p:p,da:da,db:db,why:why.join(' · ')};
+    }).sort(function(a,b){ return (a.da-b.da)||(a.db-b.db) }).slice(0,3);
+    cb(out,typ);
   });
 }
 function suggestBox(k){
@@ -179,13 +194,15 @@ function suggestBox(k){
 }
 function fillSuggest(k){
   var box=document.getElementById('sgList'); if(!box)return;
-  suggest(k,function(list){
+  suggest(k,function(list,why){
     var b=document.getElementById('sgList'); if(!b)return;
-    if(!list.length){b.innerHTML='<div class="mut">مفيش إعلان مطابق لطلبه دلوقتي.</div>';return}
-    b.innerHTML=list.map(function(p){
+    if(why==='notype'){b.innerHTML='<div class="mut">حدّد نوع الطلب (شقة/محل/أرض/منزل) في «مطلوب» عشان أقترح.</div>';return}
+    if(!list.length){b.innerHTML='<div class="mut">مفيش إعلان من نفس النوع مطابق لطلبه دلوقتي.</div>';return}
+    b.innerHTML=list.map(function(x){
+      var p=x.p;
       var t=(p.title||'').slice(0,60), a=p.area?(' · '+p.area+' م²'):'', pr=p.totalPrice?(' · '+Number(p.totalPrice).toLocaleString('en-US')+' ج.م'):'';
       var txt='عرض لـ '+(k.name||'العميل')+':\n'+t+a+pr;
-      return '<div class="note"><span style="line-height:1.7"><b>'+esc(t)+'</b><div class="mut">'+esc(a+pr)+'</div></span>'
+      return '<div class="note"><span style="line-height:1.7"><b>'+esc(t)+'</b><div class="mut">'+esc(a+pr)+'</div><div class="mut" style="color:#e8b64c;font-size:10.5px;margin-top:2px">'+esc(x.why)+'</div></span>'
         +'<a class="chip" style="min-height:32px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+waNum(k.wa||k.phone2||k.phone)+'?text='+encodeURIComponent(txt)+'">ابعته</a></div>';
     }).join('');
   });
