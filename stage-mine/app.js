@@ -133,7 +133,7 @@ function vImport(){
   return hd('رفع شيت','Excel أو CSV','list')
    +'<div class="card"><div class="mut" style="line-height:1.9">١. نزّل القالب، املا الأعمدة، واحفظه CSV.<br>٢. ارفعه هنا وشوف المعاينة.<br>٣. الصفوف اللي فيها مشكلة مش هتتحفظ، وهتظهرلك بالسبب.</div>'
    +'<button class="btn ghost" style="margin-top:10px" onclick="dlTemplate()">نزّل القالب</button>'
-   +'<input id="f" class="inp" type="file" accept=".csv,text/csv,text/plain" onchange="readCsv(this)">'
+   +'<label class="btn ghost" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;cursor:pointer">📄 اختار ملف الشيت<input id="f" type="file" accept=".csv,text/csv,text/plain" style="display:none" onchange="readCsv(this)"></label>'
    +'</div>'+prev;
 }
 /* ---------- actions ---------- */
@@ -144,7 +144,7 @@ window.renderList=renderList;
 window.addClient=function(){
   var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
   var p={name:n,phone:el('np').value.trim(),phone2:el('np2').value.trim(),job:el('nj').value.trim(),want:el('nw').value.trim(),budget:el('nb').value.trim(),serious:el('ns').value.trim(),project:el('npj').value.trim(),stage:'new',source:'manual'};
-  var no=el('no').value.trim(); if(no)p.notes=[{t:no,at:nowTxt()}];
+  var no=el('no').value.trim(); if(no){p.notes=[{t:no,at:nowTxt()}];p.last_contact_at=new Date().toISOString();p.last_contact_by=OWNER}
   save(p).then(function(r){return load().then(function(){if(r&&r.id){CUR=r.id;V='card'}else{V='list'}render()})}).catch(function(e){alert('مش اتحفظ: '+e.message)});
 };
 window.saveClient=function(){
@@ -228,7 +228,7 @@ window.doImport=function(){
     if(i>=good.length){ load().then(function(){CSVROWS=null;alert('اتحفظ '+ok+' عميل'+(fail.length?' — فشل '+fail.length:'')+'');go('list')});return }
     var r=good[i++];
     var p={name:r.name,phone:r.phone,phone2:r.phone2,job:r.job,want:r.want,budget:r.budget,project:r.project,serious:r.serious,stage:r.stage,source:'sheet'};
-    if(r.notes)p.notes=[{t:r.notes,at:nowTxt()}];
+    if(r.notes){p.notes=[{t:r.notes,at:nowTxt()}];p.last_contact_at=new Date().toISOString();p.last_contact_by=OWNER}
     save(p).then(function(){ok++;next()}).catch(function(e){fail.push(r.name+': '+e.message);next()});
   })();
 };
