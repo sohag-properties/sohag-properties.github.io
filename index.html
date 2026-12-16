@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="432";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="433";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3352,6 +3352,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     let cloudLastError = '', cloudFailStreak = 0;
 
     // بانر ثابت يفضل ظاهر طول ما فيه تعديلات ما اترفعتش — الفشل مستحيل يتفوت
+    window.__cloudRetry = function () { try { cloudFlushAll(); } catch (e) { } };
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
       const dirty = cloudDirtyGet();
@@ -3363,8 +3364,15 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         document.body.appendChild(b);
       }
       b.classList.remove('hidden');
+      try { b.style.bottom = '76px'; } catch (e) { }
       const reason = cloudLastError ? '<div class="mt-1.5 text-[11px] font-bold text-red-100 leading-relaxed">السبب: ' + cloudLastError + '</div>' : '';
-      b.innerHTML = '<div class="flex items-start gap-2"><i class="fa-solid fa-cloud-arrow-up mt-0.5"></i><div>⚠️ فيه تعديلات اتحفظت على جهازك بس ولسه ما اترفعتش للسحابة — بيحاول تلقائيًا كل 15 ثانية. لو البانر فضل ظاهر، شوف النت أو سجل دخول السحابة من جديد.' + reason + '</div></div>';
+      let n = 0;
+      if (dirty.indexOf('abuelhamd_properties') !== -1) { try { const ch = propsDelta(localStorage.getItem('abuelhamd_properties')); n = ch ? ch.length : 0; } catch (e) { n = 0; } }
+      const head = n > 0
+        ? '⚠️ على جهازك ' + n + ' إعلان مش مرفوع للسحابة — ارفعهم'
+        : '⚠️ فيه تعديلات اتحفظت على جهازك بس ولسه ما اترفعتش للسحابة — بيحاول تلقائيًا كل 15 ثانية. لو البانر فضل ظاهر، شوف النت أو سجل دخول السحابة من جديد.';
+      const btn = '<button type="button" onclick="try{window.__cloudRetry()}catch(e){}" style="margin-top:7px;background:#fff;color:#b91c1c;border:0;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">ارفعهم دلوقتي</button>';
+      b.innerHTML = '<div class="flex items-start gap-2"><i class="fa-solid fa-cloud-arrow-up mt-0.5"></i><div>' + head + reason + btn + '</div></div>';
     }
 
     /* v430: رفع الإعلانات المتغيرة بس (merge-by-id) — ممنوع رفع المصفوفة كلها من نسخة قديمة.
