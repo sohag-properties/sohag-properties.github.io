@@ -3513,6 +3513,15 @@ draw(); } catch (e) { } };
     return ar(m) + ' شهر';
   }
   /* كارت العرض: كل الأرقام من إعلان «فرصة» نفسه (opportunity + offer) — مفيش أي رقم في الكود */
+  /* مدخل «كروت العملاء» — للمالك بس (is_owner من prem_profile_get). القسم صفحة مستقلة /clients/ */
+  function clientsHTML() {
+    if (!P || !P.is_owner) return '';
+    return '<div style="margin-top:11px">'
+      + '<a href="/clients/" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#16305a,#0d1b30);border:1px solid #c9a24a55;border-radius:14px;padding:12px;text-decoration:none">'
+      + '<div style="min-width:0"><div style="font-size:13px;font-weight:900;color:#fff">كروت العملاء</div>'
+      + '<div style="font-size:11px;color:#93a7c2;margin-top:3px">عملاء المالك ومواعيدهم وملاحظاتهم</div></div>'
+      + '<span style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border-radius:10px;padding:7px 13px;font:900 12px Cairo,sans-serif;flex:0 0 auto">افتح</span></a></div>';
+  }
   function offersHTML() {
     if (!OFFERS.length) return '';
     return OFFERS.map(function (o) {
@@ -3620,7 +3629,8 @@ draw(); } catch (e) { } };
       + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-7"/><path d="M3 21h18"/></svg>')
       + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>')
       + '</div>'
-      + offersHTML();
+      + offersHTML()
+      + clientsHTML();
     try { bindOfferButtons(); } catch (eB) { }
     /* صورة الهيدر من نفس حقل صورة الكارت بالظبط. لو مفيش صورة: أول حرف من الاسم في دايرة أنيقة */
     var hv = document.getElementById('pmHeroAva');
