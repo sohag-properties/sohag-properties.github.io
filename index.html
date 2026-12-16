@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="433";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="434";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -2880,6 +2880,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       { id: 'admin-owner', name: 'أ / محمد علي أبوالحمد', role: 'مدير المكتب (المالك)', isOwner: true }
     ];
 
+    /* v434: ترتيب الرئيسية بتاريخ النشر (createdAt) مش بتاريخ آخر تعديل (_ts) */
+    function __pubT(x) { const a = Number(x && x.createdAt); if (isFinite(a) && a > 0) return a; const b = Number(x && x._ts); return isFinite(b) ? b : 0; }
     let properties = JSON.parse(localStorage.getItem('abuelhamd_properties') || 'null') || [];
     try { window.__props = properties; } catch (e) { }
     try { propsSnapSet(properties); } catch (e) { }
@@ -3940,7 +3942,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (sortBy === 'priceAsc') list.sort((a, b) => (a.totalPrice || 0) - (b.totalPrice || 0));
       else if (sortBy === 'priceDesc') list.sort((a, b) => (b.totalPrice || 0) - (a.totalPrice || 0));
       else if (sortBy === 'areaDesc') list.sort((a, b) => (b.area || 0) - (a.area || 0));
-      else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      else list.sort((a, b) => __pubT(b) - __pubT(a));
 
       const counter = document.getElementById('resultsCounter');
       if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = '...'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
@@ -6757,7 +6759,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   var sig='', timers=[], io=null;
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   function isOpen(k){ var v=localStorage.getItem('home_open_'+k); return v!=='0'; }
-  function vis(){ return (properties||[]).filter(function(p){ return p && !p.hidden && !hiddenSections[p.category]; }).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}); }
+  function vis(){ return (properties||[]).filter(function(p){ return p && !p.hidden && !hiddenSections[p.category]; }).sort(function(a,b){ return __pubT(b) - __pubT(a); }); }
   function sectionKeys(){
     var k=(window.__sec2&&window.__sec2.keys)?window.__sec2.keys():['lands','apartments','compounds','houses','malls'];
     return k.filter(function(x){ if(['citymap','landmarks','news'].indexOf(x)>-1) return false; if(window.__sec2&&window.__sec2.isDeleted&&window.__sec2.isDeleted(x)) return false; return !hiddenSections[x]; });
