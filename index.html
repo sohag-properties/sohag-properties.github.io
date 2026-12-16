@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="459";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="460";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -2915,6 +2915,34 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     /* v452 — الإظهار/الإخفاء من السيرفر (public_kv.sections).
        fail-open: أي فشل في القراءة = كل الأقسام زي ما هي (مفيش قسم يختفي بسبب عطل).
        التجربة بـ ?secsrv=1 لحد ما المالك يوافق، وبعدها يبقى السلوك الافتراضي. */
+    /* v460: ترتيب الأقسام في الـDOM — أنكور حقيقي: العنصر اللي قبل أول زر قسم في نفس الأب.
+       (الكود القديم كان بيدور على زر data-section-key="latest" جوه الدرج، وده مش موجود أصلاً،
+        فكان الترتيب ما بيتطبقش في الدرج خالص.) */
+    window.__reorderSectionDom = function (keys) {
+      try {
+        if (!Array.isArray(keys) || !keys.length) return false;
+        var want = keys.filter(Boolean);
+        function reorder(host, btns) {
+          if (!host || !btns || btns.length < 2) return;
+          var map = {}, seen = {};
+          btns.forEach(function (b) { var k = b.getAttribute('data-section-key'); if (k && !seen[k]) { seen[k] = 1; map[k] = b; } });
+          var rest = Object.keys(seen).filter(function (k) { return want.indexOf(k) === -1; });
+          var order = want.concat(rest);
+          var prev = btns[0].previousSibling;
+          order.forEach(function (k) {
+            var b = map[k];
+            if (!b) return;
+            if (prev) host.insertBefore(b, prev.nextSibling); else host.insertBefore(b, host.firstChild);
+            prev = b;
+          });
+        }
+        var tabProbe = document.getElementById('tab-lands') || document.querySelector('[id^="tab-"][data-section-key]');
+        if (tabProbe && tabProbe.parentNode) reorder(tabProbe.parentNode, Array.prototype.slice.call(tabProbe.parentNode.querySelectorAll('[data-section-key]')));
+        var drProbe = document.querySelector('[onclick^="selectSectionFromDrawer"]');
+        if (drProbe && drProbe.parentNode) reorder(drProbe.parentNode, Array.prototype.slice.call(drProbe.parentNode.querySelectorAll('[data-section-key]')));
+        return true;
+      } catch (e) { return false; }
+    };
     window.__applyServerSections = function (list) {
       try {
         if (!Array.isArray(list) || !list.length) return false;
@@ -2933,27 +2961,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         }
         if (changed) {
           try { if (window.__sec2 && window.__sec2.apply) window.__sec2.apply(); } catch (e) {}
-          /* الترتيب في الـDOM نفسه: شريط التابات + درج الأقسام (بما فيهم خريطة المدينة/المعالم/الأخبار) */
+          /* الترتيب في الـDOM نفسه: شريط التابات + درج الأقسام (v460) */
           try {
             var keysInOrder = (hiddenSections.__custom && hiddenSections.__custom.order) || keys;
-            var tabHost = document.getElementById('tab-latest') ? document.getElementById('tab-latest').parentNode : null;
-            var tabAnchor = document.getElementById('tab-latest');
-            keysInOrder.forEach(function (k) {
-              var el = document.getElementById('tab-' + k);
-              if (el && tabHost) { tabHost.insertBefore(el, tabAnchor ? tabAnchor.nextSibling : tabHost.firstChild); tabAnchor = el; }
-            });
-            var drAll = document.querySelectorAll('button[data-section-key]');
-            var drHost = null, drAnchor = null;
-            for (var i = 0; i < drAll.length; i++) {
-              if (drAll[i].getAttribute('data-section-key') === 'latest' && getComputedStyle(drAll[i]).display !== 'none') { drAnchor = drAll[i]; drHost = drAll[i].parentNode; break; }
-            }
-            if (drHost && drAnchor) {
-              keysInOrder.forEach(function (k) {
-                var btn = null;
-                for (var j = 0; j < drAll.length; j++) { if (drAll[j].getAttribute('data-section-key') === k && drAll[j].parentNode === drHost) { btn = drAll[j]; break; } }
-                if (btn) { drHost.insertBefore(btn, drAnchor.nextSibling); drAnchor = btn; }
-              });
-            }
+            window.__reorderSectionDom(keysInOrder);
           } catch (e) {}
           try { if (window.__sec2 && window.__sec2.render) window.__sec2.render(); } catch (e) {}
           try { if (window.__home && window.__home.render) window.__home.render(); } catch (e) {}
@@ -3245,6 +3256,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     const SUPABASE_URL = 'https://ddjdejmzuucdbsprigbz.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
     const CLOUD_SYNC_KEYS = ['abuelhamd_properties', 'abuelhamd_pending', 'abuelhamd_news', 'abuelhamd_hidden_sections', 'abuelhamd_malls'];
+    /* v460: مع ?secsrv=1 الإظهار/الترتيب مصدره السيرفر (public_kv.sections) — مانرفعش نسخة محلية فوقه */
+    try { if (new URLSearchParams(location.search).get('secsrv') === '1') { var __hk = CLOUD_SYNC_KEYS.indexOf('abuelhamd_hidden_sections'); if (__hk !== -1) CLOUD_SYNC_KEYS.splice(__hk, 1); } } catch (e) {}
         let cloudConnected = false;
 
     function cloudAssignLocal(key, value) {
