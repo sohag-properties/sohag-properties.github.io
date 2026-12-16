@@ -105,7 +105,7 @@ function clientCard(k){
    +'<div class="pc-hd"><span class="pc-av">'+esc(ini(k.n))+'</span>'
    +'<span class="pc-t"><span class="pc-n">'+esc(k.n)+'</span><span class="pc-r">عميل · '+esc(k.want||'—')+'</span></span><span class="pc-go">‹</span></div>'
    +'<div class="pc-bd">'+telLink(k)
-   +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'مفيش تواصل مسجّل')+'</span><span class="pc-k"><span class="pill '+ST[k.st][1]+'">'+ST[k.st][0]+'</span><button class="pc-btn" style="width:34px;height:34px;background:#2c1216;border:1px solid #6b2530;color:#f28b93;margin-inline-start:6px" onclick="event.stopPropagation();delClient(\''+k.id+'\')" aria-label="حذف">🗑</button></span></div>'
+   +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'مفيش تواصل مسجّل')+'</span><span class="pc-k"><span class="pill '+ST[k.st][1]+'">'+ST[k.st][0]+'</span><button class="pc-btn" style="width:34px;height:34px;background:#2c1216;border:1px solid #6b2530;color:#f28b93;margin-inline-start:6px" onclick="event.stopPropagation();delClient(\''+k.id+'\')" aria-label="حذف">'+(DELA[k.id]?'تأكيد؟':'🗑')+'</button></span></div>'
    +'</div></div>';
 }
 function renderSheet(){
@@ -133,8 +133,12 @@ function cycle(id){var k=DB.cli.filter(function(x){return x.id===id})[0];if(!k)r
   k.st=ORD[(ORD.indexOf(k.st)+1)%ORD.length];
   k.act=(k.act||[]); k.act.unshift({t:'المرحلة اتغيرت لـ «'+ST[k.st][0]+'»',w:now()});
   save(); if(CUR.view==='client')renderClient(); else renderSheet()}
-function delClient(id){if(!confirm('تحذف العميل ده؟'))return;DB.cli=DB.cli.filter(function(x){return x.id!==id});save();
-  if(CUR.view==='client'){CLC=null;go('sheet',false)} else renderSheet()}
+var DELA={};
+function delClient(id){
+  if(!DELA[id]){DELA[id]=1;renderSheet();setTimeout(function(){delete DELA[id];try{if(CUR.view==='sheet')renderSheet()}catch(e){}},4000);return}
+  DB.cli=DB.cli.filter(function(x){return x.id!==id});delete DELA[id];save();
+  if(CUR.view==='client'){CLC=null;go('sheet',false)} else renderSheet();
+}
 function addClient(){
   var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
   var k={id:'k'+Date.now(),co:CUR.co,n:n,ph:el('np').value.trim(),want:el('nw').value.trim(),bud:el('nb').value.trim(),st:'new',
