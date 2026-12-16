@@ -142,6 +142,54 @@ function cur(){return D.filter(function(x){return x.id===CUR})[0]}
 function dtLocal(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d.getTime()))return '';function p(n){return ('0'+n).slice(-2)}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
 var EX={none:'لسه متنفذش',prog:'جاري التنفيذ',done:'اتنفذ',no:'مش عايز'};
 function exTxt(v){return EX[v]||EX.none}
+/* اقتراح عقارات من إعلانات التطبيق على طلب العميل — عرض بس، مفيش إرسال تلقائي */
+var PROP_CACHE=null, PROP_BUSY=false;
+function ar2en(t){return String(t||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))})}
+function loadProps(cb){
+  if(PROP_CACHE){cb(PROP_CACHE);return}
+  if(PROP_BUSY){setTimeout(function(){loadProps(cb)},300);return}
+  PROP_BUSY=true;
+  fetch(SB+'/rest/v1/app_kv?key=eq.abuelhamd_properties&select=value',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){return r.json()})
+    .then(function(j){var v=j&&j[0]&&j[0].value;PROP_CACHE=Array.isArray(v)?v:(v&&Array.isArray(v.items)?v.items:[]);PROP_BUSY=false;cb(PROP_CACHE)})
+    .catch(function(){PROP_BUSY=false;cb([])});
+}
+function wantNum(k){var t=ar2en(k.want||'');var m=t.match(/(\d{2,4})\s*(?:م|متر|م٢|م2)/);return m?Number(m[1]):0}
+function budgetNum(k){var t=ar2en(k.budget||'').replace(/[^0-9]/g,'');return t?Number(t):0}
+function suggest(k,cb){
+  if(DEMO){return cb([])}
+  loadProps(function(list){
+    if(!list||!list.length)return cb([]);
+    var area=wantNum(k), bud=budgetNum(k), want=ar2en(k.want||'');
+    var scored=list.filter(function(p){return p&&!p.hidden&&!p.sold}).map(function(p){
+      var sc=0;
+      var pa=Number(ar2en(p.area||0))||0;
+      if(area&&pa){var d=Math.abs(pa-area)/area;if(d<=0.2)sc+=3;else if(d<=0.35)sc+=1}
+      var pr=Number(ar2en(p.totalPrice||0))||0;
+      if(bud&&pr&&pr<=bud*1.1)sc+=2;
+      var hay=(p.title||'')+' '+(p.location||'')+' '+(p.subcategory||'');
+      ['شقة','محل','أرض','منزل','فيلا','مكتب','مخزن','تجار','سكن'].forEach(function(w){if(want.indexOf(w)>-1&&hay.indexOf(w)>-1)sc+=2});
+      return {p:p,sc:sc};
+    }).filter(function(x){return x.sc>=3}).sort(function(a,b){return b.sc-a.sc}).slice(0,3).map(function(x){return x.p});
+    cb(scored);
+  });
+}
+function suggestBox(k){
+  return '<div class="card" id="sgBox"><div class="mut" style="margin-bottom:6px">عقارات مقترحة على طلبه (من إعلانات التطبيق)</div><div id="sgList" class="mut">بيدوّر…</div></div>';
+}
+function fillSuggest(k){
+  var box=document.getElementById('sgList'); if(!box)return;
+  suggest(k,function(list){
+    var b=document.getElementById('sgList'); if(!b)return;
+    if(!list.length){b.innerHTML='<div class="mut">مفيش إعلان مطابق لطلبه دلوقتي.</div>';return}
+    b.innerHTML=list.map(function(p){
+      var t=(p.title||'').slice(0,60), a=p.area?(' · '+p.area+' م²'):'', pr=p.totalPrice?(' · '+Number(p.totalPrice).toLocaleString('en-US')+' ج.م'):'';
+      var txt='عرض لـ '+(k.name||'العميل')+':\n'+t+a+pr;
+      return '<div class="note"><span style="line-height:1.7"><b>'+esc(t)+'</b><div class="mut">'+esc(a+pr)+'</div></span>'
+        +'<a class="chip" style="min-height:32px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+waNum(k.wa||k.phone2||k.phone)+'?text='+encodeURIComponent(txt)+'">ابعته</a></div>';
+    }).join('');
+  });
+}
 function vCard(){
   var k=cur(); if(!k)return vList();
   var notes=(k.notes||[]).slice(0,8);
@@ -175,6 +223,7 @@ function vCard(){
    +(A.filter(function(x){return x.client_id===k.id&&!x.done}).length?'<div class="card"><div class="mut" style="margin-bottom:6px">مواعيده</div>'
       +A.filter(function(x){return x.client_id===k.id&&!x.done}).sort(function(a,b){return new Date(a.at)-new Date(b.at)}).map(function(x){return '<div class="note"><span style="font-weight:800">'+esc(x.title||'ميعاد')+'<div class="mut" style="margin-top:2px">'+esc(apptTxt(x.at))+'</div></span><span><button class="chip" style="min-height:30px" onclick="apptDone(\''+x.id+'\')">تم</button><button class="chip" style="min-height:30px;margin-inline-start:6px;background:#2c1216;border-color:#6b2530;color:#f28b93" onclick="apptDel(\''+x.id+'\')">🗑</button></span></div>'}).join('')+'</div>':'')
    +'<div class="card"><div class="mut" style="margin-bottom:7px">مطلوب</div><div style="font-weight:900;font-size:13px;line-height:1.8">'+esc(k.want||'مفيش طلب مسجل')+'</div></div>'
+   + (k.want?suggestBox(k):'')
    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات التواصل</div>'
      +'<div class="fldrow"><span class="k">الموبايل الأساسي</span><span class="v" dir="ltr">'+esc(k.phone||'غير محدد')+'</span></div>'
      +'<div class="fldrow"><span class="k">تليفون إضافي</span><span class="v" dir="ltr">'+esc(k.phone2||'غير محدد')+'</span></div>'
@@ -391,6 +440,9 @@ window.doImport=function(){
     save(p).then(function(){ok++;next()}).catch(function(e){fail.push(r.name+': '+e.message);next()});
   })();
 };
+window.render=render;
+var __origRender=render;
+render=function(){__origRender();try{var kk=cur();if(V==='card'&&kk&&kk.want)fillSuggest(kk)}catch(e){}};
 window.render=render;
 /* رجوع خطوة واحدة + استرجاع الشاشة بعد الخروج من التطبيق */
 try{history.replaceState({v:'list'},'')}catch(e){}
