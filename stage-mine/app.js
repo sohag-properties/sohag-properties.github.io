@@ -33,9 +33,9 @@ function demoSeed(){
   var a=demoAll(); if(a.length)return a;
   var t=new Date(Date.now()-86400000).toISOString();
   a=[
-    {id:'d1',name:'سامي إبراهيم',phone:'01001112223',job:'تاجر',want:'محل ٤٠م — المجاورة ٣٦',budget:'١٥٠٠٠٠٠',stage:'talk',serious:'جاد',owner_name:'محمد علي',project:'الإسكان العائلي ١',notes:[{t:'شاف المحل وعجبه، مستني السعر النهائي',at:'امبارح ٦:١٠ م'}],last_contact_at:t,last_contact_by:'محمد علي'},
-    {id:'d2',name:'هدى محمد',phone:'01004445556',want:'شقة ٩٠م',budget:'٢٠٠٠٠٠٠',stage:'see',serious:'جاد',owner_name:'محمد علي',project:'',notes:[{t:'ميعاد معاينة بكرة ٥ م',at:'النهاردة ١١:٢٠ ص'}],last_contact_at:new Date().toISOString(),last_contact_by:'محمد علي'},
-    {id:'d3',name:'أحمد سعيد',phone:'01005553344',job:'محاسب',want:'شقة ١٢٠م',budget:'٣٢٠٠٠٠٠',stage:'new',serious:'مش متأكد',owner_name:'محمد علي',project:'',notes:[],last_contact_at:null,last_contact_by:null}
+    {id:'d1',name:'سامي إبراهيم',phone:'01001112223',phone2:'01555667788',wa:'01111222333',remind:true,remind_at:new Date(Date.now()+7200000).toISOString(),exec_state:'prog',job:'تاجر',want:'محل ٤٠م — المجاورة ٣٦',budget:'١٥٠٠٠٠٠',stage:'talk',serious:'جاد',owner_name:'محمد علي',project:'الإسكان العائلي ١',notes:[{t:'شاف المحل وعجبه، مستني السعر النهائي',at:'امبارح ٦:١٠ م'}],last_contact_at:t,last_contact_by:'محمد علي'},
+    {id:'d2',name:'هدى محمد',phone:'01004445556',phone2:'',wa:'',remind:false,remind_at:null,exec_state:'none',want:'شقة ٩٠م',budget:'٢٠٠٠٠٠٠',stage:'see',serious:'جاد',owner_name:'محمد علي',project:'',notes:[{t:'ميعاد معاينة بكرة ٥ م',at:'النهاردة ١١:٢٠ ص'}],last_contact_at:new Date().toISOString(),last_contact_by:'محمد علي'},
+    {id:'d3',name:'أحمد سعيد',phone:'01005553344',phone2:'',wa:'',remind:false,remind_at:null,exec_state:'done',job:'محاسب',want:'شقة ١٢٠م',budget:'٣٢٠٠٠٠٠',stage:'new',serious:'مش متأكد',owner_name:'محمد علي',project:'',notes:[],last_contact_at:null,last_contact_by:null}
   ];
   demoSaveAll(a); return a;
 }
@@ -137,6 +137,8 @@ function cards(list){
 }
 function renderList(){var l=el('lst');if(l)l.innerHTML=cards(D.filter(function(k){return (CH==='all'||k.stage===CH)&&(!SQ||(k.name||'').indexOf(SQ)>-1||digits(k.phone).indexOf(digits(SQ))>-1)}))}
 function cur(){return D.filter(function(x){return x.id===CUR})[0]}
+var EX={none:'لسه متنفذش',prog:'جاري التنفيذ',done:'اتنفذ',no:'مش عايز'};
+function exTxt(v){return EX[v]||EX.none}
 function vCard(){
   var k=cur(); if(!k)return vList();
   var notes=(k.notes||[]).slice(0,8);
@@ -147,7 +149,12 @@ function vCard(){
      +'<button class="ico" onclick="CED=!CED;render()" aria-label="تعديل">✎</button></div></div>'
    +(CED?'<div class="card"><b class="kufi" style="font-size:12.5px">تعديل البيانات</b>'
      +'<input id="en" class="inp" value="'+esc(k.name)+'" placeholder="الاسم"><input id="ej" class="inp" value="'+esc(k.job||'')+'" placeholder="المهنة">'
-     +'<input id="ep" class="inp" dir="ltr" value="'+esc(k.phone||'')+'" placeholder="الموبايل"><input id="ep2" class="inp" dir="ltr" value="'+esc(k.phone2||'')+'" placeholder="واتساب تاني (لو مختلف)">'
+     +'<input id="ep" class="inp" dir="ltr" value="'+esc(k.phone||'')+'" placeholder="الموبايل الأساسي">'
+     +'<input id="ep2" class="inp" dir="ltr" value="'+esc(k.phone2||'')+'" placeholder="تليفون إضافي (اختياري)">'
+     +'<input id="ewa" class="inp" dir="ltr" value="'+esc(k.wa||'')+'" placeholder="رقم واتساب المراسلة (لو مختلف)">'
+     +'<select id="eex" class="inp">'+Object.keys(EX).map(function(x){return '<option value="'+x+'"'+((k.exec_state||'none')===x?' selected':'')+'>حالة التنفيذ: '+EX[x]+'</option>'}).join('')+'</select>'
+     +'<label class="fldrow" style="cursor:pointer;gap:8px"><span class="k">محتاج تذكير</span><span class="v"><input id="erm" type="checkbox" '+(k.remind?'checked':'')+' style="width:20px;height:20px;accent-color:#e8b64c"></span></label>'
+     +'<input id="erat" class="inp" type="datetime-local" value="'+esc(k.remind_at?new Date(k.remind_at-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):'')+'">'
      +'<input id="ew" class="inp" value="'+esc(k.want||'')+'" placeholder="مطلوب"><input id="eb" class="inp" value="'+esc(k.budget||'')+'" placeholder="الميزانية">'
      +'<input id="es" class="inp" value="'+esc(k.serious||'')+'" placeholder="الجدية"><input id="eo" class="inp" value="'+esc(k.owner_name||'')+'" placeholder="المسؤول">'
      +'<input id="epj" class="inp" value="'+esc(k.project||'')+'" placeholder="المشروع / الوحدة">'
@@ -166,12 +173,15 @@ function vCard(){
       +A.filter(function(x){return x.client_id===k.id&&!x.done}).sort(function(a,b){return new Date(a.at)-new Date(b.at)}).map(function(x){return '<div class="note"><span style="font-weight:800">'+esc(x.title||'ميعاد')+'<div class="mut" style="margin-top:2px">'+esc(apptTxt(x.at))+'</div></span><span><button class="chip" style="min-height:30px" onclick="apptDone(\''+x.id+'\')">تم</button><button class="chip" style="min-height:30px;margin-inline-start:6px;background:#2c1216;border-color:#6b2530;color:#f28b93" onclick="apptDel(\''+x.id+'\')">🗑</button></span></div>'}).join('')+'</div>':'')
    +'<div class="card"><div class="mut" style="margin-bottom:7px">مطلوب</div><div style="font-weight:900;font-size:13px;line-height:1.8">'+esc(k.want||'مفيش طلب مسجل')+'</div></div>'
    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات التواصل</div>'
-     +'<div class="fldrow" style="border-bottom:0"><span class="k">الموبايل</span><span class="v" dir="ltr">'+esc(k.phone||'غير محدد')+'</span></div>'
-     +(k.phone2?'<div class="fldrow" style="border-bottom:0"><span class="k">واتساب</span><span class="v" dir="ltr">'+esc(k.phone2)+'</span></div>':'')+'</div>'
+     +'<div class="fldrow"><span class="k">الموبايل الأساسي</span><span class="v" dir="ltr">'+esc(k.phone||'غير محدد')+'</span></div>'
+     +'<div class="fldrow"><span class="k">تليفون إضافي</span><span class="v" dir="ltr">'+esc(k.phone2||'غير محدد')+'</span></div>'
+     +'<div class="fldrow" style="border-bottom:0"><span class="k">واتساب المراسلة</span><span class="v" dir="ltr">'+esc(k.wa||k.phone2||k.phone||'غير محدد')+'</span></div></div>'
    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات العميل</div>'
      +'<div class="fldrow"><span class="k">ميعاده الجاي</span><span class="v">'+(nextAppt(k.id)?esc(apptTxt(nextAppt(k.id).at))+'<div class="mut" style="margin-top:2px">'+esc(nextAppt(k.id).title||'')+'</div>':'غير محدد')+'</span></div>'
      +'<div class="fldrow"><span class="k">الحالة</span><span class="v"><span class="pill '+ST[k.stage][1]+'">'+ST[k.stage][0]+'</span></span></div>'
      +row('الجدية',k.serious)+row('المسؤول',k.owner_name||OWNER)+row('المشروع / الوحدة',k.project)
+     +'<div class="fldrow"><span class="k">اتنفذ اللي عايزه؟</span><span class="v">'+esc(exTxt(k.exec_state))+'</span></div>'
+     +'<div class="fldrow"><span class="k">التذكير</span><span class="v">'+(k.remind?('مفعّل'+(k.remind_at?' · '+esc(apptTxt(k.remind_at)):'')):'مقفول (مفيش إشعارات)')+'</span></div>'
      +'<div class="fldrow"><span class="k">آخر متابعة</span><span class="v">'+esc(k.last_contact_at?dateTxt(k.last_contact_at):'غير محدد')+(k.last_contact_by?' · '+esc(k.last_contact_by):'')+'</span></div>'
    +'</div>'
    +'<div class="card"><div class="mut" style="margin-bottom:4px">المرحلة</div><div class="chips">'
@@ -259,7 +269,7 @@ window.addClient=function(){
 };
 window.saveClient=function(){
   var k=cur(); if(!k)return;
-  save({id:k.id,name:el('en').value.trim()||k.name,job:el('ej').value.trim(),phone:el('ep').value.trim(),phone2:el('ep2').value.trim(),want:el('ew').value.trim(),budget:el('eb').value.trim(),serious:el('es').value.trim(),owner_name:el('eo').value.trim(),project:el('epj').value.trim(),stage:k.stage})
+  save({id:k.id,name:el('en').value.trim()||k.name,job:el('ej').value.trim(),phone:el('ep').value.trim(),phone2:el('ep2').value.trim(),wa:el('ewa').value.trim(),want:el('ew').value.trim(),budget:el('eb').value.trim(),serious:el('es').value.trim(),owner_name:el('eo').value.trim(),project:el('epj').value.trim(),stage:k.stage,exec_state:el('eex').value,remind:el('erm').checked,remind_at:(el('erm').checked&&el('erat').value)?new Date(el('erat').value).toISOString():null})
     .then(function(){return load()}).then(function(){CED=false;render()}).catch(function(e){alert('مش اتحفظ: '+e.message)});
 };
 window.setStage=function(s){
@@ -275,12 +285,12 @@ function helloText(k){return 'السلام عليكم '+(k.name||'')+'، معك 
 function offerText(k){return 'عرض لـ '+(k.name||'العميل')+':\n'+(k.project?'📍 '+k.project+'\n':'')+(k.want?'🏠 '+k.want+'\n':'')+(k.budget?'💰 '+k.budget:'')}
 function waHref(k,mode){
   var t=mode==='offer'?offerText(k):helloText(k);
-  return 'https://wa.me/'+waNum(k.phone||k.phone2)+'?text='+encodeURIComponent(t);
+  return 'https://wa.me/'+waNum(k.wa||k.phone2||k.phone)+'?text='+encodeURIComponent(t);
 }
 window.copyOffer=function(){var t=el('ot').value;try{navigator.clipboard.writeText(t)}catch(e){}alert('اتنسخ')};
 window.sendOffer=function(){
   var k=cur(); var t=el('ot').value||offerText(k);
-  window.open('https://wa.me/'+waNum(k.phone||k.phone2)+'?text='+encodeURIComponent(t),'_blank');
+  window.open('https://wa.me/'+waNum(k.wa||k.phone2||k.phone)+'?text='+encodeURIComponent(t),'_blank');
   rpc('owner_client_note',{p_token:TOK,p_id:k.id,p_text:'اتبعتله عرض: '+(t.split('\n')[0]||''),p_by:OWNER}).then(load).then(function(){render()}).catch(function(){});
 };
 window.openApptForm=function(){APTF=!APTF;render()};
@@ -310,7 +320,7 @@ window.sendMsg=function(){
 window.sendWa=function(){
   var k=cur(); if(!k)return;
   var b=(el('mb')&&el('mb').value.trim())||helloText(k);
-  window.open('https://wa.me/'+waNum(k.phone||k.phone2)+'?text='+encodeURIComponent(b),'_blank');
+  window.open('https://wa.me/'+waNum(k.wa||k.phone2||k.phone)+'?text='+encodeURIComponent(b),'_blank');
 };
 window.delClient=function(id){
   if(!DELA[id]){DELA[id]=1;renderList();setTimeout(function(){delete DELA[id];if(V==='list')renderList()},4000);return}
