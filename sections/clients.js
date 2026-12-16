@@ -230,7 +230,7 @@
     var k = cur(); if (!k) return viewList();
     var st = ST[stageOf(k)], cs = callState(k), ms = msgState(k), sg = suggestFor(k);
     var appts = apptsOf(k.id);
-    var notes = (k.notes || []).filter(function (n) { return n && n.text; }).slice(0, 10);
+    var notes = (k.notes || []).filter(function (n) { return n && (n.t || n.text) && n.kind !== 'msg'; }).slice(0, 10);
     return shell('<button type="button" onclick="ocGo(\'list\')" class="text-[11px] font-black text-slate-600 mb-2"><i class="fa-solid fa-arrow-right"></i> رجوع للعملاء</button>'
       + '<div class="bg-white rounded-3xl border border-slate-200 p-4">'
       + '<div class="flex items-center gap-3"><span class="w-12 h-12 rounded-full bg-gradient-to-b from-gold-400 to-gold-600 text-navy-950 font-black text-lg flex items-center justify-center">' + esc(ini(k.name)) + '</span>'

@@ -261,7 +261,7 @@ function vCard(){
      +'<textarea id="nt" class="inp" placeholder="اللي جرى في التواصل (اختياري)"></textarea>'
      +'<button class="btn" style="margin-top:8px;background:#1f9d5b;color:#fff" onclick="logTouch()">سجّل تواصل</button>'
      +'<div class="mut" style="margin:12px 0 4px">الملاحظات</div>'
-     +(notes.length?notes.map(function(n){return '<div class="note"><span style="font-weight:700;line-height:1.7">'+esc(n.t)+'</span><span class="mut" style="white-space:nowrap">'+esc(n.at)+'</span></div>'}).join(''):'<div class="mut">مفيش ملاحظات مسجلة</div>')
+     +(notes.length?notes.map(function(n){return '<div class="note"><span style="font-weight:700;line-height:1.7">'+esc(n.t||n.text)+'</span><span class="mut" style="white-space:nowrap">'+esc(n.at)+'</span></div>'}).join(''):'<div class="mut">مفيش ملاحظات مسجلة</div>')
    +'</div>'
    +(OFFC?'<div class="card"><div class="mut" style="margin-bottom:6px">عرض / عرض سعر</div><textarea id="ot" class="inp" placeholder="اكتب العرض">'+esc(offerText(k))+'</textarea>'
        +'<div class="two" style="margin-top:9px"><button class="btn ghost" onclick="OFFC=false;render()">إغلاق</button><button class="btn gold" onclick="sendOffer()">ابعته واتساب</button></div></div>':'')
