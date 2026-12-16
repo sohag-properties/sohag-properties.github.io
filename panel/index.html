@@ -1343,7 +1343,11 @@ var M2_URL='https://ddjdejmzuucdbsprigbz.supabase.co';
 var M2_KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
 function m2Msg(t,bad){var e=$('m2msg');if(e){e.style.color=bad?'#f87171':'#6ee7a8';e.textContent=t||'';}}
 function m2Req(path,token,body){
-  return fetch(M2_URL+path,{method:'POST',headers:{apikey:M2_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+  var ac=(typeof AbortController==='function')?new AbortController():null;
+  var to=setTimeout(function(){try{if(ac)ac.abort();}catch(e){}},12000);
+  return fetch(M2_URL+path,{method:'POST',headers:{apikey:M2_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:ac?ac.signal:undefined})
+    .catch(function(e){throw new Error(e&&e.name==='AbortError'?'الاتصال بطيء — حاول تاني':'مش قادر أوصل للسيرفر')})
+    .finally(function(){clearTimeout(to);})
     .then(function(r){return r.text().then(function(x){if(!r.ok){var m='';try{var j=JSON.parse(x)||{};m=j.message||j.msg||j.error_description||j.error||'';}catch(e){}throw new Error(m||('HTTP '+r.status));}return x?JSON.parse(x):null;});});
 }
 /* نفس جلسة الأدمن بتاعة اللوحة (maprpc.js) — باسورد واحد بس للصفحة كلها */
