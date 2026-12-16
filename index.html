@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="486";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="487";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6236,24 +6236,38 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 <script src="chat.js?v=520"></script>
 <script src="admin-chats.js?v=410"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-<script>/* ١٥ ديسمبر: لو نسخة الصفحة على السيرفر اتغيرت، الصفحة المفتوحة بتحدّث نفسها لوحدها */
+<script>/* v487 — إصلاح ذاتي للنسخة: الصفحة تقارن رقم البناء بالسيرفر وتعمل تنقّل جديد لو مختلف
+   (بيتخطى كاش المتصفح بـURL جديد، وبيمسح كاش الـservice worker للصفحة قبل التنقّل) */
 (function(){
+  function hardNav(build){
+    try{
+      var ks = (window.caches && caches.keys) ? caches.keys() : Promise.resolve([]);
+      Promise.resolve(ks).then(function(list){
+        return Promise.all((list||[]).filter(function(k){ return String(k).indexOf('sh-html') === 0; }).map(function(k){ return caches.delete(k); }));
+      }).catch(function(){}).then(function(){
+        var u = location.pathname + '?b=' + encodeURIComponent(build) + (location.hash || '');
+        location.replace(u);
+      });
+    }catch(e){ location.replace(location.pathname + '?b=' + encodeURIComponent(build) + (location.hash || '')); }
+  }
   function pmBuildCheck(){
     try{
-      if(sessionStorage.getItem('pmReloadedFor')) return;
+      var seen = null;
+      try{ seen = sessionStorage.getItem('pmReloadedFor'); }catch(e){}
       fetch(location.pathname + '?bc=' + Date.now(), {cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
         var m = t.match(/SOHAG_BUILD="(\d+)"/);
         if(!m || !window.SOHAG_BUILD) return;
-        if(m[1] !== String(window.SOHAG_BUILD)){
-          try{ sessionStorage.setItem('pmReloadedFor', m[1]); }catch(e){}
-          location.reload();
+        if(String(m[1]) !== String(window.SOHAG_BUILD)){
+          if(seen === String(m[1])) return;            /* منع حلقة لا نهائية */
+          try{ sessionStorage.setItem('pmReloadedFor', String(m[1])); }catch(e){}
+          hardNav(m[1]);
         }
       }).catch(function(){});
     }catch(e){}
   }
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(pmBuildCheck, 1200); });
-  window.addEventListener('focus', function(){ setTimeout(pmBuildCheck, 1500); });
-  setTimeout(pmBuildCheck, 4000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(pmBuildCheck, 800); });
+  window.addEventListener('focus', function(){ setTimeout(pmBuildCheck, 800); });
+  setTimeout(pmBuildCheck, 1500);
 })();</script>
 <script>
 (function(){try{
