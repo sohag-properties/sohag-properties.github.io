@@ -25,7 +25,7 @@
     var tabs = document.getElementById('tab-latest'); tabs = tabs && tabs.parentNode;
     if (tabs) {
       comp.style.cssText = 'background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;border:0;border-radius:12px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap;flex:none;margin:0';
-      comp.className = ''; comp.textContent = '🏢 الشركات · قريباً';
+      comp.className = ''; comp.textContent = '🏢 الشركات';
       tabs.insertBefore(comp, tabs.firstChild);
     }
     var calc = document.getElementById('tab-calculator'); if (calc) calc.style.display = 'none';
