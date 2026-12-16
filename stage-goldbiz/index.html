@@ -74,7 +74,7 @@ body{margin:0;background:radial-gradient(circle at 50% 0,#16294a,#070d18 60%);fo
       <div class="gatecard" onclick="go('list')">
         <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/></svg></div>
         <h3>القسم الذهبي — شركات</h3>
-        <p>شيت عملاء، معروضات، شات بين الشركات، صفقات</p>
+        <p>شيت عملاء · شات شركات · عروض</p>
       </div>
     </div>
   </div>
@@ -145,7 +145,7 @@ function openCo(id){
     + '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:17px">'+c.name+'</div><div class="small" style="margin-top:3px">'+c.act+'</div>'
     + '<div style="margin-top:5px"><span class="badge '+(c.status==='on'?'b-on':'b-new')+'">'+(c.status==='on'?'نشِطة':'جديدة')+'</span></div></div>'
     + '<button class="back" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0" onclick="openChat(\''+c.id+'\')">💬 محادثة</button></div>'
-    + '<div class="meta"><span>العنوان <b>'+c.addr+'</b></span><span dir="ltr">'+c.phone+'</span><span>من <b>'+c.since+'</b></span></div>'
+    + '<div class="meta"><span>📍 <b>'+c.addr+'</b></span><span>📞 <b dir="ltr">'+c.phone+'</b></span><span>🗓️ مسجّلة من <b>'+c.since+'</b></span></div>'
     + '</div>'
     + '<div class="card"><div style="font-weight:900;font-size:13.5px;margin-bottom:8px">معروضاتها ('+offs.length+')</div>'
     + offs.map(function(o){ return '<div class="offer"><div class="ph">صورة</div><div class="body"><div style="font-weight:900;font-size:12.5px;line-height:1.5">'+o.t+'</div><div class="price">'+o.p+'</div><div style="margin-top:4px"><span class="tag">'+o.tag+'</span></div></div></div>'; }).join('')
@@ -218,7 +218,8 @@ function renderChat(c, other, msgs){
     + '<div style="margin-top:12px">'
     + msgs.map(function(m){
         if(m.w==='sys') return '<div class="bub-sys">'+m.t+'</div>';
-        var inner = m.t + (m.share? '<div class="sharecard"><div style="font-weight:900;font-size:11.5px">'+m.share.t+'</div><div style="color:#e8c658;font-weight:900;margin-top:3px">'+m.share.p+'</div><div style="margin-top:4px"><span class="tag">'+m.share.tag+'</span></div></div>' : '');
+        var dealBox = m.deal? '<div class="sharecard" style="border-color:#2b6b45;background:#0f1e14"><div style="font-weight:900;font-size:11.5px">🤝 صفقة مبدئية — '+m.deal.name+'</div><div style="margin-top:4px;color:#8fe0b0;font-weight:900">'+m.deal.val+'</div><div style="margin-top:4px"><span class="chip s-new">'+m.deal.stage+'</span> <span class="small" style="font-size:10px">'+m.deal.when+'</span></div></div>' : '';
+        var inner = m.t + dealBox + (m.share? '<div class="sharecard"><div style="font-weight:900;font-size:11.5px">'+m.share.t+'</div><div style="color:#e8c658;font-weight:900;margin-top:3px">'+m.share.p+'</div><div style="margin-top:4px"><span class="tag">'+m.share.tag+'</span></div></div>' : '');
         return '<div class="bubble '+(m.w==='in'?'bub-in':'bub-out')+'">'+inner+'</div>';
       }).join('')
     + '</div>'
@@ -236,7 +237,8 @@ function shareOffer(id){
 }
 function toClient(id){
   var nm = (window.__chat.other.name||'').split(' ')[0];
-  window.__chat.msgs.push({w:'sys',t:'✅ اتحوّل لعميل — «عميل من '+window.__chat.other.name+'» اتضاف في شيت العملاء بمرحلة «جديد»'});
+  window.__chat.msgs.push({w:'sys',t:'✅ اتحوّل لعميل — اتضاف في شيت العملاء بمرحلة «جديد»'});
+  window.__chat.msgs.push({w:'out',t:'تم تسجيل الصفقة ✅',deal:{name:'عميل من '+window.__chat.other.name, val:'قيمة مبدئية ١٬٨٥٠٬٠٠٠ جنيه', stage:'جديد', when:'١٦ ديسمبر'}});
   renderChat(window.__chat.c, window.__chat.other, window.__chat.msgs);
 }
 
