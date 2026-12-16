@@ -1367,15 +1367,16 @@ var DEMO_PROPS=[
   {id:'demo-p2',title:'منزل 150 م² — الحي الثامن (تجربة)',category:'houses',subcategory:'منازل الإسكان المتميز والفيلات',location:'الحي الثامن',area:'150',totalPrice:'900000',hidden:true,sold:false,images:1,createdAt:'1796900000000'},
   {id:'demo-p3',title:'أرض 225 م² — مجاورة 22 (تجربة)',category:'lands',subcategory:'أراضي متميزة — مرفقة',location:'مجاورة 22',area:'225',totalPrice:'750000',hidden:false,sold:false,images:3,createdAt:'1796800000000'}
 ];
-var DEMO_FULL={}; DEMO_PROPS.forEach(function(x){ DEMO_FULL[x.id]=Object.assign({},x,{notes:'وصف تجريبي للإعلان — وضع معاينة فقط.'}); });
+var DEMO_KV={abuelhamd_news:[{id:'n1',tag:'أخبار جهاز المدينة',title:'خبر تجربة ١',body:'نص الخبر الأول',date:'16/12/2026'},{id:'n2',tag:'أخبار جهاز المدينة',title:'خبر تجربة ٢',body:'نص الخبر التاني',date:'15/12/2026'}],abuelhamd_malls:['الداون تاون','مول الجامعة','سنتر مول']};
+var DEMO_FULL={}; DEMO_PROPS.forEach(function(x,i){ DEMO_FULL[x.id]=Object.assign({},x,{notes:'وصف تجريبي للإعلان — وضع معاينة فقط.',images:['https://picsum.photos/seed/p'+(i+1)+'a/400/300','https://picsum.photos/seed/p'+(i+1)+'b/400/300']}); });
 function demoRpcM2(fn,body){
   if(fn==='admin_props_list') return Promise.resolve(DEMO_PROPS.slice());
   if(fn==='admin_prop_get') return Promise.resolve(DEMO_FULL[body&&body.p_id]||DEMO_PROPS[0]);
   if(fn==='admin_prop_patch'){ var f=DEMO_FULL[body.p_id]||{}; Object.assign(f,body.p_patch||{}); DEMO_FULL[body.p_id]=f;
     DEMO_PROPS.forEach(function(x){ if(x.id===body.p_id) Object.assign(x,body.p_patch||{}); }); return Promise.resolve(f); }
   if(fn==='admin_prop_flag'){ DEMO_PROPS.forEach(function(x){ if(x.id===body.p_id) x.hidden=!!body.p_hidden; }); return Promise.resolve({ok:true}); }
-  if(fn==='admin_kv_get'){ var m={abuelhamd_news:[{id:'n1',title:'خبر تجربة ١'},{id:'n2',title:'خبر تجربة ٢'}],abuelhamd_malls:['الداون تاون','مول الجامعة','سنتر مول']}; return Promise.resolve((m[body.p_key]||[])); }
-  if(fn==='admin_kv_set'){ return Promise.resolve({ok:true,count:(body.p_value||[]).length}); }
+  if(fn==='admin_kv_get'){ return Promise.resolve((DEMO_KV[body.p_key]||[])); }
+  if(fn==='admin_kv_set'){ DEMO_KV[body.p_key]=(body.p_value||[]).slice(); return Promise.resolve({ok:true,count:DEMO_KV[body.p_key].length}); }
   if(fn==='admin_versions_list'){ return Promise.resolve([{id:1,reason:'اختبار',at:new Date().toISOString(),count:3}]); }
   if(fn==='admin_props_rollback'){ return Promise.resolve({ok:true,count:3}); }
   return Promise.reject(new Error('demo: '+fn));
@@ -1550,8 +1551,54 @@ function m2PropsRender(){
     }).catch(function(e){ el.disabled=false; toast('فشل — '+String(e&&e.message||e)); });
   }; });
 }
+
+/* --- صور الإعلان: عرض / حذف / ترتيب / إضافة (رفع لستوريدج بجلسة الأدمن) --- */
+var m2Imgs=[], m2ImgId=null;
+function m2Shrink(file){
+  return new Promise(function(res){
+    var fr=new FileReader();
+    fr.onload=function(){ var im=new Image(); im.onload=function(){
+      var k=Math.min(1,1400/Math.max(im.width,im.height));
+      var c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      c.toBlob(function(bl){ res(bl); },'image/jpeg',0.82);
+    }; im.onerror=function(){ res(null); }; im.src=fr.result; };
+    fr.onerror=function(){ res(null); }; fr.readAsDataURL(file);
+  });
+}
+function m2ImgsRender(){
+  var b=$('m2pImgs'); if(!b) return;
+  if(!m2Imgs.length){ b.innerHTML='<div class="mut" style="font-size:11px">مفيش صور.</div>'; return; }
+  b.innerHTML=m2Imgs.map(function(u,i){
+    return '<div style="display:flex;gap:6px;align-items:center;border:1px solid #1b2337;border-radius:10px;padding:5px;margin-bottom:5px">'
+      +'<img src="'+esc(u)+'" style="width:52px;height:40px;object-fit:cover;border-radius:6px;flex:none">'
+      +'<div class="mut" style="flex:1;font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" dir="ltr">'+esc(String(u).split('/').pop())+'</div>'
+      +'<button class="btn-ghost btn-sm" data-up="'+i+'">▲</button>'
+      +'<button class="btn-ghost btn-sm" data-dn="'+i+'">▼</button>'
+      +'<button class="btn-bad btn-sm" data-rm="'+i+'">✕</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(b.querySelectorAll('[data-up]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-up'); if(i<1) return; var a=m2Imgs.slice(); var t=a[i-1]; a[i-1]=a[i]; a[i]=t; m2Imgs=a; m2ImgsRender(); }; });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-dn]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-dn'); if(i>=m2Imgs.length-1) return; var a=m2Imgs.slice(); var t=a[i+1]; a[i+1]=a[i]; a[i]=t; m2Imgs=a; m2ImgsRender(); }; });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-rm]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-rm'); if(!confirm('تشيل الصورة من الإعلان؟ (الملف نفسه ما بيتمسحش)')) return; var a=m2Imgs.slice(); a.splice(i,1); m2Imgs=a; m2ImgsRender(); }; });
+}
+function m2ImgAdd(file){
+  if(!file) return;
+  var btn=$('m2pImgAddBtn'); if(btn){ btn.disabled=true; btn.textContent='بيرفع…'; }
+  m2Shrink(file).then(function(blob){
+    if(!blob){ toast('مقدرتش أقرا الصورة'); if(btn){btn.disabled=false;btn.textContent='➕ إضافة صورة';} return; }
+    if(PANELDEMO){ m2Imgs.push('https://example.test/demo-'+Date.now()+'.jpg'); m2ImgsRender(); if(btn){btn.disabled=false;btn.textContent='➕ إضافة صورة';} return; }
+    return m2TokP().then(function(t){
+      var name='panel-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+      return fetch(M2_URL+'/storage/v1/object/listing-photos/'+name,{method:'POST',headers:{apikey:M2_KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob})
+        .then(function(r){ if(!r.ok) throw new Error('رفع فشل HTTP '+r.status); m2Imgs.push(M2_URL+'/storage/v1/object/public/listing-photos/'+name); m2ImgsRender(); });
+    });
+  }).catch(function(e){ toast('الرفع فشل — '+String(e&&e.message||e)); })
+   .then(function(){ if(btn){ btn.disabled=false; btn.textContent='➕ إضافة صورة'; } });
+}
+
 function m2PropEdit(id){
   m2Rpc('admin_prop_get',{p_token:null,p_id:id}).then(function(p){
+    m2Imgs=(p.images||[]).slice(); m2ImgId=id;
     var f=function(k,lab,val,ta){ return '<label class="mut" style="display:block;margin-top:9px">'+lab
       +(ta?'<textarea id="m2f_'+k+'" rows="3" style="margin-top:4px">'+esc(val||'')+'</textarea>'
           :'<input id="m2f_'+k+'" value="'+esc(val==null?'':val)+'" style="margin-top:4px">')+'</label>'; };
@@ -1559,15 +1606,22 @@ function m2PropEdit(id){
       + f('title','الاسم',p.title) + f('location','المكان',p.location)
       + '<div class="row" style="gap:8px">'+f('area','المساحة (م²)',p.area)+f('totalPrice','السعر الإجمالي',p.totalPrice)+'</div>'
       + f('notes','الوصف',p.notes,1)
+      + '<div class="mut" style="margin-top:12px;font-weight:800">الصور ('+ (p.images||[]).length +')</div>'
+      + '<div id="m2pImgs" style="margin-top:6px"></div>'
+      + '<div class="row" style="gap:6px;margin-top:6px"><input type="file" id="m2pImgFile" accept="image/*" style="flex:1;font-size:11px"><button class="btn-ghost btn-sm" id="m2pImgAddBtn">➕ إضافة صورة</button></div>'
       + '<div class="row" style="gap:8px;margin-top:10px"><button class="btn-gold" id="m2pSave" style="flex:1">حفظ</button><button class="btn-ghost" onclick="closeSheet()">إلغاء</button></div>'
       + '<div class="mut" style="margin-top:8px;font-size:10px">ID: '+esc(id)+'</div>');
+    m2ImgsRender();
+    $('m2pImgAddBtn').onclick=function(){ var f=$('m2pImgFile'); if(f && f.files && f.files[0]) m2ImgAdd(f.files[0]); else toast('اختار صورة الأول'); };
     $('m2pSave').onclick=function(){
       var patch={};
       ['title','location','area','totalPrice','notes'].forEach(function(k){ var el=$('m2f_'+k); if(el && String(el.value)!==String(p[k]==null?'':p[k])) patch[k]=el.value; });
+      var origImgs=JSON.stringify(p.images||[]);
+      if(JSON.stringify(m2Imgs)!==origImgs) patch.images=m2Imgs.slice();
       if(!Object.keys(patch).length){ toast('مفيش تغيير'); return; }
       $('m2pSave').disabled=true;
       m2Rpc('admin_prop_patch',{p_token:null,p_id:id,p_patch:patch,p_actor:'الإدارة'}).then(function(){
-        closeSheet(); toast('اتحفظ ✓'); m2PropsLoad(true);
+        closeSheet(); toast('اتحفظ ✓'); m2Tab='props'; m2Props=[]; m2Render();
       }).catch(function(e){ $('m2pSave').disabled=false; toast('فشل — '+String(e&&e.message||e)); });
     };
   }).catch(function(e){ toast('تعذّر فتح الإعلان — '+String(e&&e.message||e)); });
@@ -1632,6 +1686,44 @@ function m2VersionsView(){
   }).catch(function(e){ var b=$('m2vBody'); if(b) b.innerHTML='<span style="color:#f28b93">تعذّر التحميل — '+esc(String(e&&e.message||e))+'</span>'; });
 }
 
+
+/* --- الأخبار: فورم بدل JSON --- */
+var m2News=[], m2NewsLoaded=false;
+function m2NewsView(){
+  $('m2view').innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>📰 الأخبار</b><button class="btn-ghost btn-sm" id="m2nReload">تحديث</button></div>'
+   +'<div class="mut" style="margin-top:6px">تعديل/إضافة/حذف خبر. كل حفظ بياخد نسخة احتياطية قبل الكتابة.</div>'
+   +'<div id="m2nBody" class="mut" style="margin-top:8px">بيحمّل…</div>'
+   +'<button class="btn-gold" id="m2nAdd" style="margin-top:10px">➕ خبر جديد</button></div>';
+  $('m2nReload').onclick=function(){ m2NewsLoad(true); };
+  $('m2nAdd').onclick=function(){ m2News.push({id:'news-'+Date.now(),tag:'أخبار جهاز المدينة',title:'',body:'',date:new Date().toLocaleDateString('ar-EG')}); m2NewsRender(); };
+  m2NewsLoad();
+}
+function m2NewsLoad(force){
+  if(m2NewsLoaded && !force){ m2NewsRender(); return; }
+  m2Rpc('admin_kv_get',{p_token:null,p_key:'abuelhamd_news'}).then(function(v){ m2News=Array.isArray(v)?v:[]; m2NewsLoaded=true; m2NewsRender(); })
+   .catch(function(e){ var b=$('m2nBody'); if(b) b.innerHTML='<span style="color:#f28b93">تعذّر التحميل — '+esc(String(e&&e.message||e))+'</span>'; });
+}
+function m2NewsRender(){
+  var b=$('m2nBody'); if(!b) return;
+  if(!m2News.length){ b.innerHTML='<div class="mut">مفيش أخبار.</div>'; return; }
+  b.innerHTML=m2News.map(function(n,i){
+    return '<div style="border:1px solid #1b2337;border-radius:12px;padding:8px;margin-bottom:7px">'
+      +'<input data-f="title" data-i="'+i+'" value="'+esc(n.title||'')+'" placeholder="عنوان الخبر" style="width:100%;font-weight:800;font-size:12px">'
+      +'<input data-f="tag" data-i="'+i+'" value="'+esc(n.tag||'')+'" placeholder="التصنيف" style="width:100%;font-size:11px;margin-top:5px">'
+      +'<textarea data-f="body" data-i="'+i+'" rows="3" placeholder="نص الخبر" style="width:100%;font-size:11px;margin-top:5px">'+esc(n.body||'')+'</textarea>'
+      +'<div class="row" style="justify-content:space-between;align-items:center;margin-top:5px"><input data-f="date" data-i="'+i+'" value="'+esc(n.date||'')+'" placeholder="التاريخ" style="font-size:10.5px;max-width:120px">'
+      +'<button class="btn-bad btn-sm" data-ndel="'+i+'">حذف</button></div></div>';
+  }).join('')+'<button class="btn-gold" id="m2nSave" style="margin-top:8px">حفظ القايمة</button>';
+  Array.prototype.forEach.call(b.querySelectorAll('[data-f]'),function(el){ el.oninput=function(){ m2News[+el.getAttribute('data-i')][el.getAttribute('data-f')]=el.value; }; });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-ndel]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-ndel'); if(!confirm('حذف الخبر؟')) return; m2News.splice(i,1); m2NewsRender(); }; });
+  $('m2nSave').onclick=function(){
+    $('m2nSave').disabled=true;
+    m2Rpc('admin_kv_set',{p_token:null,p_key:'abuelhamd_news',p_value:m2News,p_actor:'الإدارة'})
+      .then(function(r){ toast('اتحفظ ✓ ('+((r&&r.count)||m2News.length)+')'); m2NewsLoaded=false; m2NewsLoad(true); })
+      .catch(function(e){ toast('فشل — '+String(e&&e.message||e)); if($('m2nSave')) $('m2nSave').disabled=false; });
+  };
+}
+
 /* --- تشغيل --- */
 var m2Tab='colors';
 function m2Render(){
@@ -1652,7 +1744,7 @@ function m2Render(){
   if(m2Tab==='colors'){ m2RpcAnon('ui_styles').then(function(s){m2Cur=(s&&typeof s==='object')?s:{};m2ColorsView();}).catch(function(){m2Cur={};m2ColorsView();}); }
   else if(m2Tab==='sections'){ m2SectionsView(); m2SectionsBind(); }
   else if(m2Tab==='props'){ m2PropsView(); }
-  else if(m2Tab==='news'){ m2KvView('abuelhamd_news','📰 الأخبار','كل خبر في القائمة. الحفظ بياخد نسخة احتياطية قبل الكتابة.'); }
+  else if(m2Tab==='news'){ m2NewsView(); }
   else if(m2Tab==='malls'){ m2KvView('abuelhamd_malls','🏪 المولات','قايمة أسماء المولات اللي بتظهر في فورم الإضافة.'); }
   else if(m2Tab==='versions'){ m2VersionsView(); }
   else { m2LogView(); }

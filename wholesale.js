@@ -14,13 +14,17 @@
   function layerOpen() { var m = document.getElementById('wsModal'); return !!m && m.style.display !== 'none' && m.style.display !== ''; }
   function setHash(h) { try { history.replaceState(history.state, '', location.pathname + location.search + (h || '')); } catch (e) { } }
   function pushLayer() { if (hist) { setHash('#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); return; } try { history.pushState({ ws: 1 }, '', location.pathname + location.search + '#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); hist = true; } catch (e) { } }
-  function hide() { root().style.display = 'none'; document.body.style.overflow = ''; }
+  var pageY = 0; /* v470: موضع الصفحة قبل فتح الطبقة — الرجوع لازم يرجع لنفس المكان */
+  function hide() {
+    root().style.display = 'none'; document.body.style.overflow = '';
+    try { window.scrollTo(0, pageY || 0); sessionStorage.setItem('sohag_last_y', String(pageY || 0)); } catch (e) {}
+  }
   window.wsClose = function () { hide(); if (hist) { hist = false; skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } setHash(''); };
   window.__wsBack = function () { if (skipPop) { skipPop = false; setHash(''); return true; } if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; } hist = false; return false; };
   function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  window.wsOpen = function (k) { mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
-  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); pushLayer(); };
+  window.wsOpen = function (k) { pageY = Math.max(window.scrollY || 0, Number((function(){try{return sessionStorage.getItem('sohag_last_y')}catch(e){return 0}})()) || 0); mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
+  window.mallOpen = function () { pageY = Math.max(window.scrollY || 0, Number((function(){try{return sessionStorage.getItem('sohag_last_y')}catch(e){return 0}})()) || 0); mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); pushLayer(); };
   function load() {
     shell('<div style="' + C + '">...</div>');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).catch(function () { return null; }).then(function (t) {
