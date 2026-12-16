@@ -2,6 +2,23 @@
    بيفضل مقفول لحد ما يتحط ?state=1 أو localStorage.sohag_state='on' */
 (function(){
   var KEY='sohag_nav_state_v1', MAX_AGE=2*60*60*1000; // ساعتين
+  /* v479: طول الهيستوري وقت تحميل الصفحة — قبل أي pushState من التطبيق */
+  var HL0 = (history.length || 0);
+  /* v482: مدخل حارس واحد من نفس المستند — عشان الرجوع ما يخرجش من التطبيق
+     لما اللي ورا الصفحة يكون مستند تاني (المتصفح بينفّذ الخروج وما بيبعتش popstate) */
+  var _ps0 = history.pushState, _rs0 = history.replaceState;
+  var _navType = '';
+  try { _navType = ((performance.getEntriesByType('navigation') || [])[0] || {}).type || ''; } catch (e) { }
+  try {
+    /* v482: مصيدة رجوع واحدة عند الإقلاع (مش ٢ ولا ٦)، وأي pushState وقت الإقلاع
+       بيتحوّل لـreplaceState عشان مايبقاش فيه entries زيادة */
+    if (!(history.state && history.state.__navGuard) && _navType !== 'reload') {
+      _ps0.call(history, { __navGuard: 1 }, '', location.href);
+      HL0 = (history.length || HL0);
+    }
+    history.pushState = function (st, ti, u) { try { return _rs0.call(history, st, ti, u); } catch (e) { } };
+    setTimeout(function () { try { history.pushState = _ps0; } catch (e) { } }, 2500);
+  } catch (e) { }
   function on(){
     try{
       if(/[?&]state=1/.test(location.search)) return true;
@@ -15,7 +32,7 @@
   function snap(){
     try{
       var act=document.querySelector('.tab-btn.bg-gold-500');var cur=(act&&act.id&&act.id.indexOf('tab-')===0)?act.id.slice(4):'latest';
-      var s={t:cur,q:val('searchInput'),sub:val('filterSubcat'),st:val('filterStatus'),so:val('sortSelect'),y:(window.scrollY||0),ts:Date.now()};
+      var s={t:cur,q:val('searchInput'),sub:val('filterSubcat'),st:val('filterStatus'),so:val('sortSelect'),y:(window.scrollY||0),hl:(history.length||0),ts:Date.now()};
       try{ s.prem = !!(document.getElementById('premShell') && !document.getElementById('premShell').classList.contains('hidden')); }catch(e){}
       localStorage.setItem(KEY,JSON.stringify(s));
     }catch(e){}
@@ -33,13 +50,20 @@
       return s;
     }catch(e){ return null; }
   }
+  /* v479: مسار الاسترجاع كان بيضيف entries زيادة (switchTab الملفوف + pushState بتاعنا)
+     ودي كانت بتاكل ضغطات الرجوع. بنقفل pushState طول فترة الاسترجاع بس. */
   function apply(){
     var s=read(); if(!s) return;
+    /* v482: ضجيج الاسترجاع بيتحوّل لـreplaceState — مفيش entry جديدة، والـURL بيفضل مظبوط */
+    var _ps = history.pushState, _rs = history.replaceState;
+    try { history.pushState = function (st, ti, u) { try { return _rs.call(history, st, ti, u); } catch (e) { } }; } catch (e) { }
+    setTimeout(function () { try { history.pushState = _ps; } catch (e) { } }, 2200);
     var tries=0;
     (function go(){
       tries++;
       var ready=(document.querySelectorAll('#propertiesGrid > *').length>0) || tries>14;
       if(!ready){ setTimeout(go,150); return; }
+      var hlDiff = !!(s.hl && HL0 !== s.hl);
       try{
         if(typeof switchTab==='function' && s.t){ switchTab(s.t); }
         var set=function(id,v){var e=document.getElementById(id); if(e&&v!=null&&v!==''){e.value=v;}};
@@ -61,8 +85,26 @@
           }catch(e){}
         },600);
         if(s.prem && typeof window.premOpen==='function'){ try{window.premOpen();}catch(e){} }
-        setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
-        try{ if(history.pushState && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
+        if(!hlDiff) setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
+        try{ if(history.pushState && !hlDiff && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
+        /* v479: تحميل بيانات الصفحة بيرجّع التاب الافتراضي بعدنا — بنعيد التثبيت كذا مرة
+           لحد ما المحتوى يستقر، وبنوقف أول ما المستخدم يلمس الشاشة. */
+        try{
+          var _um=false;
+          ['pointerdown','touchstart','keydown','wheel'].forEach(function(ev){
+            try{ window.addEventListener(ev,function(){_um=true;},{once:true,passive:true}); }catch(e){}
+          });
+          [700,1400,2100,2800,3500].forEach(function(ms){
+            setTimeout(function(){
+              if(_um) return;
+              try{
+                var act=document.querySelector('.tab-btn.bg-gold-500');
+                if(s.t && typeof switchTab==='function' && (!act || act.id!=='tab-'+s.t)){ switchTab(s.t); }
+                if(!hlDiff) window.scrollTo(0, s.y||0);
+              }catch(e){}
+            }, ms);
+          });
+        }catch(e){}
       }catch(e){}
     })();
   }
