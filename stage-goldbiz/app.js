@@ -105,7 +105,7 @@ function clientCard(k){
    +'<div class="pc-hd"><span class="pc-av">'+esc(ini(k.n))+'</span>'
    +'<span class="pc-t"><span class="pc-n">'+esc(k.n)+'</span><span class="pc-r">عميل · '+esc(k.want||'—')+'</span></span><span class="pc-go">‹</span></div>'
    +'<div class="pc-bd">'+telLink(k)
-   +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'مفيش تواصل مسجّل')+'</span><span class="pc-k"><span class="pill '+ST[k.st][1]+'">'+ST[k.st][0]+'</span></span></div>'
+   +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'مفيش تواصل مسجّل')+'</span><span class="pc-k"><span class="pill '+ST[k.st][1]+'">'+ST[k.st][0]+'</span><button class="pc-btn" style="width:34px;height:34px;background:#2c1216;border:1px solid #6b2530;color:#f28b93;margin-inline-start:6px" onclick="event.stopPropagation();delClient(\''+k.id+'\')" aria-label="حذف">🗑</button></span></div>'
    +'</div></div>';
 }
 function renderSheet(){
@@ -143,40 +143,62 @@ function addClient(){
 }
 function openClient(id){CLC=id;CED=false;go('client')}
 function cl(){return DB.cli.filter(function(x){return x.id===CLC})[0]}
+function row(k,v,html){return '<div class="fldrow"><span class="k">'+k+'</span><span class="v">'+(html||esc(v||'غير محدد'))+'</span></div>'}
 function renderClient(){
   var k=cl(); if(!k){return go('sheet',false)}
   var c=co(k.co);
-  var rel=DB.offs.filter(function(o){return o.co===k.co && (o.t.indexOf(k.want)>-1 || k.want.indexOf(o.s)>-1)});
-  var acts=(k.act||[]).slice(0,8);
-  el('v-client').innerHTML='<div class="pc" style="cursor:default"><div class="pc-hd" style="padding:12px"><span class="pc-av" style="width:52px;height:52px;font-size:20px">'+esc(ini(k.n))+'</span>'
-    +'<span class="pc-t"><span class="pc-n" style="font-size:17px;line-height:22px;white-space:normal">'+esc(k.n)+'</span>'
-    +'<span class="pc-r">عميل · '+esc(c.name)+'</span></span><span class="pill '+ST[k.st][1]+'" onclick="cycle(\''+k.id+'\')">'+ST[k.st][0]+'</span></div>'
-    +'<div class="pc-bd" style="gap:9px">'+telLink(k)
-    +'<div class="pc-row"><span class="pc-st"><i class="pc-dot"></i>آخر تواصل '+esc(k.lc||'—')+'</span></div></div></div>'
-   +'<div class="card">'
-   +'<div class="fldrow"><span class="k">مهتم بإيه</span><span class="v">'+esc(k.want||'—')+'</span></div>'
-   +'<div class="fldrow"><span class="k">الميزانية</span><span class="v" style="color:var(--gold2)">'+esc(k.bud||'—')+'</span></div>'
-   +'<div class="fldrow"><span class="k">المرحلة</span><span class="v"><span class="pill '+ST[k.st][1]+'" onclick="cycle(\''+k.id+'\')">'+ST[k.st][0]+'</span></span></div>'
-   +'<div class="fldrow"><span class="k">آخر تواصل</span><span class="v">'+esc(k.lc||'—')+'</span></div>'
-   +'<div class="fldrow" style="border-bottom:0"><span class="k">التذكير</span><span class="v">'+esc(k.rem||'—')+'</span></div>'
-   +'<div class="mut" style="margin-top:8px">ملاحظات</div><div style="font-size:12px;line-height:1.8;margin-top:3px">'+esc(k.note||'—')+'</div></div>'
-   +(rel.length?'<div class="between" style="margin:2px 2px 8px"><b class="kufi" style="font-size:12.5px">معروضات مهتم بيها</b><span class="mut">'+rel.length+'</span></div>'
-      +rel.map(function(o){return '<div class="off" onclick="openOffer(\''+o.id+'\')"><div class="ph">صورة</div><div class="bd"><div class="t">'+esc(o.t)+'</div><div class="s">'+esc(o.s)+'</div><div class="p">'+o.p+'</div></div></div>'}).join(''):'')
-   +'<div class="card"><b class="kufi" style="font-size:12.5px">سجل النشاط</b>'
-   +(acts.length?acts.map(function(a){return '<div class="fldrow"><span class="v" style="font-weight:700">'+esc(a.t)+'</span><span class="k" style="white-space:nowrap">'+esc(a.w)+'</span></div>'}).join(''):'<div class="mut" style="margin-top:6px">مفيش نشاط مسجّل</div>')
-   +'</div>'
-   +(CED?'<div class="card"><b class="kufi" style="font-size:12.5px">تعديل بيانات العميل</b>'
-      +'<input id="en" class="inp" value="'+esc(k.n)+'" placeholder="الاسم"><input id="ep" class="inp" dir="ltr" value="'+esc(k.ph)+'" placeholder="الموبايل">'
-      +'<input id="ew" class="inp" value="'+esc(k.want)+'" placeholder="مهتم بإيه"><input id="eb" class="inp" value="'+esc(k.bud)+'" placeholder="الميزانية">'
-      +'<input id="elc" class="inp" value="'+esc(k.lc||'')+'" placeholder="آخر تواصل"><input id="er" class="inp" value="'+esc(k.rem||'')+'" placeholder="تذكير">'
-      +'<input id="eno" class="inp" value="'+esc(k.note)+'" placeholder="ملاحظات">'
-      +'<div class="two"><button class="btn ghost" onclick="CED=false;renderClient()">إلغاء</button><button class="btn gold" onclick="saveClient()">حفظ التعديل</button></div></div>':'')
-   +'<div class="two"><button class="btn ghost" onclick="delClient(\''+k.id+'\')">🗑 حذف</button><button class="btn gold" onclick="CED=true;renderClient()">✎ تعديل</button></div>'
-   +'<button class="btn ghost" style="margin-top:9px" onclick="go(\'sheet\',false)">رجوع للشيت</button>';
+  var notes=(k.notes||[]).slice(0,8);
+  var stagePill='<span class="pill '+ST[k.st][1]+'">'+ST[k.st][0]+'</span>';
+  el('v-client').innerHTML=
+    '<div class="card" style="padding:12px"><div class="between">'
+      +'<div class="row" style="gap:10px"><span class="pc-av" style="width:52px;height:52px;font-size:20px">'+esc(ini(k.n))+'</span>'
+      +'<div><div class="kufi" style="font-weight:900;font-size:17px;line-height:1.4">'+esc(k.n)+'</div>'
+      +(k.prof?'<div class="mut" style="margin-top:2px">'+esc(k.prof)+'</div>':'')+'</div></div>'
+      +'<button class="ico ghost" style="width:38px;height:38px" onclick="CED=!CED;renderClient()" aria-label="تعديل">✎</button>'
+    +'</div></div>'
+    +'<div class="two" style="margin-top:0">'
+      +'<a class="btn gold" style="display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none" href="tel:+'+digits(k.ph)+'">📞 اتصال</a>'
+      +'<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;background:#0f2a1c;border-color:#1f5c3a;color:#6ee7a8" href="https://wa.me/'+digits(k.ph)+'" target="_blank" rel="noopener">💬 واتساب</a>'
+    +'</div>'
+    +(CED?'<div class="card"><b class="kufi" style="font-size:12.5px">تعديل بيانات العميل</b>'
+      +'<input id="en" class="inp" value="'+esc(k.n)+'" placeholder="الاسم"><input id="epr" class="inp" value="'+esc(k.prof||'')+'" placeholder="المهنة">'
+      +'<input id="ep" class="inp" dir="ltr" value="'+esc(k.ph)+'" placeholder="الموبايل"><input id="ep2" class="inp" dir="ltr" value="'+esc(k.ph2||'')+'" placeholder="واتساب (لو مختلف)">'
+      +'<input id="ew" class="inp" value="'+esc(k.want)+'" placeholder="مطلوب"><input id="es" class="inp" value="'+esc(k.serious||'')+'" placeholder="الجدية">'
+      +'<input id="eo" class="inp" value="'+esc(k.owner||'')+'" placeholder="المسؤول (السيلز)"><input id="epj" class="inp" value="'+esc(k.proj||'')+'" placeholder="المشروع / الوحدة">'
+      +'<div class="two"><button class="btn ghost" onclick="CED=false;renderClient()">إلغاء</button><button class="btn gold" onclick="saveClient()">حفظ</button></div></div>':'')
+    +'<div class="card"><div class="mut" style="margin-bottom:7px">مطلوب</div><div style="font-weight:900;font-size:13px;line-height:1.8">'+esc(k.want||'مفيش طلب مسجل')+'</div></div>'
+    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات التواصل</div>'
+      +'<div class="fldrow" style="border-bottom:0"><span class="k">الموبايل</span><span class="v" dir="ltr">'+esc(k.ph||'غير محدد')+'</span></div>'
+      +(k.ph2?'<div class="fldrow" style="border-bottom:0"><span class="k">واتساب</span><span class="v" dir="ltr">'+esc(k.ph2)+'</span></div>':'')
+    +'</div>'
+    +'<div class="card"><div class="mut" style="margin-bottom:4px">بيانات العميل</div>'
+      +row('الحالة','',stagePill)
+      +row('الجدية',k.serious)
+      +row('المسؤول',k.owner)
+      +row('الشركة',c.name)
+      +row('المشروع / الوحدة',k.proj)
+      +row('آخر متابعة','',esc(k.lc||'غير محدد')+(k.by?' · '+esc(k.by):''))
+    +'</div>'
+    +'<div class="card"><div class="between"><div class="mut">حالة التواصل</div><span class="pill '+(k.st==='new'?'p-new':'p-won')+'">'+(k.st==='new'?'لسه متواصلناش':'تم التواصل')+'</span></div>'
+      +'<div class="mut" style="margin-top:8px">آخر تواصل '+esc(k.lc||'غير محدد')+'</div>'
+      +'<textarea id="nt" class="inp" rows="3" placeholder="اللي جرى في التواصل (اختياري)"></textarea>'
+      +'<button class="btn" style="margin-top:8px;background:#1f9d5b;color:#fff" onclick="logTouch()">سجّل تواصل</button>'
+      +'<div class="mut" style="margin:12px 0 4px">الملاحظات</div>'
+      +(notes.length?notes.map(function(n){return '<div class="fldrow"><span class="v" style="font-weight:700;line-height:1.7">'+esc(n.t)+'</span><span class="k" style="white-space:nowrap">'+esc(n.at)+'</span></div>'}).join(''):'<div class="mut">مفيش ملاحظات مسجلة</div>')
+    +'</div>'
+    +'<button class="btn ghost" onclick="go(\'sheet\',false)">رجوع للعملاء</button>';
+}
+function logTouch(){
+  var k=cl(); if(!k)return;
+  var t=(el('nt')&&el('nt').value.trim())||'تواصل';
+  k.notes=(k.notes||[]); k.notes.unshift({t:t,at:now()});
+  k.lc=now(); k.by='محمد علي';
+  k.act=(k.act||[]); k.act.unshift({t:'تم تسجيل تواصل',w:now()});
+  save(); renderClient();
 }
 function saveClient(){var k=cl();if(!k)return;
-  k.n=el('en').value.trim()||k.n; k.ph=el('ep').value.trim(); k.want=el('ew').value.trim(); k.bud=el('eb').value.trim();
-  k.lc=el('elc').value.trim(); k.rem=el('er').value.trim(); k.note=el('eno').value.trim();
+  k.n=el('en').value.trim()||k.n; k.prof=el('epr').value.trim(); k.ph=el('ep').value.trim(); k.ph2=el('ep2').value.trim();
+  k.want=el('ew').value.trim(); k.serious=el('es').value.trim(); k.owner=el('eo').value.trim(); k.proj=el('epj').value.trim();
   k.act=(k.act||[]); k.act.unshift({t:'بياناته اتعدلت',w:now()});
   save(); CED=false; renderClient()}
 var CH={with:null};
@@ -242,4 +264,13 @@ function renderAdmin(){
    +'<table class="tbl"><tbody>'+DB.deals.map(function(d){return '<tr><td><div style="font-weight:900;font-size:11.5px">'+esc(d.client)+'</div><div class="mut" style="font-size:10px">'+esc(co(d.co).name)+'</div></td><td style="color:var(--gold2);font-weight:900;white-space:nowrap">'+d.val+'</td><td><span class="pill '+ST[d.st][1]+'">'+ST[d.st][0]+'</span><div class="mut" style="font-size:9.5px;margin-top:3px">'+d.when+'</div></td></tr>'}).join('')+'</tbody></table></div>';
 }
 function toggleCo(id){var c=co(id);c.st=(c.st==='on')?'new':'on';save();renderAdmin()}
-load(); go('gate',false);
+load();
+DB.cli.forEach(function(k){
+  if(k.serious==null) k.serious=(k.st==='neg'||k.st==='won')?'جاد':(k.st==='new'?'مش متأكد':'جاد');
+  if(!k.owner) k.owner='بسنت';
+  if(!k.proj) k.proj=k.want;
+  if(!k.by) k.by='محمد علي';
+  if(!k.notes) k.notes=[{t:k.note||'تواصل',at:k.lc||'—'}];
+  if(!k.act) k.act=[{t:'اتضاف في الشيت',w:k.lc||'—'}];
+});
+save(); go('gate',false);
