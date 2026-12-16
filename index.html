@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="450";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="451";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6272,6 +6272,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       if (t) return;
       t = setTimeout(function(){
         t = null;
+        if (window.__sohagFrozenY) return;
         try { sessionStorage.setItem('sohag_last_y', String(Math.round(window.scrollY || 0))); } catch (_) {}
       }, 250);
     }, { passive: true });
@@ -6321,9 +6322,10 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
               + '<div style="font:600 12.5px Cairo,sans-serif;color:#9fb0c7;line-height:1.9">تقدر ترجع في أي وقت — بياناتك ومكانك محفوظين.</div>'
               + '<button type="button" id="sohagReopen3" style="margin-top:6px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0;border-radius:14px;padding:13px 22px;font:900 14px Cairo,sans-serif;cursor:pointer">افتح التطبيق تاني</button>'
               + '</div>';
+            window.__sohagFrozenY = true;
             try { sessionStorage.setItem('sohag_last_y', String(Math.round(keepY))); } catch (_) {}
             var rb = document.getElementById('sohagReopen3');
-            if (rb) rb.onclick = function(){ try{ sessionStorage.setItem('sohag_last_y', String(Math.round(keepY))); }catch(_){} try{ location.reload(); }catch(e){ location.href='/'; } };
+            if (rb) rb.onclick = function(){ window.__sohagFrozenY = true; try{ sessionStorage.setItem('sohag_last_y', String(Math.round(keepY))); }catch(_){} try{ location.reload(); }catch(e){ location.href='/'; } };
           } catch (e) { }
         } else {
           setTimeout(function(){ navSkipPop = false; }, 400);
