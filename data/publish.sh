@@ -8,6 +8,8 @@ echo "=== ١) فحص الصياغة ==="
 bash data/check-js.sh
 echo "=== ٢) فحص الأقفال ==="
 bash data/check-locks.sh
+echo "=== ٢ب) فحص أرقام الكاش لملفات js ==="
+bash data/check-cachebust.sh
 MSG="${1:-publish}"
 TOKFILE="/home/sandbox/.vault/github-pat-instinct-agent-repo-push-repo-push-token-not-the-5cc317/password"
 TOK="$(cat "$TOKFILE")"
