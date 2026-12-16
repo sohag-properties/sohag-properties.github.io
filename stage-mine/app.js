@@ -2,7 +2,10 @@
 (function(){
 'use strict';
 var SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-var TOK=localStorage.getItem('prem_tok')||'';
+var DEMO=(/(^|\/)stage-mine(\/|$)/.test(location.pathname))&&/[?&]test=1(&|$)/.test(location.search);
+var DK='mine_demo_v2';
+var TOK=DEMO?'demo':(localStorage.getItem('prem_tok')||'');
+if(DEMO&&/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(DK)}catch(e){}}
 var OWNER='محمد علي';
 var ORD=['new','talk','see','neg','won','lost'];
 var ST={new:['جديد','p-new'],talk:['اتكلمنا','p-talk'],see:['معاينة','p-see'],neg:['تفاوض','p-neg'],won:['تم البيع','p-won'],lost:['مرفوض','p-lost']};
@@ -17,10 +20,43 @@ function nowTxt(){var d=new Date();var h=d.getHours()%12||12;var m=('0'+d.getMin
 function dateTxt(ts){if(!ts)return '';var d=new Date(ts);var mo=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var h=d.getHours()%12||12;var m=('0'+d.getMinutes()).slice(-2);return d.getDate()+' '+mo[d.getMonth()]+' · '+h+':'+m+(d.getHours()<12?' ص':' م')}
 
 function rpc(fn,body){
+  if(DEMO) return demoRpc(fn,body);
   return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){return r.text().then(function(t){if(!r.ok){throw new Error(t||('HTTP '+r.status))}return t?JSON.parse(t):null})});
 }
+/* ---------- وضع التجربة (?test=1) — على الستيدج بس، مفيش أي لمس لقاعدة البيانات ---------- */
+function demoAll(){try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){return []}}
+function demoSaveAll(a){try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}}
+function demoSeed(){
+  var a=demoAll(); if(a.length)return a;
+  var t=new Date(Date.now()-86400000).toISOString();
+  a=[
+    {id:'d1',name:'سامي إبراهيم',phone:'01001112223',job:'تاجر',want:'محل ٤٠م — المجاورة ٣٦',budget:'١٥٠٠٠٠٠',stage:'talk',serious:'جاد',owner_name:'محمد علي',project:'الإسكان العائلي ١',notes:[{t:'شاف المحل وعجبه، مستني السعر النهائي',at:'امبارح ٦:١٠ م'}],last_contact_at:t,last_contact_by:'محمد علي'},
+    {id:'d2',name:'هدى محمد',phone:'01004445556',want:'شقة ٩٠م',budget:'٢٠٠٠٠٠٠',stage:'see',serious:'جاد',owner_name:'محمد علي',project:'',notes:[{t:'ميعاد معاينة بكرة ٥ م',at:'النهاردة ١١:٢٠ ص'}],last_contact_at:new Date().toISOString(),last_contact_by:'محمد علي'},
+    {id:'d3',name:'أحمد سعيد',phone:'01005553344',job:'محاسب',want:'شقة ١٢٠م',budget:'٣٢٠٠٠٠٠',stage:'new',serious:'مش متأكد',owner_name:'محمد علي',project:'',notes:[],last_contact_at:null,last_contact_by:null}
+  ];
+  demoSaveAll(a); return a;
+}
+function demoRpc(fn,body){
+  var a=demoAll(), r=null;
+  if(fn==='owner_clients_list'){return Promise.resolve(a.slice())}
+  if(fn==='owner_client_save'){
+    var p=body.p||{};
+    if(body.p_id){ a=a.map(function(x){ if(x.id!==body.p_id)return x; var o=Object.assign({},x); for(var k in p){if(p[k]!==undefined&&p[k]!==null&&p[k]!=='')o[k]=p[k]} return o }); r=a.filter(function(x){return x.id===body.p_id})[0] }
+    else { r=Object.assign({id:'d'+Date.now(),stage:'new',notes:[],owner_name:'محمد علي'},p); a.unshift(r) }
+    demoSaveAll(a); return Promise.resolve(r);
+  }
+  if(fn==='owner_client_note'){
+    a=a.map(function(x){ if(x.id!==body.p_id)return x; var o=Object.assign({},x); o.notes=[{t:body.p_text||'تواصل',at:nowTxt()}].concat(o.notes||[]); o.last_contact_at=new Date().toISOString(); o.last_contact_by=body.p_by||OWNER; return o });
+    demoSaveAll(a); return Promise.resolve(a.filter(function(x){return x.id===body.p_id})[0]);
+  }
+  if(fn==='owner_client_del'){
+    a=a.filter(function(x){return x.id!==body.p_id}); demoSaveAll(a); return Promise.resolve(true);
+  }
+  return Promise.resolve(null);
+}
 function load(){
+  if(DEMO){D=demoSeed();return Promise.resolve(D)}
   if(!TOK) return Promise.resolve([]);
   return rpc('owner_clients_list',{p_token:TOK}).then(function(l){D=Array.isArray(l)?l:[];return D});
 }
@@ -44,7 +80,7 @@ function hd(title,sub,back){
 function vList(){
   var list=D.filter(function(k){return (CH==='all'||k.stage===CH)&&(!SQ||(k.name||'').indexOf(SQ)>-1||digits(k.phone).indexOf(digits(SQ))>-1)});
   var cnt={};ORD.forEach(function(s){cnt[s]=D.filter(function(k){return k.stage===s}).length});
-  return hd('عملائي',D.length+' عميل · سي آر إم شخصي')
+  return hd('عملائي',(DEMO?'وضع تجربة — بيانات وهمية · ':'')+D.length+' عميل')
    +'<div class="sticky"><button class="btn gold" onclick="go(\'add\')">+ إضافة عميل</button></div>'
    +'<div class="card" style="padding:11px"><input class="inp" style="margin-top:0" placeholder="ابحث بالاسم أو الموبايل" value="'+esc(SQ)+'" oninput="SQ=this.value;renderList()">'
    +'<div class="chips" style="margin-top:9px">'
