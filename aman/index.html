@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261216T1240Z-live-ui183">
+<meta name="aman-build" content="20261216T1610Z-live-owns">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -3073,12 +3073,22 @@ function attReject(what,m){
     attResult('لم يتم تسجيل '+what,'<div>'+e(txt||'حصل خطأ غير متوقع — جرب تاني')+'</div>');
   }
 }
+/* نسخة التطبيق من الـbridge — بترجع {vc,vn} أو null لو الصفحة مفتوحة في متصفح عادي */
+function appVerInfo(){
+  try{
+    if(window.AndroidAman && AndroidAman.appVersion){
+      const v=String(AndroidAman.appVersion()||''); const p=v.split('|');
+      if(p.length===2 && p[0]) return {vc:Number(p[0])||null, vn:p[1]||null};
+    }
+  }catch(e){}
+  return {vc:null, vn:null};
+}
 async function attPunch(k){
   const what=(k==='in')?'الحضور':'الانصراف';
   let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
   if(!g){ attNoGeo(what); return; }
   try{
-    const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc});
+    const av=appVerInfo(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:k,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc,p_app_vc:av.vc,p_app_vn:av.vn});
     const at=(r&&r.at)?('<b>'+e(r.at)+'</b>'):'';
     attResult((k==='in')?'تم تسجيل الحضور':'تم تسجيل الانصراف',
       ((k==='in')?'حضورك اتسجل':'انصرافك اتسجل')+(at?(' الساعة '+at):'')+' ✓'
@@ -3092,7 +3102,7 @@ async function attLeaveWork(){
   try{
     let extra='';
     try{
-      const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:'out',p_lat:g.lat,p_lon:g.lon,p_acc:g.acc});
+      const av2=appVerInfo(); const r=await api('aman_crm_att_punch_v2',{p_token:tok,p_kind:'out',p_lat:g.lat,p_lon:g.lon,p_acc:g.acc,p_app_vc:av2.vc,p_app_vn:av2.vn});
       if(r&&r.at) extra='انصرافك اتسجل الساعة <b>'+e(r.at)+'</b>';
     }catch(e1){
       const m1=String(e1&&e1.message||'');
@@ -4807,6 +4817,8 @@ function clientAddCard(){
           <input class="am-field-i" id="cjob" placeholder="المهنة (اختياري)"></div>
         <div class="am-field"><label class="am-field-l" for="creq">العميل كان عايز إيه؟</label>
           <textarea class="am-field-i area" id="creq" rows="2" placeholder="تفاصيل الطلب (اختياري)"></textarea></div>
+        <div class="am-field"><label class="am-field-l" for="cown">العميل عنده إيه؟</label>
+          <textarea class="am-field-i area" id="cown" rows="2" placeholder="مثال: شقة للبيع في مجاور ٨ (اختياري)"></textarea></div>
         <div class="am-field"><label class="am-field-l" for="cpr">المشروع</label>
           <div class="am-field-sel"><select class="am-field-i" id="cpr"><option value="">— بدون —</option>${projSelectOpts()}</select></div>
           ${projHint()}</div>
@@ -6384,7 +6396,7 @@ function waNorm(raw){
   return w;
 }
 function addClient(){
-  const name=val('cn'), phone=val('cp'), job=val('cjob'), reqNote=val('creq');
+  const name=val('cn'), phone=val('cp'), job=val('cjob'), reqNote=val('creq'), ownNote=val('cown');
   if(!String(name||'').trim()){ flash('اكتب اسم العميل',true); return; }
   const phRaw=String(val('cp')||'').trim(), waRaw=String(val('cwa')||'').trim();
   if(!waRaw){ flash('رقم واتساب العميل مطلوب',true); return; }
@@ -6392,7 +6404,7 @@ function addClient(){
   if(!pw.ok){ flash(pw.note,true); phoneHint('cwa'); return; }
   if(phRaw){ const pp=cdbParse(phRaw); if(!pp.ok){ flash(pp.note,true); phoneHint('cp'); return; } }
   const w=pw.num;
-  call('aman_crm_client_add',{p_name:name,p_phone:phone,p_project_id:Number(val('cpr'))||null,p_profession:job||null,p_whatsapp:w,p_request_note:reqNote||null},'تمت إضافة العميل');
+  call('aman_crm_client_add',{p_name:name,p_phone:phone,p_project_id:Number(val('cpr'))||null,p_profession:job||null,p_whatsapp:w,p_request_note:reqNote||null,p_owns_note:ownNote||null},'تمت إضافة العميل');
 }
 const LOG_SAVES=new Map();
 async function addLog(id){
