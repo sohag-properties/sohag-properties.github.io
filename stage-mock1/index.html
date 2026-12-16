@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="488";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="489";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3418,7 +3418,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     async function cloudReloadKey(key) {
       try {
         const tok = await cloudToken();
-        const r = await fetch(SUPABASE_URL + '/rest/v1/app_kv?key=eq.' + encodeURIComponent(key) + '&select=value', { headers: cloudHeaders({}, tok || undefined) });
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok) + '?key=eq.' + encodeURIComponent(key) + '&select=value', { headers: cloudHeaders({}, tok || undefined) });
         if (!r.ok) return null;
         const rows = await r.json();
         if (rows && rows[0]) { cloudAssignLocal(key, rows[0].value); return rows[0].value; }
@@ -3560,7 +3560,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
       const tok = await cloudToken();
       if (!tok && !cloudCanWrite(key)) { cloudLastError = 'مفيش تسجيل دخول للسحابة على الجهاز ده — سجل دخول من إعدادات الإدارة'; updateCloudSyncBanner(); return true; } // بدون جلسة: سيب العلم متعلّم، هيرفع بعد تسجيل الدخول
-      const res = await fetch(SUPABASE_URL + '/rest/v1/app_kv', {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok), {
         method: 'POST',
         headers: cloudHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }, tok),
         body: '{"key":' + JSON.stringify(key) + ',"value":' + bodyRaw + ',"updated_at":' + JSON.stringify(ts) + '}'
