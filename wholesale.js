@@ -10,7 +10,7 @@
   var IN = 'width:100%;box-sizing:border-box;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:10px;padding:10px;font-size:14px;margin:4px 0 8px';
   var D = [], M = [], mode = 'ws', curMall = null, TITLE = '🏪 سوق الجملة', tab = 'shop', admin = false, tok = null, edit = null;
   function root() { var m = document.getElementById('wsModal'); if (!m) { m = document.createElement('div'); m.id = 'wsModal'; m.style.cssText = 'position:fixed;inset:0;z-index:9985;background:#0b1626;overflow:auto;direction:rtl;color:#fff;display:none'; document.body.appendChild(m); } return m; }
-  var hist = false, skipUntil = 0; /* v479: علم الإغلاق البرمجي بقى وقت مش بوليان */
+  var hist = false, skipPop = false;
   function layerOpen() { var m = document.getElementById('wsModal'); return !!m && m.style.display !== 'none' && m.style.display !== ''; }
   function setHash(h) { try { history.replaceState(history.state, '', location.pathname + location.search + (h || '')); } catch (e) { } }
   function pushLayer() { if (hist) { setHash('#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); return; } try { history.pushState({ ws: 1 }, '', location.pathname + location.search + '#' + (mode === 'mall' ? 'ml' : 'ws' + (tab === 'fridge' ? '-fridge' : ''))); hist = true; } catch (e) { } }
@@ -22,26 +22,15 @@
   window.wsClose = function () {
     hide();
     if (hist) {
-      hist = false;
-      /* v479: العلم بقى وقت (٣٥٠ms) بدل بوليان بيتفك بمؤقت.
-         مفيش setTimeout — العلم بيتصفّر عند أول popstate بس، طازة كان أو قديم. */
-      skipUntil = Date.now() + 350;
-      try { history.back(); } catch (e) { skipUntil = 0; }
+      hist = false; skipPop = true;
+      try { history.back(); } catch (e) { skipPop = false; }
+      /* v472: لو الـpopstate ما وصلش (بيحصل لما replaceState يلغي الرجوع)، skipPop بيفضل true
+         فياكل ضغطة الرجوع الجاية ويخلّي المستخدم يدوس مرتين. بنفكّه بعد ٦٠٠ms كضمان. */
+      setTimeout(function () { skipPop = false; }, 600);
     }
     setHash('');
   };
-  window.__wsBack = function (ev) {
-    if (skipUntil) {
-      /* شبكة الأمان: العلم بيتصفّر هنا في كل الحالات.
-         طازة (أقل من ٣٥٠ms) = ده الحدث بتاع history.back() بتاعنا → نستهلكه.
-         بايت (عدّت المهلة) = الحدث بتاعنا ضاع → ما ناكلش ضغطة المستخدم. */
-      var fresh = Date.now() < skipUntil;
-      skipUntil = 0;
-      if (fresh) { setHash(''); return true; }
-    }
-    if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; }
-    hist = false; return false;
-  };
+  window.__wsBack = function () { if (skipPop) { skipPop = false; setHash(''); return true; } if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; } hist = false; return false; };
   function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   window.wsOpen = function (k) { pageY = Math.max(window.scrollY || 0, Number((function(){try{return sessionStorage.getItem('sohag_last_y')}catch(e){return 0}})()) || 0); mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
