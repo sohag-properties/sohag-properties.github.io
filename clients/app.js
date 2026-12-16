@@ -9,7 +9,7 @@ if(DEMO&&/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(DK)}ca
 var OWNER='محمد علي';
 var ORD=['new','talk','see','neg','won','lost'];
 var ST={new:['جديد','p-new'],talk:['اتكلمنا','p-talk'],see:['معاينة','p-see'],neg:['تفاوض','p-neg'],won:['تم البيع','p-won'],lost:['مرفوض','p-lost']};
-var A=[], D=[], V='list', CUR=null;
+var A=[], D=[], CUR=null; window.V='list';
 /* الحالة اللي بتتقرا/بتتكتب من onclick و oninput لازم تكون على window */
 window.SQ=''; window.CH='all'; window.DELA={}; window.CSVROWS=null; window.CED=false; window.OFFC=false; window.APTF=false;
 
@@ -109,8 +109,9 @@ function hd(title,sub,back){
   return '<div class="hd"><div class="logo">👤</div><div style="flex:1"><div class="t">'+esc(title)+'</div><div class="s">'+esc(sub)+'</div></div>'
     +(back?'<button class="ico" onclick="'+(back==='list'?'go(\'list\')':'back()')+'" aria-label="رجوع">↩</button>':'<div style="width:42px"></div>')+'</div>';
 }
+function matches(k){if(CH!=='all'&&k.stage!==CH)return false;var q=String(SQ||'').trim();if(!q)return true;if((k.name||'').indexOf(q)>-1)return true;var dq=digits(q);if(!dq)return false;return digits(k.phone).indexOf(dq)>-1||digits(k.phone2).indexOf(dq)>-1||digits(k.wa).indexOf(dq)>-1}
 function vList(){
-  var list=D.filter(function(k){return (CH==='all'||k.stage===CH)&&(!SQ||(k.name||'').indexOf(SQ)>-1||digits(k.phone).indexOf(digits(SQ))>-1)});
+  var list=D.filter(matches);
   var cnt={};ORD.forEach(function(s){cnt[s]=D.filter(function(k){return k.stage===s}).length});
   return hd('كروت العملاء',(DEMO?'وضع تجربة — بيانات وهمية · ':'')+D.length+' عميل')
    +'<div class="sticky"><button class="btn gold" onclick="go(\'add\')">+ إضافة عميل</button></div>'
@@ -136,7 +137,7 @@ function cards(list){
      +'</div>';
   }).join('');
 }
-function renderList(){var l=el('lst');if(l)l.innerHTML=cards(D.filter(function(k){return (CH==='all'||k.stage===CH)&&(!SQ||(k.name||'').indexOf(SQ)>-1||digits(k.phone).indexOf(digits(SQ))>-1)}))}
+function renderList(){var l=el('lst');if(l)l.innerHTML=cards(D.filter(matches))}
 function cur(){return D.filter(function(x){return x.id===CUR})[0]}
 function dtLocal(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d.getTime()))return '';function p(n){return ('0'+n).slice(-2)}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
 var EX={none:'لسه متنفذش',prog:'جاري التنفيذ',done:'اتنفذ',no:'مش عايز'};
@@ -236,7 +237,7 @@ function vChat(){
 function vAdd(){
   return hd('عميل جديد','إضافة يدوية','list')
    +'<div class="card"><input id="nn" class="inp" placeholder="الاسم *"><input id="np" class="inp" dir="ltr" placeholder="الموبايل">'
-   +'<input id="np2" class="inp" dir="ltr" placeholder="واتساب تاني (لو مختلف)"><input id="nj" class="inp" placeholder="المهنة">'
+   +'<input id="np2" class="inp" dir="ltr" placeholder="تليفون إضافي (اختياري)"><input id="np3" class="inp" dir="ltr" placeholder="رقم واتساب المراسلة (لو مختلف)"><input id="nj" class="inp" placeholder="المهنة">'
    +'<input id="nw" class="inp" placeholder="مطلوب (مثال: شقة ١٠٠م — المجاورة ٣٦)"><input id="nb" class="inp" placeholder="الميزانية">'
    +'<input id="ns" class="inp" placeholder="الجدية"><input id="npj" class="inp" placeholder="المشروع / الوحدة">'
    +'<input id="no" class="inp" placeholder="أول ملاحظة (اختياري)"></div>'
@@ -265,12 +266,13 @@ window.back=function(){V='list';render()};
 window.renderList=renderList;
 window.addClient=function(){
   var n=el('nn').value.trim(); if(!n){alert('اكتب اسم العميل');return}
-  var p={name:n,phone:el('np').value.trim(),phone2:el('np2').value.trim(),job:el('nj').value.trim(),want:el('nw').value.trim(),budget:el('nb').value.trim(),serious:el('ns').value.trim(),project:el('npj').value.trim(),stage:'new',source:'manual',owner_name:OWNER};
+  var p={name:n,phone:el('np').value.trim(),phone2:el('np2').value.trim(),wa:el('np3').value.trim(),job:el('nj').value.trim(),want:el('nw').value.trim(),budget:el('nb').value.trim(),serious:el('ns').value.trim(),project:el('npj').value.trim(),stage:'new',source:'manual',owner_name:OWNER};
   var no=el('no').value.trim(); if(no){p.notes=[{t:no,at:nowTxt()}];p.last_contact_at=new Date().toISOString();p.last_contact_by=OWNER}
   save(p).then(function(r){return load().then(function(){if(r&&r.id){CUR=r.id;V='card'}else{V='list'}render()})}).catch(function(e){alert('مش اتحفظ: '+e.message)});
 };
 window.saveClient=function(){
   var k=cur(); if(!k)return;
+  if(el('erm')&&el('erm').checked&&!el('erat').value){alert('حدّد ميعاد التذكير الأول، أو اقفل «محتاج تذكير»');return}
   save({id:k.id,name:el('en').value.trim()||k.name,job:el('ej').value.trim(),phone:el('ep').value.trim(),phone2:el('ep2').value.trim(),wa:el('ewa').value.trim(),want:el('ew').value.trim(),budget:el('eb').value.trim(),serious:el('es').value.trim(),owner_name:el('eo').value.trim(),project:el('epj').value.trim(),stage:k.stage,exec_state:el('eex').value,remind:el('erm').checked,remind_at:(el('erm').checked&&el('erat').value)?new Date(el('erat').value).toISOString():null})
     .then(function(){return load()}).then(function(){CED=false;render()}).catch(function(e){alert('مش اتحفظ: '+e.message)});
 };
