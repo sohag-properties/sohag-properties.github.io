@@ -1593,23 +1593,46 @@ function fmtPhone(p){
   if(d.length===10) return d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6);
   return d;
 }
+/* توقيت القاهرة دائمًا — مش توقيت جهاز المستخدم ولا UTC */
+function stfCairoParts(at){
+  try{
+    const d=(at instanceof Date)?at:new Date(String(at).replace(' ','T'));
+    if(isNaN(d.getTime())) return null;
+    const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    const o={}; f.formatToParts(d).forEach(function(p){ if(p.type!=='literal') o[p.type]=p.value; });
+    if(o.hour==='24') o.hour='00';
+    return {y:o.year,mo:o.month,dd:o.day,hm:o.hour+':'+o.minute};
+  }catch(e){ return null; }
+}
 function stfDayLabel(at){
-  try{ const d=new Date(String(at).replace(' ','T')); const now=new Date();
-    const same=d.toDateString()===now.toDateString();
-    if(same) return 'اليوم';
-    const y=new Date(now.getTime()-86400000);
-    if(d.toDateString()===y.toDateString()) return 'أمس';
+  try{
+    const p=stfCairoParts(at); if(!p) return '';
+    const n=stfCairoParts(new Date()); if(!n) return '';
+    const key=p.y+'-'+p.mo+'-'+p.dd, tkey=n.y+'-'+n.mo+'-'+n.dd;
+    if(key===tkey) return 'اليوم';
+    const yd=new Date(Date.UTC(Number(n.y),Number(n.mo)-1,Number(n.dd))-86400000);
+    const ykey=yd.getUTCFullYear()+'-'+String(yd.getUTCMonth()+1).padStart(2,'0')+'-'+String(yd.getUTCDate()).padStart(2,'0');
+    if(key===ykey) return 'أمس';
     const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return d.getDate()+' '+MON[d.getMonth()];
+    return Number(p.dd)+' '+MON[Number(p.mo)-1];
   }catch(e){ return ''; }
 }
 function stfLastPoint(p){
   if(!p) return '';
   const t=String(p.at||'');
-  const hm=(t.split(' ')[1]||t.split('T')[1]||'').slice(0,5);
+  const cp=stfCairoParts(t);
+  let hmHtml='';
+  if(cp){
+    const seg=cp.hm.split(':'); const h=Number(seg[0]);
+    hmHtml='<bdi dir="ltr">'+arD(String(h%12===0?12:h%12)+':'+seg[1])+'</bdi> '+(h<12?'ص':'م');
+  }else{
+    const hm=(t.split(' ')[1]||t.split('T')[1]||'').slice(0,5);
+    hmHtml='<span dir="ltr">'+e(stfTime(hm))+'</span>';
+  }
   const day=stfDayLabel(t);
   const isToday=(day==='اليوم');
-  return 'آخر نقطة: '+(isToday?'':(day+' · '))+'<span dir="ltr">'+e(stfTime(hm))+'</span> · '+num(Math.round(p.dist||0))+' م من المكتب';
+  return 'آخر نقطة: '+(isToday?'':(day+' · '))+hmHtml
+    +' — '+'<span>'+num(Math.round(p.dist||0))+' م من المكتب</span>';
 }
 /* ui42: شارة الوجود حقيقية من آخر نشاط (presence pulse) — وحالة الحساب عنصر منفصل */
 function stfSeenText(ts){

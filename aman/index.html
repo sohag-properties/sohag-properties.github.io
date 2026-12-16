@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261216T1215Z-live-ui180">
+<meta name="aman-build" content="20261216T1218Z-live-ui181">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1593,23 +1593,46 @@ function fmtPhone(p){
   if(d.length===10) return d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6);
   return d;
 }
+/* توقيت القاهرة دائمًا — مش توقيت جهاز المستخدم ولا UTC */
+function stfCairoParts(at){
+  try{
+    const d=(at instanceof Date)?at:new Date(String(at).replace(' ','T'));
+    if(isNaN(d.getTime())) return null;
+    const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    const o={}; f.formatToParts(d).forEach(function(p){ if(p.type!=='literal') o[p.type]=p.value; });
+    if(o.hour==='24') o.hour='00';
+    return {y:o.year,mo:o.month,dd:o.day,hm:o.hour+':'+o.minute};
+  }catch(e){ return null; }
+}
 function stfDayLabel(at){
-  try{ const d=new Date(String(at).replace(' ','T')); const now=new Date();
-    const same=d.toDateString()===now.toDateString();
-    if(same) return 'اليوم';
-    const y=new Date(now.getTime()-86400000);
-    if(d.toDateString()===y.toDateString()) return 'أمس';
+  try{
+    const p=stfCairoParts(at); if(!p) return '';
+    const n=stfCairoParts(new Date()); if(!n) return '';
+    const key=p.y+'-'+p.mo+'-'+p.dd, tkey=n.y+'-'+n.mo+'-'+n.dd;
+    if(key===tkey) return 'اليوم';
+    const yd=new Date(Date.UTC(Number(n.y),Number(n.mo)-1,Number(n.dd))-86400000);
+    const ykey=yd.getUTCFullYear()+'-'+String(yd.getUTCMonth()+1).padStart(2,'0')+'-'+String(yd.getUTCDate()).padStart(2,'0');
+    if(key===ykey) return 'أمس';
     const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return d.getDate()+' '+MON[d.getMonth()];
+    return Number(p.dd)+' '+MON[Number(p.mo)-1];
   }catch(e){ return ''; }
 }
 function stfLastPoint(p){
   if(!p) return '';
   const t=String(p.at||'');
-  const hm=(t.split(' ')[1]||t.split('T')[1]||'').slice(0,5);
+  const cp=stfCairoParts(t);
+  let hmHtml='';
+  if(cp){
+    const seg=cp.hm.split(':'); const h=Number(seg[0]);
+    hmHtml='<bdi dir="ltr">'+arD(String(h%12===0?12:h%12)+':'+seg[1])+'</bdi> '+(h<12?'ص':'م');
+  }else{
+    const hm=(t.split(' ')[1]||t.split('T')[1]||'').slice(0,5);
+    hmHtml='<span dir="ltr">'+e(stfTime(hm))+'</span>';
+  }
   const day=stfDayLabel(t);
   const isToday=(day==='اليوم');
-  return 'آخر نقطة: '+(isToday?'':(day+' · '))+'<span dir="ltr">'+e(stfTime(hm))+'</span> · '+num(Math.round(p.dist||0))+' م من المكتب';
+  return 'آخر نقطة: '+(isToday?'':(day+' · '))+hmHtml
+    +' — '+'<span>'+num(Math.round(p.dist||0))+' م من المكتب</span>';
 }
 /* ui42: شارة الوجود حقيقية من آخر نشاط (presence pulse) — وحالة الحساب عنصر منفصل */
 function stfSeenText(ts){
@@ -3594,7 +3617,7 @@ async function clSearch(){
   const inp=document.getElementById('clq'); CLQ=inp?inp.value:'';
   if(!CLQ.trim()){ CLR=null; render(); return; }
   CLBUSY=true; render();
-  try{ CLR=await api('aman_crm_clients_search',{p_token:tok,p_q:CLQ.trim()}); }
+  try{ CLR=await api('aman_crm_clients_search_v2',{p_token:tok,p_q:CLQ.trim()}); }
   catch(e){ CLR={count:0,rows:[],err:e.message}; flash(e.message||'البحث مش شغال',true); }
   CLBUSY=false; render();
 }
@@ -5036,7 +5059,7 @@ function gmDash(){
     deptCard('finance','الخطة المالية','',"go('finance')"),
     deptCard('notifs','الإشعارات',(NB&&NB.unread?num(NB.unread):''),"go('notifs')"),
     deptCard('assist','مساعد أمان','',"go('assist')"),
-    deptCard('users','المستخدمون',num(usr.length)+' حساب',"go('users')")
+    deptCard('users','المستخدمون',num(usr.filter(function(x){return x.status!=='deleted';}).length)+' حساب',"go('users')")
   ];
   const salesWarn=(function(){ const n=((D.users)||[]).filter(function(u){return u.role==='sales'&&u.status==='approved';}).length;
     return n?'':'<div class="card" style="border:2px solid #b3261e"><b style="color:#b3261e">مفيش ولا سيلز في الشركة</b><div class="muted" style="margin-top:6px">العملاء مش هيقدروا يفتحوا محادثة لحد ما تضيف سيلز من «المستخدمون»، وبعدها أسند كل عميل لسيلز من كارت العميل في شاشة «العملاء».</div></div>'; })();
