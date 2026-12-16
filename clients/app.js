@@ -149,7 +149,7 @@ function loadProps(cb){
   if(PROP_CACHE){cb(PROP_CACHE);return}
   if(PROP_BUSY){setTimeout(function(){loadProps(cb)},300);return}
   PROP_BUSY=true;
-  fetch(SB+'/rest/v1/app_kv?key=eq.abuelhamd_properties&select=value',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+  fetch(SB+'/rest/v1/public_kv?key=eq.abuelhamd_properties&select=value',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
     .then(function(r){return r.json()})
     .then(function(j){var v=j&&j[0]&&j[0].value;PROP_CACHE=Array.isArray(v)?v:(v&&Array.isArray(v.items)?v.items:[]);PROP_BUSY=false;cb(PROP_CACHE)})
     .catch(function(){PROP_BUSY=false;cb([])});
