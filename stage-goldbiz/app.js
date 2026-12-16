@@ -158,7 +158,7 @@ function renderClient(){
       +'<div class="row" style="gap:10px"><span class="pc-av" style="width:52px;height:52px;font-size:20px">'+esc(ini(k.n))+'</span>'
       +'<div><div class="kufi" style="font-weight:900;font-size:17px;line-height:1.4">'+esc(k.n)+'</div>'
       +(k.prof?'<div class="mut" style="margin-top:2px">'+esc(k.prof)+'</div>':'')+'</div></div>'
-      +'<button class="ico ghost" style="width:38px;height:38px" onclick="CED=!CED;renderClient()" aria-label="تعديل">✎</button>'
+      +'<button class="ico ghost" style="width:38px;height:38px" onclick="CED=!CED;renderClient()" aria-label="تعديل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'
     +'</div></div>'
     +'<div class="two" style="margin-top:0">'
       +'<a class="btn gold" style="display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none" href="tel:+'+digits(k.ph)+'">📞 اتصال</a>'
