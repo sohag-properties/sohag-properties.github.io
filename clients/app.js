@@ -17,7 +17,8 @@ function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ini(n){return (String(n||'').trim().charAt(0))||'؟'}
 function digits(p){return String(p||'').replace(/\D/g,'')}
-function waNum(p){var d=digits(p);if(!d)return '';if(d.indexOf('20')===0)return d;return '20'+d.replace(/^0+/,'')}
+var WA_CC=['20','965','966','971','974','973','968','962','961','212','213','216','249','218'];
+function waNum(p){var d=digits(p);if(!d)return '';d=d.replace(/^00/,'');if(d.charAt(0)==='0')return '20'+d.replace(/^0+/,'');for(var i=0;i<WA_CC.length;i++){if(d.indexOf(WA_CC[i])===0&&d.length>WA_CC[i].length+4)return d}return d}
 function nowTxt(){var d=new Date();var h=d.getHours()%12||12;var m=('0'+d.getMinutes()).slice(-2);return h+':'+m+(d.getHours()<12?' ص':' م')}
 function dateTxt(ts){if(!ts)return '';var d=new Date(ts);var mo=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var h=d.getHours()%12||12;var m=('0'+d.getMinutes()).slice(-2);return d.getDate()+' '+mo[d.getMonth()]+' · '+h+':'+m+(d.getHours()<12?' ص':' م')}
 

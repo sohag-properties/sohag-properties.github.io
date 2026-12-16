@@ -21,7 +21,19 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ini(n) { return (String(n || '').trim().charAt(0)) || '؟'; }
   function digits(p) { return String(p || '').replace(/\D/g, ''); }
-  function waNum(p) { var d = digits(p); if (!d) return ''; if (d.indexOf('20') === 0) return d; return '20' + d.replace(/^0+/, ''); }
+  var WA_CC = ['20', '965', '966', '971', '974', '973', '968', '962', '961', '212', '213', '216', '249', '218'];
+  function waNum(p) {
+    /* v475: أكواد الدول — قبل كده أي رقم غير مصري كان بيتحول لـ20+الرقم (لينك ميت).
+       مصري محلي (0...) → 20+بدون الصفر · دولي جاهز (20/965/966/…) → زي ما هو · غير معروف → زي ما هو بدون اختراع كود. */
+    var d = digits(p);
+    if (!d) return '';
+    d = d.replace(/^00/, '');
+    if (d.charAt(0) === '0') return '20' + d.replace(/^0+/, '');
+    for (var i = 0; i < WA_CC.length; i++) {
+      if (d.indexOf(WA_CC[i]) === 0 && d.length > WA_CC[i].length + 4) return d;
+    }
+    return d;
+  }
   function ar2en(t) { return String(t || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }); }
   function num(v) { var n = Number(String(ar2en(v)).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; }
   function nf(n) { return Number(n || 0).toLocaleString('ar-EG'); }
@@ -270,7 +282,7 @@
       + '<div class="text-[10px] font-bold text-slate-400 mt-1">السجل ده جوّه التطبيق — مش بيعرف لو الرسالة وصلت على واتساب. حالة الوصول بتسجل من فوق.</div></div>')
 
       + '<div class="bg-white rounded-3xl border border-slate-200 p-4 mt-2.5"><div class="text-sm font-black text-navy-900 mb-2"><i class="fa-solid fa-clock-rotate-left text-gold-600"></i> النشاط</div>'
-      + (notes.length ? notes.map(function (n) { return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2 mb-1.5"><div class="text-[11px] font-bold text-navy-900">' + esc(n.text) + '</div><div class="text-[10px] font-bold text-slate-500">' + esc(n.by || '') + ' · ' + dateTxt(n.at) + '</div></div>'; }).join('') : '<div class="text-[11px] font-bold text-slate-500">مفيش نشاط مسجل.</div>')
+      + (notes.length ? notes.map(function (n) { return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2 mb-1.5"><div class="text-[11px] font-bold text-navy-900">' + esc(n.t || n.text) + '</div><div class="text-[10px] font-bold text-slate-500">' + esc(n.by || '') + ' · ' + dateTxt(n.at) + '</div></div>'; }).join('') : '<div class="text-[11px] font-bold text-slate-500">مفيش نشاط مسجل.</div>')
       + '<div class="flex gap-1.5 mt-2"><input id="ocNoteIn" placeholder="أضف ملاحظة…" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">'
       + '<button type="button" onclick="ocAddNote(\'' + k.id + '\')" class="bg-navy-900 text-white text-[11px] font-black px-3 py-2 rounded-xl">حفظ</button></div></div>'
 
