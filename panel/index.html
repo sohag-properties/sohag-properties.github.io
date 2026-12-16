@@ -1478,6 +1478,76 @@ function m2LogView(){
   }).catch(function(e){$('m2log').textContent='مش عارف أقرا السجل: '+e.message;});
 }
 
+
+/* --- تاب الإعلانات (م٢): تعديل / إخفاء / إظهار --- */
+var m2Props=[], m2PropQ='', m2PropBusy=false;
+function m2Cat(t){ return ({lands:'أراضي',apartments:'وحدات سكنية',compounds:'كمبوندات',houses:'منازل وفيلات',commercial:'تجاري وإداري',malls:'مولات',factories:'مصانع ومخازن'})[t]||t||'—'; }
+function m2PropsView(){
+  $('m2view').innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>🏠 الإعلانات</b><button class="btn-ghost btn-sm" id="m2pReload">تحديث</button></div>'
+   +'<div class="mut" style="margin-top:6px">تعديل بيانات الإعلان أو إخفاؤه. <b>الإخفاء بيشيله من الأبليكيشن ومش بيمسحه</b>، وكل تعديل بيتحفظ منه نسخة في <code>data_versions</code>.</div>'
+   +'<input id="m2pQ" placeholder="دوّر بالاسم أو المكان" style="margin:10px 0" value="'+esc(m2PropQ)+'">'
+   +'<div id="m2pList" class="mut">بيحمّل…</div></div>';
+  $('m2pQ').oninput=function(){m2PropQ=this.value;m2PropsRender();};
+  $('m2pReload').onclick=function(){m2PropsLoad(true);};
+  if(m2Props.length) m2PropsRender(); else m2PropsLoad();
+}
+function m2PropsLoad(force){
+  if(m2PropBusy) return;
+  if(m2Props.length && !force){ m2PropsRender(); return; }
+  m2PropBusy=true;
+  m2Rpc('admin_props_list',{p_token:null}).then(function(l){ m2Props=Array.isArray(l)?l:[]; m2PropBusy=false; m2PropsRender(); })
+   .catch(function(e){ m2PropBusy=false; var b=$('m2pList'); if(b) b.innerHTML='<span style="color:#f28b93">تعذّر التحميل — '+esc(String(e&&e.message||e))+'</span>'; });
+}
+function m2PropsRender(){
+  var b=$('m2pList'); if(!b) return;
+  var q=(m2PropQ||'').trim();
+  var list=m2Props.filter(function(x){ if(!q) return true; return ((x.title||'')+' '+(x.location||'')+' '+(x.id||'')).indexOf(q)>-1; });
+  if(!list.length){ b.innerHTML='<div class="mut">مفيش إعلان مطابق.</div>'; return; }
+  b.innerHTML='<div class="mut" style="margin-bottom:6px">'+list.length+' إعلان</div>'+list.map(function(x){
+    return '<div style="border:1px solid #1b2337;border-radius:12px;padding:9px;margin-bottom:7px">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'
+      +'<div style="min-width:0"><div style="font-weight:800;font-size:12.5px">'+esc(String(x.title||'بدون اسم').slice(0,70))+'</div>'
+      +'<div class="mut" style="font-size:10.5px;margin-top:2px">'+esc(m2Cat(x.category))+(x.subcategory?' · '+esc(x.subcategory):'')+(x.area?' · '+esc(x.area)+' م²':'')+(x.totalPrice?' · '+Number(String(x.totalPrice).replace(/[^\d.]/g,'')||0).toLocaleString('en-US')+' ج.م':'')+'</div>'
+      +'<div class="mut" style="font-size:10px;margin-top:2px" dir="ltr">'+esc(x.id||'')+'</div></div>'
+      +'<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">'
+      +(x.hidden?'<span class="mut" style="color:#f2c95c;font-size:10px">مخفي</span>':'<span class="mut" style="font-size:10px">ظاهر</span>')
+      +'<button class="btn-ghost btn-sm" data-edit="'+esc(x.id)+'">تعديل</button>'
+      +'<button class="btn-'+(x.hidden?'gold':'bad')+' btn-sm" data-flag="'+esc(x.id)+'" data-h="'+(x.hidden?'0':'1')+'">'+(x.hidden?'إظهار':'إخفاء')+'</button>'
+      +'</div></div></div>';
+  }).join('');
+  Array.prototype.forEach.call(b.querySelectorAll('[data-edit]'),function(el){ el.onclick=function(){ m2PropEdit(el.getAttribute('data-edit')); }; });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-flag]'),function(el){ el.onclick=function(){
+    var id=el.getAttribute('data-flag'), hide=el.getAttribute('data-h')==='1';
+    if(hide && !confirm('إخفاء الإعلان من الأبليكيشن؟ (مش بيتمسح)')) return;
+    el.disabled=true;
+    m2Rpc('admin_prop_flag',{p_token:null,p_id:id,p_hidden:hide,p_actor:'الإدارة'}).then(function(){
+      m2Props=m2Props.map(function(x){ if(x.id===id) x.hidden=hide; return x; }); m2PropsRender(); toast(hide?'اتخفي ✓':'اتظهر ✓');
+    }).catch(function(e){ el.disabled=false; toast('فشل — '+String(e&&e.message||e)); });
+  }; });
+}
+function m2PropEdit(id){
+  m2Rpc('admin_prop_get',{p_token:null,p_id:id}).then(function(p){
+    var f=function(k,lab,val,ta){ return '<label class="mut" style="display:block;margin-top:9px">'+lab
+      +(ta?'<textarea id="m2f_'+k+'" rows="3" style="margin-top:4px">'+esc(val||'')+'</textarea>'
+          :'<input id="m2f_'+k+'" value="'+esc(val==null?'':val)+'" style="margin-top:4px">')+'</label>'; };
+    openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b>تعديل الإعلان</b><button class="btn-ghost btn-sm" onclick="closeSheet()">إغلاق</button></div>'
+      + f('title','الاسم',p.title) + f('location','المكان',p.location)
+      + '<div class="row" style="gap:8px">'+f('area','المساحة (م²)',p.area)+f('totalPrice','السعر الإجمالي',p.totalPrice)+'</div>'
+      + f('notes','الوصف',p.notes,1)
+      + '<div class="row" style="gap:8px;margin-top:10px"><button class="btn-gold" id="m2pSave" style="flex:1">حفظ</button><button class="btn-ghost" onclick="closeSheet()">إلغاء</button></div>'
+      + '<div class="mut" style="margin-top:8px;font-size:10px">ID: '+esc(id)+'</div>');
+    $('m2pSave').onclick=function(){
+      var patch={};
+      ['title','location','area','totalPrice','notes'].forEach(function(k){ var el=$('m2f_'+k); if(el && String(el.value)!==String(p[k]==null?'':p[k])) patch[k]=el.value; });
+      if(!Object.keys(patch).length){ toast('مفيش تغيير'); return; }
+      $('m2pSave').disabled=true;
+      m2Rpc('admin_prop_patch',{p_token:null,p_id:id,p_patch:patch,p_actor:'الإدارة'}).then(function(){
+        closeSheet(); toast('اتحفظ ✓'); m2PropsLoad(true);
+      }).catch(function(e){ $('m2pSave').disabled=false; toast('فشل — '+String(e&&e.message||e)); });
+    };
+  }).catch(function(e){ toast('تعذّر فتح الإعلان — '+String(e&&e.message||e)); });
+}
+
 /* --- تشغيل --- */
 var m2Tab='colors';
 function m2Render(){
@@ -1485,6 +1555,7 @@ function m2Render(){
     +'<button data-m2="colors" class="'+(m2Tab==='colors'?'on':'')+'">🎨 الألوان</button>'
     +'<button data-m2="sections" class="'+(m2Tab==='sections'?'on':'')+'">🧩 الأقسام</button>'
     +'<button data-m2="log" class="'+(m2Tab==='log'?'on':'')+'">📋 السجل</button>'
+    +'<button data-m2="props" class="'+(m2Tab==='props'?'on':'')+'">🏠 الإعلانات</button>'
     +'</div>';
   $('m2root').innerHTML=tabs+'<div id="m2view"></div>';
   Array.prototype.forEach.call($('m2tabs').querySelectorAll('[data-m2]'),function(b){b.onclick=function(){
@@ -1493,6 +1564,7 @@ function m2Render(){
   };});
   if(m2Tab==='colors'){ m2RpcAnon('ui_styles').then(function(s){m2Cur=(s&&typeof s==='object')?s:{};m2ColorsView();}).catch(function(){m2Cur={};m2ColorsView();}); }
   else if(m2Tab==='sections'){ m2SectionsView(); m2SectionsBind(); }
+  else if(m2Tab==='props'){ m2PropsView(); }
   else { m2LogView(); }
 }
 
