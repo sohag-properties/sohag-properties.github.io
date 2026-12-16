@@ -29,4 +29,5 @@ sys.exit(1 if bad else 0)
 PY
   if [ $? -ne 0 ]; then FAIL=1; fi
 done
+if [ $FAIL -ne 0 ]; then echo "PUBLISH-BLOCKED — فيه خطأ صياغة، ممنوع النشر"; else echo "PUBLISH-OK — كل البلوكات سليمة"; fi
 exit $FAIL
