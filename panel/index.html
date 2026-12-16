@@ -1712,10 +1712,13 @@ function m2NewsRender(){
       +'<input data-f="tag" data-i="'+i+'" value="'+esc(n.tag||'')+'" placeholder="التصنيف" style="width:100%;font-size:11px;margin-top:5px">'
       +'<textarea data-f="body" data-i="'+i+'" rows="3" placeholder="نص الخبر" style="width:100%;font-size:11px;margin-top:5px">'+esc(n.body||'')+'</textarea>'
       +'<div class="row" style="justify-content:space-between;align-items:center;margin-top:5px"><input data-f="date" data-i="'+i+'" value="'+esc(n.date||'')+'" placeholder="التاريخ" style="font-size:10.5px;max-width:120px">'
-      +'<button class="btn-bad btn-sm" data-ndel="'+i+'">حذف</button></div></div>';
+      +'<span class="row" style="gap:4px"><button class="btn-ghost btn-sm" data-nup="'+i+'">▲</button><button class="btn-ghost btn-sm" data-ndn="'+i+'">▼</button>'
+      +'<button class="btn-bad btn-sm" data-ndel="'+i+'">حذف</button></span></div></div>';
   }).join('')+'<button class="btn-gold" id="m2nSave" style="margin-top:8px">حفظ القايمة</button>';
   Array.prototype.forEach.call(b.querySelectorAll('[data-f]'),function(el){ el.oninput=function(){ m2News[+el.getAttribute('data-i')][el.getAttribute('data-f')]=el.value; }; });
   Array.prototype.forEach.call(b.querySelectorAll('[data-ndel]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-ndel'); if(!confirm('حذف الخبر؟')) return; m2News.splice(i,1); m2NewsRender(); }; });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-nup]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-nup'); if(i<1) return; var t=m2News[i-1]; m2News[i-1]=m2News[i]; m2News[i]=t; m2NewsRender(); }; });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-ndn]'),function(el){ el.onclick=function(){ var i=+el.getAttribute('data-ndn'); if(i>=m2News.length-1) return; var t=m2News[i+1]; m2News[i+1]=m2News[i]; m2News[i]=t; m2NewsRender(); }; });
   $('m2nSave').onclick=function(){
     $('m2nSave').disabled=true;
     m2Rpc('admin_kv_set',{p_token:null,p_key:'abuelhamd_news',p_value:m2News,p_actor:'الإدارة'})
