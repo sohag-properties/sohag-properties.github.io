@@ -426,7 +426,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     var CT = ';margin-top:58px;padding-top:52px;position:relative';
     shell('<div class="pmDC pmHero pmCard" style="' + C + ';margin-top:60px;padding-top:14px;position:relative;animation-delay:.02s"><div class="pmAur"></div><div class="pmSheen"></div>' +
       '<div id="pmHeroAva" style="width:88px;height:88px;border-radius:50%;margin:-64px auto 0;position:relative;z-index:2;border:2.5px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 24px -8px #000,0 0 20px #c9a24a30"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div>' +
-      '<div class="pmShimT" style="text-align:center;font-weight:900;font-size:19px;line-height:1.4;word-break:break-word;overflow-wrap:anywhere;margin-top:12px;padding:0 6px">أهلاً ' + esc(me.display_name) + '</div><div style="text-align:center;margin-top:6px"><span class="pmPlan">' + esc(me.plan || 'عضوية ذهبية') + '</span></div><div style="margin-top:14px;color:#cbd5e1;font-size:11.5px;text-align:center;position:relative">المتبقي من اشتراكك</div><div id="left"></div><div style="margin-top:9px;font-size:11.5px;color:#94a3b8;text-align:center;position:relative">تاريخ الانتهاء: ' + new Date(end).toLocaleString('ar-EG') + '</div><div style="text-align:center;position:relative"><button onclick="premLogout()" style="' + B2 + ';margin-top:10px">تسجيل خروج</button></div></div>' +
+      '<div class="pmShimT" style="text-align:center;font-weight:900;font-size:19px;line-height:1.4;word-break:break-word;overflow-wrap:anywhere;margin-top:12px;padding:0 6px">أهلاً ' + esc(me.display_name) + '</div><div style="text-align:center;margin-top:6px"><span class="pmPlan">' + esc(me.plan || 'عضوية ذهبية') + '</span></div><div style="text-align:center;margin-top:10px;position:relative"><button type="button" id="pmChatBtn" onclick="try{pmChatOpen()}catch(e){}" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:999px;padding:9px 16px;font:900 13.5px Cairo,sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px #000"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#20180a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg> الدردشة <span id="pmChatBadge" style="display:none;background:#7a1f1f;color:#ffd9d9;border:1px solid #a33;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900">٠</span></button></div><div style="margin-top:14px;color:#cbd5e1;font-size:11.5px;text-align:center;position:relative">المتبقي من اشتراكك</div><div id="left"></div><div style="margin-top:9px;font-size:11.5px;color:#94a3b8;text-align:center;position:relative">تاريخ الانتهاء: ' + new Date(end).toLocaleString('ar-EG') + '</div><div style="text-align:center;position:relative"><button onclick="premLogout()" style="' + B2 + ';margin-top:10px">تسجيل خروج</button></div></div>' +
       (window.pmProfileCard?window.pmProfileCard():'') +
       '<div class="pmDC pmCard" onclick="premHome()" style="' + C + CT + ';animation-delay:.12s;cursor:pointer"><div class="pmSheen"></div><div style="' + MED + '"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div><div style="' + T + '">أقسام الخدمات الذهبية</div><div style="' + S + '">الأراضي والإسكان — نماذج العقود — طلب المعاينة</div><div style="text-align:center;color:#4ade80;font-weight:800;font-size:13.5px;margin-top:8px;position:relative">◀ اضغط للدخول</div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.2s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5"/></svg></div><div style="' + T + '">نماذج العقود</div><div style="' + S + '">جاهزة للطباعة</div><div id="tpls" style="font-size:13px;margin-top:8px;position:relative">...</div></div>' +
@@ -3616,7 +3616,6 @@ draw(); } catch (e) { } };
       + '<div style="' + TILE + '"><div style="' + TL + '">النهاية</div><div style="' + TV + '">' + dt(P.end_at) + '</div></div>'
       + '</div>'
       + togglesHTML()
-      + chatHTML()
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">'
       + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-7"/><path d="M3 21h18"/></svg>')
       + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>')
@@ -3636,17 +3635,14 @@ draw(); } catch (e) { } };
     if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
     var sn = document.getElementById('pmSwNotify');
     if (sn) sn.onclick = function () { saveToggle(P.show_phone, !P.notify_on); };
-    var gb = document.getElementById('pmGcOpen');
-    if (gb) gb.onclick = function () { try { window.goldChatOpen(); } catch (e) { } };
     if (typeof window.goldChatUnread === 'function') {
       try {
         window.goldChatUnread(function (n) {
-          var bd = document.getElementById('pmGcBadge'); if (!bd) return;
+          var bd = document.getElementById('pmChatBadge'); if (!bd) return;
           if (n > 0) { bd.textContent = ar(n); bd.style.display = 'inline-block'; } else { bd.style.display = 'none'; }
         });
       } catch (e) { }
     }
-    if (typeof window.goldChatOpen === 'function') chatPreview();
   }
 
   function chatPreview() {
@@ -3672,6 +3668,8 @@ draw(); } catch (e) { } };
     m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t;
     setTimeout(function () { if (m) m.textContent = ''; }, 2500);
   }
+
+  window.pmChatOpen = function () { try { if (typeof window.goldChatOpen === 'function') window.goldChatOpen(); } catch (e) { } };
 
   window.pmProfileLoad = function () {
     var host = document.getElementById('pmProfBody');
