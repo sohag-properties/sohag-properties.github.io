@@ -1,4 +1,4 @@
-/* «عملائي» — سي آر إم المالك الشخصي. ستيدج. معزول تمامًا عن الشركات. */
+/* «كروت العملاء» — سي آر إم المالك الشخصي. ستيدج. معزول تمامًا عن الشركات. */
 (function(){
 'use strict';
 var SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
@@ -65,7 +65,7 @@ function save(p){return rpc('owner_client_save',{p_token:TOK,p_id:p.id||null,p:p
 /* ---------- rendering ---------- */
 function render(){
   var a=el('app'); if(!a)return;
-  if(!TOK){a.innerHTML='<div class="hd"><div class="logo">👤</div><div><div class="t">عملائي</div><div class="s">سي آر إم خاص — مشاهدتك إنت بس</div></div><div></div></div>'
+  if(!TOK){a.innerHTML='<div class="hd"><div class="logo">👤</div><div><div class="t">كروت العملاء</div><div class="s">سي آر إم خاص — مشاهدتك إنت بس</div></div><div></div></div>'
     +'<div class="card"><div class="mut">الصفحة دي بتقرا حسابك من التطبيق. سجّل دخولك من التطبيق الأول وبعدين افتح اللينك ده تاني.</div>'
     +'<a class="btn gold" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="/">افتح التطبيق</a></div>';return}
   if(V==='list')a.innerHTML=vList();
@@ -80,7 +80,7 @@ function hd(title,sub,back){
 function vList(){
   var list=D.filter(function(k){return (CH==='all'||k.stage===CH)&&(!SQ||(k.name||'').indexOf(SQ)>-1||digits(k.phone).indexOf(digits(SQ))>-1)});
   var cnt={};ORD.forEach(function(s){cnt[s]=D.filter(function(k){return k.stage===s}).length});
-  return hd('عملائي',(DEMO?'وضع تجربة — بيانات وهمية · ':'')+D.length+' عميل')
+  return hd('كروت العملاء',(DEMO?'وضع تجربة — بيانات وهمية · ':'')+D.length+' عميل')
    +'<div class="sticky"><button class="btn gold" onclick="go(\'add\')">+ إضافة عميل</button></div>'
    +'<div class="card" style="padding:11px"><input class="inp" style="margin-top:0" placeholder="ابحث بالاسم أو الموبايل" value="'+esc(SQ)+'" oninput="SQ=this.value;renderList()">'
    +'<div class="chips" style="margin-top:9px">'
