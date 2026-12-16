@@ -14,6 +14,7 @@
   var ST = { new: ['جديد', 'bg-sky-100 text-sky-800 border-sky-200'], talk: ['اتكلمنا', 'bg-emerald-100 text-emerald-800 border-emerald-200'], see: ['معاينة', 'bg-violet-100 text-violet-800 border-violet-200'], neg: ['تفاوض', 'bg-amber-100 text-amber-900 border-amber-200'], won: ['تم البيع', 'bg-emerald-600 text-white border-emerald-700'], lost: ['مرفوض', 'bg-rose-100 text-rose-800 border-rose-200'] };
   var ORD = ['new', 'talk', 'see', 'neg', 'won', 'lost'];
   var D = [], A = [], CUR = null, V = 'list', Q = '', CH = 'all', LOADED = false, BUSY = false;
+  var IS_OWNER = null, ALLC = null;
   var MSGS = {}, REMINDER_ON = {};
 
   function el(id) { return document.getElementById(id); }
@@ -60,9 +61,10 @@
     var t = tok();
     if (!t) { LOADED = true; render(); return Promise.resolve(); }
     BUSY = true; render();
-    return rpc('owner_clients_list', { p_token: t }).then(function (l) {
+    return rpc('prem_clients_list', { p_token: t }).then(function (l) {
       D = Array.isArray(l) ? l : [];
-      return rpc('owner_appts_list', { p_token: t }).then(function (a) { A = Array.isArray(a) ? a : []; }).catch(function () { A = []; });
+      return rpc('owner_appts_list', { p_token: t }).then(function (a) { A = Array.isArray(a) ? a : []; IS_OWNER = true; })
+        .catch(function (e) { A = []; if (String(e && e.message || e).indexOf('OWNER_ONLY') > -1) IS_OWNER = false; });
     }).catch(function (e) {
       toast('تعذّر تحميل العملاء — ' + String(e.message || e).slice(0, 60));
     }).then(function () { BUSY = false; LOADED = true; render(); });
@@ -74,15 +76,15 @@
       demoSave(); return Promise.resolve(p);
     }
     var t = tok();
-    return rpc('owner_client_save', { p_token: t, p_id: p.id || null, p: p });
+    return rpc('prem_client_save', { p_token: t, p_id: p.id || null, p: p });
   }
   function delClient(id) {
     if (DEMO) { D = D.filter(function (x) { return x.id !== id; }); A = A.filter(function (a) { return a.client_id !== id; }); demoSave(); return Promise.resolve(); }
-    return rpc('owner_client_del', { p_token: tok(), p_id: id });
+    return rpc('prem_client_del', { p_token: tok(), p_id: id });
   }
   function addNote(id, text) {
     if (DEMO) { D = D.map(function (x) { if (x.id === id) { x.notes = [{ text: text, by: 'الإدارة', at: nowIso() }].concat(x.notes || []); } return x; }); demoSave(); return Promise.resolve(); }
-    return rpc('owner_client_note', { p_token: tok(), p_id: id, p_text: text, p_by: 'الإدارة' });
+    return rpc('prem_client_note', { p_token: tok(), p_id: id, p_text: text, p_by: 'الإدارة' });
   }
   function saveAppt(p) {
     if (DEMO) { if (p.id) { A = A.map(function (x) { return x.id === p.id ? Object.assign({}, x, p) : x; }); } else { p.id = 'ap-' + Date.now(); A.push(p); } demoSave(); return Promise.resolve(p); }
@@ -205,7 +207,8 @@
     return shell('<div class="flex gap-1.5 mb-2">'
       + '<input id="ocQ" value="' + esc(Q) + '" oninput="ocSearch(this.value)" placeholder="دوّر بالاسم أو الرقم أو الطلب…" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">'
       + '<button type="button" onclick="ocGo(\'import\')" class="bg-white border border-slate-200 text-navy-900 text-[11px] font-black px-3 py-2 rounded-xl"><i class="fa-solid fa-file-import"></i> شيت</button>'
-      + '<button type="button" onclick="ocGo(\'appts\')" class="bg-white border border-slate-200 text-navy-900 text-[11px] font-black px-3 py-2 rounded-xl"><i class="fa-solid fa-calendar-days"></i> المواعيد</button>'
+      + (IS_OWNER === false ? '' : '<button type="button" onclick="ocGo(\'appts\')" class="bg-white border border-slate-200 text-navy-900 text-[11px] font-black px-3 py-2 rounded-xl"><i class="fa-solid fa-calendar-days"></i> المواعيد</button>')
+      + (IS_OWNER === false ? '' : '<button type="button" onclick="ocAllClients()" class="bg-white border border-slate-200 text-navy-900 text-[11px] font-black px-3 py-2 rounded-xl"><i class="fa-solid fa-users"></i> كل المشتركين</button>')
       + '</div>' + pills()
       + (BUSY ? '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-black text-slate-500">بجيب العملاء…</div>'
         : (list.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + list.map(cardHTML).join('') + '</div>'
@@ -250,7 +253,7 @@
               + '<a href="https://wa.me/' + waNum(k.wa || k.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener" class="inline-block mt-1 bg-emerald-600 text-white text-[10px] font-black px-2 py-1 rounded-lg">ابعته على واتساب</a></div>';
           }).join(''))) + '</div>'
 
-      + '<div class="bg-white rounded-3xl border border-slate-200 p-4 mt-2.5"><div class="flex items-center justify-between mb-2"><div class="text-sm font-black text-navy-900"><i class="fa-regular fa-calendar text-gold-600"></i> المواعيد</div>'
+      + (IS_OWNER === false ? '' : '<div class="bg-white rounded-3xl border border-slate-200 p-4 mt-2.5"><div class="flex items-center justify-between mb-2"><div class="text-sm font-black text-navy-900"><i class="fa-regular fa-calendar text-gold-600"></i> المواعيد</div>'
       + '<button type="button" onclick="ocAddAppt(\'' + k.id + '\')" class="bg-navy-900 text-white text-[10px] font-black px-2 py-1 rounded-lg">+ موعد</button></div>'
       + (appts.length ? appts.map(function (a) {
         var b = apptBucket(a.at), lb = { today: 'النهاردة', tomorrow: 'بكرة', late: 'متأخر', later: 'قادم' }[b];
@@ -258,13 +261,13 @@
         return '<div class="rounded-xl border p-2 mb-1.5 flex items-center justify-between gap-2 ' + cl + '"><div class="text-[11px] font-black">' + lb + ' · ' + dateTxt(a.at) + (a.note ? '<div class="font-bold opacity-80">' + esc(a.note) + '</div>' : '') + '</div>'
           + '<span class="flex gap-1"><button type="button" onclick="ocDoneAppt(\'' + a.id + '\')" class="bg-white/70 border border-current text-[10px] font-black px-2 py-1 rounded-lg">تم</button>'
           + '<button type="button" onclick="ocDelAppt(\'' + a.id + '\')" class="bg-white/70 border border-current text-[10px] font-black px-2 py-1 rounded-lg">حذف</button></span></div>';
-      }).join('') : '<div class="text-[11px] font-bold text-slate-500">مفيش مواعيد.</div>') + '</div>'
+      }).join('') : '<div class="text-[11px] font-bold text-slate-500">مفيش مواعيد.</div>') + '</div>')
 
-      + '<div class="bg-white rounded-3xl border border-slate-200 p-4 mt-2.5"><div class="text-sm font-black text-navy-900 mb-2"><i class="fa-regular fa-comments text-gold-600"></i> الشات</div>'
+      + (IS_OWNER === false ? '' : '<div class="bg-white rounded-3xl border border-slate-200 p-4 mt-2.5"><div class="text-sm font-black text-navy-900 mb-2"><i class="fa-regular fa-comments text-gold-600"></i> الشات</div>'
       + '<div id="ocMsgs" class="space-y-1.5 max-h-64 overflow-y-auto text-[11px]">' + msgBubbles(k.id) + '</div>'
       + '<div class="flex gap-1.5 mt-2"><input id="ocMsgIn" placeholder="اكتب رسالة…" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">'
       + '<button type="button" onclick="ocSendMsg(\'' + k.id + '\')" class="bg-emerald-600 text-white text-[11px] font-black px-3 py-2 rounded-xl">إرسال</button></div>'
-      + '<div class="text-[10px] font-bold text-slate-400 mt-1">السجل ده جوّه التطبيق — مش بيعرف لو الرسالة وصلت على واتساب. حالة الوصول بتتسجل من فوق.</div></div>'
+      + '<div class="text-[10px] font-bold text-slate-400 mt-1">السجل ده جوّه التطبيق — مش بيعرف لو الرسالة وصلت على واتساب. حالة الوصول بتسجل من فوق.</div></div>')
 
       + '<div class="bg-white rounded-3xl border border-slate-200 p-4 mt-2.5"><div class="text-sm font-black text-navy-900 mb-2"><i class="fa-solid fa-clock-rotate-left text-gold-600"></i> النشاط</div>'
       + (notes.length ? notes.map(function (n) { return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2 mb-1.5"><div class="text-[11px] font-bold text-navy-900">' + esc(n.text) + '</div><div class="text-[10px] font-bold text-slate-500">' + esc(n.by || '') + ' · ' + dateTxt(n.at) + '</div></div>'; }).join('') : '<div class="text-[11px] font-bold text-slate-500">مفيش نشاط مسجل.</div>')
@@ -336,6 +339,31 @@
     return shell('<button type="button" onclick="ocGo(\'list\')" class="text-[11px] font-black text-slate-600 mb-2"><i class="fa-solid fa-arrow-right"></i> رجوع</button>'
       + (blk('late') + blk('today') + blk('tomorrow') + blk('later') || '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-black text-slate-500">مفيش مواعيد.</div>'));
   }
+  function viewAll() {
+    if (ALLC === null) return shell('<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-black text-slate-500">بجيب عملاء المشتركين…</div>');
+    if (!ALLC.length) return shell('<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-black text-slate-500">مفيش عملاء عند المشتركين لسه.</div>');
+    return shell('<button type="button" onclick="ocGo(\'list\')" class="text-[11px] font-black text-slate-600 mb-2"><i class="fa-solid fa-arrow-right"></i> رجوع</button>'
+      + '<div class="text-[11px] font-black text-slate-500 mb-1">' + ALLC.length + ' عميل من كل المشتركين</div>'
+      + ALLC.map(function (c) {
+        var st = ST[c.stage] || ST.new;
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-2.5 mb-1.5 flex items-center justify-between gap-2">'
+          + '<div><div class="text-[12px] font-black text-navy-900">' + esc(c.name || '—') + '</div>'
+          + '<div class="text-[10px] font-bold text-slate-500">' + esc(c.sub_name || '—') + ' · ' + esc(c.want || 'مفيش طلب') + (c.phone ? ' · ' + esc(c.phone) : '') + '</div></div>'
+          + '<span class="text-[10px] font-black px-2 py-1 rounded-full border ' + st[1] + '">' + st[0] + '</span></div>';
+      }).join(''));
+  }
+  window.ocAllClients = function () {
+    V = 'all';
+    if (ALLC !== null) { render(); return; }
+    render();
+    rpc('owner_all_clients', { p_token: tok() }).then(function (l) { ALLC = Array.isArray(l) ? l : []; render(); })
+      .catch(function (e) {
+        var m = String(e && e.message || e);
+        ALLC = null; IS_OWNER = m.indexOf('OWNER_ONLY') > -1 ? false : IS_OWNER;
+        V = 'list'; render();
+        toast(m.indexOf('OWNER_ONLY') > -1 ? 'كل المشتركين للإدارة بس' : 'تعذّر التحميل — ' + m.slice(0, 50));
+      });
+  };
   function noToken() {
     return shell('<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center">'
       + '<i class="fa-solid fa-lock text-2xl text-slate-300"></i>'
@@ -346,7 +374,8 @@
   function render() {
     var root = el('ocRoot'); if (!root) return;
     if (!DEMO && !tok()) { root.innerHTML = noToken(); return; }
-    if (V === 'profile') root.innerHTML = viewProfile();
+    if (V === 'all') root.innerHTML = viewAll();
+    else if (V === 'profile') root.innerHTML = viewProfile();
     else if (V === 'add') root.innerHTML = viewAdd();
     else if (V === 'import') root.innerHTML = viewImport();
     else if (V === 'appts') root.innerHTML = viewAppts();
