@@ -198,13 +198,17 @@ pre.post{white-space:pre-wrap;text-align:right;direction:rtl;unicode-bidi:plaint
   </div>
 </section>
 
+<section id="vM2" class="hide">
+  <div id="m2view"></div>
+</section>
+
   </main>
 
   <nav id="tabs">
     <button data-v="vAds" class="on"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>الإعلانات</button>
     <button data-v="vPost"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.5 22l-4-8.5-8.5-4z"/></svg></span>النشر</button>
     <button data-v="vGroups"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.6 20c0-3.6 2.9-6.2 6.4-6.2s6.4 2.6 6.4 6.2"/><path d="M17 5.6a3 3 0 0 1 0 5.7"/><path d="M18.6 20c0-2.4-.8-4.3-2.2-5.5"/></svg></span>الجروبات</button>
-    <button data-v="vSet"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg></span>إعدادات</button><button data-v="vTiers"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span>التصنيفات</span></button>
+    <button data-v="vSet"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg></span>إعدادات</button><button data-v="vTiers"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span>التصنيفات</span></button><button data-v="vM2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="9.2" r="1.2"/><circle cx="15.2" cy="9.2" r="1.2"/><circle cx="9.4" cy="15" r="1.2"/><path d="M14.5 15.5c1.2.2 2.3-.6 2.3-1.8"/></svg></span><span>المظهر</span></button>
   </nav>
 </div>
 
@@ -1188,7 +1192,7 @@ function restoreGroups(){
 
 /* ================= التنقل والتشغيل ================= */
 function showView(v){
-  ['vAds','vPost','vGroups','vSet','vTiers'].forEach(function(id){$(id).classList.toggle('hide',id!==v);});
+  ['vAds','vPost','vGroups','vSet','vTiers','vM2'].forEach(function(id){$(id).classList.toggle('hide',id!==v);});
   var btns=$('tabs').querySelectorAll('button');
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle('on',btns[i].getAttribute('data-v')===v);
   if(v==='vAds')renderAds();
@@ -1196,6 +1200,7 @@ function showView(v){
   if(v==='vPost')renderPost();
   if(v==='vGroups')renderGroups();
   if(v==='vSet'){fillSettings();renderLog();}
+  if(v==='vM2'){try{m2Render();}catch(e){}}
   window.scrollTo(0,0);
 }
 function boot(){
@@ -1331,6 +1336,188 @@ document.addEventListener('DOMContentLoaded',function(){
     tierRpc('prem_tiers_import',{p_token:tierTok(),p_rows:window.__tierImport||[]}).then(function(r){alert('اتحفظ: '+(r.ok||0)+(r.skipped&&r.skipped.length?' · مرفوض: '+r.skipped.length:''));renderTiers();}).catch(function(e){alert(e.message);});
   });
 });
+
+/* ================= م٢ — المظهر والأقسام والسجل ================= */
+var M2_URL='https://ddjdejmzuucdbsprigbz.supabase.co';
+var M2_KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+var M2_ADMIN_EMAIL='admin@sohag-new.app';
+function m2AuthGet(){try{return JSON.parse(sessionStorage.getItem('panel_admin_auth')||'null');}catch(e){return null;}}
+function m2AuthSet(a){try{if(a)sessionStorage.setItem('panel_admin_auth',JSON.stringify(a));else sessionStorage.removeItem('panel_admin_auth');}catch(e){}}
+function m2Tok(){var a=m2AuthGet();return a&&a.access_token?a.access_token:null;}
+function m2Req(path,token,body){
+  return fetch(M2_URL+path,{method:'POST',headers:{apikey:M2_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+    .then(function(r){return r.text().then(function(x){if(!r.ok){var m='';try{var j=JSON.parse(x)||{};m=j.message||j.msg||j.error_description||j.error||'';}catch(e){}throw new Error(m||('HTTP '+r.status));}return x?JSON.parse(x):null;});});
+}
+function m2Rpc(fn,body){var t=m2Tok();if(!t)return Promise.reject(new Error('سجّل دخول الأدمن الأول'));return m2Req('/rest/v1/rpc/'+fn,t,body);}
+function m2RpcAnon(fn,body){return m2Req('/rest/v1/rpc/'+fn,M2_KEY,body);}
+function m2Msg(t,bad){var e=$('m2msg');if(e){e.style.color=bad?'#f87171':'#6ee7a8';e.textContent=t||'';}}
+
+/* --- دخول الأدمن (جلسة التاب بس) --- */
+function m2LoginView(){
+  return '<div class="card"><h3>دخول الأدمن</h3>'
+    +'<div class="mut">المظهر والأقسام والسجل محتاجين جلسة أدمن. الجلسة بتفضل في التاب ده بس، وبتنتهي أول ما تقفل الصفحة.</div>'
+    +'<label class="mut" style="display:block;margin-top:10px">الإيميل</label>'
+    +'<input id="m2email" class="inp" type="email" dir="ltr" value="'+M2_ADMIN_EMAIL+'" readonly style="margin:6px 0 10px;text-align:left">'
+    +'<label class="mut" style="display:block">الباسورد</label>'
+    +'<input id="m2pass" class="inp" type="password" dir="ltr" autocomplete="current-password" style="margin:6px 0 12px;text-align:left">'
+    +'<button class="btn-gold" id="m2loginBtn">دخول</button>'
+    +'<div class="mut" id="m2loginMsg" style="margin-top:8px;min-height:16px"></div></div>';
+}
+function m2BindLogin(){
+  var b=$('m2loginBtn'); if(!b) return;
+  b.onclick=function(){
+    var p=$('m2pass').value||'';
+    if(!p){$('m2loginMsg').textContent='اكتب الباسورد.';return;}
+    $('m2loginMsg').textContent='بيدخل…';
+    m2Req('/auth/v1/token?grant_type=password',M2_KEY,{email:M2_ADMIN_EMAIL,password:p})
+      .then(function(a){ if(!a||!a.access_token) throw new Error('مفيش جلسة'); m2AuthSet({access_token:a.access_token,at:Date.now()}); $('m2pass').value=''; m2Render(); })
+      .catch(function(e){ $('m2loginMsg').textContent='مش عارف أدخل: '+(e.message||''); });
+  };
+}
+
+/* --- تاب الألوان --- */
+var M2_T=[{k:'hero',n:'هيدر البروفايل',f:['bg','bd']},{k:'profcard',n:'كارت البروفايل',f:['bg','bd']},{k:'bigcard',n:'كارت أسهمي / عروضي',f:['bg','bd','fg']},{k:'chatbtn',n:'زرار الدردشة',f:['bg','fg']},{k:'heroname',n:'اسم الترحيب',f:['fg']}];
+var M2_LAB={bg:'الخلفية',bd:'الحدود',fg:'النص'};
+var m2Cur={}, m2Undo=[];
+function m2ColorsView(){
+  var h='<div class="card"><div class="mut">التغيير بيبان في المعاينة على طول. «حفظ» بينزّل لكل الأجهزة ويسجّل مين عمله وامتى.</div><div class="mut" id="m2msg" style="margin-top:6px;min-height:16px"></div></div>';
+  M2_T.forEach(function(t){var r=m2Cur[t.k]||{};
+    h+='<div class="card"><div class="row"><div><b>'+esc(t.n)+'</b></div><button class="btn-ghost btn-sm" data-reset="'+t.k+'">افتراضي</button></div><div class="row" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap;gap:12px">'
+    +t.f.map(function(f){return '<label class="mut" style="display:flex;align-items:center;gap:6px">'+M2_LAB[f]+'<input type="color" data-k="'+t.k+'" data-f="'+f+'" value="'+(r[f]||'#0b1626')+'" style="width:44px;height:30px;border:1px solid var(--line);border-radius:8px;background:#0b1626;padding:0"></label>';}).join('')+'</div></div>';});
+  h+='<div class="row" style="gap:8px"><button class="btn-gold" id="m2save" style="flex:1">حفظ</button><button class="btn-ghost" id="m2undo">تراجع</button></div>';
+  $('m2view').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('#m2view input[type=color]'),function(i){i.oninput=function(){var k=i.dataset.k,f=i.dataset.f;m2Cur[k]=m2Cur[k]||{};m2Cur[k][f]=i.value;m2Msg('معاينة — لسه محتاج حفظ');};});
+  Array.prototype.forEach.call(document.querySelectorAll('#m2view [data-reset]'),function(b){b.onclick=function(){delete m2Cur[b.dataset.reset];m2ColorsView();m2Msg('اتشال — محتاج حفظ');};});
+  $('m2save').onclick=function(){
+    var before=JSON.stringify(m2Cur); m2Msg('بيتحفظ…');
+    m2Rpc('admin_ui_styles_save',{p_payload:m2Cur,p_actor:'الإدارة'}).then(function(){m2Undo.push(before);m2Msg('اتحفظ واتسجل ✓');}).catch(function(e){m2Msg(e.message,true);});
+  };
+  $('m2undo').onclick=function(){
+    if(!m2Undo.length){m2Msg('مفيش حاجة أتراجع عنها',true);return;}
+    m2Cur=JSON.parse(m2Undo.pop()); m2ColorsView();
+    m2Rpc('admin_ui_styles_save',{p_payload:m2Cur,p_actor:'الإدارة'}).then(function(){m2Msg('تراجعت ✓');}).catch(function(e){m2Msg(e.message,true);});
+  };
+}
+
+/* --- تاب الأقسام --- */
+var M2_SEC_DEFAULT=[
+  {k:'lands',label:'قسم الأراضي',icon:'fa-map-location-dot'},
+  {k:'apartments',label:'قسم الوحدات السكنية',icon:'fa-building'},
+  {k:'compounds',label:'قسم وحدات الكمبوندات',icon:'fa-city'},
+  {k:'houses',label:'قسم المنازل والفيلات',icon:'fa-house-chimney'},
+  {k:'commercial',label:'قسم الوحدات التجارية والإدارية',icon:'fa-store'},
+  {k:'malls',label:'قسم المولات التجارية',icon:'fa-shop'},
+  {k:'factories',label:'قسم المصانع والمخازن',icon:'fa-industry'},
+  {k:'citymap',label:'قسم خريطة المدينة',icon:'fa-map'},
+  {k:'landmarks',label:'قسم المعالم',icon:'fa-landmark'},
+  {k:'news',label:'قسم أخبار الجهاز',icon:'fa-newspaper'}
+];
+var m2Sec=[], m2SecLoaded=false;
+function m2SecDefaults(){return M2_SEC_DEFAULT.map(function(s,i){return {k:s.k,label:s.label,icon:s.icon,hidden:false,order:i};});}
+function m2DeviceHidden(){
+  try{var h=JSON.parse(localStorage.getItem('abuelhamd_hidden_sections')||'{}')||{};return Object.keys(h).filter(function(k){return !!h[k];});}catch(e){return [];}
+}
+function m2LoadSections(){
+  return m2RpcAnon('public_sections').then(function(v){
+    if(Array.isArray(v)&&v.length){
+      m2Sec=v.map(function(e,i){return {k:String(e.k||''),label:String(e.label||''),icon:String(e.icon||''),hidden:!!e.hidden,order:i};}).filter(function(e){return e.k;});
+    } else { m2Sec=m2SecDefaults(); }
+    m2SecLoaded=true;
+  }).catch(function(){
+    /* fail-open: أي عطل في القراءة = كل الأقسام ظاهرة */
+    m2Sec=m2SecDefaults(); m2SecLoaded=true;
+  });
+}
+function m2SecPreview(){
+  if(!m2Sec.length) return '';
+  return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+m2Sec.map(function(s){
+    return '<span style="font:700 11.5px Cairo;padding:6px 10px;border-radius:10px;border:1px solid '+(s.hidden?'#7f1d1d':'#c9a24a66')+';background:'+(s.hidden?'#2a1218':'#0e1c2e')+';color:'+(s.hidden?'#f87171':'#e6c36a')+'">'+(s.hidden?'🚫 ':'')+esc(s.label)+'</span>';
+  }).join('')+'</div>';
+}
+function m2SectionsView(){
+  var h='<div class="card"><h3>🧩 الأقسام</h3>'
+   +'<div class="mut">الترتيب والإظهار بيتحفظوا في السيرفر، يعني الزائر بيشوف نفس اللي انت بتحدده. مفيش حذف نهائي — «إخفاء» بس، والقسم بيفضل موجود.</div>'
+   +'<div class="mut" id="m2msg" style="margin-top:6px;min-height:16px"></div>'
+   +'<div id="m2secSuggest"></div>'
+   +'<div id="m2secList" style="margin-top:10px">بيتحمّل…</div>'
+   +'<div id="m2secPrev"></div>'
+   +'<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">'
+   +'<button class="btn-gold" id="m2secSave" style="flex:1">حفظ الأقسام</button>'
+   +'<button class="btn-ghost" id="m2secRestore">استرجاع الكل ظاهر</button>'
+   +'</div></div>';
+  $('m2view').innerHTML=h;
+  m2LoadSections().then(function(){ m2SecRender(); });
+}
+function m2SecRender(){
+  var box=$('m2secList'); if(!box) return;
+  box.innerHTML=m2Sec.map(function(s,i){
+    return '<div class="row" style="gap:8px;padding:8px 10px;border:1px solid '+(s.hidden?'#7f1d1d':'#22314a')+';border-radius:12px;margin-bottom:8px;background:'+(s.hidden?'#2a1218':'#0e1c2e')+'">'
+      +'<div style="flex:1;min-width:0"><b style="font-size:13px;'+(s.hidden?'color:#f87171':'')+'">'+esc(s.label)+'</b>'
+      +'<div class="mut" style="font-size:11px">'+(s.hidden?'مخفي عن الزوار':'ظاهر للزوار')+'</div></div>'
+      +'<button class="btn-ghost btn-sm" data-up="'+i+'" '+(i===0?'disabled':'')+'>▲</button>'
+      +'<button class="btn-ghost btn-sm" data-down="'+i+'" '+(i===m2Sec.length-1?'disabled':'')+'>▼</button>'
+      +'<button class="btn-ghost btn-sm" data-toggle="'+i+'">'+(s.hidden?'إظهار':'إخفاء')+'</button>'
+      +'</div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('[data-up]'),function(b){b.onclick=function(){var i=+b.dataset.up;if(i>0){var t=m2Sec[i-1];m2Sec[i-1]=m2Sec[i];m2Sec[i]=t;m2SecRender();}};});
+  Array.prototype.forEach.call(box.querySelectorAll('[data-down]'),function(b){b.onclick=function(){var i=+b.dataset.down;if(i<m2Sec.length-1){var t=m2Sec[i+1];m2Sec[i+1]=m2Sec[i];m2Sec[i]=t;m2SecRender();}};});
+  Array.prototype.forEach.call(box.querySelectorAll('[data-toggle]'),function(b){b.onclick=function(){var i=+b.dataset.toggle;m2Sec[i].hidden=!m2Sec[i].hidden;m2SecRender();};});
+  var pv=$('m2secPrev'); if(pv) pv.innerHTML=m2SecPreview();
+  var sug=$('m2secSuggest'); if(sug){
+    var dev=m2DeviceHidden().filter(function(k){return m2Sec.some(function(s){return s.k===k;});});
+    if(dev.length){
+      sug.innerHTML='<div class="card" style="margin-top:10px;border-color:#c9a24a66"><div class="mut">على الجهاز ده فيه <b>'+dev.length+'</b> أقسام مخفية من الإعداد القديم ('+dev.map(function(k){var s=m2Sec.filter(function(x){return x.k===k;})[0];return esc(s?s.label:k);}).join('، ')+'). ده كان بيأثر على الجهاز بس — تحب أطبّقه على الزوار؟</div><button class="btn-ghost btn-sm" id="m2applyDev" style="margin-top:8px">طبّق اقتراح الجهاز</button></div>';
+      $('m2applyDev').onclick=function(){ m2Sec.forEach(function(s){s.hidden=dev.indexOf(s.k)>=0;}); m2SecRender(); m2Msg('اتطبق في المعاينة — لسه محتاج «حفظ الأقسام»'); };
+    } else { sug.innerHTML=''; }
+  }
+}
+function m2SectionsBind(){
+  var sv=$('m2secSave'); if(!sv) return;
+  sv.onclick=function(){
+    m2Msg('بيتحفظ…');
+    m2Rpc('admin_sections_save',{p_payload:m2Sec.map(function(s,i){return {k:s.k,label:s.label,icon:s.icon,hidden:!!s.hidden,order:i};}),p_actor:'الإدارة'})
+      .then(function(r){m2Msg('اتحفظ ✓ ('+((r&&r.count)||m2Sec.length)+' أقسام)');})
+      .catch(function(e){m2Msg('مش عارف أحفظ: '+e.message,true);});
+  };
+  $('m2secRestore').onclick=function(){
+    m2Sec.forEach(function(s){s.hidden=false;}); m2SecRender(); m2Msg('كل الأقسام بقت ظاهرة في المعاينة — اضغط «حفظ الأقسام»');
+  };
+}
+
+/* --- تاب السجل --- */
+function m2LogView(){
+  $('m2view').innerHTML='<div class="card"><h3>📋 السجل</h3><div class="mut">آخر ٥٠ عملية على المظهر والأقسام.</div><div id="m2log" class="mut" style="margin-top:10px">بيتحمّل…</div></div>';
+  m2Rpc('admin_audit_list',{p_limit:50}).then(function(rows){
+    rows=rows||[];
+    if(!rows.length){$('m2log').textContent='مفيش عمليات مسجلة لسه.';return;}
+    $('m2log').innerHTML='<table style="width:100%;border-collapse:collapse;font-size:11.5px"><tr style="color:var(--mut)"><th style="padding:7px 5px;text-align:right">إمتى</th><th style="padding:7px 5px;text-align:right">مين</th><th style="padding:7px 5px;text-align:right">إيه</th><th style="padding:7px 5px;text-align:right">على إيه</th></tr>'
+      +rows.map(function(r){return '<tr style="border-bottom:1px solid #22314a"><td style="padding:7px 5px">'+esc(String(r.at||'').slice(0,16).replace('T',' '))+'</td><td style="padding:7px 5px">'+esc(r.actor||'')+'</td><td style="padding:7px 5px">'+esc(r.action||'')+'</td><td style="padding:7px 5px">'+esc(r.target||'')+'</td></tr>';}).join('')+'</table>';
+  }).catch(function(e){$('m2log').textContent='مش عارف أقرا السجل: '+e.message;});
+}
+
+/* --- تشغيل --- */
+var m2Tab='colors';
+function m2Render(){
+  if(!m2Tok()){ $('m2view').innerHTML=m2LoginView(); m2BindLogin(); return; }
+  var tabs='<div class="tabs" id="m2tabs" style="margin-bottom:10px">'
+    +'<button data-m2="colors" class="'+(m2Tab==='colors'?'on':'')+'">🎨 الألوان</button>'
+    +'<button data-m2="sections" class="'+(m2Tab==='sections'?'on':'')+'">🧩 الأقسام</button>'
+    +'<button data-m2="log" class="'+(m2Tab==='log'?'on':'')+'">📋 السجل</button>'
+    +'<button data-m2="out">خروج</button></div>';
+  $('m2view').innerHTML=tabs+'<div id="m2body"></div>';
+  Array.prototype.forEach.call($('m2tabs').querySelectorAll('[data-m2]'),function(b){b.onclick=function(){
+    var t=b.getAttribute('data-m2');
+    if(t==='out'){m2AuthSet(null);m2Render();return;}
+    m2Tab=t;m2Render();
+  };});
+  var view=$('m2body');
+  /* الحاوية اللي الشاشات بتكتب فيها */
+  var holder=document.createElement('div'); holder.id='m2view'; view.appendChild(holder);
+  if(m2Tab==='colors'){ m2RpcAnon('ui_styles').then(function(s){m2Cur=(s&&typeof s==='object')?s:{};m2ColorsView();}).catch(function(){m2Cur={};m2ColorsView();}); }
+  else if(m2Tab==='sections'){ m2SectionsView(); m2SectionsBind(); }
+  else { m2LogView(); }
+}
+
 </script>
 </body>
 </html>

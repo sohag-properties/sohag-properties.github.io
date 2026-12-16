@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# حارس الصياغة (١٦ ديسمبر): أي <script> داخلي في index.html لازم يعدي node --check قبل أي نشر.
-# الاستخدام: bash data/check-js.sh
+# حارس الصياغة (١٦ ديسمبر): أي <script> داخلي في index.html أو panel/index.html لازم يعدي node --check قبل أي نشر.
+# الاستخدام: bash data/check-js.sh            (بيفحص الاتنين)
+#            bash data/check-js.sh FILE...    (بيفحص الملفات المحددة)
 set -u
-FILE="${1:-index.html}"
-[ -f "$FILE" ] || { echo "✗ مش لاقي $FILE"; exit 1; }
-python3 - "$FILE" <<'PY'
+if [ $# -gt 0 ]; then FILES="$*"; else FILES="index.html panel/index.html"; fi
+FAIL=0
+for FILE in $FILES; do
+  if [ ! -f "$FILE" ]; then echo "✗ مش لاقي $FILE"; exit 1; fi
+  echo "— $FILE"
+  python3 - "$FILE" <<'PY'
 import re, subprocess, sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
@@ -23,3 +27,6 @@ for i, b in enumerate(blocks):
 print('✓ %d بلوك — %d أخطاء' % (len(blocks), bad))
 sys.exit(1 if bad else 0)
 PY
+  if [ $? -ne 0 ]; then FAIL=1; fi
+done
+exit $FAIL
