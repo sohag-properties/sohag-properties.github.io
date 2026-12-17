@@ -10,6 +10,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC")!;
 const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE")!;
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@sohag-properties.github.io";
+const PUSH_KEY = Deno.env.get("PUSH_KEY") ?? "";
 
 webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
 
@@ -18,12 +19,18 @@ const J = (o: unknown, s = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return J({ ok: false, err: "method" }, 405);
+  /* حماية: أي نداء لازم معاه مفتاح سري في الهيدر — من غير كده 401.
+     من غير الشرط ده أي حد عنده اللينك يقدر يبعت إشعار لكل المشتركين. */
+  const got = req.headers.get("x-push-key") ?? "";
+  if (!PUSH_KEY || got.length !== PUSH_KEY.length || ![...got].every((c, i) => c === PUSH_KEY[i])) {
+    return J({ ok: false, err: "unauthorized" }, 401);
+  }
   let body: any = {};
   try { body = await req.json(); } catch (_) { body = {}; }
 
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
   const { data: subs, error } = await sb.from("sohag_push_subs").select("id,endpoint,p256dh,auth");
-  if (error) return J({ ok: false, err: "db" }, 500);
+  if (error) return J({ ok: false, err: "db", msg: error.message, code: error.code }, 500);
 
   const payload = JSON.stringify({
     title: body.title || "قسم سوهاج — إعلان جديد",
