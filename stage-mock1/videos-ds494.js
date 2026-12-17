@@ -87,7 +87,7 @@
     var v = CURRENT[i];
     if (!v) return;
     /* ٦٥٢: بنشغّل الملف المستضاف عندنا لو موجود، وإلا نجرّب الرابط الأصلي */
-    openVid(v.src || v.u, v.t);
+    openVid(v.src || v.u, v.t, v.poster || v.cover, v.s);
   };
 
   function addVideo() {
