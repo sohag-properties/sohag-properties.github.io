@@ -78,26 +78,34 @@
   }
   window.addVideoEntry = addVideo;
 
+  /* ٦٥١: عنصر عرض واحد للمالك — هيتشال أول ما المصفوفة الحقيقية توصل */
+  var DEMO = [
+    { t: 'جولة في الحي الثالث', s: 'نظرة سريعة على شوارع الحي الثالث ومستوى الترفيق فيه.', u: 'https://sohag-properties.github.io/media/fridge1.mp4', cover: '', sort: 1, demo: true }
+  ];
   function render() {
     var box = document.getElementById('videosSection');
     if (!box) return;
-    var list = read();
-    var isSamples = !list || !list.length;
-    if (isSamples) list = SAMPLES;
-
+    var stored = read() || [];
+    var list = stored.filter(function (v) { return v && !v.hidden; });
+    if (!list.length) list = DEMO.filter(function (v) { return v && !v.hidden; });
+    list = list.slice().sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
     CURRENT = list;
     var cards = list.map(function (v, i) {
-      var badge = v.sample ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full" style="background:rgba(234,179,8,.16);color:' + GOLD_TXT + ';border:1px solid rgba(234,179,8,.45)">مثال</span>' : '';
+      var cover = v.cover
+        ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#132743,#0b1626)"><i class="fa-solid fa-film" style="color:' + GOLD + ';font-size:28px;opacity:.55"></i></div>';
       return '<button type="button" data-vid="' + i + '" onclick="openVideoFromLibraryIndex(' + i + ')" ' +
-        'class="w-full text-right flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition" ' +
-        'style="background:#0f1c30;border-color:rgba(234,179,8,.35);min-height:56px">' +
-        '<span class="shrink-0 flex items-center justify-center rounded-xl" style="width:44px;height:44px;background:rgba(234,179,8,.14)">' +
-        '<i class="fa-solid fa-circle-play" style="color:' + GOLD + ';font-size:20px"></i></span>' +
-        '<span class="flex-1 min-w-0"><span class="block text-[13px] font-black text-white leading-snug">' + esc(v.t) + '</span>' +
-        '<span class="block text-[12px] mt-0.5" style="color:#9fb0c7">اضغط للتشغيل جوه التطبيق</span></span>' + badge +
-        '</button>';
+        'class="w-full text-right rounded-2xl border overflow-hidden cursor-pointer block" style="background:#0f1c30;border-color:rgba(234,179,8,.35)">' +
+        '<span class="block relative" style="aspect-ratio:16/9;overflow:hidden">' + cover +
+          '<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(4,10,20,.28)">' +
+            '<i class="fa-solid fa-circle-play" style="color:' + GOLD + ';font-size:44px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))"></i>' +
+          '</span>' +
+        '</span>' +
+        '<span class="block p-3">' +
+          '<span class="block text-[13.5px] font-black text-white leading-snug">' + esc(v.t) + '</span>' +
+          (v.s ? '<span class="block text-[11.5px] mt-1 leading-relaxed" style="color:#9fb0c7">' + esc(v.s) + '</span>' : '') +
+        '</span></button>';
     }).join('');
-
     box.innerHTML =
       '<div class="rounded-2xl border p-4" style="background:#0b1626;border-color:rgba(234,179,8,.45)">' +
         '<div class="flex items-start justify-between gap-2">' +
@@ -110,8 +118,8 @@
             'title="إضافة فيديو (للإدارة)" style="width:44px;height:44px;background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.5)">' +
             '<i class="fa-solid fa-plus" style="color:' + GOLD + '"></i></button>' +
         '</div>' +
-        (list.length ? '' : '<div class="mt-3 text-[13px] font-bold rounded-xl px-3 py-4 text-center" style="background:rgba(234,179,8,.06);color:' + GOLD_TXT + ';border:1px dashed rgba(234,179,8,.4)">لا توجد فيديوهات بعد</div>') +
-        '<div class="mt-3 space-y-2">' + cards + '</div>' +
+        (list.length ? '<div class="mt-3 space-y-3">' + cards + '</div>'
+                     : '<div class="mt-3 text-[13px] font-bold rounded-xl px-3 py-4 text-center" style="background:rgba(234,179,8,.06);color:' + GOLD_TXT + ';border:1px dashed rgba(234,179,8,.4)">لا توجد فيديوهات بعد</div>') +
       '</div>';
   }
   window.renderVideos = render;
