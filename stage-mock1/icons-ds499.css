@@ -444,3 +444,7 @@ html.icons-b header .max-w-7xl{ row-gap:6px !important; }
 
 /* 522: زر الرجوع تحت على الشمال فوق الشريط السفلي — بعيد عن شريط التحميل وعن بلاطة الذهبية */
 #dsBack{ top:auto !important; bottom:74px !important; left:10px !important; }
+
+/* 523: زر الرجوع مقاس ثابت ٤٤ والطول ميتحددش من فوق وتحت مع بعض */
+#dsBack{ top:auto !important; bottom:78px !important; left:10px !important; height:44px !important;
+  min-height:44px !important; max-height:44px !important; width:auto !important; padding:0 14px !important; }

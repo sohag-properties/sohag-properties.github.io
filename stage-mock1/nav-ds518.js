@@ -41,7 +41,10 @@
       var dl = document.getElementById('appDlBanner');
       var off = 10;
       if (dl && getComputedStyle(dl).display !== 'none') off = Math.round(dl.getBoundingClientRect().bottom) + 8;
-      b.style.setProperty('top', off + 'px', 'important');
+      b.style.removeProperty('top');
+      b.style.setProperty('height', '44px', 'important');
+      b.style.setProperty('min-height', '44px', 'important');
+      b.style.setProperty('max-height', '44px', 'important');
     } catch (e) {}
   }
   function sync() {
