@@ -108,22 +108,43 @@
       w.appendChild(wa); w.appendChild(tel);
       /* ٧٠١: زر «حمل التطبيق» اتنقل من شريط الأخبار للهيدر قصاد اللوجو، جنب التواصل.
          شكله لسه زي ما هو (المصمم هيرسله بعدين). */
-      try {
-        var dl = document.getElementById('headerDlBtn');
-        if (dl && dl.parentElement !== w) {
-          dl.classList.remove('shrink-0');
-          dl.style.cssText += ';display:inline-flex;align-items:center;gap:4px;background:#EAB308;color:#0b1626;border-radius:10px;padding:4px 8px;font-weight:900;font-size:11.5px;text-decoration:none;white-space:nowrap';
-          var sp = dl.querySelector('span');
-          if (sp) { sp.style.display = 'inline'; sp.style.fontSize = '11.5px'; }
-          w.insertBefore(dl, wa);
-        }
-      } catch (e) {}
       hdr.appendChild(w);
     } catch (e) {}
   }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
+  /* ٧٠٤: زر «حمل التطبيق»: ≥1024 في الصف العلوي على شمال واتساب، وأقل من كده في صف أزرار الهيدر (أقصى الشمال).
+     وكمان inset لبلوك العنوان تحت ٦٤٠ عشان السطر التعريفي ما يعديش من ورا زر واتساب. */
+  function placeDl() {
+    try {
+      var dl = document.getElementById('headerDlBtn'); if (!dl) return;
+      var row = document.getElementById('dsIconRow');
+      var wrap = document.getElementById('dsContactWrap');
+      if (!row || !wrap) return;
+      dl.classList.remove('hidden');
+      dl.style.cssText += ';display:inline-flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,#F5D77A,#E9A73E);color:#091322;border-radius:12px;padding:0 12px;font-weight:900;font-size:13px;text-decoration:none;white-space:nowrap;height:44px;box-shadow:0 2px 10px rgba(0,0,0,.45)';
+      var sp = dl.querySelector('span'); if (sp) { sp.style.display = 'inline'; sp.style.fontSize = '13px'; sp.style.fontWeight = '900'; }
+      var ic = dl.querySelector('i'); if (ic) { ic.style.fontSize = '16px'; ic.style.color = '#091322'; }
+      if (window.innerWidth >= 1024) {
+        dl.style.width = '140px';
+        if (dl.parentElement !== wrap) wrap.insertBefore(dl, wrap.firstChild);
+      } else {
+        dl.style.width = '132px';
+        if (dl.parentElement !== row) row.insertBefore(dl, row.firstChild);
+      }
+    } catch (e) {}
+  }
+  function brandInset() {
+    try {
+      var h1 = [].slice.call(document.querySelectorAll('header h1')).filter(function (x) { return /سوهاج الجديدة/.test(x.innerText || ''); })[0];
+      if (!h1) return;
+      var box = h1.parentElement; if (!box) return;
+      if (window.innerWidth < 640) box.style.setProperty('padding-left', '122px', 'important');
+      else box.style.removeProperty('padding-left');
+    } catch (e) {}
+  }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); placeDl(); brandInset(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
+  window.addEventListener('resize', function () { placeDl(); brandInset(); });
 
 })();
