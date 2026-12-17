@@ -720,3 +720,15 @@ html.icons-b #dsGoldRow > #premBtn > span{
   filter:drop-shadow(0 0 5px rgba(255,246,216,.45)) !important;
 }
 @keyframes dsTextBeam2{ 0%{ background-position:0% 0; } 100%{ background-position:200% 0; } }
+
+/* 557: شعاع مستمر حول إطار شريط «القسم الذهبي» (لفة 1.8ث متكررة بلا توقف) · الاسم ثابت كبير */
+html.icons-b #dsGoldRow > #premBtn > span{
+  animation:none !important;
+  background:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important;
+  -webkit-text-fill-color:#E6C36A !important; color:#E6C36A !important;
+  filter:drop-shadow(0 0 4px rgba(255,246,216,.3)) !important;
+  font-size:15px !important; font-weight:900 !important; white-space:nowrap !important;
+}
+html.icons-b #dsGoldRow > #premBtn::after{ animation:dsGoldLapFast 1.8s linear infinite !important; }
+@keyframes dsGoldLapFast{ from{ --dsang:0deg; } to{ --dsang:360deg; } }
+@media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn::after{ animation:none !important; } }
