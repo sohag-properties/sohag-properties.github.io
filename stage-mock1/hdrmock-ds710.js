@@ -14,6 +14,12 @@
       'html body #headerDlBtn{grid-area:pill!important;justify-self:start!important;align-self:start!important;position:static!important}',
       'html body #dsContactWrap{grid-area:contact!important;position:static!important;justify-self:start!important;width:auto!important;display:flex!important;align-items:center!important;gap:8px!important;margin-top:2px!important}',
       'html body #dsIconRow{grid-area:icons!important;justify-self:end!important;align-self:center!important;margin:0!important;display:flex!important;align-items:center!important;gap:10px!important}',
+      /* على الموبايل: الرقم وواتساب و«رجوع» في صف لوحدهم، وصف الأيقونات تحته — عشان العنوان مايتزنقش */
+      '@media(max-width:767px){',
+      'html body header > .max-w-7xl{grid-template-columns:1fr auto!important;grid-template-areas:"brand pill" "contact contact" "icons icons"!important}',
+      'html body #dsContactWrap{justify-self:center!important}',
+      'html body #dsIconRow{justify-self:center!important;margin-top:2px!important}',
+      '}',
       '}',
       /* زر «رجوع» مكتوب عليه الكلمة */
       '#ds710back{display:inline-flex!important;align-items:center!important;gap:6px!important;background:#12233d!important;color:#facc15!important;',

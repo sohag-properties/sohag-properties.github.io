@@ -66,13 +66,28 @@
       });
     } catch (e) {}
   }
+  /* ٧١٠ب: تمركز البانل في كل مسارات الفتح — pal-ds528 بيحط left/top inline، فبنغلبها inline كمان */
+  function center(d) {
+    try {
+      if (d.classList.contains('hidden')) return;
+      d.style.setProperty('position', 'fixed', 'important');
+      d.style.setProperty('left', '50%', 'important');
+      d.style.setProperty('right', 'auto', 'important');
+      d.style.setProperty('top', '50%', 'important');
+      d.style.setProperty('bottom', 'auto', 'important');
+      d.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+      d.style.setProperty('width', '250px', 'important');
+      d.style.setProperty('max-height', '78vh', 'important');
+    } catch (e) {}
+  }
   function go() {
     var d = document.getElementById('themePaletteDropdown');
     if (!d) return;
-    css(); dropSwatches(d); addDarkRows(d); paint(d);
+    css(); dropSwatches(d); addDarkRows(d); paint(d); center(d);
     if (!d.__dsPal702mo) {
       d.__dsPal702mo = 1;
-      new MutationObserver(function () { paint(d); }).observe(d, { childList: true, subtree: true });
+      new MutationObserver(function () { paint(d); center(d); }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      setInterval(function () { center(d); }, 700);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
