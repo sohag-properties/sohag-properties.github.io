@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="535";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="536";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3460,6 +3460,20 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           if (CLOUD_SYNC_KEYS.indexOf(r.key) === -1 || dirty.indexOf(r.key) !== -1) continue;
           cloudAssignLocal(r.key, r.value); syncMetaStamp(r.key, Date.parse(r.updated_at) || Date.now());
         }
+        /* 536: العروض بتتقرا من نفس مصدر اللايف (public_kv) — قراءة بس، والكتابة تفضل على جدول الستيدج.
+           كان الستيدج بياخد نسخة قديمة (28 عرض) فنقص 5 عروض موجودة على اللايف. */
+        try {
+          if (dirty.indexOf('abuelhamd_properties') === -1) {
+            const liveRes = await fetch(SUPABASE_URL + '/rest/v1/public_kv?select=value,updated_at&key=eq.abuelhamd_properties', { headers: cloudHeaders(null, null) });
+            if (liveRes.ok) {
+              const liveRows = await liveRes.json();
+              if (liveRows && liveRows[0] && liveRows[0].value) {
+                cloudAssignLocal('abuelhamd_properties', liveRows[0].value);
+                syncMetaStamp('abuelhamd_properties', Date.parse(liveRows[0].updated_at) || Date.now());
+              }
+            }
+          }
+        } catch (_) {}
       } catch (_) {}
       window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {}
     }
@@ -7951,5 +7965,6 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="pal-ds528.js?v=1"></script>
   <script src="hdr-ds533.js?v=1"></script>
   <script src="cards-ds534.js?v=1"></script>
+  <script src="home-ds536.js?v=1"></script>
   <script src="videos-ds494.js?v=1"></script>
 </body></html>
