@@ -711,7 +711,7 @@
   function closeAsk() {
     try { localStorage.setItem('sh_push_ask_off', '1'); } catch (e) {}
     try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
-    try { document.body.style.paddingBottom = ''; } catch (e) {}
+    try { document.body.style.removeProperty('padding-bottom'); } catch (e) {}
   }
   window.closePushAsk = closeAsk;
   window.sohagPushPrompt = function () {
@@ -751,7 +751,8 @@
         xb.onclick = function () { closeAsk(); };
         w.style.position = 'fixed';
         w.appendChild(xb);
-        setTimeout(function () { try { document.body.style.paddingBottom = (w.getBoundingClientRect().height + 18) + 'px'; } catch (e) {} }, 60);
+        /* ٦٢١: الصفحة فيها padding-bottom بـ!important للبار السفلي — لازم نفس الأولوية */
+        setTimeout(function () { try { document.body.style.setProperty('padding-bottom', (w.getBoundingClientRect().height + 18) + 'px', 'important'); } catch (e) {} }, 60);
       } catch (e) {}
       document.getElementById('shPushYes').onclick = function () { window.sohagPushEnable(); };
       var sb = document.getElementById('shPushStepsBtn');
