@@ -49,6 +49,59 @@
       var prem = document.getElementById('premBtn');
       var logoRow = document.querySelector('header div.flex.items-center.gap-2\.5:not(.flex-wrap)');
       if (prem && logoRow && prem.parentElement !== logoRow) logoRow.appendChild(prem);
+      /* ===== تظبيط بوابة التصميم ٣:٠٢ص: أيقونات ≥١٦px · بلاطة الألوان كاملة · نقطة الذهبية ===== */
+      var SOLID = "'Font Awesome 6 Free','Font Awesome 5 Free','Font Awesome 6 Pro'";
+      var BRAND = "'Font Awesome 6 Brands','Font Awesome 5 Brands'";
+      function bigIcon(i) {
+        if (!i) return;
+        i.style.setProperty('font-size', '17px', 'important');
+        i.style.setProperty('line-height', '1', 'important');
+        i.style.setProperty('display', 'inline-block', 'important');
+        var cl = i.className || '';
+        if (cl.indexOf('fa-brands') >= 0) i.style.setProperty('font-family', BRAND, 'important');
+        else i.style.setProperty('font-family', SOLID, 'important');
+        i.style.setProperty('font-weight', '900', 'important');
+      }
+      var tiles = document.querySelectorAll('#hdrTrio > *, .ic-actions > *');
+      for (var t = 0; t < tiles.length; t++) {
+        var ic = tiles[t].querySelector('i');
+        bigIcon(ic);
+        tiles[t].style.setProperty('overflow', 'visible', 'important');
+      }
+      /* بلاطة الألوان: الزرار الداخلي يملأ البلاطة (مفيش حبة جوه البلاطة) */
+      var palWrap = document.querySelector('.ic-actions > div.relative');
+      if (palWrap) {
+        palWrap.style.setProperty('border', '1px solid #D4AF37', 'important');
+        palWrap.style.setProperty('border-radius', '14px', 'important');
+        palWrap.style.setProperty('height', '60px', 'important');
+        var pb = palWrap.querySelector('button');
+        if (pb) {
+          pb.style.setProperty('width', '100%', 'important');
+          pb.style.setProperty('height', '100%', 'important');
+          pb.style.setProperty('min-height', '60px', 'important');
+          pb.style.setProperty('border', '0', 'important');
+          pb.style.setProperty('border-radius', '13px', 'important');
+          pb.style.setProperty('background', 'transparent', 'important');
+          pb.style.setProperty('display', 'flex', 'important');
+          pb.style.setProperty('flex-direction', 'column', 'important');
+          pb.style.setProperty('align-items', 'center', 'important');
+          pb.style.setProperty('justify-content', 'center', 'important');
+          pb.style.setProperty('gap', '4px', 'important');
+          pb.style.setProperty('font-size', '12px', 'important');
+          bigIcon(pb.querySelector('i'));
+        }
+      }
+      /* نقطة «الذهبية» تبان كاملة */
+      var prem2 = document.getElementById('premBtn');
+      if (prem2) {
+        prem2.style.setProperty('overflow', 'visible', 'important');
+        var dot = prem2.querySelector('span');
+        if (dot) { dot.style.setProperty('z-index', '3', 'important'); dot.style.setProperty('right', '-2px', 'important'); dot.style.setProperty('top', '-2px', 'important'); }
+      }
+      /* أيقونات كروت الإعلانات (واتساب/اتصال) */
+      var cardIcons = document.querySelectorAll('.hb-sh i, .hb-in i, #propertiesGrid i');
+      for (var c = 0; c < cardIcons.length; c++) bigIcon(cardIcons[c]);
+
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
