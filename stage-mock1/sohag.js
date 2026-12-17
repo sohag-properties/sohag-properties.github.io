@@ -727,7 +727,8 @@
       w.id = 'shPushAsk';
       w.dir = 'rtl';
       /* ٦١٥: البانر بقى رفيع وفوق الشريط السفلي — مايغطيش التنقل ولا أزرار الكروت */
-      w.style.cssText = 'position:fixed;left:8px;right:8px;bottom:74px;z-index:2147482000;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:14px;padding:9px 11px;box-shadow:0 8px 22px rgba(0,0,0,.45);font-family:Cairo,sans-serif';
+      /* ٦٤٥: الكارت بقى في التدفق تحت الهيدر — مش طبقة عايمة فوق الأزرار */
+      w.style.cssText = 'position:relative;left:auto;right:auto;bottom:auto;z-index:1;margin:8px;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:14px;padding:9px 11px;box-shadow:0 8px 22px rgba(0,0,0,.45);font-family:Cairo,sans-serif';
       var head = '<div style="font-weight:900;font-size:12.5px;line-height:1.5;margin-bottom:2px">الإشعارات مطلوبة للتطبيق</div>';
       if (denied) {
         w.innerHTML = head
@@ -741,7 +742,7 @@
           + '<div style="color:#cbd5e1;font-size:11px;font-weight:800;line-height:1.5;margin-bottom:7px">فعّل الإشعارات عشان يوصلك أول ما ينزل إعلان جديد.</div>'
           + '<button type="button" id="shPushYes" style="width:100%;background:#e8c658;color:#0b1626;border:0;border-radius:11px;padding:8px;font:900 12px Cairo,sans-serif;cursor:pointer">🔔 فعّل الإشعارات</button>';
       }
-      document.body.appendChild(w);
+      try { document.body.insertBefore(w, document.body.firstChild); } catch (e) { document.body.appendChild(w); }
       /* ٦١٨: زر إغلاق + إزاحة للصفحة + ما يظهرش تاني بعد القفل */
       try {
         var xb = document.createElement('button');
