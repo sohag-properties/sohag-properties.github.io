@@ -221,9 +221,13 @@
     }
     function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' + r : r); }
     function vnum(n) { n = Number(n || 0); return n >= 1000 ? (Math.round(n / 100) / 10) + ' ألف' : String(n); }
+    /* ٧١٧: أول ستة كوفرات تتحمّل فورًا (مش lazy) وبأبعادها الأصلية، فالكارت بيمتلئ من أول رسم
+       بدل ما يبان مربع كحلي فاضي أو شريحة من الصورة وهي لسه بتتحمّل */
+    list.slice(0, 6).forEach(function (v) { if (v && v.cover) { try { var pre = new Image(); pre.src = v.cover; } catch (e) {} } });
     var cards = list.map(function (v, i) {
+      var eager = i < 6;
       var cover = v.cover
-        ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
+        ? '<img src="' + esc(v.cover) + '" alt="" width="1280" height="720" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="' + (eager ? 'sync' : 'async') + '" style="width:100%;height:100%;object-fit:cover;background:#0f1c30">'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#132743,#0b1626)"><i class="fa-solid fa-film" style="color:' + GOLD + ';font-size:22px;opacity:.55"></i></div>';
       var meta = [];
       if (v.dur) meta.push(mmss(v.dur));
