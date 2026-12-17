@@ -299,3 +299,11 @@ html.icons-b .ic-actions > div.relative > button i{ font-size:14px !important; }
 html.icons-b header .flex.items-center.gap-2\.5 > #premBtn{
   width:52px !important; min-width:52px !important; max-width:52px !important; height:52px !important;
   border-radius:16px !important; font-size:9px !important; padding:2px !important; }
+
+/* 502: آخر صف في الشبكة بلاطتين بنفس المقاس */
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"]{ grid-column:span 3 !important; }
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ grid-column:span 3 !important; }
+/* 502: الدواير العايمة فوق كروت الإعلانات: الشات بقى في الشريط السفلي (مفيش تكرار) والقمر أصغر */
+html.icons-b #sc-fab, html.icons-b #sc-tease{ display:none !important; }
+html.icons-b #nightDayFab{ width:40px !important; height:40px !important; right:10px !important; bottom:70px !important; font-size:16px !important; }
+html.icons-b #nightDayFab i{ font-size:16px !important; }
