@@ -499,3 +499,19 @@ html.ds-pal-charcoal body{ background:#1F1F1F !important; }
 html.ds-pal-charcoal .bg-navy-950{ background-color:#1F1F1F !important; }
 html.ds-pal-charcoal .bg-navy-900{ background-color:#262626 !important; }
 html.ds-pal-charcoal .bg-navy-800{ background-color:#2E2E2E !important; }
+
+/* 529: «الذهبية» شكل معدني حقيقي — تدرّج + حافة لامعة + ظل، والتاج كحلي */
+html.icons-b #premBtn{
+  background:linear-gradient(180deg,#F5D67A 0%,#E3C25C 46%,#B8933F 100%) !important;
+  color:#0b1626 !important;
+  border:0 !important;
+  box-shadow: inset 0 0 0 1px #FFE9A8, inset 0 1px 0 rgba(255,255,255,.65),
+              0 4px 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.4) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.35) !important;
+}
+html.icons-b #premBtn > i{
+  color:#0b1626 !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.25) !important;
+  font-size:12px !important;
+}
+html.icons-b #premBtn > span:not([style]){ font-weight:900 !important; color:#0b1626 !important; }
