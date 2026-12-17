@@ -20,7 +20,7 @@
     function paint() {
       v.innerHTML = ''
         + '<img src="' + list[i] + '" style="max-width:100%;max-height:100%;object-fit:contain">'
-        + '<div style="position:absolute;top:14px;left:14px;background:#000a;color:#fff;border-radius:12px;padding:6px 10px;font:800 12px Cairo,sans-serif;direction:ltr;unicode-bidi:isolate">' + ar(i + 1) + ' / ' + list.length + '</div>'
+        + '<div style="position:absolute;top:14px;left:14px;background:#000a;color:#fff;border-radius:12px;padding:6px 10px;font:800 12px Cairo,sans-serif;direction:ltr;unicode-bidi:isolate">' + (i + 1) + ' / ' + list.length + '</div>'
         + '<button id="dsNvClose" style="position:absolute;top:10px;right:10px;background:#000a;color:#fff;border:0;border-radius:12px;width:38px;height:38px;font-size:18px;cursor:pointer">✕</button>'
         + (list.length > 1 ? '<button id="dsNvPrev" style="position:absolute;right:8px;bottom:50%;transform:translateY(50%);background:#000a;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer">›</button>' : '')
         + (list.length > 1 ? '<button id="dsNvNext" style="position:absolute;left:8px;bottom:50%;transform:translateY(50%);background:#000a;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer">‹</button>' : '');
