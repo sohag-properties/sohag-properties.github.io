@@ -9,7 +9,10 @@
     var st = document.createElement('style'); st.id = 'dsPal702css';
     st.textContent = [
       'html body #themePaletteDropdown{position:fixed!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;',
-      'transform:translate(-50%,-50%)!important;margin:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important;',
+      'transform:translate(-50%,-50%)!important;margin:0!important;flex-direction:column!important;gap:6px!important;padding:10px!important;',
+      /* ٧١٤: ممنوع فرض display — كان بيمنع الإغلاق (البانل بيفضل مفتوح) */
+      'html body #themePaletteDropdown:not(.hidden){display:flex!important}',
+      'html body #themePaletteDropdown.hidden{display:none!important}',
       'background:#0b1626!important;color:#e5e7eb!important;border:1px solid #c9a24a66!important;border-radius:16px!important;',
       'width:250px!important;max-height:78vh!important;overflow:auto!important;z-index:99999!important}',
       'html body #themePaletteDropdown > div:not(.ds-swatch-row){order:0!important;color:#facc15!important;border-bottom:1px solid #ffffff22!important;padding-bottom:4px!important}',
@@ -86,8 +89,10 @@
     css(); dropSwatches(d); addDarkRows(d); paint(d); center(d);
     if (!d.__dsPal702mo) {
       d.__dsPal702mo = 1;
-      new MutationObserver(function () { paint(d); center(d); }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-      setInterval(function () { center(d); }, 700);
+      new MutationObserver(function () {
+        if (d.classList.contains('hidden')) return;
+        paint(d); center(d);
+      }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
