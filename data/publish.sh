@@ -90,6 +90,14 @@ if k2 != 1:
     print('✘ الثابت BUILD مش موجود في updategate.js'); sys.exit(1)
 io.open('updategate.js', 'w', encoding='utf-8').write(u2)
 
+# ٦١٠ب: updategate.js اتغيّر دلوقتي، فلازم ?v= بتاعه يتحرك في نفس النشرة
+u3 = io.open('index.html', encoding='utf-8').read()
+m3 = re.search(r'updategate\.js\?v=(\d+)', u3)
+if not m3:
+    print('✘ updategate.js?v مش موجود في index.html'); sys.exit(1)
+u4 = u3.replace('updategate.js?v=' + m3.group(1), 'updategate.js?v=%d' % (int(m3.group(1)) + 1), 1)
+io.open('index.html', 'w', encoding='utf-8').write(u4)
+
 # تحقق نهائي: الأربعة متساويين، وإلا نوقف
 chk = [
     ('build.txt', io.open('build.txt', encoding='utf-8').read().strip()),
