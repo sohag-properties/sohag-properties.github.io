@@ -1,6 +1,62 @@
-/* 544: صور الخبر — بتترسم في الكارت لو الخبر فيه images[] (من غير ما تكسر الأخبار القديمة) */
+/* 615: صور الخبر — جاليري جوه الكارت (شريط أفقي + عدّاد) والدوسة تفتح الصورة بحجم الشاشة.
+   بيترسم لو الخبر فيه images[]، ومابيكسرش الأخبار القديمة اللي بلا صور. */
 (function () {
   'use strict';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function urlOf(x) { return typeof x === 'string' ? x : (x && x.url) || ''; }
+
+  function viewer(list, start) {
+    var i = start || 0;
+    var v = document.createElement('div');
+    v.id = 'dsNewsViewer';
+    v.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center';
+    function paint() {
+      v.innerHTML = ''
+        + '<img src="' + list[i] + '" style="max-width:100%;max-height:100%;object-fit:contain">'
+        + '<div style="position:absolute;top:14px;left:14px;background:#000a;color:#fff;border-radius:12px;padding:6px 10px;font:800 12px Cairo,sans-serif">' + ar(i + 1) + ' / ' + ar(list.length) + '</div>'
+        + '<button id="dsNvClose" style="position:absolute;top:10px;right:10px;background:#000a;color:#fff;border:0;border-radius:12px;width:38px;height:38px;font-size:18px;cursor:pointer">✕</button>'
+        + (list.length > 1 ? '<button id="dsNvPrev" style="position:absolute;right:8px;bottom:50%;transform:translateY(50%);background:#000a;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer">›</button>' : '')
+        + (list.length > 1 ? '<button id="dsNvNext" style="position:absolute;left:8px;bottom:50%;transform:translateY(50%);background:#000a;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer">‹</button>' : '');
+      document.getElementById('dsNvClose').onclick = function () { v.remove(); };
+      if (list.length > 1) {
+        document.getElementById('dsNvPrev').onclick = function () { i = (i - 1 + list.length) % list.length; paint(); };
+        document.getElementById('dsNvNext').onclick = function () { i = (i + 1) % list.length; paint(); };
+      }
+    }
+    paint();
+    document.body.appendChild(v);
+  }
+
+  function build(card, list, title) {
+    var gal = document.createElement('div');
+    gal.className = 'ds-news-gal';
+    gal.style.cssText = 'position:relative;margin-bottom:8px';
+    var strip = document.createElement('div');
+    strip.style.cssText = 'display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none';
+    list.forEach(function (src, idx) {
+      var im = document.createElement('img');
+      im.className = 'ds-news-img';
+      im.src = src;
+      im.alt = (title || '').slice(0, 60);
+      im.style.cssText = 'flex:0 0 100%;scroll-snap-align:start;width:100%;height:170px;object-fit:cover;border-radius:14px;display:block';
+      im.onclick = function () { viewer(list, idx); };
+      strip.appendChild(im);
+    });
+    var badge = document.createElement('div');
+    badge.className = 'ds-news-count';
+    badge.style.cssText = 'position:absolute;bottom:10px;left:10px;background:#000a;color:#fff;border-radius:10px;padding:3px 8px;font:800 11px Cairo,sans-serif';
+    badge.textContent = '١ / ' + ar(list.length);
+    strip.addEventListener('scroll', function () {
+      var w = strip.clientWidth + 8;
+      var k = Math.min(list.length, Math.max(1, Math.round(strip.scrollLeft / w) + 1));
+      badge.textContent = ar(k) + ' / ' + ar(list.length);
+    }, { passive: true });
+    gal.appendChild(strip);
+    if (list.length > 1) gal.appendChild(badge);
+    return gal;
+  }
+
   function run() {
     try {
       var grid = document.getElementById('newsGrid');
@@ -10,18 +66,14 @@
       var cards = grid.children;
       for (var i = 0; i < cards.length && i < items.length; i++) {
         var it = items[i], card = cards[i];
-        var imgs = it && it.images;
-        if (!imgs || !imgs.length) continue;
-        if (card.querySelector('.ds-news-img')) continue;
-        var src = typeof imgs[0] === 'string' ? imgs[0] : (imgs[0] && imgs[0].url);
-        if (!src) continue;
-        var im = document.createElement('img');
-        im.className = 'ds-news-img';
-        im.src = src;
-        im.alt = (it.title || '').slice(0, 60);
-        im.style.cssText = 'width:100%;height:170px;object-fit:cover;border-radius:14px;display:block';
+        if (!it || !it.images || !it.images.length) continue;
+        if (card.querySelector('.ds-news-gal')) continue;
+        var list = it.images.map(urlOf).filter(Boolean);
+        if (!list.length) continue;
+        var old = card.querySelector('.ds-news-img');
+        if (old) old.remove();
         var host = card.querySelector('div');
-        if (host) host.insertBefore(im, host.firstChild);
+        if (host) host.insertBefore(build(card, list, it.title), host.firstChild);
       }
     } catch (e) {}
   }
