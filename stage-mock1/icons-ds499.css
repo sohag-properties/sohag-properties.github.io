@@ -103,20 +103,15 @@ html.icons-b .ic-actions > div.relative > button{
   font-size:12px !important; padding:5px !important; overflow:hidden !important; }
 html.icons-b .ic-actions > div.relative > button i{ font-size:17px !important; }
 
-/* ============================================================
-   الألوان (تحديد المالك ٢:٣٦ص): أسود + فحمي يدخلوا البالِت
-   أسود #0A0D0C = الهيدر/المنطقة العلوية · فحمي #1F1F1F = لوحة الأيقونات
-   كحلي #0b1626 = الكروت زي ما هي · الذهبي زي ما هو
-   ============================================================ */
-html.icons-a header, html.icons-b header{ background:#0A0D0C !important; border-bottom-color:#D4AF37 !important; }
-html.icons-a .ic-actions, html.icons-b .ic-actions{
-  background:#1F1F1F !important; border:1px solid #343434 !important; border-radius:18px !important;
-  padding:8px !important; box-sizing:border-box !important; }
-html.icons-a nav, html.icons-b nav{ background:#0A0D0C !important; border-top:1px solid #343434 !important; }
 
-/* لافتات الأزرار اللي كانت مخفية تظهر تاني زي الأصل */
-html.icons-a .ic-actions > button[onclick="openDemandAlertModal()"] span,
-html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"] span,
-html.icons-a .ic-actions > div.relative > button span,
-html.icons-b .ic-actions > div.relative > button span{
-  display:inline !important; font-size:10px !important; line-height:1.1 !important; }
+/* ===== مفيش تكرار: شريط «فعّل إشعارات… تفعيل» بيعمل نفس وظيفة زر «إشعارات الموبايل» في شريط الأخبار ===== */
+html.icons-a #pushBanner, html.icons-b #pushBanner{ display:none !important; }
+
+/* ===== «أضف عقارك للبيع» آخر الأقسام في النسختين ===== */
+html.icons-b .ic-actions > #hdrSohagBtn{ order:1 !important; }
+html.icons-b .ic-actions > #hdrGateBtn{ order:2 !important; }
+html.icons-b .ic-actions > #premBtn{ order:3 !important; }
+html.icons-b .ic-actions > div.relative{ order:4 !important; }
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"]{ order:5 !important; }
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{
+  order:9 !important; grid-column:1 / -1 !important; width:auto !important; max-width:none !important; }
