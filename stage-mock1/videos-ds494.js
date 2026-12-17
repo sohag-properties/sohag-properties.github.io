@@ -37,7 +37,7 @@
     });
   }
 
-  function openVid(url, title, poster) {
+  function openVid(url, title, poster, summary) {
     var resolved = (typeof resolveEmbedVideo === 'function') ? resolveEmbedVideo(url) : null;
     if (!resolved) { try { showToast('الرابط مش صالح'); } catch (e) {} return; }
     if (resolved.type === 'external') { try { showToast('الفيديو ده مش بيشتغل جوه التطبيق'); } catch (e) {} return; }
@@ -52,12 +52,32 @@
       if (vEl) {
         vEl.classList.remove('hidden');
         try { vEl.setAttribute('preload', 'none'); vEl.setAttribute('playsinline', ''); vEl.setAttribute('controls', ''); if (poster) vEl.setAttribute('poster', poster); } catch (e) {}
-        vEl.src = resolved.src; vEl.play().catch(function () {});
+        vEl.src = resolved.src;
+        /* ٦٥٦: المشغّل ياخد نسبة الفيديو نفسه (طولي/عرضي) بدل صندوق ١٦:٩ وفاضي سواد */
+        try {
+          var box = document.getElementById('vpBox');
+          if (box) { box.style.aspectRatio = '16/9'; box.style.width = '100%'; box.style.maxHeight = '72vh'; }
+          vEl.onloadedmetadata = function () {
+            try {
+              var w = vEl.videoWidth || 16, h = vEl.videoHeight || 9;
+              if (box) {
+                box.style.aspectRatio = w + '/' + h;
+                box.style.width = (h > w) ? 'min(100%, calc(72vh * ' + (w / h).toFixed(4) + '))' : '100%';
+                box.style.margin = '0 auto';
+              }
+            } catch (e) {}
+          };
+        } catch (e) {}
+        vEl.play().catch(function () {});
       }
     } else {
       if (vEl) vEl.classList.add('hidden');
       if (iEl) { iEl.classList.remove('hidden'); iEl.src = resolved.src; }
     }
+    try {
+      var sm = document.getElementById('vpSummary');
+      if (sm) { if (summary) { sm.textContent = summary; sm.classList.remove('hidden'); } else { sm.textContent = ''; sm.classList.add('hidden'); } }
+    } catch (e) {}
     var m = document.getElementById('videoPlayerModal');
     if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
   }
