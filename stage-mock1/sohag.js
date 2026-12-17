@@ -652,6 +652,45 @@
         .catch(function () { alert('معرفناش نفعّل الإشعارات، جرب تاني.'); });
     });
   };
+  /* ٦٠٥: بانر الإشعارات — بيظهر لوحده بعد أول تفاعل، من غير ما العميل يدور على زرار.
+     «مش دلوقتي» بيخفيه ٧ أيام. مفيش أي خطوة تانية بعد الموافقة: الاشتراك بيتسجل لوحده. */
+  window.sohagPushPrompt = function () {
+    try {
+      if (!pushSupported()) return;
+      if (Notification.permission !== 'default') return;
+      var until = Number(localStorage.getItem('sohag_push_ask_until') || 0);
+      if (Date.now() < until) return;
+      if (document.getElementById('shPushAsk')) return;
+      var w = document.createElement('div');
+      w.id = 'shPushAsk';
+      w.dir = 'rtl';
+      w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:2147482000;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:Cairo,sans-serif';
+      w.innerHTML = '<div style="font-weight:900;font-size:14.5px;line-height:1.7;margin-bottom:10px">عايز يوصلك إشعار أول ما ينزل إعلان جديد؟</div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button type="button" id="shPushYes" style="flex:1;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:11px;font:900 13.5px Cairo,sans-serif;cursor:pointer">فعّل الإشعارات</button>'
+        + '<button type="button" id="shPushNo" style="flex:1;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:11px;font:900 13.5px Cairo,sans-serif;cursor:pointer">مش دلوقتي</button>'
+        + '</div>';
+      document.body.appendChild(w);
+      document.getElementById('shPushNo').onclick = function () {
+        try { localStorage.setItem('sohag_push_ask_until', String(Date.now() + 7 * 864e5)); } catch (e) {}
+        w.remove();
+      };
+      document.getElementById('shPushYes').onclick = function () {
+        try { w.remove(); } catch (e) {}
+        window.sohagPushEnable();
+      };
+    } catch (e) {}
+  };
+  (function () {
+    var fired = false;
+    function once() {
+      if (fired) return; fired = true;
+      setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 2500);
+    }
+    ['touchstart', 'scroll', 'click'].forEach(function (ev) {
+      window.addEventListener(ev, once, { once: true, passive: true });
+    });
+  })();
   window.sohagPushOff = function () {
     swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       if (sub) return sub.unsubscribe();
