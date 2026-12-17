@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="586";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="587";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6899,6 +6899,41 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUrgent(); });
     window.addEventListener('load', () => setTimeout(pollUrgent, 2500));
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { pollUrgent(); });
+    /* 587 (ستيدج): عدّاد مشاهدة الإشعار العاجل — مرة واحدة لكل جهاز في اليوم،
+       بيتسجل لما الشريط العاجل يظهر فعلاً على الشاشة (مش لما الصفحة تفتح).
+       الجدول والدالة: urgent_views_stage / track_urgent_view_stage — نفس نمط track_visit. */
+    (function () {
+      var __uvDone = false;
+      function __uvDev() {
+        try {
+          var d = localStorage.getItem('sp_dev');
+          if (!d || d.length < 16) {
+            d = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+            localStorage.setItem('sp_dev', d);
+          }
+          return d;
+        } catch (e) { return null; }
+      }
+      function __uvTick() {
+        if (__uvDone) return;
+        var b = document.getElementById('urgentNewsBanner');
+        if (!b || b.classList.contains('hidden')) return;
+        var t = (document.getElementById('urgentNewsText') || {}).textContent || '';
+        t = t.trim(); if (!t) return;
+        var dev = __uvDev(); if (!dev) return;
+        var day = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+        var key = 'uv:' + day + ':' + t.slice(0, 40);
+        try { if (localStorage.getItem(key)) { __uvDone = true; return; } } catch (e) {}
+        __uvDone = true;
+        fetch(SUPABASE_URL + '/rest/v1/rpc/track_urgent_view_stage', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_device: dev, p_msg: 'news:' + t.slice(0, 40) })
+        }).then(function () { try { localStorage.setItem(key, '1'); } catch (e) {} }).catch(function () {});
+      }
+      setInterval(__uvTick, 3000);
+      window.addEventListener('load', function () { setTimeout(__uvTick, 3500); });
+    })();
 </script>
 <script>
 /* sections-v2: custom sections + sub-sections (stored inside abuelhamd_hidden_sections.__custom) */
