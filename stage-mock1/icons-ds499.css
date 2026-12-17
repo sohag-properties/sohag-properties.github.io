@@ -843,3 +843,10 @@ html.icons-b.ds-gate-back #dsBack{ display:none !important; }
 html.icons-b .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; width:100% !important; }
 html.icons-b .ic-actions > #hdrTrio > *{ height:54px !important; }
 html.icons-b header #dsBack{ display:inline-flex !important; order:-1 !important; }
+
+/* 568: الحاوية flex والبلاطات 3 متساوية فعلًا · الرجوع في الهيدر */
+html.icons-b .ic-actions{ display:flex !important; flex-wrap:wrap !important; gap:8px !important; }
+html.icons-b .ic-actions > #hdrTrio{ flex:0 0 100% !important; width:100% !important; display:flex !important;
+  flex-wrap:nowrap !important; gap:4px !important; grid-column:auto !important; }
+html.icons-b .ic-actions > #hdrTrio > *{ flex:1 1 0 !important; width:auto !important; max-width:none !important;
+  min-width:0 !important; height:54px !important; margin:0 !important; box-sizing:border-box !important; }

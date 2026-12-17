@@ -6,6 +6,8 @@
       var fab = document.getElementById('nightDayFab');
       var logo = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
       var row = logo && logo.parentElement;
+      var back = document.getElementById('dsBack');
+      if (back && row && back.parentElement !== row) row.insertBefore(back, row.firstChild);
       if (fab && row && fab.parentElement !== row) {
         row.appendChild(fab);   /* القمر مع الجرس والألوان في الهيدر — مفيش أي عنصر عايم فوق الكروت */
         return true;
