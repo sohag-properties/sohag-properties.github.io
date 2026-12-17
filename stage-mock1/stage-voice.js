@@ -46,7 +46,7 @@
     var text=sentence(k);
     if(ov)showOv(text,LOGO[k]);
     try{
-      var a=new Audio('audio/'+(file||('sec_'+k))+'.mp3');A=a;
+      var a=new Audio('audio/'+(file||('sec_'+k))+'.mp3?v=699');A=a;
       a.onerror=function(){tts(text)};
       var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
     }catch(e){tts(text)}
@@ -63,7 +63,7 @@
     if(id===undefined||id===null){try{var L=window.CO_LIST||[];for(var i=0;i<L.length;i++){if(L[i]&&L[i].name===name){id=L[i].id;break}}}catch(e){}}
     if(id===undefined||id===null){tts(text);return;}
     try{
-      var a=new Audio('audio/co_'+id+'.mp3');A=a;
+      var a=new Audio('audio/co_'+id+'.mp3?v=699');A=a;
       a.onerror=function(){tts(text)};
       var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
     }catch(e){tts(text)}
