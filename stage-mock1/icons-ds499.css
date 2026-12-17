@@ -307,3 +307,10 @@ html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ grid-colum
 html.icons-b #sc-fab, html.icons-b #sc-tease{ display:none !important; }
 html.icons-b #nightDayFab{ width:40px !important; height:40px !important; right:10px !important; bottom:70px !important; font-size:16px !important; }
 html.icons-b #nightDayFab i{ font-size:16px !important; }
+
+/* 503: شبكة ٦ أعمدة → ٣ بلاطات في الصف الأول وبلاطتين متساويتين في التاني */
+html.icons-b .ic-actions{ grid-template-columns:repeat(6,1fr) !important; }
+html.icons-b .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; }
+html.icons-b .ic-actions > *:nth-child(n+2){ grid-column:span 2 !important; }
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"],
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ grid-column:span 3 !important; }
