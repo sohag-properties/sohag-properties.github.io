@@ -1,5 +1,6 @@
-/* 702: إصلاح نافذة «اختر لون ومظهر التطبيق» — كانت الدواير والنصوص مخفية والترتيب مقلوب.
-   السبب: قواعد icons-ds499.css بتخفي span جوه أزرار الهيدر، والنافذة جواه. مفيش تغيير في المنطق. */
+/* 702: إصلاح نافذة «اختر لون ومظهر التطبيق».
+   السبب: قاعدة icons-ds499.css بتخفي أي span جوه أزرار الهيدر، والنافذة جوه الهيدر، فالدواير والنصوص اختفت.
+   الحل: أنماط inline بـimportant على عناصر النافذة نفسها (أقوى من أي stylesheet) — مفيش تغيير في المنطق. */
 (function () {
   'use strict';
   if (window.__dsPal702) return; window.__dsPal702 = 1;
@@ -7,27 +8,52 @@
     if (document.getElementById('dsPal702css')) return;
     var st = document.createElement('style'); st.id = 'dsPal702css';
     st.textContent = [
-      /* النافذة نفسها: عمود مرتب */
-      '#themePaletteDropdown{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important;',
+      'html body #themePaletteDropdown{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important;',
       'background:#0b1626!important;color:#e5e7eb!important;border:1px solid #c9a24a66!important;border-radius:16px!important;',
       'width:250px!important;max-height:78vh!important;overflow:auto!important;z-index:99999!important}',
-      /* الترتيب: العنوان أولاً، ثم صف الدواير، ثم الصفوف */
-      '#themePaletteDropdown > div:not(.ds-swatch-row){order:0!important;color:#facc15!important;border-bottom:1px solid #ffffff22!important;padding-bottom:4px!important}',
-      '#themePaletteDropdown > .ds-swatch-row{order:1!important;border-bottom:1px solid #ffffff22!important}',
-      '#themePaletteDropdown > button:not(.ds528-x){order:2!important}',
-      '#themePaletteDropdown > .ds528-x{order:-1!important;align-self:flex-start!important;color:#facc15!important;background:transparent!important;border:0!important;font-size:18px!important;width:24px!important;height:24px!important;cursor:pointer!important}',
-      /* النصوص والدواير ترجع تظهر */
-      '#themePaletteDropdown button span{display:inline-flex!important;visibility:visible!important;align-items:center!important;gap:8px!important;color:#e5e7eb!important;font-size:12px!important;font-weight:900!important}',
-      '#themePaletteDropdown button span span{display:inline-block!important;width:16px!important;height:16px!important;border-radius:9999px!important;flex:0 0 16px!important}',
-      '#themePaletteDropdown button i{color:#facc15!important;font-size:13px!important}',
-      '#themePaletteDropdown button{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;',
-      'background:#12233d!important;border:1px solid #ffffff1f!important;border-radius:10px!important;padding:8px 10px!important;cursor:pointer!important}',
-      '#themePaletteDropdown button:hover{background:#1b3357!important}',
-      '#themePaletteDropdown .ds-swatch-row button{width:30px!important;height:30px!important;border-radius:9999px!important;flex:0 0 30px!important}'
+      'html body #themePaletteDropdown > div:not(.ds-swatch-row){order:0!important;color:#facc15!important;border-bottom:1px solid #ffffff22!important;padding-bottom:4px!important}',
+      'html body #themePaletteDropdown > .ds-swatch-row{order:1!important;border-bottom:1px solid #ffffff22!important}',
+      'html body #themePaletteDropdown > button:not(.ds528-x):not([data-pal]){order:2!important;display:flex!important;align-items:center!important;',
+      'justify-content:space-between!important;width:100%!important;background:#12233d!important;border:1px solid #ffffff1f!important;',
+      'border-radius:10px!important;padding:8px 10px!important;cursor:pointer!important}',
+      'html body #themePaletteDropdown > .ds528-x{order:-1!important;align-self:flex-start!important;color:#facc15!important;background:transparent!important;',
+      'border:0!important;font-size:18px!important;width:24px!important;height:24px!important;cursor:pointer!important}'
     ].join('');
     document.head.appendChild(st);
   }
-  function go() { if (document.getElementById('themePaletteDropdown')) css(); }
+  function paint(d) {
+    /* النصوص والدواير: inline مهم عشان نغلب قواعد الهيدر */
+    d.querySelectorAll('button').forEach(function (b) {
+      if (b.classList.contains('ds528-x')) return;
+      if (b.dataset && b.dataset.pal) return;
+      b.querySelectorAll('span').forEach(function (sp) {
+        sp.style.setProperty('display', 'inline-flex', 'important');
+        sp.style.setProperty('visibility', 'visible', 'important');
+        sp.style.setProperty('align-items', 'center', 'important');
+        sp.style.setProperty('gap', '8px', 'important');
+        sp.style.setProperty('color', '#e5e7eb', 'important');
+        sp.style.setProperty('font-size', '12px', 'important');
+        sp.style.setProperty('font-weight', '900', 'important');
+        if (sp.classList.contains('w-4')) {
+          sp.style.setProperty('width', '16px', 'important');
+          sp.style.setProperty('height', '16px', 'important');
+          sp.style.setProperty('border-radius', '9999px', 'important');
+          sp.style.setProperty('flex', '0 0 16px', 'important');
+        }
+      });
+      var i = b.querySelector('i');
+      if (i) { i.style.setProperty('color', '#facc15', 'important'); i.style.setProperty('font-size', '13px', 'important'); }
+    });
+  }
+  function go() {
+    var d = document.getElementById('themePaletteDropdown');
+    if (!d) return;
+    css(); paint(d);
+    if (!d.__dsPal702mo) {
+      d.__dsPal702mo = 1;
+      new MutationObserver(function () { paint(d); }).observe(d, { childList: true, subtree: true });
+    }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-  [400, 1200, 3000, 6000].forEach(function (t) { setTimeout(go, t); });
+  [400, 1200, 3000, 6000, 10000].forEach(function (t) { setTimeout(go, t); });
 })();
