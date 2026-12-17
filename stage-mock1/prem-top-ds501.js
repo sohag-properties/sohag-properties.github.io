@@ -7,24 +7,12 @@
       var sec = document.querySelector('nav button[onclick="toggleFlexibleMenuDrawer()"]');
       if (!prem || !sec) return false;
       /* 526: بلاطة الذهبية تنزل جنب «الأقسام والبحث» في نفس الصف */
-      /* 537: بلاطة الذهبية في صف كامل لوحدها فوق «الأقسام والبحث» */
-      var secRow = document.getElementById('dsSecRow');
-      if (!secRow) {
-        secRow = document.createElement('div');
-        secRow.id = 'dsSecRow';
-        sec.parentElement.insertBefore(secRow, sec);
-      }
-      if (sec.parentElement !== secRow) secRow.appendChild(sec);
-      var gold = document.getElementById('dsGoldRow');
-      if (!gold) {
-        gold = document.createElement('div');
-        gold.id = 'dsGoldRow';
-        secRow.parentElement.insertBefore(gold, secRow);
-      }
-      if (prem.parentElement !== gold) gold.appendChild(prem);
+      /* 538: الذهبية بلاطة رابعة في صف الأقسام بنفس المقاس بالظبط */
+      var trio = document.getElementById('hdrTrio');
+      if (trio && prem.parentElement !== trio) trio.appendChild(prem);
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex', '1 1 auto', 'important');
+      prem.style.setProperty('flex', '0 0 calc((100% - 24px)/4)', 'important');
       prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');

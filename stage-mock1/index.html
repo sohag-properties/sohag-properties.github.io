@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="537";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="538";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3672,6 +3672,15 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         const data = await res.json();
         const byKey = {};
         (data || []).forEach(r => { byKey[r.key] = r; });
+        /* 538: العروض بتتقرا من نفس مصدر اللايف public_kv — قراءة بس (الكتابة تفضل على جدول الستيدج).
+           جدول الستيدج كان فيه نسخة قديمة بـ28 عرض فنقص 5 عروض موجودة على اللايف. */
+        try {
+          const liveRes = await fetch(SUPABASE_URL + '/rest/v1/public_kv?select=value,updated_at&key=eq.abuelhamd_properties', { headers: cloudHeaders(null, null) });
+          if (liveRes.ok) {
+            const lr = await liveRes.json();
+            if (lr && lr[0] && lr[0].value) byKey['abuelhamd_properties'] = { key: 'abuelhamd_properties', value: lr[0].value, updated_at: lr[0].updated_at };
+          }
+        } catch (_) {}
         const meta = syncMetaGet();
         const migrated = localStorage.getItem('abuelhamd_cloud_v2') === '1';
         const dirty = cloudDirtyGet();
@@ -7952,12 +7961,12 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <div id="bottomBar"></div>
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
-      <link rel="stylesheet" href="icons-ds499.css?v=32">
+      <link rel="stylesheet" href="icons-ds499.css?v=33">
   <script src="icons-ds499.js?v=12"></script>
   <script src="filters-ds499.js?v=1"></script>
   <script src="bottomnav-ds499.js?v=7"></script>
   <script src="coldstart-ds500.js?v=1"></script>
-  <script src="prem-top-ds501.js?v=12"></script>
+  <script src="prem-top-ds501.js?v=13"></script>
   <script src="msg-ds512.js?v=2"></script>
   <script src="guard-ds514.js?v=1"></script>
   <script src="layout-ds517.js?v=2"></script>
