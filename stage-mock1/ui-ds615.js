@@ -96,7 +96,8 @@
         window.open('https://wa.me/201112303616', '_blank', 'noopener');
       };
       var host = d.querySelector('.max-w-7xl') || d;
-      host.appendChild(b);
+      var fs = document.getElementById('filterSection');
+      if (fs && fs.parentElement === host) host.insertBefore(b, fs); else host.appendChild(b);
     } catch (e) {}
   }
   function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
