@@ -46,7 +46,37 @@
       m.classList.add('on');
     };
     var grid = document.querySelector('.ic-actions');
-    (grid || host).appendChild(b);
+    var row = document.createElement('div');
+    row.id = 'dsAuthRow';
+    row.style.cssText = 'display:flex;gap:8px;width:100%;margin-top:2px';
+    var login = document.createElement('button');
+    login.type = 'button';
+    login.id = 'dsLoginBtn';
+    login.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول';
+    login.onclick = function () {
+      var m = document.getElementById('dsLoginModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'dsLoginModal';
+        m.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
+        m.innerHTML = '<div style="width:100%;max-width:420px;background:#0b1626;border:1px solid #D4AF37;border-radius:18px;padding:16px;color:#e2e8f0">' +
+          '<h3 style="color:#E6C36A;font-size:15px;font-weight:900;margin-bottom:4px">تسجيل الدخول</h3>' +
+          '<p style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:10px">للدخول هيتفتح مع تحديث الحسابات — البيانات تحت للعرض بس.</p>' +
+          '<input placeholder="الإيميل أو اسم المستخدم" disabled style="width:100%;min-height:44px;margin-bottom:8px;padding:0 12px;border-radius:12px;border:1px solid #334155;background:#0f1f35;color:#fff;font-size:13px">' +
+          '<input placeholder="كلمة السر" type="password" disabled style="width:100%;min-height:44px;margin-bottom:8px;padding:0 12px;border-radius:12px;border:1px solid #334155;background:#0f1f35;color:#fff;font-size:13px">' +
+          '<div style="display:flex;gap:8px;margin-top:4px">' +
+          '<button type="button" id="dsLoginClose" style="flex:1;min-height:44px;border-radius:12px;border:0;background:#1f2d3d;color:#e2e8f0;font-size:13px;font-weight:900">إغلاق</button>' +
+          '<button type="button" disabled style="flex:1;min-height:44px;border-radius:12px;border:0;background:#D4AF37;color:#0b1626;font-size:13px;font-weight:900;opacity:.6">دخول (قريبًا)</button>' +
+          '</div></div>';
+        document.body.appendChild(m);
+        m.querySelector('#dsLoginClose').onclick = function () { m.remove(); };
+        m.onclick = function (e) { if (e.target === m) m.remove(); };
+      }
+    };
+    login.style.cssText = 'flex:1;min-height:46px;border-radius:12px;border:1px solid #D4AF37;background:transparent;color:#E6C36A;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px';
+    b.style.cssText = 'flex:1;min-height:46px;border-radius:12px;border:0;background:#D4AF37;color:#0b1626;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px';
+    row.appendChild(b); row.appendChild(login);
+    (grid || host).appendChild(row);
   }
   function boot() { buildNav(); buildSignup(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
