@@ -2,8 +2,7 @@
 (function () {
   'use strict';
   var m = /[?&]icons=(a|b)(&|$)/.exec(location.search || '');
-  if (!m) return;
-  var v = m[1];
+  var v = m ? m[1] : 'b';   /* الافتراضي على الستيدج = النسخة النهائية (ب) */
   function apply() {
     try {
       document.documentElement.classList.add('icons-' + v);
