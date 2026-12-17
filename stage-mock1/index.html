@@ -3587,7 +3587,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         if (ch && ch.length) { try { if (ch.length < JSON.parse(raw).length) bodyRaw = JSON.stringify(ch); } catch (e) { } }
       }
       const tok = await cloudToken();
-      if (!tok && !cloudCanWrite(key)) { cloudLastError = 'مفيش تسجيل دخول للسحابة على الجهاز ده — سجل دخول من إعدادات الإدارة'; updateCloudSyncBanner(); return true; } // بدون جلسة: سيب العلم متعلّم، هيرفع بعد تسجيل الدخول
+      if (!tok && !cloudCanWrite(key)) { cloudLastError = 'مفيش تسجيل دخول للسحابة على الجهاز ده — سجل دخول من إعدادات الإدارة'; updateCloudSyncBanner(); return { uploaded: false, reason: 'مفيش تسجيل دخول للسحابة — التغيير على الجهاز بس' }; } // بدون جلسة: مرفوعش — لازم الحفظ يقول الحقيقة
       const res = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok), {
         method: 'POST',
         headers: cloudHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }, tok),
@@ -3607,24 +3607,38 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         if (cloudFailStreak > 0) { try { showToast(' اترفعت التعديلات للسحابة'); } catch (_) {} }
         cloudFailStreak = 0; cloudLastError = '';
       }
-      return true;
+      return { uploaded: true };
     }
     let cloudFlushAgain = false;
-    async function cloudFlushAll() {
-      if (cloudFlushing) { cloudFlushAgain = true; return; }
-      cloudFlushing = true;
-      cloudFlushAgain = false;
-      try {
-        await Promise.all(cloudDirtyGet().map(async (key) => {
-          try { await cloudFlushKey(key); }
-          catch (e) {
-            cloudFailStreak++;
-            console.warn('cloud push failed, will retry', key, e);
-            if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('تعذّر الرفع للسحابة حاليًا، هيعيد المحاولة تلقائيًا'); } catch (_) {} }
-          }
-        }));
-      } finally { cloudFlushing = false; updateCloudSyncBanner(); }
-      if (cloudFlushAgain) { cloudFlushAgain = false; return cloudFlushAll(); }
+    /* 577: الرفع بيرجّع نتيجة حقيقية — كل مفتاح فشل أو ما اترفعش بيتقال، مفيش نجاح كدب */
+    let cloudFlushPromise = null;
+    function cloudFlushAll() {
+      if (cloudFlushPromise) { cloudFlushAgain = true; return cloudFlushPromise; }
+      cloudFlushPromise = (async function () {
+        cloudFlushing = true;
+        cloudFlushAgain = false;
+        const failed = [], skipped = [];
+        try {
+          await Promise.all(cloudDirtyGet().map(async (key) => {
+            try {
+              const r = await cloudFlushKey(key);
+              if (r && r.uploaded === false) skipped.push({ key: key, reason: (r.reason || '') });
+            } catch (e) {
+              failed.push({ key: key, reason: String((e && e.message) || e).slice(0, 80) });
+              cloudFailStreak++;
+              console.warn('cloud push failed, will retry', key, e);
+              if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('تعذّر الرفع للسحابة حاليًا، هيعيد المحاولة تلقائيًا'); } catch (_) {} }
+            }
+          }));
+        } finally { cloudFlushing = false; cloudFlushPromise = null; updateCloudSyncBanner(); }
+        if (cloudFlushAgain) { cloudFlushAgain = false; const r2 = await cloudFlushAll(); if (r2 && r2.ok) return r2; return { ok: false, failed: failed.concat((r2 && r2.failed) || []), skipped: skipped.concat((r2 && r2.skipped) || []), msg: (failed.length || skipped.length || (r2 && !r2.ok)) ? 'بعض المفاتيح ما اترفعتش' : '' }; }
+        const ok = failed.length === 0 && skipped.length === 0;
+        let msg = '';
+        if (failed.length) msg = 'فشل رفع: ' + failed.map(function (f) { return f.key + ' (' + f.reason + ')'; }).join(' · ');
+        else if (skipped.length) msg = (skipped[0].reason || 'ما اترفعش') + (skipped.length > 1 ? ' (' + skipped.length + ' مفاتيح)' : '');
+        return { ok: ok, failed: failed, skipped: skipped, msg: msg };
+      })();
+      return cloudFlushPromise;
     }
     function cloudPush(key, data) {
       if (CLOUD_SYNC_KEYS.indexOf(key) === -1) return Promise.resolve();
@@ -7985,7 +7999,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="coldstart-ds500.js?v=1"></script>
   <script src="prem-top-ds576.js?v=1"></script>
   <script src="msg-ds512.js?v=2"></script>
-  <script src="guard-ds514.js?v=2"></script>
+  <script src="guard-ds514.js?v=3"></script>
   <script src="layout-ds517.js?v=2"></script>
   <script src="nav-ds518.js?v=7"></script>
   <script src="pal-ds528.js?v=1"></script>
@@ -8002,4 +8016,5 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="navlbl-ds567.js?v=1"></script>
   <script src="videos-ds494.js?v=1"></script>
 <script src="gold-chat-ds576.js?v=1"></script>
+<script src="savebanner-ds577.js?v=1"></script>
 </body></html>

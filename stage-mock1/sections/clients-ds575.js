@@ -548,16 +548,23 @@
     sec.innerHTML = '<div id="ocRoot"></div>';
     host.parentNode.insertBefore(sec, host.nextSibling);
 
-    /* زرار في الدرج — للإدارة بس */
-    var drawerHost = document.querySelector('[onclick^="selectSectionFromDrawer"]');
-    if (drawerHost && drawerHost.parentNode) {
+    /* 577: زرار العملاء في الجزء الظاهر من الدرج — شبكة الأقسام اللي جواه مخفية بطلب المالك،
+       فالزرار القديم كان جوه حاجة display:none ومكانش بيتشاف أبدًا. بنحطه في صف ظاهر فوق الشبكة،
+       ومن غير ما نلمس الشبكة نفسها ولا اللي جواها. */
+    var drawer = document.getElementById('flexibleMenuDrawer');
+    var inner = drawer ? drawer.querySelector('.max-w-7xl') : null;
+    if (inner && !document.getElementById('clientsEntryRow')) {
+      var row = document.createElement('div');
+      row.id = 'clientsEntryRow';
+      row.className = 'flex items-center gap-2 flex-wrap';
       var b = document.createElement('button');
       b.type = 'button';
       b.id = 'clientsDrawerBtn';
       b.className = 'admin-only-btn bg-emerald-600/20 hover:bg-emerald-600 hover:text-white text-emerald-200 border border-emerald-500/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer';
       b.innerHTML = '<i class="fa-solid fa-address-book"></i> العملاء';
-      b.onclick = function () { window.switchTab('clients'); };
-      drawerHost.parentNode.appendChild(b);
+      b.onclick = function () { window.switchTab('clients'); try { if (typeof toggleFlexibleMenuDrawer === 'function') toggleFlexibleMenuDrawer(false); } catch (e) {} };
+      row.appendChild(b);
+      inner.insertBefore(row, inner.firstChild);
     }
 
     var _st = window.switchTab;
