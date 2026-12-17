@@ -10,7 +10,7 @@
       { ic: 'fa-house', t: 'الرئيسية', f: function () { try { switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
       { ic: 'fa-location-dot', t: 'خريطة المدينة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
       { ic: 'fa-pen-to-square', t: 'أضف عقارك', mid: true, f: function () { go('openClientSubmitModal'); } },
-      { ic: 'fa-tag', t: 'فرصة', f: function () { try { switchTab('opportunity'); } catch (e) {} } },
+      { ic: 'fa-bullhorn', t: 'الأخبار', f: function () { try { switchTab('news'); } catch (e) {} } },
       { ic: 'fa-whatsapp', t: 'تواصل معنا', brand: true, f: function () {
           var f = document.getElementById('sc-fab'); if (f) { f.click(); return; }
           window.open('https://wa.me/201112303616', '_blank', 'noopener');

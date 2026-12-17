@@ -265,24 +265,7 @@ html.icons-b .ic-actions > div.relative > button{ white-space:nowrap !important;
 html.icons-b .ic-actions > div.relative > button span{ font-size:12px !important; white-space:nowrap !important; }
 html.icons-b .ic-actions > div.relative > button i{ font-size:14px !important; }
 
-/* ============================================================
-   بالِت المالك (٢:٥٩ص): كروت كحلي #0b1626 على أرضية فحمي #1F1F1F
-   والذهبي زي ما هو · شريط «أحدث العروض» الأبيض بقى كحلي بحد ذهبي
-   ============================================================ */
-html.icons-b body{ background:#1F1F1F !important; }
-html.icons-b .bg-white{ background:#0b1626 !important; border-color:#243b57 !important; color:#F5E6C8 !important; }
-html.icons-b .bg-slate-50, html.icons-b .bg-slate-100{ background:#1F1F1F !important; }
-html.icons-b .text-navy-900, html.icons-b .text-navy-800, html.icons-b .text-slate-900,
-html.icons-b .text-slate-800, html.icons-b .text-slate-700{ color:#F5E6C8 !important; }
-html.icons-b .text-slate-600, html.icons-b .text-slate-500, html.icons-b .text-slate-400{ color:#C9BC9E !important; }
-html.icons-b .border-slate-200, html.icons-b .border-slate-300{ border-color:#243b57 !important; }
-html.icons-b #propertiesSection > div:first-child{
-  background:#0b1626 !important; border:1px solid #D4AF37 !important; border-radius:14px !important; padding:8px 12px !important; }
-html.icons-b #sectionHeading{ color:#F5E6C8 !important; }
-html.icons-b #sectionHeading i{ color:#E6C36A !important; }
-html.icons-b #resultsCounter{ background:#1F1F1F !important; color:#E6C36A !important; border-color:#D4AF37 !important; }
-
-/* الشريط السفلي بشكل ورقة المالك: دائرة ذهبية بارزة في النص */
+/* الشريط السفلي: دائرة ذهبية بارزة في النص */
 #dsBottomNav{ background:#0b1626 !important; border-top:1px solid #D4AF37 !important; overflow:visible !important; }
 #dsBottomNav .ds-mid{ background:transparent !important; margin:0 !important; flex:1.1 1 0 !important; position:relative; }
 #dsBottomNav .ds-mid i{ position:absolute; top:-22px; width:52px; height:52px; border-radius:9999px;
@@ -291,29 +274,8 @@ html.icons-b #resultsCounter{ background:#1F1F1F !important; color:#E6C36A !impo
 #dsBottomNav .ds-mid span{ margin-top:32px; color:#E6C36A; }
 #dsBottomNav a, #dsBottomNav button{ color:#cbd5e1; }
 #dsBottomNav i{ color:#E6C36A; font-size:16px; }
-
-/* ===== ٢:٥٩ص: اللوجو أوضح · الذهبية فوق قصاد اللوجو بمقاسه · ألوان البالِت ===== */
-html.icons-b header button[onclick="handleAppLogoAdminTrigger()"]{ width:52px !important; height:52px !important; border-radius:16px !important;
-  box-shadow:0 0 0 2px #D4AF37, 0 8px 20px -10px #000 !important; }
-html.icons-b header h1{ font-size:19px !important; letter-spacing:.2px; }
-/* الذهبية في صف اللوجو: مربع ٥٢ زي اللوجو */
-html.icons-b header .flex.items-center.gap-2\.5 > #premBtn{
-  width:52px !important; min-width:52px !important; max-width:52px !important; height:52px !important;
-  border-radius:16px !important; display:inline-flex !important; flex-direction:column !important;
-  align-items:center !important; justify-content:center !important; gap:2px !important;
-  font-size:9px !important; padding:2px !important; margin-right:auto !important; }
-html.icons-b header .flex.items-center.gap-2\.5 > #premBtn i{ font-size:16px !important; }
-/* آخر صف في الشبكة: بلاطتين بس → يتوسّعوا بنفس المقاس ومايسيبوش خانة فاضية */
-html.icons-b .ic-actions{ grid-auto-flow:row dense; }
-html.icons-b .ic-actions > *:nth-child(7), html.icons-b .ic-actions > *:nth-child(8){ grid-column:span 1; }
-html.icons-b .ic-actions > *:last-child:nth-child(3n-1){ grid-column:span 1; }
-/* ألوان البالِت */
-html.ds-pal-navy body{ background:#0b1626 !important; }
-html.ds-pal-black body{ background:#0A0D0C !important; }
-html.ds-pal-charcoal body{ background:#1F1F1F !important; }
-
-/* الذهبية اتنقلت فوق: الشبكة تبقى ٥ بلاطات = ٣ + ٢ بنفس المقاس ومفيش خانة فاضية */
-html.icons-b .ic-actions{ grid-template-columns:repeat(6,1fr) !important; }
-html.icons-b .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; }
-html.icons-b .ic-actions > *:nth-child(n+2){ grid-column:span 2 !important; }
-html.icons-b .ic-actions > *:nth-child(5), html.icons-b .ic-actions > *:nth-child(6){ grid-column:span 3 !important; }
+/* البلاطات أقصر شوية عشان متبقاش ضخمة على الموبايل */
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity,
+html.icons-b .ic-actions > #hdrSohagBtn, html.icons-b .ic-actions > #hdrGateBtn,
+html.icons-b .ic-actions > div.relative, html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"],
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ height:54px !important; }
