@@ -71,8 +71,8 @@
       var fab = document.getElementById('nightDayFab');
       var nav = document.getElementById('dsBottomNav');
       if (!fab || !nav) return false;
-      /* 559: القمر جوه الشريط السفلي — مبيغطيش أي كارت */
-      if (fab.parentElement !== nav) { nav.insertBefore(fab, nav.firstChild); }
+      /* 561: القمر عايم فوق الشريط السفلي — مش سِلوْت جواه */
+      if (fab.parentElement !== document.body) { document.body.appendChild(fab); }
       return true;
     } catch (e) { return false; }
   }
@@ -120,8 +120,8 @@
       var fab = document.getElementById('nightDayFab');
       var nav = document.getElementById('dsBottomNav');
       if (!fab || !nav) return false;
-      /* 559: القمر جوه الشريط السفلي — مبيغطيش أي كارت */
-      if (fab.parentElement !== nav) { nav.insertBefore(fab, nav.firstChild); }
+      /* 561: القمر عايم فوق الشريط السفلي — مش سِلوْت جواه */
+      if (fab.parentElement !== document.body) { document.body.appendChild(fab); }
       return true;
     } catch (e) { return false; }
   }

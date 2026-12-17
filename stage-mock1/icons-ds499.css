@@ -765,3 +765,19 @@ html.icons-b #dsBottomNav > #nightDayFab{ position:static !important; inset:auto
 }
 html.icons-b #dsGoldRow > #premBtn{ animation:dsGoldShake .3s ease-in-out 1 both !important; }
 @media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn{ animation:none !important; } }
+
+/* 561: القمر عايم فوق يمين الشريط · عناصر الشريط متساوية ومفيش قص · نقطة الذهبية جوه الشريط */
+html.icons-b #dsBottomNav{ padding:0 4px !important; box-sizing:border-box !important; }
+html.icons-b #dsBottomNav > button{ flex:1 1 0 !important; min-width:0 !important; padding:0 2px !important; }
+html.icons-b #dsBottomNav > button span{ font-size:12px !important; white-space:nowrap !important; overflow:visible !important; }
+html.icons-b #nightDayFab{ position:fixed !important; inset:auto !important;
+  inset-inline-end:12px !important; right:12px !important; left:auto !important;
+  bottom:calc(64px + 8px + env(safe-area-inset-bottom, 0px)) !important;
+  width:44px !important; min-width:44px !important; max-width:44px !important; height:44px !important;
+  border-radius:9999px !important; border:2px solid #eab308 !important; background:#0f1f35 !important;
+  color:#facc15 !important; z-index:9991 !important; margin:0 !important; display:inline-flex !important;
+  align-items:center !important; justify-content:center !important; }
+html.icons-b #dsBottomNav > #nightDayFab{ position:fixed !important; }
+html.icons-b #dsGoldRow > #premBtn{ overflow:hidden !important; }
+html.icons-b #dsGoldRow > #premBtn > span[style]{ top:6px !important; inset-inline-start:10px !important;
+  right:auto !important; left:10px !important; }
