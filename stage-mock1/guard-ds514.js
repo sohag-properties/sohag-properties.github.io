@@ -5,6 +5,7 @@
     return new Promise(function (resolve) {
       function fail(msg) { resolve({ ok: false, msg: msg || 'مش متأكد إن الحفظ وصل' }); }
       try {
+        if (typeof window.cloudHasSession === 'function' && !window.cloudHasSession()) { fail('مفيش تسجيل دخول للسحابة — التغيير اتحفظ على جهازك بس'); return; }
         if (typeof window.cloudFlushAll !== 'function') { fail('مفيش دالة رفع للسحابة'); return; }
         var p = window.cloudFlushAll();
         if (!p || typeof p.then !== 'function') { fail('الرفع ما رجعش وعد'); return; }
