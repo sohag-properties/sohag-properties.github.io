@@ -195,7 +195,7 @@ html.icons-b #hdrTrio > #coBtn i, html.icons-b #hdrTrio > #instTopBtn i, html.ic
 html.icons-b .ic-actions > #hdrGateBtn i, html.icons-b .ic-actions > #hdrSohagBtn i, html.icons-b .ic-actions > #premBtn i,
 html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"] i,
 html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"] i,
-html.icons-b .ic-actions > div.relative > button i{ font-size:13px !important; opacity:.95; }
+html.icons-b .ic-actions > div.relative > button i{ font-size:14px !important; }
 
 /* ٢) لمس: scale 0.96 + دخول ناعم متدرّج (CSS بس) */
 @keyframes dsTileIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
@@ -289,3 +289,9 @@ html.icons-b .ic-actions > div.relative > button{ min-height:50px !important; }
 /* أزرار كارت الإعلان في صف جوه الكارت مش طايرة فوق الصورة */
 html.icons-b .hb-card .hb-sh{ position:relative !important; z-index:4 !important; background:#0b1626 !important; }
 html.icons-b .hb-card .hb-sh a, html.icons-b .hb-card .hb-sh button{ position:static !important; flex:1 1 0 !important; }
+/* تأكيد مقاس الأيقونة ١٤px على كل البلاطات (قرار ٣:٠٧ص) */
+html.icons-b #hdrTrio > #coBtn i, html.icons-b #hdrTrio > #instTopBtn i, html.icons-b #hdrTrio > #tab-opportunity i,
+html.icons-b .ic-actions > #hdrGateBtn i, html.icons-b .ic-actions > #hdrSohagBtn i,
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"] i,
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"] i,
+html.icons-b .ic-actions > div.relative > button i{ font-size:14px !important; }
