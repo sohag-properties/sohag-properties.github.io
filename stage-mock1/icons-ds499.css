@@ -652,3 +652,11 @@ html.icons-b #dsGoldRow > #premBtn{ flex:1 1 auto !important; width:100% !import
   justify-content:center !important; gap:8px !important; font-size:12px !important; }
 html.icons-b #dsGoldRow > #premBtn > span{ font-size:12px !important; white-space:nowrap !important; }
 html.icons-b #dsGoldRow > #premBtn > i{ font-size:16px !important; }
+
+/* 550: حركة وفلاش شريط «القسم الذهبي» — مرة واحدة عند التحميل */
+@keyframes dsGoldBarIn{ from{ opacity:.65; transform:translateY(10px) scale(.98); } to{ opacity:1; transform:translateY(0) scale(1); } }
+@keyframes dsGoldBarFlash{ 0%{ box-shadow:0 0 0 0 rgba(234,179,8,.75), inset 0 0 8px rgba(234,179,8,.1); }
+  55%{ box-shadow:0 0 0 12px rgba(234,179,8,0), 0 0 18px rgba(234,179,8,.55), inset 0 0 12px rgba(234,179,8,.2); }
+  100%{ box-shadow:0 0 0 1px rgba(212,175,55,.35), 0 0 12px rgba(234,179,8,.35), inset 0 0 10px rgba(234,179,8,.12); } }
+html.icons-b #dsGoldRow > #premBtn{ animation:dsGoldBarIn .6s ease-out 1 both, dsGoldBarFlash .6s ease-out 1 both !important; }
+@media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn{ animation:none !important; } }
