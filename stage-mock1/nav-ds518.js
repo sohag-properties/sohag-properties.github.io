@@ -65,4 +65,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
   window.addEventListener('load', sync);
   setTimeout(sync, 1200); setTimeout(sync, 3000); setTimeout(sync, 6000);
+  var _n = 0; var _t = setInterval(function () { _n++; sync(); if (_n > 40) clearInterval(_t); }, 800);
 })();
