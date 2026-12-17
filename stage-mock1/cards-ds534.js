@@ -48,9 +48,7 @@
     setInterval(hook, 2000);
   }
 
-  function go() { sizeGold(); }
+  function go() { /* 563: مقاسات الشريط الذهبي من الـCSS بس — مفيش كتابة px */ }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-  [400, 1200, 2500, 4500].forEach(function (t) { setTimeout(go, t); });
-  window.addEventListener('resize', go);
   cards();
 })();
