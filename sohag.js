@@ -708,8 +708,15 @@
       document.getElementById('shPushStepsOk').onclick = function () { m.remove(); };
     } catch (e) {}
   };
+  function closeAsk() {
+    try { localStorage.setItem('sh_push_ask_off', '1'); } catch (e) {}
+    try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
+    try { document.body.style.paddingBottom = ''; } catch (e) {}
+  }
+  window.closePushAsk = closeAsk;
   window.sohagPushPrompt = function () {
     try {
+      try { if (localStorage.getItem('sh_push_ask_off') === '1') { var gg = document.getElementById('shPushAsk'); if (gg) gg.remove(); return; } } catch (e) {}
       if (!pushSupported() || pushGaveUp()) { var g = document.getElementById('shPushAsk'); if (g) g.remove(); return; }
       var perm = 'default';
       try { perm = Notification.permission; } catch (e) {}
@@ -726,7 +733,7 @@
         w.innerHTML = head
           + '<div style="color:#fca5a5;font-size:12.5px;font-weight:800;line-height:1.8;margin-bottom:10px">الإشعارات مقفولة للموقع ده من إعدادات المتصفح. لازم تفتحها عشان يوصلك أي إعلان جديد.</div>'
           + '<div style="display:flex;gap:8px">'
-          + '<button type="button" id="shPushStepsBtn" style="flex:1;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">افتح إعدادات الإشعارات</button>'
+          + '<button type="button" id="shPushStepsBtn" style="flex:1;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">خطوات فتح الإشعارات</button>'
           + '<button type="button" id="shPushYes" style="flex:1;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">فعّل الإشعارات</button>'
           + '</div>';
       } else {
@@ -735,6 +742,17 @@
           + '<button type="button" id="shPushYes" style="width:100%;background:#e8c658;color:#0b1626;border:0;border-radius:11px;padding:8px;font:900 12px Cairo,sans-serif;cursor:pointer">🔔 فعّل الإشعارات</button>';
       }
       document.body.appendChild(w);
+      /* ٦١٨: زر إغلاق + إزاحة للصفحة + ما يظهرش تاني بعد القفل */
+      try {
+        var xb = document.createElement('button');
+        xb.type = 'button'; xb.id = 'shPushClose'; xb.setAttribute('aria-label', 'إغلاق');
+        xb.innerHTML = '×';
+        xb.style.cssText = 'position:absolute;top:2px;left:4px;width:28px;height:28px;border:0;background:transparent;color:#cbd5e1;font:900 18px Cairo,sans-serif;cursor:pointer;line-height:1';
+        xb.onclick = function () { closeAsk(); };
+        w.style.position = 'fixed';
+        w.appendChild(xb);
+        document.body.style.paddingBottom = (w.getBoundingClientRect().height + 16) + 'px';
+      } catch (e) {}
       document.getElementById('shPushYes').onclick = function () { window.sohagPushEnable(); };
       var sb = document.getElementById('shPushStepsBtn');
       if (sb) sb.onclick = function () { window.sohagPushSteps(); };
@@ -749,12 +767,12 @@
           Notification.requestPermission().catch(function (err) { if (isNotSupported(err)) window.sohagPushGiveUp(); });
         }
       } catch (e) { if (isNotSupported(e)) window.sohagPushGiveUp(); }
-      setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 1200);
+      setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 6500);
     }
     ['click', 'touchstart', 'keydown'].forEach(function (ev) {
       window.addEventListener(ev, once, { once: true, passive: true });
     });
-    setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 3000);
+    setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 7000);
     setTimeout(function () { try { healOldSub(); } catch (e) {} }, 2000);
   })();
   /* ٦١٠: إصلاح تلقائي للاشتراك القديم — أي اشتراك اتعمل بمفتاح VAPID قديم بيتبدّل
@@ -812,7 +830,7 @@
     var denied = perm === 'denied';
     var body = denied
       ? '<div style="color:#fca5a5;font-size:12.5px;font-weight:900;line-height:1.8">الإشعارات مطلوبة للتطبيق، وهي مقفولة للموقع ده من إعدادات المتصفح. لازم تفتحها عشان يوصلك أي إعلان جديد.</div>'
-        + '<button type="button" onclick="sohagPushSteps()" style="width:100%;margin-top:8px;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font:900 12.5px Cairo,sans-serif;cursor:pointer">افتح إعدادات الإشعارات</button>'
+        + '<button type="button" onclick="sohagPushSteps()" style="width:100%;margin-top:8px;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font:900 12.5px Cairo,sans-serif;cursor:pointer">خطوات فتح الإشعارات</button>'
       : '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.7">الإشعارات مطلوبة للتطبيق. فعّلها عشان يوصلك أول ما ينزل إعلان جديد في القسم.</div>';
     return '<div style="' + C + ';padding:12px">' + body +
       '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 فعّل إشعارات سوهاج</button></div>';
