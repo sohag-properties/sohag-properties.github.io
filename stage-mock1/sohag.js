@@ -703,8 +703,15 @@
         '<span style="color:#86efac;font-weight:900;font-size:12.5px">إشعارات سوهاج مفعّلة ✔</span>' +
         '<button type="button" onclick="sohagPushOff()" style="background:none;border:0;color:#93a7c2;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit">إيقاف</button></div>';
     }
+    /* ٦٠٦: لو المتصفح رافض الإذن، سطر صغير تحت نفس الزرار يقول له إزاي يفتحها — مفيش قسم جديد */
+    var deniedHint = '';
+    try {
+      if (Notification.permission === 'denied') {
+        deniedHint = '<div style="margin-top:8px;color:#fca5a5;font-size:11.5px;font-weight:800;line-height:1.7">الإشعارات مقفولة للموقع ده من إعدادات المتصفح. افتحها من: إعدادات كروم ← إعدادات المواقع ← الإشعارات ← اسم الموقع ← السماح، وبعدها ارجع واضغط الزرار.</div>';
+      }
+    } catch (e) {}
     return '<div style="' + C + ';padding:12px">' +
-      '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.6">عايز يوصلك أول ما ينزل إعلان جديد في القسم؟ فعّل الإشعارات.</div>' +
+      '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.6">عايز يوصلك أول ما ينزل إعلان جديد في القسم؟ فعّل الإشعارات.</div> + deniedHint' +
       '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 شغّل إشعارات سوهاج</button></div>';
   }
 
