@@ -751,7 +751,7 @@
         xb.onclick = function () { closeAsk(); };
         w.style.position = 'fixed';
         w.appendChild(xb);
-        document.body.style.paddingBottom = (w.getBoundingClientRect().height + 16) + 'px';
+        setTimeout(function () { try { document.body.style.paddingBottom = (w.getBoundingClientRect().height + 18) + 'px'; } catch (e) {} }, 60);
       } catch (e) {}
       document.getElementById('shPushYes').onclick = function () { window.sohagPushEnable(); };
       var sb = document.getElementById('shPushStepsBtn');
