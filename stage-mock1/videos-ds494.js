@@ -90,85 +90,85 @@
   "t": "لو معاك ٥٠٠ ألف تعمل بيهم إيه؟",
   "s": "بيشرح إن الـ٥٠٠ ألف تجيب شقة إسكان اجتماعي في دور مرتفع، أو تبقى مقدم لشقة كومباوند أو محل تجاري، وبيمهد لفيديو اللي بعده عن المليون.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623418128525036821",
-  "src": "media/tiktok/video-1-7623418128525036821.mp4",
-  "cover": "media/tiktok/cover-1.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-1-7623418128525036821.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg",
   "dur": 51,
   "views": 329,
   "sort": 1,
   "hidden": false,
-  "poster": "media/tiktok/cover-1.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg"
  },
  {
   "t": "٥ معايير قبل ما تتعاقد مع أي شركة",
   "s": "شرح خمس حاجات يبص عليها المشتري قبل التعاقد: سابقة خبرة الشركة، التنفيذ الفعلي على الأرض ومواعيد التسليم، آراء العملاء اللي اشتروا فعلًا، موقع المشروع، وهل نشاطك التجاري مناسب للمحيط.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7636204728078159125",
-  "src": "media/tiktok/video-2-7636204728078159125.mp4",
-  "cover": "media/tiktok/cover-2.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-2-7636204728078159125.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg",
   "dur": 176,
   "views": 553,
   "sort": 2,
   "hidden": false,
-  "poster": "media/tiktok/cover-2.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg"
  },
  {
   "t": "إزاي تختار الكومباوند اللي تسكن فيه",
   "s": "شرح معايير اختيار الكومبوند: سابقة خبرة الشركة وتسليمها في المواعيد، خدمات حقيقية مش على الورق، الموقع والخدمات حواليه، إن الخدمات تبقى جوه السور، وقراءة بنود العقد.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7601668402146561301",
-  "src": "media/tiktok/video-3-7601668402146561301.mp4",
-  "cover": "media/tiktok/cover-3.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-3-7601668402146561301.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg",
   "dur": 216,
   "views": 1167,
   "sort": 3,
   "hidden": false,
-  "poster": "media/tiktok/cover-3.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg"
  },
  {
   "t": "جولة في نموذج ٢٧٦ متر دور أرضي",
   "s": "بيمشي جوه وحدة تحت الإنشاء ٢٧٦ متر دور أرضي: صالة كبيرة، مطبخ، أربع غرف، حمام ضيوف وحمام تاني وماستر، وبيوضح فيو الحديقة الخلفي.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623088126642162964",
-  "src": "media/tiktok/video-4-7623088126642162964.mp4",
-  "cover": "media/tiktok/cover-4.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-4-7623088126642162964.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg",
   "dur": 75,
   "views": 286,
   "sort": 4,
   "hidden": false,
-  "poster": "media/tiktok/cover-4.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg"
  },
  {
   "t": "جولة في الحي الثالث",
   "s": "فيديو من غير كلام، موسيقى بس، بيعرض عمارات وفلل الحي الثالث في سوهاج الجديدة من الشارع، وفيه رقمه على الشاشة.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7626939194895551765",
-  "src": "media/tiktok/video-5-7626939194895551765.mp4",
-  "cover": "media/tiktok/cover-5.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-5-7626939194895551765.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg",
   "dur": 41,
   "views": 836,
   "sort": 5,
   "hidden": false,
-  "poster": "media/tiktok/cover-5.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg"
  },
  {
   "t": "التسعير في سوهاج الجديدة محتاج مراجعة",
   "s": "بيقول إن أسعار سوهاج الجديدة مبالغ فيها وإن المنافسة بقت بتزوّد السعر مش بتقلله، وبيطالب برقابة على الأسعار في الإسكان الاجتماعي والكومباوندات والمجاورات وشريط المطار والحي الأول والتالت.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644765268971146516",
-  "src": "media/tiktok/video-6-7644765268971146516.mp4",
-  "cover": "media/tiktok/cover-6.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-6-7644765268971146516.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg",
   "dur": 76,
   "views": 508,
   "sort": 6,
   "hidden": false,
-  "poster": "media/tiktok/cover-6.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg"
  },
  {
   "t": "الهوية البصرية للمدينة ناقصة لون",
   "s": "رأي ومقترح: المدينة ظهير صحراوي وألوان العمارات بتدوب في لون الجبل، وبيطالب بهوية لونية تكسر ده زي سكن الشباب الأبيض وجاردن سيتي، مع الحفاظ على التشجير.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644766385649847573",
-  "src": "media/tiktok/video-7-7644766385649847573.mp4",
-  "cover": "media/tiktok/cover-7.jpg",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-7-7644766385649847573.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg",
   "dur": 148,
   "views": 464,
   "sort": 7,
   "hidden": false,
-  "poster": "media/tiktok/cover-7.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg"
  }
 ];
   function render() {
