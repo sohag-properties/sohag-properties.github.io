@@ -1,0 +1,52 @@
+# diff 490 -> bundle
+## changed	490_bytes	bundle_bytes
+build.txt	4	4
+chat.js	47748	48229
+citymap.js	9016	10070
+index.html	803422	780060
+sohag.js	46755	57934
+stage-diyar.js	10732	10826
+views.js	3080	3217
+## added	bytes
+appstate-ds575.js	8311
+assets/tw.css	44995
+bottomnav-ds499.js	6737
+cards-ds534.js	2060
+chat-ds487.js	47613
+clientsbtn-ds583.css	308
+coldstart-ds500.js	1586
+companies-ds487.js	38343
+filters-ds499.js	2954
+gold-chat-ds576.js	14587
+grid-ds578.js	2098
+guard-ds514.js	1317
+hdr-ds533.js	2565
+home-ds536.js	1349
+icons-ds499.css	73921
+icons-ds499.js	8591
+installments-ds487.js	81899
+layout-ds487.js	4684
+layout-ds517.js	2705
+locnews-ds556.js	3046
+manifest.webmanifest	722
+msg-ds512.js	3553
+nav-ds518.js	4921
+navlbl-ds567.js	860
+news-img-ds544.js	1415
+numerals-ds543.js	1384
+pal-ds528.js	3390
+prem-top-ds576.js	2406
+premium-ds487.js	468097
+reqerr-ds578.js	5105
+rowfix-ds579.css	932
+savebanner-ds577.js	1861
+sections/clients-ds575.js	52805
+tileicons-ds546.js	1217
+vendor/cairo.css	775
+vendor/fa.css	102641
+vendor/supabase.js	223654
+videos-ds494.js	7112
+## removed
+appstate.js
+gold-chat.js
+sections/clients.js
