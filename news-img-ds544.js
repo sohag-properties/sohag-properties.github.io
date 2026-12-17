@@ -89,7 +89,9 @@
         + '<div style="font:900 15px Cairo,sans-serif;line-height:1.7">' + String(it.title || '').replace(/</g, '&lt;') + '</div>'
         + '<button id="dsNdClose" style="background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:10px;width:32px;height:32px;font-size:16px;cursor:pointer">✕</button></div>'
         + '<div style="color:#93a7c2;font:800 11.5px Cairo,sans-serif;margin-bottom:8px">' + String(it.date || '') + (it.time_ar ? ' • ' + it.time_ar : '') + '</div>'
-        + bulletsHtml + strip + '</div>';
+        + bulletsHtml
+        + (it.body ? '<div style="color:#c8d3e2;font:700 12.5px Cairo,sans-serif;line-height:1.95;margin-bottom:10px">' + String(it.body).replace(/</g, '&lt;') + '</div>' : '')
+        + strip + '</div>';
       document.body.appendChild(m);
       document.getElementById('dsNdClose').onclick = function () { m.remove(); };
       m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
@@ -120,11 +122,12 @@
       if (!items.length) return;
       var cards = grid.children;
       for (var i = 0; i < cards.length && i < items.length; i++) {
+        (function (i) {
         var it = items[i], card = cards[i];
-        if (!it || !it.images || !it.images.length) continue;
-        if (card.querySelector('.ds-news-gal')) continue;
+        if (!it || !it.images || !it.images.length) return;
+        if (card.querySelector('.ds-news-gal')) return;
         var list = it.images.map(urlOf).filter(Boolean);
-        if (!list.length) continue;
+        if (!list.length) return;
         var old = card.querySelector('.ds-news-img');
         if (old) old.remove();
         var host = card.querySelector('div');
@@ -138,6 +141,7 @@
           btn.onclick = function () { openDetails(it, list); };
           host.appendChild(btn);
         }
+        })(i);
       }
     } catch (e) {}
   }
