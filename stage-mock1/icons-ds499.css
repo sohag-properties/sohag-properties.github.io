@@ -687,3 +687,19 @@ html.icons-b #dsGoldRow > #premBtn::after{
   .hb-card.ds-card-in{ animation:none !important; }
   .hb-card.ds-card-anim{ opacity:1 !important; transform:none !important; }
 }
+
+/* 554: اسم «القسم الذهبي» أكبر + شعاع ضوء بيلف حول الاسم كل ٣ ثواني (بدون توقف) */
+html.icons-b #dsGoldRow > #premBtn > span{
+  font-size:15px !important; font-weight:900 !important; white-space:nowrap !important; letter-spacing:0 !important;
+  background:linear-gradient(90deg,#E6C36A 0%,#E6C36A 38%,#FFFBEA 50%,#E6C36A 62%,#E6C36A 100%) !important;
+  background-size:240% 100% !important;
+  -webkit-background-clip:text !important; background-clip:text !important;
+  -webkit-text-fill-color:transparent !important; color:transparent !important;
+  animation:dsTextBeam 3s linear infinite !important;
+  filter:drop-shadow(0 0 4px rgba(255,246,216,.35)) !important;
+}
+@keyframes dsTextBeam{ 0%{ background-position:120% 0; } 100%{ background-position:-120% 0; } }
+@media (prefers-reduced-motion: reduce){
+  html.icons-b #dsGoldRow > #premBtn > span{ animation:none !important; background-position:50% 0 !important;
+    -webkit-text-fill-color:#E6C36A !important; color:#E6C36A !important; }
+}
