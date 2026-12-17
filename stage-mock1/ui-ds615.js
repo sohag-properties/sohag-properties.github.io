@@ -90,13 +90,15 @@
       if (!logoBox) return;
       var w = document.createElement('div');
       w.id = 'dsContactWrap';
-      w.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-inline-start:auto';
+      /* ٦٨٠: موضعه مطلق جوه الهيدر عشان مايزوّدش ارتفاعه — قصاد اللوجو على الناحية التانية */
+      try { if (getComputedStyle(hdr).position === 'static') hdr.style.position = 'relative'; } catch (e) {}
+      w.style.cssText = 'position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;z-index:2';
       var wa = document.createElement('a');
       wa.href = 'https://wa.me/201112303616';
       wa.target = '_blank';
       wa.rel = 'noopener noreferrer';
       wa.setAttribute('aria-label', 'تواصل معنا على واتساب');
-      wa.style.cssText = 'width:38px;height:38px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;flex:0 0 auto';
+      wa.style.cssText = 'width:34px;height:34px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;flex:0 0 auto';
       wa.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
       var tel = document.createElement('a');
       tel.href = 'tel:01112303616';
@@ -104,7 +106,7 @@
       tel.setAttribute('dir', 'ltr');
       tel.style.cssText = 'color:#E6C36A;font:900 12.5px Cairo,sans-serif;letter-spacing:.4px;text-decoration:none;white-space:nowrap;direction:ltr';
       w.appendChild(wa); w.appendChild(tel);
-      logoBox.insertAdjacentElement('afterend', w);
+      hdr.appendChild(w);
     } catch (e) {}
   }
   function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
