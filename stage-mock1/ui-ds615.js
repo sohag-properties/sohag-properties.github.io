@@ -45,7 +45,14 @@
       }
     } catch (e) {}
   }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); }
+  /* ٦٤٠: الهيدر يرجع زي التصميم بالظبط — مفيش صف «سجل الآن/تسجيل الدخول» */
+  function stripAuthRow() {
+    try {
+      var row = document.getElementById('dsAuthRow'); if (row) row.remove();
+      var sb = document.getElementById('dsSignupBtn'); if (sb) sb.remove();
+    } catch (e) {}
+  }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
