@@ -3119,6 +3119,7 @@ function appVerInfo(){
   return {vc:null, vn:null};
 }
 async function attPunch(k){
+  if(attDemoOn()){ attDemoPunch(k); return; }
   const what=(k==='in')?'الحضور':'الانصراف';
   let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
   if(!g){ attNoGeo(what); return; }
@@ -3132,6 +3133,7 @@ async function attPunch(k){
 }
 /* مغادرة العمل: بتسجل الانصراف وبتقفل جلسة الحضور في نفس الوقت */
 async function attLeaveWork(){
+  if(attDemoOn()){ attDemoPunch('out'); return; }
   let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
   if(!g){ attNoGeo('المغادرة'); return; }
   try{
@@ -3191,6 +3193,27 @@ function attLeaveConfirm(){
     +'<div class="amrow"><button class="ok" style="flex:1;min-height:48px" onclick="amClose();attLeaveWork()">سجّل المغادرة</button>'
     +'<button class="alt" onclick="amClose()">رجوع</button></div>');
 }
+/* ===== وضع تجربة — ستيدج بس. بيوقف النداء للسيرفر تمامًا ومش بيتفعّل على اللايف حتى لو الكود اتنشر ===== */
+function attDemoAllowed(){ try{ return location.pathname.indexOf('stage-crm-aman')>=0; }catch(e){ return false; } }
+function attDemoOn(){ try{ return attDemoAllowed() && localStorage.getItem('aman_attdemo')==='1'; }catch(e){ return false; } }
+function attDemoToggle(){ try{ if(attDemoOn()) localStorage.removeItem('aman_attdemo'); else localStorage.setItem('aman_attdemo','1'); }catch(e){} ATT=null; try{ loadAttMe().then(render); }catch(e){ render(); } }
+function attCairo12(){ const hm=attCairoHM()||''; const m=hm.match(/^(\d{1,2}):(\d{2})$/); if(!m) return ''; const h=Number(m[1]), h12=(h%12===0?12:h%12); return arD(h12+':'+m[2]+' '+(h<12?'ص':'م')); }
+function attDemoPunch(k){
+  const t=attFreshToday(ATT); const nm=(k==='in')?'الحضور':'المغادرة'; const nowT=attCairo12();
+  if(ATT&&ATT.inside===false){
+    attResult('تجربة — لم يتم تسجيل '+nm,'<b style="font-size:15px">الرجاء التواجد في مقر العمل.</b><div class="muted" style="margin-top:8px">انت على بعد '+num(Math.round(ATT.dist||0))+' م من المقر · وضع تجربة — مفيش أي نداء للسيرفر.</div>');
+    return;
+  }
+  if(k==='in'){
+    if(t&&t.in){ attResult('انت سجلت حضور النهارده','<b>'+e(t.in)+'</b><div class="muted" style="margin-top:8px">وضع تجربة — مفيش صف جديد ومفيش نداء للسيرفر.</div>'); return; }
+    ATT.today={in:nowT,out:null,day:attTodayCairo()};
+  }else{
+    if(!(t&&t.in)){ attResult('مفيش حضور النهارده','<b>سجّل الحضور الأول</b><div class="muted" style="margin-top:8px">وضع تجربة — مفيش أي نداء للسيرفر.</div>'); return; }
+    if(t.out){ attResult('انت سجلت انصراف النهارده','<b>'+e(t.out)+'</b><div class="muted" style="margin-top:8px">وضع تجربة — مفيش صف جديد.</div>'); return; }
+    ATT.today={in:t.in,out:nowT,day:attTodayCairo()};
+  }
+  amClose(); msg='تجربة — '+((k==='in')?'الحضور':'المغادرة')+' اتسجل على الشاشة بس، مفيش أي صف على السيرفر'; msgErr=false; render();
+}
 function myPunchCard(){
   const a=(typeof ATT!=='undefined')?ATT:null;
   const t=attFreshToday(a);
@@ -3207,8 +3230,10 @@ function myPunchCard(){
   const dl=attTodayLabel();
   let note='';
   if(din) note='تم تسجيل الحضور الساعة '+e(din)+(dout?(' · المغادرة الساعة '+e(dout)):' · المغادرة لسه')+(dl?(' · النهاردة '+dl):'');
+  const dOn=attDemoOn(), dAvail=attDemoAllowed();
+  const demoRow=dAvail?('<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><button class="alt sm" onclick="attDemoToggle()">'+(dOn?'وضع تجربة: مفعّل ✓':'وضع تجربة: مطفي')+'</button>'+(dOn?'<span class="tag n">تجربة — مش هيتسجل</span>':'')+'</div>'):'';
   return '<div class="card" id="punchcard"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px"><b>حضورك النهاردة</b><span class="muted">'+line+'</span></div>'+btn
-    +(note?'<div class="muted" id="punchline" style="margin-top:8px;line-height:1.7">'+note+'</div>':'')+'</div>';
+    +(note?'<div class="muted" id="punchline" style="margin-top:8px;line-height:1.7">'+note+'</div>':'')+demoRow+'</div>';
 }
 function myAttPage(){
   const num=dnum;
