@@ -98,6 +98,20 @@
       });
     } catch (e) {}
   }
+  /* ٦١٠: فتح تفاصيل الخبر من بره (شريط آخر الأخبار) */
+  window.dsNewsOpen = function (title) {
+    try {
+      var items = (typeof newsItems !== 'undefined' && Array.isArray(newsItems)) ? newsItems : (window.newsItems || []);
+      var t = String(title || '').trim();
+      var it = null;
+      for (var i = 0; i < items.length; i++) { if (String(items[i].title || '').trim() === t) { it = items[i]; break; } }
+      if (!it) { for (var j = 0; j < items.length; j++) { if (t && String(items[j].title || '').indexOf(t.slice(0, 20)) === 0) { it = items[j]; break; } } }
+      if (!it) return false;
+      var list = (it.images || []).map(urlOf).filter(Boolean);
+      openDetails(it, list);
+      return true;
+    } catch (e) { return false; }
+  };
   function run() {
     try {
       var grid = document.getElementById('newsGrid');
