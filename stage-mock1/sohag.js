@@ -32,6 +32,11 @@
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; throw new Error(ERRMSG[m] || 'حصل خطأ، جرب تاني'); } return d; }); },
       function () { throw new Error(ERRMSG.NET); });
   }
+  /* 585: شبكة أمان في العميل — القسم ما يعرضش غير المعتمد. لو الدالة رجّعت حالة، بنفلتر؛
+     ولو ما رجّعتش حالة خالص بنعرض زي الأول (عشان ما نفضّيش القسم بالغلط). */
+  function pubOnly(rows) {
+    return (rows || []).filter(function (x) { return !x || (x.status || 'approved') === 'approved'; });
+  }
   function devId() {
     var d = localStorage.getItem('sohag_dev');
     if (!d || d.length < 12) { d = 's' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sohag_dev', d); }
@@ -192,7 +197,7 @@
     st.area = area || '';
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', area || 'سوهاج');
     rpc('sohag_ads_list', { p_type: st.type, p_area: st.area }).then(function (r) {
-      var list = r || [];
+      var list = pubOnly(r);
       show('<button type="button" onclick="sohagHome()" style="' + B2 + ';margin:0 0 10px">← رجوع للرئيسية</button>' +
         (list.length ? list.map(adCard).join('') : '<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات في المكان ده.</div>'),
         area || 'كل الأماكن');
@@ -213,7 +218,7 @@
   window.sohagSetArea = function (a) { st.area = a; loadAds(); };
 
   function loadAds() {
-    return rpc('sohag_ads_list', { p_type: st.type, p_area: '' }).then(function (r) { st.ads = r || []; home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
+    return rpc('sohag_ads_list', { p_type: st.type, p_area: '' }).then(function (r) { st.ads = pubOnly(r); home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
   }
   function loadAreas() {
     return rpc('sohag_areas_list', { p_dev: devId() }).then(function (r) { st.areas = r || []; });
@@ -730,7 +735,7 @@
       }
       if (!id) return;
       rpc('sohag_ads_list', { p_type: '', p_area: '' }).then(function (list) {
-        var a = (list || []).filter(function (x) { return String(x.id) === String(id); })[0];
+        var a = pubOnly(list).filter(function (x) { return String(x.id) === String(id); })[0];
         if (!a) return;
         var im = (a.images && a.images[0]) || '';
         if (im) document.getElementById('shNImg').src = im;
