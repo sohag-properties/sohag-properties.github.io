@@ -78,15 +78,29 @@
       d.querySelectorAll('.ds-swatch-row').forEach(function (sw) { sw.remove(); });
     } catch (e) {}
   }
+  /* ٧٠٧: ✕ بحجم 26×26 بأنماط inline — قاعدة تانية في الستايلشيت بتفرض 44×44 وبتغلب الورقة */
+  function styleX(d) {
+    try {
+      var x = d.querySelector('.ds528-x');
+      if (!x) return;
+      [['position', 'absolute'], ['top', '4px'], ['left', '4px'], ['right', 'auto'],
+        ['width', '26px'], ['height', '26px'], ['min-width', '0'], ['max-width', '26px'],
+        ['font-size', '19px'], ['line-height', '1'], ['padding', '0'], ['border-radius', '8px'],
+        ['display', 'flex'], ['align-items', 'center'], ['justify-content', 'center'],
+        ['z-index', '2'], ['color', '#facc15'], ['background', 'transparent'], ['border', '0']].forEach(function (kv) {
+        if (x.style.getPropertyValue(kv[0]) !== kv[1]) x.style.setProperty(kv[0], kv[1], 'important');
+      });
+    } catch (e) {}
+  }
   function go() {
     var d = document.getElementById('themePaletteDropdown');
     if (!d) return;
-    css(); dropSwatches(d); paint(d); center(d);
+    css(); dropSwatches(d); paint(d); center(d); styleX(d);
     if (!d.__dsPal702mo) {
       d.__dsPal702mo = 1;
       new MutationObserver(function () {
         if (d.classList.contains('hidden')) return;
-        dropSwatches(d); paint(d); center(d);
+        dropSwatches(d); paint(d); center(d); styleX(d);
       }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
     }
     if (!window.__dsPal702esc) {
