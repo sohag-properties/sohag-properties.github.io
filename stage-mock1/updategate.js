@@ -11,7 +11,7 @@
     document.getElementById('updGo').onclick = function () {
       var go = function () { location.reload(); };
       Promise.all([
-        ('caches' in window) ? caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }) : 0,
+        ('caches' in window) ? caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return /stage/i.test(String(x)); }).map(function (x) { return caches.delete(x); })); }) : 0,
         navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.update().catch(function () { }); })); }) : 0
       ]).then(go, go);
     };
