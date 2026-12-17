@@ -12,11 +12,9 @@
   var KEY = 'abuelhamd_videos';
   var GOLD = '#EAB308', GOLD_TXT = '#F5D77A';
 
-  var SAMPLES = [
-    { t: 'مثال — جولة في الحي الثامن', u: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', sample: true },
-    { t: 'مثال — أعمال الترفيق في مجاورة 12', u: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', sample: true },
-    { t: 'مثال — مشروع ديار سوهاج', u: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', sample: true }
-  ];
+  /* ٦١٥: ممنوع أي عنصر «مثال» — القائمة يدوية بالكامل من لوحة التحكم */
+  var SAMPLES = [];
+  try { if (typeof CLOUD_SYNC_KEYS !== 'undefined' && CLOUD_SYNC_KEYS.indexOf(KEY) === -1) CLOUD_SYNC_KEYS.push(KEY); } catch (e) {}
 
   function read() {
     try {
@@ -112,7 +110,7 @@
             'title="إضافة فيديو (للإدارة)" style="width:44px;height:44px;background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.5)">' +
             '<i class="fa-solid fa-plus" style="color:' + GOLD + '"></i></button>' +
         '</div>' +
-        (isSamples ? '<div class="mt-2 text-[12px] font-bold rounded-xl px-3 py-2" style="background:rgba(234,179,8,.08);color:' + GOLD_TXT + ';border:1px dashed rgba(234,179,8,.45)">دي عناصر تجريبية للعرض بس — المالك لسه مبعتش الروابط.</div>' : '') +
+        (list.length ? '' : '<div class="mt-3 text-[13px] font-bold rounded-xl px-3 py-4 text-center" style="background:rgba(234,179,8,.06);color:' + GOLD_TXT + ';border:1px dashed rgba(234,179,8,.4)">لا توجد فيديوهات بعد</div>') +
         '<div class="mt-3 space-y-2">' + cards + '</div>' +
       '</div>';
   }
