@@ -113,11 +113,13 @@
      المالك طلب يطلع فوق شبكة الأيقونات عشان يبان من غير سكرول. مفيش أي تغيير في العنصر نفسه. */
   function liftSearch() {
     try {
-      var f = document.getElementById('filterSection');
-      var c = document.getElementById('flexibleMenuDrawer');
-      if (!f || !c) return;
-      if (c.firstElementChild === f) return;
-      c.insertBefore(f, c.firstElementChild);   /* ٦٨٥: فوق كل حاجة جوه الدرج، مش جوه الحاوية الداخلية */
+      /* ٦٨٦: الدرج نفسه بقى أول عنصر جوه الـnav (فوق شريط الأيقونات التسعة)،
+         فالصندوق بيبان على طول عند فتح الدرج من غير سكرول. الأيقونات زي ما هي تحته. */
+      var d = document.getElementById('flexibleMenuDrawer');
+      if (!d) return;
+      var nav = d.parentElement;
+      if (!nav || nav.firstElementChild === d) return;
+      nav.insertBefore(d, nav.firstElementChild);
     } catch (e) {}
   }
   function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); liftSearch(); }
