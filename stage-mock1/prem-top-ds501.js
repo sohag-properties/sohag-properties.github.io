@@ -14,9 +14,23 @@
         if (pal && pal.parentElement !== iconRow) iconRow.appendChild(pal);
       }
       var back = document.getElementById('dsBack');
-      if (back && iconRow && back.parentElement !== iconRow) iconRow.insertBefore(back, iconRow.firstChild);
-      if (fab && iconRow && fab.parentElement !== iconRow) {
-        iconRow.appendChild(fab);   /* القمر مع الجرس والألوان في الهيدر — مفيش أي عنصر عايم فوق الكروت */
+      if (back && iconRow) {
+        if (back.parentElement !== iconRow) iconRow.insertBefore(back, iconRow.firstChild);
+        back.style.setProperty('position', 'static', 'important');
+        back.style.setProperty('inset', 'auto', 'important');
+        back.style.setProperty('left', 'auto', 'important');
+        back.style.setProperty('top', 'auto', 'important');
+      }
+      if (fab && iconRow) {
+        if (fab.parentElement !== iconRow) iconRow.appendChild(fab);
+        fab.style.setProperty('position', 'static', 'important');
+        fab.style.setProperty('inset', 'auto', 'important');
+        fab.style.setProperty('right', 'auto', 'important');
+        fab.style.setProperty('bottom', 'auto', 'important');
+        fab.style.setProperty('left', 'auto', 'important');
+        fab.style.setProperty('width', '44px', 'important');
+        fab.style.setProperty('min-width', '44px', 'important');
+        fab.style.setProperty('height', '44px', 'important');   /* القمر مع الجرس والألوان في الهيدر — مفيش أي عنصر عايم فوق الكروت */
         return true;
       }
       return !!(fab && row);
