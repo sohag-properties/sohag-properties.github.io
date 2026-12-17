@@ -381,3 +381,12 @@ html.icons-b #hdrTrio{ width:100% !important; max-width:100% !important; overflo
 html.icons-b .ic-actions{ width:100% !important; max-width:100% !important; overflow:hidden !important; }
 html.icons-b #mobileNotifyBtn{ display:none !important; }
 html.icons-b #pushBanner{ display:none !important; }
+
+/* 510: تأكيد box-sizing على البلاطات نفسها (كانت padding+border بتزوّد العرض) */
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity,
+html.icons-b .ic-actions > #hdrSohagBtn, html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{
+  box-sizing:border-box !important; padding:4px 6px !important; }
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity{
+  flex:0 0 calc((100% - 8px)/2) !important; width:calc((100% - 8px)/2) !important; max-width:calc((100% - 8px)/2) !important; }
+html.icons-b #hdrTrio{ flex-wrap:wrap !important; align-content:center !important; }
+html.icons-b #hdrTrio > *{ margin:0 !important; }
