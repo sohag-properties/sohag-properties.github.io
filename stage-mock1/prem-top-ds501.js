@@ -84,8 +84,29 @@
     } catch (e) {}
   }, true);
 
+
+  /* 516: زر الوضع الليلي/النهاري يدخل صف الأيقونات الجانبية — مفيش حاجة عايمة فوق المحتوى */
+  function dockNight() {
+    try {
+      var fab = document.getElementById('nightDayFab');
+      var row = document.getElementById('dsSideIcons');
+      if (!fab || !row) return;
+      if (fab.parentElement !== row) row.appendChild(fab);
+      fab.style.setProperty('position', 'static', 'important');
+      fab.style.setProperty('width', '44px', 'important');
+      fab.style.setProperty('height', '44px', 'important');
+      fab.style.setProperty('border-radius', '12px', 'important');
+      fab.style.setProperty('background', '#0f1f35', 'important');
+      fab.style.setProperty('border', '1px solid #D4AF37', 'important');
+      fab.style.setProperty('color', '#E6C36A', 'important');
+      fab.style.setProperty('box-shadow', 'none', 'important');
+      fab.style.setProperty('margin', '0', 'important');
+      fab.style.setProperty('font-size', '16px', 'important');
+    } catch (e) {}
+  }
+
   var k = 0;
-  var tt = setInterval(function () { k++; sideIcons(); if (k > 25) clearInterval(tt); }, 600);
+  var tt = setInterval(function () { k++; sideIcons(); dockNight(); if (k > 25) clearInterval(tt); }, 600);
   setTimeout(sideIcons, 1200); setTimeout(sideIcons, 3500); setTimeout(sideIcons, 6000);
 
   var n = 0;

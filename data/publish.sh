@@ -8,6 +8,8 @@ echo "=== ١) فحص الصياغة ==="
 bash data/check-js.sh
 echo "=== ٢) فحص الأقفال ==="
 bash data/check-locks.sh
+echo "=== ٢ج) فحص الأصول (404) ==="
+bash data/check-assets.sh
 echo "=== ٢ب) فحص أرقام الكاش لملفات js ==="
 bash data/check-cachebust.sh
 MSG="${1:-publish}"
