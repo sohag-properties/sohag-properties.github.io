@@ -40,6 +40,8 @@
           prem.style.setProperty('width', tw2 + 'px', 'important');
           prem.style.setProperty('max-width', tw2 + 'px', 'important');
           prem.style.setProperty('height', '46px', 'important');
+          prem.style.setProperty('min-height', '46px', 'important');
+          prem.style.setProperty('max-height', '46px', 'important');
           prem.style.setProperty('border-radius', '12px', 'important');
         }
       }

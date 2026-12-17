@@ -660,3 +660,6 @@ html.icons-b #dsGoldRow > #premBtn > i{ font-size:16px !important; }
   100%{ box-shadow:0 0 0 1px rgba(212,175,55,.35), 0 0 12px rgba(234,179,8,.35), inset 0 0 10px rgba(234,179,8,.12); } }
 html.icons-b #dsGoldRow > #premBtn{ animation:dsGoldBarIn .6s ease-out 1 both, dsGoldBarFlash .6s ease-out 1 both !important; }
 @media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn{ animation:none !important; } }
+
+/* 551: ارتفاع شريط «القسم الذهبي» 46px بالظبط زي شريط «الأقسام والبحث» */
+html.icons-b #dsGoldRow > #premBtn{ height:46px !important; min-height:46px !important; max-height:46px !important; }
