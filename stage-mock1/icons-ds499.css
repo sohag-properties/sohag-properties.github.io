@@ -678,3 +678,12 @@ html.icons-b #dsGoldRow > #premBtn::after{
 }
 @keyframes dsGoldLap{ 0%{ --dsang:0deg; } 18%{ --dsang:360deg; } 100%{ --dsang:360deg; } }
 @media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn::after{ animation:none !important; } }
+
+/* 553: حركة كروت العروض = نفس حركة كروت صفحة الدخول بالظبط (sgCardIn) */
+.hb-card.ds-card-anim{ opacity:1; transform:none; }
+.hb-card.ds-card-in{ animation:sgCardIn .65s cubic-bezier(.22,.9,.32,1.12) both; }
+.hb-card.ds-card-in:active{ transform:scale(.98); transition:transform .12s ease; }
+@media (prefers-reduced-motion: reduce){
+  .hb-card.ds-card-in{ animation:none !important; }
+  .hb-card.ds-card-anim{ opacity:1 !important; transform:none !important; }
+}
