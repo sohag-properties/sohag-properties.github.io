@@ -49,14 +49,16 @@
     var topLimit = Math.max(0, hb) + 8;
     var avail = window.innerHeight - (navH + 12) - topLimit - 8;
     if (avail < 260) avail = Math.max(220, window.innerHeight - (navH + 12) - 16); /* شاشة قصيرة: الأولوية إن الشريط يفضل ظاهر */
-    panel.style.maxHeight = Math.round(avail) + 'px';
-    panel.style.height = Math.round(Math.min(560, avail)) + 'px';
+    avail = Math.round(avail);
+    panel.style.setProperty('height', avail + 'px', 'important');
+    panel.style.setProperty('max-height', avail + 'px', 'important');
   }
 
   function hook() {
     fab = document.getElementById('sc-fab'); panel = document.getElementById('sc-panel');
     if (!fab || !panel) return false;
     css(); place();
+    try { fab.style.setProperty('display', 'flex', 'important'); } catch (e) {}
     /* زر تصغير جوه الهيدر (يرجّع الزرار في مكانه) */
     var head = panel.querySelector('#sc-head');
     if (head && !head.querySelector('#ds688-min')) {
@@ -77,7 +79,8 @@
     /* متابعة الفتح/الإغلاق لضبط المقاس */
     var mo = new MutationObserver(function () { if (panel.classList.contains('open')) fitPanel(); });
     mo.observe(panel, { attributes: true, attributeFilter: ['class'] });
-    fab.addEventListener('click', function () { setTimeout(function () { if (panel.classList.contains('open')) fitPanel(); }, 30); });
+    fab.addEventListener('click', function () { setTimeout(function () { if (panel.classList.contains('open')) fitPanel(); }, 30); }, true);
+    setInterval(function () { if (panel && panel.classList.contains('open')) fitPanel(); }, 800);
     return true;
   }
 
