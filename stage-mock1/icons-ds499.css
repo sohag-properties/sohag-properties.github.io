@@ -390,3 +390,8 @@ html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-
   flex:0 0 calc((100% - 8px)/2) !important; width:calc((100% - 8px)/2) !important; max-width:calc((100% - 8px)/2) !important; }
 html.icons-b #hdrTrio{ flex-wrap:wrap !important; align-content:center !important; }
 html.icons-b #hdrTrio > *{ margin:0 !important; }
+
+/* 511: التلاتة الكبار في صف واحد بمقاس واحد (١١٧) — مفيش صف ناقص */
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity{
+  flex:0 0 calc((100% - 16px)/3) !important; width:calc((100% - 16px)/3) !important;
+  max-width:calc((100% - 16px)/3) !important; }
