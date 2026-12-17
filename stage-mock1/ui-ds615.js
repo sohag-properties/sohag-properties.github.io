@@ -107,7 +107,23 @@
       host.appendChild(b);
     } catch (e) {}
   }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
+  /* الدرج بيتبني عند الفتح — فبنضيف المدخل بعد كل فتحة */
+  function hookDrawer() {
+    try {
+      if (window.__dsContactHooked) return;
+      var orig = window.toggleFlexibleMenuDrawer;
+      if (typeof orig === 'function') {
+        window.toggleFlexibleMenuDrawer = function () {
+          var r = orig.apply(this, arguments);
+          setTimeout(addContactEntry, 80);
+          setTimeout(addContactEntry, 400);
+          return r;
+        };
+        window.__dsContactHooked = true;
+      }
+    } catch (e) {}
+  }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); hookDrawer(); addContactEntry(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
