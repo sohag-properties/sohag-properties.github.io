@@ -36,7 +36,7 @@
   }
   function pruneDrawer() {
     try {
-      var d = document.getElementById('flexibleMenuDrawer');
+      var d = document.querySelector('header nav') || document.getElementById('flexibleMenuDrawer');
       if (!d) return;
       var RE = /selectSectionFromDrawer\('(citymap|news|videos)'\)|switchTab\('(citymap|news|videos)'\)/;
       var bs = d.querySelectorAll('button');
@@ -51,17 +51,16 @@
       var pal = document.querySelector('.ic-actions > div.relative');
       var host = pal && pal.parentElement ? pal : (document.querySelector('.ic-actions') || document.querySelector('header'));
       if (!host) return;
-      var a = document.createElement('button');
-      a.type = 'button'; a.id = 'dsWaBtn';
+      /* ٦٣٠: رابط حقيقي مش window.open جوه handler — الجارد أثبت إن الزرار كان ميت */
+      var a = document.createElement('a');
+      a.id = 'dsWaBtn';
+      a.href = 'https://wa.me/201112303616';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
       a.title = 'تواصل معنا على واتساب';
       a.setAttribute('aria-label', 'تواصل معنا على واتساب');
-      a.style.cssText = 'width:40px;height:40px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;margin-inline-start:6px';
+      a.style.cssText = 'width:40px;height:40px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;margin-inline-start:6px;text-decoration:none';
       a.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
-      a.onclick = function () {
-        var f = document.getElementById('sc-fab');
-        if (f) { f.click(); return; }
-        window.open('https://wa.me/201112303616', '_blank', 'noopener');
-      };
       if (pal && pal.parentElement) pal.parentElement.insertBefore(a, pal.nextSibling); else host.appendChild(a);
     } catch (e) {}
   }
