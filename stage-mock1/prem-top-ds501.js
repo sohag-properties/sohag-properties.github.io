@@ -10,9 +10,21 @@
       /* 538: الذهبية بلاطة رابعة في صف الأقسام بنفس المقاس بالظبط */
       var trio = document.getElementById('hdrTrio');
       if (trio && prem.parentElement !== trio) trio.appendChild(prem);
+      if (trio) {
+        trio.style.setProperty('flex-wrap', 'nowrap', 'important');
+        trio.style.setProperty('gap', '6px', 'important');
+        trio.style.setProperty('display', 'flex', 'important');
+        [].forEach.call(trio.children, function (el) {
+          el.style.setProperty('flex', '0 0 calc((100% - 30px)/4)', 'important');
+          el.style.setProperty('width', 'calc((100% - 30px)/4)', 'important');
+          el.style.setProperty('max-width', 'calc((100% - 30px)/4)', 'important');
+          el.style.setProperty('height', '54px', 'important');
+          el.style.setProperty('border-radius', '16px', 'important');
+        });
+      }
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex', '0 0 calc((100% - 18px)/4)', 'important');
+      prem.style.setProperty('flex', '0 0 calc((100% - 30px)/4)', 'important');
       prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');
