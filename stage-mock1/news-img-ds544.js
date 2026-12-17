@@ -85,4 +85,14 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   [800, 2000, 4000].forEach(function (t) { setTimeout(run, t); });
+  /* ٦١٧: كروت الأخبار بتترسم لما تاب الأخبار يتفتح — لازم نبني الجاليري ساعتها كمان */
+  function watch() {
+    try {
+      var grid = document.getElementById('newsGrid');
+      if (!grid) return setTimeout(watch, 1200);
+      new MutationObserver(function () { run(); }).observe(grid, { childList: true });
+      var n = 0, iv = setInterval(function () { run(); if (++n > 20) clearInterval(iv); }, 1500);
+    } catch (e) {}
+  }
+  watch();
 })();
