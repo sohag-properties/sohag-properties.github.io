@@ -11,7 +11,9 @@ html.icons-b nav button[onclick="toggleFlexibleMenuDrawer()"]{
   width:100% !important; max-width:none !important; min-width:0 !important; height:46px !important;
   flex-direction:row !important; justify-content:center !important; gap:8px !important;
   font-size:13px !important; font-weight:900 !important; border-radius:14px !important; padding:0 12px !important; }
-html.icons-a nav > div, html.icons-b nav > div{ display:block !important; }
+html.icons-a nav > div, html.icons-b nav > div{ display:flex !important; align-items:center !important; }
+html.icons-a nav button[onclick="toggleFlexibleMenuDrawer()"],
+html.icons-b nav button[onclick="toggleFlexibleMenuDrawer()"]{ flex:1 1 100% !important; }
 html.icons-a nav #flexMenuChevron, html.icons-b nav #flexMenuChevron{ display:inline-block !important; }
 
 /* ===== المشترك: أيقونات تحت بمقاس واحد على نفس الخط ===== */
@@ -111,3 +113,10 @@ html.icons-a .ic-actions, html.icons-b .ic-actions{
   background:#1F1F1F !important; border:1px solid #343434 !important; border-radius:18px !important;
   padding:8px !important; box-sizing:border-box !important; }
 html.icons-a nav, html.icons-b nav{ background:#0A0D0C !important; border-top:1px solid #343434 !important; }
+
+/* لافتات الأزرار اللي كانت مخفية تظهر تاني زي الأصل */
+html.icons-a .ic-actions > button[onclick="openDemandAlertModal()"] span,
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"] span,
+html.icons-a .ic-actions > div.relative > button span,
+html.icons-b .ic-actions > div.relative > button span{
+  display:inline !important; font-size:10px !important; line-height:1.1 !important; }
