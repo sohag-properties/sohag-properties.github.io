@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="607";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="608";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -63,8 +63,6 @@
       padding-block: 3px;
       will-change: transform;
     }
-    .news-ticker-track.seamless { animation: ntkMove 90s linear infinite; }
-    .news-ticker-track.static { animation: none; }
     /* ٦٠٧: الصفحة RTL — الشريط العريض كان بيتحاذى يمين ويفضل بره الشاشة شمال.
        الحاوية LTR عشان الحركة تبدأ من أول النص، والنص نفسه RTL عشان العربي يتقري صح. */
     .news-ticker-wrap { min-height: 34px; direction: ltr; }
@@ -716,44 +714,60 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     </div>
   </div>
 
-<script>/* 601: الشريط — نسختين من النص ورا بعض بحركة بطيئة، والنص ظاهر طول الوقت */
+<script>/* ٦٠٨: الشريط بقى عنوان ثابت بيتغيّر كل ٦ ثواني بفيد هادي — مفيش حركة أفقية خالص */
 (function () {
-  function build() {
+  var parts = [], idx = 0, timer = null, el = null;
+  function collect() {
     try {
-      var tr = document.getElementById('liveNewsTickerText');
-      if (!tr) return;
-      var wrap = tr.parentElement;
-      var first = tr.querySelector('.ntk');
-      var txt = (first ? first.textContent : tr.textContent || '').trim();
-      if (!txt) return;
-      if (first && first.textContent === txt) return;
-      var safe = txt.replace(/</g, '&lt;');
-      tr.innerHTML = '<span class="ntk">' + safe + '</span><span class="ntk">' + safe + '</span>';
-      requestAnimationFrame(function () {
-        var one = tr.querySelector('.ntk');
-        var w1 = one ? one.getBoundingClientRect().width : 0;
-        var ww = wrap.getBoundingClientRect().width;
-        var scroll = w1 > ww - 8;
-        tr.classList.toggle('seamless', scroll);
-        tr.classList.toggle('static', !scroll);
-        if (scroll) tr.style.animationDuration = Math.max(45, Math.round(w1 / 22)) + 's';
-      });
+      var ps = [];
+      if (typeof newsItems !== 'undefined' && newsItems && newsItems.length) {
+        newsItems.slice(0, 8).forEach(function (n) { if (n && n.title) ps.push(n.title); });
+      }
+      if (typeof properties !== 'undefined' && properties && properties.length) {
+        properties.filter(function (p) { return p && !p.sold; }).slice(0, 4).forEach(function (p) {
+          if (p.title) ps.push('عرض جديد: ' + p.title);
+        });
+      }
+      if (ps.length) parts = ps;
     } catch (e) {}
   }
-  document.addEventListener('DOMContentLoaded', build);
-  setTimeout(build, 1500);
-  setInterval(build, 4000);
-  /* ٦٠٦: التطبيق بيكتب نص الشريط بنفسه (refreshLiveNewsTicker) وده بيمسح النسختين،
-     فبنعيد البناء فور ما النص يتغيّر */
-  function watch() {
-    try {
-      var tr = document.getElementById('liveNewsTickerText');
-      if (!tr) return setTimeout(watch, 800);
-      new MutationObserver(function () { build(); }).observe(tr, { childList: true, characterData: true, subtree: true });
-      build();
-    } catch (e) {}
+  function style() {
+    if (!el) return;
+    el.style.display = 'block';
+    el.style.width = '100%';
+    el.style.overflow = 'hidden';
+    el.style.whiteSpace = 'nowrap';
+    el.style.textOverflow = 'ellipsis';
+    el.style.direction = 'rtl';
+    el.style.textAlign = 'right';
+    el.style.lineHeight = '1.9';
+    el.style.transition = 'opacity .28s ease';
+    el.classList.remove('seamless', 'static');
+    el.style.animation = 'none';
   }
-  watch();
+  function show() {
+    if (!el || !parts.length) return;
+    el.textContent = parts[idx % parts.length];
+    el.style.opacity = '1';
+    idx++;
+  }
+  function tick() {
+    if (!el || !parts.length) return;
+    el.style.opacity = '0';
+    setTimeout(show, 300);
+  }
+  function boot() {
+    el = document.getElementById('liveNewsTickerText');
+    if (!el) return setTimeout(boot, 800);
+    style();
+    collect();
+    if (parts.length) show();
+    if (!timer) timer = setInterval(tick, 6000);
+    setInterval(collect, 7000);
+    try { window.refreshLiveNewsTicker = function () { collect(); }; } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+  setTimeout(boot, 1200);
 })();</script>
 
 
@@ -7453,7 +7467,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=454"></script>
 
-<script src="updategate.js?v=429"></script>
+<script src="updategate.js?v=430"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
