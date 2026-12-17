@@ -13,8 +13,7 @@
       /* زرار الألوان: أيقونة أوضح ونص سطر واحد «الألوان» */
       var pal = document.querySelector('header button[onclick="toggleThemePaletteDropdown()"]');
       if (pal) {
-        var sp = pal.querySelector('span'); if (sp) sp.textContent = 'الألوان';
-        var ic = pal.querySelector('i'); if (ic) ic.className = 'fa-solid fa-droplet';
+        pal.innerHTML = '<i class="fa-solid fa-droplet"></i><span>الألوان</span>';
       }
     } catch (e) {}
   }
