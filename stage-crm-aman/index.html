@@ -5592,7 +5592,7 @@ function notifRow(n){
   const exp=(NB_OPEN===n.id);
   const nrt=notifRouteFor(n);
   const meta=(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?('من '+e(n.from_name)+' · '):'';
-  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" style="max-width:720px;margin:0 auto" data-nid="${n.id}"${nrt?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
+  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" style="max-width:720px;margin:0 auto" data-nid="${n.id}"${nrt?` onclick="notifTap(${n.id},'${e(nrt)}')"`:''}>
       <span class="dot"></span>
       <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
       <div class="nmt"><span class="nwhen">${notifTime(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${nrt?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
