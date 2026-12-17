@@ -4,9 +4,9 @@
   try{
     if(localStorage.getItem('stage_build')!==V){
       localStorage.setItem('stage_build',V);
+      /* 584: المسح على كاش الستيدج بس — كاش اللايف (sh-html) هو اللي بيخلي التطبيق يشتغل أوفلاين، وممنوع يتلمس من الستيدج */
       var jobs=[];
-      if('caches' in window) jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
-      if(navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.update().catch(function(){})}))}));
+      if('caches' in window) jobs.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return /stage/i.test(x)}).map(function(x){return caches.delete(x)}))}));
       Promise.all(jobs).then(function(){ if(!sessionStorage.getItem('stage_reloaded')){sessionStorage.setItem('stage_reloaded','1');location.reload();} });
     }
   }catch(e){}
