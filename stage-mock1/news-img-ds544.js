@@ -4,7 +4,13 @@
   'use strict';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
-  function urlOf(x) { return typeof x === 'string' ? x : (x && x.url) || ''; }
+  function urlOf(x) {
+    var u = typeof x === 'string' ? x : (x && x.url) || '';
+    if (!u) return '';
+    if (/^https?:/i.test(u) || u.charAt(0) === '/') return u;
+    /* الستيدج عايش تحت /stage-mock1/ والصور مرفوعة على جذر الأصل — نرفع المسار للجذر */
+    return (location.pathname.indexOf('/stage-mock1/') === 0 ? '/' : '') + u;
+  }
 
   function viewer(list, start) {
     var i = start || 0;
