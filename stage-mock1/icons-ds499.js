@@ -54,7 +54,7 @@
       var BRAND = "'Font Awesome 6 Brands','Font Awesome 5 Brands'";
       function bigIcon(i) {
         if (!i) return;
-        i.style.setProperty('font-size', '16px', 'important');
+        i.style.setProperty('font-size', '14px', 'important');
         i.style.setProperty('line-height', '1', 'important');
         i.style.setProperty('display', 'inline-block', 'important');
         var cl = i.className || '';

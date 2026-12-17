@@ -279,3 +279,13 @@ html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-
 html.icons-b .ic-actions > #hdrSohagBtn, html.icons-b .ic-actions > #hdrGateBtn,
 html.icons-b .ic-actions > div.relative, html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"],
 html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ height:54px !important; }
+
+/* البلاطة ٥٠px والأيقونة ١٤px (قرار ٣:٠٧ص) */
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity,
+html.icons-b .ic-actions > #hdrSohagBtn, html.icons-b .ic-actions > #hdrGateBtn,
+html.icons-b .ic-actions > div.relative, html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"],
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ height:50px !important; }
+html.icons-b .ic-actions > div.relative > button{ min-height:50px !important; }
+/* أزرار كارت الإعلان في صف جوه الكارت مش طايرة فوق الصورة */
+html.icons-b .hb-card .hb-sh{ position:relative !important; z-index:4 !important; background:#0b1626 !important; }
+html.icons-b .hb-card .hb-sh a, html.icons-b .hb-card .hb-sh button{ position:static !important; flex:1 1 0 !important; }
