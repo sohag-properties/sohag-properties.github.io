@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="613";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="614";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -390,13 +390,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 })();</script>
 
 
-  <!-- ==================== 1. شريط التنبيهات العاجلة ==================== -->
-  <div id="urgentNewsBanner" class="hidden bg-red-600 text-white text-xs sm:text-sm font-black py-2 px-4 text-center shadow">
-    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
-      <span class="bg-white text-red-700 px-2 py-0.5 rounded-full text-[11px] animate-pulse">تنبيه عاجل</span>
-      <span id="urgentNewsText"></span>
-    </div>
-  </div>
+  <!-- ٦١٤: شريط «تنبيه عاجل» الثابت اتشال — الأخبار بقت في شريط آخر الأخبار المتحرك بس -->
 
   <div id="pushBanner" class="hidden bg-emerald-700 text-white text-xs font-black">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
@@ -2318,12 +2312,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="أعمال الترفيق والمرافق">أعمال الترفيق والمرافق</option>
               <option value="تنويه هام">تنويه هام</option>
             </select>
-          </div>
-          <div class="flex items-end pb-1">
-            <label class="flex items-center gap-2 text-xs font-black text-red-700 cursor-pointer">
-              <input type="checkbox" id="newsIsUrgent" class="w-4 h-4 accent-red-600">
-              <span>تثبيت كشريط تنبيه عاجل بالأعلى</span>
-            </label>
           </div>
         </div>
         <div>
@@ -6317,16 +6305,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     function renderNews() {
-      const urgent = newsItems.find(n => n.urgent);
-      const banner = document.getElementById('urgentNewsBanner');
-      if (banner) {
-        if (urgent) {
-          document.getElementById('urgentNewsText').textContent = urgent.title;
-          banner.classList.remove('hidden');
-        } else {
-          banner.classList.add('hidden');
-        }
-      }
 
       const grid = document.getElementById('newsGrid');
       if (!grid) return;
@@ -6378,7 +6356,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         title: newTitle,
         body: newBody,
         date: new Date().toLocaleDateString('ar-EG'),
-        urgent: document.getElementById('newsIsUrgent').checked
+        urgent: false
       });
       safeSaveStorage('abuelhamd_news', newsItems);
       closeNewsModal();
@@ -7499,7 +7477,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=455"></script>
 
-<script src="updategate.js?v=435"></script>
+<script src="updategate.js?v=436"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
