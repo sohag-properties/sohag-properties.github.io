@@ -741,3 +741,16 @@ html.icons-b #dsGoldRow > #premBtn > span{
   font-weight:900 !important; font-size:16px !important; letter-spacing:.2px !important; white-space:nowrap !important;
 }
 html.icons-b #dsGoldRow > #premBtn > i{ filter:none !important; }
+
+/* 559: نص كروت العروض غامق ومقروء على الأبيض + القمر جوه الشريط السفلي */
+html.icons-b .hb-card, html.icons-b .hb-card *{ }
+html.icons-b .hb-card .ds-loc span{ color:#334155 !important; -webkit-text-fill-color:#334155 !important; font-size:11px !important; }
+html.icons-b .hb-card .ds-loc i{ color:#B8912F !important; }
+html.icons-b .hb-card .ds-loc a{ color:#0b1626 !important; font-weight:900 !important; }
+html.icons-b .hb-card .text-slate-400, html.icons-b .hb-card .text-slate-300, html.icons-b .hb-card .text-slate-200{ color:#475569 !important; }
+html.icons-b .hb-card .text-slate-500{ color:#334155 !important; }
+html.icons-b .hb-card p, html.icons-b .hb-card span:not([class*="text-white"]), html.icons-b .hb-card div:not([class*="text-white"]){ }
+html.icons-b #dsBottomNav > #nightDayFab{ position:static !important; inset:auto !important;
+  width:44px !important; min-width:44px !important; max-width:44px !important; height:44px !important;
+  flex:0 0 44px !important; margin:0 2px !important; border-radius:9999px !important;
+  border:2px solid #eab308 !important; background:#0f1f35 !important; color:#facc15 !important; z-index:1 !important; }
