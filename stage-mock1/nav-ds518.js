@@ -67,7 +67,11 @@
   }
   /* زرار رجوع الجهاز/إيماءة المتصفح */
   try {
-    history.pushState({ dsNav: 1 }, '');
+    /* ٥٩١: push مرة واحدة في الجلسة، وبعد كده replace — عشان reload مايزوّدش خطوة في زرار الرجوع */
+    var _dsArmed = false;
+    try { _dsArmed = sessionStorage.getItem('ds_nav_armed') === '1'; } catch (e) {}
+    if (_dsArmed) { history.replaceState({ dsNav: 1 }, ''); }
+    else { history.pushState({ dsNav: 1 }, ''); try { sessionStorage.setItem('ds_nav_armed', '1'); } catch (e) {} }
     window.addEventListener('popstate', function () {
       back();
       try { history.pushState({ dsNav: 1 }, ''); } catch (e) {}

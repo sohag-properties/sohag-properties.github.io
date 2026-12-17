@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="590";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="592";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6547,7 +6547,21 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var m = document.getElementById(id);
       if (m) obs.observe(m, { attributes: true, attributeFilter: ['class'] });
     });
-    try { if (IS_APP) { history.replaceState({ navRoot: true }, ''); } else if (!(history.state && (history.state.nav === 'armed' || history.state.co))) { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'armed' }, ''); } } catch (_) {}
+    /* ٥٩١: كل reload كان بيضيف history entry جديدة (h كان بيزيد ١ كل تحديث).
+       بعد أول تحميل في الجلسة بنستبدل الحالة بدل ما نضيف، فـh بيفضل ثابت. */
+    try {
+      if (IS_APP) { history.replaceState({ navRoot: true }, ''); }
+      else {
+        var _armed = false;
+        try { _armed = sessionStorage.getItem('sh_armed') === '1'; } catch (_) {}
+        if (_armed) { history.replaceState({ nav: 'armed' }, ''); }
+        else {
+          history.replaceState({ navRoot: true }, '');
+          history.pushState({ nav: 'armed' }, '');
+          try { sessionStorage.setItem('sh_armed', '1'); } catch (_) {}
+        }
+      }
+    } catch (_) {}
   });
   if (typeof window.switchTab === 'function' && !window.switchTab.__navWrapped) {
     var origSwitchTab = window.switchTab;
@@ -7370,7 +7384,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=452"></script>
 
-<script src="updategate.js?v=412"></script>
+<script src="updategate.js?v=414"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
@@ -8056,7 +8070,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="msg-ds512.js?v=2"></script>
   <script src="guard-ds514.js?v=7"></script>
   <script src="layout-ds517.js?v=2"></script>
-  <script src="nav-ds518.js?v=7"></script>
+  <script src="nav-ds518.js?v=8"></script>
   <script src="pal-ds528.js?v=1"></script>
   <script src="hdr-ds533.js?v=1"></script>
   <script src="cards-ds534.js?v=2"></script>
