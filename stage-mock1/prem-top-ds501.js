@@ -3,28 +3,31 @@
   'use strict';
   function move() {
     try {
-      var logo = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
       var prem = document.getElementById('premBtn');
-      if (!logo || !prem) return false;
-      var row = logo.parentElement;
-      if (!row) return false;
-      if (prem.parentElement !== row) row.appendChild(prem);
-      prem.style.setProperty('width', '52px', 'important');
-      prem.style.setProperty('min-width', '52px', 'important');
-      prem.style.setProperty('max-width', '52px', 'important');
-      prem.style.setProperty('height', '52px', 'important');
-      prem.style.setProperty('border-radius', '16px', 'important');
+      var sec = document.querySelector('nav button[onclick="toggleFlexibleMenuDrawer()"]');
+      if (!prem || !sec) return false;
+      /* 526: بلاطة الذهبية تنزل جنب «الأقسام والبحث» في نفس الصف */
+      if (prem.parentElement !== sec.parentElement || prem.previousElementSibling !== sec) {
+        sec.parentElement.insertBefore(prem, sec.nextSibling);
+      }
+      prem.style.setProperty('width', '58px', 'important');
+      prem.style.setProperty('min-width', '58px', 'important');
+      prem.style.setProperty('max-width', '58px', 'important');
+      prem.style.setProperty('height', '32px', 'important');
+      prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex-direction', 'column', 'important');
+      prem.style.setProperty('flex', '0 0 58px', 'important');
+      prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');
-      prem.style.setProperty('gap', '2px', 'important');
-      prem.style.setProperty('font-size', '12px', 'important');
-      prem.style.setProperty('line-height', '1.05', 'important');
-      prem.style.setProperty('margin', '0 0 0 6px', 'important');
+      prem.style.setProperty('gap', '3px', 'important');
+      prem.style.setProperty('font-size', '10px', 'important');
+      prem.style.setProperty('line-height', '1', 'important');
+      prem.style.setProperty('margin', '0', 'important');
+      prem.style.setProperty('padding', '0 4px', 'important');
       prem.style.setProperty('overflow', 'visible', 'important');
       var ic = prem.querySelector('i');
-      if (ic) { ic.style.setProperty('font-size', '15px', 'important'); ic.style.setProperty('font-family', "'Font Awesome 6 Free','Font Awesome 5 Free'", 'important'); }
+      if (ic) { ic.style.setProperty('font-size', '11px', 'important'); ic.style.setProperty('font-family', "'Font Awesome 6 Free','Font Awesome 5 Free'", 'important'); }
       return true;
     } catch (e) { return false; }
   }
@@ -44,9 +47,11 @@
       var dem = actions.querySelector('button[onclick="openDemandAlertModal()"]');
       if (dem && dem.parentElement !== row) row.appendChild(dem);
       if (palW && palW.parentElement !== row) row.appendChild(palW);
-      /* 524: زرار الرجوع يدخل صف الأيقونات — مش هيعّمي على كارت ولا سعر */
+      /* 526: زرار الرجوع في صف اللوجو — مش هيعّمي على كارت ولا سعر، ومش بياخد مكان في صف الأيقونات */
       var bk = document.getElementById('dsBack');
-      if (bk && bk.parentElement !== row) { row.appendChild(bk); }
+      var logoRow = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
+      var lr = logoRow && logoRow.parentElement;
+      if (bk && lr && bk.parentElement !== lr) { lr.appendChild(bk); }
       [palW, dem].forEach(function (el) {
         if (!el) return;
         el.style.setProperty('width', '44px', 'important');
