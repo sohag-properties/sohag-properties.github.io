@@ -15,10 +15,16 @@
         return true;
       }
     }
-    var gate = document.getElementById('stageGate');
-    if (gate) {
-      gate.style.display = 'block';
-      if (typeof window.__stageGateShow === 'function') { try { window.__stageGateShow(); } catch (e) {} }
+    var g = document.getElementById('stageGate');
+    if (g) {
+      /* 531: الرجوع يرجّع صفحة الكروت (سوهاج · سوهاج الجديدة · المدن الجديدة) — كانت بتفضل مخفية */
+      g.classList.remove('out');
+      g.style.setProperty('display', 'block', 'important');
+      g.style.setProperty('opacity', '1', 'important');
+      g.style.setProperty('pointer-events', 'auto', 'important');
+      g.scrollTop = 0;
+      try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(); } catch (e) {}
+      try { document.documentElement.classList.add('ds-gate-back'); } catch (e) {}
       return true;
     }
     return false;
@@ -42,6 +48,9 @@
       var off = 10;
       if (dl && getComputedStyle(dl).display !== 'none') off = Math.round(dl.getBoundingClientRect().bottom) + 8;
       b.style.removeProperty('top');
+      var gt = document.getElementById('stageGate');
+      var gateHidden = gt ? (getComputedStyle(gt).display === 'none') : true;
+      b.style.setProperty('display', gateHidden ? 'inline-flex' : 'none', 'important');
       b.style.setProperty('height', '44px', 'important');
       b.style.setProperty('min-height', '44px', 'important');
       b.style.setProperty('max-height', '44px', 'important');
