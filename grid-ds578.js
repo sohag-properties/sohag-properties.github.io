@@ -21,7 +21,7 @@
       if (sec) {
         var list = sec.querySelector('#newsList, .news-list, #newsGrid') || sec;
         var empty = sec.querySelector('.ds-news-empty');
-        var items = sec.querySelectorAll('[data-news-id], .news-card, .news-item');
+        var items = sec.querySelectorAll('[data-news-id], .news-card, .news-item, .ds-news-img, .ds-news-card, .ds-news-item');
         if (items.length > 0) { if (empty) empty.remove(); }
         else if (!empty) {
           var d = document.createElement('div');
