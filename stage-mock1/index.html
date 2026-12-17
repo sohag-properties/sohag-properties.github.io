@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="692";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="693";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -703,6 +703,16 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
 
 
+<style id="ds694">
+/* ٦٩٤: شريط «آخر الأخبار» — حجم خط صريح بالبكسل + ارتفاع يكفي الحروف */
+#liveNewsTickerText{font-size:19px!important;line-height:1.6!important}
+#newsBadgeBig{font-size:13px!important}
+.news-ticker-wrap{min-height:68px!important;display:flex!important;align-items:center!important}
+@media(min-width:768px){
+  #liveNewsTickerText{font-size:21px!important}
+  .news-ticker-wrap{min-height:74px!important}
+}
+</style>
 <script>/* ٦٠٨: الشريط بقى عنوان ثابت بيتغيّر كل ٦ ثواني بفيد هادي — مفيش حركة أفقية خالص */
 (function () {
   /* ٦٨١: الشريط كان بيبدأ من نص القايمة (مش من الأحدث) لأن التشغيل كان بيتكرر والعدّاد
@@ -751,8 +761,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     el.style.wordBreak = 'break-word';
     el.style.direction = 'rtl';
     el.style.textAlign = 'right';
-    el.style.fontSize = (window.innerWidth >= 640 ? 13.5 : 11.5) + 'px';
-    el.style.lineHeight = '1.55';
+    /* ٦٩٤: حجم خط صريح وكبير لشريط آخر الأخبار (طلب المالك متكرر) */
+    el.style.fontSize = (window.innerWidth >= 768 ? 21 : 19) + 'px';
+    el.style.lineHeight = '1.6';
     el.style.transition = 'opacity .28s ease';
     el.classList.remove('seamless', 'static');
     el.style.animation = 'none';
@@ -7458,7 +7469,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=467"></script>
 
-<script src="updategate.js?v=492"></script>
+<script src="updategate.js?v=493"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
