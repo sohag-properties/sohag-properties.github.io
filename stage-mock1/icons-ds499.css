@@ -630,3 +630,9 @@ html.icons-b #hdrTrio > #premBtn > span{ color:#E6C36A !important; font-weight:9
   55%{ box-shadow:0 0 0 10px rgba(234,179,8,0), 0 0 16px rgba(234,179,8,.45), inset 0 0 10px rgba(234,179,8,.18); }
   100%{ box-shadow:0 0 0 1px rgba(212,175,55,.25), 0 0 12px rgba(234,179,8,.35), inset 0 0 10px rgba(234,179,8,.12); } }
 @media (prefers-reduced-motion: reduce){ html.icons-b #hdrTrio > #premBtn{ animation:none !important; } }
+
+/* 546: البلاطات الأربع بعمود واحد (أيقونة فوق الاسم) · «القسم الذهبي» على سطرين جوه البلاطة */
+html.icons-b #hdrTrio > *{ flex-direction:column !important; align-items:center !important; justify-content:center !important;
+  gap:2px !important; text-align:center !important; line-height:1.08 !important; font-size:12px !important; padding:0 4px !important; }
+html.icons-b #hdrTrio > #premBtn > span{ font-size:11px !important; white-space:normal !important; max-width:100% !important; }
+html.icons-b #hdrTrio > #premBtn > i{ font-size:13px !important; }
