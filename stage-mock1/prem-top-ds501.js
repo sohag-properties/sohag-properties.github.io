@@ -18,4 +18,5 @@
   var tries = 0;
   function tick() { if (once() || ++tries > 40) return; requestAnimationFrame(tick); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  [400, 1200, 2500, 4500, 7000].forEach(function (t) { setTimeout(function () { tries = 0; tick(); }, t); });
 })();
