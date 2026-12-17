@@ -633,23 +633,27 @@
     return navigator.serviceWorker.register('sw.js', { scope: './' })
       .then(function () { return navigator.serviceWorker.ready; });
   }
+  /* ٦١٠: الاشتراك بيتكتب في push_subscriptions — نفس الجدول اللي notify-listing بيبعت منه.
+     role='sohag_banner' عشان نعرف مين جه من بانر سوهاج. الجدول عنده anon INSERT بس،
+     فالكتابة إدخال عادي والتكرار (409) يعتبر نجاح. */
   function pushSave(sub) {
     var j = sub.toJSON ? sub.toJSON() : sub;
     var body = {
-      endpoint: j.endpoint,
-      p256dh: (j.keys && j.keys.p256dh) || '',
-      auth: (j.keys && j.keys.auth) || '',
-      area: (st.type || ''),
+      endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+      role: 'sohag_banner',
       ua: String(navigator.userAgent || '').slice(0, 180)
     };
-    return fetch(URL_ + '/rest/v1/sohag_push_subs?on_conflict=endpoint', {
+    return fetch(URL_ + '/rest/v1/push_subscriptions', {
       method: 'POST',
       headers: {
         apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates,return=minimal'
+        Prefer: 'return=minimal'
       },
       body: JSON.stringify(body)
-    }).then(function (r) { if (!r.ok) throw new Error('SUB'); return true; });
+    }).then(function (r) {
+      if (r.ok || r.status === 409) return true;
+      throw new Error('SUB');
+    });
   }
   /* بيتنادى من زرار — الإذن بيطلب بضغطة من المستخدم بس، مش أول ما التطبيق يفتح */
   window.sohagPushEnable = function () {
@@ -750,7 +754,41 @@
       window.addEventListener(ev, once, { once: true, passive: true });
     });
     setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 3000);
+    setTimeout(function () { try { healOldSub(); } catch (e) {} }, 2000);
   })();
+  /* ٦١٠: إصلاح تلقائي للاشتراك القديم — أي اشتراك اتعمل بمفتاح VAPID قديم بيتبدّل
+     بالمفتاح الحالي من غير أي سؤال أو رسالة للمستخدم، والصف الجديد بيتكتب في push_subscriptions. */
+  function sameKey(buf) {
+    try {
+      var want = b64u(VAPID_PUB);
+      if (!buf) return false;
+      var have = new Uint8Array(buf);
+      if (have.length !== want.length) return false;
+      for (var i = 0; i < have.length; i++) { if (have[i] !== want[i]) return false; }
+      return true;
+    } catch (e) { return false; }
+  }
+  function healOldSub() {
+    try {
+      if (!pushSupported()) return;
+      if (Notification.permission !== 'granted') return;
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (!sub) return;
+          if (sameKey(sub.options && sub.options.applicationServerKey)) return;
+          var oldEp = String(sub.endpoint || '');
+          return sub.unsubscribe().then(function () {
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
+          }).then(function (ns) {
+            return pushSave(ns).then(function () {
+              try { pushSet_('on'); } catch (e) {}
+              try { console.log('push healed ' + oldEp.slice(-8) + ' -> ' + String(ns.endpoint).slice(-8)); } catch (e) {}
+            });
+          });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
   window.sohagPushOff = function () {
     swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       if (sub) return sub.unsubscribe();

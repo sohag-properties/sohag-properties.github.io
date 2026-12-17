@@ -58,23 +58,54 @@ print('↑ stage build → %s' % n)
 PYBUILD
 fi
 
-# ٥٩٦: رقم بناء اللايف بيتزوّد في نفس الكوميت لو index.html الجذر اتغيّر (عشان الرقم ما يبقاش متأخر عن النشر)
+# ٦١٠: رقم اللايف بيتزوّد في الأربعة مع بعض، وأي فشل في واحد بيوقف النشرة قبل الكوميت
 ROOT_IDX_CHANGED=$(git status --porcelain | awk '{print $2}' | grep -x 'index.html' || true)
 if [ -n "$ROOT_IDX_CHANGED" ]; then
-  python3 - <<'PYROOT'
-import io, re
+  if ! python3 - <<'PYROOT'
+import io, json, re, sys
 b = io.open('build.txt', encoding='utf-8').read().strip()
 try:
     n = int(b) + 1
 except Exception:
-    n = b
-io.open('build.txt', 'w', encoding='utf-8').write(str(n) + '\n')
+    print('✘ build.txt مش رقم: %r' % b); sys.exit(1)
+s_n = str(n)
+
+# ١) build.txt
+io.open('build.txt', 'w', encoding='utf-8').write(s_n + '\n')
+
+# ٢) SOHAG_BUILD جوه index.html (لازم مرة واحدة بالظبط)
 h = io.open('index.html', encoding='utf-8').read()
-h2 = re.sub(r'var SOHAG_BUILD="[0-9]+"', 'var SOHAG_BUILD="%s"' % n, h, count=1)
-if h2 != h:
-    io.open('index.html', 'w', encoding='utf-8').write(h2)
-print('↑ live build → %s' % n)
+h2, k = re.subn(r'var SOHAG_BUILD="[0-9]+"', 'var SOHAG_BUILD="%s"' % s_n, h, count=1)
+if k != 1:
+    print('✘ SOHAG_BUILD مش موجود في index.html'); sys.exit(1)
+io.open('index.html', 'w', encoding='utf-8').write(h2)
+
+# ٣) build.json (الحاجز بيقراه)
+io.open('build.json', 'w', encoding='utf-8').write(json.dumps({'build': s_n}, ensure_ascii=False))
+
+# ٤) الثابت BUILD جوه updategate.js (لازم مرة واحدة بالظبط)
+u = io.open('updategate.js', encoding='utf-8').read()
+u2, k2 = re.subn(r"var BUILD = '[^']*'", "var BUILD = '%s'" % s_n, u, count=1)
+if k2 != 1:
+    print('✘ الثابت BUILD مش موجود في updategate.js'); sys.exit(1)
+io.open('updategate.js', 'w', encoding='utf-8').write(u2)
+
+# تحقق نهائي: الأربعة متساويين، وإلا نوقف
+chk = [
+    ('build.txt', io.open('build.txt', encoding='utf-8').read().strip()),
+    ('SOHAG_BUILD', (re.search(r'var SOHAG_BUILD="([0-9]+)"', io.open('index.html', encoding='utf-8').read()) or [None, None])[1]),
+    ('build.json', (json.load(io.open('build.json', encoding='utf-8')) or {}).get('build')),
+    ('updategate BUILD', (re.search(r"var BUILD = '([^']*)'", io.open('updategate.js', encoding='utf-8').read()) or [None, None])[1]),
+]
+bad = [k for k, v in chk if v != s_n]
+if bad:
+    print('✘ مش متساويين بعد الزيادة: %s' % ', '.join(bad)); sys.exit(1)
+print('↑ live build → %s (build.txt + SOHAG_BUILD + build.json + updategate BUILD)' % s_n)
 PYROOT
+  then
+    echo "PUBLISH-BLOCKED — رقم البناء مش متزامن في الأربعة"
+    exit 1
+  fi
 fi
 
 echo "=== ١) فحص الصياغة ==="
