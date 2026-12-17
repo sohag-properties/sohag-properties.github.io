@@ -186,3 +186,76 @@ html.icons-b .ic-actions > div.relative > button i{ font-size:15px !important; }
 .ds-acc-opt{ display:block; width:100%; min-height:44px; text-align:right; padding:0 12px; margin:2px 0;
   background:#0f1f35; color:#e2e8f0; border:1px solid #334155; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; }
 .ds-acc-opt.on{ background:#D4AF37; color:#0b1626; border-color:#D4AF37; }
+
+/* ============================================================
+   ملاحظات المالك ٢:٥٤ص: أيقونات أصغر · حركة لمس ودخول · حركة كروت
+   ============================================================ */
+/* ١) الأيقونة أصغر والنص ياخد المساحة */
+html.icons-b #hdrTrio > #coBtn i, html.icons-b #hdrTrio > #instTopBtn i, html.icons-b #hdrTrio > #tab-opportunity i,
+html.icons-b .ic-actions > #hdrGateBtn i, html.icons-b .ic-actions > #hdrSohagBtn i, html.icons-b .ic-actions > #premBtn i,
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"] i,
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"] i,
+html.icons-b .ic-actions > div.relative > button i{ font-size:13px !important; opacity:.95; }
+
+/* ٢) لمس: scale 0.96 + دخول ناعم متدرّج (CSS بس) */
+@keyframes dsTileIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+html.icons-b #hdrTrio > *, html.icons-b .ic-actions > *{
+  transition:transform .14s ease, box-shadow .14s ease, background-color .14s ease; }
+html.icons-b #hdrTrio > *:active, html.icons-b .ic-actions > *:active{ transform:scale(.96) !important; }
+html.icons-b #hdrTrio > *, html.icons-b .ic-actions > *{ animation:dsTileIn .42s cubic-bezier(.22,.9,.32,1) both; }
+html.icons-b #hdrTrio > *:nth-child(1){ animation-delay:.02s }
+html.icons-b #hdrTrio > *:nth-child(2){ animation-delay:.06s }
+html.icons-b #hdrTrio > *:nth-child(3){ animation-delay:.10s }
+html.icons-b .ic-actions > *:nth-child(2){ animation-delay:.14s }
+html.icons-b .ic-actions > *:nth-child(3){ animation-delay:.18s }
+html.icons-b .ic-actions > *:nth-child(4){ animation-delay:.22s }
+html.icons-b .ic-actions > *:nth-child(5){ animation-delay:.26s }
+html.icons-b .ic-actions > *:nth-child(6){ animation-delay:.30s }
+html.icons-b .ic-actions > *:nth-child(7){ animation-delay:.34s }
+
+/* ٣) حركة ناعمة على كروت الإعلانات (hover خفيف + دخول عند السكرول) */
+html.icons-b .hb-card{ transition:transform .28s ease, box-shadow .28s ease; }
+html.icons-b .hb-card:hover{ transform:translateY(-3px); box-shadow:0 14px 30px -18px rgba(0,0,0,.7); }
+@keyframes dsCardIn{ from{ opacity:.35; transform:translateY(10px) scale(.995); } to{ opacity:1; transform:none; } }
+@supports (animation-timeline: view()){
+  html.icons-b #propertiesGrid > *{
+    animation:dsCardIn linear both; animation-timeline:view(); animation-range:entry 0% cover 26%; }
+}
+
+/* ٤) الشريط السفلي الثابت */
+#dsBottomNav{ position:fixed; left:0; right:0; bottom:0; z-index:60; height:62px; display:flex; align-items:stretch;
+  background:#0b1626; border-top:2px solid #D4AF37; box-shadow:0 -8px 24px rgba(0,0,0,.45); direction:rtl; }
+#dsBottomNav a, #dsBottomNav button{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:3px; background:none; border:0; color:#cbd5e1; font-size:10px; font-weight:900;
+  font-family:inherit; cursor:pointer; text-decoration:none; padding:4px 2px; transition:transform .12s ease, color .12s ease; }
+#dsBottomNav i{ font-size:16px; color:#E6C36A; }
+#dsBottomNav .ds-mid{ background:#D4AF37; color:#0b1626; border-radius:14px; margin:6px 4px; flex:1.25 1 0; }
+#dsBottomNav .ds-mid i{ color:#0b1626; font-size:17px; }
+#dsBottomNav a:active, #dsBottomNav button:active{ transform:scale(.96); }
+body{ padding-bottom:62px !important; }
+html.icons-b #sc-fab, html.icons-b #nightDayFab{ bottom:70px !important; }
+html.icons-b #sc-tease{ bottom:132px !important; }
+html.icons-b #bottomBar{ height:62px !important; }
+
+/* ٥) زر «سجل الآن» في الهيدر */
+#dsSignupBtn{ background:#D4AF37; color:#0b1626; border:1px solid #E6C36A; border-radius:12px; padding:8px 14px;
+  font-size:12px; font-weight:900; font-family:inherit; cursor:pointer; box-shadow:0 6px 16px -8px #000;
+  display:inline-flex; align-items:center; gap:6px; }
+#dsSignupBtn:active{ transform:scale(.96); }
+#dsSignupModal{ position:fixed; inset:0; z-index:2147483000; background:rgba(0,0,0,.72); display:none;
+  align-items:center; justify-content:center; padding:16px; direction:rtl; }
+#dsSignupModal.on{ display:flex; }
+#dsSignupModal .box{ width:100%; max-width:420px; background:#0b1626; border:1px solid #D4AF37; border-radius:18px;
+  padding:16px; color:#e2e8f0; font-family:inherit; }
+#dsSignupModal h3{ color:#E6C36A; font-size:15px; font-weight:900; margin-bottom:4px; }
+#dsSignupModal p.note{ font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:10px; }
+#dsSignupModal input{ width:100%; min-height:44px; margin-bottom:8px; padding:0 12px; border-radius:12px;
+  border:1px solid #334155; background:#0f1f35; color:#fff; font-size:13px; font-weight:700; font-family:inherit; }
+#dsSignupModal .row{ display:flex; gap:8px; margin-top:4px; }
+#dsSignupModal .row button{ flex:1; min-height:44px; border-radius:12px; border:0; font-size:13px; font-weight:900;
+  font-family:inherit; cursor:pointer; }
+#dsSignupModal .send{ background:#D4AF37; color:#0b1626; }
+#dsSignupModal .close{ background:#1f2d3d; color:#e2e8f0; }
+@media (prefers-reduced-motion: reduce){
+  html.icons-b #hdrTrio > *, html.icons-b .ic-actions > *, html.icons-b #propertiesGrid > *{ animation:none !important; }
+}
