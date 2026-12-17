@@ -80,7 +80,26 @@
       }, true);
     } catch (e) {}
   }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); }
+  /* ٦٦١: «تواصل معنا» رجعت كمدخل في درج «الأقسام والبحث» — نفس وظيفتها القديمة بالظبط */
+  function addContactEntry() {
+    try {
+      var d = document.getElementById('flexibleMenuDrawer');
+      if (!d || document.getElementById('dsContactBtn')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'dsContactBtn';
+      b.className = 'bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-1.5 font-black text-xs w-full justify-center mt-2';
+      b.innerHTML = '<i class="fa-brands fa-whatsapp"></i> تواصل معنا';
+      b.onclick = function () {
+        var f = document.getElementById('sc-fab');
+        if (f) { f.click(); return; }
+        window.open('https://wa.me/201112303616', '_blank', 'noopener');
+      };
+      var host = d.querySelector('.max-w-7xl') || d;
+      host.appendChild(b);
+    } catch (e) {}
+  }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
