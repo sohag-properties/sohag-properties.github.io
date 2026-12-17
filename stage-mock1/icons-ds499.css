@@ -115,3 +115,13 @@ html.icons-b .ic-actions > div.relative{ order:4 !important; }
 html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"]{ order:5 !important; }
 html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{
   order:9 !important; grid-column:1 / -1 !important; width:auto !important; max-width:none !important; }
+
+/* ===== «فرصة»: لون مميز (أحمر) + نبض هادي ٢.٦ ثانية — CSS بس ===== */
+@keyframes dsOppPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
+html.icons-a #tab-opportunity, html.icons-b #tab-opportunity{
+  background:#dc2626 !important; color:#fff !important; border:1px solid #b91c1c !important;
+  animation:dsOppPulse 2.6s ease-in-out infinite !important; }
+html.icons-a #tab-opportunity i, html.icons-b #tab-opportunity i{ color:#fff !important; }
+@media (prefers-reduced-motion: reduce){
+  html.icons-a #tab-opportunity, html.icons-b #tab-opportunity{ animation:none !important; opacity:1 !important; }
+}
