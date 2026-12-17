@@ -1,6 +1,14 @@
 --- /tmp/repo/stage-mock1/index.html	2026-12-17 05:38:29.577829200 +0200
-+++ /tmp/bundle/index.html	2026-12-17 05:48:42.409638753 +0200
-@@ -3417,10 +3417,6 @@
++++ /tmp/bundle/index.html	2026-12-17 05:52:09.237829200 +0200
+@@ -3410,6 +3410,7 @@
+     window.cloudGetToken = cloudToken;
+     /* 581: الـwrapper كان بينادي نفسه (الاسم بيحل على window) — كان بيرمي الستاك من 575 */
+     try { window.__cloudFlushImpl = cloudFlushAll; window.cloudFlushAll = function () { return window.__cloudFlushImpl(); }; } catch (e) {}
++    try { window.__cloudPush = cloudPush; window.__cloudDirtyGet = cloudDirtyGet; window.__cloudLastError = function () { return cloudLastError; }; } catch (e) {}
+     try { window.cloudHasSession = cloudHasSession; } catch (e) {}
+     function cloudCanWrite(key) { return cloudHasSession() || (!CLOUD_STRICT && (key !== 'abuelhamd_pending' || isAdminMode)); }
+     function cloudHeaders(extra, tok) {
+@@ -3417,10 +3418,6 @@
      }
      /* نداء RPC إداري بتوكن جلسة الأدمن (الدوال بتقرأ بريد الأدمن من الـJWT) */
      async function adminRpc(fn, body) {
@@ -11,7 +19,7 @@
        const tok = await cloudToken();
        if (!tok) throw new Error('مفيش جلسة أدمن');
        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
-@@ -3447,7 +3443,7 @@
+@@ -3447,7 +3444,7 @@
      }
  
  
@@ -20,7 +28,7 @@
      function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
      function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
      async function submitCloudLogin() {
-@@ -3507,7 +3503,7 @@
+@@ -3507,7 +3504,7 @@
        for (let i = 0; i < 3; i++) {
          try {
            const tok = await cloudToken();
@@ -29,7 +37,7 @@
            if (!r.ok) { last = { ok: false, error: 'السيرفر رد بخطأ (' + r.status + ')', network: r.status >= 500 }; if (r.status < 500) return last; }
            else { const j = await r.json(); if (j && j.ok) return { ok: true }; return { ok: false, error: submitReasonAr(j && j.error), network: false }; }
          } catch (e) { last = { ok: false, error: 'الاتصال بالسيرفر فشل — اتأكد من الإنترنت', network: true }; }
-@@ -6393,7 +6389,7 @@
+@@ -6393,7 +6390,7 @@
      });
    </script>
  
@@ -38,7 +46,7 @@
  <script src="chat-ds487.js?v=1"></script>
  <script src="admin-chats.js?v=410"></script>
  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-@@ -7332,11 +7328,11 @@
+@@ -7332,11 +7329,11 @@
  header div.relative{display:flex!important}
  header nav{display:block!important}
  </style>
@@ -53,7 +61,16 @@
  <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
  <script src="adminar.js?v=410"></script>
  <script src="numhint.js?v=410"></script>
-@@ -8028,7 +8024,7 @@
+@@ -8018,7 +8015,7 @@
+   <script src="coldstart-ds500.js?v=1"></script>
+   <script src="prem-top-ds576.js?v=1"></script>
+   <script src="msg-ds512.js?v=2"></script>
+-  <script src="guard-ds514.js?v=4"></script>
++  <script src="guard-ds514.js?v=5"></script>
+   <script src="layout-ds517.js?v=2"></script>
+   <script src="nav-ds518.js?v=7"></script>
+   <script src="pal-ds528.js?v=1"></script>
+@@ -8028,7 +8025,7 @@
    <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
    <script src="appstate-ds575.js?v=1"></script>
    <script src="grid-ds578.js?v=1"></script>
