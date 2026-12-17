@@ -482,3 +482,20 @@ html.icons-b #dsSecRow > button[onclick="toggleFlexibleMenuDrawer()"]{ flex:1 1 
 html.icons-b #hdrTrio > * i, html.icons-b #hdrTrio > * .fa-solid{ font-size:12px !important; line-height:1 !important; }
 html.icons-b #hdrTrio > * svg{ width:14px !important; height:14px !important; }
 html.icons-b #hdrTrio > * img{ width:15px !important; height:15px !important; object-fit:contain !important; }
+
+/* 528: كارت الألوان — موضع مثبّت جوّه الشاشة + زر إغلاق */
+#themePaletteDropdown{ position:fixed !important; border-radius:16px !important; box-shadow:0 18px 50px rgba(0,0,0,.55) !important;
+  background:#ffffff !important; color:#0f172a !important; z-index:99999 !important; }
+#themePaletteDropdown .ds528-x{ position:absolute; top:4px; left:6px; width:26px; height:26px; border:0; background:transparent;
+  font-size:20px; line-height:1; font-weight:900; color:#64748b; cursor:pointer; border-radius:8px; }
+#themePaletteDropdown .ds528-x:hover{ background:#f1f5f9; color:#0f172a; }
+#themePaletteDropdown .ds-swatch-row button{ outline-offset:2px; }
+/* الأسود والفحمي: بيغيّروا ألوان التطبيق فعلاً */
+html.ds-pal-black body{ background:#0A0D0C !important; }
+html.ds-pal-black .bg-navy-950{ background-color:#0A0D0C !important; }
+html.ds-pal-black .bg-navy-900{ background-color:#101413 !important; }
+html.ds-pal-black .bg-navy-800{ background-color:#171B1A !important; }
+html.ds-pal-charcoal body{ background:#1F1F1F !important; }
+html.ds-pal-charcoal .bg-navy-950{ background-color:#1F1F1F !important; }
+html.ds-pal-charcoal .bg-navy-900{ background-color:#262626 !important; }
+html.ds-pal-charcoal .bg-navy-800{ background-color:#2E2E2E !important; }
