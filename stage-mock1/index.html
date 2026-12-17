@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="625";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="626";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -49,17 +49,41 @@
       z-index: 20;
       pointer-events: none;
     }
-    @keyframes tickerScroll {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
+    /* ٦٠١: الشريط بقى نسخة مكرّرة بتتحرك ببطء — النص ظاهر طول الوقت ومفيش فراغ */
+    @keyframes ntkMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
     .news-ticker-track {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 60px;
       white-space: nowrap;
-      animation: tickerScroll 70s linear infinite;
+      line-height: 1.9;
+      padding-block: 3px;
+      will-change: transform;
     }
-    .news-ticker-wrap:hover .news-ticker-track {
-      animation-play-state: paused;
+    /* ٦٠٧: الصفحة RTL — الشريط العريض كان بيتحاذى يمين ويفضل بره الشاشة شمال.
+       الحاوية LTR عشان الحركة تبدأ من أول النص، والنص نفسه RTL عشان العربي يتقري صح. */
+    .news-ticker-wrap { min-height: 58px; direction: ltr; }
+    .news-ticker-track { direction: rtl; unicode-bidi: isolate; }
+    .news-ticker-track .ntk { direction: rtl; unicode-bidi: isolate; }
+    .news-ticker-wrap:hover .news-ticker-track { animation-play-state: paused; }
+    /* ٦٠٢: توسيع نافذة النص على الموبايل — اللافتة والزرار بياخدوا مساحة النص */
+    @media (max-width: 460px) {
+      .ticker-sticky #headerDlBtn span { display: none; }
+      .ticker-sticky #headerDlBtn { padding: 4px 8px; }
+      .ticker-sticky #newsBadgeBig { font-size: 10px; padding: 2px 7px; gap: 4px; }
+      .ticker-sticky #newsBadgeBig i { font-size: 10px; }
+      .ticker-sticky #mobileNotifyBtn { display: none; }
+      .ticker-sticky .max-w-7xl { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    }
+    @media (max-width: 380px) {
+      .ticker-sticky #newsBadgeBig { font-size: 9px; padding: 0 4px; }
+      .ticker-sticky #headerDlBtn { padding: 2px 5px; }
+      .ticker-sticky .max-w-7xl { gap: 3px; padding-left: 3px; padding-right: 3px; }
+      .ticker-sticky #headerDlBtn i { font-size: 10px; }
+      .ticker-sticky #newsBadgeBig i { display: none; }
     }
     .ticker-sticky { position: sticky; top: 0; z-index: 40; }
     @keyframes oppBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
@@ -477,7 +501,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         </div>
 
         <!-- أزرار الإدارة المخفية عن الجمهور -->
-        <a href="city-panel/" id="cityControlPanelLink" class="admin-only-btn hidden bg-navy-700 border border-gold-400 text-gold-300 text-xs font-black px-3 py-2 rounded-xl">لوحة المدن</a>
         <button type="button" onclick="openPropertyModal()" class="admin-only-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
           <i class="fa-solid fa-plus"></i>
           <span>إضافة عرض</span>
@@ -677,7 +700,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       <span id="newsBadgeBig" class="bg-gold-500 text-navy-950 font-black px-2.5 py-0.5 rounded-lg text-[11px] shrink-0 flex items-center gap-1">
         <i class="fa-solid fa-bullhorn"></i> آخر الأخبار
       </span>
-      <div class="news-ticker-wrap flex-1 overflow-hidden relative h-5 flex items-center">
+      <div class="news-ticker-wrap flex-1 min-w-0 overflow-hidden relative flex items-center">
         <div id="liveNewsTickerText" class="news-ticker-track font-bold text-slate-200 cursor-pointer" onclick="switchTab('news')"> متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة       عرض جديد: قطعة أرض متميزة ناصية على شارع رئيسي بمجاورة 8 (مجاورة 8 - 460م²)       عرض جديد: شقة سوبر لوكس 165م بكمبوند جاردن سيتي 4 (مجاورة 1 - كمبوند جاردن سيتي 4 - 165م²)       عرض جديد: محل تجاري 45م بالدور الأرضي واجهة رئيسية بالداون تاون (الداون تاون (Downtown) - 45م²)</div>
       </div>
       <a href="./download/" id="headerDlBtn" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
@@ -690,6 +713,75 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       </button>
     </div>
   </div>
+
+<script>/* ٦٠٨: الشريط بقى عنوان ثابت بيتغيّر كل ٦ ثواني بفيد هادي — مفيش حركة أفقية خالص */
+(function () {
+  var parts = [], idx = 0, timer = null, el = null;
+  function collect() {
+    try {
+      var ps = [];
+      /* ٦١٠: الشريط اسمه «آخر الأخبار» — أخبار الجهاز بس، مفيش إعلانات عقارات */
+      if (typeof newsItems !== 'undefined' && newsItems && newsItems.length) {
+        newsItems.slice(0, 8).forEach(function (n) { if (n && n.title) ps.push(n.title); });
+      }
+      if (ps.length) parts = ps;
+    } catch (e) {}
+  }
+  function style() {
+    if (!el) return;
+    el.style.display = '-webkit-box';
+    el.style.width = '100%';
+    el.style.overflow = 'hidden';
+    el.style.whiteSpace = 'normal';
+    el.style.webkitLineClamp = '2';
+    el.style.webkitBoxOrient = 'vertical';
+    el.style.wordBreak = 'break-word';
+    el.style.direction = 'rtl';
+    el.style.textAlign = 'right';
+    el.style.fontSize = '11.5px';
+    el.style.lineHeight = '1.55';
+    el.style.transition = 'opacity .28s ease';
+    el.classList.remove('seamless', 'static');
+    el.style.animation = 'none';
+  }
+  function show() {
+    if (!el || !parts.length) return;
+    var cur = parts[idx % parts.length];
+    el.textContent = cur;
+    el.setAttribute('data-cur', cur);
+    el.style.opacity = '1';
+    idx++;
+  }
+  function tick() {
+    if (!el || !parts.length) return;
+    el.style.opacity = '0';
+    setTimeout(show, 300);
+  }
+  function boot() {
+    el = document.getElementById('liveNewsTickerText');
+    if (!el) return setTimeout(boot, 800);
+    style();
+    collect();
+    if (parts.length) show();
+    if (!timer) timer = setInterval(tick, 6000);
+    setInterval(collect, 7000);
+    try { window.refreshLiveNewsTicker = function () { collect(); }; } catch (e) {}
+    /* ٦١٠: الشريط كله يتداس — يفتح تفاصيل الخبر الظاهر */
+    try {
+      el.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var cur = el.getAttribute('data-cur') || el.textContent || '';
+        var ok = false;
+        try { ok = window.dsNewsOpen && window.dsNewsOpen(cur); } catch (err) { ok = false; }
+        if (!ok) { try { switchTab('news'); } catch (err2) {} }
+      };
+      el.style.cursor = 'pointer';
+      el.parentElement.style.cursor = 'pointer';
+    } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+  setTimeout(boot, 1200);
+})();</script>
 
 
   <!-- ==================== 3. المحتوى الرئيسي ==================== -->
@@ -3234,7 +3326,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const r = await fetch(SUPABASE_URL + '/rest/v1/push_subscriptions', {
         method: 'POST',
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })
+        body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, role: 'visitor', ua: String(navigator.userAgent || '').slice(0, 180) })
       });
       const okk = (r.ok || r.status === 409); if (okk) { try { localStorage.setItem('abuelhamd_push_registered', '1'); } catch (_) {} updateMobileNotifyUI(); }
       return okk ? 'ok' : 'save-failed';
@@ -3333,6 +3425,25 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
+    /* ٦١٢: تاب الأخبار كان بيرندر القسم تحت من غير ما يحرّك الشاشة */
+    try {
+      var _swOld = window.switchTab;
+      if (typeof _swOld === 'function' && !window.__swScrolled) {
+        window.__swScrolled = 1;
+        window.switchTab = function (t) {
+          var r = _swOld.apply(this, arguments);
+          try {
+            if (t === 'news') {
+              setTimeout(function () {
+                var sec = document.getElementById('newsSection');
+                if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' });
+              }, 350);
+            }
+          } catch (e) {}
+          return r;
+        };
+      }
+    } catch (e) {}
     function refreshLiveNewsTicker() {
       const ticker = document.getElementById('liveNewsTickerText');
       if (!ticker) return;
@@ -3411,6 +3522,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     window.cloudGetToken = cloudToken;
     /* 581: الـwrapper كان بينادي نفسه (الاسم بيحل على window) — كان بيرمي الستاك من 575 */
     try { window.__cloudFlushImpl = cloudFlushAll; window.cloudFlushAll = function () { return window.__cloudFlushImpl(); }; } catch (e) {}
+    try { window.__cloudPush = cloudPush; window.__cloudDirtyGet = cloudDirtyGet; window.__cloudLastError = function () { return cloudLastError; }; window.__cloudSyncKeys = CLOUD_SYNC_KEYS; } catch (e) {}
     try { window.cloudHasSession = cloudHasSession; } catch (e) {}
     function cloudCanWrite(key) { return cloudHasSession() || (!CLOUD_STRICT && (key !== 'abuelhamd_pending' || isAdminMode)); }
     function cloudHeaders(extra, tok) {
@@ -3418,10 +3530,6 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
     /* نداء RPC إداري بتوكن جلسة الأدمن (الدوال بتقرأ بريد الأدمن من الـJWT) */
     async function adminRpc(fn, body) {
-      /* ستيدج: الموافقة/الرفض على نسخة معزولة */
-      const STAGE_MAP = { admin_approve_pending: 'admin_approve_pending_stage', admin_reject_pending: 'admin_reject_pending_stage' };
-      if (STAGE_MAP[fn]) fn = STAGE_MAP[fn];
-      if (fn === 'admin_unhold_pending') throw new Error('غير متاح في الستيدج');
       const tok = await cloudToken();
       if (!tok) throw new Error('مفيش جلسة أدمن');
       const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
@@ -3448,7 +3556,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
 
-    function cloudReadTable(tok) { /* ستيدج: نسخة معزولة — ممنوع أي كتابة على app_kv/public_kv الحقيقيين */ return tok ? 'app_kv_stage' : 'public_kv_stage'; }
+    function cloudReadTable(tok) { return (tok || !CLOUD_STRICT) ? 'app_kv' : 'public_kv'; }
     function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
     function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
     async function submitCloudLogin() {
@@ -3508,7 +3616,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       for (let i = 0; i < 3; i++) {
         try {
           const tok = await cloudToken();
-          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending_stage', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
           if (!r.ok) { last = { ok: false, error: 'السيرفر رد بخطأ (' + r.status + ')', network: r.status >= 500 }; if (r.status < 500) return last; }
           else { const j = await r.json(); if (j && j.ok) return { ok: true }; return { ok: false, error: submitReasonAr(j && j.error), network: false }; }
         } catch (e) { last = { ok: false, error: 'الاتصال بالسيرفر فشل — اتأكد من الإنترنت', network: true }; }
@@ -3625,7 +3733,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     /* 579: الرفع بيرجّع نتيجة حقيقية — وبدون أي استدعاء ذاتي (الاستدعاء الذاتي كان بيفجّر الستاك) */
     let cloudFlushPromise = null;
     function cloudFlushAll() {
-      if (cloudFlushPromise) return cloudFlushPromise;
+      if (cloudFlushPromise) { cloudFlushAgain = true; return cloudFlushPromise; }
       const failed = [], skipped = [];
       cloudFlushPromise = (async function () {
         try {
@@ -6433,7 +6541,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     });
   </script>
 
-<script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=410"></script>
+<script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=411"></script>
 <script src="chat-ds487.js?v=1"></script>
 <script src="admin-chats.js?v=410"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
@@ -6455,8 +6563,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     try{
       if(window.caches && caches.keys){
         caches.keys().then(function(list){
-          /* ٦١٦: الستيدج على نفس أصل اللايف — يمسح كاش الستيدج بس، وممنوع يلمس sh-html بتاع اللايف */
-          return Promise.all((list||[]).filter(function(k){ return /stage/i.test(String(k)); }).map(function(k){ return caches.delete(k); }));
+          return Promise.all((list||[]).filter(function(k){ return String(k).indexOf('sh-html') === 0; }).map(function(k){ return caches.delete(k); }));
         }).catch(function(){}).then(go);
       } else { go(); }
     }catch(e){ go(); }
@@ -6552,7 +6659,24 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var m = document.getElementById(id);
       if (m) obs.observe(m, { attributes: true, attributeFilter: ['class'] });
     });
-    try { if (IS_APP) { history.replaceState({ navRoot: true }, ''); } else if (!(history.state && (history.state.nav === 'armed' || history.state.co))) { history.replaceState({ navRoot: true }, ''); history.pushState({ nav: 'armed' }, ''); } } catch (_) {}
+    /* ٥٩٦: حارس واحد معلَّم في history.state — بيتضاف مرة واحدة، والـreload بيستعيده فمايتكررش.
+       النتيجة: h مايزيدش مع التحديث، والمصيدة موجودة مهما كان تاريخ التاب. */
+    try {
+      if (IS_APP) { history.replaceState({ navRoot: true }, ''); }
+      else {
+        /* ٥٩٨: علامة احتياطية في sessionStorage — لو history.state ضاع مع الـreload لأي سبب
+           (طريقة reload مختلفة أو متصفح مختلف) مايحصلش push زيادة. العلامة بتتمسح مع قفل التاب. */
+        var _armed = false;
+        try { _armed = sessionStorage.getItem('sh_trap') === '1'; } catch (e) {}
+        var _st = history.state || {};
+        if (_st.__trap || _st.dsNav || _armed) {
+          history.replaceState({ __trap: 1 }, '', location.href);
+        } else {
+          history.pushState({ __trap: 1 }, '', location.href);
+          try { sessionStorage.setItem('sh_trap', '1'); } catch (e) {}
+        }
+      }
+    } catch (_) {}
   });
   if (typeof window.switchTab === 'function' && !window.switchTab.__navWrapped) {
     var origSwitchTab = window.switchTab;
@@ -6587,7 +6711,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       } else {
         if (IS_APP) return;
         /* v482: نعيد تسليح المدخل الحارس قبل الرسالة — الضغطة تستهلك والتطبيق يفضل جوه */
-        try { if (!(history.state && history.state.__navGuard)) history.pushState({ __navGuard: 1 }, '', location.href); } catch (_) { }
+        try { history.pushState({ __trap: 1 }, '', location.href); } catch (_) { }
         showExitConfirmModal();
       }
     } finally { navApplying = false; }
@@ -6901,47 +7025,6 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUrgent(); });
     window.addEventListener('load', () => setTimeout(pollUrgent, 2500));
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { pollUrgent(); });
-    /* 587 (ستيدج): عدّاد مشاهدة الإشعار العاجل — مرة واحدة لكل جهاز في اليوم،
-       بيتسجل لما الشريط العاجل يظهر فعلاً على الشاشة (مش لما الصفحة تفتح).
-       الجدول والدالة: urgent_views_stage / track_urgent_view_stage — نفس نمط track_visit. */
-    (function () {
-      var __uvDone = false;
-      function __uvDev() {
-        try {
-          var d = localStorage.getItem('sp_dev');
-          if (!d || d.length < 16) {
-            d = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-            localStorage.setItem('sp_dev', d);
-          }
-          return d;
-        } catch (e) { return null; }
-      }
-      function __uvTick() {
-        if (__uvDone) return;
-        var b = document.getElementById('urgentNewsBanner');
-        if (!b || b.classList.contains('hidden')) return;
-        /* 590: «ظاهر في الـDOM» مش «شافه إنسان». لازم الشريط يكون فعلاً في الشاشة ومش مغطّى،
-           وإلا العدّاد بيعدّ مشاهدة محدش شافها. */
-        var rc = b.getBoundingClientRect();
-        if (rc.height < 8 || rc.top < 0 || rc.bottom > (window.innerHeight || 0)) return;
-        var elTop = document.elementFromPoint(Math.round(rc.left + rc.width / 2), Math.round(rc.top + rc.height / 2));
-        if (!elTop || !(elTop === b || b.contains(elTop))) return;
-        var t = (document.getElementById('urgentNewsText') || {}).textContent || '';
-        t = t.trim(); if (!t) return;
-        var dev = __uvDev(); if (!dev) return;
-        var day = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
-        var key = 'uv:' + day + ':' + t.slice(0, 40);
-        try { if (localStorage.getItem(key)) { __uvDone = true; return; } } catch (e) {}
-        __uvDone = true;
-        fetch(SUPABASE_URL + '/rest/v1/rpc/track_urgent_view_stage', {
-          method: 'POST',
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_device: dev, p_msg: 'news:' + t.slice(0, 40) })
-        }).then(function () { try { localStorage.setItem(key, '1'); } catch (e) {} }).catch(function () {});
-      }
-      setInterval(__uvTick, 3000);
-      window.addEventListener('load', function () { setTimeout(__uvTick, 3500); });
-    })();
 </script>
 <script>
 /* sections-v2: custom sections + sub-sections (stored inside abuelhamd_hidden_sections.__custom) */
@@ -7414,11 +7497,11 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=411"></script><script src="stage-voice-ds487.js?v=1"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=459"></script>
+<script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=454"></script>
 
-<script src="updategate.js?v=411"></script>
-<script src="views.js?v=410"></script>
-<script src="stage-diyar.js?v=410"></script><script src="companies-ds487.js?v=3"></script>
+<script src="updategate.js?v=434"></script>
+<script src="views.js?v=411"></script>
+<script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
 <script src="adminar.js?v=410"></script>
 <script src="numhint.js?v=410"></script>
@@ -7866,10 +7949,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 </script>
 <script src="photo-guard.js?v=411"></script>
 <!-- ملفات الأقسام: كل مطوّر قسم يملك ملفه لوحده. لو الملف مش موجود مفيش حاجة بتتكسر. -->
-<script src="sections/land.js?v=415" defer onerror="this.remove()"></script>
-<script src="sections/homes.js?v=414" defer onerror="this.remove()"></script>
+<script src="sections/land.js?v=410" defer onerror="this.remove()"></script>
+<script src="sections/homes.js?v=410" defer onerror="this.remove()"></script>
 
-<script src="sections/soc-buildings.js?v=414" defer onerror="this.remove()"></script>
+<script src="sections/soc-buildings.js?v=410" defer onerror="this.remove()"></script>
 
 <script>/* spAutoProfile (١٦ ديسمبر): مشترك محفوظ على الجهاز → البروفايل يفتح لوحده */
 (function(){
@@ -8100,18 +8183,18 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="coldstart-ds500.js?v=1"></script>
   <script src="prem-top-ds576.js?v=1"></script>
   <script src="msg-ds512.js?v=2"></script>
-  <script src="guard-ds514.js?v=4"></script>
+  <script src="guard-ds514.js?v=7"></script>
   <script src="layout-ds517.js?v=2"></script>
-  <script src="nav-ds518.js?v=12"></script>
+  <script src="nav-ds518.js?v=11"></script>
   <script src="pal-ds528.js?v=1"></script>
   <script src="hdr-ds533.js?v=1"></script>
   <script src="cards-ds534.js?v=2"></script>
   <script src="home-ds536.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
   <script src="appstate-ds575.js?v=1"></script>
-  <script src="grid-ds578.js?v=1"></script>
-  <script src="numerals-ds543.js?v=1"></script>
-  <script src="news-img-ds544.js?v=8"></script>
+  <script src="grid-ds578.js?v=3"></script>
+  
+  <script src="news-img-ds544.js?v=5"></script>
   <script src="tileicons-ds546.js?v=1"></script>
   <script src="locnews-ds556.js?v=1"></script>
   <script src="navlbl-ds567.js?v=1"></script>
@@ -8119,60 +8202,4 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
 <script src="reqerr-ds578.js?v=1"></script>
-
-<script>/* 597 (ستيدج): زرار لوكيشن القطعة — بيظهر بس لو فيه مطابقة مؤكدة، والإحداثيات بتيجي من
-   prop_geo_get_stage للمشترك الذهبي النشط بس. الزائر ما بيوصلهوش إحداثي ولا رقم قطعة خالص. */
-(function () {
-  var IDS = null;
-  function rpc(fn, body) {
-    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {})
-    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  }
-  function goldTok() { try { return localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
-  function loadIds() {
-    return rpc('prop_geo_ids_stage', {}).then(function (r) { IDS = Array.isArray(r) ? r : []; paint(); });
-  }
-  function paint() {
-    if (!IDS || !IDS.length) return;
-    document.querySelectorAll('article[data-pid]').forEach(function (a) {
-      var id = a.getAttribute('data-pid');
-      if (IDS.indexOf(id) < 0 || a.querySelector('.geo-btn')) return;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'geo-btn';
-      btn.style.cssText = 'margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:#0b1626;color:#e8c658;border:1px solid #c9a24a66;border-radius:12px;padding:8px 12px;font:900 12px Cairo,sans-serif;cursor:pointer';
-      btn.innerHTML = '📍 لوكيشن القطعة';
-      btn.onclick = function (e) { e.stopPropagation(); open(id); };
-      a.appendChild(btn);
-    });
-  }
-  function open(id) {
-    rpc('prop_geo_get_stage', { p_token: goldTok(), p_post: id }).then(function (r) {
-      if (!r || !r.ok) {
-        var why = (r && r.reason === 'expired') ? 'اشتراكك في القسم الذهبي منتهي' : 'لوكيشن القطعة لمشتركي القسم الذهبي فقط';
-        try { showToast('🔒 ' + why); } catch (e) { alert(why); }
-        return;
-      }
-      var url = 'https://www.google.com/maps?q=' + r.lat + ',' + r.lng;
-      var w = document.createElement('div');
-      w.id = 'geoModalWrap';
-      w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:flex-end';
-      w.innerHTML = '<div style="background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px;font-family:Cairo,sans-serif">' +
-        '<div style="font-weight:900;font-size:15px;margin-bottom:6px">لوكيشن القطعة</div>' +
-        '<div style="color:#334155;font-size:13px;margin-bottom:10px">' + (r.zone || '') + (r.plot ? ' — قطعة ' + r.plot : '') + '</div>' +
-        '<a href="' + url + '" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0b1626;color:#e8c658;border-radius:12px;padding:12px;font-weight:900;text-decoration:none">افتح على الخريطة</a>' +
-        '<button type="button" style="margin-top:8px;width:100%;background:#e2e8f0;border:0;border-radius:12px;padding:11px;font:900 13px Cairo,sans-serif">إغلاق</button></div>';
-      w.querySelector('button').onclick = function () { w.remove(); };
-      document.body.appendChild(w);
-    });
-  }
-  window.addEventListener('load', function () { setTimeout(loadIds, 2500); });
-  new MutationObserver(function () { clearTimeout(window.__geoT); window.__geoT = setTimeout(paint, 400); })
-    .observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<script src="picksheet.js?v=2"></script>
 </body></html>

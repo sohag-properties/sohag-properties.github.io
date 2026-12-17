@@ -55,6 +55,8 @@ h2 = re.sub(r'var SOHAG_BUILD="[0-9]+"', 'var SOHAG_BUILD="%s"' % n, h, count=1)
 if h2 != h:
     io.open('stage-mock1/index.html', 'w', encoding='utf-8').write(h2)
 print('↑ stage build → %s' % n)
+# ٦١٣: build.json بتاع الستيدج يتزامن مع build.txt في نفس النشرة
+io.open('stage-mock1/build.json','w',encoding='utf-8').write('{"build": "%s"}' % n)
 PYBUILD
 fi
 

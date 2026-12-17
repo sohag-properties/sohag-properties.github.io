@@ -63,6 +63,57 @@
     return gal;
   }
 
+  /* ٦٠٠: تفاصيل الخبر — نقاط مختصرة + صور الخبر، والدوسة على أي صورة تفتحها بحجم الشاشة */
+  function bulletsOf(txt) {
+    var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    var parts = t.split(/(?<=[.!؟])\s+|\s+•\s+/).filter(function (x) { return x.trim().length > 12; });
+    if (parts.length < 2) parts = t.split(/[،,]\s+/).filter(function (x) { return x.trim().length > 12; });
+    if (!parts.length) parts = [t];
+    return parts.slice(0, 5);
+  }
+  function openDetails(it, list) {
+    try {
+      var old = document.getElementById('dsNewsDetail'); if (old) old.remove();
+      var m = document.createElement('div');
+      m.id = 'dsNewsDetail';
+      m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:2147482900;background:rgba(3,8,16,.9);display:flex;align-items:flex-end';
+      var bl = bulletsOf(it.body || '');
+      var bulletsHtml = bl.length ? '<ul style="margin:6px 0 10px;padding-inline-start:18px;color:#dbe4f0;font:700 12.5px Cairo,sans-serif;line-height:1.95">' + bl.map(function (b) { return '<li style="margin-bottom:6px">' + b.replace(/</g, '&lt;') + '</li>'; }).join('') + '</ul>' : '';
+      var strip = '<div style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px">' + list.slice(0, 8).map(function (src, i) {
+        return '<img data-i="' + i + '" src="' + src + '" style="flex:0 0 62%;scroll-snap-align:start;height:150px;object-fit:cover;border-radius:12px">';
+      }).join('') + '</div>';
+      m.innerHTML = '<div style="background:#0b1626;color:#e8eefc;width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;font-family:Cairo,sans-serif">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">'
+        + '<div style="font:900 15px Cairo,sans-serif;line-height:1.7">' + String(it.title || '').replace(/</g, '&lt;') + '</div>'
+        + '<button id="dsNdClose" style="background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:10px;width:32px;height:32px;font-size:16px;cursor:pointer">✕</button></div>'
+        + '<div style="color:#93a7c2;font:800 11.5px Cairo,sans-serif;margin-bottom:8px">' + String(it.date || '') + (it.time_ar ? ' • ' + it.time_ar : '') + '</div>'
+        + bulletsHtml
+        + (it.body ? '<div style="color:#c8d3e2;font:700 12.5px Cairo,sans-serif;line-height:1.95;margin-bottom:10px">' + String(it.body).replace(/</g, '&lt;') + '</div>' : '')
+        + strip + '</div>';
+      document.body.appendChild(m);
+      document.getElementById('dsNdClose').onclick = function () { m.remove(); };
+      m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+      m.querySelectorAll('img[data-i]').forEach(function (im) {
+        im.onclick = function () { viewer(list, Number(im.getAttribute('data-i')) || 0); };
+      });
+    } catch (e) {}
+  }
+  /* ٦١٠: فتح تفاصيل الخبر من بره (شريط آخر الأخبار) */
+  window.dsNewsOpen = function (title) {
+    try {
+      var items = (typeof newsItems !== 'undefined' && Array.isArray(newsItems)) ? newsItems : (window.newsItems || []);
+      var t = String(title || '').trim();
+      var it = null;
+      for (var i = 0; i < items.length; i++) { if (String(items[i].title || '').trim() === t) { it = items[i]; break; } }
+      if (!it) { for (var j = 0; j < items.length; j++) { if (t && String(items[j].title || '').indexOf(t.slice(0, 20)) === 0) { it = items[j]; break; } } }
+      if (!it) return false;
+      var list = (it.images || []).map(urlOf).filter(Boolean);
+      openDetails(it, list);
+      return true;
+    } catch (e) { return false; }
+  };
   function run() {
     try {
       var grid = document.getElementById('newsGrid');
@@ -71,15 +122,26 @@
       if (!items.length) return;
       var cards = grid.children;
       for (var i = 0; i < cards.length && i < items.length; i++) {
+        (function (i) {
         var it = items[i], card = cards[i];
-        if (!it || !it.images || !it.images.length) continue;
-        if (card.querySelector('.ds-news-gal')) continue;
+        if (!it || !it.images || !it.images.length) return;
+        if (card.querySelector('.ds-news-gal')) return;
         var list = it.images.map(urlOf).filter(Boolean);
-        if (!list.length) continue;
+        if (!list.length) return;
         var old = card.querySelector('.ds-news-img');
         if (old) old.remove();
         var host = card.querySelector('div');
-        if (host) host.insertBefore(build(card, list, it.title), host.firstChild);
+        if (host) {
+          host.insertBefore(build(card, list, it.title), host.firstChild);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ds-news-detail-btn';
+          btn.textContent = 'تفاصيل الخبر';
+          btn.style.cssText = 'margin-top:8px;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:9px 14px;font:900 12px Cairo,sans-serif;cursor:pointer';
+          btn.onclick = function () { openDetails(it, list); };
+          host.appendChild(btn);
+        }
+        })(i);
       }
     } catch (e) {}
   }
