@@ -891,3 +891,7 @@ html.icons-b .hb-card a[href*="maps"]{ min-height:44px !important; height:44px !
 html.icons-b #dsGoldRow > #premBtn > span.gold-new-dot{ display:block !important; position:absolute !important;
   top:6px !important; inset-inline-start:8px !important; width:9px !important; height:9px !important;
   border-radius:9999px !important; background:#dc2626 !important; box-shadow:0 0 0 2px #12213c !important; }
+
+/* 574: صف الأيقونات تحت العنوان وفوق أزرار التسجيل · من غير نصوص جوه الأيقونات */
+html.icons-b #dsIconRow button span, html.icons-b #dsIconRow div.relative > button span{ display:none !important; }
+html.icons-b #dsIconRow{ margin:8px 0 6px !important; justify-content:flex-start !important; }
