@@ -738,9 +738,11 @@
           + '<button type="button" id="shPushYes" style="flex:1;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">فعّل الإشعارات</button>'
           + '</div>';
       } else {
-        w.innerHTML = head
-          + '<div style="color:#cbd5e1;font-size:10.5px;font-weight:800;line-height:1.3;margin-bottom:5px">فعّل الإشعارات عشان يوصلك أول ما ينزل إعلان جديد.</div>'
-          + '<button type="button" id="shPushYes" style="width:100%;background:#e8c658;color:#0b1626;border:0;border-radius:9px;padding:5px;font:900 11px Cairo,sans-serif;cursor:pointer">🔔 فعّل الإشعارات</button>';
+        /* ٦٥٠: سطر واحد رفيع — اسم التطبيق لازم يفضل أول حاجة والزائر ميزعلش */
+        w.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
+          + '<span style="flex:1;min-width:0;color:#cbd5e1;font-size:11px;font-weight:800;line-height:1.35">🔔 فعّل الإشعارات يوصلك أول ما ينزل إعلان جديد</span>'
+          + '<button type="button" id="shPushYes" style="flex:0 0 auto;background:#e8c658;color:#0b1626;border:0;border-radius:9px;padding:7px 12px;font:900 11.5px Cairo,sans-serif;cursor:pointer">فعّل</button>'
+          + '</div>';
       }
       try { var hdr = document.querySelector('header'); if (hdr && hdr.parentElement) hdr.insertAdjacentElement('afterend', w); else document.body.appendChild(w); } catch (e) { document.body.appendChild(w); }
       /* ٦١٨: زر إغلاق + إزاحة للصفحة + ما يظهرش تاني بعد القفل */
