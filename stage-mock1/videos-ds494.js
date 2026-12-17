@@ -228,7 +228,6 @@
       var meta = [];
       if (v.dur) meta.push(mmss(v.dur));
       if (v.views) meta.push(vnum(v.views) + ' مشاهدة');
-      if (v.date) meta.push(arDate(v.date));
       return '<button type="button" data-vid="' + i + '" onclick="openVideoFromLibraryIndex(' + i + ')" ' +
         'class="text-right rounded-2xl border overflow-hidden cursor-pointer block" style="background:#0f1c30;border-color:rgba(234,179,8,.45);box-shadow:0 3px 10px rgba(0,0,0,.35)">' +
         '<span class="block relative" style="aspect-ratio:16/9;overflow:hidden">' + cover +
@@ -239,7 +238,8 @@
         '</span>' +
         '<span class="block p-2">' +
           '<span class="block text-[11px] font-black text-white leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em">' + esc(v.t) + '</span>' +
-          (meta.length ? '<span class="block mt-1 text-[9.5px] font-bold" style="color:#8fa4bd">' + meta.join(' · ') + '</span>' : '') +
+          (meta.length ? '<span class="block mt-1 text-[9.5px] font-bold" style="color:#8fa4bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + meta.join(' · ') + '</span>' : '') +
+          (v.date ? '<span class="block text-[9px] font-bold" style="color:#7d90a8;white-space:nowrap">' + arDate(v.date) + '</span>' : '') +
         '</span></button>';
     }).join('');
     box.innerHTML =
@@ -254,7 +254,7 @@
             'title="إضافة فيديو (للإدارة)" style="width:44px;height:44px;background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.5)">' +
             '<i class="fa-solid fa-plus" style="color:' + GOLD + '"></i></button>' +
         '</div>' +
-        (list.length ? '<div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5" style="max-width:760px">' + cards + '</div>'
+        (list.length ? '<div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5" style="max-width:760px;margin-inline:auto">' + cards + '</div>'
                      : '<div class="mt-3 text-[13px] font-bold rounded-xl px-3 py-4 text-center" style="background:rgba(234,179,8,.06);color:' + GOLD_TXT + ';border:1px dashed rgba(234,179,8,.4)">لا توجد فيديوهات بعد</div>') +
       '</div>';
   }
