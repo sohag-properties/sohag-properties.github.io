@@ -68,7 +68,8 @@
   /* زرار رجوع الجهاز/إيماءة المتصفح */
   try {
     /* ٥٩١: push مرة واحدة في الجلسة، وبعد كده replace — عشان reload مايزوّدش خطوة في زرار الرجوع */
-    history.pushState({ dsNav: 1 }, '');
+    /* ٥٩٦: مرة واحدة بس — الـreload بيستعيد الحالة فمايتضافش تاني */
+    if (!(history.state && (history.state.dsNav || history.state.__trap))) history.pushState({ dsNav: 1 }, '');
     window.addEventListener('popstate', function () {
       back();
       try { history.pushState({ dsNav: 1 }, ''); } catch (e) {}

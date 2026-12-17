@@ -640,8 +640,7 @@
     var j = sub.toJSON ? sub.toJSON() : sub;
     var body = {
       endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
-      role: 'sohag_banner',
-      ua: String(navigator.userAgent || '').slice(0, 180)
+      role: 'sohag_banner'
     };
     return fetch(URL_ + '/rest/v1/push_subscriptions', {
       method: 'POST',
