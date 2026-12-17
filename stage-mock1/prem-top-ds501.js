@@ -66,6 +66,24 @@
       return true;
     } catch (e) { return false; }
   }
+
+  /* 515: قائمة الألوان متفضلش مفتوحة على الشاشة — تتقفل عند التحميل وعند أي دوسة برّاها */
+  function closePalette() {
+    try {
+      var w = document.querySelector('header div.relative');
+      if (!w) return;
+      var dd = w.querySelector('div');
+      if (dd && getComputedStyle(dd).display !== 'none') { dd.classList.add('hidden'); dd.style.display = 'none'; }
+    } catch (e) {}
+  }
+  closePalette(); setTimeout(closePalette, 1500); setTimeout(closePalette, 4000);
+  document.addEventListener('click', function (ev) {
+    try {
+      var w = document.querySelector('header div.relative');
+      if (w && !w.contains(ev.target)) closePalette();
+    } catch (e) {}
+  }, true);
+
   var k = 0;
   var tt = setInterval(function () { k++; sideIcons(); if (k > 25) clearInterval(tt); }, 600);
   setTimeout(sideIcons, 1200); setTimeout(sideIcons, 3500); setTimeout(sideIcons, 6000);
