@@ -52,7 +52,35 @@
       var sb = document.getElementById('dsSignupBtn'); if (sb) sb.remove();
     } catch (e) {}
   }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); }
+  /* ٦٤٣: كارت الإشعارات ما يمنعش الدوس على اللي تحته (زرار الزووم مثلًا) */
+  function unblockBanner() {
+    try {
+      var w = document.getElementById('shPushAsk');
+      if (!w) return;
+      w.style.pointerEvents = 'none';
+      var kids = w.querySelectorAll('button,a');
+      for (var i = 0; i < kids.length; i++) kids[i].style.pointerEvents = 'auto';
+    } catch (e) {}
+  }
+  /* ٦٤٣: تاب «فيديوهات تهمك» ينزل على القسم زي تاب الأخبار */
+  function wireVideosScroll() {
+    try {
+      var nav = document.getElementById('dsBottomNav');
+      if (!nav || nav.dataset.vidsWired === '1') return;
+      nav.dataset.vidsWired = '1';
+      nav.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (!b || !/فيديوهات/.test(b.textContent || '')) return;
+        setTimeout(function () {
+          try {
+            var sec = document.getElementById('videosSection');
+            if (sec && getComputedStyle(sec).display !== 'none') sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (e) {}
+        }, 350);
+      }, true);
+    } catch (e) {}
+  }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);

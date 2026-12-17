@@ -64,6 +64,13 @@ try:
     if ug2 != ug:
         io.open('stage-mock1/updategate.js','w',encoding='utf-8').write(ug2)
         print('↑ stage updategate BUILD → %s' % n)
+        # ٦٤٣: لازم رقم الكاش يتحرك في نفس النشرة وإلا بوابة الكاش هترفض
+        hi = io.open('stage-mock1/index.html', encoding='utf-8').read()
+        mm = re.search(r'updategate\.js\?v=([0-9]+)', hi)
+        if mm:
+            hv = str(int(mm.group(1)) + 1)
+            io.open('stage-mock1/index.html','w',encoding='utf-8').write(re.sub(r'updategate\.js\?v=[0-9]+', 'updategate.js?v=' + hv, hi, count=1))
+            print('↑ stage updategate.js?v=%s' % hv)
 except Exception as e:
     print('• updategate stage sync skipped: %r' % e)
 PYBUILD
