@@ -28,6 +28,48 @@
       return true;
     } catch (e) { return false; }
   }
+
+  /* 507: الألوان + نبّهني أيقونات جانبية 44px خارج الشبكة (سكربت مستقل) */
+  function sideIcons() {
+    try {
+      var actions = document.querySelector('.ic-actions');
+      if (!actions) return false;
+      var row = document.getElementById('dsSideIcons');
+      if (!row) {
+        row = document.createElement('div');
+        row.id = 'dsSideIcons';
+        actions.parentElement.insertBefore(row, actions.nextSibling);
+      }
+      var palW = actions.querySelector('div.relative');
+      var dem = actions.querySelector('button[onclick="openDemandAlertModal()"]');
+      if (palW && palW.parentElement !== row) row.appendChild(palW);
+      if (dem && dem.parentElement !== row) row.appendChild(dem);
+      [palW, dem].forEach(function (el) {
+        if (!el) return;
+        el.style.setProperty('width', '44px', 'important');
+        el.style.setProperty('min-width', '44px', 'important');
+        el.style.setProperty('max-width', '44px', 'important');
+        el.style.setProperty('height', '44px', 'important');
+        el.style.setProperty('flex', '0 0 44px', 'important');
+      });
+      var pb = palW && palW.querySelector('button');
+      if (pb) {
+        pb.style.setProperty('width', '44px', 'important');
+        pb.style.setProperty('height', '44px', 'important');
+        pb.style.setProperty('min-height', '0', 'important');
+        pb.style.setProperty('padding', '0', 'important');
+        pb.style.setProperty('border', '0', 'important');
+        pb.style.setProperty('background', 'transparent', 'important');
+        var psp = pb.querySelector('span');
+        if (psp) psp.style.setProperty('display', 'none', 'important');
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  var k = 0;
+  var tt = setInterval(function () { k++; sideIcons(); if (k > 25) clearInterval(tt); }, 600);
+  setTimeout(sideIcons, 1200); setTimeout(sideIcons, 3500); setTimeout(sideIcons, 6000);
+
   var n = 0;
   var t = setInterval(function () { n++; if (move() || n > 20) { if (n > 20) clearInterval(t); } }, 600);
   window.addEventListener('load', move);
