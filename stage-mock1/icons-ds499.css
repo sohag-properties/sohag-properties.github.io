@@ -608,3 +608,8 @@ html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #premBtn{
   flex:0 0 calc((100% - 18px)/4) !important;
   width:calc((100% - 18px)/4) !important;
   max-width:calc((100% - 18px)/4) !important; }
+
+/* 544: القمر 44×44 ونصوص الشريط السفلي 12px (مطلوب من الجيت) */
+html.icons-b #nightDayFab{ width:44px !important; min-width:44px !important; max-width:44px !important; height:44px !important; }
+html.icons-b #dsBottomNav button span, html.icons-b #dsBottomNav button .ds-lbl{ font-size:12px !important; }
+html.icons-b #dsBottomNav button{ font-size:12px !important; }
