@@ -72,5 +72,19 @@ git add -A
 if git diff --cached --quiet; then echo "مفيش تغييرات — مفيش كوميت"; else
   git -c user.name="sohag-bot" -c user.email="bot@local" commit -q -m "$MSG"
 fi
-git push -q "https://x-access-token:$TOK@github.com/sohag-properties/sohag-properties.github.io.git" HEAD:main
+# ٥٩٥: لو الـpush اترفض (الريموت سبق)، البوابة تعمل pull --rebase وتعيد المحاولة مرة واحدة لوحدها.
+if ! git push -q "https://x-access-token:$TOK@github.com/sohag-properties/sohag-properties.github.io.git" HEAD:main 2>/tmp/push.err; then
+  echo "push اترفض — بحاول rebase وإعادة محاولة واحدة"
+  if ! git -c core.editor=true pull --rebase origin main 2>>/tmp/push.err; then
+    echo "PUBLISH-BLOCKED — الـrebase فشل (تعارض). حلّه وشغّل البوابة تاني:"
+    sed -n '1,12p' /tmp/push.err
+    exit 1
+  fi
+  if ! git push -q "https://x-access-token:$TOK@github.com/sohag-properties/sohag-properties.github.io.git" HEAD:main 2>>/tmp/push.err; then
+    echo "PUBLISH-BLOCKED — الـpush فشل مرتين:"
+    sed -n '1,12p' /tmp/push.err
+    exit 1
+  fi
+  echo "(اتنشر بعد rebase)"
+fi
 echo "PUBLISHED $(git rev-parse --short HEAD)"
