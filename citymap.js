@@ -109,11 +109,29 @@
     view.x = Math.max(-500, Math.min(meta.w + 500, view.x));
     view.y = Math.max(-500, Math.min(meta.h + 500, view.y));
   }
+  /* ٦٠٩: الخريطة كانت بتتحسب على أبعاد المدينة كلها، والرسم بياخد ركن صغير منها
+     فكانت تفتح شبه فاضية. بقى بنحسب حدود الرسم الفعلي ونملأ بيه الكانفس. */
+  function contentBox() {
+    var minx = 1e12, miny = 1e12, maxx = -1e12, maxy = -1e12, any = false;
+    for (var k in chunks) {
+      var ch = chunks[k]; if (!ch || !ch.f) continue;
+      for (var i = 0; i < ch.f.length; i++) {
+        var b = ch.f[i].b; if (!b) continue; any = true;
+        if (b[0] < minx) minx = b[0]; if (b[1] < miny) miny = b[1];
+        if (b[2] > maxx) maxx = b[2]; if (b[3] > maxy) maxy = b[3];
+      }
+    }
+    return any ? [minx, miny, maxx, maxy] : null;
+  }
   function fit() {
     if (!meta || !host.clientWidth) return;
-    view.s = Math.min(host.clientWidth / meta.w, host.clientHeight / meta.h) * 0.95;
+    var b = contentBox() || [0, 0, meta.w, meta.h];
+    var w = Math.max(1, b[2] - b[0]), h = Math.max(1, b[3] - b[1]);
+    var pad = 8;
+    view.s = Math.min((host.clientWidth - 2 * pad) / w, (host.clientHeight - 2 * pad) / h);
+    if (!isFinite(view.s) || view.s <= 0) view.s = 1;
     minS = view.s * 0.8;
-    view.x = meta.w / 2; view.y = meta.h / 2;
+    view.x = (b[0] + b[2]) / 2; view.y = (b[1] + b[3]) / 2;
     request();
   }
   function zoomAt(sx, sy, factor) {
