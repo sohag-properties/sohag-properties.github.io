@@ -17,13 +17,16 @@
       'html body #themePaletteDropdown.hidden{display:none!important}',
       'background:#0b1626!important;color:#e5e7eb!important;border:1px solid #c9a24a66!important;border-radius:16px!important;',
       'width:250px!important;max-height:78vh!important;overflow:auto!important;z-index:99999!important}',
-      'html body #themePaletteDropdown > div:not(.ds-swatch-row){order:0!important;color:#facc15!important;border-bottom:1px solid #ffffff22!important;padding-bottom:4px!important}',
+      /* ٧٠٦: عنوان البانل سطر واحد كامل، ومساحة لل✕ على الشمال عشان مايتغطاش */
+      'html body #themePaletteDropdown > div:not(.ds-swatch-row){order:0!important;color:#facc15!important;border-bottom:1px solid #ffffff22!important;padding:0 0 4px 30px!important;white-space:nowrap!important;text-align:right!important;font-size:11.5px!important;line-height:1.6!important}',
       'html body #themePaletteDropdown > .ds-swatch-row{order:1!important;border-bottom:1px solid #ffffff22!important}',
       'html body #themePaletteDropdown > button:not(.ds528-x):not([data-pal]){order:2!important;display:flex!important;align-items:center!important;',
       'justify-content:space-between!important;width:100%!important;background:#12233d!important;border:1px solid #ffffff1f!important;',
       'border-radius:10px!important;padding:8px 10px!important;cursor:pointer!important}',
-      'html body #themePaletteDropdown > .ds528-x{order:-1!important;align-self:flex-start!important;color:#facc15!important;background:transparent!important;',
-      'border:0!important;font-size:18px!important;width:24px!important;height:24px!important;cursor:pointer!important}'
+      /* ٧٠٦: ال✕ في الركن الشمال فوق، 26×26، مش فوق العنوان */
+      'html body #themePaletteDropdown > .ds528-x{position:absolute!important;top:4px!important;left:4px!important;right:auto!important;order:-1!important;',
+      'display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;border-radius:8px!important;',
+      'color:#facc15!important;background:transparent!important;border:0!important;font-size:19px!important;line-height:1!important;width:26px!important;height:26px!important;cursor:pointer!important;z-index:2!important}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -69,15 +72,21 @@
     d.style.setProperty('display', 'none', 'important');
     try { document.documentElement.classList.remove('ds528-open'); } catch (e) {}
   }
+  /* ٧٠٦: الدواير الفاضية اللي كانت تحت العنوان مالهاش لازمة — بتتشال */
+  function dropSwatches(d) {
+    try {
+      d.querySelectorAll('.ds-swatch-row').forEach(function (sw) { sw.remove(); });
+    } catch (e) {}
+  }
   function go() {
     var d = document.getElementById('themePaletteDropdown');
     if (!d) return;
-    css(); paint(d); center(d);
+    css(); dropSwatches(d); paint(d); center(d);
     if (!d.__dsPal702mo) {
       d.__dsPal702mo = 1;
       new MutationObserver(function () {
         if (d.classList.contains('hidden')) return;
-        paint(d); center(d);
+        dropSwatches(d); paint(d); center(d);
       }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
     }
     if (!window.__dsPal702esc) {
