@@ -52,9 +52,11 @@
     }catch(e){tts(text)}
   }
   function playCo(name,id){
-    return;                           /* ٦٩٧: أصوات الشركات متعطلة — المالك عايز اسم التطبيق وأسماء الأقسام بس */
+    /* ٦٩٨: أسماء الشركات تتقال مرة واحدة برضه (قرار المالك: أسماء الأقسام والشركات) */
+    var key = 'co' + (id !== undefined && id !== null ? id : (name || ''));
+    if(voiceUsed(key))return;
     var n=Date.now();if(n-last<800)return;last=n;
-    voiceMark('co');
+    voiceMark(key);
     stopOthers();
     var text='مرحباً بكم في '+(name||'الشركة');
     /* v7: كل شركة ليها تسجيلها audio/co_<id>.mp3 — لو الملف مش موجود نرجع للـTTS */
