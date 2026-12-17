@@ -434,3 +434,10 @@ html.icons-b #dsSideIcons > * i{ font-size:16px !important; }
 html.icons-b #dsSideIcons > div.relative > button{ border:1px solid #D4AF37 !important; background:#0f1f35 !important; border-radius:12px !important; }
 html.icons-b .hb-sh a, html.icons-b .hb-sh button{ background:#047857 !important; color:#fff !important; font-size:12px !important; font-weight:900 !important; }
 html.icons-b .hb-sh a[href*="facebook"], html.icons-b .hb-sh button[onclick*="Facebook"]{ background:#1d4ed8 !important; }
+
+/* 521: قفل الفراغ بعد شيل «سوهاج» */
+html.icons-b #dsSideIcons{ margin:0 !important; padding:0 !important; }
+html.icons-b .ic-actions{ gap:6px !important; }
+html.icons-b #hdrTrio{ margin-bottom:0 !important; }
+html.icons-b #dsAuthRow{ margin-top:0 !important; }
+html.icons-b header .max-w-7xl{ row-gap:6px !important; }

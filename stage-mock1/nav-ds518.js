@@ -32,7 +32,20 @@
     b.onclick = function () { back(); };
     document.body.appendChild(b);
   }
+
+  /* 521: زر الرجوع تحت شريط «حمّل التطبيق» مش فوقه */
+  function placeBack() {
+    try {
+      var b = document.getElementById('dsBack');
+      if (!b) return;
+      var dl = document.getElementById('appDlBanner');
+      var off = 10;
+      if (dl && getComputedStyle(dl).display !== 'none') off = Math.round(dl.getBoundingClientRect().bottom) + 8;
+      b.style.setProperty('top', off + 'px', 'important');
+    } catch (e) {}
+  }
   function sync() {
+    placeBack();
     hideSohagTile();
     mkBtn();
     var gate = document.getElementById('stageGate');

@@ -6,7 +6,7 @@
       var props = document.getElementById('propertiesSection');
       if (!el || !props || !props.parentElement) return;
       if (el === props || el.contains(props)) return;
-      if (props.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) return;
+      if (!(props.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) return;
       props.parentElement.insertBefore(el, props.nextSibling);
     } catch (e) {}
   }
