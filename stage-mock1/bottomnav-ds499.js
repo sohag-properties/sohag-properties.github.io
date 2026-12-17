@@ -7,18 +7,18 @@
     if (document.getElementById('dsBottomNav')) return;
     var nav = el('div', ''); nav.id = 'dsBottomNav';
     var items = [
-      { k: 'home', ic: 'fa-house', t: 'الرئيسية', f: function () { go('switchTab') || 0; try { switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
-      { k: 'map', ic: 'fa-map-location-dot', t: 'الخريطة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
-      { k: 'add', ic: 'fa-circle-plus', t: 'أضف إعلان', mid: true, f: function () { go('openClientSubmitModal'); } },
-      { k: 'news', ic: 'fa-bullhorn', t: 'الأخبار', f: function () { try { switchTab('news'); } catch (e) {} } },
-      { k: 'chat', ic: 'fa-comments', t: 'تواصل معنا', f: function () {
+      { ic: 'fa-house', t: 'الرئيسية', f: function () { try { switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
+      { ic: 'fa-location-dot', t: 'خريطة المدينة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
+      { ic: 'fa-pen-to-square', t: 'أضف عقارك', mid: true, f: function () { go('openClientSubmitModal'); } },
+      { ic: 'fa-tag', t: 'فرصة', f: function () { try { switchTab('opportunity'); } catch (e) {} } },
+      { ic: 'fa-whatsapp', t: 'تواصل معنا', brand: true, f: function () {
           var f = document.getElementById('sc-fab'); if (f) { f.click(); return; }
           window.open('https://wa.me/201112303616', '_blank', 'noopener');
         } }
     ];
     items.forEach(function (it) {
       var b = el('button', it.mid ? 'ds-mid' : ''); b.type = 'button';
-      b.innerHTML = '<i class="fa-solid ' + it.ic + '"></i><span>' + it.t + '</span>';
+      b.innerHTML = '<i class="' + (it.brand ? 'fa-brands' : 'fa-solid') + ' ' + it.ic + '"></i><span>' + it.t + '</span>';
       b.onclick = it.f; nav.appendChild(b);
     });
     document.body.appendChild(nav);
