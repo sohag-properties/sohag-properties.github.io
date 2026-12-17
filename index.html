@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="600";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="601";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -49,21 +49,24 @@
       z-index: 20;
       pointer-events: none;
     }
-    @keyframes tickerScroll {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
+    /* ٦٠١: الشريط بقى نسخة مكرّرة بتتحرك ببطء — النص ظاهر طول الوقت ومفيش فراغ */
+    @keyframes ntkMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
     .news-ticker-track {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 60px;
       white-space: nowrap;
-      line-height: 1.9;            /* ٥٩٩: مساحة كافية للحروف العربية اللي لها نازل/طلع */
+      line-height: 1.9;
       padding-block: 3px;
-      animation: tickerScroll 70s linear infinite;
+      will-change: transform;
     }
-    .news-ticker-wrap { min-height: 30px; }
-    .news-ticker-wrap:hover .news-ticker-track {
-      animation-play-state: paused;
-    }
+    .news-ticker-track.seamless { animation: ntkMove 90s linear infinite; }
+    .news-ticker-track.static { animation: none; }
+    .news-ticker-wrap { min-height: 34px; }
+    .news-ticker-wrap:hover .news-ticker-track { animation-play-state: paused; }
     .ticker-sticky { position: sticky; top: 0; z-index: 40; }
     @keyframes oppBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     .opp-blink { animation: oppBlink 1.1s ease-in-out infinite; }
@@ -692,6 +695,35 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       </button>
     </div>
   </div>
+
+<script>/* 601: الشريط — نسختين من النص ورا بعض بحركة بطيئة، والنص ظاهر طول الوقت */
+(function () {
+  function build() {
+    try {
+      var tr = document.getElementById('liveNewsTickerText');
+      if (!tr) return;
+      var wrap = tr.parentElement;
+      var first = tr.querySelector('.ntk');
+      var txt = (first ? first.textContent : tr.textContent || '').trim();
+      if (!txt) return;
+      if (first && first.textContent === txt) return;
+      var safe = txt.replace(/</g, '&lt;');
+      tr.innerHTML = '<span class="ntk">' + safe + '</span><span class="ntk">' + safe + '</span>';
+      requestAnimationFrame(function () {
+        var one = tr.querySelector('.ntk');
+        var w1 = one ? one.getBoundingClientRect().width : 0;
+        var ww = wrap.getBoundingClientRect().width;
+        var scroll = w1 > ww - 8;
+        tr.classList.toggle('seamless', scroll);
+        tr.classList.toggle('static', !scroll);
+        if (scroll) tr.style.animationDuration = Math.max(45, Math.round(w1 / 22)) + 's';
+      });
+    } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', build);
+  setTimeout(build, 1500);
+  setInterval(build, 4000);
+})();</script>
 
 
   <!-- ==================== 3. المحتوى الرئيسي ==================== -->
@@ -7390,7 +7422,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=454"></script>
 
-<script src="updategate.js?v=422"></script>
+<script src="updategate.js?v=423"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
