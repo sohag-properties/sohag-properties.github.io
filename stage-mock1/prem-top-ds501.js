@@ -7,29 +7,24 @@
       var sec = document.querySelector('nav button[onclick="toggleFlexibleMenuDrawer()"]');
       if (!prem || !sec) return false;
       /* 526: بلاطة الذهبية تنزل جنب «الأقسام والبحث» في نفس الصف */
-      var wrap = document.getElementById('dsSecRow');
-      if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.id = 'dsSecRow';
-        sec.parentElement.insertBefore(wrap, sec);
+      /* 537: بلاطة الذهبية في صف كامل لوحدها فوق «الأقسام والبحث» */
+      var secRow = document.getElementById('dsSecRow');
+      if (!secRow) {
+        secRow = document.createElement('div');
+        secRow.id = 'dsSecRow';
+        sec.parentElement.insertBefore(secRow, sec);
       }
-      if (sec.parentElement !== wrap) wrap.appendChild(sec);
-      if (prem.parentElement !== wrap) wrap.appendChild(prem);
-      /* 535: نفس مقاس بلاطات الأقسام بالظبط */
-      var tile = document.querySelector('#hdrTrio > *');
-      var tw = 117, th = 54;
-      if (tile) {
-        var tr = tile.getBoundingClientRect();
-        if (tr.width > 60 && tr.height > 30) { tw = Math.round(tr.width); th = Math.round(tr.height); }
+      if (sec.parentElement !== secRow) secRow.appendChild(sec);
+      var gold = document.getElementById('dsGoldRow');
+      if (!gold) {
+        gold = document.createElement('div');
+        gold.id = 'dsGoldRow';
+        secRow.parentElement.insertBefore(gold, secRow);
       }
-      prem.style.setProperty('width', tw + 'px', 'important');
-      prem.style.setProperty('min-width', tw + 'px', 'important');
-      prem.style.setProperty('max-width', tw + 'px', 'important');
-      prem.style.setProperty('height', th + 'px', 'important');
-      prem.style.setProperty('min-height', th + 'px', 'important');
+      if (prem.parentElement !== gold) gold.appendChild(prem);
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex', '0 0 ' + tw + 'px', 'important');
+      prem.style.setProperty('flex', '1 1 auto', 'important');
       prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');

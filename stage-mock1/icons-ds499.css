@@ -574,3 +574,11 @@ html.icons-b #premBtn > span:not([style]){ font-size:12px !important; }
   html.icons-b #premBtn{ animation:none !important; }
   .hb-card.ds-card-anim{ opacity:1 !important; transform:none !important; transition:none !important; }
 }
+
+/* 537: الذهبية صف كامل لوحدها · الأقسام والبحث صف كامل تحتها */
+html.icons-b #dsGoldRow{ display:flex !important; width:100% !important; flex:0 0 100% !important; margin:0 0 8px !important; }
+html.icons-b #dsGoldRow > #premBtn{ width:100% !important; max-width:none !important; height:54px !important;
+  border-radius:16px !important; justify-content:center !important; gap:8px !important; font-size:12px !important; }
+html.icons-b #dsGoldRow > #premBtn > i{ font-size:16px !important; }
+html.icons-b #dsSecRow{ width:100% !important; flex:0 0 100% !important; margin:0 !important; }
+html.icons-b #dsSecRow > button[onclick="toggleFlexibleMenuDrawer()"]{ width:100% !important; flex:1 1 auto !important; height:44px !important; }
