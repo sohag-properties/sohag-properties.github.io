@@ -1,10 +1,10 @@
 --- /tmp/repo/stage-mock1/index.html	2026-12-17 05:38:29.577829200 +0200
-+++ /tmp/bundle/index.html	2026-12-17 05:52:09.237829200 +0200
++++ /tmp/bundle/index.html	2026-12-17 05:53:47.817829200 +0200
 @@ -3410,6 +3410,7 @@
      window.cloudGetToken = cloudToken;
      /* 581: الـwrapper كان بينادي نفسه (الاسم بيحل على window) — كان بيرمي الستاك من 575 */
      try { window.__cloudFlushImpl = cloudFlushAll; window.cloudFlushAll = function () { return window.__cloudFlushImpl(); }; } catch (e) {}
-+    try { window.__cloudPush = cloudPush; window.__cloudDirtyGet = cloudDirtyGet; window.__cloudLastError = function () { return cloudLastError; }; } catch (e) {}
++    try { window.__cloudPush = cloudPush; window.__cloudDirtyGet = cloudDirtyGet; window.__cloudLastError = function () { return cloudLastError; }; window.__cloudSyncKeys = CLOUD_SYNC_KEYS; } catch (e) {}
      try { window.cloudHasSession = cloudHasSession; } catch (e) {}
      function cloudCanWrite(key) { return cloudHasSession() || (!CLOUD_STRICT && (key !== 'abuelhamd_pending' || isAdminMode)); }
      function cloudHeaders(extra, tok) {
@@ -66,7 +66,7 @@
    <script src="prem-top-ds576.js?v=1"></script>
    <script src="msg-ds512.js?v=2"></script>
 -  <script src="guard-ds514.js?v=4"></script>
-+  <script src="guard-ds514.js?v=5"></script>
++  <script src="guard-ds514.js?v=6"></script>
    <script src="layout-ds517.js?v=2"></script>
    <script src="nav-ds518.js?v=7"></script>
    <script src="pal-ds528.js?v=1"></script>
