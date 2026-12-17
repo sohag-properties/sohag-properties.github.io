@@ -34,6 +34,8 @@
       prem.style.setProperty('margin', '0', 'important');
       prem.style.setProperty('padding', '0 4px', 'important');
       prem.style.setProperty('overflow', 'visible', 'important');
+      var lbl = prem.querySelector('span:not([style])');
+      if (lbl && lbl.textContent.trim() !== 'القسم الذهبي') lbl.textContent = 'القسم الذهبي';
       var ic = prem.querySelector('i');
       if (ic) { ic.style.setProperty('font-size', '16px', 'important'); ic.style.setProperty('font-family', "'Font Awesome 6 Free','Font Awesome 5 Free'", 'important'); }
       return true;
