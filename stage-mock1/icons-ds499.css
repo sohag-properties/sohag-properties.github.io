@@ -1,0 +1,113 @@
+/* ============================================================
+   تنظيم أيقونات الهيدر — ستيدج فقط (499)
+   نسختين للمقارنة: ?icons=a (تجميع بهرمي) · ?icons=b (شبكة منتظمة)
+   ألوان وهوية التطبيق زي ما هي — هندسة بس. مفيش عنصر جديد ولا وظيفة اتغيرت،
+   وأزرار الإدارة المخفية بتفضل مخفية (مفيش أي قاعدة بتلمسها).
+   ============================================================ */
+
+/* ===== المشترك: صف البحث بعرض كامل ===== */
+html.icons-a nav button[onclick="toggleFlexibleMenuDrawer()"],
+html.icons-b nav button[onclick="toggleFlexibleMenuDrawer()"]{
+  width:100% !important; max-width:none !important; min-width:0 !important; height:46px !important;
+  flex-direction:row !important; justify-content:center !important; gap:8px !important;
+  font-size:13px !important; font-weight:900 !important; border-radius:14px !important; padding:0 12px !important; }
+html.icons-a nav > div, html.icons-b nav > div{ display:block !important; }
+html.icons-a nav #flexMenuChevron, html.icons-b nav #flexMenuChevron{ display:inline-block !important; }
+
+/* ===== المشترك: أيقونات تحت بمقاس واحد على نفس الخط ===== */
+html.icons-a #sc-fab, html.icons-b #sc-fab,
+html.icons-a #nightDayFab, html.icons-b #nightDayFab{
+  width:48px !important; height:48px !important; bottom:8px !important; border-width:2px !important;
+  border-radius:9999px !important; }
+html.icons-a #sc-fab, html.icons-b #sc-fab{ left:14px !important; }
+html.icons-a #nightDayFab, html.icons-b #nightDayFab{ right:14px !important; }
+html.icons-a #sc-fab i, html.icons-b #sc-fab i,
+html.icons-a #nightDayFab i, html.icons-b #nightDayFab i{ font-size:19px !important; }
+html.icons-a #bottomBar, html.icons-b #bottomBar{ height:64px !important; }
+
+/* ============================================================
+   (أ) تجميع بهرمي: ٣ كبار · ٥ صغار بنفس المقاس · «أضف عقارك» صف كامل
+   ============================================================ */
+html.icons-a .ic-actions{ display:grid !important; grid-template-columns:repeat(5,1fr) !important; gap:6px !important; width:100% !important; }
+html.icons-a .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; order:0 !important; width:100% !important; }
+
+html.icons-a #hdrTrio{ display:grid !important; grid-template-columns:repeat(3,1fr) !important; gap:8px !important; width:100% !important; }
+html.icons-a #hdrTrio > #coBtn, html.icons-a #hdrTrio > #instTopBtn, html.icons-a #hdrTrio > #tab-opportunity{
+  width:auto !important; min-width:0 !important; max-width:none !important; height:62px !important; align-self:stretch !important;
+  border-radius:16px !important; display:inline-flex !important; flex-direction:column !important; align-items:center !important;
+  justify-content:center !important; gap:4px !important; font-size:13px !important; font-weight:900 !important;
+  padding:6px !important; white-space:normal !important; line-height:1.2 !important; text-align:center !important; overflow:hidden !important; }
+html.icons-a #hdrTrio > #coBtn i, html.icons-a #hdrTrio > #instTopBtn i, html.icons-a #hdrTrio > #tab-opportunity i{
+  font-size:17px !important; margin:0 !important; }
+
+html.icons-a .ic-actions > #hdrSohagBtn, html.icons-a .ic-actions > #hdrGateBtn,
+html.icons-a .ic-actions > #premBtn, html.icons-a .ic-actions > div.relative,
+html.icons-a .ic-actions > button[onclick="openDemandAlertModal()"]{
+  width:auto !important; min-width:0 !important; max-width:none !important; height:58px !important; border-radius:14px !important;
+  display:inline-flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important;
+  gap:3px !important; font-size:11px !important; font-weight:900 !important; padding:4px 2px !important;
+  white-space:normal !important; text-align:center !important; line-height:1.2 !important; overflow:hidden !important; }
+html.icons-a .ic-actions > #hdrSohagBtn i, html.icons-a .ic-actions > #hdrGateBtn i,
+html.icons-a .ic-actions > #premBtn i, html.icons-a .ic-actions > button[onclick="openDemandAlertModal()"] i{
+  font-size:16px !important; margin:0 !important; }
+html.icons-a .ic-actions > div.relative{ padding:0 !important; }
+html.icons-a .ic-actions > div.relative > button{
+  width:100% !important; height:100% !important; border-radius:14px !important; display:inline-flex !important;
+  flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important;
+  font-size:11px !important; padding:4px 2px !important; overflow:hidden !important; }
+html.icons-a .ic-actions > div.relative > button i{ font-size:16px !important; }
+
+html.icons-a .ic-actions > #hdrGateBtn{ order:1 !important; }
+html.icons-a .ic-actions > #hdrSohagBtn{ order:2 !important; }
+html.icons-a .ic-actions > #premBtn{ order:3 !important; }
+html.icons-a .ic-actions > div.relative{ order:4 !important; }
+html.icons-a .ic-actions > button[onclick="openDemandAlertModal()"]{ order:5 !important; }
+html.icons-a .ic-actions > button[onclick="openClientSubmitModal()"]{
+  order:9 !important; grid-column:1 / -1 !important; width:auto !important; max-width:none !important;
+  height:48px !important; border-radius:14px !important; flex-direction:row !important; gap:8px !important;
+  font-size:13px !important; font-weight:900 !important; padding:0 12px !important; }
+html.icons-a .ic-actions > button[onclick="openClientSubmitModal()"] i{ font-size:16px !important; }
+
+/* ============================================================
+   (ب) شبكة منتظمة: ٣ أعمدة بمقاسات متساوية (٣ فوق + ٦ على شبكة ٣×٢)
+   ============================================================ */
+html.icons-b .ic-actions{ display:grid !important; grid-template-columns:repeat(3,1fr) !important; gap:8px !important; width:100% !important; }
+html.icons-b .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; order:0 !important; width:100% !important; }
+
+html.icons-b #hdrTrio{ display:grid !important; grid-template-columns:repeat(3,1fr) !important; gap:8px !important; width:100% !important; }
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity{
+  width:auto !important; min-width:0 !important; max-width:none !important; height:58px !important; align-self:stretch !important;
+  border-radius:14px !important; display:inline-flex !important; flex-direction:column !important; align-items:center !important;
+  justify-content:center !important; gap:4px !important; font-size:12px !important; font-weight:900 !important;
+  padding:5px !important; white-space:normal !important; line-height:1.2 !important; text-align:center !important; overflow:hidden !important; }
+html.icons-b #hdrTrio > #coBtn i, html.icons-b #hdrTrio > #instTopBtn i, html.icons-b #hdrTrio > #tab-opportunity i{
+  font-size:17px !important; margin:0 !important; }
+
+html.icons-b .ic-actions > #hdrSohagBtn, html.icons-b .ic-actions > #hdrGateBtn,
+html.icons-b .ic-actions > #premBtn, html.icons-b .ic-actions > div.relative,
+html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"],
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{
+  width:auto !important; min-width:0 !important; max-width:none !important; height:58px !important; border-radius:14px !important;
+  display:inline-flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important;
+  gap:4px !important; font-size:12px !important; font-weight:900 !important; padding:5px !important;
+  white-space:normal !important; text-align:center !important; line-height:1.2 !important; overflow:hidden !important; }
+html.icons-b .ic-actions > #hdrSohagBtn i, html.icons-b .ic-actions > #hdrGateBtn i,
+html.icons-b .ic-actions > #premBtn i, html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"] i,
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"] i{ font-size:17px !important; margin:0 !important; }
+html.icons-b .ic-actions > div.relative{ padding:0 !important; }
+html.icons-b .ic-actions > div.relative > button{
+  width:100% !important; height:100% !important; border-radius:14px !important; display:inline-flex !important;
+  flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:4px !important;
+  font-size:12px !important; padding:5px !important; overflow:hidden !important; }
+html.icons-b .ic-actions > div.relative > button i{ font-size:17px !important; }
+
+/* ============================================================
+   الألوان (تحديد المالك ٢:٣٦ص): أسود + فحمي يدخلوا البالِت
+   أسود #0A0D0C = الهيدر/المنطقة العلوية · فحمي #1F1F1F = لوحة الأيقونات
+   كحلي #0b1626 = الكروت زي ما هي · الذهبي زي ما هو
+   ============================================================ */
+html.icons-a header, html.icons-b header{ background:#0A0D0C !important; border-bottom-color:#D4AF37 !important; }
+html.icons-a .ic-actions, html.icons-b .ic-actions{
+  background:#1F1F1F !important; border:1px solid #343434 !important; border-radius:18px !important;
+  padding:8px !important; box-sizing:border-box !important; }
+html.icons-a nav, html.icons-b nav{ background:#0A0D0C !important; border-top:1px solid #343434 !important; }
