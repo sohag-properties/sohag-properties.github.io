@@ -838,3 +838,8 @@ html.icons-b header #nightDayFab i{ font-size:16px !important; }
 html.icons-b #dsBack{ display:inline-flex !important; width:36px !important; min-width:36px !important; max-width:36px !important;
   height:36px !important; flex:0 0 36px !important; align-items:center !important; justify-content:center !important; }
 html.icons-b.ds-gate-back #dsBack{ display:none !important; }
+
+/* 567: صف البلاطات يمتد على عرض الحاوية · زرار الرجوع ظاهر في الهيدر */
+html.icons-b .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; width:100% !important; }
+html.icons-b .ic-actions > #hdrTrio > *{ height:54px !important; }
+html.icons-b header #dsBack{ display:inline-flex !important; order:-1 !important; }
