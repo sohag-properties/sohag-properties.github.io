@@ -774,7 +774,11 @@
       if (Notification.permission !== 'granted') return;
       navigator.serviceWorker.ready.then(function (reg) {
         return reg.pushManager.getSubscription().then(function (sub) {
-          if (!sub) return;
+          /* ٦١١: إذن مفتوح ومفيش اشتراك أصلاً (مسح كاش / تصفير) → يشترك صامت من غير سؤال */
+          if (!sub) {
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) })
+              .then(function (ns) { return pushSave(ns).then(function () { try { pushSet_('on'); } catch (e) {} }); });
+          }
           if (sameKey(sub.options && sub.options.applicationServerKey)) return;
           var oldEp = String(sub.endpoint || '');
           return sub.unsubscribe().then(function () {
