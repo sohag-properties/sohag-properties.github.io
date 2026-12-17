@@ -6,7 +6,7 @@
   var navH = 62, fab = null, panel = null, restore = null, hidden = false;
 
   function bottomNav() {
-    var cands = ['.bottom-nav', '#bottomNav', 'nav.bottom', 'body > nav'];
+    var cands = ['#dsBottomNav', '#bottomBar', '#bottomNav', '.bottom-nav', 'nav.bottom'];
     for (var i = 0; i < cands.length; i++) { var e = document.querySelector(cands[i]); if (e) { var r = e.getBoundingClientRect(); if (r.height > 20 && r.y > window.innerHeight * 0.6) return e; } }
     /* آخر عنصر ثابت تحت */
     var best = null;
@@ -47,7 +47,8 @@
     var hdr = document.querySelector('header');
     var hb = hdr ? hdr.getBoundingClientRect().bottom : 0;
     var topLimit = Math.max(0, hb) + 8;
-    var avail = window.innerHeight - (navH + 12) - topLimit - 8;
+    var navTop = window.innerHeight - (navH + 12);
+    var avail = navTop - topLimit;
     if (avail < 260) avail = Math.max(220, window.innerHeight - (navH + 12) - 16); /* شاشة قصيرة: الأولوية إن الشريط يفضل ظاهر */
     avail = Math.round(avail);
     panel.style.setProperty('height', avail + 'px', 'important');
