@@ -22,7 +22,8 @@
         var list = sec.querySelector('#newsList, .news-list, #newsGrid') || sec;
         var empty = sec.querySelector('.ds-news-empty');
         var items = sec.querySelectorAll('[data-news-id], .news-card, .news-item');
-        if (!empty && items.length === 0) {
+        if (items.length > 0) { if (empty) empty.remove(); }
+        else if (!empty) {
           var d = document.createElement('div');
           d.className = 'ds-news-empty';
           d.style.cssText = 'padding:28px 16px;text-align:center;color:#94a3b8;font-weight:800;font-size:13px';
