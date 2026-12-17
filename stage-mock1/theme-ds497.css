@@ -47,3 +47,8 @@ html.ds-red input, html.ds-red select, html.ds-red textarea {
 /* شريط التابات: الحاوية نفسها */
 html.ds-red div:has(> .tab-btn), html.ds-red nav:has(> .tab-btn) { background:#3F0D0D !important; border-color:#3F0D0D !important; }
 html.ds-red header div:has(> .tab-btn) { background:#3F0D0D !important; }
+
+/* الكروت الكبيرة في البنر (بتاخد لونها من ID في ستايل الصفحة) */
+html.ds-red #instTopBtn, html.ds-red #coBtn {
+  background:#3F0D0D !important; border-color:rgba(245,230,200,.45) !important; color:#F5E6C8 !important; }
+html.ds-red #instTopBtn *, html.ds-red #coBtn * { color:#F5E6C8 !important; }
