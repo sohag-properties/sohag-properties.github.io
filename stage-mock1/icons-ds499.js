@@ -10,6 +10,12 @@
       if (trio) trio.classList.add('ic-trio');
       var add = document.querySelector('header button[onclick="openClientSubmitModal()"]');
       if (add && add.parentElement) add.parentElement.classList.add('ic-actions');
+      /* زرار الألوان: أيقونة أوضح ونص سطر واحد «الألوان» */
+      var pal = document.querySelector('header button[onclick="toggleThemePaletteDropdown()"]');
+      if (pal) {
+        var sp = pal.querySelector('span'); if (sp) sp.textContent = 'الألوان';
+        var ic = pal.querySelector('i'); if (ic) ic.className = 'fa-solid fa-droplet';
+      }
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();

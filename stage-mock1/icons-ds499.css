@@ -259,3 +259,8 @@ html.icons-b #bottomBar{ height:62px !important; }
 @media (prefers-reduced-motion: reduce){
   html.icons-b #hdrTrio > *, html.icons-b .ic-actions > *, html.icons-b #propertiesGrid > *{ animation:none !important; }
 }
+
+/* زر الألوان: نص سطر واحد وأيقونة أوضح */
+html.icons-b .ic-actions > div.relative > button{ white-space:nowrap !important; font-size:12px !important; }
+html.icons-b .ic-actions > div.relative > button span{ font-size:12px !important; white-space:nowrap !important; }
+html.icons-b .ic-actions > div.relative > button i{ font-size:14px !important; }
