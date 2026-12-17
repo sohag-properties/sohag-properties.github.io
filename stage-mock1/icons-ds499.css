@@ -441,3 +441,6 @@ html.icons-b .ic-actions{ gap:6px !important; }
 html.icons-b #hdrTrio{ margin-bottom:0 !important; }
 html.icons-b #dsAuthRow{ margin-top:0 !important; }
 html.icons-b header .max-w-7xl{ row-gap:6px !important; }
+
+/* 522: زر الرجوع تحت على الشمال فوق الشريط السفلي — بعيد عن شريط التحميل وعن بلاطة الذهبية */
+#dsBack{ top:auto !important; bottom:74px !important; left:10px !important; }
