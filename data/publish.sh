@@ -57,6 +57,25 @@ print('↑ stage build → %s' % n)
 PYBUILD
 fi
 
+# ٥٩٦: رقم بناء اللايف بيتزوّد في نفس الكوميت لو index.html الجذر اتغيّر (عشان الرقم ما يبقاش متأخر عن النشر)
+ROOT_IDX_CHANGED=$(git status --porcelain | awk '{print $2}' | grep -x 'index.html' || true)
+if [ -n "$ROOT_IDX_CHANGED" ]; then
+  python3 - <<'PYROOT'
+import io, re
+b = io.open('build.txt', encoding='utf-8').read().strip()
+try:
+    n = int(b) + 1
+except Exception:
+    n = b
+io.open('build.txt', 'w', encoding='utf-8').write(str(n) + '\n')
+h = io.open('index.html', encoding='utf-8').read()
+h2 = re.sub(r'var SOHAG_BUILD="[0-9]+"', 'var SOHAG_BUILD="%s"' % n, h, count=1)
+if h2 != h:
+    io.open('index.html', 'w', encoding='utf-8').write(h2)
+print('↑ live build → %s' % n)
+PYROOT
+fi
+
 echo "=== ١) فحص الصياغة ==="
 bash data/check-js.sh
 echo "=== ٢) فحص الأقفال ==="
