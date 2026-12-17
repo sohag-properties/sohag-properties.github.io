@@ -605,7 +605,7 @@
   };
   /* ================= إشعارات Web Push (VAPID) ================= */
   /* المفتاح العام بس اللي في الكود. المفتاح الخاص برة الريبو. */
-  var VAPID_PUB = 'BH6EyKCaIfcnnmdFUBVHH2Jd75eNIkhyLFlRH1iTUHvWc8ff55K63zHgvMo_RPQyA3g7VJXHb4Ck3TuVNqLGs40';
+  var VAPID_PUB = 'BEl01ufJ98Ed7sDOTh9H_rXA7bVZhIoPnEEEVccKuNmh0OaRi3inUGhcxrWZYOfg2HsoN7Z5mr5kvLzi2yDrIFE';
   function pushState_() { try { return localStorage.getItem('sohag_push') || ''; } catch (_) { return ''; } }
   function pushSet_(v) { try { localStorage.setItem('sohag_push', v); } catch (_) {} }
   function b64u(s) {
