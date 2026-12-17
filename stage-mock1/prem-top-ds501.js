@@ -7,9 +7,14 @@
       var sec = document.querySelector('nav button[onclick="toggleFlexibleMenuDrawer()"]');
       if (!prem || !sec) return false;
       /* 526: بلاطة الذهبية تنزل جنب «الأقسام والبحث» في نفس الصف */
-      if (prem.parentElement !== sec.parentElement || prem.previousElementSibling !== sec) {
-        sec.parentElement.insertBefore(prem, sec.nextSibling);
+      var wrap = document.getElementById('dsSecRow');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'dsSecRow';
+        sec.parentElement.insertBefore(wrap, sec);
       }
+      if (sec.parentElement !== wrap) wrap.appendChild(sec);
+      if (prem.parentElement !== wrap) wrap.appendChild(prem);
       prem.style.setProperty('width', '58px', 'important');
       prem.style.setProperty('min-width', '58px', 'important');
       prem.style.setProperty('max-width', '58px', 'important');

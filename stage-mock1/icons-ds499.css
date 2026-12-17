@@ -474,3 +474,11 @@ html.icons-b #dsBack i{ font-size:14px !important; color:#E6C36A !important; }
 html.icons-b #hdrTrio > #coBtn i, html.icons-b #hdrTrio > #tab-opportunity i, html.icons-b #hdrTrio > #instTopBtn i{
   font-size:12px !important; margin-inline-end:3px !important; }
 html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #tab-opportunity, html.icons-b #hdrTrio > #instTopBtn{ font-size:12px !important; }
+
+/* 527: صف «الأقسام والبحث» + بلاطة الذهبية جنبها · أيقونات الأقسام أصغر (نفس مقاس البلاطة) */
+html.icons-b #dsSecRow{ display:flex !important; align-items:center !important; gap:8px !important; width:100% !important; flex:0 0 100% !important; }
+html.icons-b #dsSecRow > button[onclick="toggleFlexibleMenuDrawer()"]{ flex:1 1 auto !important; width:auto !important;
+  min-width:0 !important; justify-content:center !important; height:36px !important; }
+html.icons-b #hdrTrio > * i, html.icons-b #hdrTrio > * .fa-solid{ font-size:12px !important; line-height:1 !important; }
+html.icons-b #hdrTrio > * svg{ width:14px !important; height:14px !important; }
+html.icons-b #hdrTrio > * img{ width:15px !important; height:15px !important; object-fit:contain !important; }
