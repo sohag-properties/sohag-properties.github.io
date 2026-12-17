@@ -895,3 +895,25 @@ html.icons-b #dsGoldRow > #premBtn > span.gold-new-dot{ display:block !important
 /* 574: صف الأيقونات تحت العنوان وفوق أزرار التسجيل · من غير نصوص جوه الأيقونات */
 html.icons-b #dsIconRow button span, html.icons-b #dsIconRow div.relative > button span{ display:none !important; }
 html.icons-b #dsIconRow{ margin:8px 0 6px !important; justify-content:flex-start !important; }
+
+/* 576: صف الهيدر أربع خلايا متساوية بعرض المحتوى (366 عند 390) زي اللايف — 54px، حد ذهبي، أيقونة 16px في النص */
+html.icons-b #dsIconRow{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:8px !important; width:100% !important; flex:0 0 100% !important; align-items:stretch !important;
+  justify-content:stretch !important; margin:8px 0 6px !important; }
+html.icons-b #dsIconRow > .dsCell{ width:auto !important; min-width:0 !important; max-width:none !important;
+  height:54px !important; flex:none !important; border:1px solid rgba(212,175,55,.55) !important;
+  border-radius:12px !important; background:rgba(255,255,255,.02) !important; display:flex !important;
+  align-items:center !important; justify-content:center !important; overflow:hidden !important; }
+html.icons-b #dsIconRow > .dsCell > *, html.icons-b #dsIconRow > .dsCell > div.relative,
+html.icons-b #dsIconRow > .dsCell > div.relative > button{ width:100% !important; min-width:0 !important;
+  max-width:none !important; height:100% !important; flex:none !important; border:0 !important;
+  background:transparent !important; box-shadow:none !important; display:flex !important;
+  align-items:center !important; justify-content:center !important; border-radius:12px !important;
+  padding:0 !important; margin:0 !important; }
+html.icons-b #dsIconRow > .dsCell > #nightDayFab{ width:34px !important; min-width:34px !important;
+  max-width:34px !important; height:34px !important; margin:auto !important; border-radius:9999px !important;
+  border:1px solid rgba(212,175,55,.55) !important; background:#0f1f35 !important; color:#E6C36A !important; }
+html.icons-b #dsIconRow > .dsCell > #dsBack{ width:100% !important; height:100% !important;
+  border:0 !important; background:transparent !important; display:flex !important; align-items:center !important;
+  justify-content:center !important; border-radius:12px !important; }
+html.icons-b #dsIconRow i{ font-size:16px !important; }
