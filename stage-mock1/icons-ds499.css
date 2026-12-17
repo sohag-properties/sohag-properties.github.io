@@ -425,3 +425,12 @@ html.icons-b #stageGate .sgCard .sgGo.off{ opacity:.55 !important; font-size:12p
   box-shadow:0 8px 20px -10px #000; }
 #dsBack:active{ transform:scale(.96); }
 #dsBack i{ font-size:13px; }
+
+/* 519: تظبيطات القياس — نصوص ١٢px، حدود الأيقونات، تباين أزرار المشاركة */
+#dsBottomNav{ height:64px !important; }
+#dsBottomNav span{ font-size:12px !important; line-height:1.15 !important; }
+#dsBottomNav i{ font-size:17px !important; }
+html.icons-b #dsSideIcons > * i{ font-size:16px !important; }
+html.icons-b #dsSideIcons > div.relative > button{ border:1px solid #D4AF37 !important; background:#0f1f35 !important; border-radius:12px !important; }
+html.icons-b .hb-sh a, html.icons-b .hb-sh button{ background:#047857 !important; color:#fff !important; font-size:12px !important; font-weight:900 !important; }
+html.icons-b .hb-sh a[href*="facebook"], html.icons-b .hb-sh button[onclick*="Facebook"]{ background:#1d4ed8 !important; }

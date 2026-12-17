@@ -48,6 +48,20 @@
       try { history.pushState({ dsNav: 1 }, ''); } catch (e) {}
     });
   } catch (e) {}
+
+  /* 519: أرقام عربية-هندية موحّدة في عدّاد العرض */
+  function arDigits() {
+    try {
+      var c = document.getElementById('resultsCounter');
+      if (c) {
+        var t = c.textContent;
+        var ar = t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+        if (ar !== t) c.textContent = ar;
+      }
+    } catch (e) {}
+  }
+  setTimeout(arDigits, 2000); setTimeout(arDigits, 5000);
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
   window.addEventListener('load', sync);
   setTimeout(sync, 1200); setTimeout(sync, 3000); setTimeout(sync, 6000);
