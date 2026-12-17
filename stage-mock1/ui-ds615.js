@@ -104,7 +104,22 @@
       }
       var host = (ref && ref.parentElement) ? ref.parentElement : (d.querySelector('.max-w-7xl') || d);
       b.className = 'bg-emerald-600/20 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 border border-emerald-400/50 px-3 py-2.5 rounded-xl flex items-center gap-1.5 font-black text-xs justify-center';
-      host.insertBefore(b, host.firstChild);
+      /* ٦٧٣: آخر حاجة في الدرج خالص + رقم التليفون جنبه وقابل للدوس */
+      var wrap = document.getElementById('dsContactWrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'dsContactWrap';
+        wrap.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-top:8px';
+        var tel = document.createElement('a');
+        tel.href = 'tel:01112303616';
+        tel.textContent = '01112303616';
+        tel.setAttribute('dir', 'ltr');
+        tel.style.cssText = 'display:block;text-align:center;color:#E6C36A;font:900 13px Cairo,sans-serif;letter-spacing:.5px;text-decoration:none;white-space:nowrap;direction:ltr';
+        wrap.appendChild(b);
+        wrap.appendChild(tel);
+      }
+      var drawerInner = d.querySelector('.max-w-7xl') || d;
+      drawerInner.appendChild(wrap);
     } catch (e) {}
   }
   /* الدرج بيتبني عند الفتح — فبنضيف المدخل بعد كل فتحة */
