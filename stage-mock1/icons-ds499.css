@@ -114,7 +114,7 @@ html.icons-b .ic-actions > #premBtn{ order:3 !important; }
 html.icons-b .ic-actions > div.relative{ order:4 !important; }
 html.icons-b .ic-actions > button[onclick="openDemandAlertModal()"]{ order:5 !important; }
 html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{
-  order:9 !important; grid-column:1 / -1 !important; width:auto !important; max-width:none !important; }
+  order:9 !important; width:100% !important; max-width:none !important; }
 
 /* ===== «فرصة»: لون مميز (أحمر) + نبض هادي ٢.٦ ثانية — CSS بس ===== */
 @keyframes dsOppPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
