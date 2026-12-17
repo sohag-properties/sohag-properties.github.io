@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="585";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="586";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3548,7 +3548,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     window.__cloudRetry = function () { try { cloudFlushAll(); } catch (e) { } };
     /* 584: البانر ده أداة إدارة — ممنوع يظهر لزائر. الزائر مش بيعرف يرفع للسحابة أصلاً،
        فالبانر كان بيفضل ظاهر للأبد ويقوله «فيه تعديلات محفوظة عندك» وده مش صحيح. */
-    function cloudBannerAllowed() { try { return document.documentElement.classList.contains('adm-on'); } catch (e) { return false; } }
+    /* 586: علامة إدارة دائمة في localStorage — adm-on مش دليل وقت initCloudSync (وضع الإدارة مش بيرجع بعد التحميل) */
+    function cloudAdminDevice() { try { return localStorage.getItem('abuelhamd_admin_device') === '1'; } catch (e) { return false; } }
+    function cloudBannerAllowed() { try { return document.documentElement.classList.contains('adm-on') || cloudAdminDevice(); } catch (e) { return false; } }
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
       const dirty = cloudDirtyGet();
@@ -3665,6 +3667,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
            طابور «مش مرفوع»: الطابور مالوش مخرج بدون جلسة، وكان بيطلّع بانر ورسالة إدارية للعميل. */
         if (!cloudBannerAllowed()) return Promise.resolve();
         const d = cloudDirtyGet(); if (d.indexOf(key) === -1) { d.push(key); cloudDirtySet(d); }
+        /* 586: البانر لازم يظهر فورًا للأدمن بلا جلسة — مش مستني دورة الـ15 ثانية ولا cloudFlushAll */
+        try { cloudLastError = 'مفيش تسجيل دخول للسحابة على الجهاز ده — سجل دخول من إعدادات الإدارة'; updateCloudSyncBanner(); } catch (_e586) {}
         if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast(' مش مسجل دخول السحابة — التعديل اتحفظ على جهازك بس وهيترفع أول ما تسجل دخول'); } catch (_) {} }
         return Promise.resolve();
       }
@@ -3738,13 +3742,20 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
            طريق يرفعه، والطابور كان بيمنع وصول بيانات السحابة الجديدة لجهازه. بنشيل المفتاح بس لو
            الختم المحلي مش أحدث من السحابة (يعني مفيش تعديل حقيقي محتمل يتضيع). */
         try {
+          /* 586: النضيف للزوار بس — مفيش علامة إدارة على الجهاز، والقيمة المحلية مطابقة للسحابة بايت ببايت */
           if (!cloudBannerAllowed() && !cloudHasSession()) {
             const _d = cloudDirtyGet();
             if (_d.length) {
+              /* 586: ممنوع نشيل مفتاح إلا لو القيمة المحلية مطابقة بايت ببايت لقيمة السحابة.
+                 أي اختلاف = ممكن يكون تعديل حقيقي → المفتاح يفضل والقيمة المحلية تكسب. */
               const _keep = _d.filter(function (k) {
-                const lm = Number(meta[k] || 0);
-                const cu = Date.parse((byKey[k] && byKey[k].updated_at) || '') || 0;
-                return lm > cu;
+                const localRaw = localStorage.getItem(k);
+                if (localRaw === null) return false;                 /* مفيش قيمة محلية → مفيش حاجة تتضيع */
+                if (!byKey[k]) return true;                          /* السحابة مفيهاش المفتاح → المحلي هو الوحيد */
+                let cloudRaw = null;
+                try { cloudRaw = JSON.stringify(byKey[k].value); } catch (_e0) { cloudRaw = null; }
+                if (cloudRaw === null) return true;
+                try { return JSON.stringify(JSON.parse(localRaw)) !== cloudRaw; } catch (_e1) { return localRaw !== cloudRaw; }
               });
               if (_keep.length !== _d.length) cloudDirtySet(_keep);
               if (!_keep.length) cloudLastError = '';
@@ -3785,6 +3796,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           setTimeout(function () { try { if (typeof applySectionVisibilityUI === 'function') applySectionVisibilityUI(); } catch (_) {} }, ms);
         });
         await cloudFlushAll();
+        /* 586: الأدمن لازم يشوف البانر بعد التحميل على طول لو فيه مفتاح مستني — مش مستني أول حفظ */
+        try { updateCloudSyncBanner(); } catch (_e586c) {}
         cloudConnected = true;
         setInterval(() => { cloudFlushAll().then(cloudPoll); }, 15000);
         window.addEventListener('online', () => { cloudFlushAll().then(cloudPoll); });
@@ -5851,6 +5864,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function handleAdminAccess() {
       if (isAdminMode) {
         logAdminAction('تسجيل خروج', 'خروج من لوحة الإدارة');
+        try { localStorage.removeItem('abuelhamd_admin_device'); } catch (_e586d) {}
         isAdminMode = false;
         currentAdminUser = null;
         applyViewModeUI();
@@ -5897,6 +5911,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const btn = document.getElementById('viewModeToggleBtn');
       const label = document.getElementById('viewModeLabel');
       document.documentElement.classList.toggle('adm-on', !!(isAdminMode && currentAdminUser));
+      /* 586: العلامة بتتكتب لحظة دخول الإدارة وبتتشال لحظة الخروج */
+      try { if (isAdminMode && currentAdminUser) localStorage.setItem('abuelhamd_admin_device', '1'); } catch (_e586b) {}
       if (isAdminMode && currentAdminUser) {
         if (label) label.textContent = `خروج الإدارة`;
         if (btn) btn.classList.remove('hidden');
