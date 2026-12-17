@@ -1,0 +1,54 @@
+/* 518: رجوع موحّد لكل قسم + شيل زر «سوهاج» العريض من الهيدر + زرار رجوع الجهاز مبيطلعوش من التطبيق */
+(function () {
+  'use strict';
+  function hideSohagTile() {
+    var t = document.getElementById('hdrSohagBtn');
+    if (t) t.style.setProperty('display', 'none', 'important');
+  }
+  function back() {
+    var modals = ['sohagModal', 'premModal', 'cityGate', 'premSubModal'];
+    for (var i = 0; i < modals.length; i++) {
+      var m = document.getElementById(modals[i]);
+      if (m && getComputedStyle(m).display !== 'none') {
+        try { m.style.display = 'none'; } catch (e) {}
+        m.classList.add('hidden');
+        return true;
+      }
+    }
+    var gate = document.getElementById('stageGate');
+    if (gate) {
+      gate.style.display = 'block';
+      if (typeof window.__stageGateShow === 'function') { try { window.__stageGateShow(); } catch (e) {} }
+      return true;
+    }
+    return false;
+  }
+  function mkBtn() {
+    if (document.getElementById('dsBack')) return;
+    var b = document.createElement('button');
+    b.id = 'dsBack';
+    b.type = 'button';
+    b.innerHTML = '<i class="fa-solid fa-arrow-right"></i><span>رجوع</span>';
+    b.onclick = function () { back(); };
+    document.body.appendChild(b);
+  }
+  function sync() {
+    hideSohagTile();
+    mkBtn();
+    var gate = document.getElementById('stageGate');
+    var inApp = gate ? (getComputedStyle(gate).display === 'none') : true;
+    var b = document.getElementById('dsBack');
+    if (b) b.style.display = inApp ? 'inline-flex' : 'none';
+  }
+  /* زرار رجوع الجهاز/إيماءة المتصفح */
+  try {
+    history.pushState({ dsNav: 1 }, '');
+    window.addEventListener('popstate', function () {
+      back();
+      try { history.pushState({ dsNav: 1 }, ''); } catch (e) {}
+    });
+  } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
+  window.addEventListener('load', sync);
+  setTimeout(sync, 1200); setTimeout(sync, 3000); setTimeout(sync, 6000);
+})();
