@@ -69,7 +69,10 @@
   try {
     /* ٥٩١: push مرة واحدة في الجلسة، وبعد كده replace — عشان reload مايزوّدش خطوة في زرار الرجوع */
     /* ٥٩٦: مرة واحدة بس — الـreload بيستعيد الحالة فمايتضافش تاني */
-    if (!(history.state && (history.state.dsNav || history.state.__trap))) history.pushState({ dsNav: 1 }, '');
+    if (!(history.state && (history.state.dsNav || history.state.__trap))) {
+      var _dsA = false; try { _dsA = sessionStorage.getItem('sh_trap') === '1'; } catch (e) {}
+      if (!_dsA) { history.pushState({ dsNav: 1 }, ''); try { sessionStorage.setItem('sh_trap', '1'); } catch (e) {} }
+    }
     window.addEventListener('popstate', function () {
       back();
       try { history.pushState({ dsNav: 1 }, ''); } catch (e) {}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="597";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="598";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6551,8 +6551,18 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
        النتيجة: h مايزيدش مع التحديث، والمصيدة موجودة مهما كان تاريخ التاب. */
     try {
       if (IS_APP) { history.replaceState({ navRoot: true }, ''); }
-      else if (!(history.state && (history.state.__trap || history.state.dsNav))) {
-        history.pushState({ __trap: 1 }, '', location.href);
+      else {
+        /* ٥٩٨: علامة احتياطية في sessionStorage — لو history.state ضاع مع الـreload لأي سبب
+           (طريقة reload مختلفة أو متصفح مختلف) مايحصلش push زيادة. العلامة بتتمسح مع قفل التاب. */
+        var _armed = false;
+        try { _armed = sessionStorage.getItem('sh_trap') === '1'; } catch (e) {}
+        var _st = history.state || {};
+        if (_st.__trap || _st.dsNav || _armed) {
+          history.replaceState({ __trap: 1 }, '', location.href);
+        } else {
+          history.pushState({ __trap: 1 }, '', location.href);
+          try { sessionStorage.setItem('sh_trap', '1'); } catch (e) {}
+        }
       }
     } catch (_) {}
   });
@@ -7377,7 +7387,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=454"></script>
 
-<script src="updategate.js?v=419"></script>
+<script src="updategate.js?v=420"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
@@ -8063,7 +8073,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="msg-ds512.js?v=2"></script>
   <script src="guard-ds514.js?v=7"></script>
   <script src="layout-ds517.js?v=2"></script>
-  <script src="nav-ds518.js?v=10"></script>
+  <script src="nav-ds518.js?v=11"></script>
   <script src="pal-ds528.js?v=1"></script>
   <script src="hdr-ds533.js?v=1"></script>
   <script src="cards-ds534.js?v=2"></script>
