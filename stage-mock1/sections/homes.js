@@ -87,4 +87,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', patchStored);
   else patchStored();
 })();
-/* probe2 */

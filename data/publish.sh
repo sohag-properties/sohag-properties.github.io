@@ -30,6 +30,24 @@ if changed:
 PYBUMP
 fi
 
+# ٥٩٢ب: رقم بناء الستيدج بيتزوّد تلقائيًا مع أي نشرة فيها ملفات ستيدج (build.txt + SOHAG_BUILD)
+if [ -n "$STAGE_JS" ]; then
+  python3 - <<'PYBUILD'
+import io, re
+b = io.open('stage-mock1/build.txt', encoding='utf-8').read().strip()
+try:
+    n = int(b) + 1
+except Exception:
+    n = b
+io.open('stage-mock1/build.txt', 'w', encoding='utf-8').write(str(n) + '\n')
+h = io.open('stage-mock1/index.html', encoding='utf-8').read()
+h2 = re.sub(r'var SOHAG_BUILD="[0-9]+"', 'var SOHAG_BUILD="%s"' % n, h, count=1)
+if h2 != h:
+    io.open('stage-mock1/index.html', 'w', encoding='utf-8').write(h2)
+print('↑ stage build → %s' % n)
+PYBUILD
+fi
+
 echo "=== ١) فحص الصياغة ==="
 bash data/check-js.sh
 echo "=== ٢) فحص الأقفال ==="
