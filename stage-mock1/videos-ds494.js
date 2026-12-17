@@ -214,9 +214,9 @@
         var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!m) return '';
         var mon = AR_MON[parseInt(m[2], 10) - 1] || '';
-        var day = String(parseInt(m[3], 10)).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
-        var yr = m[1].replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
-        return day + ' ' + mon + ' ' + yr;
+        var ar = function (n) { return String(n).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); };
+        /* ٦٧٥: تاريخ قصير يناسب الكارت الصغير: ٢٨‏/٥‏/٢٠٢٦ */
+        return ar(parseInt(m[3], 10)) + '/' + ar(parseInt(m[2], 10)) + '/' + ar(m[1]);
       } catch (e) { return ''; }
     }
     function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' + r : r); }
