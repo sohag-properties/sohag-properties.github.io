@@ -57,4 +57,17 @@
     if (b && !b.getAttribute('role')) { b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); }
   }
   aria(); setTimeout(aria, 1500); setTimeout(aria, 4000);
+  /* كارت «قريباً»: زراره يقول إنه لسه مش متاح بدل «دخول» */
+  function soonBtn() {
+    try {
+      var b = document.querySelector('#stageGate .sgCard.w .sgGo, #stageGate .sgGo.off');
+      if (b && b.textContent.trim() === 'دخول') {
+        b.textContent = 'لسه مش متاح';
+        b.style.opacity = '.55';
+        b.title = 'القسم هيفتح لما بياناته تجهز';
+      }
+    } catch (e) {}
+  }
+  soonBtn(); setTimeout(soonBtn, 1200); setTimeout(soonBtn, 3000);
+
 })();
