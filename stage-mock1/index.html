@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="583";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="584";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3549,10 +3549,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
     // بانر ثابت يفضل ظاهر طول ما فيه تعديلات ما اترفعتش — الفشل مستحيل يتفوت
     window.__cloudRetry = function () { try { cloudFlushAll(); } catch (e) { } };
+    /* 584: البانر ده أداة إدارة — ممنوع يظهر لزائر. الزائر مش بيعرف يرفع للسحابة أصلاً،
+       فالبانر كان بيفضل ظاهر للأبد ويقوله «فيه تعديلات محفوظة عندك» وده مش صحيح. */
+    function cloudBannerAllowed() { try { return document.documentElement.classList.contains('adm-on'); } catch (e) { return false; } }
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
       const dirty = cloudDirtyGet();
-      if (!dirty.length) { if (b) b.classList.add('hidden'); return; }
+      if (!dirty.length || !cloudBannerAllowed()) { if (b) b.classList.add('hidden'); return; }
       if (!b) {
         b = document.createElement('div');
         b.id = 'cloudSyncBanner';
@@ -3661,6 +3664,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function cloudPush(key, data) {
       if (CLOUD_SYNC_KEYS.indexOf(key) === -1) return Promise.resolve();
       if (!cloudCanWrite(key)) {
+        /* 584: زائر بلا جلسة — القيمة اتحفظت على جهازه خلاص في safeSaveStorage. ممنوع ندخّلها
+           طابور «مش مرفوع»: الطابور مالوش مخرج بدون جلسة، وكان بيطلّع بانر ورسالة إدارية للعميل. */
+        if (!cloudBannerAllowed()) return Promise.resolve();
         const d = cloudDirtyGet(); if (d.indexOf(key) === -1) { d.push(key); cloudDirtySet(d); }
         if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast(' مش مسجل دخول السحابة — التعديل اتحفظ على جهازك بس وهيترفع أول ما تسجل دخول'); } catch (_) {} }
         return Promise.resolve();
@@ -3731,6 +3737,23 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           }
         } catch (_) {}
         const meta = syncMetaGet();
+        /* 584: أجهزة الزوار اللي ورثت طابور «مش مرفوع» من نسخة قديمة (قبل الوضع الصارم) — الزائر مالوش
+           طريق يرفعه، والطابور كان بيمنع وصول بيانات السحابة الجديدة لجهازه. بنشيل المفتاح بس لو
+           الختم المحلي مش أحدث من السحابة (يعني مفيش تعديل حقيقي محتمل يتضيع). */
+        try {
+          if (!cloudBannerAllowed() && !cloudHasSession()) {
+            const _d = cloudDirtyGet();
+            if (_d.length) {
+              const _keep = _d.filter(function (k) {
+                const lm = Number(meta[k] || 0);
+                const cu = Date.parse((byKey[k] && byKey[k].updated_at) || '') || 0;
+                return lm > cu;
+              });
+              if (_keep.length !== _d.length) cloudDirtySet(_keep);
+              if (!_keep.length) cloudLastError = '';
+            }
+          }
+        } catch (_e584) {}
         const migrated = localStorage.getItem('abuelhamd_cloud_v2') === '1';
         const dirty = cloudDirtyGet();
         /* v465: الإعلانات الأول عشان الكروت ترسم بدري مش بعد ما نخلص باقي المفاتيح */
