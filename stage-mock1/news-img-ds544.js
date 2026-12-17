@@ -30,8 +30,8 @@
         document.getElementById('dsNvNext').onclick = function () { i = (i + 1) % list.length; paint(); };
       }
     }
+    document.body.appendChild(v);   /* ٦١٨: لازم يتضاف للصفحة قبل الرسم، وإلا getElementById بيرجع null */
     paint();
-    document.body.appendChild(v);
   }
 
   function build(card, list, title) {
