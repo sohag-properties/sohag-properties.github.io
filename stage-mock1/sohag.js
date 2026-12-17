@@ -711,7 +711,7 @@
       }
     } catch (e) {}
     return '<div style="' + C + ';padding:12px">' +
-      '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.6">عايز يوصلك أول ما ينزل إعلان جديد في القسم؟ فعّل الإشعارات.</div> + deniedHint' +
+      '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.6">عايز يوصلك أول ما ينزل إعلان جديد في القسم؟ فعّل الإشعارات.</div>' + deniedHint +
       '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 شغّل إشعارات سوهاج</button></div>';
   }
 
