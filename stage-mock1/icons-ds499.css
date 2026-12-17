@@ -867,3 +867,13 @@ html.icons-b #dsBack{ position:fixed !important; top:88px !important; left:12px 
   html.icons-b header #nightDayFab i, html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"] i,
   html.icons-b header button[onclick="openDemandAlertModal()"] i{ font-size:15px !important; }
 }
+
+/* 571: 320px — أيقونات 34px والرجوع مخفي فعلًا، مفيش تجاوز */
+@media (max-width:374px){
+  html.icons-b header #dsBack{ display:none !important; }
+  html.icons-b header #nightDayFab, html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"],
+  html.icons-b header button[onclick="openDemandAlertModal()"]{ width:34px !important; min-width:34px !important;
+    max-width:34px !important; height:34px !important; flex:0 0 34px !important; }
+  html.icons-b header .flex{ gap:4px !important; }
+  html.icons-b .ic-actions{ gap:4px !important; }
+}
