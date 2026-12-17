@@ -111,12 +111,12 @@
   "s": "رأي ومقترح: المدينة ظهير صحراوي وألوان العمارات بتدوب في لون الجبل، وبيطالب بهوية لونية تكسر ده زي سكن الشباب الأبيض وجاردن سيتي، مع الحفاظ على التشجير.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644766385649847573",
   "src": "https://sohag-properties.github.io/media/tiktok/video-7-7644766385649847573.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-7.jpg",
   "dur": 148,
   "views": 464,
   "sort": 1,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-7.jpg",
   "date": "2026-05-28"
  },
  {
@@ -124,12 +124,12 @@
   "s": "بيقول إن أسعار سوهاج الجديدة مبالغ فيها وإن المنافسة بقت بتزوّد السعر مش بتقلله، وبيطالب برقابة على الأسعار في الإسكان الاجتماعي والكومباوندات والمجاورات وشريط المطار والحي الأول والتالت.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644765268971146516",
   "src": "https://sohag-properties.github.io/media/tiktok/video-6-7644765268971146516.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-6.jpg",
   "dur": 76,
   "views": 508,
   "sort": 2,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-6.jpg",
   "date": "2026-05-28"
  },
  {
@@ -137,12 +137,12 @@
   "s": "شرح خمس حاجات يبص عليها المشتري قبل التعاقد: سابقة خبرة الشركة، التنفيذ الفعلي على الأرض ومواعيد التسليم، آراء العملاء اللي اشتروا فعلًا، موقع المشروع، وهل نشاطك التجاري مناسب للمحيط.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7636204728078159125",
   "src": "https://sohag-properties.github.io/media/tiktok/video-2-7636204728078159125.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-2.jpg",
   "dur": 176,
   "views": 553,
   "sort": 3,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-2.jpg",
   "date": "2026-05-05"
  },
  {
@@ -150,12 +150,12 @@
   "s": "فيديو من غير كلام، موسيقى بس، بيعرض عمارات وفلل الحي الثالث في سوهاج الجديدة من الشارع، وفيه رقمه على الشاشة.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7626939194895551765",
   "src": "https://sohag-properties.github.io/media/tiktok/video-5-7626939194895551765.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-5.jpg",
   "dur": 41,
   "views": 836,
   "sort": 4,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-5.jpg",
   "date": "2026-04-10"
  },
  {
@@ -163,12 +163,12 @@
   "s": "بيشرح إن الـ٥٠٠ ألف تجيب شقة إسكان اجتماعي في دور مرتفع، أو تبقى مقدم لشقة كومباوند أو محل تجاري، وبيمهد لفيديو اللي بعده عن المليون.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623418128525036821",
   "src": "https://sohag-properties.github.io/media/tiktok/video-1-7623418128525036821.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-1.jpg",
   "dur": 51,
   "views": 329,
   "sort": 5,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-1.jpg",
   "date": "2026-03-31"
  },
  {
@@ -176,12 +176,12 @@
   "s": "بيمشي جوه وحدة تحت الإنشاء ٢٧٦ متر دور أرضي: صالة كبيرة، مطبخ، أربع غرف، حمام ضيوف وحمام تاني وماستر، وبيوضح فيو الحديقة الخلفي.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623088126642162964",
   "src": "https://sohag-properties.github.io/media/tiktok/video-4-7623088126642162964.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-4.jpg",
   "dur": 75,
   "views": 286,
   "sort": 6,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-4.jpg",
   "date": "2026-03-30"
  },
  {
@@ -189,12 +189,12 @@
   "s": "شرح معايير اختيار الكومبوند: سابقة خبرة الشركة وتسليمها في المواعيد، خدمات حقيقية مش على الورق، الموقع والخدمات حواليه، إن الخدمات تبقى جوه السور، وقراءة بنود العقد.",
   "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7601668402146561301",
   "src": "https://sohag-properties.github.io/media/tiktok/video-3-7601668402146561301.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-new-3.jpg",
   "dur": 216,
   "views": 1167,
   "sort": 7,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg",
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-new-3.jpg",
   "date": "2026-02-01"
  }
 ];
