@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="614";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="617";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -661,7 +661,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
               <div class="lg:col-span-2 relative">
                 <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-slate-400 text-xs"></i>
-                <input type="text" id="searchInput" oninput="handleSearchFilter()" placeholder="ابحث بالمجاورة، الكمبوند، المول، المساحة أو الكود..." class="w-full pr-9 pl-3 py-2 bg-slate-900 text-white border border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:border-gold-500">
+                <input type="text" id="searchInput" autocomplete="off" spellcheck="false" oninput="handleSearchFilter()" placeholder="ابحث بالمجاورة، الكمبوند، المول، المساحة أو الكود..." class="w-full pr-9 pl-3 py-2 bg-slate-900 text-white border border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:border-gold-500">
               </div>
               <div>
                 <select id="filterSubcat" onchange="handleSearchFilter()" class="w-full px-3 py-2 bg-slate-900 text-white border border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:border-gold-500"><option value="">كل التصنيفات الفرعية</option></select>
@@ -835,6 +835,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       <div class="flex items-center justify-between">
         <h2 id="sectionHeading" class="text-base sm:text-lg font-black text-navy-900 flex items-center gap-2"><i class="fa-solid fa-layer-group text-gold-600"></i> <span>أحدث العروض العقارية</span></h2>
         <span id="resultsCounter" class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">...</span>
+      </div>
+      <div id="activeFilterBar" style="display:none" class="items-center justify-between gap-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-3 py-2 text-xs font-black">
+        <span id="activeFilterText" class="min-w-0 truncate"></span>
+        <button type="button" onclick="clearAllFilters()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl cursor-pointer">مسح الفلتر</button>
       </div>
       <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>
@@ -4296,6 +4300,16 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
     /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
     function stageCat(p){ /* 2026-12-06 طلب المالك: فصل «الوحدات التجارية والإدارية» عن «المولات التجارية» */ if(!p) return p; if(p.category==='malls' && ['محلات تجارية','مكاتب إدارية','عيادات طبية'].indexOf(String(p.subcategory||'').trim())>=0) return 'commercial'; if(p.category==='commercial') return 'commercial'; return p.category; }
+    window.clearAllFilters = function () {
+      try {
+        var s1 = document.getElementById('searchInput'); if (s1) s1.value = '';
+        var s2 = document.getElementById('filterSubcat'); if (s2) s2.value = '';
+        var s3 = document.getElementById('filterStatus'); if (s3) s3.value = '';
+        window.__compFilter = null;
+        try { if (window.appStateSave) window.appStateSave(); } catch (e) {}
+        if (typeof handleSearchFilter === 'function') handleSearchFilter();
+      } catch (e) {}
+    };
     function handleSearchFilter() {
       /* v402: توحيد الأرقام العربية/اللاتينية في البحث (٣٤ = 34) */
       const __dg = t => String(t == null ? '' : t).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776);
@@ -4303,6 +4317,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       const subFilter = document.getElementById('filterSubcat')?.value || '';
       const statusFilter = document.getElementById('filterStatus')?.value || '';
       const sortBy = document.getElementById('sortSelect')?.value || 'newest';
+      try { window.__updateFilterBar && window.__updateFilterBar(q, subFilter, statusFilter); } catch (e) {}
 
       let list = [...properties];
 
@@ -4351,7 +4366,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       if (list.length === 0) {
         grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center space-y-2">
           <i class="fa-solid fa-folder-open text-3xl text-slate-300"></i>
-          <div class="text-sm font-black text-slate-600">لا توجد عروض مطابقة لخيارات البحث الحالية</div>
+          <div class="text-sm font-black text-slate-600">${(q || subFilter || statusFilter || window.__compFilter) ? 'لا توجد عروض مطابقة للفلتر الحالي — اضغط «مسح الفلتر» فوق' : 'لا توجد عروض في القسم حاليًا'}</div>
         </div>`;
         return;
       }
@@ -7477,7 +7492,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=455"></script>
 
-<script src="updategate.js?v=436"></script>
+<script src="updategate.js?v=439"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
@@ -8169,7 +8184,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="cards-ds534.js?v=2"></script>
   <script src="home-ds536.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
-  <script src="appstate-ds575.js?v=1"></script>
+  <script src="appstate-ds575.js?v=2"></script>
   <script src="grid-ds578.js?v=3"></script>
   
   <script src="news-img-ds544.js?v=5"></script>
@@ -8177,6 +8192,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="locnews-ds556.js?v=1"></script>
   <script src="navlbl-ds567.js?v=1"></script>
   <script src="videos-ds494.js?v=1"></script>
+  <script src="ui-ds615.js?v=615"></script>
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
 <script src="reqerr-ds578.js?v=1"></script>
