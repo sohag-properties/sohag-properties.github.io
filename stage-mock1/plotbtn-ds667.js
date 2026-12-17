@@ -81,6 +81,30 @@
       window.__plotBtnHooked = true;
     } catch (e) {}
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject); else inject();
-  [600, 1500, 3000, 6000].forEach(function (t) { setTimeout(inject, t); });
+  /* نحقن الزرار في الكروت المرسومة فعلاً (الرسم بيحصل قبل السكربت ده) */
+  function injectDom() {
+    try {
+      var arts = document.querySelectorAll('#propertiesGrid article[data-pid]');
+      for (var i = 0; i < arts.length; i++) {
+        var a = arts[i];
+        if (a.querySelector('button[data-plotbtn]')) continue;
+        var pid = a.getAttribute('data-pid');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-plotbtn', '1');
+        btn.style.cssText = 'margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:10px;border:1px solid #c9a24a66;background:#0b1626;color:#E6C36A;font:900 11.5px Cairo,sans-serif;cursor:pointer';
+        btn.innerHTML = '<i class="fa-solid fa-location-dot"></i> لوكيشن القطعة';
+        btn.onclick = function (e) { e.stopPropagation(); window.showPlotLocation(this.getAttribute('data-pid')); };
+        btn.setAttribute('data-pid', pid);
+        a.appendChild(btn);
+      }
+    } catch (e) {}
+  }
+  function all() { inject(); injectDom(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+  [400, 900, 1800, 3000, 5000, 8000].forEach(function (t) { setTimeout(all, t); });
+  try {
+    var grid = document.getElementById('propertiesGrid');
+    if (grid && window.MutationObserver) new MutationObserver(function () { injectDom(); }).observe(grid, { childList: true, subtree: true });
+  } catch (e) {}
 })();
