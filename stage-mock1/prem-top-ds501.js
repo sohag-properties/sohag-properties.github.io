@@ -29,12 +29,21 @@
           trio.parentElement.insertBefore(gold, trio.nextSibling);
         }
         if (prem.parentElement !== gold) gold.appendChild(prem);
-        /* 548: شريط كامل زي «الأقسام والبحث» */
-        prem.style.setProperty('flex', '1 1 auto', 'important');
-        prem.style.setProperty('width', '100%', 'important');
-        prem.style.setProperty('max-width', 'none', 'important');
-        prem.style.setProperty('height', '46px', 'important');
-        prem.style.setProperty('border-radius', '16px', 'important');
+        /* 549: عرض الشريط بالبكسل من عرض صف البلاطات نفسه — نفس عرض «الأقسام والبحث» */
+        var tw2 = Math.round(trio.getBoundingClientRect().width);
+        if (tw2 > 100) {
+          gold.style.setProperty('width', tw2 + 'px', 'important');
+          gold.style.setProperty('display', 'flex', 'important');
+          gold.style.setProperty('justify-content', 'stretch', 'important');
+          gold.style.setProperty('margin', '6px 0 0', 'important');
+          prem.style.setProperty('flex', '1 1 auto', 'important');
+          prem.style.setProperty('width', tw2 + 'px', 'important');
+          prem.style.setProperty('max-width', tw2 + 'px', 'important');
+          prem.style.setProperty('height', '46px', 'important');
+          prem.style.setProperty('border-radius', '12px', 'important');
+        }
+      }
+      prem.style.setProperty('border-radius', '16px', 'important');
       }
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
