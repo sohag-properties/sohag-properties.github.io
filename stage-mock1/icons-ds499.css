@@ -395,3 +395,18 @@ html.icons-b #hdrTrio > *{ margin:0 !important; }
 html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #instTopBtn, html.icons-b #hdrTrio > #tab-opportunity{
   flex:0 0 calc((100% - 16px)/3) !important; width:calc((100% - 16px)/3) !important;
   max-width:calc((100% - 16px)/3) !important; }
+
+/* 512: رسائل — نجاح وخطأ شكلهم مختلف */
+#dsMsgHost{ position:fixed; left:12px; right:12px; bottom:78px; z-index:2147482000; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+.ds-msg{ display:flex; align-items:center; gap:8px; padding:10px 14px; border-radius:14px; font:900 12.5px Cairo,sans-serif;
+  box-shadow:0 10px 26px -12px #000; direction:rtl; transition:opacity .3s, transform .3s; }
+.ds-msg span{ flex:1; line-height:1.5; }
+.ds-msg.out{ opacity:0; transform:translateY(6px); }
+.ds-msg-success{ background:#0f3d2e; color:#d1fae5; border:1px solid #10b981; }
+.ds-msg-success i{ color:#34d399; font-size:16px; }
+.ds-msg-error{ background:#4a1010; color:#fee2e2; border:1px solid #ef4444; }
+.ds-msg-error i{ color:#f87171; font-size:16px; }
+.ds-msg-info{ background:#0b1626; color:#e2e8f0; border:1px solid #D4AF37; }
+.ds-msg-info i{ color:#E6C36A; font-size:16px; }
+/* كارت «قريباً» مايبقاش شكله زرار شغال */
+html.icons-b #stageGate .sgCard .sgGo.off{ opacity:.55 !important; font-size:12px !important; }
