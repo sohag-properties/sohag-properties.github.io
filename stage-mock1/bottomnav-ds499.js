@@ -45,7 +45,8 @@
       }
       m.classList.add('on');
     };
-    host.appendChild(b);
+    var grid = document.querySelector('.ic-actions');
+    (grid || host).appendChild(b);
   }
   function boot() { buildNav(); buildSignup(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
