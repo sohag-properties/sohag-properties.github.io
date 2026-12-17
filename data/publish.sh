@@ -57,6 +57,15 @@ if h2 != h:
 print('↑ stage build → %s' % n)
 # ٦١٣: build.json بتاع الستيدج يتزامن مع build.txt في نفس النشرة
 io.open('stage-mock1/build.json','w',encoding='utf-8').write('{"build": "%s"}' % n)
+# ٦١٥: updategate بتاع الستيدج يتزامن كمان — كان بيقفل الستيدج بشاشة «حدّث التطبيق» لأن رقمه قديم
+try:
+    ug = io.open('stage-mock1/updategate.js', encoding='utf-8').read()
+    ug2 = re.sub(r"var BUILD = '[^']*'", "var BUILD = '%s'" % n, ug, count=1)
+    if ug2 != ug:
+        io.open('stage-mock1/updategate.js','w',encoding='utf-8').write(ug2)
+        print('↑ stage updategate BUILD → %s' % n)
+except Exception as e:
+    print('• updategate stage sync skipped: %r' % e)
 PYBUILD
 fi
 
