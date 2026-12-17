@@ -263,6 +263,18 @@
   /* سطر الكارت: عدد + متوسط مساحة المبنى من الكاد + مساحة الوحدة لو مسجّلة */
   function hasPolyCount(rec) { return (rec && (rec.polys || rec.matched)) || 0; }
 
+  /* وسيط المساحة المخزّنة من حمولة النقاط لو فيها مساحة (الحقل الرابع) */
+  function storedMedian(name) {
+    var pts = (window.pmBldgPts && window.pmBldgPts[name]) || null;
+    if (!pts || !pts.length) return null;
+    var a = [];
+    for (var i = 0; i < pts.length; i++) {
+      var v = pts[i] && pts[i][3];
+      if (typeof v === 'number' && v > 20 && v < 5000) a.push(v);
+    }
+    return a.length ? median(a) : null;
+  }
+
   function cardLine(name) {
     var cfg = AREAS[name], rec = IDX[name];
     if (!cfg || !rec) return '';
@@ -280,6 +292,20 @@
       else bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
     }
     if (cfg.skip) bits.push(cfg.skip);
+    /* مقارنة مساحة الكاد بالمساحة المخزّنة لو الاتنين موجودين.
+       القاعدة: بنعرض مساحة الكاد دايمًا، ولو الفرق >٢٪ بنكتب «محتاج تأكيد»
+       بدل ما نختار إحنا أي رقم. */
+    var st = storedMedian(name);
+    if (rec.stats && st) {
+      var pct = Math.abs(rec.stats.median - st) / st * 100;
+      if (pct > 2) bits.push('فرق عن المساحة المخزّنة ' + pct.toFixed(1) + '٪ — محتاج تأكيد');
+    }
+    /* مضلع مدموج: أي مضلع أكبر من ٣ أضعاف الوسيط مش مبنى واحد */
+    if (rec.stats && rec.stats.max > rec.stats.median * 3) bits.push('في مضلع مدموج في الكاد — محتاج تأكيد');
+    /* عدّاد ناقص هندسة: المسجّل عند المالك ناقص اللي ليه مضلع */
+    var reg = (window.pmBldg && window.pmBldg[name]) || 0;
+    var hp = hasPolyCount(rec);
+    if (reg && hp && reg > hp) bits.push('ناقص هندسة ' + (reg - hp).toLocaleString('ar-EG'));
     if (AUDIT[name]) bits.push(AUDIT[name]);
     return bits.join(' · ');
   }
@@ -330,6 +356,7 @@
   /* (١) كروت المناطق: نضيف سطر مساحة لكل كارت من كروت قسمي */
   function decorateCards() {
     var cards = document.querySelectorAll('.pmZCard, .pmCat');
+    var mine = [];
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
       if (c.getAttribute('data-socb') === BUILD) continue;
@@ -345,7 +372,9 @@
       d.textContent = line;
       body.appendChild(d);
       c.setAttribute('data-socb', BUILD);
+      mine.push(c);
     }
+    try { notePending(mine); } catch (e) { }
   }
 
   /* هل الكارت اللي جواه النص ده بيوري مساحة أصلاً؟ */
@@ -362,6 +391,22 @@
       node = node.parentElement; hops++;
     }
     return false;
+  }
+
+  /* الكروت اللي مالهاش صف في الداتا: تتكتب «قيد الإضافة» جوه حاوية كروت قسمي
+     بس لو الحاوية موجودة أصلاً وفيها كارت من كروتي — مش بنبني شاشة جديدة. */
+  function notePending(cards) {
+    if (!cards || !cards.length) return;
+    if (document.querySelector('[data-socb-pending]')) return;
+    var pend = (window.SOCB && window.SOCB.pending) ? window.SOCB.pending() : [];
+    if (!pend.length) return;
+    var host = cards[0].parentElement;
+    if (!host) return;
+    var d = document.createElement('div');
+    d.setAttribute('data-socb-pending', '1');
+    d.style.cssText = 'font-size:11px;color:#93a7c2;padding:6px 10px;line-height:1.6';
+    d.textContent = 'قيد الإضافة: ' + pend.map(function (n) { return AREAS[n] ? AREAS[n].label : n; }).join(' · ');
+    host.appendChild(d);
   }
 
   /* (٢) أي «غير محدد» جوه منطقة من منطقتي: نستبدلها بالمساحة من الكاد،
@@ -479,6 +524,11 @@
     },
     cardLine: function (name) { return cardLine(ALIAS[name] || name); },
     descCheck: descCheck,
+    /* الكروت اللي مالهاش أي صف في الداتا — تتعرض «قيد الإضافة» مش تختفي */
+    pending: function () {
+      return ['عمارات الإسكان القومي - الحي الأول', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'إسكان الشباب']
+        .filter(function (n) { return !(window.pmBldg && window.pmBldg[n]); });
+    },
     /* سجل عمارة واحدة: المساحة والإحداثيات من الكاد مع مصدرها */
     building: function (name, num) {
       var rec = IDX[name] || IDX[ALIAS[name]];
