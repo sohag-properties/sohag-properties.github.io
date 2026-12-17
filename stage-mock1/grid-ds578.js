@@ -21,8 +21,17 @@
       if (sec) {
         var list = sec.querySelector('#newsList, .news-list, #newsGrid') || sec;
         var empty = sec.querySelector('.ds-news-empty');
-        var items = sec.querySelectorAll('[data-news-id], .news-card, .news-item');
-        if (!empty && items.length === 0) {
+        /* ٧٠٥: كروت الأخبار الحقيقية مش عليها data-news-id ولا .news-card، فالعدّ القديم كان دايمًا صفر
+           وبيرسم «لا توجد أخبار» تحت الـ٨ أخبار. بنعدّ أطفال الجريد الحقيقيين. */
+        var realCount = 0;
+        try {
+          var gridEl = document.getElementById('newsGrid');
+          if (gridEl) realCount = [].slice.call(gridEl.children).filter(function (c) {
+            return !c.classList.contains('ds-news-empty') && c.id !== 'newsLoading';
+          }).length;
+        } catch (e) { realCount = 0; }
+        if (empty && realCount > 0) { empty.remove(); empty = null; }
+        if (!empty && realCount === 0 && !document.getElementById('newsLoading')) {
           var d = document.createElement('div');
           d.className = 'ds-news-empty';
           d.style.cssText = 'padding:28px 16px;text-align:center;color:#94a3b8;font-weight:800;font-size:13px';
