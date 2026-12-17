@@ -537,3 +537,20 @@ html.icons-b header #tab-opportunity i, html.icons-b header #hdrGateBtn i, html.
 html.icons-b header .fa-house-medical, html.icons-b #dsBack i{ font-size:16px !important; }
 html.icons-b #dsBack{ display:inline-flex !important; }
 html.icons-b.ds-gate-back #dsBack{ display:none !important; }
+
+/* 532: الألوان + الجرس في الهيدر فوق · القمر يطفو تحت يمين زي اللايف */
+html.icons-b header button[onclick="handleAppLogoAdminTrigger()"]{ flex:0 1 auto !important; }
+html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"],
+html.icons-b header button[onclick="openDemandAlertModal()"]{ width:44px !important; min-width:44px !important;
+  max-width:44px !important; height:44px !important; min-height:44px !important; padding:0 !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; border-radius:12px !important; }
+html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"] i,
+html.icons-b header button[onclick="openDemandAlertModal()"] i{ font-size:16px !important; }
+html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"] span{ display:none !important; }
+html.icons-b #dsSideIcons{ display:none !important; }
+html.icons-b #nightDayFab{ position:fixed !important; inset:auto !important; right:12px !important; bottom:74px !important;
+  width:40px !important; min-width:40px !important; max-width:40px !important; height:40px !important;
+  border-radius:9999px !important; border:2px solid #eab308 !important; background:#0f1f35 !important;
+  color:#facc15 !important; z-index:46 !important; display:inline-flex !important; align-items:center !important;
+  justify-content:center !important; margin:0 !important; }
+html.icons-b #nightDayFab i{ font-size:16px !important; }

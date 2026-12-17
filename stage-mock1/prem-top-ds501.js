@@ -43,7 +43,55 @@
       var fab = document.getElementById('nightDayFab');
       var nav = document.getElementById('dsBottomNav');
       if (!fab || !nav) return false;
-      if (fab.parentElement !== nav) { nav.insertBefore(fab, nav.firstChild); }
+      if (fab.parentElement !== document.body) { document.body.appendChild(fab); }
+      return true;
+    } catch (e) { return false; }
+  }
+  setInterval(dockMoon, 1500); setTimeout(dockMoon, 800);
+
+  /* 507: الألوان + نبّهني أيقونات جانبية 44px خارج الشبكة (سكربت مستقل) */
+  function sideIcons() {
+    try {
+      var actions = document.querySelector('.ic-actions');
+      if (!actions) return false;
+      var palW = actions.querySelector('div.relative');
+      var dem = actions.querySelector('button[onclick="openDemandAlertModal()"]');
+      /* 532: الألوان والجرس فوق في صف الهيدر قصاد الاسم واللوجو */
+      var logo = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
+      var row = logo && logo.parentElement;
+      if (!row) return false;
+      if (palW && palW.parentElement !== row) row.appendChild(palW);
+      if (dem && dem.parentElement !== row) row.appendChild(dem);
+      [palW, dem].forEach(function (el) {
+        if (!el) return;
+        el.style.setProperty('width', '44px', 'important');
+        el.style.setProperty('min-width', '44px', 'important');
+        el.style.setProperty('max-width', '44px', 'important');
+        el.style.setProperty('height', '44px', 'important');
+        el.style.setProperty('min-height', '44px', 'important');
+        el.style.setProperty('flex', '0 0 44px', 'important');
+        el.style.setProperty('align-self', 'center', 'important');
+      });
+      var pb = palW && palW.querySelector('button');
+      if (pb) {
+        pb.style.setProperty('width', '44px', 'important');
+        pb.style.setProperty('height', '44px', 'important');
+        pb.style.setProperty('padding', '0', 'important');
+        pb.style.setProperty('justify-content', 'center', 'important');
+      }
+      var old = document.getElementById('dsSideIcons');
+      if (old && !old.children.length) old.style.setProperty('display', 'none', 'important');
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 530: القمر جوه الشريط السفلي على اليمين — مش بيغطي أي كارت */
+  function dockMoon() {
+    try {
+      var fab = document.getElementById('nightDayFab');
+      var nav = document.getElementById('dsBottomNav');
+      if (!fab || !nav) return false;
+      if (fab.parentElement !== document.body) { document.body.appendChild(fab); }
       return true;
     } catch (e) { return false; }
   }
