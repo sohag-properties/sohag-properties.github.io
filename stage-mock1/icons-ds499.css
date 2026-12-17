@@ -896,24 +896,15 @@ html.icons-b #dsGoldRow > #premBtn > span.gold-new-dot{ display:block !important
 html.icons-b #dsIconRow button span, html.icons-b #dsIconRow div.relative > button span{ display:none !important; }
 html.icons-b #dsIconRow{ margin:8px 0 6px !important; justify-content:flex-start !important; }
 
-/* 576: صف الهيدر أربع خلايا متساوية بعرض المحتوى (366 عند 390) زي اللايف — 54px، حد ذهبي، أيقونة 16px في النص */
-html.icons-b #dsIconRow{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-  gap:8px !important; width:100% !important; flex:0 0 100% !important; align-items:stretch !important;
-  justify-content:stretch !important; margin:8px 0 6px !important; }
-html.icons-b #dsIconRow > .dsCell{ width:auto !important; min-width:0 !important; max-width:none !important;
-  height:54px !important; flex:none !important; border:1px solid rgba(212,175,55,.55) !important;
-  border-radius:12px !important; background:rgba(255,255,255,.02) !important; display:flex !important;
-  align-items:center !important; justify-content:center !important; overflow:hidden !important; }
-html.icons-b #dsIconRow > .dsCell > *, html.icons-b #dsIconRow > .dsCell > div.relative,
-html.icons-b #dsIconRow > .dsCell > div.relative > button{ width:100% !important; min-width:0 !important;
-  max-width:none !important; height:100% !important; flex:none !important; border:0 !important;
-  background:transparent !important; box-shadow:none !important; display:flex !important;
-  align-items:center !important; justify-content:center !important; border-radius:12px !important;
-  padding:0 !important; margin:0 !important; }
-html.icons-b #dsIconRow > .dsCell > #nightDayFab{ width:34px !important; min-width:34px !important;
-  max-width:34px !important; height:34px !important; margin:auto !important; border-radius:9999px !important;
-  border:1px solid rgba(212,175,55,.55) !important; background:#0f1f35 !important; color:#E6C36A !important; }
-html.icons-b #dsIconRow > .dsCell > #dsBack{ width:100% !important; height:100% !important;
-  border:0 !important; background:transparent !important; display:flex !important; align-items:center !important;
-  justify-content:center !important; border-radius:12px !important; }
-html.icons-b #dsIconRow i{ font-size:16px !important; }
+/* 576: مطابقة اللايف بالقياس — 44x44، أيقونة 18px، حد 1px rgba(234,179,8,.5) على الأربعة، خلفية rgb(21,42,69)، نصف قطر 12px، القمر دايرة */
+html.icons-b #dsIconRow{ display:flex !important; align-items:center !important; gap:8px !important; width:100% !important;
+  flex:0 0 100% !important; justify-content:flex-start !important; margin:8px 0 6px !important; }
+html.icons-b #dsIconRow > *, html.icons-b #dsIconRow > div.relative > button{ width:44px !important; min-width:44px !important;
+  max-width:44px !important; height:44px !important; flex:0 0 44px !important; border-radius:12px !important;
+  background:rgb(21,42,69) !important; border:1px solid rgba(234,179,8,.5) !important; box-shadow:none !important; }
+html.icons-b #dsIconRow > div.relative{ width:44px !important; height:44px !important; border:0 !important; background:transparent !important; }
+html.icons-b #dsIconRow > div.relative > button{ width:100% !important; height:100% !important; }
+html.icons-b #dsIconRow #nightDayFab{ width:44px !important; min-width:44px !important; max-width:44px !important;
+  height:44px !important; border-radius:9999px !important; border:1px solid rgba(234,179,8,.5) !important;
+  background:rgb(21,42,69) !important; color:#E6C36A !important; box-shadow:none !important; }
+html.icons-b #dsIconRow i{ font-size:18px !important; }

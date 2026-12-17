@@ -31,26 +31,11 @@
         fab.style.setProperty('width', '44px', 'important');
         fab.style.setProperty('min-width', '44px', 'important');
         fab.style.setProperty('height', '44px', 'important');   /* القمر مع الجرس والألوان في الهيدر — مفيش أي عنصر عايم فوق الكروت */
-        wrapCells(iconRow);
         return true;
       }
       return !!(fab && row);
     } catch (e) { return false; }
   }
-  /* 576: أربع خلايا متساوية بعرض المحتوى — كل أيقونة جوه خلية بحد ذهبي زي اللايف */
-  function wrapCells(row) {
-    try {
-      var kids = [].slice.call(row.children);
-      kids.forEach(function (k) {
-        if (k.classList && k.classList.contains('dsCell')) return;
-        var c = document.createElement('div');
-        c.className = 'dsCell';
-        row.insertBefore(c, k);
-        c.appendChild(k);
-      });
-    } catch (e) {}
-  }
-
   var tries = 0;
   function tick() { if (once() || ++tries > 40) return; requestAnimationFrame(tick); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
