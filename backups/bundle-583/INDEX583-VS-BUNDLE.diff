@@ -1,0 +1,55 @@
+--- /tmp/repo/stage-mock1/index.html	2026-12-17 05:38:29.577829200 +0200
++++ /tmp/bundle/index.html	2026-12-17 05:47:06.516446162 +0200
+@@ -3417,10 +3417,6 @@
+     }
+     /* نداء RPC إداري بتوكن جلسة الأدمن (الدوال بتقرأ بريد الأدمن من الـJWT) */
+     async function adminRpc(fn, body) {
+-      /* ستيدج: الموافقة/الرفض على نسخة معزولة */
+-      const STAGE_MAP = { admin_approve_pending: 'admin_approve_pending_stage', admin_reject_pending: 'admin_reject_pending_stage' };
+-      if (STAGE_MAP[fn]) fn = STAGE_MAP[fn];
+-      if (fn === 'admin_unhold_pending') throw new Error('غير متاح في الستيدج');
+       const tok = await cloudToken();
+       if (!tok) throw new Error('مفيش جلسة أدمن');
+       const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+@@ -3447,7 +3443,7 @@
+     }
+ 
+ 
+-    function cloudReadTable(tok) { /* ستيدج: نسخة معزولة — ممنوع أي كتابة على app_kv/public_kv الحقيقيين */ return tok ? 'app_kv_stage' : 'public_kv_stage'; }
++    function cloudReadTable(tok) { return (tok || !CLOUD_STRICT) ? 'app_kv' : 'public_kv'; }
+     function showCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (!m) return; document.getElementById('cloudLoginErr').classList.add('hidden'); document.getElementById('cloudPassInput').value = ''; m.classList.remove('hidden'); m.classList.add('flex'); setTimeout(() => document.getElementById('cloudPassInput').focus(), 100); }
+     function closeCloudLogin() { const m = document.getElementById('cloudLoginModal'); if (m) { if (typeof adminAfterCloud !== 'undefined' && !cloudHasSession()) adminAfterCloud = false; m.classList.add('hidden'); m.classList.remove('flex'); } }
+     async function submitCloudLogin() {
+@@ -3507,7 +3503,7 @@
+       for (let i = 0; i < 3; i++) {
+         try {
+           const tok = await cloudToken();
+-          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending_stage', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
++          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_pending', { method: 'POST', headers: cloudHeaders(null, tok), body: JSON.stringify({ item }) });
+           if (!r.ok) { last = { ok: false, error: 'السيرفر رد بخطأ (' + r.status + ')', network: r.status >= 500 }; if (r.status < 500) return last; }
+           else { const j = await r.json(); if (j && j.ok) return { ok: true }; return { ok: false, error: submitReasonAr(j && j.error), network: false }; }
+         } catch (e) { last = { ok: false, error: 'الاتصال بالسيرفر فشل — اتأكد من الإنترنت', network: true }; }
+@@ -6393,7 +6389,7 @@
+     });
+   </script>
+ 
+-<script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=410"></script>
++<script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=411"></script>
+ <script src="chat-ds487.js?v=1"></script>
+ <script src="admin-chats.js?v=410"></script>
+ <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+@@ -7332,11 +7328,11 @@
+ header div.relative{display:flex!important}
+ header nav{display:block!important}
+ </style>
+-<script src="stage-sync.js?v=410"></script><script src="stage-voice-ds487.js?v=1"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=447"></script>
++<script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=448"></script>
+ 
+ <script src="updategate.js?v=410"></script>
+-<script src="views.js?v=410"></script>
+-<script src="stage-diyar.js?v=410"></script><script src="companies-ds487.js?v=3"></script>
++<script src="views.js?v=411"></script>
++<script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
+ <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
+ <script src="adminar.js?v=410"></script>
+ <script src="numhint.js?v=410"></script>

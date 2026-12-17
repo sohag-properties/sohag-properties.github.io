@@ -1,9 +1,8 @@
 # diff 490 -> bundle
 ## changed	490_bytes	bundle_bytes
 build.txt	4	4
-chat.js	47748	48229
 citymap.js	9016	10070
-index.html	803422	780060
+index.html	803422	780103
 sohag.js	46755	57934
 stage-diyar.js	10732	10826
 views.js	3080	3217
@@ -47,6 +46,3 @@ vendor/fa.css	102641
 vendor/supabase.js	223654
 videos-ds494.js	7112
 ## removed
-appstate.js
-gold-chat.js
-sections/clients.js
