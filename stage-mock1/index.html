@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="579";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="580";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3613,28 +3613,39 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       return { uploaded: true };
     }
     let cloudFlushAgain = false;
-    /* 577: الرفع بيرجّع نتيجة حقيقية — كل مفتاح فشل أو ما اترفعش بيتقال، مفيش نجاح كدب */
+    /* 579: الرفع بيرجّع نتيجة حقيقية — وبدون أي استدعاء ذاتي (الاستدعاء الذاتي كان بيفجّر الستاك) */
     let cloudFlushPromise = null;
     function cloudFlushAll() {
-      if (cloudFlushPromise) { cloudFlushAgain = true; return cloudFlushPromise; }
+      if (cloudFlushPromise) return cloudFlushPromise;
+      const failed = [], skipped = [];
       cloudFlushPromise = (async function () {
-        cloudFlushing = true;
-        cloudFlushAgain = false;
-        const failed = [], skipped = [];
         try {
-          await Promise.all(cloudDirtyGet().map(async (key) => {
-            try {
-              const r = await cloudFlushKey(key);
-              if (r && r.uploaded === false) skipped.push({ key: key, reason: (r.reason || '') });
-            } catch (e) {
-              failed.push({ key: key, reason: String((e && e.message) || e).slice(0, 80) });
-              cloudFailStreak++;
-              console.warn('cloud push failed, will retry', key, e);
-              if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('تعذّر الرفع للسحابة حاليًا، هيعيد المحاولة تلقائيًا'); } catch (_) {} }
+          let round = 0;
+          do {
+            cloudFlushAgain = false;
+            cloudFlushing = true;
+            const keys = cloudDirtyGet();
+            for (let i = 0; i < keys.length; i++) {
+              const key = keys[i];
+              try {
+                const r = await cloudFlushKey(key);
+                if (r && r.uploaded === false && !skipped.some(function (x) { return x.key === key; })) skipped.push({ key: key, reason: (r.reason || '') });
+              } catch (e) {
+                cloudFailStreak++;
+                if (!failed.some(function (x) { return x.key === key; })) failed.push({ key: key, reason: String((e && e.message) || e).slice(0, 80) });
+                console.warn('cloud push failed, will retry', key, e);
+                if (Date.now() - cloudFailToastAt > 60000) { cloudFailToastAt = Date.now(); try { showToast('تعذّر الرفع للسحابة حاليًا، هيعيد المحاولة تلقائيًا'); } catch (_) {} }
+              }
             }
-          }));
-        } finally { cloudFlushing = false; cloudFlushPromise = null; updateCloudSyncBanner(); }
-        if (cloudFlushAgain) { cloudFlushAgain = false; const r2 = await cloudFlushAll(); if (r2 && r2.ok) return r2; return { ok: false, failed: failed.concat((r2 && r2.failed) || []), skipped: skipped.concat((r2 && r2.skipped) || []), msg: (failed.length || skipped.length || (r2 && !r2.ok)) ? 'بعض المفاتيح ما اترفعتش' : '' }; }
+            round++;
+          } while (cloudFlushAgain && round < 2);
+        } catch (e) {
+          failed.push({ key: '(flush)', reason: String((e && e.message) || e).slice(0, 80) });
+        } finally {
+          cloudFlushing = false;
+          cloudFlushPromise = null;
+          try { updateCloudSyncBanner(); } catch (_) {}
+        }
         const ok = failed.length === 0 && skipped.length === 0;
         let msg = '';
         if (failed.length) msg = 'فشل رفع: ' + failed.map(function (f) { return f.key + ' (' + f.reason + ')'; }).join(' · ');
@@ -3643,6 +3654,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       })();
       return cloudFlushPromise;
     }
+
     function cloudPush(key, data) {
       if (CLOUD_SYNC_KEYS.indexOf(key) === -1) return Promise.resolve();
       if (!cloudCanWrite(key)) {
