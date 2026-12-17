@@ -12,7 +12,7 @@
       if (trio && prem.parentElement !== trio) trio.appendChild(prem);
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex', '0 0 calc((100% - 24px)/4)', 'important');
+      prem.style.setProperty('flex', '0 0 calc((100% - 18px)/4)', 'important');
       prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');
