@@ -29,10 +29,11 @@
           trio.parentElement.insertBefore(gold, trio.nextSibling);
         }
         if (prem.parentElement !== gold) gold.appendChild(prem);
-        prem.style.setProperty('flex', '0 0 calc((100% - 30px)/4)', 'important');
-        prem.style.setProperty('width', 'calc((100% - 30px)/4)', 'important');
-        prem.style.setProperty('max-width', 'calc((100% - 30px)/4)', 'important');
-        prem.style.setProperty('height', '54px', 'important');
+        /* 548: شريط كامل زي «الأقسام والبحث» */
+        prem.style.setProperty('flex', '1 1 auto', 'important');
+        prem.style.setProperty('width', '100%', 'important');
+        prem.style.setProperty('max-width', 'none', 'important');
+        prem.style.setProperty('height', '46px', 'important');
         prem.style.setProperty('border-radius', '16px', 'important');
       }
       prem.style.setProperty('border-radius', '12px', 'important');
