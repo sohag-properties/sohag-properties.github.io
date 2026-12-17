@@ -15,27 +15,39 @@
       }
       if (sec.parentElement !== wrap) wrap.appendChild(sec);
       if (prem.parentElement !== wrap) wrap.appendChild(prem);
-      prem.style.setProperty('width', '58px', 'important');
-      prem.style.setProperty('min-width', '58px', 'important');
-      prem.style.setProperty('max-width', '58px', 'important');
-      prem.style.setProperty('height', '32px', 'important');
+      prem.style.setProperty('width', '76px', 'important');
+      prem.style.setProperty('min-width', '76px', 'important');
+      prem.style.setProperty('max-width', '76px', 'important');
+      prem.style.setProperty('height', '44px', 'important');
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex', '0 0 58px', 'important');
+      prem.style.setProperty('flex', '0 0 76px', 'important');
       prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');
       prem.style.setProperty('gap', '3px', 'important');
-      prem.style.setProperty('font-size', '10px', 'important');
+      prem.style.setProperty('font-size', '12px', 'important');
       prem.style.setProperty('line-height', '1', 'important');
       prem.style.setProperty('margin', '0', 'important');
       prem.style.setProperty('padding', '0 4px', 'important');
       prem.style.setProperty('overflow', 'visible', 'important');
       var ic = prem.querySelector('i');
-      if (ic) { ic.style.setProperty('font-size', '11px', 'important'); ic.style.setProperty('font-family', "'Font Awesome 6 Free','Font Awesome 5 Free'", 'important'); }
+      if (ic) { ic.style.setProperty('font-size', '16px', 'important'); ic.style.setProperty('font-family', "'Font Awesome 6 Free','Font Awesome 5 Free'", 'important'); }
       return true;
     } catch (e) { return false; }
   }
+
+  /* 530: القمر جوه الشريط السفلي على اليمين — مش بيغطي أي كارت */
+  function dockMoon() {
+    try {
+      var fab = document.getElementById('nightDayFab');
+      var nav = document.getElementById('dsBottomNav');
+      if (!fab || !nav) return false;
+      if (fab.parentElement !== nav) { nav.insertBefore(fab, nav.firstChild); }
+      return true;
+    } catch (e) { return false; }
+  }
+  setInterval(dockMoon, 1500); setTimeout(dockMoon, 800);
 
   /* 507: الألوان + نبّهني أيقونات جانبية 44px خارج الشبكة (سكربت مستقل) */
   function sideIcons() {

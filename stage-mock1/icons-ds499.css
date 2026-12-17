@@ -515,3 +515,19 @@ html.icons-b #premBtn > i{
   font-size:12px !important;
 }
 html.icons-b #premBtn > span:not([style]){ font-weight:900 !important; color:#0b1626 !important; }
+
+/* 530: مقاسات اللمس والنصوص + القمر جوه الشريط السفلي + تباين الأزرار */
+html.icons-b #premBtn{ height:44px !important; min-height:44px !important; font-size:12px !important; }
+html.icons-b #dsSecRow > button[onclick="toggleFlexibleMenuDrawer()"]{ height:44px !important; min-height:44px !important; font-size:12px !important; }
+html.icons-b #dsBottomNav > #nightDayFab{ position:static !important; inset:auto !important; width:34px !important; min-width:34px !important;
+  max-width:34px !important; height:34px !important; flex:0 0 34px !important; border-radius:9999px !important;
+  border:2px solid #eab308 !important; background:#0f1f35 !important; color:#facc15 !important; margin:0 2px !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; }
+html.icons-b #dsBottomNav > #nightDayFab i{ font-size:16px !important; }
+html.icons-b #dsBottomNav button span{ font-size:12px !important; line-height:1.1 !important; }
+html.icons-b #dsBottomNav button i{ font-size:16px !important; }
+html.icons-b header i{ font-size:16px !important; }
+html.icons-b header #premBtn > i{ font-size:16px !important; }
+/* تباين 4.5:1 على الأقل */
+html.icons-b .bg-emerald-600, html.icons-b .bg-emerald-600\/90{ background-color:#047857 !important; }
+html.icons-b .bg-sky-600{ background-color:#0369a1 !important; }
