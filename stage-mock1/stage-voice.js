@@ -30,16 +30,18 @@
   /* ٦٩٦: قرار المالك — الصوت مرة واحدة بس مع أول تشغيل للتطبيق.
      بعد كده مفيش أي صوت (لا تنقل ولا شركة ولا أقسام) لحد ما التطبيق يتقفل ويتفتح تاني.
      sessionStorage (مش localStorage) عشان يتصفّر مع قفل التطبيق. */
-  function voiceUsed(){
-    try { return sessionStorage.getItem('ds_voice_once') === '1'; } catch (e) { return false; }
+  /* ٦٩٧: قرار المالك — كل صوت مرة واحدة بس في كل تشغيل: صوت الإطلاق مرة، وكل قسم أول مرة بس.
+     sessionStorage (مش localStorage) عشان يتصفّر لما التطبيق يتقفل ويتفتح تاني. */
+  function voiceUsed(k){
+    try { return sessionStorage.getItem('ds_voice_' + k) === '1'; } catch (e) { return false; }
   }
-  function voiceMark(){ try { sessionStorage.setItem('ds_voice_once', '1'); } catch (e) {} }
+  function voiceMark(k){ try { sessionStorage.setItem('ds_voice_' + k, '1'); } catch (e) {} }
   function tts(text){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';s.speak(u);}catch(e){}}
   /* every section has its own recorded welcome: audio/sec_<key>.mp3 (الخدمات الذهبية: intro_prime_calm، شركة أمان: co_3) */
   function play(k,file,ov){
-    if(voiceUsed())return;            /* ٦٩٦: صوت واحد لكل جلسة */
+    if(voiceUsed(k))return;           /* ٦٩٧: القسم اتقال مرة خلاص في الجلسة دي */
     var n=Date.now();if(n-last<800)return;last=n;
-    voiceMark();
+    voiceMark(k);
     stopOthers();
     var text=sentence(k);
     if(ov)showOv(text,LOGO[k]);
@@ -50,9 +52,9 @@
     }catch(e){tts(text)}
   }
   function playCo(name,id){
-    if(voiceUsed())return;            /* ٦٩٦: صوت واحد لكل جلسة */
+    return;                           /* ٦٩٧: أصوات الشركات متعطلة — المالك عايز اسم التطبيق وأسماء الأقسام بس */
     var n=Date.now();if(n-last<800)return;last=n;
-    voiceMark();
+    voiceMark('co');
     stopOthers();
     var text='مرحباً بكم في '+(name||'الشركة');
     /* v7: كل شركة ليها تسجيلها audio/co_<id>.mp3 — لو الملف مش موجود نرجع للـTTS */
