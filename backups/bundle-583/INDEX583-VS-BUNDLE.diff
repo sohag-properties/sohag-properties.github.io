@@ -1,5 +1,5 @@
 --- /tmp/repo/stage-mock1/index.html	2026-12-17 05:38:29.577829200 +0200
-+++ /tmp/bundle/index.html	2026-12-17 05:47:06.516446162 +0200
++++ /tmp/bundle/index.html	2026-12-17 05:48:42.409638753 +0200
 @@ -3417,10 +3417,6 @@
      }
      /* نداء RPC إداري بتوكن جلسة الأدمن (الدوال بتقرأ بريد الأدمن من الـJWT) */
@@ -53,3 +53,12 @@
  <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
  <script src="adminar.js?v=410"></script>
  <script src="numhint.js?v=410"></script>
+@@ -8028,7 +8024,7 @@
+   <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
+   <script src="appstate-ds575.js?v=1"></script>
+   <script src="grid-ds578.js?v=1"></script>
+-  <script src="numerals-ds543.js?v=1"></script>
++  
+   <script src="news-img-ds544.js?v=1"></script>
+   <script src="tileicons-ds546.js?v=1"></script>
+   <script src="locnews-ds556.js?v=1"></script>
