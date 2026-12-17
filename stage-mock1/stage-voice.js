@@ -40,18 +40,18 @@
       var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
     }catch(e){tts(text)}
   }
-  function playCo(name){
+  function playCo(name,id){
     var n=Date.now();if(n-last<800)return;last=n;
     stopOthers();
-    var isAman=name==='شركة أمان للتطوير العقاري';
     var text='مرحباً بكم في '+(name||'الشركة');
-    if(isAman){
-      try{
-        var a=new Audio('audio/co_3.mp3');A=a;
-        a.onerror=function(){tts(text)};
-        var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
-      }catch(e){tts(text)}
-    }else{tts(text);}
+    /* v7: كل شركة ليها تسجيلها audio/co_<id>.mp3 — لو الملف مش موجود نرجع للـTTS */
+    if(id===undefined||id===null){try{var L=window.CO_LIST||[];for(var i=0;i<L.length;i++){if(L[i]&&L[i].name===name){id=L[i].id;break}}}catch(e){}}
+    if(id===undefined||id===null){tts(text);return;}
+    try{
+      var a=new Audio('audio/co_'+id+'.mp3');A=a;
+      a.onerror=function(){tts(text)};
+      var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
+    }catch(e){tts(text)}
   }
   function gesture(){try{return navigator.userActivation?navigator.userActivation.isActive:true}catch(e){return true}}
   function wrap(name,fn){var o=window[name];if(typeof o!=='function'||o.__sv)return;var w=function(){var r=o.apply(this,arguments);try{if(gesture())fn.apply(null,arguments)}catch(e){}return r};w.__sv=1;window[name]=w;try{var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){if(bs[i].onclick===o)bs[i].onclick=w;}}catch(e){}}
@@ -67,7 +67,7 @@
         var o=document.getElementById('coIntro'),d=o&&o.querySelectorAll('div');
         if(d)for(var j=0;j<d.length;j++){if(d[j].children.length===0&&d[j].textContent.trim().length>4){name=d[j].textContent.trim();break}}
       }catch(e){}
-      playCo(name);
+      playCo(name,(window.CO_LIST&&window.CO_LIST[i]||{}).id);
     },0)});
   }
   addEventListener('load',function(){setTimeout(init,3000)});
