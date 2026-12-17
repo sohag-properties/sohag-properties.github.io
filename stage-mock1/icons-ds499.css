@@ -291,3 +291,23 @@ html.icons-b #resultsCounter{ background:#1F1F1F !important; color:#E6C36A !impo
 #dsBottomNav .ds-mid span{ margin-top:32px; color:#E6C36A; }
 #dsBottomNav a, #dsBottomNav button{ color:#cbd5e1; }
 #dsBottomNav i{ color:#E6C36A; font-size:16px; }
+
+/* ===== ٢:٥٩ص: اللوجو أوضح · الذهبية فوق قصاد اللوجو بمقاسه · ألوان البالِت ===== */
+html.icons-b header button[onclick="handleAppLogoAdminTrigger()"]{ width:52px !important; height:52px !important; border-radius:16px !important;
+  box-shadow:0 0 0 2px #D4AF37, 0 8px 20px -10px #000 !important; }
+html.icons-b header h1{ font-size:19px !important; letter-spacing:.2px; }
+/* الذهبية في صف اللوجو: مربع ٥٢ زي اللوجو */
+html.icons-b header .flex.items-center.gap-2\.5 > #premBtn{
+  width:52px !important; min-width:52px !important; max-width:52px !important; height:52px !important;
+  border-radius:16px !important; display:inline-flex !important; flex-direction:column !important;
+  align-items:center !important; justify-content:center !important; gap:2px !important;
+  font-size:9px !important; padding:2px !important; margin-right:auto !important; }
+html.icons-b header .flex.items-center.gap-2\.5 > #premBtn i{ font-size:16px !important; }
+/* آخر صف في الشبكة: بلاطتين بس → يتوسّعوا بنفس المقاس ومايسيبوش خانة فاضية */
+html.icons-b .ic-actions{ grid-auto-flow:row dense; }
+html.icons-b .ic-actions > *:nth-child(7), html.icons-b .ic-actions > *:nth-child(8){ grid-column:span 1; }
+html.icons-b .ic-actions > *:last-child:nth-child(3n-1){ grid-column:span 1; }
+/* ألوان البالِت */
+html.ds-pal-navy body{ background:#0b1626 !important; }
+html.ds-pal-black body{ background:#0A0D0C !important; }
+html.ds-pal-charcoal body{ background:#1F1F1F !important; }
