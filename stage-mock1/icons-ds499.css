@@ -856,3 +856,14 @@ html.icons-b #dsBack{ position:fixed !important; top:88px !important; inset-inli
   z-index:60 !important; background:#0f1f35 !important; border:1px solid #D4AF37 !important; border-radius:12px !important;
   color:#E6C36A !important; width:36px !important; height:36px !important; align-items:center !important; justify-content:center !important; }
 html.icons-b header #dsBack{ position:static !important; top:auto !important; inset-inline-start:auto !important; }
+
+/* 570: 320px — أيقونات الهيدر أصغر ومفيش تجاوز · الرجوع يسار فوق من غير تعارض */
+html.icons-b #dsBack{ position:fixed !important; top:88px !important; left:12px !important; right:auto !important;
+  inset-inline-start:auto !important; z-index:60 !important; }
+@media (max-width:374px){
+  html.icons-b #dsBack{ display:none !important; }
+  html.icons-b header #nightDayFab, html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"],
+  html.icons-b header button[onclick="openDemandAlertModal()"]{ width:38px !important; min-width:38px !important; max-width:38px !important; height:38px !important; }
+  html.icons-b header #nightDayFab i, html.icons-b header div.relative > button[onclick="toggleThemePaletteDropdown()"] i,
+  html.icons-b header button[onclick="openDemandAlertModal()"] i{ font-size:15px !important; }
+}
