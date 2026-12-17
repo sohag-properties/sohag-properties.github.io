@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="500";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="501";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -7721,6 +7721,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
       if(until && until < Date.now()){ localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); return; }
       if(typeof window.premOpen!=='function') return;
       if(new URLSearchParams(location.search).get('ad')) return;
+      /* 500: البروفايل ميفتحش لوحده — بس لو المستخدم طلبه (‎#profile) */
+      if(location.hash !== '#profile') return;
       setTimeout(function(){ try{ window.premOpen(); }catch(e){} }, 1200);
     }catch(e){}
   }
@@ -7932,7 +7934,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
       <link rel="stylesheet" href="icons-ds499.css?v=5">
-  <script src="icons-ds499.js?v=10"></script>
+  <script src="icons-ds499.js?v=11"></script>
   <script src="filters-ds499.js?v=1"></script>
   <script src="bottomnav-ds499.js?v=3"></script>
   <script src="coldstart-ds500.js?v=1"></script>

@@ -49,6 +49,35 @@
       var prem = document.getElementById('premBtn');
       var logoRow = document.querySelector('header div.flex.items-center.gap-2\.5:not(.flex-wrap)');
       if (prem && logoRow && prem.parentElement !== logoRow) logoRow.appendChild(prem);
+      /* ===== 501: الذهبية فوق قصاد اللوجو (عبر زر اللوجو نفسه) ===== */
+      var logoBtn = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
+      var prem3 = document.getElementById('premBtn');
+      if (logoBtn && prem3 && logoBtn.parentElement && prem3.parentElement !== logoBtn.parentElement) {
+        logoBtn.parentElement.appendChild(prem3);
+      }
+      /* ===== 501: شيل أي صندوق تحميل دائم «يتحمّل...» في الخدمات الذهبية ===== */
+      function killLoaders(root) {
+        try {
+          var all = (root || document).querySelectorAll('#premModal div');
+          for (var q = 0; q < all.length; q++) {
+            var t = (all[q].textContent || '').replace(/[\u064B-\u0652]/g, '').trim();
+            if (/^يتحمل\.{0,3}$/.test(t) && all[q].children.length === 0) {
+              var box = all[q];
+              for (var up = 0; up < 3 && box.parentElement; up++) {
+                box = box.parentElement;
+                var r = box.getBoundingClientRect();
+                if (r.width > 200 && r.height > 30) { box.style.display = 'none'; break; }
+              }
+              if (box.style.display !== 'none') all[q].style.display = 'none';
+            }
+          }
+        } catch (e) {}
+      }
+      if (!window.__dsKillBound) {
+        window.__dsKillBound = 1;
+        setInterval(function () { if (document.getElementById('premModal')) killLoaders(); }, 1500);
+      }
+
       /* ===== تظبيط بوابة التصميم ٣:٠٢ص: أيقونات ≥١٦px · بلاطة الألوان كاملة · نقطة الذهبية ===== */
       var SOLID = "'Font Awesome 6 Free','Font Awesome 5 Free','Font Awesome 6 Pro'";
       var BRAND = "'Font Awesome 6 Brands','Font Awesome 5 Brands'";

@@ -1,15 +1,15 @@
-/* فتح بارد = الرئيسية دايماً. الرجوع من الخلفية = نفس الصفحة. البروفايل بس لما المستخدم يطلبه. */
+/* 501: فتح بارد = الرئيسية دايماً · الرجوع من الخلفية = نفس الصفحة · البروفايل بس لما المستخدم يطلبه */
 (function () {
   'use strict';
   var KEY = 'sohag_boot_home';
+  function norm(t) { return String(t || '').replace(/[أإآ]/g, 'ا').replace(/[\u064B-\u0652]/g, '').trim(); }
   function home() {
     try { if (typeof switchTab === 'function') switchTab('latest'); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
-    ['#cloudLoginModal', '#adminLoginModal', '#premModal', '#accountModal', '#profileModal'].forEach(function (s) {
-      var e = document.querySelector(s);
-      if (e && e.classList && e.classList.contains('hidden') === false && e.getAttribute('data-keep') !== '1') {
-        /* بس اللي اتفتح لوحده؛ اللي المستخدم فاتحه مش هنقفله */
-      }
+    /* أي مودال حساب/بروفايل اتفتح لوحده على الفتح البارد يتقفل */
+    ['cloudLoginModal', 'adminLoginModal'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e && !e.classList.contains('hidden')) e.classList.add('hidden');
     });
   }
   function cold() {
@@ -21,13 +21,13 @@
       setTimeout(home, 900);
       setTimeout(home, 2200);
     }
-    /* زر «لاحقاً» في رسالة التحديث: يودّي الرئيسية مش البروفايل */
+    if (cold._bound) return;
+    cold._bound = true;
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       if (!t) return;
-      if (t.id === 'oldApkLater' || (t.textContent || '').trim() === 'لاحقًا') {
-        setTimeout(home, 250);
-      }
+      var txt = norm(t.textContent);
+      if (t.id === 'oldApkLater' || txt === norm('لاحقًا') || txt === norm('لاحقاً')) setTimeout(home, 250);
     }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cold); else cold();
