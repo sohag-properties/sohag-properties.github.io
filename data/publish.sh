@@ -40,7 +40,8 @@ PYBUMP
 fi
 
 # ٥٩٢ب: رقم بناء الستيدج بيتزوّد تلقائيًا مع أي نشرة فيها ملفات ستيدج (build.txt + SOHAG_BUILD)
-if [ -n "$STAGE_JS" ]; then
+STAGE_ANY=$(git status --porcelain | awk '{print $2}' | grep -E '^stage-mock1/' || true)
+if [ -n "$STAGE_ANY" ]; then
   python3 - <<'PYBUILD'
 import io, re
 b = io.open('stage-mock1/build.txt', encoding='utf-8').read().strip()
