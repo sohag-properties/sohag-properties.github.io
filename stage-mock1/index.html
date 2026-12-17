@@ -3161,6 +3161,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
     function toggleSectionVisibility(key) {
       hiddenSections[key] = !hiddenSections[key];
+      /* 578: لو المالك أظهر قسم محمي بالكود، القرار بتاعه بيكسب */
+      try { if (!hiddenSections[key] && Array.isArray(window.__dsHiddenTabs)) { var _i = window.__dsHiddenTabs.indexOf('tab-' + key); if (_i > -1) window.__dsHiddenTabs.splice(_i, 1); } } catch (_) {}
       safeSaveStorage('abuelhamd_hidden_sections', hiddenSections);
       const secMeta = MANAGED_SECTIONS_META.find(s => s.key === key);
       logAdminAction(hiddenSections[key] ? 'إخفاء قسم عن الجمهور' : 'إظهار قسم للجمهور', secMeta ? secMeta.label : key);
@@ -6925,7 +6927,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       if(!tb && m.custom){ tb=mkTab(m); (tabRef?tabRef.parentNode:document.body).insertBefore(tb, tabRef?tabRef.nextSibling:null); }
       var dr=drawers[k]; if(!dr && m.custom && drRef){ dr=mkDrawer(m); drRef.parentNode.insertBefore(dr, drRef.nextSibling); drawers[k]=dr; }
       if(m.custom){ var ic=tb&&tb.querySelector('i'); if(tb) tb.innerHTML=(ic?ic.outerHTML+' ':'')+esc(m.label); var ic2=dr&&dr.querySelector('i'); if(dr) dr.innerHTML=(ic2?ic2.outerHTML+' ':'')+esc(m.label); }
-      if(tb){ tb.style.display = del ? 'none' : ''; }
+      var _prot = (window.__dsHiddenTabs || []);
+      if(tb){ tb.style.display = (del || _prot.indexOf('tab-'+k) > -1) ? 'none' : ''; }
       if(dr){ dr.style.display = del ? 'none' : ''; }
       if(BUILTIN_SEL.indexOf(k)>-1 || m.custom){ if(tb){ tabRef.parentNode.insertBefore(tb, tabRef.nextSibling); tabRef=tb; } if(dr){ drRef.parentNode.insertBefore(dr, drRef.nextSibling); drRef=dr; } }
     });
@@ -8008,7 +8011,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="home-ds536.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
   <script src="appstate-ds575.js?v=1"></script>
-  <script src="grid-ds542.js?v=1"></script>
+  <script src="grid-ds578.js?v=1"></script>
   <script src="numerals-ds543.js?v=1"></script>
   <script src="news-img-ds544.js?v=1"></script>
   <script src="tileicons-ds546.js?v=1"></script>
@@ -8017,4 +8020,5 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="videos-ds494.js?v=1"></script>
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
+<script src="reqerr-ds578.js?v=1"></script>
 </body></html>

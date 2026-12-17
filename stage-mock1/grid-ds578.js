@@ -1,10 +1,12 @@
 /* 542: تنظيف شبكة الأقسام — شيل خريطة المدينة والأخبار والمدن (موجودين في الشريط السفلي/صفحة الدخول)، وفيديوهات تهمك آخر واحدة */
 (function () {
   'use strict';
+  /* 578: القايمة دي هي صاحبة قرار الإخفاء — applySections بيقراها ومش بيمسح الإخفاء بعد أي تعديل إداري */
   var HIDE = ['tab-citymap', 'tab-news', 'tab-gate'];
+  window.__dsHiddenTabs = HIDE.slice();
   function go() {
     try {
-      HIDE.forEach(function (id) {
+      (window.__dsHiddenTabs || HIDE).forEach(function (id) {
         var e = document.getElementById(id);
         if (e) e.style.setProperty('display', 'none', 'important');
       });
