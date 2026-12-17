@@ -616,6 +616,19 @@
     return a;
   }
   function pushSupported() { return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+  /* ٦٠٩: متصفحات فيسبوك/انستجرام/تيك توك الداخلية مفيهاش بوش أصلاً — البانر بيسيب العميل يكمل،
+     ومفيش قفل للتطبيق. لو الاشتراك نفسه بيرمي NotSupportedError نعتبرها نفس الحالة. */
+  function isNotSupported(err) {
+    var n = (err && err.name) || '', m = String((err && err.message) || '');
+    return n === 'NotSupportedError' || /NotSupported|not supported/i.test(m);
+  }
+  function pushGaveUp() {
+    try { return sessionStorage.getItem('sohag_push_skip_session') === '1'; } catch (e) { return false; }
+  }
+  window.sohagPushGiveUp = function () {
+    try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
+    try { sessionStorage.setItem('sohag_push_skip_session', '1'); } catch (e) {}
+  };
   function swReg() {
     return navigator.serviceWorker.register('sw.js', { scope: './' })
       .then(function () { return navigator.serviceWorker.ready; });
@@ -640,8 +653,13 @@
   }
   /* بيتنادى من زرار — الإذن بيطلب بضغطة من المستخدم بس، مش أول ما التطبيق يفتح */
   window.sohagPushEnable = function () {
-    if (!pushSupported()) { alert('المتصفح أو الجهاز ده مش بيدعم الإشعارات.'); return; }
-    Notification.requestPermission().then(function (perm) {
+    if (!pushSupported()) { window.sohagPushGiveUp(); return; }
+    var rq;
+    try { rq = Notification.requestPermission(); } catch (e) {
+      if (isNotSupported(e)) { window.sohagPushGiveUp(); return; }
+      alert('معرفناش نطلب إذن الإشعارات، جرب تاني.'); return;
+    }
+    rq.then(function (perm) {
       if (perm !== 'granted') {
         pushSet_('denied');
         try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
@@ -658,7 +676,10 @@
         try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
         alert('تم تفعيل إشعارات سوهاج ✔'); loadAds();
       })
-        .catch(function () { alert('معرفناش نفعّل الإشعارات، جرب تاني.'); });
+        .catch(function (err) {
+          if (isNotSupported(err)) { window.sohagPushGiveUp(); return; }
+          alert('معرفناش نفعّل الإشعارات، جرب تاني.');
+        });
     });
   };
   /* ٦٠٧: الإشعارات إجبارية — مفيش «مش دلوقتي» ومفيش تخطي، البانر بيفضل لحد ما الإذن يتفتح */
@@ -685,7 +706,7 @@
   };
   window.sohagPushPrompt = function () {
     try {
-      if (!pushSupported()) return;
+      if (!pushSupported() || pushGaveUp()) { var g = document.getElementById('shPushAsk'); if (g) g.remove(); return; }
       var perm = 'default';
       try { perm = Notification.permission; } catch (e) {}
       if (perm === 'granted') { var x = document.getElementById('shPushAsk'); if (x) x.remove(); return; }
@@ -718,7 +739,11 @@
     var fired = false;
     function once() {
       if (fired) return; fired = true;
-      try { if (Notification.permission === 'default') { Notification.requestPermission().catch(function () {}); } } catch (e) {}
+      try {
+        if (Notification.permission === 'default') {
+          Notification.requestPermission().catch(function (err) { if (isNotSupported(err)) window.sohagPushGiveUp(); });
+        }
+      } catch (e) { if (isNotSupported(e)) window.sohagPushGiveUp(); }
       setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 1200);
     }
     ['click', 'touchstart', 'keydown'].forEach(function (ev) {
@@ -732,7 +757,7 @@
     }).then(function () { pushSet_(''); loadAds(); }).catch(function () {});
   };
   function sohagPushCard() {
-    if (!pushSupported()) return '';
+    if (!pushSupported() || pushGaveUp()) return '';
     if (pushState_() === 'on') {
       return '<div style="' + C + ';display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px">' +
         '<span style="color:#86efac;font-weight:900;font-size:12.5px">إشعارات سوهاج مفعّلة ✔</span>' +
