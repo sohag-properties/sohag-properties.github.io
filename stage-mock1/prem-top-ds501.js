@@ -42,8 +42,11 @@
       }
       var palW = actions.querySelector('div.relative');
       var dem = actions.querySelector('button[onclick="openDemandAlertModal()"]');
-      if (palW && palW.parentElement !== row) row.appendChild(palW);
       if (dem && dem.parentElement !== row) row.appendChild(dem);
+      if (palW && palW.parentElement !== row) row.appendChild(palW);
+      /* 524: زرار الرجوع يدخل صف الأيقونات — مش هيعّمي على كارت ولا سعر */
+      var bk = document.getElementById('dsBack');
+      if (bk && bk.parentElement !== row) { row.appendChild(bk); }
       [palW, dem].forEach(function (el) {
         if (!el) return;
         el.style.setProperty('width', '44px', 'important');
@@ -86,7 +89,9 @@
 
 
   /* 516: زر الوضع الليلي/النهاري يدخل صف الأيقونات الجانبية — مفيش حاجة عايمة فوق المحتوى */
-  function dockNight() {
+  function dockNight() { return; /* 524: القمر رجع يطفو تحت على اليمين زي اللايف */
+  }
+  function _unusedDockNight() {
     try {
       var fab = document.getElementById('nightDayFab');
       var row = document.getElementById('dsSideIcons');

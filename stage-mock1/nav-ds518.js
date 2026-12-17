@@ -77,6 +77,27 @@
     } catch (e) {}
   }
   setTimeout(arDigits, 2000); setTimeout(arDigits, 5000);
+  setTimeout(arDigitsAll, 2200); setTimeout(arDigitsAll, 5200);
+  /* 524 (مجهّز، مش منشور): توحيد الأرقام عربية-هندية في كل عدّادات الواجهة */
+  function arDigitsAll() {
+    try {
+      var sel = ['resultsCounter', 'propsCount', 'offersCount'];
+      sel.forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e) e.textContent = e.textContent.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+      });
+      var chips = document.querySelectorAll('#propertiesSection span, #propertiesSection div');
+      for (var i = 0; i < chips.length; i++) {
+        var el = chips[i];
+        if (el.children.length) continue;
+        var t = (el.textContent || '').trim();
+        if (t && /[0-9]/.test(t) && t.length < 20) {
+          el.textContent = t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+        }
+      }
+    } catch (e) {}
+  }
+
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
   window.addEventListener('load', sync);
