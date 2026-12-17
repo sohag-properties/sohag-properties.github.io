@@ -78,7 +78,7 @@
     row.appendChild(b); row.appendChild(login);
     (grid || host).appendChild(row);
   }
-  function boot() { buildNav(); buildSignup(); }
+  function boot() { buildNav(); } /* ٦٤٠: صف «سجل الآن/تسجيل الدخول» مش جزء من تصميم الهيدر — اتشال من الستيدج */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', boot); setTimeout(boot, 1500); setTimeout(boot, 3500);
 })();
