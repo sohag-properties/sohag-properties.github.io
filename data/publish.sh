@@ -4,6 +4,15 @@
 # الاستخدام: bash data/publish.sh "رسالة الكوميت"
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# ٥٩٤: ممنوع النشر وريبيس شغّال — الـcommit التلقائي كان بيلقط حالة تعارض ويدفعها.
+if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+  echo "PUBLISH-BLOCKED — فيه rebase شغّال. خلّصه الأول: git rebase --continue أو --abort"
+  exit 1
+fi
+if grep -qE '^(<<<<<<<|>>>>>>>)' stage-mock1/index.html index.html 2>/dev/null; then
+  echo "PUBLISH-BLOCKED — فيه علامات تعارض (<<<<<<<) في ملفات مخدومة"
+  exit 1
+fi
 # ٥٩٢: زوّد ?v= تلقائيًا لأي ملف js اتغيّر تحت stage-mock1/ — المطوّر مايستناش حد يرفع رقمه.
 # اللايف (جذر الريبو) مالوش علاقة: مفيش أي تعديل على index.html بتاعه من هنا.
 STAGE_JS=$(git status --porcelain | awk '{print $2}' | grep -E '^stage-mock1/.*\.js$' || true)
