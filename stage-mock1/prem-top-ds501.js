@@ -19,7 +19,8 @@
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');
       prem.style.setProperty('gap', '2px', 'important');
-      prem.style.setProperty('font-size', '9px', 'important');
+      prem.style.setProperty('font-size', '12px', 'important');
+      prem.style.setProperty('line-height', '1.05', 'important');
       prem.style.setProperty('margin', '0 0 0 6px', 'important');
       prem.style.setProperty('overflow', 'visible', 'important');
       var ic = prem.querySelector('i');

@@ -328,3 +328,8 @@ html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{
 html.icons-b .ic-actions > #dsSignupBtn{
   flex:0 0 100% !important; width:100% !important; max-width:none !important; min-height:46px !important;
   justify-content:center !important; margin-top:2px !important; }
+
+/* 505: الذهبية نص ١٢px · الشريط السفلي فوق شارة النسخة · «الخريطة» */
+html.icons-b header .flex.items-center.gap-2\.5 > #premBtn{ font-size:12px !important; line-height:1.05 !important; gap:1px !important; }
+html.icons-b header .flex.items-center.gap-2\.5 > #premBtn i{ font-size:16px !important; }
+#dsBottomNav{ z-index:9990 !important; }
