@@ -1,5 +1,5 @@
 --- /tmp/repo/stage-mock1/index.html	2026-12-17 05:38:29.577829200 +0200
-+++ /tmp/bundle/index.html	2026-12-17 05:53:47.817829200 +0200
++++ /tmp/bundle/index.html	2026-12-17 05:54:21.789829200 +0200
 @@ -3410,6 +3410,7 @@
      window.cloudGetToken = cloudToken;
      /* 581: الـwrapper كان بينادي نفسه (الاسم بيحل على window) — كان بيرمي الستاك من 575 */
@@ -37,6 +37,15 @@
            if (!r.ok) { last = { ok: false, error: 'السيرفر رد بخطأ (' + r.status + ')', network: r.status >= 500 }; if (r.status < 500) return last; }
            else { const j = await r.json(); if (j && j.ok) return { ok: true }; return { ok: false, error: submitReasonAr(j && j.error), network: false }; }
          } catch (e) { last = { ok: false, error: 'الاتصال بالسيرفر فشل — اتأكد من الإنترنت', network: true }; }
+@@ -3619,7 +3616,7 @@
+     /* 579: الرفع بيرجّع نتيجة حقيقية — وبدون أي استدعاء ذاتي (الاستدعاء الذاتي كان بيفجّر الستاك) */
+     let cloudFlushPromise = null;
+     function cloudFlushAll() {
+-      if (cloudFlushPromise) return cloudFlushPromise;
++      if (cloudFlushPromise) { cloudFlushAgain = true; return cloudFlushPromise; }
+       const failed = [], skipped = [];
+       cloudFlushPromise = (async function () {
+         try {
 @@ -6393,7 +6390,7 @@
      });
    </script>
@@ -66,7 +75,7 @@
    <script src="prem-top-ds576.js?v=1"></script>
    <script src="msg-ds512.js?v=2"></script>
 -  <script src="guard-ds514.js?v=4"></script>
-+  <script src="guard-ds514.js?v=6"></script>
++  <script src="guard-ds514.js?v=7"></script>
    <script src="layout-ds517.js?v=2"></script>
    <script src="nav-ds518.js?v=7"></script>
    <script src="pal-ds528.js?v=1"></script>

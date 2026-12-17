@@ -2,7 +2,7 @@
 ## changed	490_bytes	bundle_bytes
 build.txt	4	4
 citymap.js	9016	10070
-index.html	803422	780263
+index.html	803422	780291
 sohag.js	46755	57934
 stage-diyar.js	10732	10826
 views.js	3080	3217
@@ -18,7 +18,7 @@ companies-ds487.js	38343
 filters-ds499.js	2954
 gold-chat-ds576.js	14587
 grid-ds578.js	2098
-guard-ds514.js	2262
+guard-ds514.js	2310
 hdr-ds533.js	2565
 home-ds536.js	1349
 icons-ds499.css	73921
