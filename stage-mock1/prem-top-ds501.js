@@ -15,13 +15,21 @@
       }
       if (sec.parentElement !== wrap) wrap.appendChild(sec);
       if (prem.parentElement !== wrap) wrap.appendChild(prem);
-      prem.style.setProperty('width', '76px', 'important');
-      prem.style.setProperty('min-width', '76px', 'important');
-      prem.style.setProperty('max-width', '76px', 'important');
-      prem.style.setProperty('height', '44px', 'important');
+      /* 535: نفس مقاس بلاطات الأقسام بالظبط */
+      var tile = document.querySelector('#hdrTrio > *');
+      var tw = 117, th = 54;
+      if (tile) {
+        var tr = tile.getBoundingClientRect();
+        if (tr.width > 60 && tr.height > 30) { tw = Math.round(tr.width); th = Math.round(tr.height); }
+      }
+      prem.style.setProperty('width', tw + 'px', 'important');
+      prem.style.setProperty('min-width', tw + 'px', 'important');
+      prem.style.setProperty('max-width', tw + 'px', 'important');
+      prem.style.setProperty('height', th + 'px', 'important');
+      prem.style.setProperty('min-height', th + 'px', 'important');
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
-      prem.style.setProperty('flex', '0 0 76px', 'important');
+      prem.style.setProperty('flex', '0 0 ' + tw + 'px', 'important');
       prem.style.setProperty('flex-direction', 'row', 'important');
       prem.style.setProperty('align-items', 'center', 'important');
       prem.style.setProperty('justify-content', 'center', 'important');
