@@ -554,3 +554,8 @@ html.icons-b #nightDayFab{ position:fixed !important; inset:auto !important; rig
   color:#facc15 !important; z-index:46 !important; display:inline-flex !important; align-items:center !important;
   justify-content:center !important; margin:0 !important; }
 html.icons-b #nightDayFab i{ font-size:16px !important; }
+
+/* 533: صف الهيدر = لوجو + اسم | جرس + ألوان · سجل الآن/تسجيل الدخول فوق البلاطات */
+html.icons-b #dsAuthRow{ order:-1 !important; flex:0 0 100% !important; width:100% !important; display:flex !important; gap:8px !important; }
+html.icons-b #dsAuthRow > *{ flex:1 1 0 !important; min-height:44px !important; font-size:13px !important; }
+html.icons-b #dsSideIcons{ display:none !important; }
