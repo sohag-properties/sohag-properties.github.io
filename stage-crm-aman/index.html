@@ -1849,6 +1849,32 @@ let STF_SHOWN=6;
 function staffMore(){ STF_SHOWN+=6; render(); }
 function hardReload(){ try{ NAVINT=true; }catch(e){} try{ const u=new URL(location.href); u.searchParams.set('v',String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(true); } }
 function umMsg(t,err){ const d=document.getElementById('umsg'); if(!d) return; d.style.display='block'; d.className='note'; d.style.borderInlineStart='4px solid '+(err?'#b3261e':'#0a7a3d'); d.textContent=t; }
+let CLG=null;
+async function loadChangeLog(){ try{ CLG=await api('aman_crm_change_log_list',{p_token:tok,p_limit:100}); }catch(e){ CLG={rows:[],err:e.message}; } return CLG; }
+function clgAt(v){
+  try{
+    const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if(m) return amFmtDT(m[1],m[2],m[3],m[4],m[5]);
+  }catch(e){}
+  return e(String(v||''));
+}
+function changeLogPage(){
+  const r=(D&&D.me&&D.me.role)||'';
+  if(['admin','general_manager'].indexOf(r)<0) return '<div class="card"><b>سجل التغييرات</b><div class="muted">الشاشة دي للمدير بس.</div></div>';
+  if(!CLG) return '<div class="card muted">بيحمّل سجل التغييرات…</div>';
+  if(CLG.err) return '<div class="card"><b>سجل التغييرات</b><div class="muted">'+e(CLG.err)+'</div></div>';
+  const rows=CLG.rows||[];
+  const ACT={price:'تغيير سعر',status:'تغيير حالة',owner:'تغيير عميل/بروكر',paid:'تغيير مدفوع',archive:'أرشفة مشروع',insert:'إضافة',delete:'حذف'};
+  const fmt=function(v){ try{ return Object.keys(v||{}).map(function(k){ return k+': '+String(v[k]); }).join(' · '); }catch(e){ return ''; } };
+  return '<div class="card"><b>سجل التغييرات</b>'
+   +'<div class="muted" style="margin:6px 0 10px">آخر '+num(rows.length)+' من التغييرات — مين غيّر إيه وامتى</div>'
+   +(rows.length? rows.map(function(x){ return '<div class="nrow" style="display:block;border-bottom:1px solid rgba(0,0,0,.06);padding:8px 0">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+e(ACT[x.action]||x.action)+'</b><span class="muted">'+clgAt(x.at)+'</span></div>'
+      +'<div class="muted" style="margin-top:4px">'+e(x.by||'—')+' · '+(x.table==='aman_crm_units'?'وحدة #'+num(x.row_id):'مشروع #'+num(x.row_id))+'</div>'
+      +'<div style="margin-top:4px;font-size:12.5px">'+e(fmt(x.before))+' ← '+e(fmt(x.after))+'</div>'
+      +'</div>'; }).join('') : '<div class="muted">مفيش تغييرات مسجلة لحد دلوقتي</div>')
+   +'</div>';
+}
 function devicesPage(){
   const r=(D&&D.me&&D.me.role)||'';
   if(['admin','general_manager','sales_manager'].indexOf(r)<0) return '<div class="card"><b>الأجهزة</b><div class="note">مش مسموح — الشاشة دي للإدارة بس.</div></div>';
@@ -1927,6 +1953,7 @@ function staffHubPage(){
     <div style="${grid};margin:0 0 14px">
       <button type="button" onclick="go('att')" style="${cell};background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0">كروت الموظفين</button>
       <button type="button" class="alt" onclick="go('devices')" style="${cell}">الأجهزة</button>
+       <button type="button" class="alt" onclick="go('changelog')" style="${cell}">سجل التغييرات</button>
     </div>
     <label style="display:block;margin-top:14px" for="staff-report-user">اختار الموظف لعرض تقاريره</label>
     <select id="staff-report-user" onchange="staffChoose(this.value)"><option value="">${STAFF?'اختار موظف…':'بتحميل الموظفين…'}</option>${list.map(x=>`<option value="${Number(x.id)}" ${Number(x.id)===SR.uid?'selected':''}>${e(x.name)} · ${e(roleLabel(x))}</option>`).join('')}</select>
@@ -2338,7 +2365,7 @@ function statsCsv(){
 let VHIST=[];
 function go(v){
   try{ if(typeof v==='string'&&v.indexOf('hub_')===0){ var _its=hubItems(v.slice(4)); if(_its&&_its.length===1) v=_its[0][1]; } }catch(e){} if(v!=='publisher'&&view==='publisher'){PUBKIT.version++;PUBKIT.items=[];PUBKIT.id='';PUBKIT.proj='';PUBKIT.grp='';PUBKIT.phone='';PUBKIT.categories=[];} if(v==='publisher')setTimeout(()=>{if(view==='publisher'&&canOpenPublisher())pubLoadAll();},0); const _wd=document.body.classList.contains('dropopen'); document.body.classList.remove('navopen'); document.body.classList.remove('dropopen'); try{ document.documentElement.classList.remove('navopen'); document.documentElement.classList.remove('dropopen'); document.body.style.top=''; if(_wd) window.scrollTo(0,_dropY); }catch(e){} try{ if(window.AndroidAman&&AndroidAman.screen) AndroidAman.screen(v); }catch(e){} if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); if(HSTEPS<25) HSTEPS++; }catch(e){} } view=v; msg=''; try{ const _sv=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(['publisher','opps','resell','reselladm','clients','projects','unitassign','gmsections','pp','public'].indexOf(v)>=0){ loadSections().then(function(){ var _n=(SECTIONS||[]).map(function(x){return x.key;}).join(','); if(view===v&&_n!==_sv) render(); }).catch(function(){}); } }catch(e){} try{ const m=document.querySelector('#app main'); if(m){ const pre=VCACHE[v]||skeletonHTML(); if(m.innerHTML!==pre) m.innerHTML=pre; } }catch(e){}
-  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='brokers'){ loadBrokersRefresh().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='dash'&&D?.me?.role==='sales'){ if(!ATT){ loadAttMe().then(function(){ if(view==='dash') render(); }); } } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
+  if(v==='projects'&&D?.me?.role==='sales'){ api('aman_crm_project_photo_ids',{p_token:tok}).then(x=>{PHOTO_IDS=x||[];if(view==='projects') render();}).catch(()=>{}); } if(v==='att'){ loadAttBoard().then(render); } if(v==='devices'){ loadDevices().then(render); } if(v==='changelog'){ loadChangeLog().then(render); } if(v==='brokers'){ loadBrokersRefresh().then(render); } if(v==='attmon'){ loadAttMonth().then(render); } if(v==='myatt'){ ATT=null; loadAttMe().then(render); } if(v==='dash'&&D?.me?.role==='sales'){ if(!ATT){ loadAttMe().then(function(){ if(view==='dash') render(); }); } } if(v==='staff'){ Promise.all([loadGeo(),loadStaff()]).then(render); } if(v==='staffhub'){ loadStaff().then(()=>{ if(view==='staffhub') staffReportLoad(); }); } if(v==='latedec'){ loadLateDay().then(render); } if(v==='stats'){ loadStats().then(render); } if(v==='daily'){ loadReport(); } render(); }
 /* خطوات تاريخ التنقل: كل شاشة فرعية بتتفتح بتسجّل خطوة، فزر الرجوع بيرجع للشاشة اللي جيت منها بالظبط */
 var HSTEPS=0;
 function pushView(v){ try{ if(v!==view){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); try{ history.pushState({v:v},''); if(HSTEPS<25) HSTEPS++; }catch(e){} } view=v; }catch(e){ view=v; } }
@@ -2462,7 +2489,7 @@ const HUBS=[
  {k:'clients',t:'العملاء',ic:'clients',v:['clienthub']},
  {k:'projects',t:'المشاريع والوحدات',ic:'projects',v:['projects','units','unitassign','opps']},
  {k:'resell',t:'الريسيل',ic:'resell',v:['resell','reselladm']},
- {k:'team',t:'الفريق',ic:'staffhub',v:['staff','staffhub','att','myatt','latedec','attmon','devices','brokers','users','team','deals','staffday']},
+ {k:'team',t:'الفريق',ic:'staffhub',v:['staff','staffhub','att','myatt','latedec','attmon','devices','changelog','brokers','users','team','deals','staffday']},
  {k:'money',t:'المالية',ic:'finhub',v:['finhub','acc','accsales','accpay','accpayroll','accaudit','accdec','finance','stats','daily']},
  {k:'publish',t:'النشر والأقسام',ic:'publisher',v:['publisher','gmsections']},
  {k:'contact',t:'التواصل',ic:'notifs',v:['notifs','notifsend','chat','assist']}
@@ -5373,6 +5400,7 @@ function body(){
       </div>`).join('')||'<div class="card muted">مفيش وحدات ريسيل لحد الآن</div>'}</div>`;
   }
   if(view==='devices') return m+devicesPage();
+  if(view==='changelog') return m+changeLogPage();
   if(view==='staff') return m+staffPage();
   if(view==='staffhub') return m+staffHubPage();
   if(view==='finhub') return m+finHubPage();
@@ -6670,8 +6698,12 @@ function unitDel(id){
 async function doUnitDel(id){ const r=await call('aman_crm_unit_del',{p_id:id},'اتحذفت الوحدة'); if(r) amClose(); }
 async function setUnitStatus(id,v){ await call('aman_crm_unit_set_status',{p_id:id,p_status:v},'تم تحديث حالة الوحدة'); }
 async function saveSale(){ const u=((U&&U.units)||[]).find(x=>x.id===(SALE&&SALE.id));
-  await call('aman_crm_unit_sell',{p_id:u.id,p_client_id:Number(val('sc'))||null,p_broker_id:Number(val('sb'))||null,
-    p_price:Number(val('spr'))||null,p_paid:Number(val('spa'))||0,p_status:val('sst')||'reserved'},'تم حفظ البيع/الحجز');
+  const st=val('sst')||'reserved', cl=Number(val('sc'))||null, pr=(val('spr')===''?null:Number(val('spr')));
+  /* «تم البيع» لازم يبقى معاه عميل وسعر — الفورم يمنعها قبل ما تتبعت، والسيرفر بيرفضها كمان */
+  if(st==='sold'&&!cl){ flash('ما ينفعش تعلّم الوحدة «تم البيع» من غير عميل — اختار العميل الأول',true); return; }
+  if(st==='sold'&&!(pr>0)&&!(u&&u.price>0)){ flash('ما ينفعش تعلّم الوحدة «تم البيع» من غير سعر — اكتب السعر الأول',true); return; }
+  await call('aman_crm_unit_sell_v2',{p_id:u.id,p_client_id:cl,p_broker_id:Number(val('sb'))||null,
+    p_price:pr,p_paid:Number(val('spa'))||0,p_status:st},'تم حفظ البيع/الحجز');
   SALE=null; render(); }
 function unitCalc(){
   const n=id=>Number(val(id))||0;
