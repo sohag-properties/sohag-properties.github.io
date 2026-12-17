@@ -333,3 +333,40 @@ html.icons-b .ic-actions > #dsSignupBtn{
 html.icons-b header .flex.items-center.gap-2\.5 > #premBtn{ font-size:12px !important; line-height:1.05 !important; gap:1px !important; }
 html.icons-b header .flex.items-center.gap-2\.5 > #premBtn i{ font-size:16px !important; }
 #dsBottomNav{ z-index:9990 !important; }
+
+/* ============================================================
+   506 — طلب المالك ٣:٢١ص: مفيش تكرار في الشبكة
+   نشيل تايل «الأقسام» (مكرر مع شريط الأقسام والبحث) وتايل «أضف عقارك» (مكرر مع الشريط السفلي)
+   والألوان + نبّهني يبقوا أيقونات جانبية صغيرة زي اللايف — والشبكة ٢×٢ متساوية
+   ============================================================ */
+html.icons-b .ic-actions > #hdrGateBtn,
+html.icons-b .ic-actions > button[onclick="openClientSubmitModal()"]{ display:none !important; }
+
+/* صف الأيقونات الجانبية الصغيرة */
+html.icons-b #dsSideIcons{ display:flex !important; gap:8px !important; justify-content:flex-start !important;
+  width:100% !important; margin:6px 0 0 !important; }
+html.icons-b #dsSideIcons > *{ flex:0 0 44px !important; width:44px !important; min-width:44px !important;
+  max-width:44px !important; height:44px !important; border:1px solid #D4AF37 !important; border-radius:12px !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  background:#0f1f35 !important; color:#E6C36A !important; padding:0 !important; overflow:visible !important; }
+html.icons-b #dsSideIcons > * i{ font-size:16px !important; color:#E6C36A !important;
+  font-family:'Font Awesome 6 Free','Font Awesome 5 Free' !important; }
+html.icons-b #dsSideIcons > div.relative > button{ width:100% !important; height:100% !important; min-height:0 !important;
+  border:0 !important; background:transparent !important; display:flex !important; align-items:center !important;
+  justify-content:center !important; padding:0 !important; }
+html.icons-b #dsSideIcons > div.relative > button span{ display:none !important; }
+
+/* الشبكة بعد الحذف: ٤ بلاطات = ٢×٢ متساوية */
+html.icons-b .ic-actions{ display:flex !important; flex-wrap:wrap !important; gap:8px !important; justify-content:center !important; }
+html.icons-b .ic-actions > #hdrTrio{ flex:0 0 100% !important; width:100% !important; display:flex !important; flex-wrap:wrap !important; gap:8px !important; }
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #tab-opportunity, html.icons-b #hdrTrio > #instTopBtn{
+  flex:0 0 calc((100% - 8px)/2) !important; width:calc((100% - 8px)/2) !important;
+  max-width:calc((100% - 8px)/2) !important; height:54px !important; }
+html.icons-b .ic-actions > #hdrSohagBtn{
+  flex:0 0 100% !important; width:100% !important; max-width:none !important; height:54px !important; }
+/* الشريط السفلي فوق شارة النسخة */
+#dsBottomNav{ z-index:9990 !important; }
+/* زر الإشعارات في شريط الأخبار: أيقونة ظاهرة + نص */
+html.icons-b #mobileNotifyBtn{ display:inline-flex !important; align-items:center !important; gap:4px !important; min-height:32px !important; }
+html.icons-b #mobileNotifyBtn i{ font-family:'Font Awesome 6 Free','Font Awesome 5 Free' !important; font-size:13px !important; color:#fff !important; }
+html.icons-b #mobileNotifyBtn span{ display:inline !important; font-size:11px !important; color:#fff !important; }

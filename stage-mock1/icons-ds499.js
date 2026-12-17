@@ -49,6 +49,20 @@
       var prem = document.getElementById('premBtn');
       var logoRow = document.querySelector('header div.flex.items-center.gap-2\.5:not(.flex-wrap)');
       if (prem && logoRow && prem.parentElement !== logoRow) logoRow.appendChild(prem);
+
+      /* 506: الألوان + نبّهني كأيقونات جانبية صغيرة خارج الشبكة */
+      var sideRow = document.getElementById('dsSideIcons');
+      var palW = document.querySelector('.ic-actions > div.relative');
+      var demandBtn = document.querySelector('.ic-actions > button[onclick="openDemandAlertModal()"]');
+      if ((palW || demandBtn) && !sideRow) {
+        sideRow = document.createElement('div');
+        sideRow.id = 'dsSideIcons';
+        var actions = document.querySelector('.ic-actions');
+        if (actions && actions.parentElement) actions.parentElement.insertBefore(sideRow, actions.nextSibling);
+        if (palW) sideRow.appendChild(palW);
+        if (demandBtn) sideRow.appendChild(demandBtn);
+      }
+
       /* ===== 501: الذهبية فوق قصاد اللوجو (عبر زر اللوجو نفسه) ===== */
       var logoBtn = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
       var prem3 = document.getElementById('premBtn');
