@@ -104,7 +104,7 @@
       }
       var host = (ref && ref.parentElement) ? ref.parentElement : (d.querySelector('.max-w-7xl') || d);
       b.className = 'bg-emerald-600/20 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 border border-emerald-400/50 px-3 py-2.5 rounded-xl flex items-center gap-1.5 font-black text-xs justify-center';
-      host.appendChild(b);
+      host.insertBefore(b, host.firstChild);
     } catch (e) {}
   }
   /* الدرج بيتبني عند الفتح — فبنضيف المدخل بعد كل فتحة */
