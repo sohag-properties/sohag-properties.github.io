@@ -663,3 +663,18 @@ html.icons-b #dsGoldRow > #premBtn{ animation:dsGoldBarIn .6s ease-out 1 both, d
 
 /* 551: ارتفاع شريط «القسم الذهبي» 46px بالظبط زي شريط «الأقسام والبحث» */
 html.icons-b #dsGoldRow > #premBtn{ height:46px !important; min-height:46px !important; max-height:46px !important; }
+
+/* 552: ضوء أبيض بيلف حول إطار «القسم الذهبي» مرة كل ١٠ ثواني (لفة ~١٫٨ث) — بدل الفلاش */
+@property --dsang{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+html.icons-b #dsGoldRow > #premBtn{ position:relative !important; overflow:visible !important;
+  animation:dsGoldBarIn .6s ease-out 1 both !important; }
+html.icons-b #dsGoldRow > #premBtn::after{
+  content:''; position:absolute; inset:0; border-radius:inherit; padding:1.5px; pointer-events:none;
+  background:conic-gradient(from var(--dsang), rgba(255,255,255,0) 0deg, rgba(255,255,255,0) 280deg,
+             rgba(255,255,255,.95) 320deg, rgba(255,255,255,0) 360deg);
+  -webkit-mask:linear-gradient(#000,#000) content-box, linear-gradient(#000,#000);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  animation:dsGoldLap 10s linear infinite;
+}
+@keyframes dsGoldLap{ 0%{ --dsang:0deg; } 18%{ --dsang:360deg; } 100%{ --dsang:360deg; } }
+@media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn::after{ animation:none !important; } }
