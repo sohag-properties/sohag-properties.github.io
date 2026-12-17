@@ -106,6 +106,18 @@
       tel.setAttribute('dir', 'ltr');
       tel.style.cssText = 'color:#E6C36A;font:900 12.5px Cairo,sans-serif;letter-spacing:.4px;text-decoration:none;white-space:nowrap;direction:ltr';
       w.appendChild(wa); w.appendChild(tel);
+      /* ٧٠١: زر «حمل التطبيق» اتنقل من شريط الأخبار للهيدر قصاد اللوجو، جنب التواصل.
+         شكله لسه زي ما هو (المصمم هيرسله بعدين). */
+      try {
+        var dl = document.getElementById('headerDlBtn');
+        if (dl && dl.parentElement !== w) {
+          dl.classList.remove('shrink-0');
+          dl.style.cssText += ';display:inline-flex;align-items:center;gap:4px;background:#EAB308;color:#0b1626;border-radius:10px;padding:4px 8px;font-weight:900;font-size:11.5px;text-decoration:none;white-space:nowrap';
+          var sp = dl.querySelector('span');
+          if (sp) { sp.style.display = 'inline'; sp.style.fontSize = '11.5px'; }
+          w.insertBefore(dl, wa);
+        }
+      } catch (e) {}
       hdr.appendChild(w);
     } catch (e) {}
   }
