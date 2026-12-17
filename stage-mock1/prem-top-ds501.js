@@ -6,10 +6,17 @@
       var fab = document.getElementById('nightDayFab');
       var logo = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
       var row = logo && logo.parentElement;
+      var iconRow = document.getElementById('dsIconRow');
+      var bell = document.querySelector('header button[onclick="openDemandAlertModal()"]');
+      var pal = document.querySelector('header div.relative');
+      if (iconRow) {
+        if (bell && bell.parentElement !== iconRow) iconRow.appendChild(bell);
+        if (pal && pal.parentElement !== iconRow) iconRow.appendChild(pal);
+      }
       var back = document.getElementById('dsBack');
-      if (back && row && back.parentElement !== row) row.insertBefore(back, row.firstChild);
-      if (fab && row && fab.parentElement !== row) {
-        row.appendChild(fab);   /* القمر مع الجرس والألوان في الهيدر — مفيش أي عنصر عايم فوق الكروت */
+      if (back && iconRow && back.parentElement !== iconRow) iconRow.insertBefore(back, iconRow.firstChild);
+      if (fab && iconRow && fab.parentElement !== iconRow) {
+        iconRow.appendChild(fab);   /* القمر مع الجرس والألوان في الهيدر — مفيش أي عنصر عايم فوق الكروت */
         return true;
       }
       return !!(fab && row);
