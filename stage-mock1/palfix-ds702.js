@@ -17,7 +17,10 @@
       'justify-content:space-between!important;width:100%!important;background:#12233d!important;border:1px solid #ffffff1f!important;',
       'border-radius:10px!important;padding:8px 10px!important;cursor:pointer!important}',
       'html body #themePaletteDropdown > .ds528-x{order:-1!important;align-self:flex-start!important;color:#facc15!important;background:transparent!important;',
-      'border:0!important;font-size:18px!important;width:24px!important;height:24px!important;cursor:pointer!important}'
+      'border:0!important;font-size:18px!important;width:24px!important;height:24px!important;cursor:pointer!important}',
+      /* ٧٠٦: الثيمين الجديدين الأسود والفحمي */
+      'body.theme-black header,body.theme-black nav,body.theme-black #dsBottomNav,body.theme-black #bottomBar{background:#0A0D0C!important;border-color:#ffffff1a!important}',
+      'body.theme-charcoal header,body.theme-charcoal nav,body.theme-charcoal #dsBottomNav,body.theme-charcoal #bottomBar{background:#1F1F1F!important;border-color:#ffffff1f!important}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -45,10 +48,24 @@
       if (i) { i.style.setProperty('color', '#facc15', 'important'); i.style.setProperty('font-size', '13px', 'important'); }
     });
   }
+  function addDarkRows(d) {
+    try {
+      if (d.querySelector('[data-dstheme]')) return;
+      var sample = [].slice.call(d.querySelectorAll('button')).filter(function (b) { return !b.classList.contains('ds528-x') && !(b.dataset && b.dataset.pal) && /applyAppTheme/.test(b.getAttribute('onclick') || ''); })[0];
+      if (!sample) return;
+      [['black', 'الأسود', '#0A0D0C'], ['charcoal', 'الفحمي', '#1F1F1F']].forEach(function (t) {
+        var b = sample.cloneNode(true);
+        b.setAttribute('data-dstheme', t[0]);
+        b.setAttribute('onclick', "applyAppTheme('" + t[0] + "')");
+        b.innerHTML = '<span class="flex items-center gap-2"><span class="w-4 h-4 rounded-full" style="background:' + t[2] + ';border:1px solid #ffffff55;width:16px;height:16px;border-radius:9999px;display:inline-block"></span> ' + t[1] + '</span><i class="fa-solid fa-circle-half-stroke"></i>';
+        d.appendChild(b);
+      });
+    } catch (e) {}
+  }
   function go() {
     var d = document.getElementById('themePaletteDropdown');
     if (!d) return;
-    css(); paint(d);
+    css(); addDarkRows(d); paint(d);
     if (!d.__dsPal702mo) {
       d.__dsPal702mo = 1;
       new MutationObserver(function () { paint(d); }).observe(d, { childList: true, subtree: true });

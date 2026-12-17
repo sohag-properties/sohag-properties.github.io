@@ -121,7 +121,7 @@
       if (!row || !wrap) return;
       dl.classList.remove('hidden');
       dl.style.cssText += ';display:inline-flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,#F5D77A,#E9A73E);color:#091322;border-radius:12px;padding:0 12px;font-weight:900;font-size:13px;text-decoration:none;white-space:nowrap;height:44px;box-shadow:0 2px 10px rgba(0,0,0,.45)';
-      var sp = dl.querySelector('span'); if (sp) { sp.style.display = 'inline'; sp.style.fontSize = '13px'; sp.style.fontWeight = '900'; }
+      var sp = dl.querySelector('span'); if (sp) { sp.style.setProperty('display','inline','important'); sp.style.setProperty('font-size','13px','important'); sp.style.setProperty('font-weight','900','important'); }
       var ic = dl.querySelector('i'); if (ic) { ic.style.fontSize = '16px'; ic.style.color = '#091322'; }
       if (window.innerWidth >= 1024) {
         dl.style.width = '140px';
