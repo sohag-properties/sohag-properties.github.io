@@ -311,3 +311,9 @@ html.icons-b .ic-actions > *:last-child:nth-child(3n-1){ grid-column:span 1; }
 html.ds-pal-navy body{ background:#0b1626 !important; }
 html.ds-pal-black body{ background:#0A0D0C !important; }
 html.ds-pal-charcoal body{ background:#1F1F1F !important; }
+
+/* الذهبية اتنقلت فوق: الشبكة تبقى ٥ بلاطات = ٣ + ٢ بنفس المقاس ومفيش خانة فاضية */
+html.icons-b .ic-actions{ grid-template-columns:repeat(6,1fr) !important; }
+html.icons-b .ic-actions > #hdrTrio{ grid-column:1 / -1 !important; }
+html.icons-b .ic-actions > *:nth-child(n+2){ grid-column:span 2 !important; }
+html.icons-b .ic-actions > *:nth-child(5), html.icons-b .ic-actions > *:nth-child(6){ grid-column:span 3 !important; }
