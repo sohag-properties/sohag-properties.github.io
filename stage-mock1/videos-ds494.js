@@ -61,7 +61,9 @@
   var CURRENT = [];
   window.openVideoFromLibraryIndex = function (i) {
     var v = CURRENT[i];
-    if (v) openVid(v.u, v.t);
+    if (!v) return;
+    /* ٦٥٢: بنشغّل الملف المستضاف عندنا لو موجود، وإلا نجرّب الرابط الأصلي */
+    openVid(v.src || v.u, v.t);
   };
 
   function addVideo() {
@@ -78,10 +80,86 @@
   }
   window.addVideoEntry = addVideo;
 
-  /* ٦٥١: عنصر عرض واحد للمالك — هيتشال أول ما المصفوفة الحقيقية توصل */
+  /* ٦٥٢: مصفوفة فيديوهات المالك (٧) — المسارات جاهزة لحد ما الملفات تترفع على media/tiktok/ */
   var DEMO = [
-    { t: 'جولة في الحي الثالث', s: 'نظرة سريعة على شوارع الحي الثالث ومستوى الترفيق فيه.', u: 'https://sohag-properties.github.io/media/fridge1.mp4', cover: '', sort: 1, demo: true }
-  ];
+ {
+  "t": "لو معاك ٥٠٠ ألف تعمل بيهم إيه؟",
+  "s": "بيشرح إن الـ٥٠٠ ألف تجيب شقة إسكان اجتماعي في دور مرتفع، أو تبقى مقدم لشقة كومباوند أو محل تجاري، وبيمهد لفيديو اللي بعده عن المليون.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623418128525036821",
+  "src": "media/tiktok/7623418128525036821.mp4",
+  "cover": "",
+  "dur": 51,
+  "views": 329,
+  "sort": 1,
+  "hidden": false
+ },
+ {
+  "t": "٥ معايير قبل ما تتعاقد مع أي شركة",
+  "s": "شرح خمس حاجات يبص عليها المشتري قبل التعاقد: سابقة خبرة الشركة، التنفيذ الفعلي على الأرض ومواعيد التسليم، آراء العملاء اللي اشتروا فعلًا، موقع المشروع، وهل نشاطك التجاري مناسب للمحيط.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7636204728078159125",
+  "src": "media/tiktok/7636204728078159125.mp4",
+  "cover": "",
+  "dur": 176,
+  "views": 553,
+  "sort": 2,
+  "hidden": false
+ },
+ {
+  "t": "إزاي تختار الكومباوند اللي تسكن فيه",
+  "s": "شرح معايير اختيار الكومبوند: سابقة خبرة الشركة وتسليمها في المواعيد، خدمات حقيقية مش على الورق، الموقع والخدمات حواليه، إن الخدمات تبقى جوه السور، وقراءة بنود العقد.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7601668402146561301",
+  "src": "media/tiktok/7601668402146561301.mp4",
+  "cover": "",
+  "dur": 216,
+  "views": 1167,
+  "sort": 3,
+  "hidden": false
+ },
+ {
+  "t": "جولة في نموذج ٢٧٦ متر دور أرضي",
+  "s": "بيمشي جوه وحدة تحت الإنشاء ٢٧٦ متر دور أرضي: صالة كبيرة، مطبخ، أربع غرف، حمام ضيوف وحمام تاني وماستر، وبيوضح فيو الحديقة الخلفي.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623088126642162964",
+  "src": "media/tiktok/7623088126642162964.mp4",
+  "cover": "",
+  "dur": 75,
+  "views": 286,
+  "sort": 4,
+  "hidden": false
+ },
+ {
+  "t": "جولة في الحي الثالث",
+  "s": "فيديو من غير كلام، موسيقى بس، بيعرض عمارات وفلل الحي الثالث في سوهاج الجديدة من الشارع، وفيه رقمه على الشاشة.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7626939194895551765",
+  "src": "https://sohag-properties.github.io/media/fridge1.mp4",
+  "cover": "",
+  "dur": 41,
+  "views": 836,
+  "sort": 5,
+  "hidden": false
+ },
+ {
+  "t": "التسعير في سوهاج الجديدة محتاج مراجعة",
+  "s": "بيقول إن أسعار سوهاج الجديدة مبالغ فيها وإن المنافسة بقت بتزوّد السعر مش بتقلله، وبيطالب برقابة على الأسعار في الإسكان الاجتماعي والكومباوندات والمجاورات وشريط المطار والحي الأول والتالت.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644765268971146516",
+  "src": "media/tiktok/7644765268971146516.mp4",
+  "cover": "",
+  "dur": 76,
+  "views": 508,
+  "sort": 6,
+  "hidden": false
+ },
+ {
+  "t": "الهوية البصرية للمدينة ناقصة لون",
+  "s": "رأي ومقترح: المدينة ظهير صحراوي وألوان العمارات بتدوب في لون الجبل، وبيطالب بهوية لونية تكسر ده زي سكن الشباب الأبيض وجاردن سيتي، مع الحفاظ على التشجير.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644766385649847573",
+  "src": "media/tiktok/7644766385649847573.mp4",
+  "cover": "",
+  "dur": 148,
+  "views": 464,
+  "sort": 7,
+  "hidden": false
+ }
+];
   function render() {
     var box = document.getElementById('videosSection');
     if (!box) return;
@@ -90,10 +168,15 @@
     if (!list.length) list = DEMO.filter(function (v) { return v && !v.hidden; });
     list = list.slice().sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
     CURRENT = list;
+    function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' + r : r); }
+    function vnum(n) { n = Number(n || 0); return n >= 1000 ? (Math.round(n / 100) / 10) + ' ألف' : String(n); }
     var cards = list.map(function (v, i) {
       var cover = v.cover
         ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#132743,#0b1626)"><i class="fa-solid fa-film" style="color:' + GOLD + ';font-size:28px;opacity:.55"></i></div>';
+      var meta = [];
+      if (v.dur) meta.push('<i class="fa-regular fa-clock"></i> ' + mmss(v.dur));
+      if (v.views) meta.push('<i class="fa-regular fa-eye"></i> ' + vnum(v.views));
       return '<button type="button" data-vid="' + i + '" onclick="openVideoFromLibraryIndex(' + i + ')" ' +
         'class="w-full text-right rounded-2xl border overflow-hidden cursor-pointer block" style="background:#0f1c30;border-color:rgba(234,179,8,.35)">' +
         '<span class="block relative" style="aspect-ratio:16/9;overflow:hidden">' + cover +
@@ -104,6 +187,7 @@
         '<span class="block p-3">' +
           '<span class="block text-[13.5px] font-black text-white leading-snug">' + esc(v.t) + '</span>' +
           (v.s ? '<span class="block text-[11.5px] mt-1 leading-relaxed" style="color:#9fb0c7">' + esc(v.s) + '</span>' : '') +
+          (meta.length ? '<span class="flex items-center gap-3 mt-2 text-[10.5px] font-bold" style="color:#7f93ad">' + meta.join('') + '</span>' : '') +
         '</span></button>';
     }).join('');
     box.innerHTML =
