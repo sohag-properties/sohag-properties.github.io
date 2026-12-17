@@ -114,10 +114,10 @@
   function liftSearch() {
     try {
       var f = document.getElementById('filterSection');
-      if (!f) return;
-      var c = f.parentElement;
-      if (!c || c.firstElementChild === f) return;
-      c.insertBefore(f, c.firstElementChild);
+      var c = document.getElementById('flexibleMenuDrawer');
+      if (!f || !c) return;
+      if (c.firstElementChild === f) return;
+      c.insertBefore(f, c.firstElementChild);   /* ٦٨٥: فوق كل حاجة جوه الدرج، مش جوه الحاوية الداخلية */
     } catch (e) {}
   }
   function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); liftSearch(); }
