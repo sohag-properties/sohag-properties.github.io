@@ -370,3 +370,14 @@ html.icons-b .ic-actions > #hdrSohagBtn{
 html.icons-b #mobileNotifyBtn{ display:inline-flex !important; align-items:center !important; gap:4px !important; min-height:32px !important; }
 html.icons-b #mobileNotifyBtn i{ font-family:'Font Awesome 6 Free','Font Awesome 5 Free' !important; font-size:13px !important; color:#fff !important; }
 html.icons-b #mobileNotifyBtn span{ display:inline !important; font-size:11px !important; color:#fff !important; }
+
+/* 509: تصليح تجاوز العرض (box-sizing) + شيل زر الإشعارات المكرر من شريط الأخبار */
+html.icons-b #hdrTrio > *, html.icons-b .ic-actions > *, html.icons-b #dsSideIcons > *,
+html.icons-b #dsAuthRow, html.icons-b #dsAuthRow > *{ box-sizing:border-box !important; }
+html.icons-b #hdrTrio > #coBtn, html.icons-b #hdrTrio > #tab-opportunity, html.icons-b #hdrTrio > #instTopBtn{
+  flex:0 0 calc((100% - 8px)/2) !important; width:calc((100% - 8px)/2) !important;
+  max-width:calc((100% - 8px)/2) !important; min-width:0 !important; }
+html.icons-b #hdrTrio{ width:100% !important; max-width:100% !important; overflow:hidden !important; }
+html.icons-b .ic-actions{ width:100% !important; max-width:100% !important; overflow:hidden !important; }
+html.icons-b #mobileNotifyBtn{ display:none !important; }
+html.icons-b #pushBanner{ display:none !important; }
