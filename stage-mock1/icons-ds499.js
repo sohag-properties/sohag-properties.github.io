@@ -47,7 +47,7 @@
       }
       /* الذهبية: فوق قصاد اللوجو بنفس مقاس اللوجو */
       var prem = document.getElementById('premBtn');
-      var logoRow = document.querySelector('header .flex.items-center.gap-2\.5');
+      var logoRow = document.querySelector('header div.flex.items-center.gap-2\.5:not(.flex-wrap)');
       if (prem && logoRow && prem.parentElement !== logoRow) logoRow.appendChild(prem);
     } catch (e) {}
   }
