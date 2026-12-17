@@ -1,6 +1,8 @@
 /* 702: إصلاح نافذة «اختر لون ومظهر التطبيق».
    السبب: قاعدة icons-ds499.css بتخفي أي span جوه أزرار الهيدر، والنافذة جوه الهيدر، فالدواير والنصوص اختفت.
-   الحل: أنماط inline بـimportant على عناصر النافذة نفسها (أقوى من أي stylesheet) — مفيش تغيير في المنطق. */
+   الحل: أنماط inline بـimportant على عناصر النافذة نفسها (أقوى من أي stylesheet) — مفيش تغيير في المنطق.
+   ٧٠٥: البانل بيبدأ مقفول (مفيش فرض display وهو عليه hidden)، وبيفتح متمركز في نص الشاشة،
+   وبيتقفل بـ✕ / دوس بره / Escape / لمس. */
 (function () {
   'use strict';
   if (window.__dsPal702) return; window.__dsPal702 = 1;
@@ -8,7 +10,11 @@
     if (document.getElementById('dsPal702css')) return;
     var st = document.createElement('style'); st.id = 'dsPal702css';
     st.textContent = [
-      'html body #themePaletteDropdown{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important;',
+      'html body #themePaletteDropdown{position:fixed!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;',
+      'transform:translate(-50%,-50%)!important;margin:0!important;flex-direction:column!important;gap:6px!important;padding:10px!important;',
+      /* ٧٠٥: ممنوع فرض display وهو مقفول — كان بيمنع الإغلاق ويخلي البانل مفتوح على طول */
+      'html body #themePaletteDropdown:not(.hidden){display:flex!important}',
+      'html body #themePaletteDropdown.hidden{display:none!important}',
       'background:#0b1626!important;color:#e5e7eb!important;border:1px solid #c9a24a66!important;border-radius:16px!important;',
       'width:250px!important;max-height:78vh!important;overflow:auto!important;z-index:99999!important}',
       'html body #themePaletteDropdown > div:not(.ds-swatch-row){order:0!important;color:#facc15!important;border-bottom:1px solid #ffffff22!important;padding-bottom:4px!important}',
@@ -45,13 +51,43 @@
       if (i) { i.style.setProperty('color', '#facc15', 'important'); i.style.setProperty('font-size', '13px', 'important'); }
     });
   }
+  /* ٧٠٥: pal-ds528 بيحط left/top تحت الأيقونة — بنغلبها وبنمركز البانل في نص الشاشة */
+  var CENTER = [['position', 'fixed'], ['left', '50%'], ['right', 'auto'], ['top', '50%'], ['bottom', 'auto'],
+    ['transform', 'translate(-50%,-50%)'], ['margin', '0'], ['width', '250px'], ['max-height', '78vh'], ['display', 'flex']];
+  function center(d) {
+    try {
+      if (d.classList.contains('hidden')) return;
+      CENTER.forEach(function (kv) {
+        if (d.style.getPropertyValue(kv[0]) !== kv[1]) d.style.setProperty(kv[0], kv[1], 'important');
+      });
+    } catch (e) {}
+  }
+  function closePanel() {
+    var d = document.getElementById('themePaletteDropdown');
+    if (!d) return;
+    d.classList.add('hidden');
+    d.style.setProperty('display', 'none', 'important');
+    try { document.documentElement.classList.remove('ds528-open'); } catch (e) {}
+  }
   function go() {
     var d = document.getElementById('themePaletteDropdown');
     if (!d) return;
-    css(); paint(d);
+    css(); paint(d); center(d);
     if (!d.__dsPal702mo) {
       d.__dsPal702mo = 1;
-      new MutationObserver(function () { paint(d); }).observe(d, { childList: true, subtree: true });
+      new MutationObserver(function () {
+        if (d.classList.contains('hidden')) return;
+        paint(d); center(d);
+      }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    }
+    if (!window.__dsPal702esc) {
+      window.__dsPal702esc = 1;
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        var p = document.getElementById('themePaletteDropdown');
+        if (!p || p.classList.contains('hidden')) return;
+        closePanel();
+      }, true);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
