@@ -605,7 +605,7 @@
   };
   /* ================= إشعارات Web Push (VAPID) ================= */
   /* المفتاح العام بس اللي في الكود. المفتاح الخاص برة الريبو. */
-  var VAPID_PUB = 'BH6EyKCaIfcnnmdFUBVHH2Jd75eNIkhyLFlRH1iTUHvWc8ff55K63zHgvMo_RPQyA3g7VJXHb4Ck3TuVNqLGs40';
+  var VAPID_PUB = 'BEl01ufJ98Ed7sDOTh9H_rXA7bVZhIoPnEEEVccKuNmh0OaRi3inUGhcxrWZYOfg2HsoN7Z5mr5kvLzi2yDrIFE';
   function pushState_() { try { return localStorage.getItem('sohag_push') || ''; } catch (_) { return ''; } }
   function pushSet_(v) { try { localStorage.setItem('sohag_push', v); } catch (_) {} }
   function b64u(s) {
@@ -616,6 +616,19 @@
     return a;
   }
   function pushSupported() { return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+  /* ٦٠٩: متصفحات فيسبوك/انستجرام/تيك توك الداخلية مفيهاش بوش أصلاً — البانر بيسيب العميل يكمل،
+     ومفيش قفل للتطبيق. لو الاشتراك نفسه بيرمي NotSupportedError نعتبرها نفس الحالة. */
+  function isNotSupported(err) {
+    var n = (err && err.name) || '', m = String((err && err.message) || '');
+    return n === 'NotSupportedError' || /NotSupported|not supported/i.test(m);
+  }
+  function pushGaveUp() {
+    try { return sessionStorage.getItem('sohag_push_skip_session') === '1'; } catch (e) { return false; }
+  }
+  window.sohagPushGiveUp = function () {
+    try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
+    try { sessionStorage.setItem('sohag_push_skip_session', '1'); } catch (e) {}
+  };
   function swReg() {
     return navigator.serviceWorker.register('sw.js', { scope: './' })
       .then(function () { return navigator.serviceWorker.ready; });
@@ -640,33 +653,126 @@
   }
   /* بيتنادى من زرار — الإذن بيطلب بضغطة من المستخدم بس، مش أول ما التطبيق يفتح */
   window.sohagPushEnable = function () {
-    if (!pushSupported()) { alert('المتصفح أو الجهاز ده مش بيدعم الإشعارات.'); return; }
-    Notification.requestPermission().then(function (perm) {
-      if (perm !== 'granted') { pushSet_('denied'); alert('الإشعارات مقفولة. لو عايز تشغّلها، اسمح بالإشعارات للموقع من إعدادات المتصفح.'); return; }
+    if (!pushSupported()) { window.sohagPushGiveUp(); return; }
+    var rq;
+    try { rq = Notification.requestPermission(); } catch (e) {
+      if (isNotSupported(e)) { window.sohagPushGiveUp(); return; }
+      alert('معرفناش نطلب إذن الإشعارات، جرب تاني.'); return;
+    }
+    rq.then(function (perm) {
+      if (perm !== 'granted') {
+        pushSet_('denied');
+        try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
+        if (perm === 'denied') { window.sohagPushSteps(); }
+        setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 400);
+        return;
+      }
       return swReg().then(function (reg) {
         return reg.pushManager.getSubscription().then(function (old) { return old; })
           .then(function (old) {
             return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
           }).then(function (sub) { return pushSave(sub).then(function () { pushSet_('on'); }); });
-      }).then(function () { alert('تم تفعيل إشعارات سوهاج ✔'); loadAds(); })
-        .catch(function () { alert('معرفناش نفعّل الإشعارات، جرب تاني.'); });
+      }).then(function () {
+        try { var b = document.getElementById('shPushAsk'); if (b) b.remove(); } catch (e) {}
+        alert('تم تفعيل إشعارات سوهاج ✔'); loadAds();
+      })
+        .catch(function (err) {
+          if (isNotSupported(err)) { window.sohagPushGiveUp(); return; }
+          alert('معرفناش نفعّل الإشعارات، جرب تاني.');
+        });
     });
   };
+  /* ٦٠٧: الإشعارات إجبارية — مفيش «مش دلوقتي» ومفيش تخطي، البانر بيفضل لحد ما الإذن يتفتح */
+  window.sohagPushSteps = function () {
+    try {
+      var old = document.getElementById('shPushSteps');
+      if (old) old.remove();
+      var m = document.createElement('div');
+      m.id = 'shPushSteps';
+      m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,16,.82);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Cairo,sans-serif';
+      m.innerHTML = '<div style="background:#0b1626;border:1px solid #c9a24a66;border-radius:18px;padding:16px;max-width:360px;width:100%;color:#e8eefc">'
+        + '<div style="font-weight:900;font-size:15px;margin-bottom:10px">إزاي تفتح الإشعارات في كروم؟</div>'
+        + '<div style="font-size:13px;font-weight:700;line-height:2">١) اضغط على <b>القفل</b> اللي جنب عنوان الموقع فوق.<br>'
+        + '٢) اختار <b>إعدادات الموقع</b>.<br>'
+        + '٣) اختار <b>الإشعارات</b>.<br>'
+        + '٤) اختار <b>سماح</b>.<br>'
+        + '٥) ارجع للتطبيق واضغط <b>«فعّل الإشعارات»</b> تاني.</div>'
+        + '<button type="button" id="shPushStepsOk" style="width:100%;margin-top:14px;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:12px;font:900 13.5px Cairo,sans-serif;cursor:pointer">فهمت، هروح أفتحها</button>'
+        + '</div>';
+      document.body.appendChild(m);
+      document.getElementById('shPushStepsOk').onclick = function () { m.remove(); };
+    } catch (e) {}
+  };
+  window.sohagPushPrompt = function () {
+    try {
+      if (!pushSupported() || pushGaveUp()) { var g = document.getElementById('shPushAsk'); if (g) g.remove(); return; }
+      var perm = 'default';
+      try { perm = Notification.permission; } catch (e) {}
+      if (perm === 'granted') { var x = document.getElementById('shPushAsk'); if (x) x.remove(); return; }
+      if (document.getElementById('shPushAsk')) return;
+      var denied = perm === 'denied';
+      var w = document.createElement('div');
+      w.id = 'shPushAsk';
+      w.dir = 'rtl';
+      w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:2147482000;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:Cairo,sans-serif';
+      var head = '<div style="font-weight:900;font-size:14.5px;line-height:1.7;margin-bottom:4px">الإشعارات مطلوبة للتطبيق</div>';
+      if (denied) {
+        w.innerHTML = head
+          + '<div style="color:#fca5a5;font-size:12.5px;font-weight:800;line-height:1.8;margin-bottom:10px">الإشعارات مقفولة للموقع ده من إعدادات المتصفح. لازم تفتحها عشان يوصلك أي إعلان جديد.</div>'
+          + '<div style="display:flex;gap:8px">'
+          + '<button type="button" id="shPushStepsBtn" style="flex:1;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">افتح إعدادات الإشعارات</button>'
+          + '<button type="button" id="shPushYes" style="flex:1;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">فعّل الإشعارات</button>'
+          + '</div>';
+      } else {
+        w.innerHTML = head
+          + '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.7;margin-bottom:10px">فعّل الإشعارات عشان يوصلك أول ما ينزل إعلان جديد في القسم.</div>'
+          + '<button type="button" id="shPushYes" style="width:100%;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:11px;font:900 13px Cairo,sans-serif;cursor:pointer">🔔 فعّل الإشعارات</button>';
+      }
+      document.body.appendChild(w);
+      document.getElementById('shPushYes').onclick = function () { window.sohagPushEnable(); };
+      var sb = document.getElementById('shPushStepsBtn');
+      if (sb) sb.onclick = function () { window.sohagPushSteps(); };
+    } catch (e) {}
+  };
+  (function () {
+    var fired = false;
+    function once() {
+      if (fired) return; fired = true;
+      try {
+        if (Notification.permission === 'default') {
+          Notification.requestPermission().catch(function (err) { if (isNotSupported(err)) window.sohagPushGiveUp(); });
+        }
+      } catch (e) { if (isNotSupported(e)) window.sohagPushGiveUp(); }
+      setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 1200);
+    }
+    ['click', 'touchstart', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, once, { once: true, passive: true });
+    });
+    setTimeout(function () { try { window.sohagPushPrompt(); } catch (e) {} }, 3000);
+  })();
   window.sohagPushOff = function () {
     swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       if (sub) return sub.unsubscribe();
     }).then(function () { pushSet_(''); loadAds(); }).catch(function () {});
   };
   function sohagPushCard() {
-    if (!pushSupported()) return '';
+    if (!pushSupported() || pushGaveUp()) return '';
     if (pushState_() === 'on') {
       return '<div style="' + C + ';display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px">' +
         '<span style="color:#86efac;font-weight:900;font-size:12.5px">إشعارات سوهاج مفعّلة ✔</span>' +
         '<button type="button" onclick="sohagPushOff()" style="background:none;border:0;color:#93a7c2;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit">إيقاف</button></div>';
     }
-    return '<div style="' + C + ';padding:12px">' +
-      '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.6">عايز يوصلك أول ما ينزل إعلان جديد في القسم؟ فعّل الإشعارات.</div>' +
-      '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 شغّل إشعارات سوهاج</button></div>';
+    /* ٦٠٧: الإشعارات إجبارية — الكارت بيفضل لحد ما الإذن يتفتح، ومفيش تخطي */
+    var perm = 'default';
+    try { perm = Notification.permission; } catch (e) {}
+    var denied = perm === 'denied';
+    var body = denied
+      ? '<div style="color:#fca5a5;font-size:12.5px;font-weight:900;line-height:1.8">الإشعارات مطلوبة للتطبيق، وهي مقفولة للموقع ده من إعدادات المتصفح. لازم تفتحها عشان يوصلك أي إعلان جديد.</div>'
+        + '<button type="button" onclick="sohagPushSteps()" style="width:100%;margin-top:8px;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font:900 12.5px Cairo,sans-serif;cursor:pointer">افتح إعدادات الإشعارات</button>'
+      : '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.7">الإشعارات مطلوبة للتطبيق. فعّلها عشان يوصلك أول ما ينزل إعلان جديد في القسم.</div>';
+    return '<div style="' + C + ';padding:12px">' + body +
+      '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 فعّل إشعارات سوهاج</button></div>';
   }
 
   /* فتح الإعلان نفسه من الإشعار: ?sh_ad=<id> */
