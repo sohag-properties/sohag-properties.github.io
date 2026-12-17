@@ -107,64 +107,17 @@
   /* ٦٥٢: مصفوفة فيديوهات المالك (٧) — المسارات جاهزة لحد ما الملفات تترفع على media/tiktok/ */
   var DEMO = [
  {
-  "t": "لو معاك ٥٠٠ ألف تعمل بيهم إيه؟",
-  "s": "بيشرح إن الـ٥٠٠ ألف تجيب شقة إسكان اجتماعي في دور مرتفع، أو تبقى مقدم لشقة كومباوند أو محل تجاري، وبيمهد لفيديو اللي بعده عن المليون.",
-  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623418128525036821",
-  "src": "https://sohag-properties.github.io/media/tiktok/video-1-7623418128525036821.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg",
-  "dur": 51,
-  "views": 329,
+  "t": "الهوية البصرية للمدينة ناقصة لون",
+  "s": "رأي ومقترح: المدينة ظهير صحراوي وألوان العمارات بتدوب في لون الجبل، وبيطالب بهوية لونية تكسر ده زي سكن الشباب الأبيض وجاردن سيتي، مع الحفاظ على التشجير.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644766385649847573",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-7-7644766385649847573.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg",
+  "dur": 148,
+  "views": 464,
   "sort": 1,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg"
- },
- {
-  "t": "٥ معايير قبل ما تتعاقد مع أي شركة",
-  "s": "شرح خمس حاجات يبص عليها المشتري قبل التعاقد: سابقة خبرة الشركة، التنفيذ الفعلي على الأرض ومواعيد التسليم، آراء العملاء اللي اشتروا فعلًا، موقع المشروع، وهل نشاطك التجاري مناسب للمحيط.",
-  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7636204728078159125",
-  "src": "https://sohag-properties.github.io/media/tiktok/video-2-7636204728078159125.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg",
-  "dur": 176,
-  "views": 553,
-  "sort": 2,
-  "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg"
- },
- {
-  "t": "إزاي تختار الكومباوند اللي تسكن فيه",
-  "s": "شرح معايير اختيار الكومبوند: سابقة خبرة الشركة وتسليمها في المواعيد، خدمات حقيقية مش على الورق، الموقع والخدمات حواليه، إن الخدمات تبقى جوه السور، وقراءة بنود العقد.",
-  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7601668402146561301",
-  "src": "https://sohag-properties.github.io/media/tiktok/video-3-7601668402146561301.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg",
-  "dur": 216,
-  "views": 1167,
-  "sort": 3,
-  "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg"
- },
- {
-  "t": "جولة في نموذج ٢٧٦ متر دور أرضي",
-  "s": "بيمشي جوه وحدة تحت الإنشاء ٢٧٦ متر دور أرضي: صالة كبيرة، مطبخ، أربع غرف، حمام ضيوف وحمام تاني وماستر، وبيوضح فيو الحديقة الخلفي.",
-  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623088126642162964",
-  "src": "https://sohag-properties.github.io/media/tiktok/video-4-7623088126642162964.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg",
-  "dur": 75,
-  "views": 286,
-  "sort": 4,
-  "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg"
- },
- {
-  "t": "جولة في الحي الثالث",
-  "s": "فيديو من غير كلام، موسيقى بس، بيعرض عمارات وفلل الحي الثالث في سوهاج الجديدة من الشارع، وفيه رقمه على الشاشة.",
-  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7626939194895551765",
-  "src": "https://sohag-properties.github.io/media/tiktok/video-5-7626939194895551765.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg",
-  "dur": 41,
-  "views": 836,
-  "sort": 5,
-  "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg",
+  "date": "2026-05-28"
  },
  {
   "t": "التسعير في سوهاج الجديدة محتاج مراجعة",
@@ -174,21 +127,75 @@
   "cover": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg",
   "dur": 76,
   "views": 508,
-  "sort": 6,
+  "sort": 2,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-6.jpg",
+  "date": "2026-05-28"
  },
  {
-  "t": "الهوية البصرية للمدينة ناقصة لون",
-  "s": "رأي ومقترح: المدينة ظهير صحراوي وألوان العمارات بتدوب في لون الجبل، وبيطالب بهوية لونية تكسر ده زي سكن الشباب الأبيض وجاردن سيتي، مع الحفاظ على التشجير.",
-  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7644766385649847573",
-  "src": "https://sohag-properties.github.io/media/tiktok/video-7-7644766385649847573.mp4",
-  "cover": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg",
-  "dur": 148,
-  "views": 464,
+  "t": "٥ معايير قبل ما تتعاقد مع أي شركة",
+  "s": "شرح خمس حاجات يبص عليها المشتري قبل التعاقد: سابقة خبرة الشركة، التنفيذ الفعلي على الأرض ومواعيد التسليم، آراء العملاء اللي اشتروا فعلًا، موقع المشروع، وهل نشاطك التجاري مناسب للمحيط.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7636204728078159125",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-2-7636204728078159125.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg",
+  "dur": 176,
+  "views": 553,
+  "sort": 3,
+  "hidden": false,
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-2.jpg",
+  "date": "2026-05-05"
+ },
+ {
+  "t": "جولة في الحي الثالث",
+  "s": "فيديو من غير كلام، موسيقى بس، بيعرض عمارات وفلل الحي الثالث في سوهاج الجديدة من الشارع، وفيه رقمه على الشاشة.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7626939194895551765",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-5-7626939194895551765.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg",
+  "dur": 41,
+  "views": 836,
+  "sort": 4,
+  "hidden": false,
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-5.jpg",
+  "date": "2026-04-10"
+ },
+ {
+  "t": "لو معاك ٥٠٠ ألف تعمل بيهم إيه؟",
+  "s": "بيشرح إن الـ٥٠٠ ألف تجيب شقة إسكان اجتماعي في دور مرتفع، أو تبقى مقدم لشقة كومباوند أو محل تجاري، وبيمهد لفيديو اللي بعده عن المليون.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623418128525036821",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-1-7623418128525036821.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg",
+  "dur": 51,
+  "views": 329,
+  "sort": 5,
+  "hidden": false,
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-1.jpg",
+  "date": "2026-03-31"
+ },
+ {
+  "t": "جولة في نموذج ٢٧٦ متر دور أرضي",
+  "s": "بيمشي جوه وحدة تحت الإنشاء ٢٧٦ متر دور أرضي: صالة كبيرة، مطبخ، أربع غرف، حمام ضيوف وحمام تاني وماستر، وبيوضح فيو الحديقة الخلفي.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7623088126642162964",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-4-7623088126642162964.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg",
+  "dur": 75,
+  "views": 286,
+  "sort": 6,
+  "hidden": false,
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-4.jpg",
+  "date": "2026-03-30"
+ },
+ {
+  "t": "إزاي تختار الكومباوند اللي تسكن فيه",
+  "s": "شرح معايير اختيار الكومبوند: سابقة خبرة الشركة وتسليمها في المواعيد، خدمات حقيقية مش على الورق، الموقع والخدمات حواليه، إن الخدمات تبقى جوه السور، وقراءة بنود العقد.",
+  "u": "https://www.tiktok.com/@mohamedaliaboelhamd/video/7601668402146561301",
+  "src": "https://sohag-properties.github.io/media/tiktok/video-3-7601668402146561301.mp4",
+  "cover": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg",
+  "dur": 216,
+  "views": 1167,
   "sort": 7,
   "hidden": false,
-  "poster": "https://sohag-properties.github.io/media/tiktok/cover-7.jpg"
+  "poster": "https://sohag-properties.github.io/media/tiktok/cover-3.jpg",
+  "date": "2026-02-01"
  }
 ];
   function render() {
@@ -201,24 +208,38 @@
     CURRENT = list;
     function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' + r : r); }
     function vnum(n) { n = Number(n || 0); return n >= 1000 ? (Math.round(n / 100) / 10) + ' ألف' : String(n); }
+    var AR_MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    function arDate(d) {
+      try {
+        var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return '';
+        var mon = AR_MON[parseInt(m[2], 10) - 1] || '';
+        var day = String(parseInt(m[3], 10)).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+        var yr = m[1].replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+        return day + ' ' + mon + ' ' + yr;
+      } catch (e) { return ''; }
+    }
+    function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' + r : r); }
+    function vnum(n) { n = Number(n || 0); return n >= 1000 ? (Math.round(n / 100) / 10) + ' ألف' : String(n); }
     var cards = list.map(function (v, i) {
       var cover = v.cover
         ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
-        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#132743,#0b1626)"><i class="fa-solid fa-film" style="color:' + GOLD + ';font-size:28px;opacity:.55"></i></div>';
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#132743,#0b1626)"><i class="fa-solid fa-film" style="color:' + GOLD + ';font-size:22px;opacity:.55"></i></div>';
       var meta = [];
-      if (v.dur) meta.push('<i class="fa-regular fa-clock"></i> ' + mmss(v.dur));
-      if (v.views) meta.push('<i class="fa-regular fa-eye"></i> ' + vnum(v.views));
+      if (v.dur) meta.push(mmss(v.dur));
+      if (v.views) meta.push(vnum(v.views) + ' مشاهدة');
+      if (v.date) meta.push(arDate(v.date));
       return '<button type="button" data-vid="' + i + '" onclick="openVideoFromLibraryIndex(' + i + ')" ' +
-        'class="w-full text-right rounded-2xl border overflow-hidden cursor-pointer block" style="background:#0f1c30;border-color:rgba(234,179,8,.35)">' +
+        'class="text-right rounded-2xl border overflow-hidden cursor-pointer block" style="background:#0f1c30;border-color:rgba(234,179,8,.45);box-shadow:0 3px 10px rgba(0,0,0,.35)">' +
         '<span class="block relative" style="aspect-ratio:16/9;overflow:hidden">' + cover +
-          '<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(4,10,20,.28)">' +
-            '<i class="fa-solid fa-circle-play" style="color:' + GOLD + ';font-size:44px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))"></i>' +
+          '<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(4,10,20,.26)">' +
+            '<i class="fa-solid fa-circle-play" style="color:' + GOLD + ';font-size:30px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))"></i>' +
           '</span>' +
+          (v.dur ? '<span style="position:absolute;bottom:4px;left:4px;background:rgba(4,10,20,.78);color:#fff;font:900 9.5px Cairo,sans-serif;padding:1px 5px;border-radius:6px">' + mmss(v.dur) + '</span>' : '') +
         '</span>' +
-        '<span class="block p-3">' +
-          '<span class="block text-[13.5px] font-black text-white leading-snug">' + esc(v.t) + '</span>' +
-          (v.s ? '<span class="block text-[11.5px] mt-1 leading-relaxed" style="color:#9fb0c7">' + esc(v.s) + '</span>' : '') +
-          (meta.length ? '<span class="flex items-center gap-3 mt-2 text-[10.5px] font-bold" style="color:#7f93ad">' + meta.join('') + '</span>' : '') +
+        '<span class="block p-2">' +
+          '<span class="block text-[11.5px] font-black text-white leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">' + esc(v.t) + '</span>' +
+          (meta.length ? '<span class="block mt-1 text-[9.5px] font-bold" style="color:#8fa4bd">' + meta.join(' · ') + '</span>' : '') +
         '</span></button>';
     }).join('');
     box.innerHTML =
@@ -233,7 +254,7 @@
             'title="إضافة فيديو (للإدارة)" style="width:44px;height:44px;background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.5)">' +
             '<i class="fa-solid fa-plus" style="color:' + GOLD + '"></i></button>' +
         '</div>' +
-        (list.length ? '<div class="mt-3 space-y-3">' + cards + '</div>'
+        (list.length ? '<div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5">' + cards + '</div>'
                      : '<div class="mt-3 text-[13px] font-bold rounded-xl px-3 py-4 text-center" style="background:rgba(234,179,8,.06);color:' + GOLD_TXT + ';border:1px dashed rgba(234,179,8,.4)">لا توجد فيديوهات بعد</div>') +
       '</div>';
   }
