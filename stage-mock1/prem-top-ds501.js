@@ -8,19 +8,32 @@
       if (!prem || !sec) return false;
       /* 526: بلاطة الذهبية تنزل جنب «الأقسام والبحث» في نفس الصف */
       /* 538: الذهبية بلاطة رابعة في صف الأقسام بنفس المقاس بالظبط */
+      /* 547: الذهبية صف لوحدها تحت التلاتة، بنفس مقاس بلاطة قسم ومحاذية لبداية الصف */
       var trio = document.getElementById('hdrTrio');
-      if (trio && prem.parentElement !== trio) trio.appendChild(prem);
       if (trio) {
         trio.style.setProperty('flex-wrap', 'nowrap', 'important');
         trio.style.setProperty('gap', '6px', 'important');
         trio.style.setProperty('display', 'flex', 'important');
         [].forEach.call(trio.children, function (el) {
-          el.style.setProperty('flex', '0 0 calc((100% - 30px)/4)', 'important');
-          el.style.setProperty('width', 'calc((100% - 30px)/4)', 'important');
-          el.style.setProperty('max-width', 'calc((100% - 30px)/4)', 'important');
+          if (el === prem) return;
+          el.style.setProperty('flex', '0 0 calc((100% - 12px)/3)', 'important');
+          el.style.setProperty('width', 'calc((100% - 12px)/3)', 'important');
+          el.style.setProperty('max-width', 'calc((100% - 12px)/3)', 'important');
           el.style.setProperty('height', '54px', 'important');
           el.style.setProperty('border-radius', '16px', 'important');
         });
+        var gold = document.getElementById('dsGoldRow');
+        if (!gold) {
+          gold = document.createElement('div');
+          gold.id = 'dsGoldRow';
+          trio.parentElement.insertBefore(gold, trio.nextSibling);
+        }
+        if (prem.parentElement !== gold) gold.appendChild(prem);
+        prem.style.setProperty('flex', '0 0 calc((100% - 30px)/4)', 'important');
+        prem.style.setProperty('width', 'calc((100% - 30px)/4)', 'important');
+        prem.style.setProperty('max-width', 'calc((100% - 30px)/4)', 'important');
+        prem.style.setProperty('height', '54px', 'important');
+        prem.style.setProperty('border-radius', '16px', 'important');
       }
       prem.style.setProperty('border-radius', '12px', 'important');
       prem.style.setProperty('display', 'inline-flex', 'important');
