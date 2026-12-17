@@ -732,3 +732,12 @@ html.icons-b #dsGoldRow > #premBtn > span{
 html.icons-b #dsGoldRow > #premBtn::after{ animation:dsGoldLapFast 1.8s linear infinite !important; }
 @keyframes dsGoldLapFast{ from{ --dsang:0deg; } to{ --dsang:360deg; } }
 @media (prefers-reduced-motion: reduce){ html.icons-b #dsGoldRow > #premBtn::after{ animation:none !important; } }
+
+/* 558: وضوح «القسم الذهبي» — ذهبي أفتح #FFD966، وزن أثقل، بدون أي توهج على الحروف */
+html.icons-b #dsGoldRow > #premBtn > span{
+  color:#FFD966 !important; -webkit-text-fill-color:#FFD966 !important;
+  background:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important;
+  text-shadow:none !important; filter:none !important;
+  font-weight:900 !important; font-size:16px !important; letter-spacing:.2px !important; white-space:nowrap !important;
+}
+html.icons-b #dsGoldRow > #premBtn > i{ filter:none !important; }
