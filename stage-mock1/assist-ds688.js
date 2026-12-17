@@ -39,6 +39,8 @@
     var nb = bottomNav(); navH = nb ? Math.round(nb.getBoundingClientRect().height) : 62;
     var b = navH + 12;
     document.documentElement.style.setProperty('--ds-fab-b', b + 'px');
+    try { if (fab) fab.style.setProperty('bottom', b + 'px', 'important'); } catch (e) {}
+    try { if (panel) panel.style.setProperty('bottom', b + 'px', 'important'); } catch (e) {}
     if (restore) restore.style.bottom = b + 'px';
   }
 
