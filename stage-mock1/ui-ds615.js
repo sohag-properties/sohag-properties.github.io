@@ -109,8 +109,30 @@
       hdr.appendChild(w);
     } catch (e) {}
   }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
+  /* ٦٨٤: صندوق البحث السريع كان آخر حاجة في الدرج فبقى تحت الشاشة (y=804 على ٦٠٠px ارتفاع).
+     المالك طلب يطلع فوق شبكة الأيقونات عشان يبان من غير سكرول. مفيش أي تغيير في العنصر نفسه. */
+  function liftSearch() {
+    try {
+      var f = document.getElementById('filterSection');
+      if (!f) return;
+      var c = f.parentElement;
+      if (!c || c.firstElementChild === f) return;
+      c.insertBefore(f, c.firstElementChild);
+    } catch (e) {}
+  }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); liftSearch(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
+  /* ٦٨٤: أي فتح للدرج يتأكد إن الصندوق فوق */
+  (function hookOpen() {
+    try {
+      var orig = window.toggleFlexibleMenuDrawer;
+      if (typeof orig === 'function' && !orig.__dsLift) {
+        var wrapped = function () { liftSearch(); return orig.apply(this, arguments); };
+        wrapped.__dsLift = 1; window.toggleFlexibleMenuDrawer = wrapped;
+      }
+    } catch (e) {}
+    setTimeout(hookOpen, 700);
+  })();
 })();
