@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="679";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="680";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -705,6 +705,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
 <script>/* ٦٠٨: الشريط بقى عنوان ثابت بيتغيّر كل ٦ ثواني بفيد هادي — مفيش حركة أفقية خالص */
 (function () {
+  /* ٦٨١: الشريط كان بيبدأ من نص القايمة (مش من الأحدث) لأن التشغيل كان بيتكرر والعدّاد
+     ما بيرجعش صفر. دلوقتي: تشغيل واحد بس + العدّاد صفر كل ما القايمة تتغيّر. */
+  try { if (window.__dsTicker681) return; window.__dsTicker681 = 1; } catch (e) {}
   var parts = [], idx = 0, timer = null, el = null;
   function collect() {
     try {
@@ -726,7 +729,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         if (anyTs) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
         ordered.slice(0, 8).forEach(function (o) { if (o.n && o.n.title) ps.push(o.n.title); });
       }
-      if (ps.length) parts = ps;
+      if (ps.length) {
+        var same = ps.length === parts.length && ps.every(function (t, i) { return t === parts[i]; });
+        parts = ps;
+        if (!same) idx = 0;   /* ٦٨١: أي تغيير في الأخبار يرجّع الشريط لأحدث خبر */
+      }
     } catch (e) {}
   }
   function style() {
@@ -759,14 +766,18 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     el.style.opacity = '0';
     setTimeout(show, 300);
   }
+  var booted = false;
   function boot() {
     el = document.getElementById('liveNewsTickerText');
     if (!el) return setTimeout(boot, 800);
+    if (booted) return;   /* ٦٨١: تشغيل واحد — كان بيتشغّل مرتين فالشريط بيبدأ من نص القايمة */
+    booted = true;
     style();
     collect();
+    idx = 0;
     if (parts.length) show();
     if (!timer) timer = setInterval(tick, 6000);
-    setInterval(collect, 7000);
+    if (!window.__dsTickerCollect) window.__dsTickerCollect = setInterval(collect, 7000);
     try { window.refreshLiveNewsTicker = function () { collect(); }; } catch (e) {}
     /* ٦١٠: الشريط كله يتداس — يفتح تفاصيل الخبر الظاهر */
     try {
@@ -7524,7 +7535,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=467"></script>
 
-<script src="updategate.js?v=479"></script>
+<script src="updategate.js?v=480"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
