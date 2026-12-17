@@ -80,65 +80,34 @@
       }, true);
     } catch (e) {}
   }
-  /* ٦٦١: «تواصل معنا» رجعت كمدخل في درج «الأقسام والبحث» — نفس وظيفتها القديمة بالظبط */
+  /* ٦٧٩: «تواصل معنا» في الهيدر الرئيسي قصاد اللوجو واسم التطبيق — عنصر واحد: واتساب + رقم قابل للدوس */
   function addContactEntry() {
     try {
-      var d = document.getElementById('flexibleMenuDrawer');
-      if (!d || document.getElementById('dsContactBtn')) return;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'dsContactBtn';
-      b.className = 'bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-1.5 font-black text-xs w-full justify-center mt-2';
-      b.innerHTML = '<i class="fa-brands fa-whatsapp"></i> تواصل معنا';
-      b.onclick = function () {
-        var f = document.getElementById('sc-fab');
-        if (f) { f.click(); return; }
-        window.open('https://wa.me/201112303616', '_blank', 'noopener');
-      };
-      /* نحطه جوه شبكة الأقسام الظاهرة نفسها (حاوية كروت الأقسام) */
-      var ref = null;
-      var cands = d.querySelectorAll('button[onclick*="selectSectionFromDrawer"], button[onclick*="wsOpen"]');
-      for (var i = 0; i < cands.length; i++) {
-        var rr = cands[i].getBoundingClientRect();
-        if (rr.width > 0 && rr.height > 0) { ref = cands[i]; break; }
-      }
-      var host = (ref && ref.parentElement) ? ref.parentElement : (d.querySelector('.max-w-7xl') || d);
-      b.className = 'bg-emerald-600/20 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 border border-emerald-400/50 px-3 py-2.5 rounded-xl flex items-center gap-1.5 font-black text-xs justify-center';
-      /* ٦٧٣: آخر حاجة في الدرج خالص + رقم التليفون جنبه وقابل للدوس */
-      var wrap = document.getElementById('dsContactWrap');
-      if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.id = 'dsContactWrap';
-        wrap.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-top:8px';
-        var tel = document.createElement('a');
-        tel.href = 'tel:01112303616';
-        tel.textContent = '01112303616';
-        tel.setAttribute('dir', 'ltr');
-        tel.style.cssText = 'display:block;text-align:center;color:#E6C36A;font:900 13px Cairo,sans-serif;letter-spacing:.5px;text-decoration:none;white-space:nowrap;direction:ltr';
-        wrap.appendChild(b);
-        wrap.appendChild(tel);
-      }
-      var drawerInner = d.querySelector('.max-w-7xl') || d;
-      drawerInner.appendChild(wrap);
+      if (document.getElementById('dsContactWrap')) return;
+      var hdr = document.querySelector('header .max-w-7xl');
+      if (!hdr) return;
+      var logoBox = hdr.firstElementChild;
+      if (!logoBox) return;
+      var w = document.createElement('div');
+      w.id = 'dsContactWrap';
+      w.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-inline-start:auto';
+      var wa = document.createElement('a');
+      wa.href = 'https://wa.me/201112303616';
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.setAttribute('aria-label', 'تواصل معنا على واتساب');
+      wa.style.cssText = 'width:38px;height:38px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;flex:0 0 auto';
+      wa.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
+      var tel = document.createElement('a');
+      tel.href = 'tel:01112303616';
+      tel.textContent = '01112303616';
+      tel.setAttribute('dir', 'ltr');
+      tel.style.cssText = 'color:#E6C36A;font:900 12.5px Cairo,sans-serif;letter-spacing:.4px;text-decoration:none;white-space:nowrap;direction:ltr';
+      w.appendChild(wa); w.appendChild(tel);
+      logoBox.insertAdjacentElement('afterend', w);
     } catch (e) {}
   }
-  /* الدرج بيتبني عند الفتح — فبنضيف المدخل بعد كل فتحة */
-  function hookDrawer() {
-    try {
-      if (window.__dsContactHooked) return;
-      var orig = window.toggleFlexibleMenuDrawer;
-      if (typeof orig === 'function') {
-        window.toggleFlexibleMenuDrawer = function () {
-          var r = orig.apply(this, arguments);
-          setTimeout(addContactEntry, 80);
-          setTimeout(addContactEntry, 400);
-          return r;
-        };
-        window.__dsContactHooked = true;
-      }
-    } catch (e) {}
-  }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); hookDrawer(); addContactEntry(); }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
