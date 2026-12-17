@@ -703,3 +703,20 @@ html.icons-b #dsGoldRow > #premBtn > span{
   html.icons-b #dsGoldRow > #premBtn > span{ animation:none !important; background-position:50% 0 !important;
     -webkit-text-fill-color:#E6C36A !important; color:#E6C36A !important; }
 }
+
+/* 555: تصليح شريط «القسم الذهبي» — خلفية كحلي وإطار ذهبي مضئ (مش تعبئة ذهبية) والاسم مقروء */
+html.icons-b #dsGoldRow > #premBtn{
+  background:#12213c !important; background-image:none !important;
+  border:1px solid rgba(212,175,55,.8) !important;
+  box-shadow:0 0 0 1px rgba(212,175,55,.25), 0 0 12px rgba(234,179,8,.35), inset 0 0 10px rgba(234,179,8,.12) !important;
+}
+html.icons-b #dsGoldRow > #premBtn > i{ color:#E6C36A !important; text-shadow:0 0 6px rgba(234,179,8,.6) !important; }
+html.icons-b #dsGoldRow > #premBtn > span{
+  background:linear-gradient(90deg,#E6C36A 0%,#FFF6D8 50%,#E6C36A 100%) !important;
+  background-size:200% 100% !important; background-position:0% 0 !important;
+  -webkit-background-clip:text !important; background-clip:text !important;
+  -webkit-text-fill-color:transparent !important; color:transparent !important;
+  animation:dsTextBeam2 3s linear infinite !important;
+  filter:drop-shadow(0 0 5px rgba(255,246,216,.45)) !important;
+}
+@keyframes dsTextBeam2{ 0%{ background-position:0% 0; } 100%{ background-position:200% 0; } }
