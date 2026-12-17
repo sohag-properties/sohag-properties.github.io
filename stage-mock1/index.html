@@ -8117,4 +8117,58 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
 <script src="reqerr-ds578.js?v=1"></script>
+
+<script>/* 597 (ستيدج): زرار لوكيشن القطعة — بيظهر بس لو فيه مطابقة مؤكدة، والإحداثيات بتيجي من
+   prop_geo_get_stage للمشترك الذهبي النشط بس. الزائر ما بيوصلهوش إحداثي ولا رقم قطعة خالص. */
+(function () {
+  var IDS = null;
+  function rpc(fn, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function goldTok() { try { return localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
+  function loadIds() {
+    return rpc('prop_geo_ids_stage', {}).then(function (r) { IDS = Array.isArray(r) ? r : []; paint(); });
+  }
+  function paint() {
+    if (!IDS || !IDS.length) return;
+    document.querySelectorAll('article[data-pid]').forEach(function (a) {
+      var id = a.getAttribute('data-pid');
+      if (IDS.indexOf(id) < 0 || a.querySelector('.geo-btn')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'geo-btn';
+      btn.style.cssText = 'margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:#0b1626;color:#e8c658;border:1px solid #c9a24a66;border-radius:12px;padding:8px 12px;font:900 12px Cairo,sans-serif;cursor:pointer';
+      btn.innerHTML = '📍 لوكيشن القطعة';
+      btn.onclick = function (e) { e.stopPropagation(); open(id); };
+      a.appendChild(btn);
+    });
+  }
+  function open(id) {
+    rpc('prop_geo_get_stage', { p_token: goldTok(), p_post: id }).then(function (r) {
+      if (!r || !r.ok) {
+        var why = (r && r.reason === 'expired') ? 'اشتراكك في القسم الذهبي منتهي' : 'لوكيشن القطعة لمشتركي القسم الذهبي فقط';
+        try { showToast('🔒 ' + why); } catch (e) { alert(why); }
+        return;
+      }
+      var url = 'https://www.google.com/maps?q=' + r.lat + ',' + r.lng;
+      var w = document.createElement('div');
+      w.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0008;display:flex;align-items:flex-end';
+      w.innerHTML = '<div style="background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px;font-family:Cairo,sans-serif">' +
+        '<div style="font-weight:900;font-size:15px;margin-bottom:6px">لوكيشن القطعة</div>' +
+        '<div style="color:#334155;font-size:13px;margin-bottom:10px">' + (r.zone || '') + (r.plot ? ' — قطعة ' + r.plot : '') + '</div>' +
+        '<a href="' + url + '" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0b1626;color:#e8c658;border-radius:12px;padding:12px;font-weight:900;text-decoration:none">افتح على الخريطة</a>' +
+        '<button type="button" style="margin-top:8px;width:100%;background:#e2e8f0;border:0;border-radius:12px;padding:11px;font:900 13px Cairo,sans-serif">إغلاق</button></div>';
+      w.querySelector('button').onclick = function () { w.remove(); };
+      document.body.appendChild(w);
+    });
+  }
+  window.addEventListener('load', function () { setTimeout(loadIds, 2500); });
+  new MutationObserver(function () { clearTimeout(window.__geoT); window.__geoT = setTimeout(paint, 400); })
+    .observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body></html>
