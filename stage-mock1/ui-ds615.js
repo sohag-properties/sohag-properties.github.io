@@ -109,32 +109,9 @@
       hdr.appendChild(w);
     } catch (e) {}
   }
-  /* ٦٨٤: صندوق البحث السريع كان آخر حاجة في الدرج فبقى تحت الشاشة (y=804 على ٦٠٠px ارتفاع).
-     المالك طلب يطلع فوق شبكة الأيقونات عشان يبان من غير سكرول. مفيش أي تغيير في العنصر نفسه. */
-  function liftSearch() {
-    try {
-      /* ٦٨٦: الدرج نفسه بقى أول عنصر جوه الـnav (فوق شريط الأيقونات التسعة)،
-         فالصندوق بيبان على طول عند فتح الدرج من غير سكرول. الأيقونات زي ما هي تحته. */
-      var d = document.getElementById('flexibleMenuDrawer');
-      if (!d) return;
-      var nav = d.parentElement;
-      if (!nav || nav.firstElementChild === d) return;
-      nav.insertBefore(d, nav.firstElementChild);
-    } catch (e) {}
-  }
-  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); liftSearch(); }
+  function go() { clearRestored(); pruneDrawer(); refreshBar(); stripAuthRow(); unblockBanner(); wireVideosScroll(); addContactEntry(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   [500, 1200, 2500, 5000, 8000].forEach(function (t) { setTimeout(go, t); });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'searchInput') refreshBar(); }, true);
-  /* ٦٨٤: أي فتح للدرج يتأكد إن الصندوق فوق */
-  (function hookOpen() {
-    try {
-      var orig = window.toggleFlexibleMenuDrawer;
-      if (typeof orig === 'function' && !orig.__dsLift) {
-        var wrapped = function () { liftSearch(); return orig.apply(this, arguments); };
-        wrapped.__dsLift = 1; window.toggleFlexibleMenuDrawer = wrapped;
-      }
-    } catch (e) {}
-    setTimeout(hookOpen, 700);
-  })();
+
 })();
