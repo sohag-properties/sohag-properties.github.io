@@ -5590,11 +5590,12 @@ function notifDayLabel(k){
 }
 function notifRow(n){
   const exp=(NB_OPEN===n.id);
+  const nrt=notifRouteFor(n);
   const meta=(n.from_name&&String(n.body||'').indexOf(n.from_name)<0)?('من '+e(n.from_name)+' · '):'';
-  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" style="max-width:720px;margin:0 auto" data-nid="${n.id}"${n.route?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
+  return `<div class="nrow nrowN ${n.is_read?'read':'unread'}${exp?' exp':''}" style="max-width:720px;margin:0 auto" data-nid="${n.id}"${nrt?` onclick="notifTap(${n.id},'${e(n.route)}')"`:''}>
       <span class="dot"></span>
       <div class="nm"><div class="nti">${eD(ntxt(n.title))}</div>
-      <div class="nmt"><span class="nwhen">${notifTime(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${n.route?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
+      <div class="nmt"><span class="nwhen">${notifTime(n.created_at)}</span>${n.total_targets>1?`<span class="nbadge">شافها <bdi class="dtl">${arD(num(n.readers))}</bdi> من <bdi class="dtl">${arD(num(n.total_targets))}</bdi></span>`:''}${n.total_targets>1?'':`<span class="nfrom">${meta.replace(/·\s*$/,'')}</span>`}${nrt?`<span class="nchev">${IC('chevron-left',14)}</span>`:''}</div>
       <div class="nbd">${n.body?eD(ntxt(n.body)):''}</div></div>
       <span class="nmore" role="button" aria-label="خيارات" title="خيارات" style="cursor:pointer;padding:0 8px;font-size:18px;line-height:1;flex:0 0 auto" onclick="event.stopPropagation();const b=this.nextElementSibling;b.style.display=(b.style.display==='none'?'inline-block':'none')">⋯</span>
       <button class="nndel" aria-label="حذف الإشعار" title="حذف الإشعار" style="display:none" onclick="event.stopPropagation();notifDelOne(${n.id})">${IC('delete',16)}</button>
@@ -5655,9 +5656,31 @@ async function notifMarkAll(silent){ if(!tok) return; const token=tok;
 function notifDelOne(id){ amModal('<h3>حذف الإشعار</h3><p>هيتشال من قايمة إشعاراتك بس — الطلب أو الرسالة الأصلية مش هتتأثر خالص.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(['+id+'])">حذف</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 function notifDelAll(){ amModal('<h3>حذف كل الإشعارات</h3><p>كل الإشعارات هتتشال من قايمتك بس. الطلبات والرسائل الأصلية مش هتتأثر.</p><div class="amrow"><button class="no" onclick="amClose();notifDelDo(null)">حذف الكل</button><button class="alt" onclick="amClose()">رجوع</button></div>'); }
 async function notifDelDo(ids){ try{ const cnt=(ids&&ids.length)?ids.length:((NB&&NB.items)?NB.items.length:0); await api('aman_crm_notif_del',{p_token:tok,p_ids:ids}); flash('اتحذف '+arD(num(cnt))+' إشعار'); await notifRefresh(); }catch(err){ flash(err.message||'مقدرناش نحذف',true); } }
+/* راوت حقيقي لكل إشعار: لو السيرفر بعت راوت فاضي أو notifs (يعني مفيش شاشة)، بنستنتجه من العنوان */
+function notifRouteFor(n){
+  if(!n) return '';
+  const r=String(n.route||'').trim();
+  const head=r.split('/')[0];
+  const known=['projects','units','chat','clients','resell','resellpub','appts','missions','myatt','stats','accsales','acc','installment','sale','devices','notifs','opps','opp','staff','daily','att'];
+  if(r && head!=='notifs' && known.indexOf(head)>=0) return r;
+  const t=String(n.title||'');
+  const isMgr=!!(typeof D!=='undefined'&&D&&D.me&&['admin','general_manager','sales_manager','accountant'].indexOf(D.me.role)>=0);
+  if(/تقرير حضور|حضور اليوم|حضورك/.test(t)) return isMgr?'att':'myatt';
+  if(/نطاق|بصمة|انصراف|حضور/.test(t)) return isMgr?'staff':'myatt';
+  if(/قسط|مدفوع|تحصيل/.test(t)) return 'accsales';
+  if(/رسالة/.test(t)) return 'chat';
+  if(/موعد|ميعاد/.test(t)) return 'appts';
+  if(/ريسيل/.test(t)) return 'resellpub';
+  if(/مهمة|مأمورية|إذن/.test(t)) return 'missions';
+  if(/جهاز/.test(t)) return 'devices';
+  if(/عميل/.test(t)) return 'clients';
+  if(/وحدة|مشروع|فرصة/.test(t)) return 'projects';
+  return '';
+}
 function notifOpen(id,route){
   markNotif(id);
-  if(!route){ flash('الإشعار ده مش مربوط بشاشة في التطبيق — مفيش مصدر يتفتح',true); return; }
+  /* مفيش شاشة للمصدر؟ يتعلّم مقروء بهدوء — بدون بانر أحمر ولا زرار وهمي */
+  if(!route){ try{ if(view==='notifs') render(); }catch(e){} return; }
   setTimeout(function(){ routeOpen(route); }, 350);
 }
 /* الراوت: projects/12 · chat/u14 · chat/work · clients/7 · resell/requests · resellpub · appts · missions/3 · notifs */
@@ -5673,6 +5696,9 @@ function routeOpen(r){
     if(head==='appts'){ go('appts'); return; }
     if(head==='missions'){ go(D&&D.me&&D.me.role==='sales'?'myatt':'att'); return; }
     if(head==='myatt'){ go('myatt'); return; }
+    if(head==='staff'){ go('att'); return; }
+    if(head==='att'){ go('att'); return; }
+    if(head==='daily'){ go('daily'); return; }
     if(head==='stats'){ go('stats'); return; }
     if(head==='accsales'||head==='acc'||head==='installment'||head==='sale'){
       go('accsales');
@@ -5686,7 +5712,8 @@ function routeOpen(r){
       go('opps');
       if(arg) setTimeout(function(){ oppFocus(Number(arg)); },600);
       return; }
-    flash('الإشعار ده مش مربوط بشاشة في التطبيق — مفيش مصدر يتفتح',true);
+    /* راوت مش معروف: يتعلّم مقروء بهدوء، بدون بانر أحمر ولا زرار وهمي */
+    return;
   }catch(e){ flash('مش قادر أفتح القسم ده',true); }
 }
 /* fmtNums اتشالت: كانت بتحط فواصل على أي ٤ أرقام ورا بعض في نص حر، فتحوّل 01000299325 لـ01,000,299,325
