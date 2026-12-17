@@ -20,5 +20,5 @@
   var seen = new WeakSet();
   function scan() { document.querySelectorAll('[data-pid]').forEach(function (e) { if (!seen.has(e)) { seen.add(e); io.observe(e); } }); paint(); }
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 300); }).observe(document.body, { childList: true, subtree: true });
-  rpc('track_visit', { p_device: dev }); load(); scan();
+  scan(); setTimeout(function () { rpc('track_visit', { p_device: dev }); load(); }, 1500); /* v362: نداءات الشبكة بعد ما الصفحة تبقى قابلة للاستخدام */
 })();

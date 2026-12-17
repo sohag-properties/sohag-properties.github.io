@@ -78,6 +78,20 @@
         + '</div>';
     }).join('') + '</div>';
   }
+  /* قرار الأستاذ ٦ ديسمبر: الرئيسية شبكة كروت بتنزل لتحت (مالية الصفحة) — مش صف أفقي */
+  function gridCards(list) {
+    return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 2px 4px">' + list.map(function (a) {
+      var img = (a.images && a.images[0])
+        ? '<img src="' + esc(a.images[0]) + '" alt="" loading="lazy" style="width:100%;height:104px;object-fit:cover;display:block;background:#0b1626">'
+        : '<div style="height:104px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
+      return '<div style="cursor:pointer;min-width:0" onclick="sohagOpenAd(' + a.id + ')">'
+        + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
+        + '<div style="font-weight:900;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.name) + '</div>'
+        + '<div style="color:#93a7c2;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
+        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
   function rowBlock(title, list, areaKey) {
     return '<div style="margin:0 0 16px">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
@@ -93,7 +107,13 @@
     }).join('');
     var ads = st.ads || [];
     var body = '';
-    if (ads.length) body += rowBlock('أحدث الإعلانات', ads.slice(0, 10), '');
+    if (ads.length) {
+      body += '<div style="margin:0 0 14px">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
+        + '<span style="font-weight:900;font-size:15.5px;color:' + GOLD + '">أحدث الإعلانات</span>'
+        + '<span style="color:#93a7c2;font-weight:800;font-size:11.5px">' + ads.length + ' إعلان</span>'
+        + '</div>' + gridCards(ads.slice(0, 60)) + '</div>';
+    }
     var by = {};
     ads.forEach(function (a) { var k = a.area_name || ''; if (!k) return; (by[k] = by[k] || []).push(a); });
     /* كل الأماكن بتظهر — المكان الفاضي صفه بيظهر مكتوب عليه مفيش إعلانات */
@@ -101,7 +121,7 @@
     var order = (st.areas || []).map(function (a) { return a.name; });
     order.forEach(function (k) { seen[k] = 1; });
     Object.keys(by).forEach(function (k) { if (!seen[k]) { seen[k] = 1; order.push(k); } });
-    order.forEach(function (k) {
+    if (st.secOpen) order.forEach(function (k) {
       var list = by[k] || [];
       body += '<div style="margin:0 0 16px">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px">'
@@ -120,6 +140,7 @@
       sohagPushCard() +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
+      '<button type="button" onclick="sohagToggleSections()" style="padding:8px 14px;border-radius:11px;border:1px solid ' + GOLD + ';background:' + (st.secOpen ? GOLD : 'transparent') + ';color:' + (st.secOpen ? '#0b1626' : GOLD) + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">' + (st.secOpen ? 'إخفاء الأقسام' : 'الأقسام') + '</button>' +
       '</div>' +
       body +
       '<div style="color:#93a7c2;font-size:11.5px;margin:8px 2px 96px">كل إعلان بيتبعت للمراجعة الأول، ومبيظهرش غير بعد موافقة الإدارة.</div>' +
@@ -165,6 +186,7 @@
   }
 
   window.sohagHome = function () { loadAds(); };
+  window.sohagToggleSections = function () { st.secOpen = !st.secOpen; home(); };
   window.sohagAreaView = function (area) {
     shPush('inner');
     st.area = area || '';
@@ -470,14 +492,30 @@
     }).then(function (r) { if (!r.ok) throw new Error('كلمة السر غلط'); return r.json(); })
       .then(function (d) { var a = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; admSave(a); return a.access_token; });
   }
+  /* v404: _admin_ok في السيرفر بيقرا إيميل الأدمن من الـJWT بتاع الطلب، والبانل كان بيبعت
+     المفتاح العام في الهيدر، فكل طلبات البانل (قايمة/موافقة/رفض/مناطق) كانت بترجع unauthorized.
+     الحل: طلبات البانل تبعت جلسة الأدمن نفسها. باقي طلبات الموقع تفضل بالمفتاح العام. */
+  function rpcAdm(fn, args) {
+    var a = admSession();
+    var tok = (a && a.access_token) ? a.access_token : KEY;
+    return fetch(URL_ + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; throw new Error(ERRMSG[m] || 'حصل خطأ، جرب تاني'); } return d; }); },
+      function () { throw new Error(ERRMSG.NET); });
+  }
   window.sohagAdmin = function () {
     shPush('inner');
     var a = admSession();
     if (!a) { admAskPass(); return; }
     show('<div style="' + C + ';text-align:center;color:#93a7c2">جاري التحميل…</div>', 'إدارة سوهاج');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).then(function (t) {
+      /* v401: admLogin بيحفظ الجلسة في admSession()، والبانل كان بيقرا جلسة السحابة بس،
+         فلو كلمة السر صح والجهاز مش داخل السحابة كان البانل يعيد الطلب في لوب. */
+      if (!t && a && a.access_token) t = a.access_token;
       if (!t) { admAskPass(); return; }
-      return rpc('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
+      return rpcAdm('sohag_admin_list', { p_token: t }).then(function (rows) { drawAdmin(rows || [], t); });
     }).catch(function (e) { admAskPass(); });
   };
   function admAskPass(msg) {
@@ -496,9 +534,11 @@
   };
   window.sohagAdminAreas = function () {
     var t = window.__sohagAdminTok;
-    rpc('sohag_admin_areas', { p_token: t }).then(function (rows) { drawAdminAreas(rows || [], t); }).catch(function (e) { alert(e.message); });
+    rpcAdm('sohag_admin_areas', { p_token: t }).then(function (rows) { drawAdminAreas(rows || [], t); }).catch(function (e) { alert(e.message); });
   };
   function drawAdminAreas(rows, t) {
+    /* v399: نفس القاعدة على لوحة إعلانات المناطق */
+    rows = (rows || []).filter(function (x) { return (x.status || 'pending') === 'pending'; });
     window.__sohagAdminTok = t;
     var html = '<button type="button" onclick="sohagAdmin()" style="' + B2 + ';margin:0 0 10px">← إعلانات سوهاج</button>' +
       (rows.length ? rows.map(function (a) {
@@ -515,12 +555,29 @@
   }
   window.sohagAdminAreaSet = function (id, status) {
     var t = window.__sohagAdminTok;
-    rpc('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
+    rpcAdm('sohag_admin_area_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdminAreas(); }).catch(function (e) { alert(e.message); });
   };
   function drawAdmin(rows, t) {
+    /* v400 (طلب المالك ٧ ديسمبر ١:٣١م): جرس للمالك — إعلانات جديدة اتضافت من آخر مرة فتح، ومن أنهي قسم.
+       للمالك/الأدمن بس (اللوحة أصلًا ورا كلمة سر)، ومفيش أي push لأن المفتاح الخاص مش موجود. */
+    var _bell = '';
+    try {
+      var _appr = (rows || []).filter(function (x) { return x.status === 'approved'; });
+      var _seen = [];
+      try { _seen = JSON.parse(localStorage.getItem('sohag_seen_ads') || '[]') || []; } catch (e2) { _seen = []; }
+      var _new = _appr.filter(function (x) { return _seen.indexOf(String(x.id)) < 0; });
+      if (_seen.length && _new.length) {
+        var _secs = [];
+        _new.forEach(function (x) { var q = x.area_name || x.type || 'قسم'; if (_secs.indexOf(q) < 0) _secs.push(q); });
+        _bell = '<div style="background:#0b2a1b;border:1px solid #16a34a;border-radius:12px;padding:10px;margin:0 0 10px;color:#86efac;font-weight:900;font-size:13px;line-height:1.7">🔔 ' + _new.length + ' إعلان جديد اتضاف' + (_secs.length ? ' — في: ' + _secs.slice(0, 4).map(esc).join('، ') : '') + '</div>';
+      }
+      try { localStorage.setItem('sohag_seen_ads', JSON.stringify(_appr.map(function (x) { return String(x.id); }))); } catch (e3) { }
+    } catch (e4) { }
+    /* v399 (طلب المالك ٦ ديسمبر ٨:٢١م): اللوحة تعرض المنتظر بس — المعتمد والمرفوض يخرجوا منها على طول */
+    rows = (rows || []).filter(function (x) { return (x.status || 'pending') === 'pending'; });
     window.__sohagAdminRows = rows; window.__sohagAdminTok = t;
-    if (!rows.length) { show('<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات.</div>', 'مراجعة إعلانات سوهاج'); return; }
-    var html = rows.map(function (a) {
+    if (!rows.length) { show(_bell + '<div style="' + C + ';text-align:center;color:#93a7c2">مفيش إعلانات.</div>', 'مراجعة إعلانات سوهاج'); return; }
+    var html = _bell + rows.map(function (a) {
       var col = a.status === 'approved' ? '#16a34a' : a.status === 'rejected' ? '#dc2626' : a.status === 'hidden' ? '#64748b' : '#d97706';
       var lbl = { approved: 'معتمد', rejected: 'مرفوض', hidden: 'مخفي', pending: 'منتظر المراجعة' }[a.status] || a.status;
       var img = (a.images && a.images[0]) ? '<img src="' + esc(a.images[0]) + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none">' : '<div style="width:64px;height:64px;border-radius:10px;background:#0f1d31;flex:none"></div>';
@@ -538,7 +595,7 @@
   }
   window.sohagAdminSet = function (id, status) {
     var t = window.__sohagAdminTok;
-    rpc('sohag_admin_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdmin(); })
+    rpcAdm('sohag_admin_set', { p_token: t, p_id: id, p_status: status }).then(function () { window.sohagAdmin(); })
       .catch(function (e) { alert(e.message); });
   };
   /* ================= إشعارات Web Push (VAPID) ================= */
@@ -631,4 +688,81 @@
     }
   } catch (_) {}
   window.addEventListener('load', function () { shDeepFromUrl(location.href); });
+
+  /* ================= v445 (اختيار المالك ١١ ديسمبر ٢٠٢٦): كارت الإشعار العريض ================= */
+  function nAr(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function nMoney(v) { if (v == null || v === '') return ''; var n = String(v).replace(/[^0-9]/g, ''); if (!n) return ''; return nAr(String(Number(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' ج.م'; }
+  function shNId(rec) {
+    var s = String((rec && (rec.url || rec.ref || '')) || '');
+    var m = /prop-(\d+)/.exec(s) || /[?&]sh_ad=(\d+)/.exec(s);
+    return m ? m[1] : null;
+  }
+  window.shNotifCard = function (rec) {
+    try {
+      var old = document.getElementById('shNC'); if (old) old.remove();
+      if (!rec) return;
+      var box = document.createElement('div');
+      box.id = 'shNC';
+      box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:2147483000;display:flex;flex-direction:row-reverse;gap:12px;background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #000a;direction:rtl;font-family:Cairo,Tahoma,Arial,sans-serif';
+      box.innerHTML = '<div style="width:120px;flex:0 0 120px;background:#e2e8f0;overflow:hidden;align-self:stretch;min-height:120px"><img id="shNImg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>' +
+        '<div style="padding:10px 10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1;gap:6px">' +
+          '<div style="min-width:0">' +
+            '<div id="shNT" style="font-size:13px;font-weight:900;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical"></div>' +
+            '<div id="shNM" style="font-size:11px;color:#475569;font-weight:700;margin-top:2px"></div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<div id="shNP" style="font-size:14px;font-weight:900;color:#0f766e;white-space:nowrap;margin-inline-end:auto"></div>' +
+            '<button id="shNB" style="background:#0b1729;color:#e6c36a;font-weight:900;font-size:12px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">شوف الإعلان</button>' +
+            '<button id="shNX" style="background:#f1f5f9;color:#334155;font-weight:900;font-size:15px;border:0;border-radius:10px;padding:6px 12px;cursor:pointer">×</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(box);
+      document.getElementById('shNT').textContent = rec.title || 'إعلان جديد';
+      document.getElementById('shNX').onclick = function () { try { localStorage.setItem('sh_notif_off', String((rec && rec.at) || Date.now())); } catch (e) { } box.remove(); };
+      var id = shNId(rec);
+      document.getElementById('shNB').onclick = function () { try { if (id) window.sohagDeepAd(id); } catch (e) { } box.remove(); };
+      /* لو الإشعار نفسه شايل بيانات الإعلان (img/name/price/meta) بنستخدمها من غير نداء شبكة */
+      if (rec.img || rec.name || rec.price || rec.meta) {
+        if (rec.img) document.getElementById('shNImg').src = rec.img;
+        if (rec.name) document.getElementById('shNT').textContent = rec.name;
+        if (rec.meta) document.getElementById('shNM').textContent = rec.meta;
+        if (rec.price) document.getElementById('shNP').textContent = nMoney(rec.price);
+      }
+      if (!id) return;
+      rpc('sohag_ads_list', { p_type: '', p_area: '' }).then(function (list) {
+        var a = (list || []).filter(function (x) { return String(x.id) === String(id); })[0];
+        if (!a) return;
+        var im = (a.images && a.images[0]) || '';
+        if (im) document.getElementById('shNImg').src = im;
+        document.getElementById('shNT').textContent = a.name || rec.title || '';
+        var meta = [a.location || a.area_name, (a.area_size ? nAr(a.area_size) + ' ' + (a.area_unit || 'م²') : '')].filter(Boolean).join(' · ');
+        document.getElementById('shNM').textContent = meta;
+        document.getElementById('shNP').textContent = nMoney(a.total_price || a.asking_price);
+      }).catch(function () { });
+    } catch (e) { }
+  };
+  /* إشعار وصل والتطبيق مفتوح */
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.sh_notif) { try { window.shNotifCard(e.data.sh_notif); } catch (er) { } }
+      });
+    }
+  } catch (_) { }
+  /* إشعار وصل والتطبيق مقفول: الكارت يظهر أول ما الصفحة تفتح — آخر ٢٤ ساعة، وما اتدفعش × */
+  window.addEventListener('load', function () {
+    try {
+      if (!window.caches) return;
+      caches.open('sh-push-log').then(function (c) { return c.keys(); }).then(function (keys) {
+        if (!keys || !keys.length) return;
+        var last = keys.map(function (k) { var m = /\/__push\/(\d+)/.exec(String(k.url)); return m ? Number(m[1]) : 0; }).sort(function (a, b) { return b - a; })[0];
+        if (!last || (Date.now() - last) > 86400000) return;
+        var off = Number(localStorage.getItem('sh_notif_off') || 0);
+        if (off >= last) return;
+        return caches.open('sh-push-log').then(function (c) { return c.match('/__push/' + last); })
+          .then(function (r) { return r ? r.json() : null; })
+          .then(function (rec) { if (rec) window.shNotifCard(rec); });
+      }).catch(function () { });
+    } catch (e) { }
+  });
 })();
