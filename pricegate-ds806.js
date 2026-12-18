@@ -80,16 +80,15 @@
           if (!Array.isArray(rows)) return r;
           /* 810: التصحيح — لازم نجيب القيمة المنزوعة فعلاً، مش نغيّر اسم المفتاح ونسيب نفس القيمة.
              كده السعر مبيوصلش للكلاينت أصلاً. */
-          return getPublicValue().then(function (pv) {
-            if (!pv) return r;
-            var out = rows.map(function (row) {
-              if (!row || row.key !== OLD_KEY) return row;
-              var o = {}; for (var k in row) o[k] = row[k];
-              o.value = pv;
-              return o;
-            });
-            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
+          /* 852: النزع محليًا من نفس الرد — كان بيجيب النسخة العامة بطلب تاني (١٫٥ ميجا)
+             فكان بيأخّر تحميل العروض لحد ١٦ ثانية. مفيش طلب إضافي، ونفس النتيجة. */
+          var out = rows.map(function (row) {
+            if (!row || row.key !== OLD_KEY) return row;
+            var o = {}; for (var k in row) o[k] = row[k];
+            try { o.value = stripDeep(row.value); } catch (e) { }
+            return o;
           });
+          return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
         }).catch(function () { return r; });
       });
     };
