@@ -9,7 +9,7 @@
   var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co';
   var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var PUBLIC_KEY = 'abuelhamd_properties_public';
-  var OLD_KEY = 'abuelhamd_properties';
+  var OLD_KEY = 'abuelhamd_properties_stage';
   /* السطر اللي بيظهر مكان السعر — متغير واحد عشان يتغير بكلمة المالك */
   window.PRICE_GATE_TEXT = 'السعر والموقع للمشتركين الذهبيين';
   var GATE = true;           /* بيتقفل تلقائيًا لو النسخة العامة مش موجودة */
@@ -71,6 +71,14 @@
   if (of && !of.__pg) {
     window.fetch = function (input, init) {
       var url = (typeof input === 'string') ? input : (input && input.url) || '';
+      /* 862: الستيدج يقرأ من مفتاحه الخاص — اللايف والستيدج كانوا على نفس مفتاح الداتا،
+         فأي تعديل على الستيدج كان بيظهر للناس. المفتاح الأصلي مالوش أي كتابة من هنا. */
+      if (url.indexOf('/rest/v1/public_kv') > -1 && url.indexOf('abuelhamd_properties_stage') < 0 &&
+          url.indexOf('abuelhamd_properties_public') < 0 && url.indexOf('abuelhamd_properties') > -1) {
+        url = url.split('abuelhamd_properties').join('abuelhamd_properties_stage');
+        if (typeof input === 'string') input = url;
+        else { try { input = new Request(url, input); } catch (e) { } }
+      }
       var p = of.apply(this, arguments);
       /* 811: ممنوع نستنى ready — أول قراءة للعروض بتحصل قبل ما الفحص يخلص، وكانت بتعدّي بالأسعار */
       if (!GATE || !isPropsUrl(url)) return p;
