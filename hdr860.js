@@ -31,13 +31,19 @@
       var right = document.createElement('div');
       right.id = 'dsColRight';
       right.style.cssText = 'display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0';
+      /* RTL: العمود الأول على اليمين — فاليمين بياخد 1 والشمال 2 */
+      left.style.gridColumn = '2';
+      right.style.gridColumn = '1';
       grid.appendChild(left); grid.appendChild(right);
       row.appendChild(grid);
     }
     var L = document.getElementById('dsColLeft');
     var R = document.getElementById('dsColRight');
 
+    /* سكربتات تانية بتحط position مطلق على الـpill — بنثبته قبل النقل */
+    try { pill.style.setProperty('position', 'static', 'important'); } catch (e) { }
     if (pill.parentElement !== L) L.appendChild(pill);
+    try { pill.style.setProperty('position', 'static', 'important'); } catch (e) { }
     if (icons.parentElement !== L) L.appendChild(icons);
     if (logo.parentElement !== R) R.appendChild(logo);
 
