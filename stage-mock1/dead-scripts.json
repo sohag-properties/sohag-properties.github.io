@@ -1,0 +1,4 @@
+{
+  "batch1": {"scripts": ["hdrfix-ds720","hdr-ds533","hdr360-ds884","fixes-ds739","navfix-ds719"], "result": "NOT dead — restored", "build": 957},
+  "batch2": {"scripts": ["designfix-ds735","clampfix-ds726","tkfix-ds724","tileicons-ds546","navlbl-ds567"], "result": "dead — removed", "build": 964, "checks": "32 cards · aradi 17 · ticker ok · gold label ok"}
+}
