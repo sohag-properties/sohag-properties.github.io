@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="746";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="747";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -4494,7 +4494,11 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     function createPropertyCardHTML(item) {
       item = pubItem(item);
-      const priceStr = Number(item.totalPrice || 0).toLocaleString('ar-EG');
+      /* 1073: بوابة السعر (عرض بس — مفيش أي لمس للداتا). زائر = زرار دخول · مسجّل = السعر · ذهبي = السعر واللوكيشن */
+      const __gate = (function(){ try { if (sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')) return 2; if (localStorage.getItem('sohag_user_token') || sessionStorage.getItem('sohag_user_token')) return 1; } catch (e) {} return 0; })();
+      const __tpRaw = Number(item.totalPrice || 0);
+      const hasPrice = __gate > 0 && __tpRaw > 0;
+      const priceStr = hasPrice ? __tpRaw.toLocaleString('ar-EG') : 'سجّل دخولك لمعرفة السعر';
       const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
 
       let extraSpecsHTML = '';
@@ -4679,7 +4683,8 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
               <div class="flex items-baseline justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
                 <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
-                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small></span>
+                ${hasPrice ? `<span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small></span>`
+                  : `<button type="button" onclick="try{var b=document.getElementById('dsLoginBtn'); if(b){b.click();} else {var m=document.getElementById('dsAuthModal'); if(m){m.classList.remove('hidden');m.style.display='flex';}}}catch(e){}" class="text-[13px] font-black text-navy-900 bg-gold-400 hover:bg-gold-300 px-3 py-1.5 rounded-xl cursor-pointer">سجّل دخولك لمعرفة السعر</button>`}
               </div>
               ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
               ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
@@ -7657,7 +7662,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=412"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=469"></script>
 
-<script src="updategate.js?v=550"></script>
+<script src="updategate.js?v=551"></script>
 <script src="views.js?v=412"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=9"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=411"></script>
