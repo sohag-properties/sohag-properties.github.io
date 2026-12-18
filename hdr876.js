@@ -17,7 +17,8 @@
     if (!grid) {
       grid = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);' +
         'column-gap:10px;row-gap:8px;align-items:start;width:100%;box-sizing:border-box;direction:ltr');
-      var L = el('div', 'display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;direction:rtl');
+      /* العمود الشمال ltr عشان flex-start = الشمال فعلاً (مش يمين زي RTL) */
+      var L = el('div', 'display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;direction:ltr');
       L.id = 'dsColLeft';
       var R = el('div', 'display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0;direction:rtl');
       R.id = 'dsColRight';
@@ -42,12 +43,13 @@
     /* الـpill: سكربتات تانية بتحط عليه position مطلق */
     try { dl.style.setProperty('position', 'static', 'important'); } catch (e) { }
     dl.style.margin = '0';
-    if (dl.parentElement !== Lc) Lc.appendChild(dl);
+    if (dl.parentElement !== Lc) Lc.insertBefore(dl, Lc.firstChild);
 
     icons.style.width = 'fit-content';
     icons.style.margin = '0';
     icons.style.justifyContent = 'flex-start';
     if (icons.parentElement !== Lc) Lc.appendChild(icons);
+    dl.style.order = '0'; icons.style.order = '1';
 
     if (logo.parentElement !== Rc) Rc.appendChild(logo);
     logo.style.margin = '0';
