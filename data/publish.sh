@@ -81,7 +81,7 @@ ROOT_IDX_CHANGED_PRE=$(git status --porcelain | awk '{print $2}' | grep -x 'inde
 if [ -n "$ROOT_IDX_CHANGED_PRE" ]; then
   REV=$(curl -s -m 20 "https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/item_reviews?select=key,status&status=neq.approved" \
     -H "apikey: sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE" -H "Authorization: Bearer sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE" || echo '[]')
-  N=$(printf '%s' "$REV" | grep -o '"key"' | wc -l | tr -d ' ')
+  N=$(printf '%s' "$REV" | grep -o '"key"' | wc -l | tr -d ' ' || true); N=${N:-0}
   if [ "${N:-0}" != "0" ]; then
     echo "PUBLISH-BLOCKED — فيه $N بند مش متراجع. المراجعة شرط للنشر اللايف:"
     printf '%s' "$REV" | head -c 600
