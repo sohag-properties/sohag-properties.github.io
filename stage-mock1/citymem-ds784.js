@@ -4,12 +4,13 @@
   var KEY = 'sohag_city';
 
   var entered = false;
+  try { localStorage.removeItem(KEY); } catch (e) {}  /* __clear1012 */
   function wrap(name, val) {
     var f = window[name];
     if (typeof f !== 'function' || f.__cityWrapped) return false;
     var w = function () {
       entered = true;
-      try { localStorage.setItem(KEY, val); } catch (e) {}
+      /* 1012: مفيش حفظ للمدينة — كل زيارة تبدأ من بوابة المدن */
       var r = f.apply(this, arguments);
       /* 950: بعد أي دخول للمدينة (ضغطة المستخدم أو تلقائي) البوابة تتقفل —
          كانت بتفضل فوق الصفحة بـz-index 99998 وتمنع كل الضغطات */
@@ -36,7 +37,7 @@
       try { ts = Number(localStorage.getItem('sohag_gate_ts') || 0); } catch (e) {}
       if (ts && Date.now() - ts < 7200000) { try { localStorage.setItem(KEY, 'new'); } catch (e) {} v = 'new'; }
     }
-    if (v === 'new' && typeof window.sgEnterNew === 'function') {
+    if ((!v || v === 'new') && typeof window.sgEnterNew === 'function') {
       entered = true;
       try { window.sgEnterNew(); } catch (e) {}
       /* 949: بوابة المدن كانت بتفضل display:block فوق الصفحة (z-index 99998)
