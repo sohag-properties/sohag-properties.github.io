@@ -440,9 +440,51 @@
     });
   }
 
+  /* 791: نقاط العمارات لازم تتحمّل قبل رسم الكروت — قبل كده كانت بتتحمّل من شاشة
+     تانية بس، فـ storedMedian كانت دايمًا null و«محتاج تأكيد» عمره ما ظهر. */
+  var ptsAsked = false;
+  function loadPts() {
+    if (ptsAsked || !window.pmBldgPtsLoad) return;
+    ptsAsked = true;
+    var names = [];
+    Object.keys(AREAS).forEach(function (k) {
+      names.push(k);
+      (AREAS[k].zones || []).forEach(function (z) { if (names.indexOf(z) < 0) names.push(z); });
+    });
+    try { window.pmBldgPtsLoad(names); } catch (e) {}
+  }
+
+  /* 791: بادج «قيد الإضافة» جوه كارت المنطقة نفسها (مش سطر تحت الكروت بس) */
+  var PEND_LABEL = {
+    'عمارات الإسكان القومي - الحي الأول': ['عماير القومي', 'عمارات الإسكان القومي', 'الإسكان القومي'],
+    'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر': ['استكمال البنا', 'استكمال عمارات البنا'],
+    'إسكان الشباب': ['إسكان الشباب']
+  };
+  function badgePending() {
+    var cards = [].slice.call(document.querySelectorAll('.pmZCard,.pmSocArea,.pmZBody'));
+    if (!cards.length) return;
+    cards.forEach(function (card) {
+      if (card.querySelector('[data-socb-badge]')) return;
+      var t = card.textContent || '';
+      Object.keys(PEND_LABEL).forEach(function (key) {
+        if (card.querySelector('[data-socb-badge]')) return;
+        var hit = PEND_LABEL[key].some(function (lb) { return t.indexOf(lb) > -1; });
+        if (!hit) return;
+        var b = document.createElement('span');
+        b.setAttribute('data-socb-badge', '1');
+        b.textContent = 'قيد الإضافة';
+        b.style.cssText = 'display:inline-block;margin:6px 4px 0;padding:3px 8px;border-radius:999px;' +
+          'background:#3a2a12;border:1px solid #c9a24a88;color:#f0cd6d;font-size:11px;font-weight:900;line-height:1.4';
+        card.appendChild(b);
+      });
+    });
+  }
+
   var scheduled = false;
   function run() {
     if (scheduled) return;
+    loadPts();
+    try { badgePending(); } catch (e) {}
     scheduled = true;
     setTimeout(function () {
       scheduled = false;
