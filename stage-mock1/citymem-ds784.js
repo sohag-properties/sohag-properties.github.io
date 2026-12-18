@@ -34,6 +34,9 @@
     if (v === 'new' && typeof window.sgEnterNew === 'function') {
       entered = true;
       try { window.sgEnterNew(); } catch (e) {}
+      /* 949: بوابة المدن كانت بتفضل display:block فوق الصفحة (z-index 99998)
+         وتمنع كل ضغطة — الأزرار كانت بتظهر ومش بتنفّذ */
+      hideGate();
     } else if (v === 'sohag' && typeof window.sohagOpen === 'function') {
       entered = true;
       try { window.sohagOpen(); } catch (e) {}
