@@ -1,0 +1,123 @@
+/* 806 — حجب السعر والموقع عن غير المشتركين الذهبيين.
+   القاعدة من المالك (١٧ ديسمبر): المشترك الذهبي النشط بس يشوف السعر واللوكيشن.
+   الحجب في الحمولة نفسها: أي قراءة لعروض public_kv بترجع نسخة منزوعة الأسعار
+   (abuelhamd_properties_public) لغير المشترك، والمشترك بياخد الأسعار من RPC
+   prem_price_batch بعد ما يتحقق من التوكن.
+   لو النسخة العامة مش موجودة، السويتش بيرجع للعرض القديم بدل ما يسيب كروت بلا سعر. */
+(function () {
+  'use strict';
+  var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var PUBLIC_KEY = 'abuelhamd_properties_public';
+  var OLD_KEY = 'abuelhamd_properties';
+  /* السطر اللي بيظهر مكان السعر — متغير واحد عشان يتغير بكلمة المالك */
+  window.PRICE_GATE_TEXT = 'السعر والموقع للمشتركين الذهبيين';
+  var GATE = true;           /* بيتقفل تلقائيًا لو النسخة العامة مش موجودة */
+  var ready = false;
+  var prices = {};           /* id → سعر، للمشترك الذهبي */
+
+  function tok() {
+    try { return localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok') || ''; } catch (e) { return ''; }
+  }
+  function isPropsUrl(u) {
+    u = String(u || '');
+    return u.indexOf('/rest/v1/public_kv') > -1 && u.indexOf(OLD_KEY) > -1 && u.indexOf('_public') === -1;
+  }
+  function gateText() { return window.PRICE_GATE_TEXT || 'السعر والموقع للمشتركين الذهبيين'; }
+
+  /* ---- ١) الحمولة: نبدّل قراءة العروض بالنسخة المنزوعة ---- */
+  var of = window.fetch;
+  if (of && !of.__pg) {
+    window.fetch = function (input, init) {
+      var url = (typeof input === 'string') ? input : (input && input.url) || '';
+      var p = of.apply(this, arguments);
+      if (!GATE || !ready || !isPropsUrl(url)) return p;
+      return p.then(function (r) {
+        if (!r || !r.ok) return r;
+        return r.clone().json().then(function (rows) {
+          if (!Array.isArray(rows)) return r;
+          var out = rows.map(function (row) {
+            if (!row || row.key !== OLD_KEY) return row;
+            var o = {}; for (var k in row) o[k] = row[k];
+            o.key = PUBLIC_KEY;
+            return o;
+          });
+          return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
+        }).catch(function () { return r; });
+      });
+    };
+    window.fetch.__pg = 1;
+  }
+
+  /* ---- ٢) النص الظاهر: «اتصل للسعر» تبقى سطر الحجب ---- */
+  var BAD = 'اتصل للسعر';
+  function sweep() {
+    try {
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      var n, hits = [];
+      while ((n = w.nextNode())) {
+        var v = n.nodeValue;
+        if (v && v.indexOf(BAD) > -1) hits.push(n);
+      }
+      hits.forEach(function (t) {
+        var card = t.parentElement && t.parentElement.closest ? t.parentElement.closest('[data-pid]') : null;
+        var id = card ? card.getAttribute('data-pid') : null;
+        if (id && prices[id]) {
+          t.nodeValue = String(prices[id]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ج.م';
+        } else {
+          t.nodeValue = String(t.nodeValue).split(BAD).join(gateText());
+        }
+      });
+    } catch (e) { }
+  }
+
+  /* ---- ٣) المشترك الذهبي: نجيب الأسعار وندسّها مكان سطر الحجب ---- */
+  function loadPrices() {
+    var t = tok();
+    if (!t) return;
+    var ids = [];
+    try {
+      [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
+        var id = c.getAttribute('data-pid');
+        if (id && ids.indexOf(id) < 0) ids.push(id);
+      });
+    } catch (e) { }
+    if (!ids.length) return;
+    of(URL_ + '/rest/v1/rpc/prem_price_batch', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_token: t, p_ids: ids })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || typeof j !== 'object') return;
+      var got = 0;
+      Object.keys(j).forEach(function (id) {
+        var v = j[id] && j[id].p;
+        if (v != null && Number(v) > 0) { prices[id] = Number(v); got++; }
+      });
+      if (got) sweep();
+    }).catch(function () { });
+  }
+
+  /* ---- ٤) التأكد إن النسخة العامة موجودة قبل ما نحجب أي حاجة ---- */
+  of(URL_ + '/rest/v1/public_kv?select=key&key=eq.' + PUBLIC_KEY, {
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+    ready = !!(rows && rows.length);
+    if (!ready) { GATE = false; return; }
+    sweep();
+    loadPrices();
+    try {
+      var mo = new MutationObserver(function () { sweep(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 60000);
+    } catch (e) { }
+    setTimeout(function () { sweep(); loadPrices(); }, 2500);
+    setTimeout(function () { sweep(); loadPrices(); }, 6000);
+  }).catch(function () { GATE = false; });
+
+  window.__priceGate = {
+    on: function () { return GATE && ready; },
+    text: gateText,
+    prices: function () { return prices; }
+  };
+})();
