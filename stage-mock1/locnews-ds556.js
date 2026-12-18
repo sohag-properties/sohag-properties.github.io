@@ -17,9 +17,19 @@
       var card = cards[i];
       if (card.querySelector('.ds-loc')) continue;
       var it = null;
-      for (var j = 0; j < list.length; j++) {
-        var t = (list[j].title || '').trim();
-        if (t && (card.textContent || '').indexOf(t.slice(0, 18)) !== -1) { it = list[j]; break; }
+      /* 820: المطابقة كانت بأول ١٨ حرف من العنوان — فكارت كان بياخد لوكيشن إعلان تاني.
+         المصدر الصحيح هو معرّف الكارت نفسه (data-pid)، والعنوان/الشيب بيقرا من location بالحرف. */
+      var cid = card.getAttribute('data-pid') || card.getAttribute('data-id') || '';
+      if (cid) {
+        for (var j0 = 0; j0 < list.length; j0++) {
+          if (String(list[j0].id) === String(cid)) { it = list[j0]; break; }
+        }
+      }
+      if (!it) {
+        for (var j = 0; j < list.length; j++) {
+          var t = (list[j].title || '').trim();
+          if (t && (card.textContent || '').indexOf(t.slice(0, 18)) !== -1) { it = list[j]; break; }
+        }
       }
       var box = document.createElement('div');
       box.className = 'ds-loc';
