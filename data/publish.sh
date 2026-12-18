@@ -76,6 +76,21 @@ except Exception as e:
 PYBUILD
 fi
 
+# 818: بوابة المراجعة — أي ترقية لايف (تغيير على index.html في جذر الريبو) مرفوضة لو فيه بند مش متراجع
+ROOT_IDX_CHANGED_PRE=$(git status --porcelain | awk '{print $2}' | grep -x 'index.html' || true)
+if [ -n "$ROOT_IDX_CHANGED_PRE" ]; then
+  REV=$(curl -s -m 20 "https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/item_reviews?select=key,status&status=neq.approved" \
+    -H "apikey: sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE" -H "Authorization: Bearer sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE" || echo '[]')
+  N=$(printf '%s' "$REV" | grep -o '"key"' | wc -l | tr -d ' ')
+  if [ "${N:-0}" != "0" ]; then
+    echo "PUBLISH-BLOCKED — فيه $N بند مش متراجع. المراجعة شرط للنشر اللايف:"
+    printf '%s' "$REV" | head -c 600
+    echo
+    exit 1
+  fi
+  echo "REVIEW-OK — كل البنود متراجعة ✅"
+fi
+
 # ٦١٠: رقم اللايف بيتزوّد في الأربعة مع بعض، وأي فشل في واحد بيوقف النشرة قبل الكوميت
 ROOT_IDX_CHANGED=$(git status --porcelain | awk '{print $2}' | grep -x 'index.html' || true)
 if [ -n "$ROOT_IDX_CHANGED" ]; then
