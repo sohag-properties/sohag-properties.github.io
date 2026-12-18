@@ -115,6 +115,9 @@
     }
   } catch (e) {}
 
+  /* 816: backVis لازم تكون متاحة لملفات تانية (بعد قفل أي مودال) */
+  try { window.backVis = backVis; } catch (eBV) { }
+
   /* 814: معرض الصور بيدخل خطوة في الـhistory، وزرار الرجوع بيقفله */
   try {
     var _og = window.openImageGallery;
