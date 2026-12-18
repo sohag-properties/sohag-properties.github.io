@@ -9,9 +9,9 @@
   try { done = JSON.parse(localStorage.getItem('sp_vd') || '{}'); if (done._d !== day) done = { _d: day }; } catch (e) { done = { _d: day }; }
   function fmt(n) { return Number(n).toLocaleString('ar-EG'); }
   function paint() {
-    document.querySelectorAll('[data-pv]').forEach(function (e) { var n = counts[e.getAttribute('data-pv')]; if (n > 0) { e.textContent = '👁 ' + fmt(n) + ' مشاهدة'; e.style.display = 'block'; } });
+    document.querySelectorAll('[data-pv]').forEach(function (e) { var n = counts[e.getAttribute('data-pv')]; if (n > 0) { e.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i> ' + fmt(n) + ' مشاهدة'; e.style.display = 'block'; } });
   }
-  function load() { rpc('views_public').then(function (d) { if (!d) return; counts = d.posts || {}; paint(); var c = document.getElementById('pvTotal'); if (d.visitors >= MIN_VISITORS) { if (!c) { c = document.createElement('div'); c.id = 'pvTotal'; c.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:50;background:#0b1626cc;color:#e6c36a;font-size:11px;font-weight:800;border-radius:12px;padding:5px 10px'; document.body.appendChild(c); } c.textContent = '👥 ' + fmt(d.visitors) + ' زائر'; } else if (c) c.remove(); }); }
+  function load() { rpc('views_public').then(function (d) { if (!d) return; counts = d.posts || {}; paint(); var c = document.getElementById('pvTotal'); if (d.visitors >= MIN_VISITORS) { if (!c) { c = document.createElement('div'); c.id = 'pvTotal'; c.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:50;background:#0b1626cc;color:#e6c36a;font-size:11px;font-weight:800;border-radius:12px;padding:5px 10px'; document.body.appendChild(c); } c.innerHTML = '<i class="fa-solid fa-users" aria-hidden="true"></i> ' + fmt(d.visitors) + ' زائر'; } else if (c) c.remove(); }); }
   var timers = {}, io = new IntersectionObserver(function (es) {
     es.forEach(function (en) { var id = en.target.getAttribute('data-pid'); if (!id) return;
       if (en.isIntersecting && !done[id] && !timers[id]) timers[id] = setTimeout(function () { delete timers[id]; if (done[id]) return; done[id] = 1; localStorage.setItem('sp_vd', JSON.stringify(done)); rpc('track_view', { p_post: String(id), p_device: dev }).then(function () { setTimeout(load, 600); }); }, 1000);

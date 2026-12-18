@@ -574,7 +574,7 @@
       if (_seen.length && _new.length) {
         var _secs = [];
         _new.forEach(function (x) { var q = x.area_name || x.type || 'قسم'; if (_secs.indexOf(q) < 0) _secs.push(q); });
-        _bell = '<div style="background:#0b2a1b;border:1px solid #16a34a;border-radius:12px;padding:10px;margin:0 0 10px;color:#86efac;font-weight:900;font-size:13px;line-height:1.7">🔔 ' + _new.length + ' إعلان جديد اتضاف' + (_secs.length ? ' — في: ' + _secs.slice(0, 4).map(esc).join('، ') : '') + '</div>';
+        _bell = '<div style="background:#0b2a1b;border:1px solid #16a34a;border-radius:12px;padding:10px;margin:0 0 10px;color:#86efac;font-weight:900;font-size:13px;line-height:1.7"><i class="fa-solid fa-bell" aria-hidden="true"></i> ' + _new.length + ' إعلان جديد اتضاف' + (_secs.length ? ' — في: ' + _secs.slice(0, 4).map(esc).join('، ') : '') + '</div>';
       }
       try { localStorage.setItem('sohag_seen_ads', JSON.stringify(_appr.map(function (x) { return String(x.id); }))); } catch (e3) { }
     } catch (e4) { }
@@ -738,7 +738,7 @@
       } else {
         /* ٦٥٠: سطر واحد رفيع — اسم التطبيق لازم يفضل أول حاجة والزائر ميزعلش */
         w.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
-          + '<span style="flex:1;min-width:0;color:#cbd5e1;font-size:11px;font-weight:800;line-height:1.35">🔔 فعّل الإشعارات يوصلك أول ما ينزل إعلان جديد</span>'
+          + '<span style="flex:1;min-width:0;color:#cbd5e1;font-size:11px;font-weight:800;line-height:1.35"><i class="fa-solid fa-bell" aria-hidden="true"></i> فعّل الإشعارات يوصلك أول ما ينزل إعلان جديد</span>'
           + '<button type="button" id="shPushYes" style="flex:0 0 auto;background:#e8c658;color:#0b1626;border:0;border-radius:9px;padding:7px 12px;font:900 11.5px Cairo,sans-serif;cursor:pointer">فعّل</button>'
           + '</div>';
       }
@@ -834,7 +834,7 @@
         + '<button type="button" onclick="sohagPushSteps()" style="width:100%;margin-top:8px;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:10px;font:900 12.5px Cairo,sans-serif;cursor:pointer">خطوات فتح الإشعارات</button>'
       : '<div style="color:#cbd5e1;font-size:12.5px;font-weight:800;line-height:1.7">الإشعارات مطلوبة للتطبيق. فعّلها عشان يوصلك أول ما ينزل إعلان جديد في القسم.</div>';
     return '<div style="' + C + ';padding:12px">' + body +
-      '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '">🔔 فعّل إشعارات سوهاج</button></div>';
+      '<button type="button" onclick="sohagPushEnable()" style="' + B2 + '"><i class="fa-solid fa-bell" aria-hidden="true"></i> فعّل إشعارات سوهاج</button></div>';
   }
 
   /* فتح الإعلان نفسه من الإشعار: ?sh_ad=<id> */

@@ -25,7 +25,7 @@
       if (card.querySelector('.imr-box')) return;
       var imgs = sub.images || [];
       var h = '<div class="imr-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:8px">';
-      h += '<div style="font-weight:900;font-size:12px;color:#0f172a;margin-bottom:6px">📷 صور الطلب (' + imgs.length + ')' + (imgs.length ? ' • لازم كل صورة تتراجع قبل النشر' : '') + '</div>';
+      h += '<div style="font-weight:900;font-size:12px;color:#0f172a;margin-bottom:6px"><i class="fa-solid fa-camera" aria-hidden="true"></i> صور الطلب (' + imgs.length + ')' + (imgs.length ? ' • لازم كل صورة تتراجع قبل النشر' : '') + '</div>';
       if (!imgs.length) h += '<div style="font-size:11px;color:#64748b">مفيش صور في الطلب ده.</div>';
       h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px">';
       imgs.forEach(function (u, i) {

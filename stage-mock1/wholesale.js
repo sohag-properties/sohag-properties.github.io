@@ -20,7 +20,7 @@
   function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   window.wsOpen = function (k) { mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
-  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); pushLayer(); };
+  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '<i class="fa-solid fa-store" aria-hidden="true"></i> المولات التجارية'; load(); pushLayer(); };
   function load() {
     shell('<div style="' + C + '">...</div>');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).catch(function () { return null; }).then(function (t) {
@@ -88,7 +88,7 @@
   }
   function wsText(it) {
     var shop = it.kind === 'shop';
-    return '🏢 *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '💰 السعر: ' + money(it.price) + '\n📞 للتواصل: ' + PHONE;
+    return '<i class="fa-solid fa-building" aria-hidden="true"></i> *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '<i class="fa-solid fa-coins" aria-hidden="true"></i> السعر: ' + money(it.price) + '\n<i class="fa-solid fa-phone" aria-hidden="true"></i> للتواصل: ' + PHONE;
   }
   function wsShare(id, via) {
     var it = (D || []).concat(window.__wsItems || []).filter(function (x) { return x.id === id; })[0]; if (!it || !window.shareAdCore) return;
@@ -103,12 +103,12 @@
     var h = '';
     if (curMall == null) {
       if (admin) h += '<button onclick="mallEdit(0)" style="' + B + ';width:100%;margin:14px 0 6px">+ إضافة مول</button>';
-      h += M.length ? M.map(function (m) { return '<button onclick="mallGo(' + m.id + ')" style="' + C + ';display:flex;align-items:center;gap:12px;width:100%;text-align:right;color:#fff;cursor:pointer"><div style="width:48px;height:48px;border-radius:12px;background:#1d3354;display:flex;align-items:center;justify-content:center;font-size:22px">🏬</div><div style="flex:1"><div style="font-weight:900;font-size:16px">' + esc(m.name) + (m.sample ? ' <span style="background:#7c2d12;color:#fed7aa;font-size:11px;border-radius:8px;padding:2px 7px">نموذج تجريبي</span>' : '') + '</div><div style="font-size:12px;color:#cbd5e1">' + (m.location ? esc(m.location) + ' • ' : '') + m.shops + ' محل</div></div><span style="color:#e6c36a">◀</span></button>'; }).join('') : '<div style="' + C + ';text-align:center;color:#cbd5e1;margin-top:14px">مفيش مولات متسجلة لسه</div>';
+      h += M.length ? M.map(function (m) { return '<button onclick="mallGo(' + m.id + ')" style="' + C + ';display:flex;align-items:center;gap:12px;width:100%;text-align:right;color:#fff;cursor:pointer"><div style="width:48px;height:48px;border-radius:12px;background:#1d3354;display:flex;align-items:center;justify-content:center;font-size:22px"><i class="fa-solid fa-store" aria-hidden="true"></i></div><div style="flex:1"><div style="font-weight:900;font-size:16px">' + esc(m.name) + (m.sample ? ' <span style="background:#7c2d12;color:#fed7aa;font-size:11px;border-radius:8px;padding:2px 7px">نموذج تجريبي</span>' : '') + '</div><div style="font-size:12px;color:#cbd5e1">' + (m.location ? esc(m.location) + ' • ' : '') + m.shops + ' محل</div></div><span style="color:#e6c36a">◀</span></button>'; }).join('') : '<div style="' + C + ';text-align:center;color:#cbd5e1;margin-top:14px">مفيش مولات متسجلة لسه</div>';
       return shell(h);
     }
     var m = M.filter(function (x) { return x.id === curMall; })[0] || { name: '' }, list = sortL(D.filter(function (x) { return x.mall_id === curMall; }));
     h += '<div style="display:flex;gap:8px;align-items:center;margin:14px 0"><button onclick="mallGo(null)" style="' + B2 + '">◀ كل المولات</button><div style="font-weight:900;font-size:16px;flex:1">' + esc(m.name) + '</div>' + (admin ? '<button onclick="mallEdit(' + curMall + ')" style="' + B2 + '">تعديل المول</button>' : '') + '</div>';
-    if (m.location || m.area) h += '<div style="font-size:13px;color:#cbd5e1;margin-bottom:6px">' + (m.location ? '📍 ' + esc(m.location) : '') + (m.area ? ' • مساحة المول ' + Number(m.area) + ' م²' : '') + (m.lat && m.lng ? ' • <a target="_blank" style="color:#e6c36a" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '">الخريطة</a>' : '') + '</div>';
+    if (m.location || m.area) h += '<div style="font-size:13px;color:#cbd5e1;margin-bottom:6px">' + (m.location ? '<i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + esc(m.location) : '') + (m.area ? ' • مساحة المول ' + Number(m.area) + ' م²' : '') + (m.lat && m.lng ? ' • <a target="_blank" style="color:#e6c36a" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '">الخريطة</a>' : '') + '</div>';
     h += '<button onclick="wsEdit(0)" style="' + B + ';width:100%;margin-bottom:6px">' + (admin ? '+ إضافة محل في المول (ريسيل)' : '+ إرسال محل للإدارة (ريسيل)') + '</button>';
     h += list.length ? list.map(card).join('') : '<div style="' + C + ';text-align:center;color:#cbd5e1">مفيش محلات في المول ده حالياً</div>';
     shell(h);
@@ -205,7 +205,7 @@
       b.innerHTML = '<span>🏪</span> سوق الجملة'; anchor.insertAdjacentElement('afterend', b);
       var m = document.createElement('button'); m.id = 'mallBtn'; m.type = 'button'; m.className = CLS.replace('section-managed-el ', '') + ' admin-only-btn';
       m.onclick = function () { try { if (typeof toggleFlexibleMenuDrawer === 'function') toggleFlexibleMenuDrawer(); } catch (e) { } window.mallOpen(); };
-      m.innerHTML = '<span>🏬</span> مولات الريسيل (إدارة)'; b.insertAdjacentElement('afterend', m);
+      m.innerHTML = '<span><i class="fa-solid fa-store" aria-hidden="true"></i></span> مولات الريسيل (إدارة)'; b.insertAdjacentElement('afterend', m);
       return true;
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 250);

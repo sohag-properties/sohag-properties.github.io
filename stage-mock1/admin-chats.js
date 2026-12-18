@@ -133,8 +133,8 @@
       card.appendChild(top);
       if (r.need) card.appendChild(mk('div', 'text-[13px] text-slate-800 font-bold whitespace-pre-wrap break-words', r.need));
       var bits = [];
-      if (r.client_phone) bits.push('📞 ' + r.client_phone);
-      if (r.location) bits.push('📍 ' + r.location);
+      if (r.client_phone) bits.push('<i class="fa-solid fa-phone" aria-hidden="true"></i> ' + r.client_phone);
+      if (r.location) bits.push('<i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + r.location);
       if (r.budget_max) bits.push('ميزانية ' + money(r.budget_max));
       if (r.area_min) bits.push('من ' + Number(r.area_min).toLocaleString('ar-EG') + ' م²');
       if (bits.length) card.appendChild(mk('div', 'text-xs text-slate-500 font-bold', bits.join(' • ')));

@@ -2,7 +2,7 @@
 (function(){
   var A=null,last=0;
   var T={latest:'أحدث العروض',lands:'الأراضي',apartments:'الوحدات السكنية',compounds:'وحدات الكمبوندات',houses:'المنازل والفيلات',malls:'المولات التجارية',factories:'المصانع والمخازن',citymap:'خريطة مدينة سوهاج الجديدة',news:'أخبار الجهاز',opportunity:'الفرص',companies:'الشركات داخل المدينة',installments:'الوحدات السكنية بالتقسيط',wholesale:'سوق الجملة',premium:'الخدمات الذهبية'};
-  var LOGO={latest:'🔥',lands:'🗺️',apartments:'🏢',compounds:'🏘️',houses:'🏠',malls:'🏬',factories:'🏭',citymap:'🗺️',news:'📰',opportunity:'⚡',companies:'🏢',installments:'🏢',wholesale:'🏪',premium:'👑'};
+  var LOGO={latest:'🔥',lands:'<i class="fa-solid fa-map" aria-hidden="true"></i>️',apartments:'<i class="fa-solid fa-building" aria-hidden="true"></i>',compounds:'🏘️',houses:'<i class="fa-solid fa-house" aria-hidden="true"></i>',malls:'<i class="fa-solid fa-store" aria-hidden="true"></i>',factories:'🏭',citymap:'<i class="fa-solid fa-map" aria-hidden="true"></i>️',news:'📰',opportunity:'<i class="fa-solid fa-bolt" aria-hidden="true"></i>',companies:'<i class="fa-solid fa-building" aria-hidden="true"></i>',installments:'<i class="fa-solid fa-building" aria-hidden="true"></i>',wholesale:'🏪',premium:'👑'};
   function sentence(k){
     if(k==='citymap')return 'مرحباً بكم في خريطة مدينة سوهاج الجديدة';
     if(k==='wholesale')return 'مرحباً بكم في سوق الجملة';
