@@ -1,8 +1,8 @@
 (function(){
   function bump(){
     var n=0;
-    [].slice.call(document.querySelectorAll('header *, #propertiesGrid *, .ticker-sticky *')).forEach(function(e){
-      if(n>200)return;
+    [].slice.call(document.querySelectorAll('body *')).forEach(function(e){
+      if(n>500)return;
       if(e.children.length)return;
       if(!e.textContent||!e.textContent.trim())return;
       var fs=parseFloat(getComputedStyle(e).fontSize);
