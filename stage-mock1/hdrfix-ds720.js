@@ -46,7 +46,7 @@
       if (iconRow) {
         if (back) {
           if (back.parentElement !== iconRow) iconRow.insertBefore(back, iconRow.firstChild);
-          back.style.setProperty('display', 'inline-flex', 'important');
+          back.style.setProperty('display', (window.__inSection ? 'inline-flex' : 'none'), 'important');
           back.style.setProperty('width', '44px', 'important');
           back.style.setProperty('height', '44px', 'important');
           back.style.setProperty('position', 'static', 'important');

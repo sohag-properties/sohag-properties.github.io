@@ -45,7 +45,7 @@
   }
 
   /* الرجوع يظهر جوه الأقسام بس */
-  var inSection = false;
+  var inSection = !!window.__inSection;
   function backVis() {
     var back = document.getElementById('dsBack');
     if (!back) return;
@@ -58,7 +58,7 @@
     var origSwitch = window.switchTab;
     if (typeof origSwitch === 'function' && !origSwitch.__wrapped) {
       var wrapped = function (t) {
-        inSection = !!t && String(t) !== 'home';
+        inSection = !!t && String(t) !== 'home'; window.__inSection = inSection;
         setTimeout(backVis, 60); setTimeout(backVis, 400);
         return origSwitch.apply(this, arguments);
       };
@@ -98,7 +98,7 @@
     if (txt.indexOf('إغلاق') > -1) hardClose();
   }, true);
 
-  function run() { try { label(); nightIcon(); backVis(); waIcon(); } catch (e) {} }
+  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
   window.addEventListener('load', loop);
