@@ -32,8 +32,8 @@
     if (!txt) return;
     el.textContent = txt;
     el.setAttribute('data-tk', 'newest-first');
-    done = true;
   }
 
-  [300, 900, 1800, 3200, 5000].forEach(function (t) { setTimeout(run, t); });
+  /* 930: التطبيق بيكتب نصه بعد التحميل، فبنكتب تاني في أوقات متباعدة (محدودة، مفيش مراقب) */
+  [300, 900, 1800, 3200, 5000, 8000, 11000, 14000].forEach(function (t) { setTimeout(run, t); });
 })();
