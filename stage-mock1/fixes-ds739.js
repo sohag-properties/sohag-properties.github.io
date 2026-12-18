@@ -137,6 +137,12 @@
         lbl.style.setProperty('white-space', 'nowrap', 'important');
         lbl.style.setProperty('overflow', 'visible', 'important');
         lbl.style.setProperty('text-overflow', 'clip', 'important');
+        lbl.style.setProperty('display', 'inline-block', 'important');
+        lbl.style.setProperty('font-size', '10.5px', 'important');
+        lbl.style.setProperty('line-height', '1.1', 'important');
+        lbl.style.setProperty('color', '#09263a', 'important');
+        lbl.style.setProperty('visibility', 'visible', 'important');
+        lbl.style.setProperty('opacity', '1', 'important');
       }
       inner.style.setProperty('width', '100%', 'important');
       inner.style.setProperty('max-width', 'none', 'important');
