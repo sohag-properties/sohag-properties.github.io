@@ -180,6 +180,12 @@
     setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); }, 11000);
   }).catch(function () { GATE = false; });
 
+  /* 812: نقطة واحدة — أي كتابة لمصفوفة العروض في التطبيق بتمر من هنا */
+  window.__priceGateStrip = function (v) {
+    if (!GATE) return v;
+    try { return Array.isArray(v) ? v.map(stripDeep) : v; } catch (e) { return v; }
+  };
+
   window.__priceGate = {
     on: function () { return GATE && ready; },
     text: gateText,
