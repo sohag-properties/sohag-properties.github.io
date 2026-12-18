@@ -15,7 +15,7 @@
       if (pal) {
         pal.innerHTML = '<i class="fa-solid fa-palette"></i><span>الألوان</span>';
         /* الألوان اللي طلبها المالك جوه قائمة الألوان */
-        var dd = pal.parentElement && pal.parentElement.querySelector('div');
+        var dd = document.getElementById('themePaletteDropdown') || (pal.parentElement && pal.parentElement.querySelector('#themePaletteDropdown'));
         if (dd) {
           var act = (String(document.documentElement.className).match(/ds-pal-(navy|black|charcoal)/) || [])[1] || 'navy';
           var row = dd.querySelector('.ds-swatch-row');
@@ -46,6 +46,9 @@
                 try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
                 row.setAttribute('data-act', '');
                 apply();
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button[onclick*="toggleThemePaletteDropdown"]')) setTimeout(apply, 0);
+  }, true);
               };
               var lab = document.createElement('span');
               lab.textContent = pz.t;
