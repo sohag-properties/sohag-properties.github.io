@@ -35,7 +35,18 @@
     } else if (v === 'sohag' && typeof window.sohagOpen === 'function') {
       entered = true;
       try { window.sohagOpen(); } catch (e) {}
+      hideGate();
     }
+  }
+
+  function hideGate() {
+    var g = document.getElementById('stageGate');
+    if (!g) return;
+    g.classList.add('out');
+    g.style.display = 'none';
+    var sp = document.getElementById('splashScreen');
+    if (sp) sp.style.display = 'none';
+    try { window.__stageSplashStop && window.__stageSplashStop(); } catch (e) {}
   }
 
   function tick() {
