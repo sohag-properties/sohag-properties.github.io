@@ -58,7 +58,16 @@
     var gateHidden = gate ? getComputedStyle(gate).display === 'none' : true;
     var tab = activeTab();
     var isHome = (!tab || tab === 'home' || tab === 'latest');
-    var show = gateHidden && !isHome;
+    /* 804: زر الرجوع كان مخفي على شاشات مش تابات (قسم سوهاج القديمة، القسم الذهبي)
+       لأن الشرط كان على التاب النشط بس. بقى بيظهر مع أي شاشة داخلية مفتوحة. */
+    var inner = false;
+    try {
+      var sm = document.getElementById('sohagModal');
+      if (sm && getComputedStyle(sm).display !== 'none') inner = true;
+      if (document.getElementById('premBody')) inner = true;
+      if (window.__inSection) inner = true;
+    } catch (eI) { }
+    var show = gateHidden && (!isHome || inner);
     window.__inSection = show;
     back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
     document.documentElement.classList.toggle('ds-home', !show);
@@ -75,6 +84,9 @@
       window.switchTab = wrapped;
     }
   } catch (e) {}
+
+  /* 804: إعادة تقييم دورية — الشاشات الداخلية بتفتح وتقفل بدون تغيير تاب */
+  try { setInterval(function () { try { backVis(); } catch (e) { } }, 700); } catch (e) { }
 
   function waIcon() {
     [].slice.call(document.querySelectorAll('button, a')).forEach(function (el) {
