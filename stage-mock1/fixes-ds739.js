@@ -157,66 +157,115 @@
   }
 
 
-  /* 750: باليتة الألوان — كحلي/أسود/فحمي ظاهرة للعميل */
+
+  /* 750/759: باليتة الألوان — كحلي/أسود/فحمي ظاهرة ومرسومة */
   function swatches() {
-    var panels = [];
-    [].slice.call(document.querySelectorAll('button[onclick*="applyAppTheme"]')).forEach(function (b) {
-      var p = b.parentElement;
-      if (p && panels.indexOf(p) < 0) panels.push(p);
-    });
+    var panels = [].slice.call(document.querySelectorAll('#themePaletteDropdown, .ds-pal-panel'));
+    if (!panels.length) {
+      var btn0 = document.querySelector('button[onclick*="toggleThemePaletteDropdown"]');
+      var p0 = btn0 && btn0.parentElement ? btn0.parentElement.querySelector('div') : null;
+      if (p0) panels = [p0];
+    }
     panels.forEach(function (dd) {
-      if (!dd || dd.querySelector('.ds-swatch-row')) return;
-      var row = document.createElement('div');
-      row.className = 'ds-swatch-row';
-      row.style.cssText = 'display:flex!important;gap:10px;padding:8px;border-bottom:1px solid #334155;margin:0 0 6px 0;align-items:center;justify-content:center;position:relative;z-index:9;visibility:visible;opacity:1;height:auto;flex-wrap:nowrap';
-      var pal = [{k:'navy',c:'#0b1626',t:'كحلي'},{k:'black',c:'#0A0D0C',t:'أسود'},{k:'charcoal',c:'#1F1F1F',t:'فحمي'}];
-      pal.forEach(function (pz) {
-        var bt = document.createElement('button');
-        bt.type = 'button';
-        bt.setAttribute('data-pal', pz.k);
-        bt.title = pz.t;
-        bt.setAttribute('aria-label', pz.t);
-        bt.style.cssText = 'width:44px!important;height:44px!important;min-width:44px;border-radius:9999px;background:' + pz.c +
-          ';border:2px solid #D4AF37;cursor:pointer;display:inline-block;padding:0';
-        bt.onclick = function () {
-          document.documentElement.classList.remove('ds-pal-navy','ds-pal-black','ds-pal-charcoal');
-          document.documentElement.classList.add('ds-pal-' + pz.k);
-          try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
-        };
-        row.appendChild(bt);
-      });
-      var firstTheme = dd.querySelector('button[onclick*="applyAppTheme"]');
-      if (firstTheme) dd.insertBefore(row, firstTheme); else dd.appendChild(row);
+      if (!dd) return;
+      var row = dd.querySelector('.ds-swatch-row');
+      if (!row) {
+        row = document.createElement('div');
+        row.className = 'ds-swatch-row';
+        dd.insertBefore(row, dd.firstChild);
+      }
+      var set = function (el, k, v) { el.style.setProperty(k, v, 'important'); };
+      set(row, 'display', 'flex');
+      set(row, 'flex-direction', 'row');
+      set(row, 'align-items', 'center');
+      set(row, 'justify-content', 'center');
+      set(row, 'gap', '10px');
+      set(row, 'padding', '10px 8px');
+      set(row, 'margin', '0');
+      set(row, 'width', '100%');
+      set(row, 'box-sizing', 'border-box');
+      set(row, 'background-color', '#0b1626');
+      set(row, 'border-bottom', '1px solid #334155');
+      set(row, 'position', 'relative');
+      set(row, 'z-index', '10');
+      set(row, 'visibility', 'visible');
+      set(row, 'opacity', '1');
+      set(row, 'height', 'auto');
+      set(row, 'min-height', '56px');
+      if (row.children.length !== 3) {
+        row.innerHTML = '';
+        [{ k: 'navy', c: '#0b1626', t: 'كحلي' }, { k: 'black', c: '#0A0D0C', t: 'أسود' }, { k: 'charcoal', c: '#1F1F1F', t: 'فحمي' }].forEach(function (pz) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('data-pal', pz.k);
+          b.title = pz.t;
+          b.setAttribute('aria-label', pz.t);
+          set(b, 'width', '44px'); set(b, 'height', '44px'); set(b, 'min-width', '44px');
+          set(b, 'border-radius', '9999px');
+          set(b, 'background-color', pz.c);
+          set(b, 'border', '3px solid #D4AF37');
+          set(b, 'box-sizing', 'border-box');
+          set(b, 'display', 'inline-block');
+          set(b, 'padding', '0');
+          set(b, 'cursor', 'pointer');
+          b.onclick = function () {
+            document.documentElement.classList.remove('ds-pal-navy', 'ds-pal-black', 'ds-pal-charcoal');
+            document.documentElement.classList.add('ds-pal-' + pz.k);
+            try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
+          };
+          row.appendChild(b);
+        });
+      }
     });
-    return;
-    if (!dd) return;
-    if (dd.querySelector('.ds-swatch-row')) return;
-    var row = document.createElement('div');
-    row.className = 'ds-swatch-row';
-    row.style.cssText = 'display:flex!important;gap:10px;padding:8px;border-bottom:1px solid #334155;margin:0 0 6px 0;align-items:center;justify-content:center;position:relative;z-index:9;visibility:visible;opacity:1;height:auto;flex-wrap:nowrap';
-    var pal = [{k:'navy',c:'#0b1626',t:'كحلي'},{k:'black',c:'#0A0D0C',t:'أسود'},{k:'charcoal',c:'#1F1F1F',t:'فحمي'}];
-    pal.forEach(function (pz) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('data-pal', pz.k);
-      b.title = pz.t;
-      b.setAttribute('aria-label', pz.t);
-      b.style.cssText = 'width:34px!important;height:34px!important;min-width:34px;border-radius:9999px;background:' + pz.c +
-        ';border:2px solid #D4AF37;cursor:pointer;display:inline-block;padding:0';
-      b.onclick = function () {
-        document.documentElement.classList.remove('ds-pal-navy','ds-pal-black','ds-pal-charcoal');
-        document.documentElement.classList.add('ds-pal-' + pz.k);
-        try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
-      };
-      row.appendChild(b);
-    });
-    var firstTheme = dd.querySelector('button[onclick*="applyAppTheme"]');
-    if (firstTheme) dd.insertBefore(row, firstTheme); else dd.appendChild(row);
   }
 
-  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches();
+  /* 759: زر «حمل التطبيق» في صف لوحده فوق العنوان على الموبايل */
+  function dlPill() {
+    var a = [].slice.call(document.querySelectorAll('header a, header button')).filter(function (e) {
+      return /حمل التطبيق/.test(e.textContent || '') && e.getBoundingClientRect().height > 0;
+    })[0];
+    if (!a) return;
+    var p = a.parentElement;
+    if (!p) return;
+    if (window.innerWidth <= 480) {
+      p.style.setProperty('display', 'flex', 'important');
+      p.style.setProperty('flex-wrap', 'wrap', 'important');
+      p.style.setProperty('align-items', 'center', 'important');
+      a.style.setProperty('flex', '0 0 100%', 'important');
+      a.style.setProperty('width', '100%', 'important');
+      a.style.setProperty('max-width', '100%', 'important');
+      a.style.setProperty('justify-content', 'center', 'important');
+      a.style.setProperty('margin', '0 0 6px 0', 'important');
+      a.style.setProperty('order', '-1', 'important');
+    } else {
+      ['flex', 'width', 'max-width', 'margin', 'order'].forEach(function (k) { a.style.removeProperty(k); });
+    }
+  }
+
+  /* 759: زر الإحصائيات 44px مرئية (الحاوية عليها transform 0.965 فبنرفع القيمة) */
+  function statsBtn() {
+    [].slice.call(document.querySelectorAll('button, a')).forEach(function (e) {
+      if (!/إحصائيات العروض/.test(e.textContent || '')) return;
+      var anc = e.parentElement, sc = 1;
+      for (var i = 0; i < 6 && anc; i++) {
+        var t = getComputedStyle(anc).transform;
+        var m = t && t !== 'none' ? t.match(/matrix\(([0-9.]+)/) : null;
+        if (m) { sc = parseFloat(m[1]) || 1; break; }
+        anc = anc.parentElement;
+      }
+      var want = Math.ceil(44 / (sc || 1));
+      e.style.setProperty('min-height', want + 'px', 'important');
+      e.style.setProperty('height', want + 'px', 'important');
+      e.style.setProperty('display', 'inline-flex', 'important');
+      e.style.setProperty('align-items', 'center', 'important');
+      e.style.setProperty('justify-content', 'center', 'important');
+      e.style.setProperty('box-sizing', 'border-box', 'important');
+    });
+  }
+
+  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
-  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); }, t); });
+  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); dlPill(); statsBtn(); }, t); });
   window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
