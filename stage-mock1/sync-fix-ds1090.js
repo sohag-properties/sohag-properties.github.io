@@ -46,32 +46,53 @@
   }
 
   function pubHeaders() { return { apikey: KEY, Authorization: 'Bearer ' + KEY }; }
-  function getPublic(keys) {
+  /* ١٠٩٠ب: بنقرا المفاتيح وتواريخها الأول (طلب صغير) وبعدين القيم اللي اتغيّرت بس —
+     الطلب القديم كان بينزّل العروض (~١ م.ب) مع كل فتحة وكل رجوع للتطبيق. */
+  function getPublicMeta(keys) {
+    return fetch(URL_ + '/rest/v1/public_kv?select=key,updated_at&key=in.(' + keys.join(',') + ')', { headers: pubHeaders(), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function getPublicValues(keys) {
+    if (!keys.length) return Promise.resolve([]);
     return fetch(URL_ + '/rest/v1/public_kv?select=key,value,updated_at&key=in.(' + keys.join(',') + ')', { headers: pubHeaders(), cache: 'no-store', credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
+  function syncMetaGet() { try { return JSON.parse(localStorage.getItem('abuelhamd_sync_meta') || '{}'); } catch (e) { return {}; } }
+  function syncMetaStamp(key, ts) { try { var m = syncMetaGet(); m[key] = ts || Date.now(); localStorage.setItem('abuelhamd_sync_meta', JSON.stringify(m)); } catch (e) {} }
 
   /* ١ + ٢: سحب المحتوى العام بلا جلسة، وفكّ قفل الطابور للزائر */
   function pullPublic() {
     var keys = CONTENT.concat([PROPS]);
-    return getPublic(keys).then(function (rows) {
-      var changed = [];
-      var dirtyNow = dirtyGet();
-      var guardAdmin = adminDevice() && !hasSession();   /* تعديلات الأدمن المحلية ما تتغطّاش بالسحابة */
+    var meta = syncMetaGet();
+    var dirty = dirtyGet();
+    var adminNoSession = adminDevice() && !hasSession();
+    return getPublicMeta(keys).then(function (rows) {
+      var need = [];
       (rows || []).forEach(function (r) {
         if (!r || !r.key) return;
-        if (guardAdmin && dirtyNow.indexOf(r.key) !== -1) { note({skippedDirty: r.key}); return; }
-        if (applyKey(r.key, r.value)) changed.push(r.key);
+        var cu = Date.parse(r.updated_at) || 0;
+        var local = localStorage.getItem(r.key);
+        if (local === null) { need.push(r.key); return; }
+        if (dirty.indexOf(r.key) !== -1) { if (!adminNoSession) need.push(r.key); return; }
+        if (cu > (meta[r.key] || 0)) need.push(r.key);
       });
-      if (!hasSession() && !adminDevice()) {
-        var d = dirtyGet();
-        var keep = d.filter(function (k) { return keys.indexOf(k) === -1; });
-        if (keep.length !== d.length) {
-          dirtySet(keep);
-          note({released: d.length - keep.length, left: keep.length});
+      if (!need.length) { note({pull: 'no change'}); return []; }
+      return getPublicValues(need).then(function (vals) {
+        var changed = [];
+        (vals || []).forEach(function (r) {
+          if (!r || !r.key) return;
+          if (adminNoSession && dirty.indexOf(r.key) !== -1) { note({skippedDirty: r.key}); return; }
+          var did = applyKey(r.key, r.value);
+          syncMetaStamp(r.key, Date.parse(r.updated_at) || Date.now());
+          if (did) changed.push(r.key);
+        });
+        if (!hasSession() && !adminDevice()) {
+          var d = dirtyGet();
+          var keep = d.filter(function (k) { return keys.indexOf(k) === -1; });
+          if (keep.length !== d.length) { dirtySet(keep); note({released: d.length - keep.length, left: keep.length}); }
         }
-      }
-      return changed;
+        return changed;
+      });
     }).catch(function (e) { note({pullErr: String((e && e.message) || e).slice(0, 60)}); });
   }
 
@@ -200,7 +221,13 @@
     setTimeout(pullPublic, 5000);
     setTimeout(function () { newsUnion().then(function () { try { if (typeof window.refreshLiveNewsTicker === 'function') window.refreshLiveNewsTicker(); } catch (e) {} }); }, 2600);
     setTimeout(paintBanner, 600);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { pullPublic(); newsUnion(); paintBanner(); } });
+    var lastPull = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      paintBanner();
+      if (Date.now() - lastPull < 60000) return;   /* ١٠٩٠ب: مفيش سحب مع كل رجوع — دقيقة على الأقل */
+      lastPull = Date.now(); pullPublic(); newsUnion();
+    });
     window.addEventListener('pageshow', function () { pullPublic(); paintBanner(); });
     window.addEventListener('online', function () { pullPublic(); });
     setInterval(function () { try { paintBanner(); } catch (e) {} }, 15000);
