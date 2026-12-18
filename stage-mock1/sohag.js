@@ -764,7 +764,7 @@
         w.appendChild(xb);
         /* 802: زر × (على الشمال) كان فوق «الخطوات»/«فعّل» فالكلمة بقت «الخطو×ات».
            إزاحة على جهة النهاية في RTL بتخلي محتوى الصف يبدأ بعد الـ×. */
-        try { w.style.paddingLeft = '42px'; } catch (ePX) { }
+        try { w.style.paddingLeft = '54px'; } catch (ePX) { }
         /* ٦٢١: الصفحة فيها padding-bottom بـ!important للبار السفلي — لازم نفس الأولوية */
         setTimeout(function () { try { document.body.style.setProperty('padding-bottom', (w.getBoundingClientRect().height + 18) + 'px', 'important'); } catch (e) {} }, 60);
       } catch (e) {}
