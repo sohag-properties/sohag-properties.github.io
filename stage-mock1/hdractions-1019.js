@@ -5,13 +5,12 @@
     if(!h1)return;
     var box=h1.parentNode; if(!box)return;
     var auth=document.getElementById('dsAuthStrip');
-    var icons=document.getElementById('dsIconRow');
+    
     if(!auth||!icons)return;
     var wrap=document.getElementById('hdrActions');
     if(!wrap){wrap=document.createElement('div');wrap.id='hdrActions';}
     if(wrap.parentNode!==box){try{box.appendChild(wrap);}catch(e){return;}}
     if(auth.parentNode!==wrap){try{wrap.appendChild(auth);}catch(e){}}
-    if(icons.parentNode!==wrap){try{wrap.appendChild(icons);}catch(e){}}
     wrap.style.setProperty('display','flex','important');
     wrap.style.setProperty('align-items','center','important');
     wrap.style.setProperty('justify-content','space-between','important');

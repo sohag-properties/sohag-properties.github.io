@@ -8,7 +8,7 @@
     if(!h1||!icons)return;
     var box=h1.parentNode;
     if(!box||box===document.body)return;
-    var tgt2=document.getElementById('hdrActions')||box;
+    var tgt2=document.getElementById('iconDock')||document.getElementById('hdrActions')||box;
     if(icons.parentNode!==tgt2){
       try{tgt2.appendChild(icons);moved=true;}catch(e){return;}
     }else{moved=true;}
