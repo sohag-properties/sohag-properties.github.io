@@ -1,6 +1,6 @@
 /* 728: مفيش نص مقطوع في نص الكلمة — اللي مايدخلش في علبته بيتقصّر بنقط (…) والكامل في title */
 (function () {
-  if (window.__clamp728) return; window.__clamp728 = 1;
+  if (window.__clamp729) return; window.__clamp729 = 1;
   var busy = false;
   function lhOf(cs) { var lh = parseFloat(cs.lineHeight); if (!lh || isNaN(lh)) lh = (parseFloat(cs.fontSize) || 12) * 1.45; return lh; }
   function fit(el, lines) {
@@ -9,12 +9,19 @@
     var full = el.getAttribute('data-ds-full');
     if (!full) { full = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!full) return; el.setAttribute('data-ds-full', full); }
     var cs = getComputedStyle(el), lh = lhOf(cs), maxH = Math.round(lh * lines) + 1;
-    el.style.removeProperty('height'); el.style.removeProperty('max-height');
-    el.textContent = full;
-    if (el.scrollHeight <= maxH + 1) return;                /* داخل في السطور — مفيش قطع */
+    /* الأول: نلغي أي nowrap موروث ونخلي النص يلف طبيعي، وبعدين نقيس */
     el.style.setProperty('display', 'block', 'important');
     el.style.setProperty('white-space', 'normal', 'important');
     el.style.setProperty('overflow', 'hidden', 'important');
+    el.style.removeProperty('height'); el.style.removeProperty('max-height');
+    el.textContent = full;
+    if (el.scrollHeight <= maxH + 1) {
+      /* داخل في السطور: نثبّت نفس الارتفاع عشان الكروت تفضل متساوية، بدون نقط */
+      el.style.setProperty('height', maxH + 'px', 'important');
+      el.style.setProperty('max-height', maxH + 'px', 'important');
+      el.removeAttribute('title');
+      return;
+    }
     el.style.setProperty('height', maxH + 'px', 'important');
     el.style.setProperty('max-height', maxH + 'px', 'important');
     el.setAttribute('title', full);
