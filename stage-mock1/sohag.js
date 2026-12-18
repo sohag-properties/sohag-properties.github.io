@@ -141,8 +141,7 @@
       var what = st.type ? ('إعلانات «' + esc(st.type) + '»') : 'إعلانات';
       if (st.area) what += ' في «' + esc(st.area) + '»';
       body += '<div style="' + C + ';text-align:center;color:#cbd5e1;font-size:13px;padding:22px 14px;line-height:1.7">'
-        + 'مفيش ' + what + ' معتمدة في سوهاج القديمة لسه — كن أول من يضيف'
-        + '<div style="margin-top:12px"><button type="button" onclick="sohagForm()" style="' + B1 + ';display:inline-block;width:auto;padding:10px 18px">+ أضف إعلانك</button></div>'
+        + 'مفيش ' + what + ' معتمدة في سوهاج لسه — كن أول من يضيف'
         + '</div>';
     }
     var areaChips = (st.areas || []).slice(0, 14).map(function (a) {
