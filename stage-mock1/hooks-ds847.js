@@ -16,8 +16,15 @@
   function apply() {
     /* حاويات نتائج الأقسام بتترسم بالكود — بنهوكها كلها (idempotent) */
     try {
+      /* 873: الهوك على الحاوية الظاهرة بس — الحاويات المخفية (٠×٠) ما تتوسمش،
+         عشان القياس يبقى على اللي المستخدم شايفه مش على غلاف فاضي. */
       [].slice.call(document.querySelectorAll('.hb-grid')).forEach(function (g) {
-        if (g.getAttribute('data-test') !== 'sec-results') g.setAttribute('data-test', 'sec-results');
+        var vis = g.getBoundingClientRect().width > 0 && g.getBoundingClientRect().height > 0;
+        if (vis) {
+          if (g.getAttribute('data-test') !== 'sec-results') g.setAttribute('data-test', 'sec-results');
+        } else if (g.getAttribute('data-test') === 'sec-results') {
+          g.removeAttribute('data-test');
+        }
       });
     } catch (e) { }
     for (var i = 0; i < MAP.length; i++) {
