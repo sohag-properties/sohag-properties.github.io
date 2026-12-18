@@ -6,9 +6,14 @@
     try {
       var sec = new URLSearchParams(location.search).get('sec');
       if (!sec) return;
-      var vis = [].slice.call(document.querySelectorAll('[data-pid]')).filter(function (c) {
-        var r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0;
-      }).length;
+      /* 942: الحكم على عدد الكروت في الشبكة نفسها، مش على المرئي —
+         كان بيدي «مفيش إعلانات» على قسم فيه ٣٢ كارت وقت إعادة الرسم */
+      var vis = document.querySelectorAll('#propertiesGrid > *').length;
+      if (!vis) {
+        vis = [].slice.call(document.querySelectorAll('[data-pid]')).filter(function (c) {
+          var r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+        }).length;
+      }
       var box = document.getElementById('propertiesSection') || document.querySelector('[data-test="sec-results"]');
       if (!box) return;
       var old = document.getElementById('dsEmpty926');
@@ -24,5 +29,5 @@
       catch (e1) { try { (box.parentElement || document.body).insertBefore(d, box); } catch (e2) { document.body.appendChild(d); } }
     } catch (e) { }
   }
-  [1200, 2600, 4500, 7000].forEach(function (t) { setTimeout(check, t); });
+  [800, 1600, 2600, 4500, 7000, 10000, 14000].forEach(function (t) { setTimeout(check, t); });
 })();
