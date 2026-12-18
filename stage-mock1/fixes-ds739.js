@@ -179,7 +179,8 @@
       };
       row.appendChild(b);
     });
-    dd.insertBefore(row, dd.firstChild);
+    var firstTheme = dd.querySelector('button[onclick*="applyAppTheme"]');
+    if (firstTheme) dd.insertBefore(row, firstTheme); else dd.appendChild(row);
   }
 
   function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches();
