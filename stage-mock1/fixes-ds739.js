@@ -57,7 +57,8 @@
     var gate = document.getElementById('stageGate');
     var gateHidden = gate ? getComputedStyle(gate).display === 'none' : true;
     var tab = activeTab();
-    var show = gateHidden && (inSection || (tab && tab !== 'home'));
+    var isHome = (!tab || tab === 'home' || tab === 'latest');
+    var show = gateHidden && (inSection || !isHome);
     window.__inSection = show;
     back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
   }
