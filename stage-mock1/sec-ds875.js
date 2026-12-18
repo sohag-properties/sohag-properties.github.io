@@ -57,7 +57,15 @@
     var key = (b.getAttribute('data-test') || '').replace(/^sec-/, '');
     if (!key || !MAP[key]) return;
     try {
-      if (typeof window.switchTab === 'function') window.switchTab(MAP[key]);
+      /* 955: التطبيق بيرسم الشبكة كلها بعد الضغطة (تحميل/تايمر) فبيرجّع ٣٢ —
+         بنعيد تثبيت القسم كذا مرة زي ما ?sec= بيعمل */
+      var tok = window.__secTok955 = (window.__secTok955 || 0) + 1;
+      [0, 600, 1500, 3000, 5000].forEach(function (ms) {
+        setTimeout(function () {
+          if (window.__secTok955 !== tok) return;
+          try { if (typeof window.switchTab === 'function') window.switchTab(MAP[key]); } catch (eR) { }
+        }, ms);
+      });
       var dr = document.getElementById('sectionsMenu') || document.getElementById('flexibleMenuDrawer');
       if (dr) { dr.classList.add('hidden'); dr.style.setProperty('display', 'none', 'important'); }
       try { if (typeof window.toggleFlexibleMenuDrawer === 'function') window.toggleFlexibleMenuDrawer(false); } catch (e1) { }
