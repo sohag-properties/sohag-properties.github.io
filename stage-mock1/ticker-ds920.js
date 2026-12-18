@@ -31,10 +31,18 @@
     el.setAttribute('data-tk', 'newest-first');
   }
 
+  /* 922: المراقب كان بينادي build مع كل تغيير في الصفحة — بنهدّيه (debounce)
+     وبنوقفه بعد ١٥ نداء عشان مايبقاش فيه لوب على الصفحة */
   build();
   [400, 1200, 2500, 5000].forEach(function (t) { setTimeout(build, t); });
+  var pend = false, runs = 0;
   try {
-    new MutationObserver(function () { build(); })
-      .observe(document.body, { childList: true, subtree: true });
+    var mo = new MutationObserver(function () {
+      if (pend || runs > 15) return;
+      pend = true;
+      setTimeout(function () { pend = false; runs++; build(); }, 800);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 30000);
   } catch (e) { }
 })();
