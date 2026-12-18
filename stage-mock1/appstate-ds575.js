@@ -65,7 +65,10 @@
       if(!ready){ setTimeout(go,150); return; }
       var hlDiff = !!(s.hl && HL0 !== s.hl);
       try{
-        if(typeof switchTab==='function' && s.t){ switchTab(s.t); }
+        /* 940: التاب مايترجعش عبر الزيارات — الفتحة دايماً «أحدث العروض»
+           إلا لو اللينك نفسه طالب قسم بـ?sec= */
+        var _secQS=''; try{ _secQS=new URLSearchParams(location.search).get('sec')||''; }catch(eS){}
+        if(!_secQS && typeof switchTab==='function'){ switchTab('latest'); }
         var set=function(id,v){var e=document.getElementById(id); if(e&&v!=null&&v!==''){e.value=v;}};
         set('searchInput',s.q); set('filterSubcat',s.sub); set('filterStatus',s.st); set('sortSelect',s.so);
         if((s.q||s.sub||s.st||s.so) && typeof handleSearchFilter==='function'){ try{handleSearchFilter();}catch(e){} }
@@ -99,7 +102,8 @@
               if(_um) return;
               try{
                 var act=document.querySelector('.tab-btn.bg-gold-500');
-                if(s.t && typeof switchTab==='function' && (!act || act.id!=='tab-'+s.t)){ switchTab(s.t); }
+                var _t=_secQS||'latest';
+                if(typeof switchTab==='function' && (!act || act.id!=='tab-'+_t)){ switchTab(_t); }
                 if(!hlDiff) window.scrollTo(0, s.y||0);
               }catch(e){}
             }, ms);
