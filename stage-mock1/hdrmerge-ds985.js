@@ -6,7 +6,7 @@
     var box=h1.parentNode;
     var auth=document.getElementById('dsAuthStrip');
     if(!auth)return;
-    var tgt=document.getElementById('iconDock')||document.getElementById('hdrActions')||box;
+    var tgt=document.getElementById('hdrActions')||box;
     if(auth.parentNode!==tgt){try{tgt.appendChild(auth);}catch(e){return;}}
     if(icons.parentNode!==box){
       try{tgt.appendChild(icons);}catch(e){return;}

@@ -11,17 +11,42 @@
   function build(){
     var a=rowA(), id=ident();
     if(!a||!id) return;
-    /* ١) الدواير بره الهيدر خالص */
+    /* ١) القمر بس ينزل للشريط العايم — الجرس والتلوين يفضلوا في الهيدر */
     var icons=document.getElementById('dsIconRow');
+    var band=document.querySelector('.ticker-sticky .max-w-7xl')||document.querySelector('.ticker-sticky');
+    if(icons&&band&&icons.parentNode!==band){try{band.appendChild(icons);}catch(e){}}
     if(icons){
-      var dock=mkDock();
-      if(icons.parentNode!==dock){try{dock.appendChild(icons);}catch(e){}}
       icons.style.setProperty('display','flex','important');
-      icons.style.setProperty('flex-direction','row','important');
+      icons.style.setProperty('flex','1 1 auto','important');
       icons.style.setProperty('align-items','center','important');
       icons.style.setProperty('gap','10px','important');
-      icons.style.setProperty('width','auto','important');
+      icons.style.setProperty('min-width','0','important');
       icons.style.setProperty('margin','0','important');
+      icons.style.setProperty('height','44px','important');
+      Array.prototype.forEach.call(icons.children,function(c){
+        if(c.classList&&c.classList.contains('news-ticker-wrap')){c.style.setProperty('flex','1 1 auto','important');c.style.setProperty('min-width','0','important');c.style.setProperty('height','44px','important');return;}
+        c.style.setProperty('flex','0 0 44px','important');
+        c.style.setProperty('width','44px','important');
+        c.style.setProperty('height','44px','important');
+        c.style.setProperty('min-width','44px','important');
+        c.style.setProperty('display','inline-flex','important');
+        c.style.setProperty('align-items','center','important');
+        c.style.setProperty('justify-content','center','important');
+        c.style.setProperty('margin','0','important');
+      });
+    }
+    var moon=document.getElementById('nightDayFab');
+    if(moon){
+      var dock=mkDock();
+      if(moon.parentNode!==dock){try{dock.appendChild(moon);}catch(e){}}
+      moon.style.setProperty('width','44px','important');
+      moon.style.setProperty('height','44px','important');
+      moon.style.setProperty('min-width','44px','important');
+      moon.style.setProperty('display','inline-flex','important');
+      moon.style.setProperty('align-items','center','important');
+      moon.style.setProperty('justify-content','center','important');
+      moon.style.setProperty('margin','0','important');
+      moon.style.setProperty('position','static','important');
     }
     /* ٢) الدخول/التسجيل صف لوحده بعرض كامل تحت اللوجو والاسم */
     var auth=document.getElementById('dsAuthStrip');
