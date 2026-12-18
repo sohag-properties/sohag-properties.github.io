@@ -17,6 +17,8 @@
       + 'display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important}'
       + '#dsAuthStrip button{height:30px !important;min-height:30px !important;padding:0 10px !important;font-size:12px !important}'
       + '#dsIconRow button,#dsIconRow a{width:36px !important;height:36px !important}'
+      + '#hdrGrid{grid-template-columns:112px minmax(0,1fr) !important}'
+      + '#hdrDlBtn{padding:7px 8px !important;font-size:11px !important;gap:4px !important;max-width:112px !important}'
       + '#hdrRight,#hdrLeft{min-width:0 !important;overflow:hidden !important}'
       + '#hdrRight > *,#hdrLeft > *{min-width:0 !important;max-width:100% !important}'
       + '#hdrRight h1,#hdrRight p{white-space:normal !important;overflow-wrap:anywhere !important;max-width:100% !important}'
