@@ -90,7 +90,7 @@
   }
   function scalePass() {
     [].slice.call(document.querySelectorAll('body *')).forEach(function (e) {
-      if (e.children.length || !(e.textContent || '').trim()) return;
+      if (!(e.textContent || '').trim()) return;
       var fs = parseFloat(getComputedStyle(e).fontSize);
       if (fs > 10.4 && fs < 11.6) e.style.setProperty('font-size', '12px', 'important');
     });
@@ -119,5 +119,8 @@
   function loop() { run(); setTimeout(run, 800); setTimeout(run, 2200); setTimeout(run, 4500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
   window.addEventListener('load', loop);
-  setInterval(emojiPass, 3000);
+  var tmr = null;
+  function kick() { clearTimeout(tmr); tmr = setTimeout(run, 250); }
+  try { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  setInterval(run, 3000);
 })();
