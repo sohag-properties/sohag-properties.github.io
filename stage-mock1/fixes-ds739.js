@@ -115,6 +115,21 @@
     }
   } catch (e) {}
 
+  /* 826: زرار المحادثة العائم (#sc-fab) بيغطي ركن الخريطة — بيختفي وهو على الخريطة */
+  try {
+    var st = document.createElement('style');
+    st.id = 'ds-fab-map-hide';
+    st.textContent = 'body:has(#mapWrap) #sc-fab,body:has(#mAFixed) #sc-fab{display:none!important}';
+    document.head.appendChild(st);
+    setInterval(function () {
+      try {
+        var onMap = !!(document.getElementById('mapWrap') || document.getElementById('mAFixed'));
+        var fab = document.getElementById('sc-fab');
+        if (fab) fab.style.setProperty('display', onMap ? 'none' : '', onMap ? 'important' : '');
+      } catch (e) { }
+    }, 800);
+  } catch (e) { }
+
   /* 816: backVis لازم تكون متاحة لملفات تانية (بعد قفل أي مودال) */
   try { window.backVis = backVis; } catch (eBV) { }
 
