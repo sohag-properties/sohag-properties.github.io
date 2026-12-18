@@ -85,24 +85,6 @@
       if (!hdr) return;
       var logoBox = hdr.firstElementChild;
       if (!logoBox) return;
-      /* 900: الهيدر شبكة ثابتة — الرقم وواتساب في #dsPhoneRow جوه العمود اليمين */
-      var slot0 = document.getElementById('dsPhoneRow');
-      if (slot0) {
-        if (slot0.children.length) return;
-        var w0 = document.createElement('span');
-        w0.style.cssText = 'display:inline-flex;align-items:center;gap:8px;direction:rtl';
-        var wa0 = document.createElement('a');
-        wa0.href = 'https://wa.me/201112303616'; wa0.target = '_blank'; wa0.rel = 'noopener noreferrer';
-        wa0.setAttribute('aria-label', 'تواصل معنا على واتساب');
-        wa0.style.cssText = 'width:34px;height:34px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;flex:0 0 auto';
-        wa0.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
-        var tel0 = document.createElement('a');
-        tel0.href = 'tel:01112303616'; tel0.textContent = '01112303616'; tel0.setAttribute('dir','ltr');
-        tel0.style.cssText = 'color:#E6C36A;font:900 12.5px Cairo,sans-serif;letter-spacing:.4px;text-decoration:none;white-space:nowrap;direction:ltr';
-        w0.appendChild(wa0); w0.appendChild(tel0);
-        slot0.appendChild(w0);
-        return;
-      }
       var w = document.createElement('div');
       w.id = 'dsContactWrap';
       /* ٦٨٠: موضعه مطلق جوه الهيدر عشان مايزوّدش ارتفاعه — قصاد اللوجو على الناحية التانية */

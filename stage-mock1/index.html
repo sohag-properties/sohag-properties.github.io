@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="902";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="903";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -384,7 +384,6 @@ header .ticker-sticky #liveNewsTickerText{overflow:visible!important;white-space
 <style id="fixes739">#bottomBar:empty{display:none!important}#updGate{max-width:520px;margin:0 auto}
 #urgentNewsBanner{font-size:14px!important;line-height:1.55!important}
 #statsToggle,#offerStatsToggle,[onclick*="stats"],[onclick*="Stats"]{min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:10px 16px!important}</style>
-<link rel="stylesheet" href="hdrgrid-ds894.css?v=4">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -529,29 +528,20 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
   </div>
   <script>(function(){try{var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone||/;\s*wv\)/i.test(navigator.userAgent)||document.referrer.indexOf('android-app://')===0;var h=+localStorage.getItem('appDlBannerHide')||0;if(!standalone&&Date.now()-h>7*864e5){document.getElementById('appDlBanner').classList.remove('hidden');}}catch(e){}})();</script>
   <header class="bg-navy-900 text-white shadow-xl border-b-2 border-gold-500">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- الشعار والاسم (5 ضغطات متتالية لفتح لوحة الإدارة) -->
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="handleAppLogoAdminTrigger()" title="بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg shrink-0 cursor-pointer relative active:scale-95 transition">
+          <img src="./icon-header-gold.png?v=3" alt="بوابة سوهاج العقارية" id="hdrLogoImg" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" draggable="false">
+          <span id="headerPendingDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-navy-900 animate-ping"></span>
+        </button>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-gold-400 leading-tight">سوهاج الجديدة</h1>
+          <p class="text-[11px] sm:text-xs text-slate-200 font-bold">إدارة أ / محمد علي أبوالحمد — للتسويق والاستثمار العقاري</p>
+        </div>
       </div>
 
-      <div id="hdrGrid">
-        <div id="hdrLeft">
-          <a href="./download/" id="hdrDlBtn"><i class="fa-solid fa-mobile-screen-button"></i><span>حمل التطبيق</span></a>
-          <div id="dsIconRow"></div>
-        </div>
-        <div id="hdrRight">
-        <!-- الشعار والاسم (5 ضغطات متتالية لفتح لوحة الإدارة) -->
-        <div class="flex items-center gap-2.5">
-          <button type="button" onclick="handleAppLogoAdminTrigger()" title="بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg shrink-0 cursor-pointer relative active:scale-95 transition">
-            <img src="./icon-header-gold.png?v=3" alt="بوابة سوهاج العقارية" id="hdrLogoImg" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" draggable="false">
-            <span id="headerPendingDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-navy-900 animate-ping"></span>
-          </button>
-          <div>
-            <h1 class="text-base sm:text-xl font-black text-gold-400 leading-tight">سوهاج الجديدة</h1>
-            <p class="text-[11px] sm:text-xs text-slate-200 font-bold">إدارة أ / محمد علي أبوالحمد — للتسويق والاستثمار العقاري</p>
-          </div>
-          <div id="hdrAuthSlot"></div>
-          <div id="dsPhoneRow"></div>
-        </div>
-      </div>
+        <div id="dsIconRow"></div>
         <!-- أزرار الإجراءات -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button type="button" onclick="openClientSubmitModal()" class="bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-md transition cursor-pointer">
@@ -7615,7 +7605,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=414"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=475"></script>
 
-<script src="updategate.js?v=1205"></script>
+<script src="updategate.js?v=1301"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=412"></script>
@@ -8316,7 +8306,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   <script src="locnews-ds556.js?v=4"></script>
   <script src="navlbl-ds567.js?v=1"></script>
   <script src="videos-ds494.js?v=30"></script>
-  <script src="ui-ds615.js?v=1502"></script>
+  <script src="ui-ds615.js?v=911"></script>
   <script src="plotbtn-ds667.js?v=3"></script>
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
@@ -8324,7 +8314,7 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script src="tkfix-ds724.js?v=726"></script>
 <script src="clampfix-ds726.js?v=735"></script>
 <script src="designfix-ds735.js?v=737"></script>
-<script src="fixes-ds739.js?v=785"></script>
-<script src="auth-ds780.js?v=18"></script>
+<script src="fixes-ds739.js?v=783"></script>
+<script src="auth-ds780.js?v=16"></script>
 <script src="citymem-ds784.js?v=5"></script>
 </body></html>
