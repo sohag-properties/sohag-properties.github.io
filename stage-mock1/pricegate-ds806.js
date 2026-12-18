@@ -14,7 +14,48 @@
   window.PRICE_GATE_TEXT = 'السعر والموقع للمشتركين الذهبيين';
   var GATE = true;           /* بيتقفل تلقائيًا لو النسخة العامة مش موجودة */
   var ready = false;
+  try { purgeCache(); } catch (e0) { }
   var prices = {};           /* id → سعر، للمشترك الذهبي */
+
+  /* 808: الكاش المحلي كان بيخلي اللي فتح التطبيق قبل الحجب يشوف ٣٢ سعر —
+     الحمولة بتتنضف من الشبكة بس، والنسخة القديمة قاعدة في localStorage.
+     بننضف الكاشين قبل أي رندر. */
+  var PRICE_KEYS = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstValue','paidPercent','installmentsCount','remainingCount','paidCount','instCount','currency','negotiable','lat','lng','latitude','longitude'];
+  function stripDeep(o) {
+    if (o === null || typeof o !== 'object') return o;
+    if (Array.isArray(o)) return o.map(stripDeep);
+    var r = {};
+    for (var k in o) {
+      if (PRICE_KEYS.indexOf(k) > -1) continue;
+      r[k] = stripDeep(o[k]);
+    }
+    return r;
+  }
+  function hasPrice(o) { return !!(o && typeof o === 'object' && o.totalPrice != null && o.totalPrice !== ''); }
+  function purgeCache() {
+    try {
+      var raw = localStorage.getItem('abuelhamd_properties');
+      if (raw) {
+        var v = JSON.parse(raw);
+        if (Array.isArray(v) && v.some(hasPrice)) {
+          localStorage.setItem('abuelhamd_properties', JSON.stringify(v.map(stripDeep)));
+        }
+      }
+    } catch (e) { }
+    try {
+      var s2 = localStorage.getItem('abuelhamd_props_sent');
+      if (s2) {
+        var m = JSON.parse(s2), ch = false;
+        Object.keys(m).forEach(function (id) {
+          try {
+            var p = JSON.parse(m[id]);
+            if (hasPrice(p)) { m[id] = JSON.stringify(stripDeep(p)); ch = true; }
+          } catch (e2) { }
+        });
+        if (ch) localStorage.setItem('abuelhamd_props_sent', JSON.stringify(m));
+      }
+    } catch (e) { }
+  }
 
   function tok() {
     try { return localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok') || ''; } catch (e) { return ''; }
