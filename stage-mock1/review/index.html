@@ -10,14 +10,15 @@ button{cursor:pointer;font-weight:900}
 button.ok{background:#166534;border-color:#22c55e}
 button.flag{background:#7c4a03;border-color:#f59e0b}
 button.rej{background:#7f1d1d;border-color:#ef4444}
-.row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#101d31;border:1px solid #1e3350;border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.row{display:block;background:#101d31;border:1px solid #1e3350;border-radius:12px;padding:11px 12px;margin-bottom:9px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.acts button{width:100%}
 .k{font-size:11px;color:#93a7c2}
 .st{font-weight:900;font-size:11.5px;padding:2px 8px;border-radius:999px;display:inline-block;margin-inline-start:6px}
 .approved{background:#052e16;color:#22c55e;border:1px solid #22c55e}
 .flagged{background:#3a2402;color:#f59e0b;border:1px solid #f59e0b}
 .rejected{background:#3b0a0a;color:#ef4444;border:1px solid #ef4444}
 .pending{background:#1f2937;color:#94a3b8;border:1px solid #475569}
-.acts{display:flex;gap:5px}
 </style></head><body>
 <h1>سجل المراجعة — ستيدج فقط</h1>
 <div class="bar">
@@ -43,7 +44,7 @@ function render(){
   document.getElementById('sum').textContent='الإجمالي '+ROWS.length+' · متراجع '+c.approved+' · ملاحظة '+c.flagged+' · مرفوض '+c.rejected+' · مش متراجع '+c.pending;
   document.getElementById('list').innerHTML=rows.map(function(x){
     return '<div class="row"><div><div>'+x.label+'<span class="st '+x.status+'">'+(AR[x.status]||x.status)+'</span></div>'
-      +'<div class="k">'+x.kind+' · '+x.key+(x.reviewer?' · '+x.reviewer:'')+(x.updated_at?' · '+String(x.updated_at).slice(0,10):'')+'</div></div>'
+      +'<div class="k">'+x.kind+(x.reviewer?' · '+x.reviewer:'')+(x.updated_at?' · '+String(x.updated_at).slice(0,10):'')+'</div></div>'
       +'<div class="acts"><button class="ok" data-k="'+x.key+'" data-s="approved">متراجع</button>'
       +'<button class="flag" data-k="'+x.key+'" data-s="flagged">ملاحظة</button>'
       +'<button class="rej" data-k="'+x.key+'" data-s="rejected">مرفوض</button></div></div>';
@@ -59,7 +60,7 @@ document.getElementById('load').onclick=load;
 document.getElementById('flt').onchange=render;
 document.getElementById('list').onclick=function(e){
   var b=e.target.closest('button[data-k]'); if(!b)return;
-  var note=prompt('ملاحظة (اختياري):','')||'';
+  var note='';
   rpc('review_set',{p_token:t(),p_key:b.getAttribute('data-k'),p_status:b.getAttribute('data-s'),p_reviewer:who(),p_note:note}).then(load);
 };
 var m=/[?&]t=([^&]+)/.exec(location.search); if(m){document.getElementById('tk').value=decodeURIComponent(m[1]);load();}
