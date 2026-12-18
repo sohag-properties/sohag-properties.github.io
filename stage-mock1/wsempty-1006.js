@@ -6,10 +6,9 @@
     if(!m||m.style.display==='none')return;
     var title=(m.textContent||'');
     var kind=/المولات/.test(title)?'المولات التجارية':'سوق الجملة';
-    var cards=m.querySelectorAll('[data-wsitem],[data-wsid],.bg-white.rounded-2xl').length;
-    var imgs=m.querySelectorAll('img').length;
+    var txt=(m.textContent||'').replace(/\s+/g,' ').trim();
     var old=document.getElementById('wsEmpty1006');
-    if(cards>0||imgs>0){ if(old)old.remove(); return; }
+    if(txt.length>220){ if(old)old.remove(); return; }
     if(old)return;
     var d=document.createElement('div');
     d.id='wsEmpty1006';
