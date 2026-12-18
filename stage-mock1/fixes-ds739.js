@@ -156,9 +156,13 @@
 
   /* 750: باليتة الألوان — كحلي/أسود/فحمي ظاهرة للعميل */
   function swatches() {
-    var btn = document.querySelector('button[onclick*="toggleThemePaletteDropdown"]');
-    if (!btn) return;
-    var dd = btn.parentElement && btn.parentElement.querySelector('div');
+    var cands = [].slice.call(document.querySelectorAll('#themePaletteDropdown'));
+    if (!cands.length) {
+      var btn0 = document.querySelector('button[onclick*="toggleThemePaletteDropdown"]');
+      var d0 = btn0 && btn0.parentElement ? btn0.parentElement.querySelector('div') : null;
+      if (d0) cands = [d0];
+    }
+    var dd = cands.filter(function (e) { return e.querySelector('button[onclick*="applyAppTheme"]'); })[0] || cands[0];
     if (!dd) return;
     if (dd.querySelector('.ds-swatch-row')) return;
     var row = document.createElement('div');
