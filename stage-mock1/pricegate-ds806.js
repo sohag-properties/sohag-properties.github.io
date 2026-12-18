@@ -152,8 +152,11 @@
       mo.observe(document.body, { childList: true, subtree: true });
       setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 60000);
     } catch (e) { }
-    setTimeout(function () { sweep(); loadPrices(); }, 2500);
-    setTimeout(function () { sweep(); loadPrices(); }, 6000);
+    /* 809: التطبيق بيكتب الكاش بعد الإقلاع، فبنعيد التنضيف بعد الرندر كمان */
+    setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); loadPrices(); }, 1200);
+    setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); loadPrices(); }, 2500);
+    setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); loadPrices(); }, 6000);
+    setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); }, 11000);
   }).catch(function () { GATE = false; });
 
   window.__priceGate = {
