@@ -223,17 +223,38 @@
 
   /* 759: زر «حمل التطبيق» في صف لوحده فوق العنوان على الموبايل */
   function dlPill() {
-    var pills = [].slice.call(document.querySelectorAll('header a, header button')).filter(function (e) {
-      return /حمل التطبيق/.test(e.textContent || '') && e.getBoundingClientRect().height > 0;
-    });
-    pills.forEach(function (a) {
-      if (window.innerWidth <= 480) {
-        /* 760: البانر العلوي فيه «حمل التطبيق» أصلاً — الزرار ده كان بيغطي اسم التطبيق */
-        a.style.setProperty('display', 'none', 'important');
-      } else {
-        a.style.removeProperty('display');
-      }
-    });
+    var a = [].slice.call(document.querySelectorAll('header a, header button')).filter(function (e) {
+      return /حمل التطبيق/.test(e.textContent || '');
+    })[0];
+    if (!a) return;
+    var h1 = document.querySelector('header h1');
+    var nameBlock = h1 ? (h1.parentElement ? h1.parentElement.parentElement : null) : null;
+    var row = nameBlock && nameBlock.parentElement ? nameBlock : null;
+    if (window.innerWidth > 480) {
+      a.style.removeProperty('display');
+      ['flex', 'width', 'min-width', 'max-width', 'height', 'min-height', 'font-size', 'margin'].forEach(function (k) { a.style.removeProperty(k); });
+      return;
+    }
+    if (!row) return;
+    if (a.parentElement !== row) row.appendChild(a);
+    row.style.setProperty('display', 'flex', 'important');
+    row.style.setProperty('align-items', 'center', 'important');
+    row.style.setProperty('justify-content', 'space-between', 'important');
+    row.style.setProperty('gap', '8px', 'important');
+    row.style.setProperty('flex-wrap', 'nowrap', 'important');
+    a.style.setProperty('display', 'inline-flex', 'important');
+    a.style.setProperty('align-items', 'center', 'important');
+    a.style.setProperty('justify-content', 'center', 'important');
+    a.style.setProperty('flex', '0 0 auto', 'important');
+    a.style.setProperty('width', 'auto', 'important');
+    a.style.setProperty('min-width', '0', 'important');
+    a.style.setProperty('max-width', '140px', 'important');
+    a.style.setProperty('height', '40px', 'important');
+    a.style.setProperty('min-height', '40px', 'important');
+    a.style.setProperty('font-size', '12px', 'important');
+    a.style.setProperty('margin', '0', 'important');
+    a.style.setProperty('padding', '0 10px', 'important');
+    a.style.setProperty('white-space', 'nowrap', 'important');
   }
 
   /* 759: زر الإحصائيات 44px مرئية (الحاوية عليها transform 0.965 فبنرفع القيمة) */
