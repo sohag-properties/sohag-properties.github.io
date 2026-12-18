@@ -22,9 +22,13 @@
       if (tries <= 12) { setTimeout(run, 1200); return; }
       return;
     }
+    /* 931: تاريخ تنازلي، ولو التاريخ متساوي → id تنازلي (الأحدث إضافةً) */
     list.sort(function (a, b) {
-      var da = String(a.date || a.ts || ''), db = String(b.date || b.ts || '');
-      return da === db ? 0 : (da < db ? 1 : -1);
+      var da = String(a.date || a.published_at || a.createdAt || a.ts || '');
+      var db = String(b.date || b.published_at || b.createdAt || b.ts || '');
+      if (da !== db) return da < db ? 1 : -1;
+      var ia = String(a.id || ''), ib = String(b.id || '');
+      return ia === ib ? 0 : (ia < ib ? 1 : -1);
     });
     var txt = list.slice(0, 6).map(function (n) {
       return String(n.title || n.body || '').replace(/\s+/g, ' ').trim();
