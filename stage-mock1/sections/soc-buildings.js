@@ -358,7 +358,13 @@
     var mine = [];
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      if (c.getAttribute('data-socb') === BUILD) continue;
+      if (c.getAttribute('data-socb') === BUILD) {
+        /* السطر اتكتب قبل ما النقاط توصل؟ نحدّثه بدل ما نسيبه ناقص */
+        var nm0 = matchArea(c.textContent || '');
+        var ex0 = c.querySelector('[data-socb-line]');
+        if (nm0 && ex0) { var ln0 = cardLine(nm0); if (ln0 && ex0.textContent !== ln0) ex0.textContent = ln0; }
+        continue;
+      }
       var txt = c.textContent || '';
       var name = matchArea(txt);
       if (!name) continue;
@@ -442,16 +448,30 @@
 
   /* 791: نقاط العمارات لازم تتحمّل قبل رسم الكروت — قبل كده كانت بتتحمّل من شاشة
      تانية بس، فـ storedMedian كانت دايمًا null و«محتاج تأكيد» عمره ما ظهر. */
-  var ptsAsked = false;
+  var ptsInFlight = null, ptsDone = false;
   function loadPts() {
-    if (ptsAsked || !window.pmBldgPtsLoad) return;
-    ptsAsked = true;
+    /* 794: القسم بيبدأ قبل الدخول، والنداء الأول بيروح بتوكن فاضي فبيرجع فاضي —
+       وكانت ptsAsked بتقفل الباب للأبد. دلوقتي بنعيد المحاولة، والنجاح بس هو اللي يقفل. */
+    if (ptsDone || !window.pmBldgPtsLoad) return Promise.resolve(window.pmBldgPts || {});
+    if (ptsInFlight) return ptsInFlight;
     var names = [];
     Object.keys(AREAS).forEach(function (k) {
       names.push(k);
       (AREAS[k].zones || []).forEach(function (z) { if (names.indexOf(z) < 0) names.push(z); });
     });
-    try { window.pmBldgPtsLoad(names); } catch (e) {}
+    var p;
+    try { p = window.pmBldgPtsLoad(names); } catch (e) { return Promise.resolve(window.pmBldgPts || {}); }
+    ptsInFlight = Promise.resolve(p).then(function (M) {
+      ptsInFlight = null;
+      var n = Object.keys((M && M !== window.pmBldgPts ? M : window.pmBldgPts) || {}).length;
+      if (n) {
+        ptsDone = true;
+        try { decorateCards(); } catch (e) {}
+        try { badgePending(); } catch (e) {}
+      }
+      return M;
+    }).catch(function () { ptsInFlight = null; return window.pmBldgPts || {}; });
+    return ptsInFlight;
   }
 
   /* 791: بادج «قيد الإضافة» جوه كارت المنطقة نفسها (مش سطر تحت الكروت بس) */
