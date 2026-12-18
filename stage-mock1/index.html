@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1061";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1062";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3449,7 +3449,8 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       alert('الإشعارات مقفولة على موبايلك.\n\nلتشغيلها:\n1) اضغط مطولًا على أيقونة التطبيق ← معلومات التطبيق ← الإشعارات ← شغّلها.\n2) أو افتح كروم ← الثلاث نقط ← الإعدادات ← إعدادات المواقع ← الإشعارات ← sohag-properties.github.io ← مسموح.\n\nلو زر الإشعارات في إعدادات التطبيق رمادي ومش بيتغيّر، افتح الموقع من كروم نفسه (مش من التطبيق) أو ثبّته من كروم ← «تثبيت التطبيق»، وفعّل الإشعارات من هناك.');
     }
 
-    const PUSH_VAPID_PUBLIC = 'BEY70mHVMBWLbmpu1bdUVtI57q5ijVSbDAer2ShhBlhcgkbhn_7VouJ7NZ-qn5zo-ZhGUU5M8U2nS1czyTazObY';
+    /* ١٠٨٢: المفتاح لازم يطابق VAPID_PUBLIC اللي الفنكشن بيبعت بيه، وإلا كل إرسال بيرجع 403 */
+    const PUSH_VAPID_PUBLIC = 'BEl01ufJ98Ed7sDOTh9H_rXA7bVZhIoPnEEEVccKuNmh0OaRi3inUGhcxrWZYOfg2HsoN7Z5mr5kvLzi2yDrIFE';
     function pushB64ToU8(b64) {
       const pad = '='.repeat((4 - b64.length % 4) % 4);
       const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
@@ -3458,9 +3459,19 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     async function syncPushSubscription(forcePrompt) {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'unsupported';
       const reg = await navigator.serviceWorker.ready;
+      const wantKey = pushB64ToU8(PUSH_VAPID_PUBLIC);
       let sub = await reg.pushManager.getSubscription();
+      /* ١٠٨٢: اشتراك قديم بمفتاح مختلف = كل إشعاراته بترجع 403، فبنعيد الاشتراك بالمفتاح الصح */
+      if (sub) {
+        let same = false;
+        try {
+          const cur = sub.options && sub.options.applicationServerKey;
+          if (cur) { const a = new Uint8Array(cur); same = a.length === wantKey.length && a.every((b, i) => b === wantKey[i]); }
+        } catch (_) { same = false; }
+        if (!same) { try { await sub.unsubscribe(); } catch (_) { } sub = null; }
+      }
       if (!sub) {
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64ToU8(PUSH_VAPID_PUBLIC) });
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wantKey });
       }
       const j = sub.toJSON();
       try { window.__pushCode = String(j.endpoint).slice(-8); localStorage.setItem('abuelhamd_push_code', window.__pushCode); } catch (_) {}
@@ -7771,7 +7782,7 @@ body.theme-charcoal .text-slate-900,body.theme-charcoal .text-navy-950{color:#f1
 </style>
 <script src="stage-sync.js?v=414"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=1101"></script>
 
-<script src="updategate.js?v=12816"></script>
+<script src="updategate.js?v=12817"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=412"></script>

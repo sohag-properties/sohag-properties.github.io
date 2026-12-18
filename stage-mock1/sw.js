@@ -2,18 +2,49 @@
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 
+/* ١٠٨٢: كارت الإشعار — العنوان من المرسل، والجسم سطرين، وصورة العقار، والدوس يفتح الإعلان نفسه.
+   المرسل (notify-listing) بيبعت line1/line2/image/url لو موجودين؛ لو لأ بنفكّ body القديم. */
+function adIdOf(d) {
+  var s = String((d && (d.url || d.ref || d.id)) || '');
+  var m = /[?&]sh_ad=(\d+)/.exec(s) || /prop-(\d+)/.exec(s) || /(\d{10,})/.exec(s);
+  return m ? m[1] : '';
+}
+function buildCard(d) {
+  var out = { line1: '', line2: '', image: '', url: './' };
+  var id = adIdOf(d);
+  if (id) out.url = './?sh_ad=' + id;
+  else if (d.url && /^\.?\/|^https?:/.test(d.url)) out.url = d.url;
+  if (d.line1) {
+    out.line1 = String(d.line1);
+    out.line2 = d.line2 ? String(d.line2) : '';
+  } else {
+    var parts = String(d.body || '').split(' • ').map(function (s) { return s.trim(); }).filter(Boolean);
+    var price = '';
+    if (parts.length > 1 && /ج\.م\s*$/.test(parts[parts.length - 1])) price = parts.pop();
+    out.line1 = parts.join(' · ');
+    out.line2 = price;
+  }
+  var img = String(d.image || '');
+  if (/^https?:\/\//i.test(img)) out.image = img;
+  return out;
+}
+
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
   var title = d.title || 'بوابة سوهاج العقارية';
-  var body = d.body || '';
-  var url = d.url || './';
+  var card = buildCard(d);
+  var body = card.line1 + (card.line2 ? '\n' + card.line2 : '');
   var opts = {
     body: body, dir: 'rtl', lang: 'ar', tag: d.tag || 'sohag',
-    icon: 'icon-192.png', badge: 'badge-96.png', data: { url: url }
+    icon: 'icon-192-clean.png', badge: 'badge-96.png', data: { url: card.url }
   };
+  if (card.image) opts.image = card.image;
   /* v445: الإشعار بيوصل للتطبيق المفتوح كمان عشان كارت الإشعار العريض يظهر جواه */
-  var _rec = { title: title, body: body, url: url, at: Date.now() };
+  var _rec = { title: title, body: body, url: card.url, at: Date.now() };
+  if (card.image) _rec.img = card.image;
+  if (card.line1) _rec.name = card.line1;
+  if (card.line2) _rec.price = card.line2;
   var _tell = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) { try { list[i].postMessage({ sh_notif: _rec }); } catch (_) { } }
   }).catch(function () { });
