@@ -12,7 +12,7 @@
   try {
     /* v482: مصيدة رجوع واحدة عند الإقلاع (مش ٢ ولا ٦)، وأي pushState وقت الإقلاع
        بيتحوّل لـreplaceState عشان مايبقاش فيه entries زيادة */
-    if (!(history.state && history.state.__navGuard) && _navType !== 'reload') {
+    if (!(history.state && (history.state.__navGuard || history.state.__trap)) && _navType !== 'reload') {
       _ps0.call(history, { __navGuard: 1 }, '', location.href);
       HL0 = (history.length || HL0);
     }
