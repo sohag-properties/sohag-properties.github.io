@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="721";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="722";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -310,6 +310,58 @@ i[class*="fa-"]{font-size:max(12px,1em)}
 @media (min-width:481px){
   header .ticker-sticky .news-ticker-wrap{padding-left:22px!important;padding-right:22px!important;margin-right:10px!important}
 }
+</style>
+<style id="stage-topicons-early">/* 722: نفس قواعد الهيدر بدري في الـhead عشان تتطبق من أول رسم */
+/* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
+#hdrTrio{box-sizing:border-box}
+#hdrTrio #coBtn,#hdrTrio #instTopBtn{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;height:56px!important;border-radius:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:13px!important;font-weight:900!important;padding:6px 8px!important;white-space:normal!important;overflow:hidden!important}
+#hdrTrio #tab-opportunity{flex:0 0 auto!important;width:64px!important;height:46px!important;align-self:center!important;border-radius:12px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:12px!important;font-weight:900!important;padding:4px!important;white-space:normal!important}
+/* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
+button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:12px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
+button[onclick="toggleThemePaletteDropdown()"] span.hidden,button[onclick="openDemandAlertModal()"] span{display:inline!important}
+button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDropdown()"] i,nav .tab-btn i,nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:18px!important;margin:0!important}
+nav button[onclick="toggleFlexibleMenuDrawer()"] #flexMenuChevron{display:none!important}
+nav .no-scrollbar{display:contents!important}
+nav>div:not(#flexibleMenuDrawer){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;padding-top:8px!important;padding-bottom:8px!important}
+#premBtn{width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:12px!important;font-weight:900!important;padding:4px 3px!important;box-sizing:border-box!important}
+nav .tab-btn{border:1px solid rgba(201,162,74,.35)!important}
+nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:calc((100% - 24px)/4)!important;min-width:0!important;max-width:none!important}
+nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{height:auto!important;aspect-ratio:1/1!important}
+@media(max-width:339px){nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:calc((100% - 16px)/3)!important}}
+@media(min-width:640px){nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:96px!important}}
+
+#hdrMain>div:has(#premBtn){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#hdrMain #premBtn,#hdrMain #tab-opportunity,#hdrMain button[onclick="openDemandAlertModal()"],#hdrMain button[onclick="toggleThemePaletteDropdown()"]{width:100%!important;max-width:none!important;min-width:0!important}
+nav.ic-closed #coBtn,nav.ic-closed .tab-btn,nav.ic-closed .tab-btn:not(.hidden){display:none!important}
+/* v23: مربعات الأقسام تظهر ورا بعض بحركة ناعمة لما القائمة تتفتح */
+@keyframes tileIn{0%{opacity:0;transform:translateY(14px) scale(.9)}100%{opacity:1;transform:none}}
+nav:not(.ic-closed) #coBtn,nav:not(.ic-closed) .no-scrollbar .tab-btn{animation:tileIn .45s cubic-bezier(.22,.9,.32,1.1) both}
+nav:not(.ic-closed) #coBtn{animation-delay:.02s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(1){animation-delay:.05s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(2){animation-delay:.09s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(3){animation-delay:.13s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(4){animation-delay:.17s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(5){animation-delay:.21s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(6){animation-delay:.25s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(7){animation-delay:.29s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(8){animation-delay:.33s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(9){animation-delay:.37s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(10){animation-delay:.41s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(11){animation-delay:.45s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(12){animation-delay:.49s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(13){animation-delay:.53s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(14){animation-delay:.57s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(15){animation-delay:.61s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(16){animation-delay:.65s}
+/* v9: زر التقسيط مربع زي الشركات والخدمات؛ نبّهني والألوان أيقونات صغيرة؛ أضف عقارك بارز */
+#instTopBtn{box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;text-align:center!important;font-size:12px!important;line-height:1.35!important;padding:4px 3px!important}
+header button[onclick="openDemandAlertModal()"],header button[onclick="toggleThemePaletteDropdown()"]{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;border-radius:12px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* fix: في وضع القائمة المقفولة زر "الأقسام والبحث" ياخد مقاسه الطبيعي علشان نصه يقرا (كان مضغوط في مربع صغير ومتقصوص) */
+nav.ic-closed button[onclick="toggleFlexibleMenuDrawer()"]{width:auto!important;min-width:0!important;max-width:none!important;aspect-ratio:auto!important;height:44px!important;flex-direction:row!important;padding:6px 14px!important;font-size:12px!important;gap:8px!important;overflow:visible!important}
+header button[onclick="openDemandAlertModal()"] span,header button[onclick="toggleThemePaletteDropdown()"] span.hidden{display:none!important}
+header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-height:48px!important;font-size:13px!important;justify-content:center!important}
+header div.relative{display:flex!important}
+header nav{display:block!important}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
@@ -7522,7 +7574,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=415"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=467"></script>
 
-<script src="updategate.js?v=521"></script>
+<script src="updategate.js?v=522"></script>
 <script src="views.js?v=411"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
