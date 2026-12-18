@@ -50,7 +50,6 @@
         if (txt.length < 6) continue;
         var cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
-        if (cs.overflow !== 'hidden' && cs.overflowY !== 'hidden') continue;
         var r = el.getBoundingClientRect();
         if (r.width < 20 || r.height < 8) continue;
         var lh = lhOf(cs);
@@ -61,6 +60,7 @@
           el.style.setProperty('text-overflow', 'ellipsis', 'important');
           el.style.setProperty('overflow', 'hidden', 'important');
         }
+        if (cs.overflow !== 'hidden' && cs.overflowY !== 'hidden' && el.scrollHeight <= el.clientHeight + lh * 0.5) continue;
         if (el.scrollHeight <= el.clientHeight + lh * 0.5) continue;   /* زيادة بسيطة من تقريب السطر — مش قطع */
         fit(el, Math.max(1, Math.round(el.clientHeight / lh)));
       }
