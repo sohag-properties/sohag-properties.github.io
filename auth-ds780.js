@@ -46,29 +46,32 @@
     return strip;
   }
 
+  var lastState = null;
+  function btn(id, text, bg, fg, fn) {
+    var b = el('button', 'flex:0 0 auto;background:' + bg + ';color:' + fg + ';border:1px solid #D4AF37;' +
+      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', text);
+    b.type = 'button'; b.id = id; b.onclick = fn;
+    return b;
+  }
   function renderStrip() {
+    if (!strip || !strip.isConnected) { strip = null; buildStrip(); }
     if (!strip) return;
-    strip.innerHTML = '';
+    var now = state.user ? 'in' : 'out';
+    if (lastState !== now) { strip.innerHTML = ''; lastState = now; }
     if (state.user) {
-      strip.appendChild(el('span', 'font-size:12px;font-weight:900;color:#F5D67A;line-height:1',
-        'أهلاً، ' + state.user.name));
-      var out = el('button', 'background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.25);' +
-        'border-radius:9px;padding:5px 8px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap', 'خروج');
-      out.type = 'button';
-      out.onclick = logout;
-      strip.appendChild(out);
+      if (!strip.querySelector('#dsLogoutBtn')) {
+        if (!strip.querySelector('#dsAuthHello')) {
+          var hi = el('span', 'font-size:12px;font-weight:900;color:#F5D67A;line-height:1;white-space:nowrap',
+            'أهلاً، ' + state.user.name);
+          hi.id = 'dsAuthHello';
+          strip.appendChild(hi);
+        }
+        strip.appendChild(btn('dsLogoutBtn', 'خروج', 'transparent', '#cbd5e1', logout));
+      }
       return;
     }
-    var login = el('button', 'flex:0 0 auto;background:#0b1626;color:#F5D67A;border:1px solid #D4AF37;' +
-      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', 'تسجيل الدخول');
-    login.type = 'button'; login.id = 'dsLoginBtn';
-    login.onclick = function () { openModal('login'); };
-    var reg = el('button', 'flex:0 0 auto;background:#D4AF37;color:#0b1626;border:1px solid #D4AF37;' +
-      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', 'سجل الآن');
-    reg.type = 'button'; reg.id = 'dsSignupBtn';
-    reg.onclick = function () { openModal('signup'); };
-    strip.appendChild(login);
-    strip.appendChild(reg);
+    if (!strip.querySelector('#dsLoginBtn')) strip.appendChild(btn('dsLoginBtn', 'تسجيل الدخول', '#0b1626', '#F5D67A', function () { openModal('login'); }));
+    if (!strip.querySelector('#dsSignupBtn')) strip.appendChild(btn('dsSignupBtn', 'سجل الآن', '#D4AF37', '#0b1626', function () { openModal('signup'); }));
   }
 
   /* ---------- المودال ---------- */
@@ -237,7 +240,8 @@
     restore();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  [400, 1200, 2600].forEach(function (t) {
-    setTimeout(function () { try { buildStrip(); renderStrip(); } catch (e) {} }, t);
+  [300, 800, 1500, 2600, 4000].forEach(function (t) {
+    setTimeout(function () { try { renderStrip(); } catch (e) {} }, t);
   });
+  setInterval(function () { try { renderStrip(); } catch (e) {} }, 1200);
 })();
