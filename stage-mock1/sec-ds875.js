@@ -5,7 +5,8 @@
   if (window.__sec875) return; window.__sec875 = 1;
   var MAP = {
     aradi: 'lands', units: 'apartments', compound: 'compounds', houses: 'houses',
-    commercial: 'commercial', malls: 'malls', factories: 'factories', landmarks: 'landmarks'
+    commercial: 'commercial', malls: 'malls', factories: 'factories', landmarks: 'landmarks',
+    map: 'citymap', news: 'news'
   };
 
   function current() {
@@ -21,6 +22,9 @@
     return true;
   }
 
+  /* 912: التطبيق بيرجّع القسم المحفوظ بعد التحميل — بنعيد التطبيق كذا مرة
+     لحد ما يثبت، والباراميتر يبقى هو اللي كسب في الآخر */
+  [300, 900, 1800, 3000, 5000, 7500, 10000].forEach(function (t) { setTimeout(apply, t); });
   var tries = 0;
   (function loop() {
     tries++;
