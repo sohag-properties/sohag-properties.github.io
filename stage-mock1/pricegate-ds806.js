@@ -199,6 +199,7 @@
     ready = !!(rows && rows.length);
     if (!ready) { GATE = false; return; }
     sweep();
+    bootMembership();
     loadPrices();
     /* 833: النسخة اللي قبلها كانت بتلف على الصفحة كلها كل ٣ ثواني وتعلّق التاب.
        دلوقتي: المسح على كروت الإعلانات بس، والمراقب بتهدئة، والاتنين بيقفوا بعد ٣ دقايق. */
@@ -316,6 +317,32 @@
   } catch (e) { }
 
   /* 824: تسجيل دخول المشترك من غير ريلود — بعد النجاح بنجيب الأسعار فورًا */
+  /* 836: استرجاع الجلسة عند التحميل — المشترك اللي فتح التطبيق ومعه توكن عميل
+     لازم ياخد توكن عضوية من غير ما يعمل دخول جديد (كان محجوب لحد ما يدخل تاني). */
+  function bootMembership() {
+    var ct = '';
+    try { ct = localStorage.getItem('sohag_user_token') || ''; } catch (e) { return; }
+    if (!ct) return;
+    if (tok()) return; /* عنده توكن عضوية أصلاً */
+    window.__pgLog = window.__pgLog || [];
+    window.__pgLog.push('boot: customer session found');
+    of(URL_ + '/rest/v1/rpc/prem_from_customer', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_customer_token: ct, p_device: devId() })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      window.__pgLog.push('boot prem: ' + (j && j.token ? 'ok' : JSON.stringify(j && j.error || j)));
+      if (j && j.token) {
+        try {
+          localStorage.setItem('prem_tok', j.token);
+          localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
+        } catch (e) { }
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 600);
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 2500);
+      }
+    }).catch(function () { });
+  }
+
   window.__priceGateRefresh = function () { try { loadPrices(); } catch (e) { } try { sweep(); } catch (e) { } };
   try {
     var _pl = window.premLogin;

@@ -1,13 +1,13 @@
 {
- "stage_build": "835",
+ "stage_build": "836",
  "live_build": "738",
  "changed_count": 6,
  "files": [
-  "review-ds818.js",
+  "pricegate-ds806.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/index.html",
-  "stage-mock1/review-ds818.js",
+  "stage-mock1/pricegate-ds806.js",
   "stage-mock1/updategate.js"
  ]
 }
