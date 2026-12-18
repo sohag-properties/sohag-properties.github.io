@@ -6858,9 +6858,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     function stop(){ restoring = false; if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} raf = null; } }
     function go(y){ selfAt = Date.now(); try { window.scrollTo(0, y); } catch (_) {} }
     function screenOpen(){ try { var g=document.getElementById('stageGate'); if (g && g.style.display!=='none' && getComputedStyle(g).display!=='none') return true; var m=document.querySelector('#dsAuthModal:not(.hidden),#wsModal:not(.hidden),#sectionsManagerModal:not(.hidden)'); if (m) return true; } catch (_) {} return false; }
-    if (screenOpen()) { target = 0; }
     if (target > 40) {
-      /* 1067: لو الهدف لسه مش متاح (الصفحة بتكبر أثناء التحميل) نستنى — بحد أقصى ١٥٠٠ms و٢٠ محاولة تمرير */
+      /* 1070: شاشة مفتوحة = تأجيل مش إلغاء. بنعيد الفحص كل فريم جوه نفس الميزانية، ولما تقفل نكمّل بالهدف الأصلي.
+         ولو الهدف لسه مش متاح (الصفحة بتكبر أثناء التحميل) نستنى كمان. مفيش تصفير للقيمة المحفوظة. */
       restoring = true;
       var tries = 0, t0 = 0;
       var step = function(ts){
@@ -6868,6 +6868,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
         if (userMoved) { stop(); return; }
         if (!t0) t0 = ts;
         if (ts - t0 > 5000 || tries >= 20) { stop(); return; }
+        if (screenOpen()) { raf = window.requestAnimationFrame(step); return; }
         if (target <= maxY() + 4) {
           tries++;
           go(target);
