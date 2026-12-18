@@ -14,7 +14,7 @@
     box.style.setProperty('align-items','center','important');
     box.style.setProperty('justify-content','space-between','important');
     box.style.setProperty('column-gap','2px','important');
-    box.style.setProperty('row-gap','2px','important');
+    box.style.setProperty('row-gap','10px','important');
     box.style.setProperty('min-width','0','important');
     if(h1){h1.style.setProperty('width','100%','important');h1.style.setProperty('flex','0 0 100%','important');}
     var p=box.querySelector('p');if(p){p.style.setProperty('width','100%','important');p.style.setProperty('flex','0 0 100%','important');}
