@@ -13,12 +13,12 @@
     el.style.setProperty('overflow', 'hidden', 'important');
     el.style.removeProperty('height'); el.style.removeProperty('max-height');
     el.textContent = full;
-    var cs = getComputedStyle(el), lh = lhOf(cs), maxH = Math.round(lh * lines);
+    var cs = getComputedStyle(el), lh = lhOf(cs), maxH = Math.round(lh * lines), limit = maxH + Math.ceil(lh * 0.35);
     var clampTo = function () {
       el.style.setProperty('height', maxH + 'px', 'important');
       el.style.setProperty('max-height', maxH + 'px', 'important');
     };
-    if (el.scrollHeight <= maxH + 1) { clampTo(); el.removeAttribute('title'); return; }
+    if (el.scrollHeight <= limit) { clampTo(); el.removeAttribute('title'); return; }
     el.setAttribute('title', full);
     var words = full.split(' ');
     function cut(n) { var t = words.slice(0, n).join(' ').replace(/[\s.…]+$/, ''); return t + '…'; }
@@ -26,7 +26,7 @@
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
       el.textContent = cut(mid);
-      if (el.scrollHeight <= maxH + 1) { best = el.textContent; lo = mid + 1; } else { hi = mid - 1; }
+      if (el.scrollHeight <= limit) { best = el.textContent; lo = mid + 1; } else { hi = mid - 1; }
     }
     el.textContent = best || cut(2);
     clampTo();
