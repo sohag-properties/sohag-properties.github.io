@@ -908,3 +908,27 @@ html.icons-b #dsIconRow #nightDayFab{ width:44px !important; min-width:44px !imp
   height:44px !important; border-radius:9999px !important; border:1px solid rgba(234,179,8,.5) !important;
   background:rgb(21,42,69) !important; color:#E6C36A !important; box-shadow:none !important; }
 html.icons-b #dsIconRow i{ font-size:18px !important; }
+
+/* 773: مسح ألوان النصوص على التيمات الغامقة — كل لون من متغيّر التيم */
+html.ds-pal-navy{ --ds-t1:#F1F5F9; --ds-t2:#CBD5E1; --ds-card:#0E2039; --ds-line:#22364F; }
+html.ds-pal-black{ --ds-t1:#F2F4F3; --ds-t2:#B7BFBC; --ds-card:#171B1A; --ds-line:#2C3331; }
+html.ds-pal-charcoal{ --ds-t1:#F4F4F4; --ds-t2:#C2C2C2; --ds-card:#2A2A2A; --ds-line:#3D3D3D; }
+html.ds-pal-navy body, html.ds-pal-black body, html.ds-pal-charcoal body{ color:var(--ds-t1) !important; }
+html.ds-pal-navy .bg-white, html.ds-pal-black .bg-white, html.ds-pal-charcoal .bg-white{
+  background-color:var(--ds-card) !important; color:var(--ds-t1) !important; border-color:var(--ds-line) !important; }
+html.ds-pal-navy .bg-slate-50, html.ds-pal-navy .bg-slate-100,
+html.ds-pal-black .bg-slate-50, html.ds-pal-black .bg-slate-100,
+html.ds-pal-charcoal .bg-slate-50, html.ds-pal-charcoal .bg-slate-100{
+  background-color:var(--ds-card) !important; color:var(--ds-t2) !important; border-color:var(--ds-line) !important; }
+html.ds-pal-navy .text-navy-900, html.ds-pal-navy .text-navy-800, html.ds-pal-navy .text-slate-900, html.ds-pal-navy .text-slate-700,
+html.ds-pal-black .text-navy-900, html.ds-pal-black .text-navy-800, html.ds-pal-black .text-slate-900, html.ds-pal-black .text-slate-700,
+html.ds-pal-charcoal .text-navy-900, html.ds-pal-charcoal .text-navy-800, html.ds-pal-charcoal .text-slate-900, html.ds-pal-charcoal .text-slate-700{
+  color:var(--ds-t1) !important; }
+html.ds-pal-navy .text-slate-600, html.ds-pal-navy .text-slate-500,
+html.ds-pal-black .text-slate-600, html.ds-pal-black .text-slate-500,
+html.ds-pal-charcoal .text-slate-600, html.ds-pal-charcoal .text-slate-500{
+  color:var(--ds-t2) !important; }
+html.ds-pal-navy input, html.ds-pal-navy select, html.ds-pal-navy textarea,
+html.ds-pal-black input, html.ds-pal-black select, html.ds-pal-black textarea,
+html.ds-pal-charcoal input, html.ds-pal-charcoal select, html.ds-pal-charcoal textarea{
+  background-color:var(--ds-card) !important; color:var(--ds-t1) !important; border-color:var(--ds-line) !important; }

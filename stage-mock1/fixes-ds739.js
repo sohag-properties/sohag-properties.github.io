@@ -194,9 +194,14 @@
       set(row, 'opacity', '1');
       set(row, 'height', 'auto');
       set(row, 'min-height', '56px');
-      if (row.children.length !== 3) {
+      var act = (String(document.documentElement.className).match(/ds-pal-(navy|black|charcoal)/) || [])[1] || 'navy';
+      if (row.children.length !== 3 || row.getAttribute('data-act') !== act) {
+        row.setAttribute('data-act', act);
         row.innerHTML = '';
         [{ k: 'navy', c: '#0b1626', t: 'كحلي' }, { k: 'black', c: '#0A0D0C', t: 'أسود' }, { k: 'charcoal', c: '#1F1F1F', t: 'فحمي' }].forEach(function (pz) {
+          var col = document.createElement('div');
+          set(col, 'display', 'flex'); set(col, 'flex-direction', 'column');
+          set(col, 'align-items', 'center'); set(col, 'gap', '4px');
           var b = document.createElement('button');
           b.type = 'button';
           b.setAttribute('data-pal', pz.k);
@@ -205,17 +210,29 @@
           set(b, 'width', '44px'); set(b, 'height', '44px'); set(b, 'min-width', '44px');
           set(b, 'border-radius', '9999px');
           set(b, 'background-color', pz.c);
-          set(b, 'border', '3px solid #D4AF37');
+          set(b, 'border', pz.k === act ? '2px solid #D4AF37' : '1px solid rgba(255,255,255,.2)');
           set(b, 'box-sizing', 'border-box');
-          set(b, 'display', 'inline-block');
+          set(b, 'display', 'flex'); set(b, 'align-items', 'center'); set(b, 'justify-content', 'center');
           set(b, 'padding', '0');
           set(b, 'cursor', 'pointer');
+          set(b, 'color', '#D4AF37');
+          set(b, 'font-size', '16px'); set(b, 'font-weight', '900'); set(b, 'line-height', '1');
+          b.textContent = pz.k === act ? '\u2713' : '';
           b.onclick = function () {
             document.documentElement.classList.remove('ds-pal-navy', 'ds-pal-black', 'ds-pal-charcoal');
             document.documentElement.classList.add('ds-pal-' + pz.k);
             try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
+            row.setAttribute('data-act', '');
+            swatches();
           };
-          row.appendChild(b);
+          var lab = document.createElement('span');
+          lab.textContent = pz.t;
+          set(lab, 'font-size', '11px'); set(lab, 'font-weight', '800');
+          set(lab, 'color', '#E2E8F0'); set(lab, 'line-height', '1');
+          set(lab, 'white-space', 'nowrap');
+          col.appendChild(b);
+          col.appendChild(lab);
+          row.appendChild(col);
         });
       }
     });
