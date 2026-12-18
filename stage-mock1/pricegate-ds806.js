@@ -216,6 +216,21 @@
     try { return Array.isArray(v) ? v.map(stripDeep) : v; } catch (e) { return v; }
   };
 
+  /* 824: تسجيل دخول المشترك من غير ريلود — بعد النجاح بنجيب الأسعار فورًا */
+  window.__priceGateRefresh = function () { try { loadPrices(); } catch (e) { } try { sweep(); } catch (e) { } };
+  try {
+    var _pl = window.premLogin;
+    if (typeof _pl === 'function' && !_pl.__pg824) {
+      window.premLogin = function () {
+        var r = _pl.apply(this, arguments);
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 1500);
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 4000);
+        return r;
+      };
+      window.premLogin.__pg824 = 1;
+    }
+  } catch (e) { }
+
   window.__priceGate = {
     on: function () { return GATE && ready; },
     text: gateText,
