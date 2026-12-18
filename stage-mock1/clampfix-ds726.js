@@ -54,6 +54,13 @@
         var r = el.getBoundingClientRect();
         if (r.width < 20 || r.height < 8) continue;
         var lh = lhOf(cs);
+        /* قطع أفقي (سطر واحد أطول من علبته) — نقط بدل القطع */
+        if (el.scrollWidth > el.clientWidth + 2) {
+          if (cs.whiteSpace === 'normal' || cs.whiteSpace === 'pre-wrap') el.style.setProperty('overflow-wrap', 'anywhere', 'important');
+          else el.style.setProperty('white-space', 'nowrap', 'important');
+          el.style.setProperty('text-overflow', 'ellipsis', 'important');
+          el.style.setProperty('overflow', 'hidden', 'important');
+        }
         if (el.scrollHeight <= el.clientHeight + lh * 0.5) continue;   /* زيادة بسيطة من تقريب السطر — مش قطع */
         fit(el, Math.max(1, Math.round(el.clientHeight / lh)));
       }
