@@ -202,7 +202,9 @@
   /* ---- ٣) المشترك الذهبي: نجيب الأسعار وندسّها مكان سطر الحجب ---- */
   function loadPrices() {
     var t = tok();
-    if (!t) return;
+    var ct = '';
+    try { ct = localStorage.getItem('sohag_user_token') || ''; } catch (e) { }
+    if (!t && !ct) return;
     var ids = [];
     try {
       [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
@@ -211,10 +213,13 @@
       });
     } catch (e) { }
     if (!ids.length) return;
-    of(URL_ + '/rest/v1/rpc/prem_price_batch', {
+    /* 982: العميل المسجل العادي (sohag_user_token) يشوف السعر زي المشترك — اللوكيشن يفضل للذهبي */
+    var rpcName = t ? 'prem_price_batch' : 'client_price_batch';
+    var tokVal = t || ct;
+    of(URL_ + '/rest/v1/rpc/' + rpcName, {
       method: 'POST',
       headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_token: t, p_ids: ids })
+      body: JSON.stringify({ p_token: tokVal, p_ids: ids })
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || typeof j !== 'object') return;
       var got = 0;
@@ -445,6 +450,17 @@
     }).catch(function () { });
   }
 
+
+  /* 982: لو العميل سجّل دخول بعد تحميل الصفحة — نجيب الأسعار فوراً */
+  var __ctLast = '';
+  try { __ctLast = localStorage.getItem('sohag_user_token') || ''; } catch (e) { }
+  setInterval(function () {
+    try {
+      var c = localStorage.getItem('sohag_user_token') || '';
+      if (c && c !== __ctLast) { __ctLast = c; loadPrices(); }
+      if (!c) __ctLast = '';
+    } catch (e) { }
+  }, 2500);
   window.__priceGateRefresh = function () { try { loadPrices(); } catch (e) { } try { sweep(); } catch (e) { } };
   try {
     var _pl = window.premLogin;
