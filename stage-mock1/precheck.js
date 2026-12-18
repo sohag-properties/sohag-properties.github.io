@@ -24,7 +24,7 @@
     });
     info.smallTargets=small; if(small.length) fails.push('touch<44: '+small.join(','));
     var tk=d.getElementById('liveNewsTickerText');
-    if(tk){var fs=parseFloat(getComputedStyle(tk).fontSize);info.tickerFS=fs;if(fs<14) fails.push('ticker '+fs+'px');}
+    if(tk){var fs=parseFloat(getComputedStyle(tk).fontSize);info.tickerFS=fs;var need=de.clientWidth>=1280?21:19;if(fs<need) fails.push('ticker '+fs+'px (need '+need+')');}
     if(tr){
       var t=[].slice.call(tr.children).map(function(e){return Math.round(e.getBoundingClientRect().width);});
       info.tiles=t;
