@@ -28,7 +28,22 @@
     if(gold){ var sg=g('hdrSlotGold'); if(sg&&gold.parentNode!==sg){ try{sg.appendChild(gold);}catch(e){} }
       try{ gold.style.setProperty('flex','0 0 100%','important'); gold.style.setProperty('width','100%','important'); gold.style.setProperty('min-width','100%','important'); gold.style.setProperty('max-width','100%','important'); gold.style.setProperty('min-height','48px','important'); }catch(e){}
     }
-    if(trio) put('hdrSlotTrio',trio);
+    if(trio){ put('hdrSlotTrio',trio);
+      try{ trio.style.setProperty('display','grid','important');
+           trio.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
+           trio.style.setProperty('width','100%','important');
+           trio.style.setProperty('gap','8px','important');
+           Array.prototype.forEach.call(trio.children,function(c){
+             c.style.setProperty('flex','none','important');
+             c.style.setProperty('width','100%','important');
+             c.style.setProperty('min-width','0','important');
+             c.style.setProperty('max-width','none','important');
+             c.style.setProperty('min-height','54px','important');
+             c.style.setProperty('font-size','12px','important');
+             c.style.setProperty('white-space','nowrap','important');
+           });
+      }catch(e){}
+    }
     if(tick) put('hdrSlotTicker',tick);
     if(nav) put('hdrSlotNav',nav);
     if(moon&&moon.parentNode!==document.body){ try{document.body.appendChild(moon);}catch(e){} }
