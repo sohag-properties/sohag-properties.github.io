@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1055";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1056";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3030,7 +3030,11 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     function taxoSectionKeys() {
       try {
         var c = hiddenSections && hiddenSections.__custom;
-        if (c && Array.isArray(c.order) && c.order.length) return c.order.slice();
+        if (c && Array.isArray(c.order) && c.order.length) {
+          var d = c.deleted || {};
+          var ord = c.order.filter(function (k) { return !d[k]; });
+          if (ord.length) return ord;
+        }
       } catch (e) {}
       try { if (window.__SERVER_SECTIONS && window.__SERVER_SECTIONS.length) return window.__SERVER_SECTIONS.map(function (s) { return s.k; }).filter(Boolean); } catch (e) {}
       return MANAGED_SECTIONS_META.map(function (s) { return s.key; });
@@ -7257,10 +7261,13 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   function jq(s){ return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
   function allKeys(){
     var base = MANAGED_SECTIONS_META.map(function(s){return s.key}).filter(function(k){return BUILTIN_SEL.indexOf(k)>-1 || k==='citymap' || k==='landmarks' || k==='news';});
-    var c=CR(); var cust=Object.keys(c.sections||{});
+    var c=CR();
+    /* 1076/1077: المحذوف مايتعرضش (بالعلامة)، والفلترة بالمفتاح مش بالاسم */
+    var cust=Object.keys(c.sections||{}).filter(function(k){ return !isDeleted(k); });
     var keys = base.concat(cust.filter(function(k){return base.indexOf(k)<0}));
-    var ord=(c.order||[]).filter(function(k){return keys.indexOf(k)>-1});
-    return ord.concat(keys.filter(function(k){return ord.indexOf(k)<0}));
+    var ord=(c.order||[]).filter(function(k){return keys.indexOf(k)>-1 && !isDeleted(k)});
+    var out = ord.concat(keys.filter(function(k){return ord.indexOf(k)<0}));
+    return out.filter(function(k, i){ return out.indexOf(k) === i; });
   }
   function meta(k){
     var m=MANAGED_SECTIONS_META.filter(function(s){return s.key===k})[0];
@@ -7411,7 +7418,12 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     toggleOpen: function(k){ EXPANDED[k]=!EXPANDED[k]; render(); },
     del: function(k){ var m=meta(k), n=listingsIn(k);
       var msg='حذف قسم «'+m.label+'»؟\n'+(n? ' فيه '+n+' إعلان. الإعلانات مش هتتمسح أبدًا — بتفضل محفوظة وظاهرة في «أحدث العروض» وفي لوحة الإدارة، والقسم ينفع ترجعه من «أقسام محذوفة».' : 'القسم فاضي، وينفع ترجعه بعدين.');
-      if(!confirm(msg)) return; C().deleted[k]=true; commit('القسم «'+m.label+'» اتحذف (الإعلانات محفوظة)','حذف قسم (بدون مسح إعلانات): '+m.label); },
+      if(!confirm(msg)) return;
+      var cc=C(); cc.deleted[k]=true;
+      try{ cc.order=(cc.order||[]).filter(function(x){return x!==k;}); }catch(_){}
+      try{ if(cc.sections) delete cc.sections[k]; }catch(_){}
+      try{ if(cc.cat) delete cc.cat[k]; }catch(_){}
+      commit('القسم «'+m.label+'» اتحذف (الإعلانات محفوظة)','حذف قسم (بدون مسح إعلانات): '+m.label); },
     restore: function(k){ delete C().deleted[k]; commit('القسم اتسترجع','استرجاع قسم: '+meta(k).label); },
     addG: function(k){ var n=val('sec2GN-'+k); if(!n){ showToast('اكتب اسم التصنيف'); return; } var g=groups(k); if(g.some(function(x){return x.n===n})){ showToast('التصنيف موجود'); return; } g.push({n:n,items:[]}); commit('اتضاف تصنيف «'+n+'»','إضافة تصنيف فرعي: '+n); },
     renameG: function(k,i){ var g=groups(k), v=val('sec2G-'+k+'-'+i), old=g[i].n; if(!v||v===old) return;
@@ -7729,7 +7741,7 @@ body.theme-charcoal .text-slate-900,body.theme-charcoal .text-navy-950{color:#f1
 </style>
 <script src="stage-sync.js?v=414"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=1101"></script>
 
-<script src="updategate.js?v=12810"></script>
+<script src="updategate.js?v=12811"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=412"></script>
