@@ -17,7 +17,11 @@
       + 'display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important}'
       + '#dsAuthStrip button{height:30px !important;min-height:30px !important;padding:0 10px !important;font-size:12px !important}'
       + '#dsIconRow button,#dsIconRow a{width:36px !important;height:36px !important}'
-      + '#hdrGrid{grid-template-columns:112px minmax(0,1fr) !important}'
+      + '#hdrGrid{grid-template-columns:112px minmax(0,1fr) !important;row-gap:8px !important;column-gap:8px !important}'
+      /* الموكاب على الموبايل: pill + أيقونات شمال · لوجو + رقم يمين · الدخول تحته.
+         أزرار الأقسام والذهبي موجودة في القائمة السفلية، فمش محتاجينها في الهيدر. */
+      + '#hdrRight > div.flex.flex-wrap.items-center.gap-1\.5,#hdrRight #dsGoldRow{display:none !important}'
+      + 'header .max-w-7xl > div:first-child p{display:none !important}'
       + '#hdrDlBtn{padding:7px 8px !important;font-size:11px !important;gap:4px !important;max-width:112px !important}'
       + '#hdrRight,#hdrLeft{min-width:0 !important;overflow:hidden !important}'
       + '#hdrRight > *,#hdrLeft > *{min-width:0 !important;max-width:100% !important}'
