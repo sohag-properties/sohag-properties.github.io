@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوهاج الجديدة — الأقسام ككروت (موك أب)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#E9A73E; --gold-light:#F5D77A; --navy-950:#091322; --navy-900:#0F1F35; --navy-800:#132844; --navy-700:#1B2C46; --navy-sel:#1E3A5F;
+    --slate-100:#F1F5F9; --slate-200:#E2E8F0; --slate-300:#CBD5E1; --slate-400:#94A3B8; --cream:#FDF6E3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Cairo,system-ui,sans-serif}
+  body{min-height:100vh;background:linear-gradient(160deg,#0F1F35 0%,#091322 100%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  .switch{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(233,167,62,.4);padding:6px;border-radius:14px;backdrop-filter:blur(6px)}
+  .switch button{height:38px;padding:0 14px;border-radius:10px;border:0;font-weight:900;font-size:13px;cursor:pointer;background:transparent;color:#E2E8F0}
+  .switch button.on{background:var(--gold);color:var(--navy-950)}
+  .sheet{width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.45);transition:background .15s}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+  .title{font-size:18px;font-weight:900}
+  .x{width:40px;height:40px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .list{padding:4px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .card{display:flex;align-items:center;justify-content:space-between;flex:0 0 68px;height:68px;padding:0 16px;border-radius:16px;cursor:pointer;transition:background .12s,border-color .12s}
+  .name{font-size:15px;font-weight:800;white-space:nowrap}
+  .ring{width:22px;height:22px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);display:block}
+
+  /* ===== كحلي ===== */
+  body.navy .sheet{background:var(--navy-900);border-top:1px solid rgba(233,167,62,.28)}
+  body.navy .title{color:var(--gold)}
+  body.navy .x{background:var(--navy-700)}
+  body.navy .card{background:var(--navy-800);border:1px solid rgba(226,232,240,.14)}
+  body.navy .name{color:#E2E8F0}
+  body.navy .ring{border:2px solid var(--slate-400)}
+  body.navy .card.sel{background:var(--navy-sel);border:1.5px solid var(--gold);box-shadow:0 2px 12px rgba(233,167,62,.22)}
+  body.navy .card.sel .name{color:#fff}
+  body.navy .card.sel .ring{border:2px solid var(--gold)}
+
+  /* ===== فاتح ===== */
+  body.light .sheet{background:#fff}
+  body.light .title{color:var(--navy-900)}
+  body.light .x{background:var(--slate-100)}
+  body.light .card{background:#fff;border:1px solid var(--slate-200)}
+  body.light .name{color:var(--navy-900)}
+  body.light .ring{border:2px solid var(--slate-300)}
+  body.light .card.sel{background:var(--cream);border:1.5px solid var(--gold);box-shadow:0 2px 10px rgba(233,167,62,.18)}
+  body.light .card.sel .ring{border:2px solid var(--gold)}
+</style>
+</head>
+<body class="navy">
+  <div class="switch">
+    <button id="btnNavy" class="on" onclick="setTheme('navy')">كحلي</button>
+    <button id="btnLight" onclick="setTheme('light')">فاتح</button>
+  </div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="الأقسام">
+    <div class="head">
+      <div class="title">الأقسام</div>
+      <button class="x" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="list" id="list" role="radiogroup"></div>
+  </div>
+<script>
+  const SECTIONS = ["الأراضي","الوحدات السكنية","وحدات الكمبوندات","المنازل والفيلات","المولات التجارية","المصانع والمخازن","خريطة المدينة","المعالم","أخبار الجهاز","اخري"];
+  let selected = "الأراضي";
+  function render(){
+    document.getElementById('list').innerHTML = SECTIONS.map(s => {
+      const on = s === selected;
+      return `<div class="card${on?' sel':''}" role="radio" aria-checked="${on}" tabindex="0" data-name="${s}">
+        <span class="name">${s}</span>
+        <span class="ring">${on?'<span class="dot"></span>':''}</span>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => { selected = c.dataset.name; render(); }));
+  }
+  function setTheme(t){
+    document.body.className = t;
+    document.getElementById('btnNavy').classList.toggle('on', t === 'navy');
+    document.getElementById('btnLight').classList.toggle('on', t === 'light');
+  }
+  render();
+</script>
+</body>
+</html>
