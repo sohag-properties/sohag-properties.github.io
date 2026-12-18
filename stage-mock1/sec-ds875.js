@@ -1,0 +1,45 @@
+/* 875 — القسم في الـURL: ?sec=aradi يفتح القسم على طول، والاختيار بيتكتب في الـURL.
+   فايدة للمستخدم (لينك قسم لعميل) وللمراجعة (قياس ثابت من غير ضغط). */
+(function () {
+  'use strict';
+  if (window.__sec875) return; window.__sec875 = 1;
+  var MAP = {
+    aradi: 'lands', units: 'apartments', compound: 'compounds', houses: 'houses',
+    commercial: 'commercial', malls: 'malls', factories: 'factories', landmarks: 'landmarks'
+  };
+
+  function current() {
+    try { return new URLSearchParams(location.search).get('sec') || ''; } catch (e) { return ''; }
+  }
+
+  function apply() {
+    var k = current();
+    if (!k || !MAP[k]) return false;
+    if (typeof window.switchTab !== 'function') return false;
+    try { window.switchTab(MAP[k]); } catch (e) { return false; }
+    try { document.documentElement.setAttribute('data-sec', k); } catch (e) { }
+    return true;
+  }
+
+  var tries = 0;
+  (function loop() {
+    tries++;
+    if (apply() || tries > 40) return;
+    setTimeout(loop, 250);
+  })();
+
+  /* اختيار قسم من الواجهة يكتب في الـURL */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest('[data-test^="sec-"]') : null;
+    if (!b) return;
+    var k = (b.getAttribute('data-test') || '').replace('sec-', '');
+    if (!MAP[k]) return;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('sec', k);
+      history.replaceState(null, '', u.toString());
+      document.documentElement.setAttribute('data-sec', k);
+    } catch (e2) { }
+  }, true);
+})();
