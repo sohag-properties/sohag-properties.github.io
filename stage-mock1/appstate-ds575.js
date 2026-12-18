@@ -34,7 +34,8 @@
   window.__appstateOn=true;
   function val(id){var e=document.getElementById(id);return e?e.value:'';}
   function snap(){
-    if(!window.__stRestored) return;   /* 945 */
+    /* 946: الحفظ شغال من أول لحظة — الاسترجاع بيقرا من اللقطة SAVED فمش متأثر */
+
     try{
       var act=document.querySelector('.tab-btn.bg-gold-500');var cur=(act&&act.id&&act.id.indexOf('tab-')===0)?act.id.slice(4):'latest';
       /* 943: q/sub/st كانوا فاضيين بالغلط — الحفظ كان بيضيّع البحث والفلتر */
