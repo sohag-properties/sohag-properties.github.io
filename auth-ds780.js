@@ -82,7 +82,14 @@
   /* ---------- المودال ---------- */
   var overlay = null, mode = 'login';
   function buildModal() {
-    if (overlay && overlay.isConnected) return overlay;
+    if (overlay && overlay.isConnected) 
+    /* 842: السيلكتورات على عناصر الخانات الفعلية بعد بناء المودال */
+    try {
+      var _m = card.querySelector('#dsAuthMobile'); if (_m) _m.setAttribute('data-test', 'mobile');
+      var _p = card.querySelector('#dsAuthPass'); if (_p) _p.setAttribute('data-test', 'password');
+      var _g = card.querySelector('#dsAuthGo'); if (_g) _g.setAttribute('data-test', 'submit');
+    } catch (e) { }
+return overlay;
     overlay = el('div', 'position:fixed;inset:0;background:rgba(3,10,20,.72);z-index:2147483000;display:none;' +
       'align-items:center;justify-content:center;padding:16px;box-sizing:border-box');
     overlay.id = 'dsAuthModal';
