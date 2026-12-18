@@ -16,17 +16,21 @@
     }
     if(logoBtn) put('hdrSlotLogo',logoBtn);
     if(h1) put('hdrSlotName',h1);
-    if(auth) put('hdrSlotAuth',auth);
+    if(auth){ put('hdrSlotAuth',auth);
+      try{ auth.style.setProperty('display','grid','important'); auth.style.setProperty('grid-template-columns','1fr 1fr','important'); auth.style.setProperty('gap','8px','important'); auth.style.setProperty('width','auto','important'); }catch(e){}
+    }
     if(icons){
       var tw=icons.querySelector('.news-ticker-wrap');
       if(tw&&tick){ var band=tick.querySelector('.max-w-7xl')||tick; if(tw.parentNode!==band){ try{band.appendChild(tw);}catch(e){} } }
       put('hdrSlotIcons',icons);
     }
-    if(gold&&gold.parentNode!==g('hdrSlotGold')) put('hdrSlotGold',gold);
+    if(gold){ var sg=g('hdrSlotGold'); if(sg&&gold.parentNode!==sg){ try{sg.appendChild(gold);}catch(e){} }
+      try{ gold.style.setProperty('width','100%','important'); gold.style.setProperty('min-width','100%','important'); gold.style.setProperty('max-width','100%','important'); }catch(e){}
+    }
     if(trio) put('hdrSlotTrio',trio);
     if(tick) put('hdrSlotTicker',tick);
     if(nav) put('hdrSlotNav',nav);
-    if(moon) put('hdrSlotMoon',moon);
+    if(moon&&moon.parentNode!==document.body){ try{document.body.appendChild(moon);}catch(e){} }
     var hb=g('headerDlBtn'); if(hb){ try{hb.remove();}catch(e){} }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',pass);
@@ -34,5 +38,6 @@
   [120,400,900,1600,2600,4000,6000,8000,10000,12000,15000,18000,21000].forEach(function(t){setTimeout(pass,t);});
   document.addEventListener('click',pass,true);
 document.addEventListener('scroll',pass,true);
+  var n=0, iv=setInterval(function(){ pass(); if(++n>90) clearInterval(iv); },500);
   window.addEventListener('resize',pass);
 })();
