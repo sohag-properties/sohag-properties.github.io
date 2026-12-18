@@ -44,13 +44,25 @@
     return d;
   }
 
+  function paint(b, rec) {
+    var st = (rec && rec.status) || 'pending';
+    var who = rec && rec.reviewer ? String(rec.reviewer).trim() : '';
+    if (who.length > 14) who = who.slice(0, 14) + '…';
+    var when = shortDate(rec && rec.updated_at);
+    b.textContent = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
+    b.style.borderColor = COL[st] || COL.pending;
+    b.style.color = COL[st] || COL.pending;
+    b.setAttribute('data-st', st);
+  }
+
   function apply() {
     if (!DATA) return;
-    /* كروت الإعلانات */
+    /* كروت الإعلانات — بنحدّث الشارة الموجودة كمان، مش بنضيف واحدة جديدة */
     [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
-      if (c.querySelector('[data-review-badge]')) return;
       var id = c.getAttribute('data-pid');
       var rec = DATA['ad:' + id];
+      var ex = c.querySelector('[data-review-badge]');
+      if (ex) { paint(ex, rec); return; }
       var host = c.querySelector('.hb-bd') || c;
       try { host.appendChild(badge(rec)); } catch (e) { }
     });
@@ -74,6 +86,13 @@
     } catch (e) { }
     setTimeout(apply, 3000);
     setTimeout(apply, 7000);
+    /* 831: المراجعة بتتسجل في صفحة تانية — التطبيق لازم يشوفها من غير ريلود */
+    function refresh() {
+      fetchReviews().then(function (m2) { if (m2) { DATA = m2; apply(); } }).catch(function () { });
+    }
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    window.addEventListener('focus', refresh);
   });
 
   window.__reviewGate = {
