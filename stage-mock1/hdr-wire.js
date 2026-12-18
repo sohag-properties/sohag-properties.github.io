@@ -41,7 +41,14 @@
              c.style.setProperty('width','100%','important');
              c.style.setProperty('min-width','0','important');
              c.style.setProperty('max-width','none','important');
-             c.style.setProperty('min-height','54px','important');
+             c.style.setProperty('min-height','58px','important');
+             c.style.setProperty('height','58px','important');
+             c.style.setProperty('white-space','normal','important');
+             c.style.setProperty('line-height','1.25','important');
+             c.style.setProperty('text-align','center','important');
+             c.style.setProperty('overflow','visible','important');
+             c.style.setProperty('text-overflow','clip','important');
+             c.style.setProperty('padding','0 4px','important');
              c.style.setProperty('font-size','12px','important');
              c.style.setProperty('white-space','nowrap','important');
            });
