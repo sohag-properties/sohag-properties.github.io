@@ -1,12 +1,13 @@
 {
- "stage_build": "1065",
+ "stage_build": "1066",
  "live_build": "751",
- "changed_count": 6,
+ "changed_count": 7,
  "files": [
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/cardfix-ds1082.css",
-  "stage-mock1/cardfix-ds1082.js",
+  "stage-mock1/cardfix2-ds1082.js",
+  "stage-mock1/clslog-ds1082.js",
   "stage-mock1/index.html",
   "stage-mock1/updategate.js"
  ]

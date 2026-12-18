@@ -48,3 +48,8 @@
   white-space: nowrap;
 }
 .hb-sm .hb-bd .hb-pr span:last-child { font-size: 14px !important; }
+
+/* ٣) حجز مساحة كارت طلب الإشعارات من أول رسم — كان بيظهر بعد ~7 ثواني ويزق main 72px */
+html.pa-slot #shPushAskSlot { min-height: 72px; }
+#shPushAskSlot { width: 100%; }
+#shPushAskSlot > #shPushAsk { margin: 8px 0 0 !important; }
