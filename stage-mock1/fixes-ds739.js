@@ -156,13 +156,36 @@
 
   /* 750: باليتة الألوان — كحلي/أسود/فحمي ظاهرة للعميل */
   function swatches() {
-    var cands = [].slice.call(document.querySelectorAll('#themePaletteDropdown'));
-    if (!cands.length) {
-      var btn0 = document.querySelector('button[onclick*="toggleThemePaletteDropdown"]');
-      var d0 = btn0 && btn0.parentElement ? btn0.parentElement.querySelector('div') : null;
-      if (d0) cands = [d0];
-    }
-    var dd = cands.filter(function (e) { return e.querySelector('button[onclick*="applyAppTheme"]'); })[0] || cands[0];
+    var panels = [];
+    [].slice.call(document.querySelectorAll('button[onclick*="applyAppTheme"]')).forEach(function (b) {
+      var p = b.parentElement;
+      if (p && panels.indexOf(p) < 0) panels.push(p);
+    });
+    panels.forEach(function (dd) {
+      if (!dd || dd.querySelector('.ds-swatch-row')) return;
+      var row = document.createElement('div');
+      row.className = 'ds-swatch-row';
+      row.style.cssText = 'display:flex!important;gap:10px;padding:8px;border-bottom:1px solid #334155;margin:0 0 6px 0;align-items:center;justify-content:center;position:relative;z-index:9;visibility:visible;opacity:1;height:auto;flex-wrap:nowrap';
+      var pal = [{k:'navy',c:'#0b1626',t:'كحلي'},{k:'black',c:'#0A0D0C',t:'أسود'},{k:'charcoal',c:'#1F1F1F',t:'فحمي'}];
+      pal.forEach(function (pz) {
+        var bt = document.createElement('button');
+        bt.type = 'button';
+        bt.setAttribute('data-pal', pz.k);
+        bt.title = pz.t;
+        bt.setAttribute('aria-label', pz.t);
+        bt.style.cssText = 'width:44px!important;height:44px!important;min-width:44px;border-radius:9999px;background:' + pz.c +
+          ';border:2px solid #D4AF37;cursor:pointer;display:inline-block;padding:0';
+        bt.onclick = function () {
+          document.documentElement.classList.remove('ds-pal-navy','ds-pal-black','ds-pal-charcoal');
+          document.documentElement.classList.add('ds-pal-' + pz.k);
+          try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
+        };
+        row.appendChild(bt);
+      });
+      var firstTheme = dd.querySelector('button[onclick*="applyAppTheme"]');
+      if (firstTheme) dd.insertBefore(row, firstTheme); else dd.appendChild(row);
+    });
+    return;
     if (!dd) return;
     if (dd.querySelector('.ds-swatch-row')) return;
     var row = document.createElement('div');
