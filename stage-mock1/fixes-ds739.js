@@ -372,6 +372,14 @@
     }
   } catch (e) {}
 
+  /* 771: البانل بيتفتح بعد تحميل السكربت، فاللف مش بيتثبت — نعيد المحاولة كل 400ms */
+  setInterval(function () {
+    try {
+      var open = document.querySelector('#themePaletteDropdown, .ds-pal-panel');
+      if (open && !open.querySelector('.ds-swatch-row')) swatches();
+    } catch (e) {}
+  }, 400);
+
   function run() {
     killStrip(); try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
