@@ -2313,7 +2313,9 @@ draw(); } catch (e) { } };
     window.premSnd('chime');
     var zo = window.pmZo || [];
     var M = PM_CLASS[c];
-    var zones = zo.filter(function (z) { return pmCatOf(z.n) === 'lands' && pmLandClass(z.n) === c; });
+    var zones = zo.filter(function (z) { return pmLandClass(z.n) === c && (pmCatOf(z.n) === 'lands' || c === 'homes'); });
+    /* 795: «إسكان عمارات» تصنيفها في الداتا «housing» مش «lands»، وكانت بتتشال من كارت «منازل وبيوت»
+       رغم إن pmLandClass بيحطها homes (قرار المالك ٣ ديسمبر). دلوقتي كارت homes بياخد كل مناطق الكلاس ده. */
     /* v310: قرار المالك ٨ ديسمبر ١١:٥٤م — مجاورات ٣،٦،٧،٨،٩،١٠ فيهم فيلات فعلاً: كارت في الأراضي وكارت تاني في الفيلات.
        عرض بس — نفس المنطقة ونفس البيانات، ومفيش أي تغيير في قسم الأراضي. */
     var PM_VILLA_COPIES = ['مجاورة 3', 'مجاورة 6', 'مجاورة 7', 'مجاورة 8', 'مجاورة 9', 'مجاورة 10'];

@@ -1,11 +1,12 @@
 {
- "stage_build": "794",
+ "stage_build": "795",
  "live_build": "738",
- "changed_count": 5,
+ "changed_count": 6,
  "files": [
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/index.html",
+  "stage-mock1/premium-ds487.js",
   "stage-mock1/sections/soc-buildings.js",
   "stage-mock1/updategate.js"
  ]

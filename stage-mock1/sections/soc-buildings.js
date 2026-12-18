@@ -41,7 +41,10 @@
     'عماير البندق': { label: 'البندق', zones: [], unit: 65 },
     'إسكان اجتماعي مجاورة 36': { label: 'إسكان اجتماعي مجاورة 36', zones: [], unit: 90 },
     'عمارات البندق مجاورة 36': { label: 'عمارات البندق مجاورة 36', zones: [], unit: 75 },
-    'مجاورة 36': { label: 'مجاورة 36', zones: [], unit: null, skip: 'مضلعات مجاورة ٣٦ في الكاد هي مضلعات مجاورة ٢٨ — مش بنحسب منها' }
+    'مجاورة 36': { label: 'مجاورة 36', zones: [], unit: null, skip: 'مضلعات مجاورة ٣٦ في الكاد هي مضلعات مجاورة ٢٨ — مش بنحسب منها' },
+    /* 795: قرار المالك (٣ ديسمبر) — «إسكان عمارات» تتعرض جوه كارت «منازل وبيوت».
+       ضفتها هنا عشان سطر الكارت (ومقارنة المساحة و«مضلع مدموج») يشتغل عليها زي باقي المناطق. */
+    'إسكان عمارات': { label: 'إسكان عمارات', zones: ['إسكان عمارات'], unit: null }
   };
 
   /* نتائج أوديت ١٥ ديسمبر ٢٠٢٦ على تصدير الداتابيز (٧٨٣ عمارة) مقابل مضلعات cl_all.
@@ -52,8 +55,8 @@
     'منطقة الـ 50 عمارة': 'أوديت ١٥ ديسمبر: ٥٠ عمارة، ٤٨ ليها مضلع، ناقص ٥٠ و٦٥',
     'منطقة 41 عمارة': 'أوديت ١٥ ديسمبر: ٤١ عمارة، ٤٠ ليها مضلع، ناقص رقم ٢٤',
     'عماير الحي الأول': 'أوديت ١٥ ديسمبر: ١٥٨ عمارة (القاهرة ٢١ + عثمان ١٣٧)، عثمان ١٣٧ ليها مضلع، القاهرة بلا مضلع في الكاد',
-    'عمارات الإسكان القومي - الحي الأول': 'قيد الإضافة: مفيش صف في الداتا ولا مضلع في الكاد',
-    'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر': 'قيد الإضافة: مفيش صف في الداتا ولا مضلع في الكاد',
+    'عمارات الإسكان القومي - الحي الأول': 'مفيش صف في الداتا ولا مضلع في الكاد',
+    'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر': 'مفيش صف في الداتا ولا مضلع في الكاد',
     'عماير الشريف': 'أوديت ١٥ ديسمبر: ٢٠ عمارة، ولا واحدة ليها مضلع في الكاد',
     'عماير البندق': 'أوديت ١٥ ديسمبر: ٣ عمارات، ولا واحدة ليها مضلع في الكاد',
     'إسكان اجتماعي مجاورة 36': 'المالك: ٩١ عمارة — مفيش مضلع في الكاد لمجاورة ٣٦ (مضلعاتها مضلعات ٢٨)',
@@ -272,6 +275,29 @@
     return a.length ? median(a) : null;
   }
 
+  /* 795 (طلب المدير ٦:٢٤ص): مساحة المبنى تتقاس من رسمه نفسه — مش مقارنة وسيط بوسيط.
+     كل مبنى: مساحته المخزنة (الحقل الرابع من prem_bldg_pts) مقابل مساحة مضلعه
+     المحسوبة من إحداثيات cl_all (shoelace على مساحة الكاد). فرق > ٢٪ = «محتاج تأكيد»،
+     ومبنى من غير مساحة مخزنة = «ناقص بيانات» (متخلطش مع الأولى). */
+  function areaAudit(name) {
+    var pts = (window.pmBldgPts && window.pmBldgPts[name]) || [];
+    var rec = IDX[name];
+    if (!pts.length || !rec) return null;
+    var withStored = 0, noStored = 0, bad = 0, noPoly = 0, worst = null;
+    for (var i = 0; i < pts.length; i++) {
+      var q = pts[i] || [];
+      var num = String(q[0] != null ? q[0] : '').trim();
+      var st = +q[3];
+      if (!(typeof q[3] === 'number' && q[3] > 20 && q[3] < 5000) && !(isFinite(st) && st > 20 && st < 5000)) { noStored++; continue; }
+      withStored++;
+      var ca = (rec.nums || {})[num];
+      if (!ca) { noPoly++; continue; }
+      var pct = Math.abs(ca - st) / st * 100;
+      if (pct > 2) { bad++; if (!worst || pct > worst.pct) worst = { num: num, pct: pct, stored: st, cad: ca }; }
+    }
+    return { total: pts.length, withStored: withStored, noStored: noStored, bad: bad, noPoly: noPoly, worst: worst };
+  }
+
   function cardLine(name) {
     var cfg = AREAS[name], rec = IDX[name];
     if (!cfg || !rec) return '';
@@ -292,10 +318,14 @@
     /* مقارنة مساحة الكاد بالمساحة المخزّنة لو الاتنين موجودين.
        القاعدة: بنعرض مساحة الكاد دايمًا، ولو الفرق >٢٪ بنكتب «محتاج تأكيد»
        بدل ما نختار إحنا أي رقم. */
-    var st = storedMedian(name);
-    if (rec.stats && st) {
-      var pct = Math.abs(rec.stats.median - st) / st * 100;
-      if (pct > 2) bits.push('فرق عن المساحة المخزّنة ' + pct.toFixed(1) + '٪ — محتاج تأكيد');
+    var aud = areaAudit(name);
+    if (aud && aud.bad) {
+      var _w = aud.worst ? (' — أكبر فرق رقم ' + aud.worst.num + ' (' + aud.worst.pct.toFixed(1) + '٪: مخزنة ' +
+        Math.round(aud.worst.stored).toLocaleString('ar-EG') + ' م² مقابل ' + Math.round(aud.worst.cad).toLocaleString('ar-EG') + ' م² من الرسم)') : '';
+      bits.push(aud.bad.toLocaleString('ar-EG') + ' من ' + aud.withStored.toLocaleString('ar-EG') + ' عمارة مساحتها المخزنة بتفرق عن رسمها بأكتر من ٢٪ — محتاج تأكيد' + _w);
+    }
+    if (aud && aud.noStored) {
+      bits.push(aud.noStored.toLocaleString('ar-EG') + ' عمارة من غير مساحة مخزنة — ناقص بيانات');
     }
     /* مضلع مدموج: أي مضلع أكبر من ٣ أضعاف الوسيط مش مبنى واحد */
     if (rec.stats && rec.stats.max > rec.stats.median * 3) bits.push('في مضلع مدموج في الكاد — محتاج تأكيد');
@@ -448,6 +478,22 @@
 
   /* 791: نقاط العمارات لازم تتحمّل قبل رسم الكروت — قبل كده كانت بتتحمّل من شاشة
      تانية بس، فـ storedMedian كانت دايمًا null و«محتاج تأكيد» عمره ما ظهر. */
+  /* 795: الفهرس (IDX) بيتبني قبل ما النقاط توصل، فالمناطق اللي مالهاش مضلع باسمها
+     في الكاد كانت بتفضل من غير nums. بعد وصول النقاط بنعيد المطابقة بالنقطة. */
+  function rebuildFromPoints() {
+    Object.keys(AREAS).forEach(function (name) {
+      var rec = IDX[name], cfg = AREAS[name];
+      if (!rec || rec.stats || !cfg.zones || !cfg.zones.length) return;
+      try {
+        var m = matchByPoints(cfg.zones[0]);
+        if (m) {
+          rec.nums = m.nums; rec.geo = m.geo || {}; rec.stats = m.stats;
+          rec.matched = m.matched; rec.polys = m.matched || 0; rec.owners = m.owners;
+        }
+      } catch (e) { }
+    });
+  }
+
   var ptsInFlight = null, ptsDone = false;
   function loadPts() {
     /* 794: القسم بيبدأ قبل الدخول، والنداء الأول بيروح بتوكن فاضي فبيرجع فاضي —
@@ -466,6 +512,7 @@
       var n = Object.keys((M && M !== window.pmBldgPts ? M : window.pmBldgPts) || {}).length;
       if (n) {
         ptsDone = true;
+        try { rebuildFromPoints(); } catch (e) {}
         try { decorateCards(); } catch (e) {}
         try { badgePending(); } catch (e) {}
       }
