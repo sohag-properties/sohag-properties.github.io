@@ -201,7 +201,10 @@
       [].slice.call(nb.children).forEach(function (ch) {
         if (ch === h1) return;
         origStyle(ch, 'Desc');
-        ch.style.setProperty('padding-left', '124px', 'important');
+        ch.style.setProperty('padding-left', '0', 'important');
+        ch.style.setProperty('margin-left', '0', 'important');
+        ch.style.setProperty('margin-top', '16px', 'important');
+        ch.style.setProperty('width', '100%', 'important');
         ch.style.setProperty('box-sizing', 'border-box', 'important');
       });
     }

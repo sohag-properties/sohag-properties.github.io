@@ -78,7 +78,7 @@
   var overlay = null, mode = 'login';
   function buildModal() {
     if (overlay && overlay.isConnected) return overlay;
-    overlay = el('div', 'position:fixed;inset:0;background:rgba(3,10,20,.72);z-index:100000;display:none;' +
+    overlay = el('div', 'position:fixed;inset:0;background:rgba(3,10,20,.72);z-index:2147483000;display:none;' +
       'align-items:center;justify-content:center;padding:16px;box-sizing:border-box');
     overlay.id = 'dsAuthModal';
     var card = el('div', 'width:100%;max-width:360px;background:#0b1626;border:1px solid #D4AF37;border-radius:18px;' +

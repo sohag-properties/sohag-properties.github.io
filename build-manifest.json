@@ -1,12 +1,14 @@
 {
- "stage_build": "788",
+ "stage_build": "789",
  "live_build": "738",
- "changed_count": 5,
+ "changed_count": 7,
  "files": [
+  "auth-ds780.js",
+  "stage-mock1/auth-ds780.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
+  "stage-mock1/fixes-ds739.js",
   "stage-mock1/index.html",
-  "stage-mock1/sohag.js",
   "stage-mock1/updategate.js"
  ]
 }
