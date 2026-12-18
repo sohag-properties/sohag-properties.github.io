@@ -1,4 +1,37 @@
 {
-  "batch1": {"scripts": ["hdrfix-ds720","hdr-ds533","hdr360-ds884","fixes-ds739","navfix-ds719"], "result": "NOT dead — restored", "build": 957},
-  "batch2": {"scripts": ["designfix-ds735","clampfix-ds726","tkfix-ds724","tileicons-ds546","navlbl-ds567"], "result": "dead — removed", "build": 964, "checks": "32 cards · aradi 17 · ticker ok · gold label ok"}
+ "batch1": {
+  "scripts": [
+   "hdrfix-ds720",
+   "hdr-ds533",
+   "hdr360-ds884",
+   "fixes-ds739",
+   "navfix-ds719"
+  ],
+  "result": "NOT dead — restored",
+  "build": 957
+ },
+ "batch2": {
+  "scripts": [
+   "designfix-ds735",
+   "clampfix-ds726",
+   "tkfix-ds724",
+   "tileicons-ds546",
+   "navlbl-ds567"
+  ],
+  "result": "dead — removed",
+  "build": 964,
+  "checks": "32 cards · aradi 17 · ticker ok · gold label ok"
+ },
+ "batch3": {
+  "scripts": [
+   "cards-ds534",
+   "grid-ds578",
+   "home-ds536",
+   "layout-ds517",
+   "layout-ds487"
+  ],
+  "result": "dead — removed",
+  "build": 965,
+  "checks": "32 cards · chrome 236 · card width 317"
+ }
 }
