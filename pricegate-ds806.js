@@ -126,7 +126,9 @@
       try {
         var MONEY_LBL = /(إجمالي الوحدة|المطلوب كاش|كاش للبائع|سعر المتر|المتبقي|المقدم|مقدم الحجز|قيمة القسط|القسط|إجمالي السعر)/;
         var NUM = /[٠-٩0-9][٠-٩0-9\u066C,\.]{2,}/;
-        [].slice.call(document.querySelectorAll('div,span,p,li,td,strong,b')).forEach(function (el) {
+        /* 834: المسح على كروت الإعلانات بس — كان بيلف على كل عناصر الصفحة في كل نداء (سبب تعليق التاب) */
+        var scope = document.querySelectorAll('[data-pid] div,[data-pid] span,[data-pid] p,[data-pid] strong,[data-pid] b');
+        [].slice.call(scope).forEach(function (el) {
           if (el.children.length > 1) return;
           var tx = el.textContent || '';
           if (tx.length > 80) return;
