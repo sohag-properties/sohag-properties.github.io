@@ -63,6 +63,8 @@ document.getElementById('list').onclick=function(e){
   var note='';
   /* 830: أي فشل لازم يبان على الشاشة — صفحة مراجعة بتضغط ومفيش رد بتوهم المراجع */
   var sEl=document.getElementById('sum');
+  /* 851: «مين راجعه» شرط — مفيش تسجيل بدون اسم */
+  if(!who()){sEl.textContent='⚠️ اكتب اسمك في خانة «اسمك (المراجع)» الأول — السجل لازم يقول مين راجع.';return;}
   sEl.textContent='بيتحفظ…';
   rpc('review_set',{p_token:t(),p_key:b.getAttribute('data-k'),p_status:b.getAttribute('data-s'),p_reviewer:who(),p_note:note}).then(function(j){
     if(!j||j.ok!==true){sEl.textContent='⚠️ ماتحفظش: '+JSON.stringify(j);setTimeout(load,2500);return;}
