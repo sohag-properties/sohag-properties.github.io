@@ -35,7 +35,13 @@
   function buildStrip() {
     if (strip && strip.isConnected) return strip;
     var hdr = document.querySelector('header');
-    if (!hdr) return null;
+    if (!hdr) {
+      /* 850: الهيدر بيتأخر في الرندر — بنعيد المحاولة بسرعة بدل ما نستنى الـinterval ١٢٠٠ms */
+      var tries = (buildStrip.__t = (buildStrip.__t || 0) + 1);
+      if (tries <= 80) setTimeout(function () { try { buildStrip(); } catch (e) { } }, 150);
+      return null;
+    }
+    buildStrip.__t = 0;
     var h1 = hdr.querySelector('h1');
     var host = (h1 && h1.parentElement) || hdr.querySelector('.max-w-7xl') || hdr;
     strip = el('div', 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' +
