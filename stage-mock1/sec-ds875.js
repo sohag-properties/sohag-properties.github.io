@@ -48,6 +48,23 @@
 
   /* 912: التطبيق بيرجّع القسم المحفوظ بعد التحميل — بنعيد التطبيق كذا مرة
      لحد ما يثبت، والباراميتر يبقى هو اللي كسب في الآخر */
+  /* 948: أزرار قايمة الأقسام كانت بتظهر ومش بتنادي حاجة — بنربط delegation
+     على المستند كله، وبنستخدم نفس المسار اللي ?sec= بيستخدمه (switchTab) */
+  document.addEventListener('click', function (e) {
+    var b = null;
+    try { b = e.target && e.target.closest ? e.target.closest('[data-test^="sec-"]') : null; } catch (e0) { }
+    if (!b) return;
+    var key = (b.getAttribute('data-test') || '').replace(/^sec-/, '');
+    if (!key || !MAP[key]) return;
+    try {
+      if (typeof window.switchTab === 'function') window.switchTab(MAP[key]);
+      var dr = document.getElementById('sectionsMenu') || document.getElementById('flexibleMenuDrawer');
+      if (dr) { dr.classList.add('hidden'); dr.style.setProperty('display', 'none', 'important'); }
+      try { if (typeof window.toggleFlexibleMenuDrawer === 'function') window.toggleFlexibleMenuDrawer(false); } catch (e1) { }
+      try { document.documentElement.setAttribute('data-sec', key); } catch (e2) { }
+    } catch (e3) { }
+  }, true);
+
   [300, 900, 1800, 3000, 5000, 7500, 10000].forEach(function (t) { setTimeout(apply, t); });
   var tries = 0;
   (function loop() {
