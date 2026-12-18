@@ -40,6 +40,9 @@
       try { document.documentElement.classList.add('ds-gate-back'); } catch (e) {}
       return true;
     }
+    /* 825: مفيش مودال معروف — الرجوع خطوة في الـhistory (تفاصيل العرض والخريطة بيدخلوا history
+       من غير مودال، وكانت الضغطة بترجع false من غير أي أثر). */
+    try { if (history.length > 1) { history.back(); return true; } } catch (e) { }
     return false;
   }
   function mkBtn() {
