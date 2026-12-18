@@ -61,6 +61,7 @@
     var show = gateHidden && !isHome;
     window.__inSection = show;
     back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
+    document.documentElement.classList.toggle('ds-home', !show);
   }
   try {
     var origSwitch = window.switchTab;
@@ -147,6 +148,7 @@
 
   function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
+  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); }, t); });
   window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
