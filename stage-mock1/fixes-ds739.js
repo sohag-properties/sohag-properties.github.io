@@ -218,12 +218,16 @@
         lbl.textContent = 'القسم الذهبي';
         /* 910: «القسم الذهبي» أطول من «الذهبي» — يلف على سطرين جوه البلاطة بدل ما يطلع بره */
         var _narrow = window.innerWidth <= 480;
-        lbl.style.setProperty('white-space', _narrow ? 'normal' : 'nowrap', 'important');
+        /* 951: سطر واحد دايماً — كان بيبقى 'normal' على الموبايل فيلفّ سطرين ويقصّ */
+        lbl.style.setProperty('white-space', 'nowrap', 'important');
         lbl.style.setProperty('overflow', 'hidden', 'important');
         lbl.style.setProperty('text-overflow', 'clip', 'important');
         lbl.style.setProperty('display', 'inline-block', 'important');
-        lbl.style.setProperty('font-size', _narrow ? '12px' : '13px', 'important');
-        lbl.style.setProperty('letter-spacing', '-0.2px', 'important');
+        lbl.style.setProperty('font-size', _narrow ? '11px' : '13px', 'important');
+        lbl.style.setProperty('letter-spacing', '-0.3px', 'important');
+        lbl.style.setProperty('padding-inline', '1px', 'important');
+        lbl.style.setProperty('flex', '0 0 auto', 'important');
+        lbl.style.setProperty('min-width', '0', 'important');
         lbl.style.setProperty('line-height', '1.15', 'important');
         lbl.style.setProperty('text-align', 'center', 'important');
         lbl.style.setProperty('line-height', '1.1', 'important');
@@ -231,6 +235,18 @@
         lbl.style.setProperty('visibility', 'visible', 'important');
         lbl.style.setProperty('opacity', '1', 'important');
       }
+      /* 951: التاج بره صندوق النص — في ركن البلاطة */
+      try {
+        var crown = inner.querySelector('i');
+        if (crown) {
+          inner.style.setProperty('position', 'relative', 'important');
+          crown.style.setProperty('position', 'absolute', 'important');
+          crown.style.setProperty('top', '2px', 'important');
+          crown.style.setProperty('inset-inline-end', '4px', 'important');
+          crown.style.setProperty('font-size', '9px', 'important');
+          crown.style.setProperty('margin', '0', 'important');
+        }
+      } catch (eCr) { }
       inner.style.setProperty('width', '100%', 'important');
       inner.style.setProperty('max-width', 'none', 'important');
       inner.style.setProperty('height', '54px', 'important');

@@ -1,7 +1,7 @@
 /* Update gate: if the server's build.json differs from this page's build, block the app with an "update required" screen. */
 (function () {
   'use strict';
-  var BUILD = '950', shown = false;
+  var BUILD = '951', shown = false;
   function show() {
     if (shown) return; shown = true;
     /* 800: على الستيدج مفيش أي navigation من هنا — stage-sync.js هو المصدر الوحيد للريلود.
