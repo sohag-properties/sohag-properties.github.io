@@ -33,5 +33,39 @@
   "result": "dead — removed",
   "build": 965,
   "checks": "32 cards · chrome 236 · card width 317"
- }
+ },
+ "batch4": {
+  "scripts": [
+   "coldstart-ds500",
+   "prem-top-ds576",
+   "msg-ds512",
+   "guard-ds514",
+   "pal-ds528"
+  ],
+  "result": "dead — removed",
+  "build": 966,
+  "checks": "32 cards · chrome 236 · ticker ok · gold tile ok"
+ },
+ "batch5": {
+  "scripts": [
+   "savebanner-ds577",
+   "reqerr-ds578",
+   "plotbtn-ds667",
+   "locnews-ds556",
+   "news-img-ds544"
+  ],
+  "result": "dead — removed",
+  "build": 967,
+  "checks": "32 cards · chrome 236 · ticker ok · gold tile ok"
+ },
+ "remaining_candidates": [
+  "gold-chat-ds576",
+  "adminar",
+  "adminin",
+  "stage-diyar",
+  "wholesale",
+  "numhint",
+  "empty-ds926",
+  "citymem-ds784"
+ ]
 }
