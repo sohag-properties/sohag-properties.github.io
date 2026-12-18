@@ -27,13 +27,15 @@
         b.style.setProperty('width','auto','important');
         b.style.setProperty('min-width','0','important');
         b.style.setProperty('flex','0 0 auto','important');
-        b.style.setProperty('padding-left','8px','important');
-        b.style.setProperty('padding-right','8px','important');
+        b.style.setProperty('padding-left','4px','important');
+        b.style.setProperty('padding-right','4px','important');
       });
     }
     icons.style.setProperty('flex','0 0 auto','important');
     icons.style.setProperty('width','auto','important');
     icons.style.setProperty('height','44px','important');
+    icons.style.setProperty('gap','2px','important');
+    [].slice.call(icons.children).forEach(function(b){b.style.setProperty('margin','0','important');b.style.setProperty('width','44px','important');b.style.setProperty('min-width','44px','important');});
   }
   [150,600,1300,2500,4000,7000,11000,16000,22000,30000].forEach(function(t){setTimeout(apply,t);});
   (function(){
