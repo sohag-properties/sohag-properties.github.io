@@ -67,13 +67,22 @@
   function gateText() { return window.PRICE_GATE_TEXT || 'السعر والموقع للمشتركين الذهبيين'; }
 
   /* ---- ١) الحمولة: نبدّل قراءة العروض بالنسخة المنزوعة ---- */
+  /* 1089: التحويل لمفتاح الستيدج مسموح في مسار ستيدج بس — وإلا اللايف كان هيقرا ٣٢ عرض بدل ٣٤ */
+  function IS_STAGE_PATH() {
+    try {
+      if (/^\/stage-/.test(location.pathname)) return true;
+      var h = document.documentElement;
+      if (h && h.hasAttribute('data-stage')) return true;
+      return !!(window.__SOHAG_STAGE__ || /[?&]stage=1/.test(location.search));
+    } catch (e) { return false; }
+  }
   var of = window.fetch;
   if (of && !of.__pg) {
     window.fetch = function (input, init) {
       var url = (typeof input === 'string') ? input : (input && input.url) || '';
       /* 862: الستيدج يقرأ من مفتاحه الخاص — اللايف والستيدج كانوا على نفس مفتاح الداتا،
          فأي تعديل على الستيدج كان بيظهر للناس. المفتاح الأصلي مالوش أي كتابة من هنا. */
-      if (url.indexOf('/rest/v1/public_kv') > -1 && url.indexOf('abuelhamd_properties_stage') < 0 &&
+      if (IS_STAGE_PATH() && url.indexOf('/rest/v1/public_kv') > -1 && url.indexOf('abuelhamd_properties_stage') < 0 &&
           url.indexOf('abuelhamd_properties_public') < 0 && url.indexOf('abuelhamd_properties') > -1) {
         url = url.split('abuelhamd_properties').join('abuelhamd_properties_stage');
         if (typeof input === 'string') input = url;
