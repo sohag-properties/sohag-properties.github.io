@@ -373,6 +373,19 @@ header .ticker-sticky .news-ticker-wrap{height:auto!important;max-height:none!im
 header .ticker-sticky #liveNewsTickerText{overflow:visible!important;white-space:normal!important}
 </style>
 <style id="designfix735">.ds-eico{font-size:1em;color:currentColor;margin-inline-end:4px;vertical-align:-.06em;display:inline-block}[class*="text-[11px]"]{font-size:12px!important}#newsGrid button,#newsGrid a[role="button"]{min-height:44px!important}#dsContactWrap a,#dsContactWrap button{min-height:44px!important;min-width:44px!important}</style>
+<style id="dlstrip-live-1066">
+/* شريط التحميل: النص في مساحة محجوزة، والزرار و× ثابتين فوقه — CSS بس */
+#appDlBanner{overflow:hidden!important;contain:layout paint!important}
+#appDlBanner>div{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
+#appDlBanner>div>a:first-child{flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 190px)!important;overflow:hidden!important;position:static!important}
+#appDlBanner>div>a:first-child span{display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#appDlBanner>div>a:nth-child(2){flex:0 0 auto!important;position:relative!important;z-index:3!important;white-space:nowrap!important}
+#appDlBanner>div>button{flex:0 0 auto!important;position:relative!important;z-index:3!important;min-width:32px!important;min-height:32px!important}
+@media (max-width:400px){
+  #appDlBanner>div>a:first-child{max-width:calc(100% - 170px)!important;font-size:11px!important}
+  #appDlBanner>div>a:nth-child(2){padding:5px 8px!important;font-size:11px!important}
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -6802,22 +6815,33 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   });
   /* آخر موضع اسكرول معروف — بيتحفظ مع أي reload/«افتح التطبيق تاني» */
   (function(){
-    var target = 0, restoring = false, userMoved = false, iv = null;
-    try { var y0 = sessionStorage.getItem('sohag_last_y'); target = y0 ? Number(y0) : 0; } catch (_) {}
-    if (target > 40) {
+    /* v1066: استرجاع موضع واحد بـrequestAnimationFrame — ممنوع setInterval وممنوع أي حلقة تفضل تشد الصفحة */
+    var target = 0, restoring = false, userMoved = false, raf = null, selfAt = 0;
+    try { var y0 = sessionStorage.getItem('sohag_last_y'); target = Number(y0) || 0; } catch (_) { target = 0; }
+    function maxY(){ try { return Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight); } catch (_) { return 0; } }
+    function stop(){ restoring = false; if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} raf = null; } }
+    function go(y){ selfAt = Date.now(); try { window.scrollTo(0, y); } catch (_) {} }
+    if (target > 40 && target <= maxY() + 4) {
       restoring = true;
-      var tries = 0;
-      try { window.scrollTo(0, target); } catch (_) {}
-      iv = setInterval(function(){
+      var tries = 0, t0 = 0;
+      go(target);
+      var step = function(ts){
+        if (!restoring) { raf = null; return; }
+        if (userMoved || tries >= 20) { stop(); return; }
+        if (!t0) t0 = ts;
+        if (ts - t0 > 1500) { stop(); return; }
+        if (target > maxY() + 4) { stop(); return; }
         tries++;
-        if (userMoved || tries > 30) { restoring = false; clearInterval(iv); return; }
-        try { window.scrollTo(0, target); } catch (_) {}
-        if (Math.abs((window.scrollY || 0) - target) < 4) { restoring = false; clearInterval(iv); }
-      }, 350);
+        go(target);
+        if (Math.abs((window.scrollY || 0) - target) < 4) { stop(); return; }
+        raf = window.requestAnimationFrame(step);
+      };
+      raf = window.requestAnimationFrame(step);
     }
-    ['wheel','touchstart','keydown'].forEach(function(ev){
-      window.addEventListener(ev, function(){ userMoved = true; restoring = false; if (iv) clearInterval(iv); }, { passive: true });
+    ['wheel','touchstart','touchmove','pointerdown','keydown'].forEach(function(ev){
+      window.addEventListener(ev, function(){ userMoved = true; stop(); }, { passive: true });
     });
+    window.addEventListener('scroll', function(){ if (!restoring) return; if (Date.now() - selfAt < 120) return; userMoved = true; stop(); }, { passive: true });
     var t = null;
     window.addEventListener('scroll', function(){
       if (restoring) return;
