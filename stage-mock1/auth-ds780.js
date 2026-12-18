@@ -43,7 +43,7 @@
     }
     buildStrip.__t = 0;
     var h1 = hdr.querySelector('h1');
-    var host = document.getElementById('hdrAuthSlot') || (h1 && h1.parentElement) || hdr.querySelector('.max-w-7xl') || hdr;
+    var host = (h1 && h1.parentElement) || hdr.querySelector('.max-w-7xl') || hdr;
     strip = el('div', 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' +
       'margin-top:5px;padding:0;box-sizing:border-box;max-width:100%');
     strip.id = 'dsAuthStrip';
