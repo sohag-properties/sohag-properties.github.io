@@ -40,6 +40,30 @@
     s.textContent = css;
     document.head.appendChild(s);
   }
+  /* 857: تحديد الأعمدة بالكود على العناصر الفعلية — أوثق من :has() */
+  function place() {
+    var row = document.querySelector('header > .max-w-7xl');
+    if (!row) return;
+    var kids = [].slice.call(row.children);
+    var pill = document.getElementById('dsContactWrap');
+    var icons = document.getElementById('dsIconRow');
+    var logo = null;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] === pill || kids[i] === icons) continue;
+      if (kids[i].querySelector('h1') || /سوهاج/.test(kids[i].textContent || '')) { logo = kids[i]; break; }
+    }
+    if (!logo) return;
+    kids.forEach(function (k) {
+      if (k === pill) { k.style.gridColumn = '1'; k.style.gridRow = '1'; k.style.justifySelf = 'start'; }
+      else if (k === icons) { k.style.gridColumn = '1'; k.style.gridRow = '2'; k.style.justifySelf = 'start'; k.style.width = 'auto'; }
+      else if (k === logo) { k.style.gridColumn = '2'; k.style.gridRow = '1'; k.style.justifySelf = 'end'; k.style.textAlign = 'right'; }
+      else { k.style.gridColumn = '1 / -1'; k.style.gridRow = '3'; }
+    });
+  }
+  place();
+  [120, 400, 900, 1800, 3000].forEach(function (t) { setTimeout(place, t); });
+  try { new MutationObserver(function () { place(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+
   add();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
 })();
