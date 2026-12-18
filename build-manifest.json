@@ -1,15 +1,13 @@
 {
- "stage_build": "909",
+ "stage_build": "910",
  "live_build": "738",
- "changed_count": 8,
+ "changed_count": 6,
  "files": [
   "fixes-ds739.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/fixes-ds739.js",
   "stage-mock1/index.html",
-  "stage-mock1/tiles-ds909.css",
-  "stage-mock1/updategate.js",
-  "tiles-ds909.css"
+  "stage-mock1/updategate.js"
  ]
 }

@@ -206,7 +206,7 @@
     gold.style.setProperty('display', 'flex', 'important');
     gold.style.setProperty('align-items', 'center', 'important');
     gold.style.setProperty('justify-content', 'center', 'important');
-    gold.style.setProperty('overflow', 'visible', 'important');
+    gold.style.setProperty('overflow', 'hidden', 'important');
     gold.style.setProperty('padding', '0', 'important');
     var inner = gold.querySelector('#premBtn') || gold.firstElementChild;
     if (inner) {
@@ -215,11 +215,15 @@
         lbl.id = 'dsGoldLbl';
         /* 909: المالك عايز «القسم الذهبي» على كل المقاسات */
         lbl.textContent = 'القسم الذهبي';
-        lbl.style.setProperty('white-space', 'nowrap', 'important');
-        lbl.style.setProperty('overflow', 'visible', 'important');
+        /* 910: «القسم الذهبي» أطول من «الذهبي» — يلف على سطرين جوه البلاطة بدل ما يطلع بره */
+        var _narrow = window.innerWidth <= 480;
+        lbl.style.setProperty('white-space', _narrow ? 'normal' : 'nowrap', 'important');
+        lbl.style.setProperty('overflow', 'hidden', 'important');
         lbl.style.setProperty('text-overflow', 'clip', 'important');
         lbl.style.setProperty('display', 'inline-block', 'important');
-        lbl.style.setProperty('font-size', '13px', 'important');
+        lbl.style.setProperty('font-size', _narrow ? '10px' : '13px', 'important');
+        lbl.style.setProperty('line-height', '1.15', 'important');
+        lbl.style.setProperty('text-align', 'center', 'important');
         lbl.style.setProperty('line-height', '1.1', 'important');
         lbl.style.setProperty('color', '#09263a', 'important');
         lbl.style.setProperty('visibility', 'visible', 'important');
