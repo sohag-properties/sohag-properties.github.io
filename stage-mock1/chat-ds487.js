@@ -140,7 +140,7 @@
   }
 
   /* ===== واجهة الشات ===== */
-  var CSS = '#sc-fab{position:fixed;bottom:7px;left:12px;z-index:9990;width:44px;height:44px;border-radius:50%;background:#0f766e;color:#fff;border:2px solid #eab308;box-shadow:0 4px 12px rgba(0,0,0,.35);font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}'
+  var CSS = '#sc-fab{position:fixed;bottom:96px;left:12px;z-index:9990;width:44px;height:44px;border-radius:50%;background:#0f766e;color:#fff;border:2px solid #eab308;box-shadow:0 4px 12px rgba(0,0,0,.35);font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}'
     + '#sc-fab .sc-dot{position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font:700 11px Cairo,sans-serif;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 4px}'
     + '#sc-tease{position:fixed;bottom:74px;left:12px;z-index:9990;max-width:230px;background:#fff;color:#0f1f35;border-radius:14px;padding:10px 12px;font:700 13px Cairo,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none;cursor:pointer}'
     + '#sc-panel{position:fixed;bottom:74px;left:12px;z-index:9991;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));background:#f8fafc;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:none;flex-direction:column;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl}'
