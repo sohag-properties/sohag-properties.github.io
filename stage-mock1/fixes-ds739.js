@@ -247,9 +247,9 @@
     row.style.setProperty('box-sizing', 'border-box', 'important');
     row.style.setProperty('overflow', 'hidden', 'important');
     if (nameBlock) {
-      nameBlock.style.setProperty('flex', '1 1 auto', 'important');
+      nameBlock.style.setProperty('flex', '0 1 auto', 'important');
       nameBlock.style.setProperty('min-width', '0', 'important');
-      nameBlock.style.setProperty('max-width', 'none', 'important');
+      nameBlock.style.setProperty('max-width', 'calc(100% - 122px)', 'important');
     }
     a.style.setProperty('display', 'inline-flex', 'important');
     a.style.setProperty('align-items', 'center', 'important');
@@ -299,6 +299,14 @@
       c.style.setProperty('order', '3', 'important');
       c.style.setProperty('inset', 'auto', 'important');
       c.style.setProperty('justify-content', 'center', 'important');
+      var par = c.parentElement;
+      var ic = document.getElementById('dsIconRow');
+      var ps = document.getElementById('dsPalStrip');
+      if (par && ic && ic.parentElement === par) {
+        c.style.setProperty('order', '2', 'important');
+        ic.style.setProperty('order', '3', 'important');
+        if (ps) ps.style.setProperty('order', '4', 'important');
+      }
     } else {
       ['position', 'width', 'margin', 'order', 'inset', 'justify-content'].forEach(function (k) { c.style.removeProperty(k); });
     }
