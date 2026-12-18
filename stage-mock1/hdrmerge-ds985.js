@@ -16,7 +16,9 @@
     box.style.setProperty('column-gap','2px','important');
     box.style.setProperty('row-gap','10px','important');
     box.style.setProperty('min-width','0','important');
-    if(h1){h1.style.setProperty('width','100%','important');h1.style.setProperty('flex','0 0 100%','important');}
+    var td=h1.parentNode;
+    if(td&&td!==box){td.style.setProperty('flex','1 1 0','important');td.style.setProperty('width','auto','important');td.style.setProperty('min-width','0','important');}
+    if(h1){h1.style.setProperty('width','auto','important');h1.style.setProperty('flex','0 1 auto','important');}
     var p=box.querySelector('p');if(p){p.style.setProperty('width','100%','important');p.style.setProperty('flex','0 0 100%','important');}
     if(auth){
       auth.style.setProperty('flex','0 0 auto','important');
