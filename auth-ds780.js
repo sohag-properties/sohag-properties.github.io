@@ -120,6 +120,15 @@
     go.onclick = submit;
     card.appendChild(go);
 
+    var sub = el('button', 'width:100%;margin-top:10px;background:transparent;border:0;color:#c9a24a;' +
+      'font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline', 'عندك حساب مشترك؟ دخول المشتركين');
+    sub.type = 'button'; sub.id = 'dsSubLoginLink';
+    sub.onclick = function () {
+      closeModal();
+      try { (window.__dsPremOpenRaw || window.premOpen)(); } catch (e) {}
+      setTimeout(function () { try { window.premLogin && window.premLogin(); } catch (e) {} }, 400);
+    };
+    card.appendChild(sub);
     overlay.appendChild(card);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
     document.body.appendChild(overlay);
@@ -233,6 +242,7 @@
   function gatePrem() {
     if (typeof window.premOpen !== 'function' || window.premOpen.__dsGated) return;
     var orig = window.premOpen;
+    window.__dsPremOpenRaw = orig;
     var g = function () {
       if (!state.user) {
         pendingPrem = true;
