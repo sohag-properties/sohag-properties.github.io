@@ -1065,8 +1065,10 @@ draw(); } catch (e) { } };
         if (PP && PP.length) {
           var cntA = {};
           PP.forEach(function (pp) { var an = pp && pp.area; if (an == null) return; var k = String(an); cntA[k] = (cntA[k] || 0) + 1; });
+          window.__mk941 = { areas: areas.length, props: PP.length, cntKeys: Object.keys(cntA).length, drawn: 0, names: [] };
           areas.forEach(function (a) {
             var m = /مجاورة\s*(\d+)/.exec(a.name || ''); var n = m ? cntA[m[1]] : 0; if (!n) return;
+            try { window.__mk941.drawn++; if (window.__mk941.names.length < 6) window.__mk941.names.push(a.name); } catch (eC) { }
             var p = toS([a.cx, a.cy]);
             if (p[0] < -20 || p[1] < -20 || p[0] > z[0] + 20 || p[1] > z[1] + 20) return;
             ctx.save();
