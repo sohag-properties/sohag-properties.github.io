@@ -1059,6 +1059,27 @@ draw(); } catch (e) { } };
       if (v.s > 0.5 || areaMode) areas.forEach(function (a) { if (!divOK(a.name)) return; if (litAreas[a.name]) return; /* v26: الكاد هو المرجع — النقط القديمة (معايرة أقدم بانحراف ~٦م) تختفي حيث توجد خطوط الكاد */ ctx.fillStyle = a.c; ctx.globalAlpha = spotZ ? (a.name === spotZ ? 0.95 : (plotMode ? 0.07 : 0.22)) : 0.9; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }); }); /* v26: النقط تظهر فقط عند التقريب — خطوط الكاد هي الأساس */
       ctx.globalAlpha = 1;
       pts.forEach(function (q) { var p = toS(q.m); if (spotZ) ctx.globalAlpha = plotMode ? 0.1 : 0.22; ctx.fillStyle = '#fff'; ctx.strokeStyle = q.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); ctx.stroke(); });
+      /* 941: ماركرات العقارات — عدد الإعلانات في كل مجاورة، بنفس دالة الإسقاط */
+      try {
+        var PP = window.__props || [];
+        if (PP && PP.length) {
+          var cntA = {};
+          PP.forEach(function (pp) { var an = pp && pp.area; if (an == null) return; var k = String(an); cntA[k] = (cntA[k] || 0) + 1; });
+          areas.forEach(function (a) {
+            var m = /مجاورة\s*(\d+)/.exec(a.name || ''); var n = m ? cntA[m[1]] : 0; if (!n) return;
+            var p = toS([a.cx, a.cy]);
+            if (p[0] < -20 || p[1] < -20 || p[0] > z[0] + 20 || p[1] > z[1] + 20) return;
+            ctx.save();
+            ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 7);
+            ctx.fillStyle = 'rgba(234,179,8,.95)'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#0b1626'; ctx.stroke();
+            ctx.fillStyle = '#0b1626'; ctx.font = '900 11px Cairo, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(n), p[0], p[1]);
+            ctx.restore();
+          });
+        }
+      } catch (eM941) { }
       ctx.globalAlpha = 1;
       if (areaMode) { ctx.save(); ctx.fillStyle = 'rgba(3,8,17,0.70)'; ctx.fillRect(0, 0, z[0], z[1]); ctx.restore(); ZZ.forEach(function (zz) { if (zz.n.indexOf(spotZ + ' - قطعة ') !== 0) return; ctx.save(); ctx.beginPath(); zz.m.forEach(function (m, i) { var p = toS(m); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }); areas.forEach(function (a) { if (a.name !== spotZ || litAreas[a.name]) return; a.m.forEach(function (m) { var p = toS(m); if (p[0] < -5 || p[1] < -5 || p[0] > z[0] + 5 || p[1] > z[1] + 5) return; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.5, Math.min(6, v.s * 6)), 0, 7); ctx.fillStyle = a.c; ctx.globalAlpha = 1; ctx.fill(); }); }); ctx.globalAlpha = 1; }
       (function () { /* staging v63: تظليل بصمة العمارة من الكاد (مساحة الكاد) للمناطق اللي بصماتها متطابقة 1:1 */
