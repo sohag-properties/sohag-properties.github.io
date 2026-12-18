@@ -25,13 +25,14 @@
     el.style.setProperty('height', maxH + 'px', 'important');
     el.style.setProperty('max-height', maxH + 'px', 'important');
     el.setAttribute('title', full);
+    function cut(n) { var t = words.slice(0, n).join(' ').replace(/[\s.…]+$/, ''); return t + '…'; }
     var words = full.split(' '), lo = 1, hi = words.length, best = '';
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
-      el.textContent = words.slice(0, mid).join(' ') + '…';
+      el.textContent = cut(mid);
       if (el.scrollHeight <= maxH + 1) { best = el.textContent; lo = mid + 1; } else { hi = mid - 1; }
     }
-    el.textContent = best || words.slice(0, 2).join(' ') + '…';
+    el.textContent = best || cut(2);
   }
   function run() {
     if (busy) return; busy = true;
