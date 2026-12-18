@@ -44,7 +44,13 @@
     S(L6,{'flex-direction':'row'}); S(L7,{'flex-direction':'row'});
 
     /* [1] شريط التحميل */
-    if(dl){ put(L1,dl); S(dl,{display:'block',width:'100%','min-height':'48px'}); }
+    if(dl){
+      put(L1,dl); S(dl,{display:'block',width:'100%','min-height':'48px'});
+      /* النص الطويل الزيادة يتشال — يفضل الشريط + زرار «حمل التطبيق» بس */
+      Array.prototype.forEach.call(dl.querySelectorAll('a'),function(a){
+        if(a.querySelector('span.truncate')){ try{a.remove();}catch(e){} }
+      });
+    }
 
     /* [2] اللوجو + الاسم */
     put(L2,logo); S(logo,{'flex':'0 0 44px',width:'44px',height:'44px'});
