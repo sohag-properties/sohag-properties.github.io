@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1059";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1060";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -7771,7 +7771,7 @@ body.theme-charcoal .text-slate-900,body.theme-charcoal .text-navy-950{color:#f1
 </style>
 <script src="stage-sync.js?v=414"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=1101"></script>
 
-<script src="updategate.js?v=12814"></script>
+<script src="updategate.js?v=12815"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=412"></script>
@@ -8649,6 +8649,75 @@ body.dark-mode .sec-card.sel .sec-ring{border-color:#E9A73E;background:#E9A73E}
     window.fillCategorySelects=function(){ var r=of.apply(this,arguments); try{ window.__secSheetSync(); }catch(e){} return r; };
     window.fillCategorySelects.__wrapped=true;
   }
+})();
+</script>
+
+
+<script>
+/* 1080: شيت اختيار عام لكل قايمة نصية — نفس الكروت والألوان، والخيارات من الـselect نفسه */
+(function(){
+  function isNumeric(sel){
+    var opts=Array.prototype.slice.call(sel.options).filter(function(o){return o.value!=='';});
+    if(!opts.length) return false;
+    var n=opts.filter(function(o){return /^[\d.,\s%]+$/.test((o.text||'').trim());}).length;
+    return (n/opts.length)>=0.6;
+  }
+  function eligible(sel){
+    if(!sel||sel.__choice) return false;
+    if(sel.multiple||sel.size>1) return false;
+    if(sel.options.length<2) return false;
+    if(isNumeric(sel)) return false;
+    var id=sel.id||'';
+    if(/Subcat|Subcategory|Location|Category|PlotClass|Mujawara|Sector|PayMode|Freq|SaleType|Currency|Delivery|FinishStatus|Negotiable|SocMode|SocIncr|BuildStatus|Activity|PayStatus|newsTag|alert|msZone|ofCat|ofSub|ofLink|sec2NewIcon|filterStatus|sortSelect/.test(id)) return true;
+    return false;
+  }
+  function openFor(sel){
+    var list=document.getElementById('secSheetList'), sheet=document.getElementById('secSheet');
+    if(!list||!sheet) return;
+    list.innerHTML='';
+    Array.prototype.forEach.call(sel.options,function(o){
+      var b=document.createElement('button');
+      b.type='button'; b.className='sec-card'+(o.value===sel.value?' sel':'');
+      b.innerHTML='<span class="sec-card-name">'+o.text+'</span><span class="sec-ring"></span>';
+      b.onclick=function(){
+        sel.value=o.value;
+        try{ sel.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){ try{ var ev=document.createEvent('HTMLEvents'); ev.initEvent('change',true,false); sel.dispatchEvent(ev); }catch(_){} }
+        var f=document.getElementById('secField-'+sel.id); if(f) f.querySelector('span').textContent=o.text;
+        sheet.hidden=true;
+      };
+      list.appendChild(b);
+    });
+    sheet.hidden=false;
+    try{ sheet.querySelector('.sec-panel').scrollTop=0; }catch(e){}
+  }
+  function attach(sel){
+    if(!eligible(sel)) return;
+    sel.__choice=1;
+    sel.style.display='none';
+    var btn=document.createElement('button');
+    btn.type='button'; btn.id='secField-'+sel.id; btn.className='sec-field';
+    var cur=sel.options[sel.selectedIndex];
+    btn.innerHTML='<span>'+(cur?cur.text:'—')+'</span><i class="fa-solid fa-chevron-down"></i>';
+    btn.onclick=function(){ openFor(sel); };
+    sel.parentNode.insertBefore(btn,sel);
+  }
+  function scan(){ try{ Array.prototype.forEach.call(document.querySelectorAll('select'),attach); }catch(e){} }
+  [400,1200,2500,5000,9000,14000].forEach(function(t){ setTimeout(scan,t); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',scan); else scan();
+  window.__choiceScan=scan;
+  /* 1080ب: منع نطة الصفحة لما بلوك شرطي يظهر/يختفي بعد تغيير القسم — نرجّع الحقل لمكانه */
+  ['onClientCategoryChange','onAdminCategoryChange'].forEach(function(fn){
+    var f=window[fn];
+    if(typeof f!=='function'||f.__anchored) return;
+    window[fn]=function(){
+      var el=document.getElementById('secField-clientCategory')||document.getElementById('clientCategory')||document.getElementById('secField-propCategory')||document.getElementById('propCategory');
+      var y0=el?el.getBoundingClientRect().top:0;
+      var r=f.apply(this,arguments);
+      requestAnimationFrame(function(){ if(!el) return; var d=el.getBoundingClientRect().top-y0; if(Math.abs(d)>1){ try{ window.scrollBy(0,d); }catch(e){} } });
+      return r;
+    };
+    window[fn].__anchored=true;
+  });
 })();
 </script>
 
