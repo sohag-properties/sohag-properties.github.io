@@ -20,7 +20,7 @@
   /* 808: الكاش المحلي كان بيخلي اللي فتح التطبيق قبل الحجب يشوف ٣٢ سعر —
      الحمولة بتتنضف من الشبكة بس، والنسخة القديمة قاعدة في localStorage.
      بننضف الكاشين قبل أي رندر. */
-  var PRICE_KEYS = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstValue','paidPercent','installmentsCount','remainingCount','paidCount','instCount','currency','negotiable','lat','lng','latitude','longitude'];
+  var PRICE_KEYS = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstValue','paidPercent','installmentsCount','remainingCount','paidCount','instCount','currency','negotiable','lat','lng','latitude','longitude','unitTotal','totalUnit','unitPrice','cashAmount','cashToSeller','sellerCash','totalAmount','amount','installmentVal'];
   function stripDeep(o) {
     if (o === null || typeof o !== 'object') return o;
     if (Array.isArray(o)) return o.map(stripDeep);
@@ -121,6 +121,22 @@
         var v = n.nodeValue;
         if (v && v.indexOf(BAD) > -1) hits.push(n);
       }
+      /* 813: أي سطر فلوس بيتولد في الواجهة (إجمالي الوحدة / المطلوب كاش / مقدم / قسط / سعر المتر / المتبقي)
+         بيتحوّل لسطر الحجب بدل الرقم */
+      try {
+        var MONEY_LBL = /(إجمالي الوحدة|المطلوب كاش|كاش للبائع|سعر المتر|المتبقي|المقدم|مقدم الحجز|قيمة القسط|القسط|إجمالي السعر)/;
+        var NUM = /[٠-٩0-9][٠-٩0-9\u066C,\.]{2,}/;
+        [].slice.call(document.querySelectorAll('div,span,p,li,td,strong,b')).forEach(function (el) {
+          if (el.children.length > 1) return;
+          var tx = el.textContent || '';
+          if (tx.length > 80) return;
+          if (!MONEY_LBL.test(tx) || !NUM.test(tx)) return;
+          if (el.getAttribute('data-pg-money') === '1') return;
+          var lbl = (MONEY_LBL.exec(tx) || [])[0] || 'السعر';
+          el.textContent = lbl + ': ' + gateText();
+          try { el.setAttribute('data-pg-money', '1'); } catch (e) { }
+        });
+      } catch (eM) { }
       hits.forEach(function (t) {
         var card = t.parentElement && t.parentElement.closest ? t.parentElement.closest('[data-pid]') : null;
         var id = card ? card.getAttribute('data-pid') : null;
