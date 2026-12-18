@@ -1,5 +1,5 @@
 /* =====================================================================
-   sections/soc-buildings.js — قسم وحدات الإسكان والعمارات
+   sections/soc-buildings.js — قسم وحدات الإسكان والعمارات (ستيدجنج فقط)
    مالك الملف: مطوّر قسم وحدات الإسكان والعمارات.
    الحدود: مفيش أي تعديل على index.html / premium.js / desc-geom.json
    أو أي ملف قسم تاني. الملف ده بيقرأ الداتا اللي موجودة ويزوّد طبقة عرض.
@@ -14,7 +14,7 @@
    - مضلعات العمارات: cl_all (عن طريق window.SPMapGet اللي premium.js بيستخدمه)
    - مساحات الوحدات: قواعد المالك المسجّلة (٩٠ م² للشرطة/القاهرة/عثمان/138/50/41،
      ٧٥ م² لبندق مجاورة ٣٦، ٦٥ م² لعماير البندق)
-   - أعداد الأرقام: window.pmBldg (حمولة prem_zones_light)
+   - أعداد الأرقام: window.pmBldg (حمولة prem_zones_light_stage)
 
    ⚠ مجاورة 36 في cl_all مضلعاتها مضلعات مجاورة 28 (مسجّل في premium.js نفسه)،
      فمش بنحسب منها مساحات خالص.
@@ -30,28 +30,57 @@
 
   /* كل مناطق قسمي: الاسم في الداتا → إعداداته */
   var AREAS = {
-    'عمارات الشرطة': { label: 'عمارات الشرطة', cad: 'عمارات الشرطة', unit: 90 },
-    'عمارات عثمان - الحي الأول': { label: 'عمارات عثمان - الحي الأول', cad: 'عمارات عثمان - الحي الأول', unit: 90 },
-    'عماير عثمان (إسكان اجتماعي)': { label: 'عماير عثمان (إسكان اجتماعي)', cad: 'عماير عثمان (إسكان اجتماعي)', unit: 90 },
-    'عماير عثمان': { label: 'عماير عثمان', cad: 'عماير عثمان (إسكان اجتماعي)', unit: 90 },
-    'عمارات القاهرة إسكان اجتماعي - الحي الأول': { label: 'عماير القاهرة', cad: null, unit: 90 },
-    'عمارات الإسكان القومي - الحي الأول': { label: 'عماير القومي', cad: null, unit: 90 },
-    'منطقة 138 عمارة': { label: '138 عمارة', cad: 'منطقة 138 عمارة', unit: 90 },
-    'منطقة الـ 50 عمارة': { label: 'الـ50 عمارة', cad: 'منطقة الـ 50 عمارة', unit: 90 },
-    'منطقة 41 عمارة': { label: '41 عمارة', cad: 'منطقة 41 عمارة', unit: 90 },
-    'عماير الشريف': { label: 'الشريف', cad: null, unit: 90 },
-    'عماير البندق': { label: 'البندق', cad: null, unit: 65 },
-    'إسكان الشباب': { label: 'إسكان الشباب', cad: null, unit: null },
-    'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر': { label: 'استكمال البنا', cad: null, unit: 90 },
-    'إسكان اجتماعي مجاورة 36': { label: 'إسكان اجتماعي مجاورة 36', cad: null, unit: 90 },
-    'عمارات البندق مجاورة 36': { label: 'عمارات البندق مجاورة 36', cad: null, unit: 75 },
-    'إسكان عمارات': { label: 'إسكان عمارات', cad: 'إسكان عمارات', unit: null },
-    'مجاورة 36': { label: 'مجاورة 36', cad: null, unit: null, skip: 'مضلعات مجاورة ٣٦ في الكاد هي مضلعات مجاورة ٢٨ — مش بنحسب منها' }
+    'عمارات الشرطة': { label: 'عمارات الشرطة', zones: ['عمارات الشرطة'], unit: 90 },
+    'منطقة 138 عمارة': { label: '138 عمارة', zones: ['منطقة 138 عمارة'], unit: 90 },
+    'منطقة الـ 50 عمارة': { label: 'الـ50 عمارة', zones: ['منطقة الـ 50 عمارة'], unit: 90 },
+    'منطقة 41 عمارة': { label: '41 عمارة', zones: ['منطقة 41 عمارة'], unit: 90 },
+    'عماير الحي الأول': { label: 'عماير الحي الأول', zones: ['عمارات عثمان - الحي الأول', 'عمارات القاهرة إسكان اجتماعي - الحي الأول', 'عماير عثمان (إسكان اجتماعي)'], unit: 90 },
+    'عمارات الإسكان القومي - الحي الأول': { label: 'عماير القومي', zones: [], unit: 90 },
+    'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر': { label: 'استكمال البنا', zones: [], unit: 90 },
+    'عماير الشريف': { label: 'الشريف', zones: [], unit: 90 },
+    'عماير البندق': { label: 'البندق', zones: [], unit: 65 },
+    'إسكان اجتماعي مجاورة 36': { label: 'إسكان اجتماعي مجاورة 36', zones: [], unit: 90 },
+    'عمارات البندق مجاورة 36': { label: 'عمارات البندق مجاورة 36', zones: [], unit: 75 },
+    'مجاورة 36': { label: 'مجاورة 36', zones: [], unit: null, skip: 'مضلعات مجاورة ٣٦ في الكاد هي مضلعات مجاورة ٢٨ — مش بنحسب منها' }
+  };
+
+  /* نتائج أوديت ١٥ ديسمبر ٢٠٢٦ على تصدير الداتابيز (٧٨٣ عمارة) مقابل مضلعات cl_all.
+     أرقام محسوبة مش تقديرية: بتتعرض على الكارت كمصدرها، ومفيش رقم مخترع. */
+  var AUDIT = {
+    'عمارات الشرطة': 'أوديت ١٥ ديسمبر: ١٦ عمارة، ١٦ ليها مضلع، كل الإحداثيات مطابقة',
+    'منطقة 138 عمارة': 'أوديت ١٥ ديسمبر: ١٣٨ عمارة، ١٣٧ ليها مضلع، ناقص رقم ١١١',
+    'منطقة الـ 50 عمارة': 'أوديت ١٥ ديسمبر: ٥٠ عمارة، ٤٨ ليها مضلع، ناقص ٥٠ و٦٥',
+    'منطقة 41 عمارة': 'أوديت ١٥ ديسمبر: ٤١ عمارة، ٤٠ ليها مضلع، ناقص رقم ٢٤',
+    'عماير الحي الأول': 'أوديت ١٥ ديسمبر: ١٥٨ عمارة (القاهرة ٢١ + عثمان ١٣٧)، عثمان ١٣٧ ليها مضلع، القاهرة بلا مضلع في الكاد',
+    'عمارات الإسكان القومي - الحي الأول': 'قيد الإضافة: مفيش صف في الداتا ولا مضلع في الكاد',
+    'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر': 'قيد الإضافة: مفيش صف في الداتا ولا مضلع في الكاد',
+    'عماير الشريف': 'أوديت ١٥ ديسمبر: ٢٠ عمارة، ولا واحدة ليها مضلع في الكاد',
+    'عماير البندق': 'أوديت ١٥ ديسمبر: ٣ عمارات، ولا واحدة ليها مضلع في الكاد',
+    'إسكان اجتماعي مجاورة 36': 'المالك: ٩١ عمارة — مفيش مضلع في الكاد لمجاورة ٣٦ (مضلعاتها مضلعات ٢٨)',
+    'عمارات البندق مجاورة 36': 'أوديت ١٥ ديسمبر: ١٢ عمارة، ولا واحدة ليها مضلع في الكاد',
+    'مجاورة 36': 'مضلعات مجاورة ٣٦ في الكاد هي مضلعات مجاورة ٢٨ — مش بنحسب منها'
   };
 
   /* أسماء بديلة بتيجي من PM_VIEW_LABEL أو من العناوين المختصرة */
   var ALIAS = {};
   Object.keys(AREAS).forEach(function (k) { ALIAS[AREAS[k].label] = k; });
+
+  /* الكاد → إحداثيات (نفس تحويل premium.js v382 مع تصحيح الإزاحة) */
+  function spC(lat, lon) {
+    var K0 = 111320, cc = Math.cos(lat * Math.PI / 180);
+    return [-2.37 / K0, 8.25 / (K0 * cc)];
+  }
+  function cadToGeo(X, Y) {
+    var lo = CADK.A * X + CADK.B * Y + CADK.C, la = CADK.D * X + CADK.E * Y + CADK.F;
+    var s = spC(la, lo);
+    return [la + s[0], lo + s[1]];
+  }
+  function centroid(poly) {
+    var x = 0, y = 0, n = (poly || []).length - 1;
+    if (n < 1) return null;
+    for (var i = 0; i < n; i++) { x += poly[i][0]; y += poly[i][1]; }
+    return [x / n, y / n];
+  }
 
   function areaOfPoly(poly) {
     if (!poly || poly.length < 4) return 0;
@@ -79,30 +108,37 @@
     var out = {};
     Object.keys(AREAS).forEach(function (name) {
       var cfg = AREAS[name];
-      var rec = { nums: {}, stats: null, polys: 0, note: cfg.skip || null };
-      if (cfg.cad && raw && raw[cfg.cad]) {
-        var arr = raw[cfg.cad], areas = [];
+      var rec = { nums: {}, geo: {}, stats: null, polys: 0, note: cfg.skip || null };
+      var zones = cfg.zones || (cfg.cad ? [cfg.cad] : []);
+      var areas = [];
+      zones.forEach(function (zn) {
+        var arr = (raw && raw[zn]) || [];
         arr.forEach(function (e) {
           var num = String(e && e[0] != null ? e[0] : '').trim();
           var a = areaOfPoly(e && e[1]);
           if (!num) return;
           rec.polys++;
-          if (a > 20 && a < 5000) { rec.nums[num] = Math.round(a); areas.push(a); }
+          if (a > 20 && a < 5000) {
+            rec.nums[num] = Math.round(a);
+            areas.push(a);
+            var c0 = centroid(e[1]);
+            if (c0) { var g0 = cadToGeo(c0[0], c0[1]); rec.geo[num] = [+g0[0].toFixed(6), +g0[1].toFixed(6)]; }
+          }
         });
-        if (areas.length) {
-          rec.stats = {
-            polygons: areas.length,
-            median: Math.round(median(areas)),
-            min: Math.round(Math.min.apply(null, areas)),
-            max: Math.round(Math.max.apply(null, areas)),
-            total: Math.round(areas.reduce(function (s, x) { return s + x; }, 0))
-          };
-        }
+      });
+      if (areas.length) {
+        rec.stats = {
+          polygons: areas.length,
+          median: Math.round(median(areas)),
+          min: Math.round(Math.min.apply(null, areas)),
+          max: Math.round(Math.max.apply(null, areas)),
+          total: Math.round(areas.reduce(function (s, x) { return s + x; }, 0))
+        };
       }
-      if (!rec.stats && !cfg.skip) {
+      if (!rec.stats && !cfg.skip && (cfg.zones || []).length) {
         var m = null;
-        try { m = matchByPoints(cfg.cad || name); } catch (e) { m = null; }
-        if (m) { rec.nums = m.nums; rec.stats = m.stats; rec.matched = m.matched; rec.polys = m.matched || 0; rec.pts = m.total; rec.owners = m.owners; }
+        try { m = matchByPoints(cfg.zones[0]); } catch (e) { m = null; }
+        if (m) { rec.nums = m.nums; rec.geo = m.geo || {}; rec.stats = m.stats; rec.matched = m.matched; rec.polys = m.matched || 0; rec.pts = m.total; rec.owners = m.owners; }
       }
       out[name] = rec;
     });
@@ -112,7 +148,7 @@
   /* ---- مطابقة بالنقطة (point-in-polygon) ----
      قرار المدير ٩ ديسمبر: لو المنطقة ملهاش مضلع باسمها، بندوّر على أي مضلع في
      الكاد جواه نقطة العمارة — بغض النظر عن اسم المنطقة اللي المضلع مسجل تحتها.
-     النقاط بتيجي من window.pmBldgPts (حمولة prem_bldg_pts). */
+     النقاط بتيجي من window.pmBldgPts (حمولة prem_bldg_pts_stage). */
   var ALLPOLY = null;
   function allPolygons() {
     if (ALLPOLY) return ALLPOLY;
@@ -142,7 +178,7 @@
     }
     return c;
   }
-  /* تحويل الإحداثيات: نقاط prem_bldg_pts بتيجي lat/lon (درجات)،
+  /* تحويل الإحداثيات: نقاط prem_bldg_pts_stage بتيجي lat/lon (درجات)،
      ومضلعات cl_all في مساحة الكاد (آلاف). بنستخدم دالة premium.js لو ظاهرة،
      وإلا نفس التحويل العكسي بنفس ثوابت premium.js v382 (تُحدَّث لو اتغيرت). */
   var CADK = {
@@ -166,7 +202,7 @@
   function matchByPoints(name) {
     var pts = (window.pmBldgPts && window.pmBldgPts[name]) || null;
     if (!pts || !pts.length) return null;
-    var polys = allPolygons(), nums = {}, areas = [], owners = {}, matched = 0;
+    var polys = allPolygons(), nums = {}, geo = {}, areas = [], owners = {}, matched = 0;
     pts.forEach(function (q) {
       var num = String(q && q[0] != null ? q[0] : '').trim();
       var la = +(q && q[1]), lo = +(q && q[2]);
@@ -182,11 +218,17 @@
       matched++;
       owners[hit.a] = (owners[hit.a] || 0) + 1;
       var a = areaOfPoly(hit.p);
-      if (a > 20 && a < 5000) { nums[num] = Math.round(a); areas.push(a); }
+      if (a > 20 && a < 5000) {
+        nums[num] = Math.round(a);
+        areas.push(a);
+        var c1 = centroid(hit.p);
+        if (c1) { var g1 = cadToGeo(c1[0], c1[1]); geo[num] = [+g1[0].toFixed(6), +g1[1].toFixed(6)]; }
+      }
     });
     if (!matched) return null;
     return {
       nums: nums,
+      geo: geo,
       stats: areas.length ? {
         polygons: areas.length,
         median: Math.round(median(areas)),
@@ -216,6 +258,20 @@
   var OWNER_AREA = { 'إسكان الشباب': 19847.386 };
 
   /* سطر الكارت: عدد + متوسط مساحة المبنى من الكاد + مساحة الوحدة لو مسجّلة */
+  function hasPolyCount(rec) { return (rec && (rec.polys || rec.matched)) || 0; }
+
+  /* وسيط المساحة المخزّنة من حمولة النقاط لو فيها مساحة (الحقل الرابع) */
+  function storedMedian(name) {
+    var pts = (window.pmBldgPts && window.pmBldgPts[name]) || null;
+    if (!pts || !pts.length) return null;
+    var a = [];
+    for (var i = 0; i < pts.length; i++) {
+      var v = pts[i] && pts[i][3];
+      if (typeof v === 'number' && v > 20 && v < 5000) a.push(v);
+    }
+    return a.length ? median(a) : null;
+  }
+
   function cardLine(name) {
     var cfg = AREAS[name], rec = IDX[name];
     if (!cfg || !rec) return '';
@@ -223,6 +279,7 @@
     var bits = [];
     if (count) bits.push(count.toLocaleString('ar-EG') + ' عمارة');
     if (rec.stats) bits.push('متوسط مساحة المبنى من الكاد ' + rec.stats.median.toLocaleString('ar-EG') + ' م²');
+    if (hasPolyCount(rec)) bits.push(hasPolyCount(rec).toLocaleString('ar-EG') + ' عمارة ليها مضلع في الكاد');
     if (cfg.unit) bits.push('الوحدة ' + cfg.unit.toLocaleString('ar-EG') + ' م²');
     /* البادج تظهر بس لما مفيش مضلع ومفيش مساحة معروضة — مش لمجرد غياب stats */
     var hasPoly = (rec.polys || 0) > 0 || (rec.matched || 0) > 0;
@@ -232,6 +289,23 @@
       else bits.push('المساحة مش مسجّلة في رسم الأوتوكاد');
     }
     if (cfg.skip) bits.push(cfg.skip);
+    /* مقارنة مساحة الكاد بالمساحة المخزّنة لو الاتنين موجودين.
+       القاعدة: بنعرض مساحة الكاد دايمًا، ولو الفرق >٢٪ بنكتب «محتاج تأكيد»
+       بدل ما نختار إحنا أي رقم. */
+    var st = storedMedian(name);
+    if (rec.stats && st) {
+      var pct = Math.abs(rec.stats.median - st) / st * 100;
+      if (pct > 2) bits.push('فرق عن المساحة المخزّنة ' + pct.toFixed(1) + '٪ — محتاج تأكيد');
+    }
+    /* مضلع مدموج: أي مضلع أكبر من ٣ أضعاف الوسيط مش مبنى واحد */
+    if (rec.stats && rec.stats.max > rec.stats.median * 3) bits.push('في مضلع مدموج في الكاد — محتاج تأكيد');
+    /* عدّاد ناقص هندسة: المسجّل عند المالك ناقص اللي ليه مضلع */
+    var reg = 0;
+    (cfg.zones || []).forEach(function (zn) { reg += (window.pmBldg && window.pmBldg[zn]) || 0; });
+    if (!reg) reg = (window.pmBldg && window.pmBldg[name]) || 0;
+    var hp = hasPolyCount(rec);
+    if (reg && hp && reg > hp) bits.push('ناقص هندسة ' + (reg - hp).toLocaleString('ar-EG'));
+    if (AUDIT[name]) bits.push(AUDIT[name]);
     return bits.join(' · ');
   }
 
@@ -281,6 +355,7 @@
   /* (١) كروت المناطق: نضيف سطر مساحة لكل كارت من كروت قسمي */
   function decorateCards() {
     var cards = document.querySelectorAll('.pmZCard, .pmCat');
+    var mine = [];
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
       if (c.getAttribute('data-socb') === BUILD) continue;
@@ -296,7 +371,9 @@
       d.textContent = line;
       body.appendChild(d);
       c.setAttribute('data-socb', BUILD);
+      mine.push(c);
     }
+    try { notePending(mine); } catch (e) { }
   }
 
   /* هل الكارت اللي جواه النص ده بيوري مساحة أصلاً؟ */
@@ -313,6 +390,22 @@
       node = node.parentElement; hops++;
     }
     return false;
+  }
+
+  /* الكروت اللي مالهاش صف في الداتا: تتكتب «قيد الإضافة» جوه حاوية كروت قسمي
+     بس لو الحاوية موجودة أصلاً وفيها كارت من كروتي — مش بنبني شاشة جديدة. */
+  function notePending(cards) {
+    if (!cards || !cards.length) return;
+    if (document.querySelector('[data-socb-pending]')) return;
+    var pend = (window.SOCB && window.SOCB.pending) ? window.SOCB.pending() : [];
+    if (!pend.length) return;
+    var host = cards[0].parentElement;
+    if (!host) return;
+    var d = document.createElement('div');
+    d.setAttribute('data-socb-pending', '1');
+    d.style.cssText = 'font-size:11px;color:#93a7c2;padding:6px 10px;line-height:1.6';
+    d.textContent = 'قيد الإضافة: ' + pend.map(function (n) { return AREAS[n] ? AREAS[n].label : n; }).join(' · ');
+    host.appendChild(d);
   }
 
   /* (٢) أي «غير محدد» جوه منطقة من منطقتي: نستبدلها بالمساحة من الكاد،
@@ -337,7 +430,7 @@
       var num = numberNear(el);
       var val = num ? rec.nums[num] : null;
       var txt;
-      if (val) txt = val.toLocaleString('ar-EG') + ' م²';
+      if (val) txt = val.toLocaleString('ar-EG') + ' م² (من الكاد)';
       else if (AREAS[name].skip) txt = 'مش محسوبة — ' + AREAS[name].skip;
       else if (rowHasArea(el, t)) txt = '—'; /* الكارت بيوري مساحة أصلاً: ممنوع بادج يناقضها */
       else if (OWNER_AREA[name]) txt = 'المساحة من كاد المالك ' + OWNER_AREA[name].toLocaleString('ar-EG') + ' م²';
@@ -430,6 +523,27 @@
     },
     cardLine: function (name) { return cardLine(ALIAS[name] || name); },
     descCheck: descCheck,
+    /* الكروت اللي مالهاش أي صف في الداتا — تتعرض «قيد الإضافة» مش تختفي */
+    pending: function () {
+      return ['عمارات الإسكان القومي - الحي الأول', 'استكمال عمارات البنا اسكان اجتماعي ٩٠ متر', 'إسكان الشباب'];
+    },
+    /* سجل عمارة واحدة: المساحة والإحداثيات من الكاد مع مصدرها */
+    building: function (name, num) {
+      var rec = IDX[name] || IDX[ALIAS[name]];
+      if (!rec) return null;
+      var k = String(num);
+      var a = (rec.nums || {})[k] || null;
+      var g = (rec.geo || {})[k] || null;
+      return {
+        num: k, area: a, areaSrc: a ? 'cad' : null,
+        lat: g ? g[0] : null, lon: g ? g[1] : null, coordSrc: g ? 'cad' : null,
+        hasPolygon: !!a
+      };
+    },
+    geo: function (name, num) {
+      var rec = IDX[name] || IDX[ALIAS[name]];
+      return rec && rec.geo ? (rec.geo[String(num)] || null) : null;
+    },
     refresh: run
   };
 
@@ -444,7 +558,7 @@
    سجل تعارضات (مش بنلمس الداتا — تسجيل للتنبيه بس)
    ---------------------------------------------------------------------
    ١) «عماير عثمان»:
-      - حمولة prem_zones_light: المفتاح «عماير عثمان» = ٢٨ رقم.
+      - حمولة prem_zones_light_stage: المفتاح «عماير عثمان» = ٢٨ رقم.
       - الكاد cl_all: «عماير عثمان (إسكان اجتماعي)» = ٤٧ مضلع.
       - مراجعة بيلد ٣٦٥: الكارت بيعرض ٤٧/٤٧.
       → مفتاحين لنفس المنطقة بعددين مختلفين (٢٨ مقابل ٤٧). لازم قرار: أي مفتاح هو الرسمي.
@@ -468,5 +582,5 @@
       بندق مجاورة ٣٦ (١٢) · استكمال البنا (٥) · إسكان الشباب (٠ رقم مسجل).
       كروت الخريطة (citymap/c/*.json) اتفحصت: بريميتيفات رسم بس (خطوط/أقواس)
       من غير أي نصوص أو أرقام، فمطابقة أرقام العمارات منها مش ممكنة لوحدها.
-      الطريق الوحيد: إعادة بناء حلقات مغلقة حوالين نقاط prem_bldg_pts.
+      الطريق الوحيد: إعادة بناء حلقات مغلقة حوالين نقاط prem_bldg_pts_stage.
    ===================================================================== */

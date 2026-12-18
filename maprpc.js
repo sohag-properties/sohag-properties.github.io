@@ -1,9 +1,9 @@
 /* Map data loader: city-map vector data is served by a rate-limited database function, not by public files. */
 (function(){
   var URL_='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE'; window.__SPK=KEY;
-  /* staging v64: map_get (limits higher, own hit log) + cache once per phone (memory + IndexedDB, 24h) + clear rate_limited flag. Live maprpc.js is untouched. */
+  /* staging v64: map_get_stage (limits higher, own hit log) + cache once per phone (memory + IndexedDB, 24h) + clear rate_limited flag. Live maprpc.js is untouched. */
   var MEM={}, TTL=86400000, IDB=null;
-  function idb(){ if(IDB) return IDB; IDB=new Promise(function(res){ try{ var q=indexedDB.open('spmap',1); q.onupgradeneeded=function(){q.result.createObjectStore('k');}; q.onsuccess=function(){res(q.result);}; q.onerror=function(){res(null);}; }catch(e){res(null);} }); return IDB; }
+  function idb(){ if(IDB) return IDB; IDB=new Promise(function(res){ try{ var q=indexedDB.open('spmap_stage',1); q.onupgradeneeded=function(){q.result.createObjectStore('k');}; q.onsuccess=function(){res(q.result);}; q.onerror=function(){res(null);}; }catch(e){res(null);} }); return IDB; }
   function idbGet(k){ return idb().then(function(db){ if(!db) return undefined; return new Promise(function(res){ try{ var r=db.transaction('k').objectStore('k').get(k); r.onsuccess=function(){ var v=r.result; res(v&&Date.now()-v.t<TTL?v.d:undefined); }; r.onerror=function(){res(undefined);}; }catch(e){res(undefined);} }); }); }
   function idbPut(k,d){ idb().then(function(db){ if(!db) return; try{ db.transaction('k','readwrite').objectStore('k').put({t:Date.now(),d:d},k); }catch(e){} }); }
   function net(key){
@@ -11,7 +11,7 @@
        بقى ١٥ ثانية وبعدها خطأ 'timeout' عشان الطبقة تعيد المحاولة. */
     var _ac = (typeof AbortController === 'function') ? new AbortController() : null;
     var _to = setTimeout(function(){ try { if (_ac) _ac.abort(); } catch(e){} }, 15000);
-    return fetch(URL_+'/rest/v1/rpc/map_get',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:key}),signal:_ac?_ac.signal:undefined})
+    return fetch(URL_+'/rest/v1/rpc/map_get_stage',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:key}),signal:_ac?_ac.signal:undefined})
       .finally(function(){ clearTimeout(_to); })
       .then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error(/rate_limited/.test(t)?'rate_limited':'map '+r.status); }); return r.json(); })
       .then(function(d){ if(d===null) throw new Error('nokey'); return d; });

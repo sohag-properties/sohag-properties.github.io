@@ -731,11 +731,9 @@
       w.style.cssText = 'position:relative;left:auto;right:auto;bottom:auto;z-index:1;margin:6px;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:14px;padding:5px 9px;box-shadow:none;font-family:Cairo,sans-serif';
       var head = '<div style="font-weight:900;font-size:11.5px;line-height:1.3;margin-bottom:1px">الإشعارات مطلوبة للتطبيق</div>';
       if (denied) {
-        w.innerHTML = head
-          + '<div style="color:#fca5a5;font-size:12.5px;font-weight:800;line-height:1.8;margin-bottom:10px">الإشعارات مقفولة للموقع ده من إعدادات المتصفح. لازم تفتحها عشان يوصلك أي إعلان جديد.</div>'
-          + '<div style="display:flex;gap:8px">'
-          + '<button type="button" id="shPushStepsBtn" style="flex:1;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">خطوات فتح الإشعارات</button>'
-          + '<button type="button" id="shPushYes" style="flex:1;background:#e8c658;color:#0b1626;border:0;border-radius:12px;padding:11px;font:900 12.5px Cairo,sans-serif;cursor:pointer">فعّل الإشعارات</button>'
+        w.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
+          + '<span style="flex:1;min-width:0;color:#fca5a5;font-size:11px;font-weight:800;line-height:1.35">🔕 الإشعارات مقفولة من إعدادات المتصفح</span>'
+          + '<button type="button" id="shPushStepsBtn" style="flex:0 0 auto;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:9px;padding:7px 10px;font:900 11px Cairo,sans-serif;cursor:pointer">الخطوات</button>'
           + '</div>';
       } else {
         /* ٦٥٠: سطر واحد رفيع — اسم التطبيق لازم يفضل أول حاجة والزائر ميزعلش */

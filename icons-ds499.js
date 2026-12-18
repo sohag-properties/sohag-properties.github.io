@@ -51,8 +51,8 @@
       if (prem && logoRow && prem.parentElement !== logoRow) logoRow.appendChild(prem);
 
       /* 506: الألوان + نبّهني كأيقونات جانبية صغيرة خارج الشبكة */
-      var sideRow = document.getElementById('dsSideIcons');
-      var palW = document.querySelector('.ic-actions > div.relative');
+      var sideRow = window.__hdr720 ? null : document.getElementById('dsSideIcons');   /* 720: صف الأيقونات اتقفل قبل أول رسم */
+      var palW = window.__hdr720 ? null : document.querySelector('.ic-actions > div.relative');
       var demandBtn = document.querySelector('.ic-actions > button[onclick="openDemandAlertModal()"]');
       if ((palW || demandBtn) && !sideRow) {
         sideRow = document.createElement('div');

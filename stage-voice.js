@@ -27,28 +27,43 @@
     try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
     try{if(window.__stageSplashStop)window.__stageSplashStop();}catch(e){}
   }
+  /* ٦٩٦: قرار المالك — الصوت مرة واحدة بس مع أول تشغيل للتطبيق.
+     بعد كده مفيش أي صوت (لا تنقل ولا شركة ولا أقسام) لحد ما التطبيق يتقفل ويتفتح تاني.
+     sessionStorage (مش localStorage) عشان يتصفّر مع قفل التطبيق. */
+  /* ٦٩٧: قرار المالك — كل صوت مرة واحدة بس في كل تشغيل: صوت الإطلاق مرة، وكل قسم أول مرة بس.
+     sessionStorage (مش localStorage) عشان يتصفّر لما التطبيق يتقفل ويتفتح تاني. */
+  function voiceUsed(k){
+    try { return sessionStorage.getItem('ds_voice_' + k) === '1'; } catch (e) { return false; }
+  }
+  function voiceMark(k){ try { sessionStorage.setItem('ds_voice_' + k, '1'); } catch (e) {} }
   function tts(text){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';s.speak(u);}catch(e){}}
   /* every section has its own recorded welcome: audio/sec_<key>.mp3 (الخدمات الذهبية: intro_prime_calm، شركة أمان: co_3) */
   function play(k,file,ov){
+    if(voiceUsed(k))return;           /* ٦٩٧: القسم اتقال مرة خلاص في الجلسة دي */
     var n=Date.now();if(n-last<800)return;last=n;
+    voiceMark(k);
     stopOthers();
     var text=sentence(k);
     if(ov)showOv(text,LOGO[k]);
     try{
-      var a=new Audio('audio/'+(file||('sec_'+k))+'.mp3');A=a;
+      var a=new Audio('audio/'+(file||('sec_'+k))+'.mp3?v=699');A=a;
       a.onerror=function(){tts(text)};
       var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
     }catch(e){tts(text)}
   }
   function playCo(name,id){
+    /* ٦٩٨: أسماء الشركات تتقال مرة واحدة برضه (قرار المالك: أسماء الأقسام والشركات) */
+    var key = 'co' + (id !== undefined && id !== null ? id : (name || ''));
+    if(voiceUsed(key))return;
     var n=Date.now();if(n-last<800)return;last=n;
+    voiceMark(key);
     stopOthers();
     var text='مرحباً بكم في '+(name||'الشركة');
     /* v7: كل شركة ليها تسجيلها audio/co_<id>.mp3 — لو الملف مش موجود نرجع للـTTS */
     if(id===undefined||id===null){try{var L=window.CO_LIST||[];for(var i=0;i<L.length;i++){if(L[i]&&L[i].name===name){id=L[i].id;break}}}catch(e){}}
     if(id===undefined||id===null){tts(text);return;}
     try{
-      var a=new Audio('audio/co_'+id+'.mp3');A=a;
+      var a=new Audio('audio/co_'+id+'.mp3?v=699');A=a;
       a.onerror=function(){tts(text)};
       var p=a.play();if(p&&p.catch)p.catch(function(){tts(text)});
     }catch(e){tts(text)}

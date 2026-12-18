@@ -22,6 +22,7 @@ window.PM_SHOW_ADJ = false;
   window.__pmRN = { 'كمبوند بدون اسم': 'كمبوند السراج', 'كمبوند فيلات جديد': 'كمبوند بالم فيو' };
   var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co', KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var ERR = { BAD_LOGIN: 'اسم المستخدم أو كلمة السر غلط', SUB_EXPIRED: 'انتهى اشتراكك أو الحساب موقوف. تواصل مع الإدارة للتجديد', TOO_MANY_ATTEMPTS: 'محاولات كتير غلط. حاول بعد 10 دقايق', DEVICE_LOCKED: 'الحساب ده مربوط بجهاز تاني. تواصل مع الإدارة لفك الربط', DEVICE_REQUIRED: 'المتصفح مش مدعوم', DUPLICATE_TXN: 'رقم العملية ده مستخدم قبل كده', BAD_INPUT: 'راجع البيانات (الاسم، الموبايل، رقم العملية)', IMAGE_TOO_BIG: 'الصورة كبيرة', BUSY: 'الخدمة مشغولة. حاول بعد شوية', BAD_MESSAGE: 'اكتب تفاصيل الطلب (5 حروف على الأقل)', TOO_MANY_REQUESTS: 'وصلت للحد اليومي للطلبات' };
+  function pmTr(x) { try { var a = JSON.parse(localStorage.getItem('pmTrace') || '[]'); a.push(Math.round(performance.now()) + ' ' + x); if (a.length > 400) a = a.slice(-400); localStorage.setItem('pmTrace', JSON.stringify(a)); } catch (e) { } }
   var SHOW_NAV = true; /* owner 2026-11-29 01:28: navigation stays; set false to hide the Google Maps + navigation buttons */ var SHOW_PLANS = true; function stagePlans(p) { /* المالك ٣ ديسمبر ٥:٠٤م: خطتين بس — 15 يوم = 150 جنيه و30 يوم = 250 جنيه. تعديل عرض على staging فقط، وجدول premium_plans المشترك زي ما هو لحد ما يقول «انشر» */ var PR = { 15: 150, 30: 250 }; return (p || []).filter(function (x) { return PR[x.days] != null; }).sort(function (a, b) { return a.days - b.days; }).map(function (x) { return Object.assign({}, x, { price_egp: PR[x.days], name: x.days === 15 ? 'نصف شهر' : 'شهر' }); }); }
   var _SPX = false; /*  /* visitors: login + «قريبا» only; set true to show plans & subscribe request again */
   var tok = null, me = null, offset = 0, timer = null;
@@ -45,14 +46,15 @@ window.PM_SHOW_ADJ = false;
 window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مجاورة 8~99;مجاورة 9~61;بيت الوطن الحي الثامن - بلوك A~21,23;مجاورة 13~249,335;مجاورة 49~153,157,159,163,359,364,365,370,528,532,533,537,663,668,693,696,722,728,750,754,807,812,839,842,871,876,877,882,954,958;مجاورة 18~140,170;مجاورة 19~71,126,203,216,282,314,327,335;مجاورة 20~122,168,204,333,412;مجاورة 21~92,105,135,141,147,246;مجاورة 24~320,338,339,358;مجاورة 26~271,369,370,371,372,373,379;مجاورة 27~94,100,101,104,105,108,109,112,113,116,117,125;مجاورة 28~38,42,43,46,47,50,51,57,140,146,147,153,327,333;مجاورة 29~4,8,9,13,386,393,411,413,414,442,447;مجاورة 30~76,83,144,148,149,153,226,233,288,289,292,293,296,297,301,334,337;مجاورة 31~1,268,272,273,277;مجاورة 32~110,116,117,121,212;مجاورة 33~378,380,385,440,446;مجاورة 35~214,224,225,231,262,266,333,492,494,495,502,503,508,509,513;مجاورة 43~165,172;مجاورة 44~146,149;مجاورة 45~119,124,413,420,509,512,595,600,621,626,683,686,687,691;مجاورة 46~84,92,93,97,130,137,138,145,385,391,432,441,444,447,448,452,480,483,524,530,531,535,536,540,541,545;مجاورة 47~117,122,123,131,333,338,394,400,401,406,535,539,587,593,594,595,596,597,598,603;مجاورة 48~153,157,287,294,359,368,369,380,544,548,592,603,604,613,704,709,710,719,731,739,740,744,799,801;ابني بيتك - مرحلة ثانية~34,35,36,64,65,85,176,195;المنازل العائلية - عائلي أول~205,206;إسكان عمارات~115,116,117;الاقتصادي المتميز~165,166';
 (function(){var m={};String(window.PM_GARDEN_RAW||'').split(';').forEach(function(g){var q=g.split('~');if(q.length>1&&q[0]){var o={};(q[1]||'').split(',').forEach(function(n){if(n)o[n]=1});m[q[0]]=o}});window.PM_GARDENS=m;})();
   window.premSpecHtml = function (c, area, num) { var zl = ''; var _pk = window.pmParkTag ? window.pmParkTag(area, num) : null; if (_pk && typeof c === 'string') String(_pk).split('').forEach(function (L) { c = c.replace(new RegExp('(^|\\|)' + L + '(\\d+)s'), '$1' + L + '$2k'); }); var _u = (area && pmBldg(area, pmLandClass(area))) ? 'العمارة' : 'القطعة'; /* v248: قطعة ملهاش مضلع في رسم الأوتوكاد — «حدود غير متاحة» بدل وصف مش موثّق */ try { if (num != null && window.pmNoBoundary && window.pmNoBoundary[String(area) + '|' + String(num)] && !(window.pmDescOf && window.pmDescOf(area, num)) && !(window.pmAreaOf && window.pmAreaOf && window.pmAreaOf(num))) return '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات ' + _u + '</div><div style="font-size:12.5px;color:#ffb27d;font-weight:800">حدود غير متاحة</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">القطعة دي مش موجودة كمضلع في رسم الأوتوكاد، فمفيش وصف مواصفات موثّق لها. راجع ' + _u + ' على الطبيعة.</div></div>'; } catch (e) { } /* v231: _u كان مستخدم في آخر سطر من غير تعريف — كان بيرمي _u is not defined وقت فتح أي قطعة ليها مواصفات */ if (c === undefined || c === null) return '<div style="font-size:12px;color:#94a3b8;margin:6px 0">مواصفات القطعة: غير متاحة من الرسم لهذه القطعة</div>' + zl; var N = { 'ب': 'بحرية', 'ق': 'قبلية', 'ش': 'شرقية', 'غ': 'غربية' }, ORD = { 'ب': 0, 'ق': 0, 'ش': 1, 'غ': 1 }, o = c.split('|').filter(Boolean).map(function (t) { var xx = /x$/.test(t); if (xx) t = t.slice(0, -1); var mn = /M$/.test(t); if (mn) t = t.slice(0, -1); return { d: t[0], g: parseInt(t.slice(1), 10), p: /g$/.test(t), v: /v$/.test(t), h: /h$/.test(t), st: /s$/.test(t), k: /k$/.test(t), x: xx, mn: mn, j: /j$/.test(t) }; }).filter(function (e) { return !e.j || window.PM_SHOW_ADJ; }), hasP = o.some(function (e) { return e.p; }), ds = o.map(function (e) { return e.d; }), adj = (ds.indexOf('ب') > -1 || ds.indexOf('ق') > -1) && (ds.indexOf('ش') > -1 || ds.indexOf('غ') > -1), sides = o.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), h = '<div style="background:#1e293b;border-radius:10px;padding:8px;margin:6px 0"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">مواصفات القطعة <span style="font-size:10px;color:#94a3b8;font-weight:400">(من الرسم)</span></div>'; /* قاعدة المالك 2026-12-02: الناصية = جانبان أو أكثر على شوارع حقيقية (s) فقط؛ المساحة المفتوحة والشريط الأخضر بلا مبانٍ خلفه (v) لا يحسبان ناصية؛ ناصية ممر فقط بقاعدة الشريط الأخضر الذي خلفه قطع (g) */ /* v248: قاعدة المالك 2026-12-02 — قطعة بجانبين وأحدهم بس شارع حقيقي مش «ناصية»، تتكتب «واجهتان <الاتجاهين>» */ if (!o.length || o.length > 4) h += '<div style="font-size:12px">القطعة داخلية — مفيش واجهة على شارع</div>'; else { var STS = o.filter(function (e) { return e.st; }), stAdj = STS.some(function (e) { return e.d === 'ب' || e.d === 'ق'; }) && STS.some(function (e) { return e.d === 'ش' || e.d === 'غ'; }), stSides = STS.slice().sort(function (x, y) { return ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '), hasK = o.some(function (e) { return e.k; }), anyX = o.some(function (e) { return e.x; }); var _svc = (anyX ? ' أمام الخدمات' : ''), _mn = (o.some(function (e) { return e.mn; }) ? ' على الشارع الرئيسي ' + o.filter(function (e) { return e.mn; }).map(function (e) { return ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d]; }).join(' والرئيسي ') : ''), _pk = (hasK && !anyX), _lb; if (hasP && o.length > 1) _lb = 'ناصية ' + o.slice().sort(function (x, y) { return (x.p ? 1 : 0) - (y.p ? 1 : 0) || ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '); else if (STS.length >= 3) _lb = 'ثلاث نواصي ' + stSides; else if (STS.length >= 2 && stAdj) _lb = 'ناصية صريحة ' + stSides; else if (_pk && o.length > 1) _lb = 'ناصية باركينج ' + o.slice().sort(function (x, y) { return (x.k ? 0 : 1) - (y.k ? 0 : 1) || ORD[x.d] - ORD[y.d]; }).map(function (e) { return N[e.d]; }).join(' '); else if (anyX && o.length > 1) _lb = 'ناصية صريحة ' + sides; else if (o.length === 1) _lb = 'واجهة ' + sides + (hasP ? ' على ممر' : _pk ? ' على باركينج' : o[0].h ? ' تطل على حديقة' : ''); else if (o.length === 2) _lb = (STS.length < 2 ? 'واجهتان ' : 'دبل فيس ') + sides; else if (o.length === 3) _lb = 'ثلاث واجهات ' + sides; else _lb = (o.length === 4 ? 'أربع' : o.length) + ' واجهات ' + sides; var _gd = (window.PM_GARDENS && window.PM_GARDENS[area] && window.PM_GARDENS[area][String(num)]) ? ' على حديقة' : ''; h += '<div style="font-size:14px;font-weight:800">' + _lb + _svc + ((_gd && _lb.indexOf('حديقة') < 0) ? _gd : '') + '</div>'; /* تصحيح المالك ٩ ديسمبر: مجاورة ٦ قطعة ٢١ — «٣ نواصي على حديقة» (الحديقة مش مسجّلة باتجاه في الداتا) */ if (area === 'مجاورة 6' && String(num) === '21') { h = h.replace(/<div style="font-size:14px;font-weight:800">[^<]*/, '<div style="font-size:14px;font-weight:800">ثلاث نواصي شرقية غربية على حديقة'); } o.forEach(function (e) { h += '<div style="font-size:12px;color:#cbd5e1">• واجهة ' + N[e.d] + (e.j ? ' ملاصقة لجار' : e.p ? ' على ممر' : e.k ? (e.x ? ' على خدمات' : ' على باركينج سيارات') : e.h ? ' تطل على حديقة' : e.v ? ' على مساحة مفتوحة' : e.st ? (e.mn ? ' تطل على الشارع الرئيسي ' + ({ 'ب': 'البحري', 'ق': 'القبلي', 'ش': 'الشرقي', 'غ': 'الغربي' })[e.d] : ' تطل على شارع') : ' على مساحة مفتوحة') + (!e.p && !e.k && e.g > 0 && e.g < 70 ? ' عرضها حوالي ' + e.g + ' م' : '') + (e.x ? ' — تطل على الخدمات' : '') + '</div>'; }); } return h + (area === 'مجاورة 6' && String(num) === '1' ? (window.PM6CARD || '') : '') + (area === 'مجاورة 6' && String(num) === '21' ? '<div style="font-size:12px;color:#cbd5e1">• ضلع ثالث على حديقة — تصحيح المالك ٩ ديسمبر (الحديقة مش مسجّلة باتجاه في الداتا)</div>' : '') + zl + '<div style="font-size:10px;color:#94a3b8;margin-top:4px">الأسعار لا يحددها الرسم. راجع ' + _u + ' على الطبيعة.</div></div>'; };
-  function dev() { var d = localStorage.getItem('prem_dev'); if (!d || d.length < 16) { d = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); localStorage.setItem('prem_dev', d); } return d; }
+  function dev() {
+ var d = localStorage.getItem('prem_dev'); if (!d || d.length < 16) { d = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); localStorage.setItem('prem_dev', d); } return d; }
   function rpc(fn, args, ms) {
     if (/^prem_(templates_list|template_get|request_create|requests_mine|pay_request)$/.test(fn)) return Promise.reject(new Error('غير متاح في نسخة التجربة'));
     var _ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var _tm = _ctl ? setTimeout(function () { try { _ctl.abort(); } catch (e) { } }, (ms || 20000)) : null;
     function _clr() { if (_tm) { clearTimeout(_tm); _tm = null; } }
     return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), signal: _ctl ? _ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get' && d && d.zo) { pmShababAdd(d.zo); } if (fn === 'prem_map_get' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var m = (d && d.message) || ''; var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; var _lost = (k === 'SUB_EXPIRED' && !tok); var e = new Error(_lost ? 'انتهت الجلسة، سجّل دخول تاني' : (k ? ERR[k] : 'حصل خطأ. حاول تاني')); e.code = _lost ? 'SESSION_LOST' : k; throw e; } if (fn === 'prem_map_get_stage' && d && d.zo) { pmShababAdd(d.zo); } if (fn === 'prem_map_get_stage' && d && d.zo && d.hid) { var HN = d.hid; d.zo = d.zo.filter(function (z) { return !HN[z.n]; }); (d.t || []).forEach(function (sec) { (sec.s || []).forEach(function (sub) { sub.l = (sub.l || []).filter(function (l) { return !HN[l.n]; }); }); }); } return d; }); })
       .then(function (v) { _clr(); return v; }, function (e) {
         _clr();
         /* v431: DOMException بتاعة الإلغاء عندها code رقمي (20) — كان بيتقرا كأنه خطأ سيرفر فمفيش إعادة محاولة
@@ -152,7 +154,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* v501: الكاش كان ٢٤ ساعة ومن غير تحقق من إصدار الخريطة — التصحيح ماكانش بيبان في نفس اليوم. بقى ساعة + إصدار. */
     try { var c0 = JSON.parse(localStorage.getItem(k) || 'null');
       if (c0 && c0.d && (Date.now() - (c0.t || 0)) < 36e5 && (!c0.v || !window.pmMapV || c0.v === window.pmMapV)) return Promise.resolve(c0.d); } catch (e0) { }
-    return rpcR('prem_zone_detail', { p_token: tok, p_name: nm }, 20000, 2).then(function (D) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v: window.pmMapV || '', d: D })); } catch (e1) { } return D; });
+    return rpcR('prem_zone_detail_stage', { p_token: tok, p_name: nm }, 20000, 2).then(function (D) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v: window.pmMapV || '', d: D })); } catch (e1) { } return D; });
   };
   function pmZonesLight() {
     if (window.__pmZL) return window.__pmZL;
@@ -161,7 +163,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* v390: الكاش بيرجّع الحمولة الخام وتمر بنفس التحويل — v387 كان بيرجّعها خام للكولر فبيقع بـ«تعذّر تحميل بيانات المناطق» */
     try { var _sc = JSON.parse(sessionStorage.getItem('pmZL_s') || 'null'); if (_sc && _sc.d && (Date.now() - (_sc.t || 0)) < 60000) _src = Promise.resolve(_sc.d); /* v501: دقيقة بدل ٥ */ } catch (e0) { }
     /* v232: نداء واحد صغير بدل نداءين كبيرين (١٠٥ كيلو + ٦٨ كيلو). على وصلة بطيئة كانوا بيخلصوا بمهلة والقايمة تفضل «جاري تحميل بيانات المناطق...» */
-    window.__pmZL = (_src || rpcR('prem_zones_light', { p_token: tok }, 30000, 2).then(function (D) { try { var _p = JSON.stringify({ t: Date.now(), d: D }); if (_p.length < 300000) sessionStorage.setItem('pmZL_s', _p); } catch (e9) { } return D; }).catch(function (e0) {
+    window.__pmZL = (_src || rpcR('prem_zones_light_stage', { p_token: tok }, 30000, 2).then(function (D) { try { var _p = JSON.stringify({ t: Date.now(), d: D }); if (_p.length < 300000) sessionStorage.setItem('pmZL_s', _p); } catch (e9) { } return D; }).catch(function (e0) {
       /* v357: مهلة ١٠ ثواني كانت بتقطع حمولة المناطق على الوصلات البطيئة — بنرجع للنسخة المخزنة لو النداء فشل */
       try { var _c0 = JSON.parse(localStorage.getItem('pmZL_c1') || 'null'); if (_c0 && _c0.d && (Date.now() - (_c0.t || 0)) < 216e5) return _c0.d; } catch (e9) { } /* v501: نسخة الطوارئ ٦ ساعات */
       throw e0;
@@ -226,7 +228,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   function shell(inner, title) {
     /* v455 (بلاغ المراجع ١١ ديسمبر): شيت «سوهاج» كان بيفضل فوق الخريطة الذهبية — بنقفله مع أي شاشة بريميوم */
     try { var _sm = document.getElementById('sohagModal'); if (_sm && _sm.style.display !== 'none') { _sm.style.display = 'none'; document.body.style.overflow = ''; } } catch (eS) { }
-    var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + ';flex:0 0 auto">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); setTimeout(function () { try { pmEnsureCTA(m); } catch (e) { } }, 500); }
+    var ov = document.getElementById('pmZoomOv'); if (ov) ov.remove(); var m = root(); m.classList.remove('hidden'); document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><div style="font-weight:900;font-size:20px;color:#e6c36a;display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;min-width:max-content"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 11h-15z"/></svg> ' + esc(title || 'الخدمات الذهبية') + '</div><button onclick="pmBackBtn()" style="' + B2 + '">' + (pmStack.length > 0 ? 'رجوع' : 'إغلاق ✕') + '</button></div><div id="premBody">' + inner + '</div></div>'; pmEnsureCTA(m); setTimeout(function () { try { pmEnsureCTA(m); } catch (e) { } }, 500); }
   /* v358: أي رسالة خطأ إنجليزية تتحول لرسالة عربية واحدة + زرار محاولة */
   function pmAr(t) { t = String(t == null ? '' : t); if (/[A-Za-z]{3,}/.test(t) && !/[\u0600-\u06FF]/.test(t)) return 'تعذّر تحميل البيانات. جرّب تاني'; return t; }
   function msg(t, ok) { var e = document.getElementById('premMsg'); if (!e) return; e.style.color = ok ? '#6ee7b7' : '#fca5a5'; var _raw = String(t == null ? '' : t); var _en = /[A-Za-z]{3,}/.test(_raw) && !/[\u0600-\u06FF]/.test(_raw); if (ok) { e.textContent = _raw; return; } e.textContent = pmAr(_raw); if (_en) { var b = document.createElement('button'); b.textContent = 'حاول تاني'; b.style.cssText = 'margin-right:8px;background:#c9a24a;color:#0b1728;border:0;border-radius:8px;padding:3px 10px;font:800 11px Cairo,sans-serif;cursor:pointer'; b.onclick = function () { try { if (window.pmReg && window.__pmReg) { } } catch (x) { } location.reload(); }; e.appendChild(document.createTextNode(' ')); e.appendChild(b); } }
@@ -350,7 +352,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       S.map(function (x, n) { return '<div class="pmSvc" style="animation-delay:' + (1.6 + n * 0.18).toFixed(2) + 's"><div class="pmHd"><b>' + x[0] + '</b><span>' + x[1] + '</span></div><div class="pmSt">' + pmScene(x[2]) + '</div></div>'; }).join('');
   }
   function landing() { setTimeout(pmShowLeft, 60);
-    shell('<div style="' + C + '"><div style="background:#2a1f0a;border:1px solid #c9a24a66;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.75;color:#f3e6c8"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">قبل ما تدخل</div><div>• الحساب مربوط بجهاز واحد. لو غيّرت الموبايل أو مسحت بيانات المتصفح، كلّم الإدارة على <span dir="ltr" style="font-weight:800">01112303616</span> لفك الربط.</div><div>• ٥ محاولات باسورد غلط بتقفل الحساب ١٠ دقايق.</div><div>• متشاركش بيانات الحساب؛ الدخول من جهاز تاني بيقفل الحساب.</div></div><div style="font-weight:900;margin-bottom:6px">دخول المشتركين</div><input id="pu" placeholder="اسم المستخدم" autocomplete="username" style="' + I + '"><div style="position:relative"><input id="pp" type="password" placeholder="كلمة السر" autocomplete="current-password" style="' + I + ';padding-left:44px"><button type="button" id="ppEye" onclick="premEye()" aria-label="إظهار كلمة السر" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#c9a24a;cursor:pointer;padding:4px;line-height:0"><svg id="ppEyeIc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="pmLeft" style="margin-top:8px;font-size:13px;color:#cbd5e1;min-height:18px"></div><div style="display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12.5px;color:#93a7c2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>الجلسة محفوظة على الجهاز طول مدة الاشتراك</span></div><button onclick="premLogin()" style="' + B + ';width:100%;margin-top:6px">دخول</button><div id="premMsg" style="margin-top:8px;font-size:13px"></div></div>' +
+    shell('<div style="' + C + '"><div style="background:#2a1f0a;border:1px solid #c9a24a66;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.75;color:#f3e6c8"><div style="font-weight:900;color:#e6c36a;margin-bottom:4px">قبل ما تدخل</div><div>• الحساب مربوط بجهاز واحد. لو غيّرت الموبايل أو مسحت بيانات المتصفح، كلّم الإدارة على <span dir="ltr" style="font-weight:800">01112303616</span> لفك الربط.</div><div>• ٥ محاولات باسورد غلط بتقفل الحساب ١٠ دقايق.</div><div>• متشاركش بيانات الحساب؛ الدخول من جهاز تاني بيقفل الحساب.</div></div><div style="font-weight:900;margin-bottom:6px">دخول المشتركين</div><input id="pu" placeholder="اسم المستخدم" autocomplete="username" style="' + I + '"><div style="position:relative"><input id="pp" type="password" placeholder="كلمة السر" autocomplete="current-password" style="' + I + ';padding-left:44px"><button type="button" id="ppEye" onclick="premEye()" aria-label="إظهار كلمة السر" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#c9a24a;cursor:pointer;padding:4px;line-height:0"><svg id="ppEyeIc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="pmLeft" style="margin-top:8px;font-size:13px;color:#cbd5e1;min-height:18px"></div><label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:#cbd5e1;cursor:pointer"><input type="checkbox" id="pmRemember" style="width:17px;height:17px;accent-color:#c9a24a">تذكرني على هذا الجهاز ٣٠ يوم</label><button onclick="premLogin()" style="' + B + ';width:100%;margin-top:6px">دخول</button><div id="premMsg" style="margin-top:8px;font-size:13px"></div></div>' +
       (SHOW_PLANS ? '<div style="' + C + '"><div style="font-weight:900;margin-bottom:6px">اشترك في الخدمات الذهبية</div><div id="plans" style="font-size:13px;color:#cbd5e1">...</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap"><span style="font-size:12px;color:#cbd5e1">حوّل على محفظة الإدارة:</span><b id="pmPayNum" style="direction:ltr;unicode-bidi:embed;font-size:17px;font-weight:900;color:#e6c36a;letter-spacing:1px">01112303616</b><button type="button" onclick="premCopyNum()" aria-label="نسخ الرقم" style="background:#c9a24a22;border:1px solid #c9a24a88;color:#e6c36a;border-radius:10px;padding:5px 9px;cursor:pointer;line-height:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></div><div id="pmCopyMsg" style="text-align:center;font-size:11.5px;color:#4ade80;font-weight:800;margin-top:4px;height:14px"></div><button onclick="premSub()" style="' + B2 + ';width:100%;margin-top:8px">اطلب اشتراك</button></div>' : '') +
       premSoon(true)); /* المالك ٣ ديسمبر ٥:٠٤م: خطة الأسعار تحت اليوزر والباسورد على طول، وبلوك «قريبا» والمميزات بعدها */
     setTimeout(premObs, 400); var __pmM = document.getElementById('premModal'); if (__pmM) __pmM.addEventListener('scroll', function () { premObs(); }, { passive: true }); /* كروت المميزات تظهر مع التمرير جوه المودال */
@@ -370,13 +372,15 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     e.style.color = n <= 2 ? '#fca5a5' : '#cbd5e1';
     e.textContent = 'فاضل لك ' + n + ' محاولات في الجلسة دي';
   }
+  function pmRememberOn() { var c = document.getElementById('pmRemember'); return !!(c && c.checked); }
   function pmPersist(t) {
     try {
       sessionStorage.setItem('prem_tok', t);
-      localStorage.setItem('prem_tok', t); localStorage.setItem('prem_remember_until', String(Date.now() + PM_REMEMBER_DAYS * 864e5));
+      if (pmRememberOn()) { localStorage.setItem('prem_tok', t); localStorage.setItem('prem_remember_until', String(Date.now() + PM_REMEMBER_DAYS * 864e5)); }
+      else { localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); }
     } catch (e) { }
   }
-  /* v502 (١٥ ديسمبر ٢٠٢٦): صفحة مفيهاش خانات #pu/#pp، فـ premLogin كانت بترمي
+  /* v502 (١٥ ديسمبر ٢٠٢٦): صفحة الستيدج مفيهاش خانات #pu/#pp، فـ premLogin كانت بترمي
      Cannot read properties of null وزراير الدخول ماتعملش حاجة. بنبني نافذة دخول لو مش موجودة. */
   function pmLoginForm() {
     var o = document.getElementById('pmLoginOv');
@@ -388,7 +392,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       + '<div style="font-weight:900;color:#f2e3ac;font-size:16px;margin-bottom:10px">دخول الخريطة المتقدمة</div>'
       + '<input id="pu" type="text" autocomplete="username" placeholder="اسم المستخدم" style="width:100%;padding:10px;border-radius:10px;border:1px solid #35507a;background:#0b1626;color:#fff;margin-bottom:8px">'
       + '<input id="pp" type="password" autocomplete="current-password" placeholder="كلمة السر" style="width:100%;padding:10px;border-radius:10px;border:1px solid #35507a;background:#0b1626;color:#fff;margin-bottom:10px">'
-      + '<div style="display:flex;gap:6px;align-items:center;color:#93a7c2;font-size:11.5px;margin-bottom:10px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>الجلسة محفوظة على الجهاز</span></div>'
+      + '<label style="display:flex;gap:6px;align-items:center;color:#cbd5e1;font-size:12px;margin-bottom:10px"><input id="pmRemember" type="checkbox"> تذكرني</label>'
       + '<div id="pmLoginMsg" style="color:#ffb27d;font-size:12px;min-height:16px;margin-bottom:6px"></div>'
       + '<button type="button" onclick="premLogin()" style="width:100%;padding:11px;border-radius:10px;background:#e6c36a;color:#0b1626;font-weight:900;margin-bottom:6px">دخول</button>'
       + '<button type="button" onclick="document.getElementById(\'pmLoginOv\').style.display=\'none\'" style="width:100%;padding:9px;border-radius:10px;background:#1e293b;color:#cbd5e1;font-weight:800">إلغاء</button>'
@@ -424,15 +428,11 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     var T = 'text-align:center;font-weight:900;font-size:16.5px;color:#fff';
     var S = 'text-align:center;font-size:12px;color:#cbd5e1;margin-top:4px';
     var CT = ';margin-top:58px;padding-top:52px;position:relative';
-    shell('<div class="pmDC pmHero pmCard" style="' + C + ';margin-top:60px;padding-top:14px;position:relative;animation-delay:.02s"><div class="pmAur"></div><div class="pmSheen"></div>' +
-      '<div id="pmHeroAva" style="width:88px;height:88px;border-radius:50%;margin:-64px auto 0;position:relative;z-index:2;border:2.5px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 24px -8px #000,0 0 20px #c9a24a30"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div>' +
-      '<div class="pmShimT" style="text-align:center;font-weight:900;font-size:19px;line-height:1.4;word-break:break-word;overflow-wrap:anywhere;margin-top:12px;padding:0 6px">أهلاً ' + esc(me.display_name) + '</div><div style="text-align:center;margin-top:6px"><span class="pmPlan">' + esc(me.plan || 'عضوية ذهبية') + '</span></div><div style="text-align:center;margin-top:10px;position:relative"><button type="button" id="pmChatBtn" onclick="try{pmChatOpen()}catch(e){}" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:999px;padding:9px 16px;font:900 13.5px Cairo,sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px #000"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#20180a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg> الدردشة <span id="pmChatBadge" style="display:none;background:#7a1f1f;color:#ffd9d9;border:1px solid #a33;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900">٠</span></button></div><div style="margin-top:14px;color:#cbd5e1;font-size:11.5px;text-align:center;position:relative">المتبقي من اشتراكك</div><div id="left"></div><div style="margin-top:9px;font-size:11.5px;color:#94a3b8;text-align:center;position:relative">تاريخ الانتهاء: ' + new Date(end).toLocaleString('ar-EG') + '</div><div style="text-align:center;position:relative"><button onclick="premLogout()" style="' + B2 + ';margin-top:10px">تسجيل خروج</button></div></div>' +
-      (window.pmProfileCard?window.pmProfileCard():'') +
+    shell('<div class="pmDC pmHero pmCard" style="' + C + CT + ';animation-delay:.02s"><div class="pmAur"></div><div class="pmSheen"></div><div style="' + MED + '"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div><div class="pmShimT" style="text-align:center;font-weight:900;font-size:19px">أهلاً ' + esc(me.display_name) + '</div><div style="text-align:center;margin-top:5px"><span class="pmPlan">' + esc(me.plan || 'عضوية ذهبية') + '</span></div><div style="margin-top:12px;color:#cbd5e1;font-size:11.5px;text-align:center;position:relative">المتبقي من اشتراكك</div><div id="left"></div><div style="margin-top:9px;font-size:11.5px;color:#94a3b8;text-align:center;position:relative">تاريخ الانتهاء: ' + new Date(end).toLocaleString('ar-EG') + '</div><div style="text-align:center;position:relative"><button onclick="premLogout()" style="' + B2 + ';margin-top:10px">تسجيل خروج</button></div></div>' +
       '<div class="pmDC pmCard" onclick="premHome()" style="' + C + CT + ';animation-delay:.12s;cursor:pointer"><div class="pmSheen"></div><div style="' + MED + '"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div><div style="' + T + '">أقسام الخدمات الذهبية</div><div style="' + S + '">الأراضي والإسكان — نماذج العقود — طلب المعاينة</div><div style="text-align:center;color:#4ade80;font-weight:800;font-size:13.5px;margin-top:8px;position:relative">◀ اضغط للدخول</div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.2s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5"/></svg></div><div style="' + T + '">نماذج العقود</div><div style="' + S + '">جاهزة للطباعة</div><div id="tpls" style="font-size:13px;margin-top:8px;position:relative">...</div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.28s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></div><div style="' + T + '">طلب استشارة أو معاينة</div><div style="' + S + '">ابعت طلبك والإدارة ترد عليك</div><div style="margin-top:8px;position:relative"><select id="rk" style="' + I + '"><option value="consultation">استشارة</option><option value="inspection">معاينة</option></select><textarea id="rm" rows="4" placeholder="اكتب تفاصيل طلبك" style="' + I + '"></textarea><input id="rph" placeholder="رقم موبايل للتواصل (اختياري)" style="' + I + '"><button onclick="premReq()" style="' + B + ';width:100%">إرسال للإدارة</button><div id="premMsg" style="margin-top:8px;font-size:13px"></div></div></div>' +
       '<div class="pmDC pmCard" style="' + C + CT + ';animation-delay:.36s"><div class="pmSheen"></div><div style="' + MED + '"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2-9h12l2 9v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg></div><div style="' + T + '">طلباتي ووارد الإدارة</div><div style="' + S + '">حالة طلباتك وردود الإدارة عليها</div><div id="mine" style="font-size:13px;margin-top:8px;position:relative">...</div></div>');
-    try{ if(window.pmProfileLoad) window.pmProfileLoad(); }catch(eP){}
     clearInterval(timer);
     function tick() { var s = Math.max(0, Math.floor((end - (Date.now() + offset)) / 1000)); var e = document.getElementById('left'); if (e) { var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; e.innerHTML = '<div class="pmTiles">' + [[d, 'يوم'], [h, 'ساعة'], [mi, 'دقيقة'], [se, 'ثانية']].map(function (p) { return '<div class="pmTile"><div class="pmTN">' + p[0] + '</div><div class="pmTL">' + p[1] + '</div></div>'; }).join('') + '</div>'; } if (s <= 0) out('انتهى اشتراكك'); }
     tick(); timer = setInterval(tick, 1000);
@@ -491,7 +491,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* v254 stage (قرار ٦ ديسمبر): فهرس الأرقام الكامل من شرائح الكاد citymap/c/*.json (nidx.json) —
        cl_all تحويل ناقص (١٠٬٨٣٢ رقم مش موجود فيه)، فالبحث بقى يقرا من الفهرس الكامل، والرسم يفضل على cl_all */
     /* فهرس الأرقام ملف ثابت في الريبو (مش من RPC الماب) — بيوصل مع الصفحة ويتكاش في المتصفح */
-    var pIdx = (function () { try { return fetch('citymap/nidx.json?v=511', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+    var pIdx = (function () { try { return fetch('citymap/nidx.json?v=505', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pAll = window.SPMapGet ? window.SPMapGet('cl_all.json').catch(function (e) {
       try { window.__mapDbg = window.__mapDbg || []; if (window.__mapDbg.length < 20) window.__mapDbg.push('cl_all: ' + String(e && (e.message || e)).slice(0, 40)); } catch (e2) { }
       setTimeout(function () { try { draw(); } catch (e3) { } }, 10000);
@@ -638,13 +638,11 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   window.pmCadZoneKey = function (zoneName) {
     var C = window.__pmCad; if (!C) return zoneName;
     if (C.z[zoneName]) return zoneName;
-    /* ٩ ديسمبر: السجلات المعلَّمة «سجل قديم غير مربوط» مش بتتطابق — عشان الكارت ما يوريش أرقام السجل القديم */
-    var _isOld = function (z) { return /سجل قديم غير مربوط/.test(z); };
     /* v501 (١٥ ديسمبر ٢٠٢٦): مطابقة بالاسم بالظبط بعد التطبيع بس. شيلنا مطابقة «الكلمات المميزة»
-       لأنها كانت بترجّع منطقة تانية: «منازل اجتماعي ٢» و«٣» و«أول» نفس الكلمات بعد ما الرقم بيتشال.
-       مفيش مطابقة → null، والبحث يقول «مفيش». */
+       لأنها كانت بترجّع منطقة تانية: «منازل اجتماعي ٢» و«٣» و«أول» نفس الكلمات بعد ما الرقم بيتشال
+       في فلتر الطول (w.length>2). مفيش مطابقة → null، والبحث يقول «مفيش». */
     var nk = window.pmNormZone(zoneName);
-    var byNorm = Object.keys(C.z).filter(function (z) { return !_isOld(z) && window.pmNormZone(z) === nk; })[0];
+    var byNorm = Object.keys(C.z).filter(function (z) { return window.pmNormZone(z) === nk; })[0];
     return byNorm || null;
   };
   /* v255 stage (قرار ٧ ديسمبر): مجاورة ٣٦ في cl_all مرسومة بمضلعات مجاورة ٢٨ (١٨٩ من ٢٢٢ متطابقة)
@@ -663,7 +661,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       var zs = C.n[String(num)] || [];
       var _pt = (C.pt && C.pt[key + '|' + String(num)]) || null, _free = false;
       /* v501 (١٥ ديسمبر ٢٠٢٦): ممنوع نقطة من منطقة تانية — الرقم لو مش في المنطقة بنقول «مفيش»
-         بدل ما نجيب أقرب رقم في المدينة ونرسمه. */
+         بدل ما نجيب أقرب رقم في المدينة ونرسمه (كان بيرسم من العائلي الأول على ١٫٧ كم). */
       if (!zs.length) return { inZone: false, zones: [], key: key, zoneInCad: zoneInCad, pt: null, free: _free };
       var toks = String(key || '').split(/[\s\-\u2013_()]+/).filter(function (w) { return w && w.length > 2; });
       function score(z) { var sc = 0; toks.forEach(function (w) { if (z.indexOf(w) >= 0) sc += 10; }); return sc - z.length / 100; }
@@ -719,7 +717,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     try { window.__pmKeepView = null; } catch (ePK) { }
     shell('<div id="mapWrap" style="margin-top:8px"><div style="' + C + '">...</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
-    var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; });
+    var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get_stage', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; });
     /* v442: أول رسم من هندسة المناطق (~١٠٣ كيلو مضغوط) بدل ما نستنى البلوب الكامل (٦٥١ كيلو).
        الهندسة كاملة الدقة — مفيش تبسيط — والبلوب الكامل بيستبدلها مع الحفاظ على الزوم. */
     var _fpDone = false, _fpTries = 0;
@@ -733,7 +731,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       } catch (e) { }
     }
     if (!PM_STAGE_D) {
-      rpcR('prem_zones_geom', { p_token: tok }, 20000, 1).then(function (G) {
+      rpcR('prem_zones_geom_stage', { p_token: tok }, 20000, 1).then(function (G) {
         if (PM_STAGE_D || _fpDone) return;
         if (!G || !G.zo || !G.zo.length) return;
         if (document.querySelector('#mapWrap canvas')) return;
@@ -763,7 +761,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         if (_fpDone && _fpTries < 4) {
           _fpTries++;
           _fpNote(true, 'البيانات الكاملة بتتأخر — بنحاول تاني… (' + _fpTries + ')');
-          setTimeout(function () { PM_STAGE_D = null; _pmD = rpcR('prem_map_get', { p_token: tok }, 30000, 2).then(function (D) { PM_STAGE_D = D; return D; }); _loadFull(); }, 15000);
+          setTimeout(function () { PM_STAGE_D = null; _pmD = rpcR('prem_map_get_stage', { p_token: tok }, 30000, 2).then(function (D) { PM_STAGE_D = D; return D; }); _loadFull(); }, 15000);
           return;
         }
         var host = document.getElementById('premBody');
@@ -814,7 +812,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     /* staging v72: تصحيح محلي CAD→قمر صناعي من نقاط ضبط على أسطح عمارات حقيقية (شريف/بندق/عثمان/138/41/50/36). IDW + تلاشي بعيد عن النقاط، الأماكن البعيدة بدون تصحيح */
     var SPCTL = [[26.436241, 31.665497, 10.16, -2.67], [26.436744, 31.665335, 8.02, -1.6], [26.441139, 31.668947, 7.75, -2.14], [26.426038, 31.66757, 9.63, -2.67], [26.421883, 31.672131, 7.49, -2.14], [26.422622, 31.675421, 5.88, -2.14], [26.383937, 31.679698, 8.83, -3.21]];
     function spCorr(lat, lon) { var K0 = 111320, cc = Math.cos(lat * Math.PI / 180); return [-2.37 / K0, 8.25 / (K0 * cc)]; } /* v73: إزاحة عامة واحدة (8.25 م شرق، 2.37 م جنوب) لكل الكاد، الدوران والمقياس مش مؤثرين */
-    function px(lat, lon) { var cr = spCorr(lat, lon); return [(lon + cr[1] - lon0) * kx, -(lat + cr[0] - lat0) * ky]; }
+    function px(lat, lon) { return [(lon - lon0) * kx, -(lat - lat0) * ky]; } /* v506: spCorr بتتضاف مرة واحدة بس في cad2lon/cad2lat — كانت بتتضاف تاني هنا فالماركر كان بيتزح 8.25م شرق */
     areas.forEach(function (a) { a.m = a.p.map(function (q) { return px(q[1], q[2]); }); var cx = 0, cy = 0; a.m.forEach(function (m) { cx += m[0]; cy += m[1]; }); a.cx = cx / a.m.length; a.cy = cy / a.m.length; });
     pts.forEach(function (q) { q.m = px(q.lat, q.lon); }); var bnd = (D.boundary && D.boundary.p) ? D.boundary.p.map(function (q) { return px(q[0], q[1]); }) : null;
     /* === staging v26: خريطة القمر الصناعي + خطوط الكاد + المناطق المسجلة مضيئة (طلب المالك ٣ ديسمبر ٤:٢١ص و٤:٢٥ص) === */
@@ -893,7 +891,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     function zlab(o) { return esc((o.zz.u ? '؟ ' : '') + o.zz.n); }
     var FLT2 = FLT || null;
     /* v253 stage: شريط «صور المنطقة» جوه شاشة المنطقة (مش غلاف على الكارت) */
-    function zoneGalleryBar(nm, f) {
+    function zoneGalleryBar(nm, f) { pmTr('zgb:start');
       try {
         var old = document.getElementById('zGalBar'); if (old) old.remove();
         var ph = ((window.__pmZP || {})[nm] || []).filter(Boolean); if (!ph.length || !f || !f.parentNode) return;
@@ -912,12 +910,12 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         f.parentNode.appendChild(bar);
       } catch (e) { }
     }
-    function setLock(nm) { var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; window.__pmLockZone = nm || null; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; /* v309: الترتيب العنوان ← الوصف ← الصور ← الخريطة */ try { var _dz = document.getElementById('mDesc'); if (!_dz) { _dz = document.createElement('div'); _dz.id = 'mDesc'; _dz.style.cssText = 'flex:1 1 100%;margin-top:2px'; f.parentNode.appendChild(_dz); } } catch (eD) { } zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); var _d0 = document.getElementById('mDesc'); if (_d0) _d0.remove(); } }
+    function setLock(nm) { pmTr('setLock '+nm); var s = document.getElementById('mA'), f = document.getElementById('mAFixed'), ch = document.getElementById('mAChg'); if (!s || !f) return; window.__pmLockZone = nm || null; if (nm) { s.style.display = 'none'; f.style.display = 'inline-flex'; f.textContent = nm; /* v309: الترتيب العنوان ← الوصف ← الصور ← الخريطة */ try { var _dz = document.getElementById('mDesc'); if (!_dz) { _dz = document.createElement('div'); _dz.id = 'mDesc'; _dz.style.cssText = 'flex:1 1 100%;margin-top:2px'; f.parentNode.appendChild(_dz); } } catch (eD) { } zoneGalleryBar(nm, f); } else { s.style.display = ''; f.style.display = 'none'; f.textContent = ''; var _gb = document.getElementById('zGalBar'); if (_gb) _gb.remove(); var _d0 = document.getElementById('mDesc'); if (_d0) _d0.remove(); } }
     window.premAreaChg = function () { }; window.premLockName = function (nm) { setLock(nm); }; window.premZoomPoly = function (P) { try { var bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; P.forEach(function (q) { var m = px(q[1], q[0]); bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8);/* v315: المناطق اللي مالهاش طبقة قطع (منازل اجتماعي ٢ و٣ وغيرها) — بنرسم حدود مضلعها فوق الخريطة عشان تبان */
 window.__pmZoomPoly = P;
 if (!draw.__pmZH) { draw.__pmZH = 1; window.__pmZoomHook = 1; var _d0 = draw; draw = function () { _d0.apply(null, arguments); try { var Q = window.__pmZoomPoly; if (Q && Q.length > 2 && !Q.__hidden) { ctx.beginPath(); Q.forEach(function (q, i) { var s2 = toS(px(q[1], q[0])); if (!i) ctx.moveTo(s2[0], s2[1]); else ctx.lineTo(s2[0], s2[1]); }); ctx.closePath(); ctx.fillStyle = '#e6c36a22'; ctx.fill(); ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 2.5; ctx.stroke(); } } catch (eQ) { } }; }
 draw(); } catch (e) { } };
-    function lockArea(nm) { setLock(nm); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
+    function lockArea(nm, _noFire) { pmTr('lockArea:start '+nm); setLock(nm); pmTr('lockArea:post-setLock'); var _ms = document.getElementById('mA'); if (!_ms) return; var _hit = [].slice.call(_ms.options).filter(function (o) { return o.textContent.replace(/^؟ /, '').trim() === String(nm).trim(); })[0]; if (!_hit) return; /* v236: العمارات/السكن الاجتماعي مش في قائمة الزونات (القايمة مفلترة ومرتبة) فالفهرس مش بيمثلها — الهيدر يفضل مقفول على زون العمارات */ if (_ms.value === _hit.value) return; _ms.value = _hit.value; if (_noFire) return; try { _ms.dispatchEvent(new Event('change')); } catch (e) { } }
     function clsOK(n) { if (/^حديقة - النخيل$/.test(n)) return false; return !FLT2 || pmLandClass(n) === FLT2 || (FLT2 === 'malls_open' && pmCatOf(n) === 'malls_open') || (FLT2 === 'services' && pmCatOf(n) === 'services') || (FLT2 === 'parks' && pmCatOf(n) === 'parks'); }
     var grp = {}, order = [], majs = [];
     areas.forEach(function (a, i) {
@@ -936,7 +934,7 @@ draw(); } catch (e) { } };
     var pmxOpts = PMX.length ? '<optgroup label="مناطق العمارات">' + PMX.map(function (nm, k) { return '<option value="x' + k + '">' + esc(nm) + '</option>'; }).join('') + '</optgroup>' : '';
     var DIVB = ';flex:0 0 44px;padding:8px 0;border-radius:10px;border:1px solid #c9a24a88;font-weight:900;font-size:14px;cursor:pointer';
     var divRow = '<div id="mDiv" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span style="font-size:12px;color:#cbd5e1;font-weight:800">التقسيم:</span>' + ['A', 'B', 'C', 'D'].map(function (k) { return '<button type="button" data-d="' + k + '" onclick="premDiv(\'' + k + '\')" style="background:linear-gradient(160deg,#16294a,#0f1d33);color:#e6c36a' + DIVB + '">' + k + '</button>'; }).join('') + '<button type="button" data-d="all" onclick="premDiv(\'all\')" style="background:linear-gradient(160deg,#16294a,#0f1d33);color:#e6c36a' + DIVB + ';flex:0 0 64px">الكل</button></div>';
-    document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="mA" style="' + I + ';flex:1 1 100%">' + opts + '</select><span id="mAFixed" style="display:none;' + I + ';flex:1 1 100%;align-items:center;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><input id="mN" autocomplete="off" placeholder="رقم القطعة / العمارة" inputmode="numeric" onfocus="setTimeout(function(){var w=document.getElementById(\'mapWrap\');if(w)w.scrollIntoView({block:\'start\'})},350)" style="' + I + ';flex:1 1 120px;min-width:0"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div>' + divRow + '<div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
+    document.getElementById('mapWrap').innerHTML = '<div style="' + C + ';padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="mA" style="' + I + ';flex:1 1 100%">' + opts + '</select><span id="mAFixed" style="display:none;' + I + ';flex:1 1 100%;align-items:center;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><input id="mN" autocomplete="off" placeholder="رقم القطعة / العمارة" inputmode="numeric" onfocus="pmFocusScroll()" style="' + I + ';flex:1 1 120px;min-width:0"><button onclick="premMapFind()" style="' + B + '">بحث</button><button onclick="premCover()" style="' + B2 + ';padding:8px 10px">تغطية</button></div>' + divRow + '<div id="mMsg" style="font-size:12px;color:#fca5a5"></div></div>' +
       '<div id="mWrap" style="position:relative;height:58vh;border-radius:16px;overflow:hidden;border:1px solid #c9a24a55;background:#0e1b2e"><canvas id="mC" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button onclick="premMapZ(1.5)" style="' + B2 + '">+</button><button onclick="premMapZ(1/1.5)" style="' + B2 + '">-</button><button onclick="premMapFit()" style="' + B2 + '">⤢</button></div></div>' +
       '<div style="' + C + ';font-size:12px;color:#cbd5e1;line-height:1.9"><span style="color:#4f8fe0">●</span> متميز &nbsp; <span style="color:#86efac">●</span> متوسط &nbsp; <span style="color:#d4a93c">●</span> فيلات &nbsp; <span style="color:#10b981">●</span> المستثمر الصغير &nbsp; <span style="color:#94a3b8">●</span> غير مصنفة بعد &nbsp; <span style="color:#f43f5e">┅</span> حدود المدينة (تقريبية)</div>' +
       '<div id="mInfo" style="' + C + ';font-size:13px;color:#cbd5e1">اضغط على أي قطعة لتفاصيلها، أو اختر المنطقة واكتب رقم القطعة.</div>' +
@@ -1085,12 +1083,7 @@ draw(); } catch (e) { } };
         var k, ch;
         if (v.s > 0.10) {
           ctx.save(); ctx.strokeStyle = 'rgba(24,52,104,0.95)'; ctx.lineWidth = Math.max(1.8, Math.min(4, v.s * 1.4)); ctx.lineJoin = 'round'; /* v446 (اختيار المالك ١١ ديسمبر): كحلي غامق بدل الأبيض الشفاف — كان بيدوب في الرمل — والسماكة تكبر مع الزوم */
-          /* v479 (بلاغ المالك ١٣ ديسمبر: «القسم الذهبي بيقف كله»): كان بيبدأ مسار جديد ويعمل stroke
-             لكل مضلع كاد على حدة — 71 ألف مضلع في الملفات، وكلهم ظاهرين على zoom الـfit، يعني 71 ألف
-             stroke في ردة رسم واحدة. دلوقتي كل المضلعات الظاهرة بتتجمع في مسار واحد وبتتحدد مرة واحدة. */
-          ctx.beginPath(); var _anyCad = false;
-          for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { if (pl.bb) { var bb = pl.bb, cs = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (var q = 0; q < 4; q++) { var pc = toS([(cad2lon(cs[q][0], cs[q][1]) - lon0) * kx, -(cad2lat(cs[q][0], cs[q][1]) - lat0) * ky]); if (pc[0] < mnx) mnx = pc[0]; if (pc[0] > mxx) mxx = pc[0]; if (pc[1] < mny) mny = pc[1]; if (pc[1] > mxy) mxy = pc[1]; } if (mxx < -30 || mxy < -30 || mnx > z[0] + 30 || mny > z[1] + 30) return; } var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) _anyCad = true; }); }
-          if (_anyCad) ctx.stroke();
+          for (k in cadChunks) { ch = cadChunks[k]; ch.f.forEach(function (pl) { if (pl.bb) { var bb = pl.bb, cs = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (var q = 0; q < 4; q++) { var pc = toS([(cad2lon(cs[q][0], cs[q][1]) - lon0) * kx, -(cad2lat(cs[q][0], cs[q][1]) - lat0) * ky]); if (pc[0] < mnx) mnx = pc[0]; if (pc[0] > mxx) mxx = pc[0]; if (pc[1] < mny) mny = pc[1]; if (pc[1] > mxy) mxy = pc[1]; } if (mxx < -30 || mxy < -30 || mnx > z[0] + 30 || mny > z[1] + 30) return; } ctx.beginPath(); var vis = false; for (var i = 0; i < pl.length; i += 2) { var p = toS([(cad2lon(pl[i], pl[i + 1]) - lon0) * kx, -(cad2lat(pl[i], pl[i + 1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); if (p[0] > -30 && p[1] > -30 && p[0] < z[0] + 30 && p[1] < z[1] + 30) vis = true; } if (vis) ctx.stroke(); }); }
           ctx.restore();
         }
         if (v.s > 0.5) {
@@ -1098,10 +1091,7 @@ draw(); } catch (e) { } };
           for (k in cadChunks) { ch = cadChunks[k]; ch.t.forEach(function (t) { if (typeof t.s !== 'string' || !/^\d{1,4}$/.test(t.s)) return; if (window.__pmTarget && String(t.s) !== String(window.__pmTarget.num)) return; var p = toS([(cad2lat(t.x, t.y) - lon0) * kx, -(cad2lon(t.x, t.y) - lat0) * ky]); if (p[0] < 0 || p[1] < 0 || p[0] > z[0] || p[1] > z[1]) return; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.85)'; ctx.strokeText(t.s, p[0], p[1]); ctx.fillStyle = '#fff'; ctx.fillText(t.s, p[0], p[1]); }); }
         }
         ctx.save();
-        /* v478 (بلاغ المالك ١٣ ديسمبر: «القسم الذهبي بيقف كله»): كان بيدور على كل مضلع في litAll
-           ويرسمه بـbeginPath/fill/stroke لوحده — 45 ألف مضلع في كل ردة رسم، فالصفحة بتتجمّد.
-           دلوقتي: قصل بالمحيط المرئي + مسار واحد بيتجمع كله وبيتعبّى ويتحدد مرة واحدة. */
-        if (litAll) { ctx.beginPath(); var _anyLit = false; for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1], _sp = [], _mnx = 1e9, _mny = 1e9, _mxx = -1e9, _mxy = -1e9, i, p; for (i = 0; i < pl.length; i++) { p = toS([(cad2lon(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lat(pl[i][0], pl[i][1]) - lat0) * ky]); _sp.push(p); if (p[0] < _mnx) _mnx = p[0]; if (p[0] > _mxx) _mxx = p[0]; if (p[1] < _mny) _mny = p[1]; if (p[1] > _mxy) _mxy = p[1]; } if (_mxx < -30 || _mxy < -30 || _mnx > z[0] + 30 || _mny > z[1] + 30) return; for (i = 0; i < _sp.length; i++) { if (i === 0) ctx.moveTo(_sp[i][0], _sp[i][1]); else ctx.lineTo(_sp[i][0], _sp[i][1]); } ctx.closePath(); _anyLit = true; }); } if (_anyLit) { ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } } }
+        if (litAll) for (var nm in litAll) { if (!divOK(nm)) continue; litAll[nm].forEach(function (rec) { var pl = rec[1]; ctx.beginPath(); for (var i = 0; i < pl.length; i++) { var p = toS([(cad2lon(pl[i][0], pl[i][1]) - lon0) * kx, -(cad2lat(pl[i][0], pl[i][1]) - lat0) * ky]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = 'rgba(230,195,106,0.30)'; ctx.fill(); if (v.s > 0.10) { ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = Math.max(0.8, v.s * 0.7); ctx.stroke(); } }); }
         ctx.restore();
       })();
       if (plotMode) { var hasZ = false; ZZ.forEach(function (zz) { if (zz.n === spotZ) hasZ = true; }); if (!hasZ && !((D && D.fp) && D.fp[spotZ])) { var _sa = areas.find(function (a) { return a.name === spotZ; }); if (_sa) { var hp = pmHull(_sa.m); ctx.save(); ctx.beginPath(); hp.forEach(function (m, i) { var pp = toS(m); if (i) ctx.lineTo(pp[0], pp[1]); else ctx.moveTo(pp[0], pp[1]); }); ctx.closePath(); ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 16; ctx.fillStyle = 'rgba(230,195,106,0.10)'; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); } } }
@@ -1136,14 +1126,12 @@ draw(); } catch (e) { } };
       } catch (e) { return 0; }
     }
 
-    function info(it) {
-      /* v488: أي كارت قطعة بيتعرض = البحث نجح — نمسح رسالة «مفيش قطعة» القديمة (كانت بتفضل تحت الكارت) */
-      try { var _mC = document.getElementById('mMsg'); if (_mC) _mC.textContent = ''; } catch (eMC) { }
-      clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; window.__pmSpotZ = spotZ; lockArea(it.area); var la = it.lat, lo = it.lon;
+    function info(it) { pmTr('info:start');
+      clearTimeout(fitT); window.__premAreas = areas; window.__premSel = it; sel = it; spotZ = it.area; window.__pmSpotZ = spotZ; pmTr('info:pre-lock'); lockArea(it.area, 1); pmTr('info:post-lock'); var la = it.lat, lo = it.lon;
       var _u = pmBldg(it.area, pmLandClass(it.area)) ? 'العمارة' : 'القطعة';
       /* v397: أي مبنى له بصمة في fp بيتعامل كعمارة، مش حسب تصنيف المنطقة */
       var _isB = pmBldg(it.area, pmLandClass(it.area)) || !!(D && D.fp && D.fp[it.area] && pmFootArea(it.area, it.num) > 0);
-      document.getElementById('mInfo').innerHTML = '<div style="font-weight:900;color:#e6c36a">' + (/^ابني بيتك مرحلة أولى - /.test(it.area) ? esc(it.area.replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + (it.num ? ' - ' + esc(it.num) : '') : esc((window.PM_NAME && window.PM_NAME[it.area]) || it.area) + (it.num ? (pmBldg(it.area, pmLandClass(it.area)) ? ' - عمارة ' : ' - قطعة ') + esc(it.num) : '')) + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: <span id="mAreaInf">' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : (_isB ? (function () { var _fa = pmFootArea(it.area, it.num); return _fa ? 'مساحة الأرض من الكاد: <span id="mAreaInf">' + Number(_fa).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : 'المساحة: غير مسجّلة'; })() : 'المساحة: غير مسجّلة')) + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل ' + _u + ' على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع ' + _u + '" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + (it.x && window.__premXF ? '<div id="mSatBox" style="margin:8px 0"></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? premSpecHtml(it.sp, it.area, it.num) : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div>' + (SHOW_NAV ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/place/' + la + ',' + lo + '/@' + la + ',' + lo + ',19z/data=!3m1!1e3" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a>' : '') + '<div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع ' + _u + ' على الطبيعة.</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>'; if (it.area !== 'منطقة النخيل' && it.x) { window.__premSel = it; if (!window.__premMode) window.__premMode = 'map'; premShape(it); } draw(); if (window.premSat) window.premSat(it);
+      pmTr('info:pre-html'); var _hInfo = '<div style="font-weight:900;color:#e6c36a">' + (/^ابني بيتك مرحلة أولى - /.test(it.area) ? esc(it.area.replace(/^ابني بيتك مرحلة أولى - /, 'ابني بيتك المرحلة الأولى ')) + (it.num ? ' - ' + esc(it.num) : '') : esc((window.PM_NAME && window.PM_NAME[it.area]) || it.area) + (it.num ? (pmBldg(it.area, pmLandClass(it.area)) ? ' - عمارة ' : ' - قطعة ') + esc(it.num) : '')) + '</div>' + '<div style="font-size:13px;font-weight:900;color:#fff;margin:2px 0">' + (it.ar ? 'المساحة: <span id="mAreaInf">' + Number(it.ar).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : (_isB ? (function () { var _fa = pmFootArea(it.area, it.num); return _fa ? 'مساحة الأرض من الكاد: <span id="mAreaInf">' + Number(_fa).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '</span> م²' : 'المساحة: غير مسجّلة'; })() : 'المساحة: غير مسجّلة')) + '</div>' + (it.area !== 'منطقة النخيل' && it.x ? '<div style="display:flex;gap:6px;margin-top:6px"><button id="mvPlan" onclick="premPlotMode(\'plan\')" style="' + B2 + ';flex:1;padding:7px 8px">رسم المخطط</button><button id="mvMap" onclick="premPlotMode(\'map\')" style="' + B2 + ';flex:1;padding:7px 8px">شكل ' + _u + ' على الخريطة</button></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? '<canvas id="mPlot" width="780" height="585" onclick="plotBig()" style="width:100%;border-radius:10px;margin:6px 0;display:block;background:#f1ede4"></canvas>' : '') + (it.area === 'منطقة النخيل' && it.num ? '<img src="plots/nakheel/' + encodeURIComponent(it.num) + '.jpg" alt="موقع ' + _u + '" loading="lazy" onclick="window.open(this.src)" style="width:100%;border-radius:10px;margin:6px 0;display:block">' : '') + (it.x && window.__premXF ? '<div id="mSatBox" style="margin:8px 0"></div>' : '') + (it.area !== 'منطقة النخيل' && it.x ? premSpecHtml(it.sp, it.area, it.num) : '') + '<div style="font-size:12px;color:#94a3b8">' + esc(it.sec || '') + '</div>' + (SHOW_NAV ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/place/' + la + ',' + lo + '/@' + la + ',' + lo + ',19z/data=!3m1!1e3" style="' + B + ';display:block;text-align:center;text-decoration:none;margin-top:6px">فتح في خرائط جوجل</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo + '" style="' + B2 + ';display:block;text-align:center;text-decoration:none;margin-top:6px">ابدأ الملاحة</a>' : '') + '<div style="font-size:11px;color:#94a3b8;margin-top:6px">الموقع تقريبي (حوالي متر إلى مترين). راجع ' + _u + ' على الطبيعة.</div><button onclick="premSpotOff()" style="' + B2 + ';width:100%;margin-top:6px;padding:6px 8px">رجوع للخريطة كاملة</button>'; if (it.area !== 'منطقة النخيل' && it.x) { window.__premSel = it; if (!window.__premMode) window.__premMode = 'map'; premShape(it); }  pmTr('info:html-built'); document.getElementById('mInfo').innerHTML = _hInfo; pmTr('info:html-written'); draw(); pmTr('info:drawn'); if (window.premSat) window.premSat(it); pmTr('info:sat-done');
     }
     function nearest(sx, sy) { var best = null, bd = 22; areas.forEach(function (a) { a.m.forEach(function (m, i) { var p = toS(m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: a.name, sec: a.sub, num: a.p[i][0], lat: a.p[i][1], lon: a.p[i][2], ar: a.p[i][3], x: a.p[i][4], y: a.p[i][5], sp: a.p[i][6], m: m }; } }); }); pts.forEach(function (q) { var p = toS(q.m), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = { area: q.name, sec: q.sec, lat: q.lat, lon: q.lon, m: q.m }; } }); return best; }
     function zoneTap(sx, sy) { var z = size(), mx = (sx - z[0] / 2) / v.s + v.x, my = (sy - z[1] / 2) / v.s + v.y, hit = null; ZZ.forEach(function (zz) { var ins = false, P = zz.m; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > my) !== (P[j][1] > my) && mx < (P[j][0] - P[i][0]) * (my - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; } if (ins && (!hit || (zz.a || 1e12) < (hit.a || 1e12))) hit = zz; }); if (!hit) return; showZone(hit); }
@@ -1381,7 +1369,7 @@ draw(); } catch (e) { } };
       } catch (e) { }
       return null;
     }
-    window.premFindInZone = function (zn, num) {
+    window.premFindInZone = function (zn, num) { pmTr('fz:start '+zn+' '+num);
       var fx = document.getElementById('mAFixed'), n = document.getElementById('mN');
       if (!fx || !n) {
         /* v330: الشاشة دي مش شاشة الخريطة — بنفتحها الأول وبعدها نكمّل البحث بالرقم */
@@ -1396,10 +1384,6 @@ draw(); } catch (e) { } };
         return;
       }
       window.__pmFizT = 0;
-      /* v488: رسالة البحث القديمة بتتمسح في أول أي بحث جديد، والرقم الفاضي مش بيدوّر ومش بيطبع «مفيش قطعة رقم» */
-      try { var _mZ = document.getElementById('mMsg'); if (_mZ) _mZ.textContent = ''; } catch (eMZ) { }
-      var _numZ = String(num == null ? '' : num).trim();
-      if (!_numZ) return;
       fx.style.display = ''; fx.textContent = zn; n.value = String(num);
       /* v354: مساحة القطعة وواجهتها من سجل المنطقة، والمكان من مركز مضلع القطعة نفسها */
       var _meta = (function () { try {
@@ -1412,20 +1396,20 @@ draw(); } catch (e) { } };
         var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(zn) : zn);
         var P = (CD && CD.poly && (CD.poly[key] || CD.poly[zn])) || null;
         if (P) { var e = P.filter(function (x) { return String(x[0]) === String(num); })[0]; if (e && e[1] && e[1].length > 3) { var poly = e[1], sx = 0, sy = 0, k; for (k = 0; k < poly.length - 1; k++) { sx += poly[k][0]; sy += poly[k][1]; } var cx = sx / (poly.length - 1), cy = sy / (poly.length - 1); return { ar: '', sp: '', lat: cad2lat(cx, cy), lon: cad2lon(cx, cy), px: cx, py: cy }; } }
-      } catch (e) { } return { ar: '', sp: '', lat: null, lon: null, px: null, py: null }; })();
+      } catch (e) { } return { ar: '', sp: '', lat: null, lon: null, px: null, py: null }; })(); pmTr('fz:meta');
       /* v329: الرقم بيتدور الأول في نقاط طبقة المباني (بندق/شريف/شرطة) — دي مش في فهرس الكاد */
-      var _bps = [];
+      var _bps = []; pmTr('fz:pre-bps');
       (window.pmBldgAliasList ? window.pmBldgAliasList(zn) : [zn]).forEach(function (k) { var a = (window.pmBldgPts || {})[k]; if (a && a.length) _bps = _bps.concat(a); });
       var _bp = _bps.length ? _bps : null;
       if (_bp) {
         var _m = _bp.filter(function (q) { return String(q[0]) === String(num); })[0];
         var _la = _m ? +_m[1] : NaN, _lo = _m ? +_m[2] : NaN;
         if (isFinite(_la) && isFinite(_lo)) {
-          try { var _pv = px(_la, _lo); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw(); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); } catch (e) { }
+          try { var _pv = px(_la, _lo); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la; v.lon = _lo; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; pmTr('fz:pre-draw'); draw(); pmTr('fz:post-draw'); info({ area: zn, sec: '', num: String(num), lat: _la, lon: _lo, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp }); } catch (e) { }
           return;
         }
       }
-      /* v333: أرقام المناطق اللي جاية من soc-areas (كاد) — نطير عليها مباشرة */
+      /* v333: pmTr('fz:pre-cadz');  أرقام المناطق اللي جاية من soc-areas (كاد) — نطير عليها مباشرة */
       try {
         var CD = window.__pmCad, key = (window.pmCadZoneKey ? window.pmCadZoneKey(zn) : zn);
         var arr = (CD && CD.z && (CD.z[key] || CD.z[zn])) || null;
@@ -1434,7 +1418,7 @@ draw(); } catch (e) { } };
           if (_h && _h[1] != null && isFinite(+_h[1]) && isFinite(+_h[2])) {
             var _la2 = (_meta.lat != null ? _meta.lat : cad2lat(_h[1], _h[2])), _lo2 = (_meta.lon != null ? _meta.lon : cad2lon(_h[1], _h[2]));
             window.__pmNoGeom = '';
-            var _pv = px(_la2, _lo2); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
+            var _pv = px(_la2, _lo2); pmTr('fz:cadz-hit'); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la2; v.lon = _lo2; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; pmTr('fz:pre-draw'); draw(); pmTr('fz:post-draw');
             info({ area: zn, sec: '', num: String(num), lat: _la2, lon: _lo2, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp });
             return;
           }
@@ -1448,7 +1432,7 @@ draw(); } catch (e) { } };
           if (_p && isFinite(_p[0]) && isFinite(_p[1])) {
             var _la3 = cad2lat(_p[0], _p[1]), _lo3 = cad2lon(_p[0], _p[1]);
             window.__pmNoGeom = '';
-            var _pv = px(_la3, _lo3); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; draw();
+            var _pv = px(_la3, _lo3); v.x = _pv[0]; v.y = _pv[1]; v.lat = _la3; v.lon = _lo3; v.s = Math.max(v.s || 1, 4); window.__pmTarget = { lat: v.lat, lon: v.lon, area: zn, num: num }; pmTr('fz:pre-draw'); draw(); pmTr('fz:post-draw');
             info({ area: zn, sec: '', num: String(num), lat: _la3, lon: _lo3, ar: _meta.ar, x: (_meta.px != null ? _meta.px : 0), y: (_meta.py != null ? _meta.py : 0), sp: _meta.sp });
             return;
           }
@@ -1458,8 +1442,7 @@ draw(); } catch (e) { } };
          وpremMapFind بينادي premFindInZone — فأي رقم مش في فهرس الكاد كان بيعمل لوب لا نهائي
          ويجمّد الصفحة كلها. دلوقتي بنقفل على منطقة القطعة نفسها وبنقول «مفيش» بدل اللوب. */
       try {
-        /* إصلاح ١٣ ديسمبر (بلاغ المالك): pmAreaByName مش معرّفة على window فالحته دي كانت بترجع null دايمًا، وأي رقم موجود في الداتا ومش في فهرس الكاد كان بيطلع «مفيش قطعة». دلوقتي بناخد القطعة من __premAreasAll (سجل المناطق نفسه) الأول. */
-        var _A3 = ((window.__premAreasAll || []).filter(function (x) { return x.name === zn; })[0]) || ((typeof pmAreaByName === 'function') ? pmAreaByName(zn) : null);
+        var _A3 = (typeof pmAreaByName === 'function') ? pmAreaByName(zn) : null;
         if (_A3 && _A3.p) {
           var _q3 = _A3.p.filter(function (x) { return String(x[0]) === String(num); })[0];
           if (_q3 && isFinite(+_q3[1]) && isFinite(+_q3[2])) {
@@ -1475,7 +1458,7 @@ draw(); } catch (e) { } };
       try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e5) { }
       try { var _eM = document.getElementById('mMsg'); if (_eM) _eM.textContent = 'مفيش قطعة رقم ' + num + ' في ' + zn; } catch (e6) { }
     };
-    window.premMapFind = function () { var _fx0 = document.getElementById('mAFixed'); if (_fx0 && _fx0.style.display !== 'none' && String(_fx0.textContent || '').trim() && String((document.getElementById('mN') || {}).value || '').trim() && !window.__pmFizBusy) { window.__pmFizBusy = 1; try { return window.premFindInZone(String(_fx0.textContent).trim(), document.getElementById('mN').value); } finally { window.__pmFizBusy = 0; } } var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
+    window.premMapFind = function () { pmTr('mf:start'); var _fx0 = document.getElementById('mAFixed'); if (_fx0 && _fx0.style.display !== 'none' && String(_fx0.textContent || '').trim() && !window.__pmFizBusy) { window.__pmFizBusy = 1; try { return window.premFindInZone(String(_fx0.textContent).trim(), document.getElementById('mN').value); } finally { window.__pmFizBusy = 0; } } var mv = document.getElementById('mA').value; if (mv.charAt(0) === 'x') { var _xz = PMX[+mv.slice(1)]; if (_xz) { return window.premFindInZone(_xz, document.getElementById('mN').value); } } if (mv.charAt(0) === 'z') { var zo = ZL[+mv.slice(1)].zz, bx0 = 1e12, bx1 = -1e12, by0 = 1e12, by1 = -1e12; zo.m.forEach(function (m) { bx0 = Math.min(bx0, m[0]); bx1 = Math.max(bx1, m[0]); by0 = Math.min(by0, m[1]); by1 = Math.max(by1, m[1]); }); var zc = size(); v.x = (bx0 + bx1) / 2; v.y = (by0 + by1) / 2; v.s = Math.min(zc[0] / (bx1 - bx0 + 60), zc[1] / (by1 - by0 + 60), 8); document.getElementById('mMsg').textContent = ''; showZone(zo); return; } var _lkEl = document.getElementById('mAFixed'), _lkn = (_lkEl && _lkEl.style.display !== 'none') ? String(_lkEl.textContent || '').trim() : '';
       /* v371: البحث في مناطق العمارات (ابني بيتك، عثمان، 138...) — القائمة المنسدلة فيها المجاورات بس،
          فبناخد المنطقة من قايمة المناطق الكاملة بدل ما نقع على أول اختيار في القائمة */
       var a = _lkn ? (AREAS_RAW.filter(function (x) { return x.name === _lkn; })[0] || areas.filter(function (x) { return x.name === _lkn; })[0] || (typeof pmAreaByName === 'function' ? pmAreaByName(_lkn) : null)) : areas[+document.getElementById('mA').value];
@@ -1497,7 +1480,7 @@ draw(); } catch (e) { } };
       if (!a.m) a.m = a.p.map(function (q) { return px(q[1], q[2]); });
       window.__pmNoGeom = '';
       var n = document.getElementById('mN').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), e = document.getElementById('mMsg'); e.textContent = ''; if (!n) { showZone({ n: a.name, m: pmHull(a.m) }); return; } var i = a.p.findIndex(function (q) { return String(q[0]) === n; }); if (i < 0) { /* قاعدة المالك ٩ ديسمبر: البحث مقفول على المنطقة — ممنوع نسمّي منطقة تانية أو نحرّك الخريطة */
-        var _miss = function () { try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e1) { } e.textContent = 'مفيش قطعة رقم ' + n + ' في ' + a.name; };
+        var _miss = function () { try { if (window.pmClearPlotCard) window.pmClearPlotCard(); } catch (e1) { } e.textContent = n ? ('مفيش قطعة رقم ' + n + ' في ' + a.name) : ''; };
         if (!window.pmCadFind || (window.pmCadBadGeom && window.pmCadBadGeom(a.name))) { _miss(); return; }
         window.pmCadFind(n, a.name).then(function (r) {
           var pt = (r && r.inZone && r.pt) ? { lat: cad2lat(r.pt[0], r.pt[1]), lon: cad2lon(r.pt[0], r.pt[1]) } : (window.pmCadPoint ? window.pmCadPoint(a.name, n) : null);
@@ -1572,7 +1555,7 @@ draw(); } catch (e) { } };
       cs.forEach(function (d) { (d.f || []).forEach(function (r) { var x = 0, y = 0, p = [], i; for (i = 1; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.push([x / 10, y / 10]); } var n = p.length; if (n < 4 || Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) > 1.5) return; var a = parea(p); if (a < 40 || a > 20000) return; var cx = 0, cy = 0; p.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= n; cy /= n; if (Math.abs(cx - it.x) > 120 || Math.abs(cy - it.y) > 120) return; var o = { p: p.map(function (q) { return c2ll(q[0], q[1]); }), a: a }; polys.push(o); if (a < selA && inside(it.x, it.y, p)) { sel = o; selA = a; } }); }); /* v244: مفيش رسم لشكل مش بتاع القطعة — لو مساحة المضلع اللي فيه مركز القطعة مش مطابقة لمساحة القطعة في الكاد (±25% أو 25 م²) يبقى مفيش حدود نرسمها */ if (sel && it.ar && Math.abs(sel.a - it.ar) > Math.max(25, 0.25 * it.ar)) sel = null;
       var cl = [it.lon, it.lat]; if (sel) { cl = [0, 0]; sel.p.forEach(function (q) { cl[0] += q[0]; cl[1] += q[1]; }); cl[0] /= sel.p.length; cl[1] /= sel.p.length; }
       var sz = 30; if (sel) { var b = [1e9, 1e9, -1e9, -1e9]; sel.p.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); sz = Math.max((b[2] - b[0]) * K * c0, (b[3] - b[1]) * K); }
-      var zEnd = Math.max(15, Math.min(19.6, Math.log(156543.03 * c0 * 0.4 * Math.min(W, H) / Math.max(sz, 12)) / Math.LN2)), zStart = Math.max(14, zEnd - 3), t0 = 0, DUR = 1800, LIFE = 30000, P = sel ? sel.p : [], ST = { lon: cl[0], lat: cl[1], z: zStart, user: false };
+      var zEnd = Math.max(15, Math.min(19.6, Math.log(156543.03 * c0 * 0.4 * Math.min(W, H) / Math.max(sz, 12)) / Math.LN2)), zStart = Math.max(14, zEnd - 3), t0 = 0, DUR = 1800, LIFE = 0, P = sel ? sel.p : [], ST = { lon: cl[0], lat: cl[1], z: zStart, user: false };
       function draw(ts, fromRaf) {
         if (fromRaf) cv.__raf = 0; if (tok !== window.__premSatTok || !document.body.contains(cv)) return; if (ts == null) ts = performance.now();
         var e = t0 ? ts - t0 : 0, k = Math.min(1, e / DUR), ez = 1 - Math.pow(1 - k, 3), z; if (ST.user) z = ST.z; else { z = zStart + (zEnd - zStart) * ez; ST.z = z; }
@@ -1599,7 +1582,7 @@ draw(); } catch (e) { } };
       cv.onpointerup = cv.onpointercancel = function (e) { delete ptrs[e.pointerId]; pin = 0; var ks2 = Object.keys(ptrs); dr = ks2.length ? ptrs[ks2[0]].slice() : null; };
       cv.onwheel = function (e) { e.preventDefault(); setZ(ST.z + (e.deltaY < 0 ? 0.5 : -0.5)); };
       var bz = box.querySelector('#mSatZ'), bo = box.querySelector('#mSatO'), bc = box.querySelector('#mSatR'); if (bz) bz.onclick = function () { setZ(ST.z + 0.75); }; if (bo) bo.onclick = function () { setZ(ST.z - 0.75); }; if (bc) bc.onclick = function () { ST.user = true; ST.lon = cl[0]; ST.lat = cl[1]; ST.z = zEnd; draw(); };
-      requestAnimationFrame(function (ts) { t0 = ts; draw(ts, 1); });
+      requestAnimationFrame(function (ts) { t0 = ts - 6000; draw(ts, 1); }); /* v486: فريم واحد نهائي، مفيش لوب */
     }).catch(function () { var n = document.getElementById('mSatN'); if (n) n.textContent = 'تعذر تحميل الصورة الجوية'; });
   };
 
@@ -1788,10 +1771,10 @@ draw(); } catch (e) { } };
             var P = sel.p.map(function (q) { return [X(q[0]), Y(q[1])]; }), cum = [0], k2; P.push(P[0]); for (k2 = 1; k2 < P.length; k2++) cum.push(cum[k2 - 1] + Math.hypot(P[k2][0] - P[k2 - 1][0], P[k2][1] - P[k2 - 1][1]));
             var tot = cum[cum.length - 1] || 1, t0 = 0, T1 = 1700, T2 = 3600, bbx = [1e12, 1e12, -1e12, -1e12]; P.forEach(function (q) { bbx = [Math.min(bbx[0], q[0]), Math.min(bbx[1], q[1]), Math.max(bbx[2], q[0]), Math.max(bbx[3], q[1])]; }); var pcx2 = (bbx[0] + bbx[2]) / 2, pcy2 = (bbx[1] + bbx[3]) / 2, rr0 = Math.max(14, Math.hypot(bbx[2] - bbx[0], bbx[3] - bbx[1]) / 2); premCard(it, false);
             function pt(d) { d = ((d % tot) + tot) % tot; var i2 = 1; while (i2 < cum.length - 1 && cum[i2] < d) i2++; var r = (d - cum[i2 - 1]) / ((cum[i2] - cum[i2 - 1]) || 1); return [P[i2 - 1][0] + (P[i2][0] - P[i2 - 1][0]) * r, P[i2 - 1][1] + (P[i2][1] - P[i2 - 1][1]) * r]; }
-            function frame(ts) {
+            function frame(ts) { try { window.__pmFC = (window.__pmFC || 0) + 1; if (window.__pmFC % 120 === 0) pmTr('frames ' + window.__pmFC); } catch (eF) { }
               if (!document.body.contains(cv)) return; if (!t0) t0 = ts; var e = ts - t0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0);
-              if (e < T1) { var h = e / T1, head = h * tot, tail = 0.35 * tot, seg = 8, i3; ctx.lineCap = 'round'; ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 8; for (i3 = 0; i3 < seg; i3++) { var a0 = head - tail * (i3 + 1) / seg, a1 = head - tail * i3 / seg; if (a0 < 0 && h < 1) a0 = Math.max(a0, 0); if (a1 < 0) continue; ctx.strokeStyle = 'rgba(255,236,170,' + (0.95 - i3 * 0.11) + ')'; ctx.lineWidth = 4; ctx.beginPath(); var p0 = pt(a0); ctx.moveTo(p0[0], p0[1]); for (var m2 = 0; m2 <= 3; m2++) { var q2 = pt(a0 + (a1 - a0) * m2 / 3); ctx.lineTo(q2[0], q2[1]); } ctx.stroke(); } ctx.shadowBlur = 0; cv.__anim = requestAnimationFrame(frame); }
-              else { var a = Math.min(1, (e - T1) / T2); if (a < 1) { var tt = e - T1, r2, ph, i5; ctx.save(); ctx.beginPath(); P.forEach(function (q, i6) { if (i6) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(255,214,102,' + (0.16 + 0.22 * Math.abs(Math.sin(tt / 380))) + ')'; ctx.fill(); ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 10 + 12 * Math.abs(Math.sin(tt / 380)); ctx.strokeStyle = 'rgba(255,236,170,.95)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); for (r2 = 0; r2 < 3; r2++) { ph = ((tt / 1100) - r2 * 0.34); if (ph < 0) continue; ph = ph % 1; ctx.strokeStyle = 'rgba(255,211,106,' + (0.75 * (1 - ph)) + ')'; ctx.lineWidth = 3 * (1 - ph) + 1; ctx.beginPath(); ctx.arc(pcx2, pcy2, rr0 * (0.5 + 2.2 * ph), 0, 7); ctx.stroke(); } cv.__anim = requestAnimationFrame(frame); } else cv.__anim = 0; }
+              if (e < T1) { var h = e / T1, head = h * tot, tail = 0.35 * tot, seg = 8, i3; ctx.lineCap = 'round'; ctx.shadowColor = '#e6c36a'; ctx.shadowBlur = 0; for (i3 = 0; i3 < seg; i3++) { var a0 = head - tail * (i3 + 1) / seg, a1 = head - tail * i3 / seg; if (a0 < 0 && h < 1) a0 = Math.max(a0, 0); if (a1 < 0) continue; ctx.strokeStyle = 'rgba(255,236,170,' + (0.95 - i3 * 0.11) + ')'; ctx.lineWidth = 4; ctx.beginPath(); var p0 = pt(a0); ctx.moveTo(p0[0], p0[1]); for (var m2 = 0; m2 <= 3; m2++) { var q2 = pt(a0 + (a1 - a0) * m2 / 3); ctx.lineTo(q2[0], q2[1]); } ctx.stroke(); } ctx.shadowBlur = 0; cv.__anim = requestAnimationFrame(frame); }
+              else { var a = Math.min(1, (e - T1) / T2); if (a < 1) { var tt = e - T1, r2, ph, i5; ctx.save(); ctx.beginPath(); P.forEach(function (q, i6) { if (i6) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fillStyle = 'rgba(255,214,102,' + (0.16 + 0.22 * Math.abs(Math.sin(tt / 380))) + ')'; ctx.fill(); ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,236,170,.95)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); for (r2 = 0; r2 < 3; r2++) { ph = ((tt / 1100) - r2 * 0.34); if (ph < 0) continue; ph = ph % 1; ctx.strokeStyle = 'rgba(255,211,106,' + (0.75 * (1 - ph)) + ')'; ctx.lineWidth = 3 * (1 - ph) + 1; ctx.beginPath(); ctx.arc(pcx2, pcy2, rr0 * (0.5 + 2.2 * ph), 0, 7); ctx.stroke(); } cv.__anim = requestAnimationFrame(frame); } else cv.__anim = 0; }
             }
             cv.__anim = requestAnimationFrame(frame);
           }
@@ -1807,7 +1790,7 @@ draw(); } catch (e) { } };
   window.__premRedraw = function () { var c = document.getElementById('mPlot'), it = window.__premSel; if (c && it) plotDraw(it, c); };
   window.premBar = function () { var wrap = document.getElementById('mWrap'); if (!wrap || document.getElementById('mBar')) return; var bar = document.createElement('div'); bar.id = 'mBar'; bar.style.cssText = 'display:none;flex-wrap:wrap;gap:6px;margin:0 0 8px 0;justify-content:flex-start'; bar.innerHTML = '<button type="button" onclick="premOv(1,\'map\')" style="' + B2 + ';padding:6px 10px">على الخريطة</button><button type="button" onclick="premOv(1,\'plan\')" style="' + B2 + ';padding:6px 10px">رسم المخطط</button><button type="button" onclick="premOv(0)" style="' + B2 + ';padding:6px 10px">✕ الخريطة العامة</button>'; wrap.parentNode.insertBefore(bar, wrap); };
   window.premOv = function (show, mode) { var ov = document.getElementById('mOv'), cd = document.getElementById('mCard'); if (cd) cd.style.display = show ? 'flex' : 'none'; if (mode) window.__premMode = mode; if (ov) ov.style.display = show ? 'block' : 'none'; if (show && !ov && window.__premSel) window.premShape(window.__premSel); else if (show && ov && mode) premPlotMode(mode); };
-  window.premShape = function (it) { var wrap = document.getElementById('mWrap'), old = document.getElementById('mOv'); if (old) old.remove(); var pc = document.querySelector('#mInfo #mPlot'); if (!wrap || !pc) return; premBar(); var bb0 = document.getElementById('mBar'); if (bb0) bb0.style.display = 'flex'; var ov = document.createElement('div'); ov.id = 'mOv'; ov.style.cssText = 'position:absolute;inset:0;z-index:5;background:#e9ecef'; var dpr = Math.min(window.devicePixelRatio || 1, 2); pc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;margin:0'; pc.onclick = null; pc.width = Math.round(wrap.clientWidth * dpr); pc.height = Math.round(wrap.clientHeight * dpr); pc.setAttribute('data-ov', '1'); ov.appendChild(pc); wrap.appendChild(ov); premPlotMode(window.__premMode); };
+  window.premShape = function (it) { if (window.__pmNoShape) { pmTr('shape-skip'); return; } var wrap = document.getElementById('mWrap'), old = document.getElementById('mOv'); if (old) old.remove(); var pc = document.querySelector('#mInfo #mPlot'); if (!wrap || !pc) return; premBar(); var bb0 = document.getElementById('mBar'); if (bb0) bb0.style.display = 'flex'; var ov = document.createElement('div'); ov.id = 'mOv'; ov.style.cssText = 'position:absolute;inset:0;z-index:5;background:#e9ecef'; var dpr = 1; /* إصلاح ١٣ ديسمبر: كان dpr×2 بيعمل كانفس ضخم فوق الخريطة ويجمّد الرسم على الموبايل */ pc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;margin:0'; pc.onclick = null; pc.width = Math.min(Math.round(wrap.clientWidth * dpr), 700); pc.height = Math.min(Math.round(wrap.clientHeight * dpr), 700); pc.setAttribute('data-ov', '1'); ov.appendChild(pc); wrap.appendChild(ov); premPlotMode(window.__premMode); };
   window.plotBig = function () { var c = document.getElementById('mPlot'); if (c) window.open(c.toDataURL('image/png')); };
   /* ===== Premium home: categorized sections (staging demo) ===== */
   function pmHomeCss() { if (document.getElementById('pmHomeCss')) return; var st = document.createElement('style'); st.id = 'pmHomeCss'; st.textContent =
@@ -2041,14 +2024,10 @@ draw(); } catch (e) { } };
       var setCnt = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
       /* v374: عدّاد القسم = عدد الكروت اللي القسم بيعرضها فعلاً — من نفس مصدر القوائم (pmZo) وبنفس الفلاتر */
       setCnt('pmCnt-lands', pmSecCards('lands').toLocaleString('ar-EG') + ' منطقة');
-      /* v488: عدّاد كل قسم = مجموع اللي القسم بيعرضه جوّه فعلاً (نفس الحساب اللي شاشة القسم بتستخدمه) */
-      /* v489: العدّاد بيقرأ من window.pmZo — نفس الكائن اللي شاشات الأقسام بترسم منه، مش نسخة قديمة */
-      var _zoc = window.pmZo || zo;
-      var _byC = pmLandByClass(_zoc);
-      setCnt('pmCnt-villa', pmGroupCount('g_villa', _byC, _zoc).toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-home', pmGroupCount('g_home', _byC, _zoc).toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-soc', pmGroupCount('g_soc', _byC, _zoc).toLocaleString('ar-EG') + ' منطقة');
-      setCnt('pmCnt-compounds', pmCmpPlan(_zoc, window.pmPts || []).total + ' كمبوند');
+      setCnt('pmCnt-villa', pmSecCards('villa').toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-home', pmSecCards('home').toLocaleString('ar-EG') + ' منطقة');
+      setCnt('pmCnt-soc', pmSecCards('soc').toLocaleString('ar-EG') + ' منطقة');
+      var cs = {}; zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds') cs[z.n] = 1; }); setCnt('pmCnt-compounds', Object.keys(cs).length + ' كمبوند');
       var malls = {}; zo.forEach(function (z) { var gg = pmGroupOf(z.n); if ((gg === 'malls' || gg === 'malls_future') && !malls[z.n]) malls[z.n] = 1; }); setCnt('pmCnt-malls', Object.keys(malls).length + ' منطقة');
     }).catch(function (e) { var be = document.getElementById('pmCnt-lands'); if (be) be.textContent = '—'; var cel = document.getElementById('pmCnt-compounds'); if (cel) cel.textContent = '—'; var host = document.getElementById('premBody'); if (host && !document.getElementById('pmFailCard')) { var d = document.createElement('div'); d.id = 'pmFailCard'; d.innerHTML = pmFail(e, 'premCats()'); host.appendChild(d); } });
   };
@@ -2141,7 +2120,7 @@ draw(); } catch (e) { } };
     var need = [];
     (names || []).forEach(function (n) { (window.pmBldgAliasList ? window.pmBldgAliasList(n) : [n]).forEach(function (k) { if (k && !(window.pmBldgPts[k] || []).length && need.indexOf(k) < 0) need.push(k); }); });
     if (!need.length) return Promise.resolve(window.pmBldgPts);
-    return rpcR('prem_bldg_pts', { p_token: tok, p_names: need }, 10000, 1).then(function (D) {
+    return rpcR('prem_bldg_pts_stage', { p_token: tok, p_names: need }, 10000, 1).then(function (D) {
       Object.keys(D || {}).forEach(function (k) { window.pmBldgPts[k] = D[k]; });
       return window.pmBldgPts;
     }).catch(function () { return window.pmBldgPts; });
@@ -2491,16 +2470,10 @@ draw(); } catch (e) { } };
       var chip = '';
       var BCL = { housing: 'عمارة', soc_build: 'عمارة', family: 'منزل', soc_homes: 'منزل', homes: 'منزل', prem_housing: 'وحدة', investor: 'قطعة' };
       var _cl = pmLandClass(z.n);
-      if (z.__grp && window.PM_SOC_GROUPS && window.PM_SOC_GROUPS[z.n]) _cl = 'soc_build'; /* v497: كارت المجموعة إسكان اجتماعي مش «وحدات سكنية» */
       var _un = /^إسكان عمارات$/.test(z.n) ? 'عمارة' : BCL[_cl];
       var _soc = !!(window.__pmSocCounts || {})[z.n];
-      var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.pmBldg && window.pmAreaName && window.pmBldg[window.pmAreaName(z.n)]) || (window.__pmSocCounts || {})[z.n]; /* v498: عدد ديارنا مسجّل باسم «مشروع ديارنا» */
+      var _bcn = (window.pmBldg && window.pmBldg[z.n]) || (window.__pmSocCounts || {})[z.n];
       var bc = (_bcn && _un) ? '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _bcn.toLocaleString('ar-EG') + ' ' + _un + '' + '</div>' : '';
-      /* v496: كارت المجموعة (عماير الحي الأول) كان من غير عدد عمارات — بنجمّع أعداد أجزائه */
-      if (!bc && z.__grp && window.PM_SOC_GROUPS && window.PM_SOC_GROUPS[z.n]) {
-        var _sg = 0; ((window.PM_SOC_GROUPS[z.n].parts) || []).forEach(function (p) { (p.zones || []).forEach(function (nm) { _sg += ((window.pmBldg || {})[nm] || 0); }); });
-        if (_sg) bc = '<div style="font-size:11px;color:#93a7c2;margin-top:2px">' + _sg.toLocaleString('ar-EG') + ' عمارة</div>';
-      }
       var _isBld = (_cl === 'soc_build') || /عمارة|عمارات|عماير/.test(z.n);
       var ar = '';
       if (z.a && z.a > 0 && !_isBld) {
@@ -2508,7 +2481,7 @@ draw(); } catch (e) { } };
           /* v247: نفس معادلة كارت تفاصيل المنطقة — مجموع مساحات القطع ÷ عددها، مش مساحة المنطقة (اللي فيها شوارع وخدمات) ÷ عدد القطع */
           var _avg = (window.pmAvgArea || {})[z.n];
           if (_avg) ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">متوسط القطعة ' + Math.round(_avg).toLocaleString('ar-EG') + ' م²</div>';
-        } /* v494: سطر «المساحة» الكلية اتشال من كروت المناطق — قرار المالك: مساحات القطع بس. سطر «متوسط القطعة» فضل لأنه من مساحات القطع. */
+        } else ar = '<div style="color:#93a7c2;font-size:11px;margin-top:2px">المساحة ' + Number(pmAreaOf(z)).toLocaleString('ar-EG') + ' م²</div>';
       }
       var _ph = zPhotoHead(z.n);
       var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
@@ -2676,7 +2649,7 @@ draw(); } catch (e) { } };
     /* v225: صفحة الكمبوند بتحتاج سجل الكمبوند بس — من غير تحميل بيانات الخريطة الثقيلة */
     if (!(window.__premCMP && window.__premCMP.length)) {
       shell('<div style="' + C + '">جاري تحميل بيانات الكمبوند...</div>', 'كمبوند');
-      rpcR('prem_cmp', { p_token: tok }, 12000, 2).then(function (L) {
+      rpcR('prem_cmp_stage', { p_token: tok }, 12000, 2).then(function (L) {
         window.__premCMP = (L && L.cmp) || [];
         window.pmPts = window.pmPts || [];
         (window.__premCMP || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
@@ -2743,20 +2716,35 @@ draw(); } catch (e) { } };
     return '<div style="' + C + ';padding:6px 10px"><div class="pmSk" style="height:16px;width:45%;margin:6px 0 12px"></div>' + h + '</div>';
   }
   window.pmSkel = pmSkel;
-  /* v488: تجهيز كروت الكمبوندات في دالة واحدة — شاشة الكمبوندات وعدّاد كارت «كمبوندات» في شاشة الأقسام
-     بيستخدموا نفس الحساب، عشان الرقم على الكارت (كان ٢٧) يساوي اللي جوّه فعلاً (٣٣ في ٥ شركات). */
-  function pmCmpPlan(zo, ptsIn) {
-    /* v490: تسمية الكمبوندين بالكود بتتم هنا مرة واحدة — قبل كده كانت في شاشة الكمبوندات بس،
-       فالعدّاد كان يعدّ نقطة زيادة قبل ما الشاشة تفتح (٣٤ على الكارت و٣٣ جوّه). */
-    try {
-      (zo || []).forEach(function (z) { var _n = (window.__pmRN || {})[z.n]; if (_n) z.n = _n; });
-      (ptsIn || []).forEach(function (p) { var _n = (window.__pmRN || {})[p.n]; if (_n) p.n = _n; });
-    } catch (eRN) { }
+  window.pmCompoundsView = function (di) {
+    pmReg(function () { window.pmCompoundsView(); });
+    premCss(); pmHomeCss(); window.premSnd('chime');
+    if (!window.pmZo) {
+      shell(pmSkel(6), 'الكمبوندات');
+      rpc('prem_cmp_stage', { p_token: tok }).then(function (L) {
+        window.pmZo = (L && L.zo) || []; window.pmBldg = {}; window.pmPts = [];
+        ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
+        window.pmCompoundsView();
+        return null;
+      }).catch(function () {
+        /* v230: المسار الاحتياطي بقى يجيب ٧٠ كيلو بدل ملف الخريطة الكامل ٢٫٤ ميجا (نفس اللي كان بيتبني منه: أسماء المناطق، عدد نقط كل اسم، دبابيس الكمبوندات، وسجلات الكمبوندات) */
+        rpc('prem_cmp_pts_stage', { p_token: tok }).then(function (D) {
+        window.pmZo = (D && D.zo) || []; window.pmBldg = (D && D.bldg) || {}; window.pmPts = (D && D.pts) || [];
+        window.pmCmpMerge(D);
+        window.pmCompoundsView();
+        }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
+      });
+      return;
+    }
+    /* v257 stage: تسمية الكمبوندين بالكود على مسار القايمة الخفيف كمان — عشان مفيش مدخل مكرر ولا «بدون اسم» */
+    (window.pmZo || []).forEach(function (z) { var _n = (window.__pmRN || {})[z.n]; if (_n) z.n = _n; });
+    (window.pmPts || []).forEach(function (p) { var _n = (window.__pmRN || {})[p.n]; if (_n) p.n = _n; });
+    var zo = window.pmZo;
     var seen = {}, zones = [];
-    (zo || []).forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
+    zo.forEach(function (z) { if (pmGroupOf(z.n) === 'compounds' && !seen[z.n]) { seen[z.n] = 1; zones.push(z); } });
     /* نقاط كمبوندات من غير منطقة مسجلة (الأسماء المستبعدة مكررة مع مناطق موجودة) */
     var ALIAS = { 'كمبوند جاردن سيتي 3': 1, 'كمبوند بي جاردن': 1, 'كمبوند جوانا (شركة سيدرا)': 1, 'كمبوند ريتاج فيلات - ريتاج ١': 1 };
-    var pts = (ptsIn || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
+    var pts = (window.pmPts || []).filter(function (p) { return /كمبوند/.test(p.n) && !ALIAS[p.n] && !seen[p.n]; });
     /* دمج التكرار: أي نقطة اسمها بيطابق منطقة موجودة أو نقطة تانية تتشال — كارت واحد لكل كمبوند */
     var _pn = function (t) {
       var a = pmCmpNorm(t).replace(/^كمبوند /, '').replace(/^مدينه /, '').replace(/^نادي /, '').replace(/\(.*?\)/g, '').replace(/\s*-\s*.*$/, '').replace(/^شركه /, '').replace(/\s+/g, '');
@@ -2765,6 +2753,19 @@ draw(); } catch (e) { } };
     };
     pts = pts.filter(function (p) { var a = _pn(p.n); return !zones.some(function (z) { var b = _pn(z.n); return b.indexOf(a) > -1 || a.indexOf(b) > -1; }); });
     var _ps = {}; pts = pts.filter(function (p) { var a = _pn(p.n); if (_ps[a]) return false; _ps[a] = 1; return true; });
+    if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmCompoundsView(); } catch (e0) { } }); }
+    function card(z, i, showDev) {
+      var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
+      var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(pmAreaOf(z)).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م² (من الـ AutoCAD)</div>' : '';
+      var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
+      var st = '';
+      var _cph = zPhotoHead(z.n);
+      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + window.pmNavHTML(z.P, null, z.n) + '</div></div>';
+    }
+    function ptCard(p, i, showDev) {
+      var dev = showDev ? pmCompDev(p.n) : '';
+      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(null, p.pt, p.n) + '</div>';
+    }
     var grouped = {}, groups = [];
     PM_DEV_GROUPS.forEach(function (g) {
       var gz = g.zones.map(function (n) { return zones.filter(function (z) { return z.n === n; })[0]; }).filter(Boolean);
@@ -2781,45 +2782,6 @@ draw(); } catch (e) { } };
     var op = pts.filter(function (p) { return !grouped[p.n]; });
     if (oz.length || op.length) groups.push({ dev: 'كمبوندات أخرى', z: oz, p: op, others: true });
     var total = 0; groups.forEach(function (g) { total += g.z.length + g.p.length; });
-    return { groups: groups, total: total };
-  }
-  window.pmCompoundsView = function (di) {
-    pmReg(function () { window.pmCompoundsView(); });
-    premCss(); pmHomeCss(); window.premSnd('chime');
-    if (!window.pmZo) {
-      shell(pmSkel(6), 'الكمبوندات');
-      rpc('prem_cmp', { p_token: tok }).then(function (L) {
-        window.pmZo = (L && L.zo) || []; window.pmBldg = {}; window.pmPts = [];
-        ((L && L.cmp) || []).forEach(function (c) { window.pmPts.push({ n: 'كمبوند ' + (({ 'فيلات جديد': 'بالم فيو' })[c.n] || c.n), pt: c.pt, sec: 'كمبوندات', _cmp: 1, _raw: c.n }); });
-        window.pmCompoundsView();
-        return null;
-      }).catch(function () {
-        /* v230: المسار الاحتياطي بقى يجيب ٧٠ كيلو بدل ملف الخريطة الكامل ٢٫٤ ميجا (نفس اللي كان بيتبني منه: أسماء المناطق، عدد نقط كل اسم، دبابيس الكمبوندات، وسجلات الكمبوندات) */
-        rpc('prem_cmp_pts', { p_token: tok }).then(function (D) {
-        window.pmZo = (D && D.zo) || []; window.pmBldg = (D && D.bldg) || {}; window.pmPts = (D && D.pts) || [];
-        window.pmCmpMerge(D);
-        window.pmCompoundsView();
-        }).catch(function () { shell('<div style="' + C + '">تعذر تحميل البيانات — جرب تاني</div>', 'الكمبوندات'); });
-      });
-      return;
-    }
-    var zo = window.pmZo;
-    /* v488: نفس تجهيز الكروت اللي عدّاد الأقسام بيستخدمه — رقم واحد في الاتنين */
-    var _plan = pmCmpPlan(zo, window.pmPts || []);
-    if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmCompoundsView(); } catch (e0) { } }); }
-    function card(z, i, showDev) {
-      var dev = showDev ? pmCompDev(z.n) : '', unnamed = /بدون اسم/.test(z.n);
-      var ar = (z.a && z.a > 0) ? '<div style="color:#93a7c2;font-size:11.5px;margin-top:3px">المساحة الرسمية: ' + Number(pmAreaOf(z)).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + ' م² (من الـ AutoCAD)</div>' : '';
-      var devH = dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '';
-      var st = '';
-      var _cph = zPhotoHead(z.n);
-      return '<div class="pmZCard' + (_cph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')">' + (_cph || '<div class="pmZMed">' + PM_CLASS.compounds.ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(z.n) + '</div>' + devH + ar + st + (unnamed ? '' : '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للموقع</div>') + window.pmNavHTML(z.P, null, z.n) + '</div></div>';
-    }
-    function ptCard(p, i, showDev) {
-      var dev = showDev ? pmCompDev(p.n) : '';
-      var _kn = /كنان/.test(p.n), _lu = !!p._luna; return '<div class="pmZCard" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's"' + ' onclick="window.pmCmpOpen(\'' + String(p._raw || p.n).replace(/'/g, '') + '\')"' + '><div class="pmZMed">' + PM_CLASS.compounds.ic + '</div><div style="font-weight:900;font-size:13px;color:#fff">' + esc(p.n) + '</div>' + (dev ? '<div style="color:#cbd5e1;font-size:11.5px;margin-top:2px">المطور: ' + esc('شركة ' + dev) + '</div>' : '') + '<div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ الموقع والملاحة</div>' + window.pmNavHTML(null, p.pt, p.n) + '</div>';
-    }
-    var groups = _plan.groups, total = _plan.total;
     /* المستوى الأول: كارت لكل شركة */
     if (typeof di !== 'number' || !groups[di]) {
       var coCards = groups.map(function (g, i) {
@@ -3062,27 +3024,14 @@ draw(); } catch (e) { } };
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', 'مولات تجارية');
     pmZonesLight().then(function (D) {
       var zo = (D && D.zo) || [], e = document.getElementById('pmZList'); if (!e) return;
-      var list = pmMallZones(zo).filter(function (z) { return !/رقم ناقص|تجاري مستقبلي/.test(z.n); });
+      var list = pmMallZones(zo);
       if (!window.pmZonePts) { window.pmLoadZonePts().then(function () { try { window.pmMallsView(); } catch (e0) { } }); }
-      var _card = function (z, i) {
+      var html = list.map(function (z, i) {
         var a = (z.a !== null && z.a !== undefined && z.a !== '' && isFinite(+z.a) && +z.a > 0) ? (Math.round(+z.a).toLocaleString('en-US') + ' م²') : 'مساحة غير محسوبة';
         var cnt = (window.pmBldg && window.pmBldg[z.n]) ? (window.pmBldg[z.n] + ' قطعة') : 'مفيش قطع مسجلة';
         return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.03).toFixed(2) + 's,.8s" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.shop + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + a + ' — ' + cnt + '</div>' + window.pmNavHTML(z.P, null, z.n) + '</div>';
-      };
-      var _grid = function (arr) { return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + arr.map(_card).join('') + '</div>'; };
-      /* v495 (ملاحظات المراجعة ١٤ ديسمبر): المولات كانت ١٢٢ كارت خام مرة واحدة، وفيهم أسماء كاد داخلية للعميل.
-         بنخفي «رقم ناقص» و«تجاري مستقبلي»، ونجمّع بالحي (اسم المنطقة فيه الحي أصلاً)، وشريط المطار يفضل الأول. */
-      var _ORD = ['الاول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
-      var _bk = {}, _free = [];
-      list.forEach(function (z) {
-        var m = /الحي (الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر)/.exec(z.n);
-        if (!m) { _free.push(z); return; }
-        (_bk[m[1]] = _bk[m[1]] || []).push(z);
-      });
-      var _hdr = function (t, n) { return '<div style="font-size:12px;font-weight:900;color:#e6c36a;margin:12px 2px 2px">' + t + ' <span style="font-size:11px;color:#93a7c2;font-weight:400">— ' + n + ' مول</span></div>'; };
-      var html = _free.length ? _grid(_free) : '';
-      _ORD.forEach(function (d) { if (_bk[d] && _bk[d].length) html += _hdr('الحي ' + d, _bk[d].length) + _grid(_bk[d]); });
-      e.innerHTML = html;
+      }).join('');
+      e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:6px">' + html + '</div>';
     }).catch(function (er) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(er, 'pmMallsView'); });
   };
   /* v301: القسم الحقيقي للمنطقة من شجرة الأراضي (مرفق / غير مرفق) — عشان وصف المنطقة على الخريطة مايخالفش الكارت اللي المستخدم دخل منه */
@@ -3113,26 +3062,6 @@ draw(); } catch (e) { } };
       return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.06).toFixed(2) + 's,.6s" onclick="' + oc + '"><div class="pmRing2c">' + PM_CLASS.investor.ic + '</div><div style="font-weight:900;font-size:15px;color:#f2e3ac;line-height:1.6">' + h.t + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + (cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : 'مساحة غير محسوبة') + '</div></div>';
     }).join('') + '</div>';
   };
-  /* v488: دالة واحدة لحساب كروت أي قسم — شاشة الأقسام وشاشة القسم بيستخدموا نفس الحساب،
-     عشان الرقم على كارت القسم يساوي مجموع اللي جوّه فعلاً (كان: فيلات ٥ وجوّه ٤، منازل ٣ وجوّه ١٣، إسكان ١٣ وجوّه ١٩). */
-  function pmLandByClass(zo) {
-    var byC = {}, seenN = {};
-    (zo || []).forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
-    return byC;
-  }
-  function pmGroupCount(gk, byC, zo) {
-    byC = byC || {};
-    if (gk === 'g_soc') return (byC['soc_build'] || []).length + (byC['prem_housing'] || []).length + 2; /* +2 كارتي المستثمر الصغير */
-    var G = PM_GROUPS.filter(function (g) { return g.k === gk; })[0]; if (!G) return 0;
-    var n = 0; G.cls.forEach(function (c) { n += (byC[c] || []).length; });
-    /* v493: قسم الفيلات بيعرض مجاورات ٣ و٦–١٠ كمان (قرار المالك ٨ ديسمبر) — العدّاد لازم يعدّهم */
-    if (gk === 'g_villa') {
-      var have = {}; (byC['villas'] || []).forEach(function (z) { have[z.n] = 1; });
-      var _zo = zo || window.pmZo || [];
-      PMV_COPIES.forEach(function (nm) { if (have[nm]) return; if (_zo.some(function (z) { return z.n === nm; })) { have[nm] = 1; n++; } });
-    }
-    return n;
-  }
   window.pmGroupView = function (gk) {
     pmReg(function () { window.pmGroupView(gk); });
     window.premSnd('chime');
@@ -3141,7 +3070,8 @@ draw(); } catch (e) { } };
       '<div id="pmZList" style="margin-top:8px"><div style="' + C + '">...</div></div>' +
       '<div style="' + C + ';margin-top:8px"><button onclick="premCats()" style="' + B2 + ';width:100%">رجوع للأقسام</button></div>', G.t);
     pmZonesLight().then(function (D) {
-      var zo = (D && D.zo) || [], byC = pmLandByClass(zo);
+      var zo = (D && D.zo) || [], byC = {}, seenN = {};
+      zo.forEach(function (z) { if (pmCatOf(z.n) === 'lands' && !seenN[z.n]) { seenN[z.n] = 1; var c = pmLandClass(z.n); if (c === 'hidden') return; (byC[c] = byC[c] || []).push(z); } });
       var e = document.getElementById('pmZList'); if (!e) return;
       /* v311: قرار المالك ٨ ديسمبر ١١:٥٨م — «وحدات الإسكان» كارت أب: الإسكان الاجتماعي بأقسامه + الإسكان المتميز + المستثمر الصغير (كارتين) */
       if (gk === 'g_soc') {
@@ -3192,7 +3122,7 @@ draw(); } catch (e) { } };
       { id: 't2u', g: 'متميّزة', t: 'غير مرفق', d: 'مجاورات ١١–١٧ و٣٧–٤٤', zs: uniq(nums([11, 12, 13, 14, 15, 16, 17, 37, 38, 39, 40, 41, 42, 43, 44]) ) },
       { id: 't3s', g: 'متوسّط', t: 'مرفق', d: 'مجاورات ٢٦–٣٥', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) ) },
       { id: 't3u', g: 'متوسّط', t: 'غير مرفق', d: 'مجاورات ٢٢–٢٥ و٤٥–٤٩', note: 'الأرض بنظامين: الاجتماعي والمتوسط', zs: uniq(nums([22, 23, 24, 25, 45, 46, 47, 48, 49]) ) },
-      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/).concat(N(/ارض المستقبل|أرض المستقبل/))).filter(function (z) { return !/^فيلات/.test(z.n) && pmLandClass(z.n) !== 'svc'; }) }
+      { id: 'watan', g: 'أراضي بيت الوطن', t: '', d: '١٢٧ فدان + الحي الثامن A/B/C/D + أرض المستقبل', hai: 1, zs: uniq(N(/127 فدان/).concat(N(/ارض المستقبل|أرض المستقبل/))).filter(function (z) { return !/^فيلات/.test(z.n); }) }
     ];
   }
   function pmLandCardHtml(c, i) {
@@ -3245,7 +3175,7 @@ draw(); } catch (e) { } };
         var soon = (!cnt && /أرض المستقبل/.test(z.n)) ? '<div style="font-size:10.5px;color:#93a7c2;margin-top:3px">قريباً</div>' : '';
         /* v309: مفيش سطر «٠ قطعة» — المنطقة اللي مالهاش قطع تتكتب بمساحتها بس */
         var cntTxt = cnt ? (cnt.toLocaleString('en-US') + ' قطعة') : ''; /* المالك ٩ ديسمبر: ممنوع إجمالي مساحة المجاورة */
-        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + esc(_zn) + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
+        return '<div class="pmCat" style="animation-delay:' + (0.05 + i * 0.05).toFixed(2) + 's,' + (0.05 + i * 0.15).toFixed(2) + 's" onclick="premGoZone(' + zo.indexOf(z) + ',\'' + z.n + '\')"><div class="pmRing2c">' + PM_IC.land + '</div><div style="font-weight:900;font-size:14px;color:#f2e3ac;line-height:1.6">' + z.n + '</div><div style="font-size:11px;color:#93a7c2;margin-top:3px">' + cntTxt + '</div>' + soon + '</div>';
       }).join('');
       e.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px">' + haiCard + cards + '</div>';
     }).catch(function (e) { var el = document.getElementById('pmZList'); if (el) el.innerHTML = pmFail(e, 'pmLandListView'); });
@@ -3357,12 +3287,43 @@ draw(); } catch (e) { } };
 
 ;window.premEye=function(){var i=document.getElementById('pp'),b=document.getElementById('ppEye');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';b.style.color=show?'#fff':'#c9a24a';b.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');};
 ;window.premPlotMode=function(m){window.__premMode=m;var c=document.getElementById('mPlot');if(c&&window.__premSel){c.getContext('2d').clearRect(0,0,c.width,c.height);window.__premRedraw&&window.__premRedraw();}var a=document.getElementById('mvPlan'),b=document.getElementById('mvMap');if(a&&b){a.style.outline=m==='plan'?'2px solid #e6c36a':'none';b.style.outline=m==='map'?'2px solid #e6c36a':'none';}};
+  /* ستيدج ١٣ ديسمبر (فرضية تجميد الموبايل): scrollIntoView جوه حاوية fixed وقت فتح الكيبورد.
+     pmk=0: مفيش تمرير خالص | pmk=1 (الافتراضي): تمرير بـscrollTop بدل scrollIntoView | pmk=2: مفيش تمرير + content-visibility على محتوى الموقع ورا المودال */
+  /* ستيدج فقط: لينك جاهز يفتح القسم الذهبي ← الخريطة ← منطقة النخيل */
+  (function pmGoNakhil() {
+    try {
+      if (!/[?&]pmgo=nakhil/.test(String(location.search || ''))) return;
+      setTimeout(function () { try { window.premOpen(); } catch (e) { } }, 600);
+      setTimeout(function () { try { window.premGateIn(); } catch (e) { } }, 1600);
+      setTimeout(function () { try { window.premMap('soc_build'); } catch (e) { } }, 2600);
+      setTimeout(function () { try { window.premGoZone(0, 'منطقة النخيل'); } catch (e) { } }, 4200);
+    } catch (e) { }
+  })();
+  window.pmFocusScroll = function () {
+    try {
+      var pmk = (String(location.search || '').match(/[?&]pmk=(\d)/) || [])[1] || '1';
+      if (pmk === '0' || pmk === '2') return;
+      setTimeout(function () {
+        var m = document.getElementById('premModal'), w = document.getElementById('mapWrap');
+        if (!m || !w) return;
+        m.style.scrollBehavior = 'auto';
+        var r = w.getBoundingClientRect(), mr = m.getBoundingClientRect();
+        m.scrollTop = m.scrollTop + (r.top - mr.top) - 4;
+      }, 350);
+    } catch (e) { }
+  };
+  (function pmKbFix() {
+    try {
+      var pmk = (String(location.search || '').match(/[?&]pmk=(\d)/) || [])[1] || '1';
+      if (pmk === '2') { var hb = document.getElementById('homeBlocks'); if (hb) { hb.style.contentVisibility = 'auto'; hb.style.containIntrinsicSize = '1px 20000px'; } }
+    } catch (e) { }
+  })();
 ;window.premDeepLink=function(){var h=(location.hash||'').replace(/^#/,'');var m=/^h8([a-d])(?:\/(\d{1,3}))?$/i.exec(h);if(!m)return false;var z='بيت الوطن الحي الثامن - بلوك '+m[1].toUpperCase(),n=m[2]||'',k=m[1].toUpperCase();window.premGoZone(0,z);setTimeout(function(){try{window.premDiv(k);}catch(e){}},1500);if(n){setTimeout(function(){var i=document.getElementById('mN');if(i){i.value=n;try{window.premMapFind();}catch(e){}}},4200);}return true;};
 ;setTimeout(function(){try{if(/^#h8[a-d]/i.test(location.hash||'')&&window.premOpen){window.premOpen();}}catch(e){}},1200);
 
 /* v377 — وصف القطعة محسوب من رسم الأوتوكاد بس.
    النص المكتوب بإيد (it.sp) ممنوع يظهر على الكارت خلاص.
-   المصدر الوحيد: desc-geom.json?v=492 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
+   المصدر الوحيد: desc-geom.json?v=413 (محسوب من رسم الكاد بقاعدة المالك ١٠ ديسمبر: شارع / ممر / ملاصق).
    أي قطعة مش موجودة في الملف = «محتاج تأكيد من المالك» ومش بتتنشر. */
 (function () {
   window.pmDescOf = function (area, num) {
@@ -3389,14 +3350,14 @@ draw(); } catch (e) { } };
   };
   if (!window.PM_DESC_BLDG && !window.__pmBldgLoading) {
     window.__pmBldgLoading = 1;
-    fetch('desc-bldg.json?v=491').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-bldg.json?v=410').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC_BLDG = j || {}; window.__pmBldgLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmBldgLoading = 0; });
   }
   if (!window.PM_DESC && !window.__pmDescLoading) {
     window.__pmDescLoading = 1;
-    fetch('desc-geom.json?v=492').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('desc-geom.json?v=413').then(function (r) { return r.json(); }).then(function (j) {
       window.PM_DESC = j || {}; window.__pmDescLoading = 0;
       try { if (window.premMap && document.querySelector('#mInfo')) window.premMap(); } catch (e) { }
     }).catch(function () { window.__pmDescLoading = 0; });
@@ -3411,16 +3372,12 @@ draw(); } catch (e) { } };
     try { var f = window.CADFIX && window.CADFIX[area]; if (!f) return null; var v = f[String(num)]; return (v && v[2]) ? v[2] : null; } catch (e) { return null; }
   };
   function fixArea() {
+    var e = document.getElementById('mAreaInf'); if (!e) return;
     var s = window.__premSel; if (!s || !s.area || s.num == null) return;
     var a = window.pmCadArea(s.area, s.num); if (!a) return;
-    var want = Math.round(a * 10) / 10, txt = Number(want).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
-    /* v492: القطعة كانت بتطلع بمساحتين — #mAreaInf كانت بتتحدث بالكاد و#pcAr (بانر القطعة) بيفضل على الرقم المخزّن.
-       المصدر واحد (الكاد، قرار المالك ١٠ ديسمبر) والاتنين بيتكتبوا بنفس الرقم. */
-    ['mAreaInf', 'pcAr'].forEach(function (id) {
-      var e = document.getElementById(id); if (!e) return;
-      var cur = parseFloat(toAscii(e.textContent));
-      if (isNaN(cur) || Math.abs(cur - want) > 0.5) e.textContent = txt;
-    });
+    var cur = parseFloat(toAscii(e.textContent));
+    var want = Math.round(a * 10) / 10;
+    if (isNaN(cur) || Math.abs(cur - want) > 0.5) e.textContent = Number(want).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
   }
   try {
     /* v487 (عطل ١٣ ديسمبر): المراقب كان بيرصد تغييرات الصفحة كلها، وfixArea بيكتب في #mAreaInf
@@ -3429,365 +3386,4 @@ draw(); } catch (e) { } };
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
     else document.addEventListener('DOMContentLoaded', function () { mo.observe(document.body, { childList: true, subtree: true }); });
   } catch (e) { }
-})();
-
-/* ===== v600 (١٦ ديسمبر ٢٠٢٦ ١:٠٤ص): البروفايل الكامل جوه لوحة المشترك =====
-   نقل شاشة البروفايل اللي اتعملت ١٤ ديسمبر (stage-app/stage-profile) لجوه premium.js بتاع اللايف:
-   الصورة، رقم الموبايل وحالته، تعديل البيانات، العضوية والحالة والبداية والنهاية،
-   إظهار الموبايل، الإشعارات، كروت الدردشة الذهبية، أسهمي وعروضي.
-   كل البيانات من prem_profile_get / prem_profile_save — مفيش أي بيانات محلية. */
-(function () {
-  'use strict';
-  if (window.__pmProfV1) return; window.__pmProfV1 = 1;
-  var API = 'https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
-  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
-  function tok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
-  function rpc(fn, b) {
-    return fetch(API + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(b) })
-      .then(function (r) {
-        return r.text().then(function (t) {
-          if (!r.ok) { var m = ''; try { m = (JSON.parse(t) || {}).message || ''; } catch (e) { } throw new Error(m || 'تعذر الاتصال بالسيرفر'); }
-          return t ? JSON.parse(t) : null;
-        });
-      });
-  }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
-  function tm(iso) { var d = new Date(iso), h = d.getHours(), ap = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12; return ar(h12) + ':' + ar(('0' + d.getMinutes()).slice(-2)) + ' ' + ap; }
-  function kindAr(k) { return ({ individual: 'فردية', gold: 'ذهبية', platinum: 'بلاتينيوم', vip: 'VIP', review: 'مراجعة' })[k] || 'ذهبية'; }
-  function dt(iso) { try { return new Date(iso).toLocaleDateString('ar-EG'); } catch (e) { return '—'; } }
-  var P = null;
-  var OFFERS = [], MYSH = null; /* عروض الأسهم وحصص المشترك — من الداتا */
-
-  var TILE = 'background:#0b1626;border:1px solid #22314a;border-radius:11px;padding:8px 9px';
-  var TL = 'color:#94a3b8;font-size:10.5px';
-  var TV = 'color:#fff;font-weight:900;font-size:12.5px;margin-top:2px';
-
-  window.pmProfileCard = function () {
-    if (!tok()) return '';
-    return '<div class="pmDC pmCard" id="pmProfCard" style="background:linear-gradient(165deg,#122340,#0b1626);border:1px solid #c9a24a55;border-radius:18px;padding:14px;margin-bottom:14px;position:relative">'
-      + '<div class="pmSheen"></div>'
-      + '<div id="pmProfBody" style="position:relative"><div style="text-align:center;color:#7c8ba1;font-size:12px;padding:6px">بيتحمّل…</div></div>'
-      + '</div>';
-  };
-
-  function togglesHTML() {
-    var on = '#6ee7a8', off = '#8fa3bd';
-    var hasPhone = !!(P.phone && String(P.phone).trim());
-    return '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12.5px;color:#cbd5e1">'
-      + '<span>إظهار رقم الموبايل</span>'
-      + (hasPhone
-        ? '<span id="pmSwPhone" role="button" style="cursor:pointer;font-weight:900;color:' + (P.show_phone ? on : off) + '">' + (P.show_phone ? 'مفتوح' : 'مقفول') + '</span>'
-        : '<span style="color:#6b7f99;font-weight:800;font-size:11.5px">ضيف رقمك الأول من «تعديل البيانات»</span>')
-      + '</div>'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#cbd5e1">'
-      + '<span>الإشعارات</span><span id="pmSwNotify" role="button" style="cursor:pointer;font-weight:900;color:' + (P.notify_on ? on : off) + '">' + (P.notify_on ? 'مفتوح' : 'مقفول') + '</span></div>'
-      + '<div id="pmProfMsg" style="min-height:14px;font-size:11.5px;color:#6ee7a8;margin-top:4px"></div>';
-  }
-
-  function chatHTML() {
-    if (typeof window.goldChatOpen !== 'function') return '';
-    if (P && String(P.kind || '') !== 'gold') return '';
-    return '<div style="margin-top:10px;border-top:1px solid #22314a;padding-top:10px">'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
-      + '<div style="font-size:12.5px;font-weight:900;color:#fff">كروت الدردشة الذهبية <span id="pmGcBadge" style="display:none;background:#7a1f1f;color:#ffd9d9;border:1px solid #a33;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900"></span></div>'
-      + '<button type="button" id="pmGcOpen" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:10px;padding:6px 11px;font:900 12px Cairo,sans-serif;cursor:pointer">افتح الدردشة</button>'
-      + '</div>'
-      + '<div id="pmGcLast" style="font-size:11.5px;color:#7c8ba1;margin-top:5px">دردشة المشتركين الذهبيين — رسايل، بلاغ، وحجب</div>'
-      + '</div>';
-  }
-
-  /* كروت أسهمي/عروضي: بتقرا من P.cards اللي بترجّعها prem_profile_get (مصفوفة [{key,value,unit,note}]).
-     دلوقتي السيرفر بيرجّعها فاضية، فالكارت بيعرض «—» و«لسه مفيش بيانات» — من غير أي أرقام من عندنا.
-     لما البيانات تبقى جاهزة، بيتحطّت في نفس المصفوفة ومفيش أي تعديل في الواجهة. */
-  function cardVal(key) {
-    var list = (P && Object.prototype.toString.call(P.cards) === '[object Array]') ? P.cards : [];
-    for (var i = 0; i < list.length; i++) { if (list[i] && String(list[i].key || '') === key) return list[i]; }
-    return null;
-  }
-  function money(v) { try { return Number(v || 0).toLocaleString('ar-EG'); } catch (e) { return ar(v || 0); } }
-  function durAr(m) {
-    m = Number(m || 0);
-    if (!m) return '—';
-    if (m % 12 === 0) { var y = m / 12; return ar(y) + (y === 1 ? ' سنة' : ' سنوات'); }
-    return ar(m) + ' شهر';
-  }
-  /* كارت العرض: كل الأرقام من إعلان «فرصة» نفسه (opportunity + offer) — مفيش أي رقم في الكود */
-  /* مدخل «كروت العملاء» — للمالك بس (is_owner من prem_profile_get). القسم صفحة مستقلة /clients/ */
-  function clientsHTML() {
-    if (!P || !P.is_owner) return '';
-    return '<div style="margin-top:11px">'
-      + '<a href="/clients/" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#16305a,#0d1b30);border:1px solid #c9a24a55;border-radius:14px;padding:12px;text-decoration:none">'
-      + '<div style="min-width:0"><div style="font-size:13px;font-weight:900;color:#fff">كروت العملاء</div>'
-      + '<div style="font-size:11px;color:#93a7c2;margin-top:3px">عملاء المالك ومواعيدهم وملاحظاتهم</div></div>'
-      + '<span style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border-radius:10px;padding:7px 13px;font:900 12px Cairo,sans-serif;flex:0 0 auto">افتح</span></a></div>';
-  }
-  function offersHTML() {
-    if (!OFFERS.length) return '';
-    return OFFERS.map(function (o) {
-      var type = o.asset_type ? '<span style="background:#122340;border:1px solid #2a3b55;color:#c9d6e6;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;flex:0 0 auto">' + esc(o.asset_type) + '</span>' : '';
-      function row(l, v) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0"><span style="color:#93a7c2">' + l + '</span><span style="color:#fff;font-weight:900">' + v + '</span></div>'; }
-      var booked = !!o.booked;
-      var btn = '<button type="button" data-offer="' + esc(o.id) + '" class="pmOfferBtn" style="width:100%;margin-top:9px;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:11px;padding:10px;font:900 13px Cairo,sans-serif;cursor:pointer">' + (booked ? 'اتسجل طلبك ✓ — كلّم الإدارة' : 'احجز العرض') + '</button>';
-      var link = o.linked_listing ? '<div style="font-size:10.5px;color:#7c8ba1;margin-top:4px">مربوط بإعلان ' + esc(String(o.linked_listing)) + '</div>' : '';
-      return '<div style="background:#0e1b2e;border:1px solid #c9a24a44;border-radius:14px;padding:12px;margin-top:8px">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-size:13.5px;font-weight:900;color:#fff">' + esc(o.asset_name || '') + '</div>' + type + '</div>'
-        + '<div style="margin-top:7px;border-top:1px solid #22314a;padding-top:6px">'
-        + row('سعر السهم كاش', money(o.share_price_egp) + ' جنيه')
-        + row('العائد المتوقع', money(o.expected_return_egp) + ' جنيه')
-        + row('مدة العائد', durAr(o.return_months))
-        + '</div>'
-        + (o.note ? '<div style="font-size:11px;color:#93a7c2;margin-top:6px;line-height:1.7">' + esc(o.note) + '</div>' : '')
-        + link + btn
-        + '</div>';
-    }).join('');
-  }
-  function offerById(id) {
-    for (var i = 0; i < OFFERS.length; i++) { if (String(OFFERS[i].id) === String(id)) return OFFERS[i]; }
-    return null;
-  }
-  function offerWa(o) {
-    var t = 'استفسار عن عرض: ' + (o.asset_name || '') + (o.asset_type ? ' — ' + o.asset_type : '')
-      + (o.share_price_egp != null ? '\nسعر السهم: ' + o.share_price_egp + ' جنيه' : '')
-      + (o.expected_return_egp != null ? '\nالعائد المتوقع: ' + o.expected_return_egp + ' جنيه' : '')
-      + (o.return_months ? '\nمدة العائد: ' + o.return_months + ' شهر' : '');
-    try { window.open('https://wa.me/201112303616?text=' + encodeURIComponent(t), '_blank'); } catch (e) { }
-  }
-  /* الحجز بيتسجل في الداتا الأول، وبعدين واتساب — حتى لو العميل ما كمّلش على واتساب الطلب مسجّل */
-  window.pmOfferBook = function (btn) {
-    var id = btn && btn.getAttribute ? btn.getAttribute('data-offer') : btn;
-    var o = offerById(id);
-    if (!o) return;
-    if (o.booked) { offerWa(o); return; }
-    btn.disabled = true; btn.textContent = 'بنسجّل طلبك…';
-    rpc('prem_offer_book', { p_token: tok(), p_listing_id: String(o.id) })
-      .then(function () { o.booked = true; paint(); offerWa(o); })
-      .catch(function () { btn.disabled = false; btn.textContent = 'احجز العرض'; offerWa(o); });
-  };
-  function bindOfferButtons() {
-    var bs = document.querySelectorAll('#pmProfBody .pmOfferBtn');
-    for (var i = 0; i < bs.length; i++) {
-      bs[i].onclick = function (ev) { ev.preventDefault(); try { window.pmOfferBook(this); } catch (e) { } };
-    }
-  }
-  function bigCard(key, title, sub, icon) {
-    var c = cardVal(key), val = '—', unit = '', note = '';
-    if (c) {
-      val = (c.value != null && c.value !== '') ? ar(c.value) : '—';
-      unit = c.unit ? esc(c.unit) : '';
-      note = c.note ? esc(c.note) : '';
-    } else if (key === 'shares') {
-      var n = (MYSH && MYSH.shares) ? Number(MYSH.shares) : 0;
-      val = ar(n); unit = n === 1 ? 'حصة' : 'حصة';
-      note = n > 0 ? ('بمبلغ ' + money(MYSH.paid_egp) + ' جنيه') : 'مفيش حصص مسجّلة';
-    } else if (key === 'offers') {
-      var k = OFFERS.length;
-      val = ar(k); unit = k === 1 ? 'عرض' : 'عروض';
-      note = k > 0 ? 'التفاصيل تحت' : 'مفيش عروض متاحة دلوقتي';
-    } else {
-      note = 'لسه مفيش بيانات';
-    }
-    return '<div style="background:linear-gradient(165deg,#16294a,#0b1626);border:1px solid #c9a24a66;border-radius:14px;padding:11px 12px;position:relative;overflow:hidden">'
-      + '<div class="pmSheen"></div>'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;position:relative"><div style="font-size:12.5px;font-weight:900;color:#e8c658">' + title + '</div><div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#c9a24a33,#e6c36a14);border:1px solid #c9a24a55;display:flex;align-items:center;justify-content:center;flex:0 0 auto">' + icon + '</div></div>'
-      + '<div style="margin-top:7px;display:flex;align-items:baseline;gap:5px;position:relative"><span style="font-size:25px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1">' + val + '</span><span style="font-size:11px;color:#93a7c2;font-weight:800">' + unit + '</span></div>'
-      + '<div style="font-size:10.5px;color:#7c8ba1;margin-top:3px;position:relative">' + note + '</div>'
-      + '<div style="font-size:10.5px;color:#6b7f99;margin-top:5px;position:relative">' + sub + '</div>'
-      + '</div>';
-  }
-  window.pmProfCards = function (cards) { if (P) { P.cards = cards || []; paint(); } };
-
-  function paint() {
-    var host = document.getElementById('pmProfBody'); if (!host || !P) return;
-    var ph = P.phone ? esc(P.phone) : 'مفيش رقم مسجّل';
-    var badge = P.phone ? (P.phone_confirmed
-      ? '<span style="background:#12301f;color:#6ee7a8;border:1px solid #1f5c3a;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">مؤكد</span>'
-      : '<span style="background:#3a2a10;color:#f0c46a;border:1px solid #6b5220;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">غير مؤكد</span>') : '';
-    var hidden = (P.phone && !P.show_phone) ? '<span style="background:#2a1f0a;color:#f0c46a;border:1px solid #6b5220;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">مخفي</span>' : '';
-    var ava = (P.photo_b64 || P.photo_url)
-      ? '<img src="' + esc(P.photo_b64 || P.photo_url) + '" style="width:100%;height:100%;object-fit:cover">'
-      : esc(String(P.display_name || '؟').trim().charAt(0));
-    host.innerHTML =
-      '<div style="display:flex;align-items:center;gap:11px">'
-      + '<div style="width:58px;height:58px;border-radius:50%;border:2.5px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;font-weight:900;color:#e8c658;font-size:20px">' + ava + '</div>'
-      + '<div style="flex:1;min-width:0">'
-      + '<div style="font-size:15px;font-weight:900;color:#fff;line-height:1.35;word-break:break-word;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(P.display_name || '') + '</div>'
-      + '<div dir="ltr" style="font-size:12px;color:#94a3b8;margin-top:3px;text-align:right">' + ph + '</div>'
-      + '<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">' + badge + hidden + '</div>'
-      + '</div>'
-      + '<button type="button" onclick="try{pmProfEdit()}catch(e){}" style="background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:10px;padding:8px 11px;font:900 12px Cairo,sans-serif;cursor:pointer;flex:0 0 auto">تعديل البيانات</button>'
-      + '</div>'
-      + (P.bio ? '<div style="margin-top:9px;font-size:12px;color:#cbd5e1;line-height:1.7">' + esc(P.bio) + '</div>' : '')
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px">'
-      + '<div style="' + TILE + '"><div style="' + TL + '">العضوية</div><div style="' + TV + '">' + esc(P.plan || kindAr(P.kind)) + '</div></div>'
-      + '<div style="' + TILE + '"><div style="' + TL + '">حالة الحساب</div><div style="' + TV + ';color:' + (P.status === 'active' ? '#6ee7a8' : '#f0c46a') + '">' + (P.status === 'active' ? 'ساري' : 'منتهي') + '</div></div>'
-      + '<div style="' + TILE + '"><div style="' + TL + '">البداية</div><div style="' + TV + '">' + dt(P.start_at) + '</div></div>'
-      + '<div style="' + TILE + '"><div style="' + TL + '">النهاية</div><div style="' + TV + '">' + dt(P.end_at) + '</div></div>'
-      + '</div>'
-      + togglesHTML()
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">'
-      + bigCard('shares', 'أسهمي', 'الحصص المسجّلة باسمك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-7"/><path d="M3 21h18"/></svg>')
-      + bigCard('offers', 'عروضي', 'العروض المتاحة ليك', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8c658" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>')
-      + '</div>'
-      + offersHTML()
-      + clientsHTML();
-    try { bindOfferButtons(); } catch (eB) { }
-    /* صورة الهيدر من نفس حقل صورة الكارت بالظبط. لو مفيش صورة: أول حرف من الاسم في دايرة أنيقة */
-    var hv = document.getElementById('pmHeroAva');
-    if (hv) {
-      if (P.photo_b64 || P.photo_url) {
-        hv.innerHTML = '<img src="' + esc(P.photo_b64 || P.photo_url) + '" style="width:100%;height:100%;object-fit:cover">';
-      } else {
-        hv.innerHTML = '<span style="font-weight:900;color:#e8c658;font-size:30px;line-height:1">' + esc(String(P.display_name || '؟').trim().charAt(0)) + '</span>';
-      }
-    }
-    var sp = document.getElementById('pmSwPhone');
-    if (sp) sp.onclick = function () { saveToggle(!P.show_phone, P.notify_on); };
-    var sn = document.getElementById('pmSwNotify');
-    if (sn) sn.onclick = function () { saveToggle(P.show_phone, !P.notify_on); };
-    if (typeof window.goldChatUnread === 'function') {
-      try {
-        window.goldChatUnread(function (n) {
-          var bd = document.getElementById('pmChatBadge'); if (!bd) return;
-          if (n > 0) { bd.textContent = ar(n); bd.style.display = 'inline-block'; } else { bd.style.display = 'none'; }
-        });
-      } catch (e) { }
-    }
-  }
-
-  function chatPreview() {
-    var box = document.getElementById('pmGcLast'); if (!box || !tok()) return;
-    rpc('prem_gold_list', { p_token: tok(), p_after: 0, p_limit: 3 }).then(function (j) {
-      var rows = (j && j.rows) || [];
-      if (!rows.length) { box.textContent = 'لسه مفيش رسايل في الدردشة الذهبية'; return; }
-      box.innerHTML = rows.slice(-3).map(function (r) {
-        return '<div style="background:#0e1a2b;border:1px solid #22314a;border-radius:10px;padding:6px 8px;margin-top:5px">'
-          + '<div style="font-size:10.5px;font-weight:900;color:' + (r.mine ? '#e8c658' : '#9fb3cc') + '">' + (r.mine ? 'أنا' : esc(r.name || 'مشترك')) + ' <span style="color:#6b7f99;font-weight:700">' + tm(r.at) + '</span></div>'
-          + '<div style="font-size:11.5px;line-height:1.6;margin-top:2px;color:#cbd5e1;white-space:pre-wrap;word-break:break-word">' + esc(r.body) + '</div></div>';
-      }).join('');
-    }).catch(function () { });
-  }
-
-  function saveToggle(a, b) {
-    rpc('prem_profile_save', { p_token: tok(), p_display_name: P.display_name, p_bio: P.bio || '', p_photo_b64: '', p_show_phone: a, p_notify_on: b, p_phone2: P.phone2 || '' })
-      .then(function (j) { P = j; paint(); flash('اتحفظ ✅'); })
-      .catch(function (e) { flash(e.message, true); });
-  }
-  function flash(t, bad) {
-    var m = document.getElementById('pmProfMsg'); if (!m) return;
-    m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t;
-    setTimeout(function () { if (m) m.textContent = ''; }, 2500);
-  }
-
-  window.pmChatOpen = function () { try { if (typeof window.goldChatOpen === 'function') window.goldChatOpen(); } catch (e) { } };
-
-  window.pmProfileLoad = function () {
-    var host = document.getElementById('pmProfBody');
-    if (!host) return;
-    if (!tok()) { host.innerHTML = ''; return; }
-    rpc('prem_offers_list', { p_token: tok() }).then(function (l) { OFFERS = l || []; paint(); }).catch(function () { });
-    rpc('prem_shares_mine', { p_token: tok() }).then(function (m) { MYSH = m || null; paint(); }).catch(function () { });
-    rpc('prem_profile_get', { p_token: tok() }).then(function (j) { P = j; paint(); })
-      .catch(function (e) {
-        host.innerHTML = '<div style="text-align:center;color:#f0c46a;font-size:12px;padding:6px">تعذر تحميل البروفايل: ' + esc(e.message) + '</div>';
-      });
-  };
-
-  /* ===== شاشة تعديل البيانات ===== */
-  var pic = '';
-  window.pmProfEdit = function () {
-    if (!P) return;
-    var old = document.getElementById('pmProfEditOv'); if (old) old.remove();
-    pic = '';
-    var IN = 'width:100%;box-sizing:border-box;background:#0b1626;border:1px solid #2a3b55;border-radius:10px;padding:10px 12px;color:#fff;font:600 13.5px Cairo,sans-serif;margin-bottom:9px;outline:none';
-    var ov = document.createElement('div');
-    ov.id = 'pmProfEditOv';
-    ov.setAttribute('dir', 'rtl');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#08111d;overflow:auto;padding:16px 14px 26px;-webkit-overflow-scrolling:touch';
-    var ava0 = (P.photo_b64 || P.photo_url)
-      ? '<img id="pmEdAva" src="' + esc(P.photo_b64 || P.photo_url) + '" style="width:100%;height:100%;object-fit:cover">'
-      : '<span id="pmEdAva">' + esc(String(P.display_name || '؟').trim().charAt(0)) + '</span>';
-    ov.innerHTML =
-      '<div style="max-width:520px;margin:0 auto">'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'
-      + '<div style="font-size:16px;font-weight:900;color:#e6c36a">تعديل بياناتي</div>'
-      + '<button type="button" id="pmEdClose" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12.5px Cairo,sans-serif;cursor:pointer">رجوع</button>'
-      + '</div>'
-      + '<div style="text-align:center;margin-bottom:14px">'
-      + '<div id="pmEdAvaBox" style="width:92px;height:92px;margin:0 auto;border-radius:50%;border:2.5px solid #e6c36a;background:radial-gradient(circle at 35% 30%,#223c66,#0b1626);display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:900;color:#e8c658;font-size:30px">' + ava0 + '</div>'
-      + '<div style="display:flex;gap:7px;justify-content:center;margin-top:10px">'
-      + '<label style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:7px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">صورة من الجهاز<input type="file" id="pmEdFile" accept="image/*" style="display:none"></label>'
-      + '<button type="button" id="pmEdCam" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:7px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">كاميرا</button>'
-      + '</div>'
-      + '<input type="file" id="pmEdFile2" accept="image/*" capture="user" style="display:none">'
-      + '</div>'
-      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">الاسم</div>'
-      + '<input id="pmEdName" maxlength="40" value="' + esc(P.display_name || '') + '" style="' + IN + '">'
-      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">نبذة عنك (اختياري — ١٦٠ حرف)</div>'
-      + '<textarea id="pmEdBio" maxlength="160" rows="3" style="' + IN + ';resize:vertical">' + esc(P.bio || '') + '</textarea>'
-      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">رقم الموبايل</div>'
-      + '<input id="pmEdPhone" inputmode="tel" value="' + esc(P.phone || '') + '" style="' + IN + '">'
-      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px">رقم موبايل إضافي (اختياري)</div>'
-      + '<input id="pmEdPhone2" inputmode="tel" value="' + esc(P.phone2 || '') + '" style="' + IN + '">'
-      + '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:10px 12px;margin:6px 0 10px">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#cbd5e1"><span>إظهار رقم الموبايل للمشتركين</span><span id="pmEdSwPhone" role="button" style="cursor:pointer;font-weight:900;color:' + (P.show_phone ? '#6ee7a8' : '#8fa3bd') + '">' + (P.show_phone ? 'مفتوح' : 'مقفول') + '</span></div>'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#cbd5e1;margin-top:8px"><span>الإشعارات</span><span id="pmEdSwNotify" role="button" style="cursor:pointer;font-weight:900;color:' + (P.notify_on ? '#6ee7a8' : '#8fa3bd') + '">' + (P.notify_on ? 'مفتوح' : 'مقفول') + '</span></div>'
-      + '</div>'
-      + '<button type="button" id="pmEdSave" style="width:100%;background:linear-gradient(180deg,#f0cd6d,#d8ab3f);color:#20180a;border:0;border-radius:12px;padding:12px;font:900 15px Cairo,sans-serif;cursor:pointer">حفظ البيانات</button>'
-      + '<div id="pmEdMsg" style="min-height:18px;margin-top:9px;font-size:13px;text-align:center"></div>'
-      + '</div>';
-    document.body.appendChild(ov);
-    var st = { show: !!P.show_phone, notify: !!P.notify_on };
-    function setAva(url) {
-      var b = document.getElementById('pmEdAvaBox');
-      if (b) b.innerHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover">';
-    }
-    function wire(inp) {
-      if (!inp) return;
-      inp.addEventListener('change', function () {
-        var f = inp.files && inp.files[0]; if (!f) return;
-        var rd = new FileReader();
-        rd.onload = function () {
-          var im = new Image();
-          im.onload = function () {
-            var m = Math.min(im.width, im.height), S = 320, c = document.createElement('canvas');
-            c.width = S; c.height = S;
-            c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
-            pic = c.toDataURL('image/jpeg', 0.82); setAva(pic);
-          };
-          im.onerror = function () { msg('الصورة مش مقروءة — جرّب صورة تانية', true); };
-          im.src = rd.result;
-        };
-        rd.readAsDataURL(f);
-      });
-    }
-    wire(document.getElementById('pmEdFile'));
-    wire(document.getElementById('pmEdFile2'));
-    document.getElementById('pmEdCam').onclick = function () { var f2 = document.getElementById('pmEdFile2'); if (f2) f2.click(); };
-    document.getElementById('pmEdClose').onclick = function () { ov.remove(); };
-    var sp = document.getElementById('pmEdSwPhone'), sn = document.getElementById('pmEdSwNotify');
-    sp.onclick = function () { st.show = !st.show; sp.textContent = st.show ? 'مفتوح' : 'مقفول'; sp.style.color = st.show ? '#6ee7a8' : '#8fa3bd'; };
-    sn.onclick = function () { st.notify = !st.notify; sn.textContent = st.notify ? 'مفتوح' : 'مقفول'; sn.style.color = st.notify ? '#6ee7a8' : '#8fa3bd'; };
-    function msg(t, bad) { var m = document.getElementById('pmEdMsg'); if (m) { m.style.color = bad ? '#f87171' : '#6ee7a8'; m.textContent = t; } }
-    document.getElementById('pmEdSave').onclick = function () {
-      var btn = this; btn.disabled = true; btn.textContent = 'بيتحفظ…'; msg('');
-      rpc('prem_profile_save_full', {
-        p_token: tok(),
-        p_display_name: document.getElementById('pmEdName').value,
-        p_bio: document.getElementById('pmEdBio').value,
-        p_photo_b64: pic,
-        p_show_phone: st.show,
-        p_notify_on: st.notify,
-        p_phone: document.getElementById('pmEdPhone').value,
-        p_phone2: document.getElementById('pmEdPhone2').value
-      }).then(function (j) {
-        P = j; pic = ''; ov.remove();
-        try { var h = document.querySelector('.pmShimT'); if (h && P.display_name) h.textContent = 'أهلاً ' + P.display_name; } catch (e) { }
-        paint(); flash('اتحفظ ✅');
-      }).catch(function (e) {
-        btn.disabled = false; btn.textContent = 'حفظ البيانات';
-        msg(e.message || 'مش اتحفظ', true);
-      });
-    };
-  };
 })();

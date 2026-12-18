@@ -21,7 +21,16 @@
       var btns = [].slice.call(nav.querySelectorAll('button'));
       var home = btns.filter(function (b) { return /الرئيسية/.test(b.textContent || ''); })[0];
       if (!home) return false;
-      home.onclick = function () { openGate(); };
+      /* ٦٤٣: «الرئيسية» كانت بتفتح بوابة المدن وتقفل الزائر بره التطبيق — بقت ترجّع للصفحة الرئيسية */
+      home.onclick = function () {
+        try {
+          var g = document.getElementById('stageGate');
+          if (g) { g.style.setProperty('display', 'none', 'important'); g.classList.add('out'); }
+          document.documentElement.classList.remove('ds-gate-back');
+          switchTab('latest');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) {}
+      };
       return true;
     } catch (e) { return false; }
   }

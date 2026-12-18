@@ -16,7 +16,9 @@
       }
     }
     var g = document.getElementById('stageGate');
-    if (g) {
+    /* ٦٥٧: البوابة تظهر بس لو الزائر واقف عليها فعلاً — جوّه المدينة الرجوع مايطلعوش بره */
+    var atGate = !!(g && !g.classList.contains('out') && g.style.display !== 'none');
+    if (g && atGate) {
       /* 531: الرجوع يرجّع صفحة الكروت (سوهاج · سوهاج الجديدة · المدن الجديدة) — كانت بتفضل مخفية */
       g.classList.remove('out');
       g.style.setProperty('display', 'block', 'important');

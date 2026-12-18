@@ -1,4 +1,4 @@
-/* "الشركات داخل المدينة": public section. Data comes from the companies_public() function. */
+/* "الشركات داخل المدينة": public section. Data comes from the companies_public_stage() function. */
 (function () {
   'use strict';
   var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co', KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
@@ -23,28 +23,9 @@
   };
   function shell(h) { var m = root(); if (m.style.display !== 'none' && m.innerHTML) { if (!coNP) { coStack.push(m.innerHTML); coDepth++; try { history.pushState({ co: coDepth }, ''); } catch (e) { } } } else { coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { } } m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function img(b, w, r) { if (!b) return ''; var t = b.charAt(0) === 'i' ? 'image/png' : 'image/jpeg'; return '<img src="data:' + t + ';base64,' + b + '" style="width:' + w + 'px;height:' + w + 'px;object-fit:contain;border-radius:' + r + 'px;background:#fff">'; }
-  /* v411: قرار المالك — القسم على اللايف «قريباً» بس. القسم الكامل على الستيدج (stage-goldbiz). */
-  window.CO_SOON = false;
-  window.coSoon = function () {
-    var m = root();
-    coStack = []; coDepth = 1; try { history.pushState({ co: 1 }, ''); } catch (e) { }
-    m.style.display = 'block'; document.body.style.overflow = 'hidden';
-    m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">الشركات داخل المدينة</div><button onclick="coClose()" style="' + B2 + '">إغلاق ✕</button></div>'
-      + '<div style="' + C + ';margin-top:26px;text-align:center;padding:26px 16px">'
-      + '<div style="font-size:38px;line-height:1">🏢</div>'
-      + '<div style="font-weight:900;font-size:20px;color:#e6c36a;margin-top:10px">قريباً</div>'
-      + '<div style="font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.9">قسم الشركات داخل المدينة هيفتح قريب — الشركات ومشروعاتها ووحداتها في مكان واحد.</div>'
-      + '</div></div>';
-  };
-  /* v412: زر الرجوع في الأندرويد/السحب كان بيقفل القسم ويطلّع للرئيسية — بقى خطوة واحدة */
-  window.addEventListener('popstate', function (ev) {
-    if (ev && ev.__pmHandled) return;
-    try { if (window.__coBack && window.__coBack()) { if (ev) ev.__pmHandled = true; } } catch (e) { }
-  });
   window.coOpen = function () {
-    if (window.CO_SOON) { window.coSoon(); return; }
     shell('<div style="' + C + '">...</div>');
-    fetch(URL_ + '/rest/v1/rpc/companies_public', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (l) { D = (Array.isArray(l) ? l : []).concat(window.STAGE_CO || []); /* v18: منع تكرار نفس الشركة بالاسم (رد السيرفر + STAGE_CO) — بنسيب أول ظهور */ var _seen = {}; D = D.filter(function (c) { var n = String((c && c.name) || '').replace(/\s+/g, ' ').trim(); if (_seen[n]) return false; _seen[n] = 1; return true; }); try { window.CO_LIST = D; } catch (e) {} coNP = true; try { list(); } finally { coNP = false; } }).catch(function () { coNP = true; shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); coNP = false; });
+    fetch(URL_ + '/rest/v1/rpc/companies_public_stage', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (l) { D = (Array.isArray(l) ? l : []).concat(window.STAGE_CO || []); /* v18: منع تكرار نفس الشركة بالاسم (رد السيرفر + STAGE_CO) — بنسيب أول ظهور */ var _seen = {}; D = D.filter(function (c) { var n = String((c && c.name) || '').replace(/\s+/g, ' ').trim(); if (_seen[n]) return false; _seen[n] = 1; return true; }); coNP = true; try { list(); } finally { coNP = false; } }).catch(function () { coNP = true; shell('<div style="' + C + '">تعذر التحميل. حاول تاني</div>'); coNP = false; });
   };
   function list() {
     shell(D.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:30px">' + D.map(function (c, i) { return '<div style="display:flex;flex-direction:column;align-items:center">' +
@@ -58,22 +39,7 @@
   function has(n) { return n !== null && n !== undefined && n !== '' && isFinite(Number(n)); }
   function rowIf(k, v, hl) { return (v === '' || v === null || v === undefined) ? '' : row(k, v, hl); }
   function soon() { return '<div style="margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px">🖼️ الصور قريباً</div>'; }
-  /* v22: حالة الوحدة (مباع/محجوز) بتيجي من لوحة الإدارة وتظهر شارة على كارت الوحدة */
-  function ustat(u) { return u && u.status === 'sold' ? ' <span style="background:#b91c1c;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px">مباع</span>' : u && u.status === 'reserved' ? ' <span style="background:#b45309;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px">محجوز</span>' : ''; }
   window.coImgFall = function (el) { if (!el || el.__fb) return; el.__fb = 1; el.onerror = null; var d = document.createElement('div'); d.style.cssText = 'margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px'; d.textContent = '🖼️ الصور قريباً'; if (el.parentNode) el.parentNode.replaceChild(d, el); };
-  /* v25: خطة التقسيط بيانات لكل مشروع (extra.installment): نسبة المقدم + عدد السنوات + دورية القسط */
-  var COFREQ = { monthly: { per: 12, lbl: 'القسط الشهري', short: 'شهري', one: 'شهر' }, quarterly: { per: 4, lbl: 'القسط الربع سنوي', short: 'ربع سنوي', one: 'قسط' }, semi: { per: 2, lbl: 'القسط النصف سنوي', short: 'نصف سنوي', one: 'قسط' }, annual: { per: 1, lbl: 'القسط السنوي', short: 'سنوي', one: 'قسط' } };
-  function coYears(y) { return y === 1 ? 'سنة' : y === 2 ? 'سنتين' : y + ' سنوات'; }
-  function coPlan(e) { var q = e && e.installment; if (!q || q.years == null || q.down_pct == null || !COFREQ[q.freq]) return null; var y = Number(q.years), pc = Number(q.down_pct); if (!(y > 0) || isNaN(pc)) return null; var f = COFREQ[q.freq], n = Math.round(y * f.per); if (!(n > 0)) return null; return { pc: pc, years: y, f: f, n: n, note: q.note || '' }; }
-  function coInst(u, e) {
-    var pl = coPlan(e);
-    if (!pl) return row('التقسيط', 'التقسيط عند الاستفسار');
-    var head = row('نظام التقسيط', pl.pc + '% مقدم — ' + coYears(pl.years) + ' — ' + pl.f.short + ' (' + pl.n + ' ' + pl.f.one + ')') + (pl.note ? row('ملاحظة الخطة', esc(pl.note)) : '');
-    if (u.review || !has(u.total)) return head;
-    var tot = Number(u.total), dn = Math.ceil(tot * pl.pc / 100 / 1000) * 1000, inst = Math.round((tot - dn) / pl.n);
-    if (!isFinite(tot) || tot <= 0 || !isFinite(dn) || !isFinite(inst) || inst <= 0) return row('التقسيط', 'التقسط عند الاستفسار') + head;
-    return row('المقدم (' + pl.pc + '%)', fm(dn) + ' ج') + row(pl.f.lbl + ' (' + pl.n + ' ' + pl.f.one + ')', fm(inst) + ' ج') + head;
-  }
   function sec(t) { return '<div style="font-weight:900;margin:16px 0 6px;color:#e6c36a;font-size:15px">' + t + '</div>'; }
   function pimg(p, r) { if (!p) return soon(); return '<img loading="lazy" onerror="coImgFall(this)" src="' + esc(p) + '" style="width:100%;border-radius:' + (r || 12) + 'px;display:block">'; }
   window.coShow = function (i) {
@@ -165,7 +131,7 @@
     var cards = us.filter(function (u) { return u.type === TAB; }).map(function (u) {
       var area = (has(u.inner) ? u.inner + ' م داخلي' : '') + (has(u.open) ? (has(u.inner) ? ' + ' : '') + u.open + ' م أوبن إيريا' : '');
       var down = (u.type === 'shop' && u.no === 3) ? 'يُؤكد عند الحجز' : (has(u.down) ? fm(u.down) + ' ج' : '');
-      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + (u.type === 'shop' ? 'محل رقم ' : 'مكتب رقم ') + u.no + (u.desc ? ' <span style="font-size:12px;font-weight:700">(' + esc(u.desc) + ')</span>' : '') + ustat(u) + '</div>' +
+      return '<div class="co-slide" style="' + C + ';padding:0;overflow:hidden;flex:0 0 88%;scroll-snap-align:center;margin:0;align-self:flex-start"><div style="background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;padding:9px 12px;font-size:15px">' + (u.type === 'shop' ? 'محل رقم ' : 'مكتب رقم ') + u.no + (u.desc ? ' <span style="font-size:12px;font-weight:700">(' + esc(u.desc) + ')</span>' : '') + '</div>' +
         (u.img ? '<div style="padding:8px;background:#fff"><img loading="lazy" onclick="coZoom(this.src)" onerror="coImgFall(this)" src="' + esc(u.img) + '" style="width:100%;display:block"><div style="font-size:11px;color:#475569;text-align:center">' + (u.type === 'shop' ? 'المربع المظلل في المخطط = موقع المحل داخل المول' : 'المربع المظلل = موقع المكتب داخل الدور') + ' (اضغط للتكبير)</div></div>' : soon()) +
         rowIf('المساحة', area) + rowIf('المقدم 5%', down) + (has(u.qsT) ? row('القسط ربع السنوي', fm(u.qsT) + ' ج') : '') + (u.type === 'shop' ? row('التقسيط حتى', '5 سنوات') : (has(u.qsT) ? row('وديعة الصيانة', fm(u.qsT) + ' ج') : '')) + (has(u.total) ? row('إجمالي السعر', fm(u.total) + ' ج', 1) : '') +
         ((has(u.qsT) && has(u.total)) ? calcBox(i, j, u) : '') + '<div style="padding:10px"><a target="_blank" rel="noopener" href="' + bookUrl(p, u) + '" style="' + B + ';width:100%;text-align:center;box-sizing:border-box">احجز الان</a></div></div>';
@@ -195,5 +161,5 @@
     document.body.appendChild(o); setTimeout(done, 2400);
   };
   window.coList = list;
-  (function btn() { function add() { if (document.getElementById('coBtn')) return; var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return; var b = document.createElement('button'); b.id = 'coBtn'; b.type = 'button'; b.onclick = window.coOpen; b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer'; b.textContent = '🏢 الشركات'; h.insertBefore(b, h.firstChild); } if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add); })();
+  (function btn() { function add() { if (document.getElementById('coBtn')) return; var h = document.querySelector('header .flex.flex-wrap.items-center.gap-1\\.5'); if (!h) return; var b = document.createElement('button'); b.id = 'coBtn'; b.type = 'button'; b.onclick = window.coOpen; b.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;font-size:12px;border-radius:12px;padding:8px 12px;cursor:pointer'; b.textContent = '🏢 الشركات داخل المدينة'; h.insertBefore(b, h.firstChild); } if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add); })();
 })();

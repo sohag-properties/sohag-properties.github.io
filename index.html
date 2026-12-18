@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="630";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="724";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -282,24 +282,95 @@ i[class*="fa-"]{font-size:max(12px,1em)}
 <style id="ds708mob">
 /* ٧٠٨: على الموبايل — الاسم ياخد عرض الصف كامل، وزر «حمل التطبيق» ينزل تحته مش فوقه */
 @media (max-width:480px){
-  header .max-w-7xl{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  header > .max-w-7xl{display:flex!important;flex-direction:column!important;align-items:stretch!important}
   header .max-w-7xl > div:nth-child(1){order:1!important;width:100%!important}
   header .max-w-7xl > div:nth-child(1) > div{width:100%!important;min-width:0!important}
   header > .max-w-7xl{gap:4px!important;padding-top:4px!important;padding-bottom:4px!important}
   header > .max-w-7xl > div{margin-top:0!important;margin-bottom:0!important}
   header h1{white-space:nowrap!important;overflow:visible!important;font-size:17px!important;line-height:1.75!important;margin:0!important;padding:0!important}
+  /* ٧١٦: الاسم ياخد سطر كامل من أول رسم — أيقونات الجرس/التلوين بتتحقن في نفس الصف بعد ٧ ثواني وكانت بتزحزحه */
+  header > .max-w-7xl > div:first-child{flex-wrap:wrap!important;row-gap:4px!important}
+  header > .max-w-7xl > div:first-child > div:has(> h1){flex:0 0 100%!important;width:100%!important;order:-1!important;min-width:0!important}
   /* ٧١٢: شريط آخر الأخبار سطر واحد على الموبايل بدل ٣ سطور (كان ١١٠px من ٤٧٤) */
   header .ticker-sticky{padding-top:2px!important;padding-bottom:2px!important}
-  header .ticker-sticky #liveNewsTickerText{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;line-height:1.45!important;display:block!important;max-height:22px!important}
+  header .ticker-sticky{min-height:48px!important}
+  header .ticker-sticky #liveNewsTickerText{white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;font-size:13px!important;line-height:1.35!important;display:block!important;max-height:36px!important}
   header .max-w-7xl > div:nth-child(5){order:2!important;position:static!important;width:100%!important;max-width:100%!important;margin:2px 0 4px!important;top:auto!important;left:auto!important;right:auto!important}
   header .max-w-7xl > div:nth-child(2){order:3!important;width:100%!important}
   header .max-w-7xl > div:nth-child(3){order:4!important;width:100%!important}
   header .max-w-7xl > div:nth-child(4){order:5!important;width:100%!important}
+  /* ٧١٥: على الشاشات الكبيرة — التيكر ما يتقطعش عند حد الشاشة وما يمرش تحت البادج */
   /* ٧١٣: زراير الزوم على الموبايل فوق شريط التنقل السفلي وبعيد عن زرار المحادثة */
   #cityMapCanvasHost > div.absolute.bottom-3.left-3{top:12px!important;bottom:auto!important;left:auto!important;right:12px!important;z-index:20!important}
   /* ٧٠٨: زرار المحادثة العايم بعيد عن زراير الزوم «+ / −» */
   #sc-fab{--ds-fab-b:200px!important;bottom:200px!important}
 }
+</style>
+<style id="ds715ticker">
+@media (min-width:481px){
+  header .ticker-sticky .news-ticker-wrap{padding-left:22px!important;padding-right:22px!important;margin-right:10px!important}
+}
+</style>
+<style id="stage-topicons-early">/* 722: نفس قواعد الهيدر بدري في الـhead عشان تتطبق من أول رسم */
+/* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
+#hdrTrio{box-sizing:border-box}
+#hdrTrio #coBtn,#hdrTrio #instTopBtn{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;height:56px!important;border-radius:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:13px!important;font-weight:900!important;padding:6px 8px!important;white-space:normal!important;overflow:hidden!important}
+#hdrTrio #tab-opportunity{flex:0 0 auto!important;width:64px!important;height:46px!important;align-self:center!important;border-radius:12px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:12px!important;font-weight:900!important;padding:4px!important;white-space:normal!important}
+/* staging only: look of the top icons. Square, spaced, readable. No change to order, text, or behavior. */
+button[onclick="openDemandAlertModal()"],button[onclick="toggleThemePaletteDropdown()"],nav button[onclick="toggleFlexibleMenuDrawer()"],nav .tab-btn:not(.hidden){box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 3px!important;font-size:12px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;word-break:keep-all!important}
+button[onclick="toggleThemePaletteDropdown()"] span.hidden,button[onclick="openDemandAlertModal()"] span{display:inline!important}
+button[onclick="openDemandAlertModal()"] i,button[onclick="toggleThemePaletteDropdown()"] i,nav .tab-btn i,nav button[onclick="toggleFlexibleMenuDrawer()"] i.fa-bars-staggered{font-size:18px!important;margin:0!important}
+nav button[onclick="toggleFlexibleMenuDrawer()"] #flexMenuChevron{display:none!important}
+nav .no-scrollbar{display:contents!important}
+nav>div:not(#flexibleMenuDrawer){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;padding-top:8px!important;padding-bottom:8px!important}
+#premBtn{width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:12px!important;font-weight:900!important;padding:4px 3px!important;box-sizing:border-box!important}
+nav .tab-btn{border:1px solid rgba(201,162,74,.35)!important}
+nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:calc((100% - 24px)/4)!important;min-width:0!important;max-width:none!important}
+nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{height:auto!important;aspect-ratio:1/1!important}
+@media(max-width:339px){nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:calc((100% - 16px)/3)!important}}
+@media(min-width:640px){nav #coBtn,nav .tab-btn:not(.hidden),nav button[onclick="toggleFlexibleMenuDrawer()"]{width:96px!important}}
+
+#hdrMain>div:has(#premBtn){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#hdrMain #premBtn,#hdrMain #tab-opportunity,#hdrMain button[onclick="openDemandAlertModal()"],#hdrMain button[onclick="toggleThemePaletteDropdown()"]{width:100%!important;max-width:none!important;min-width:0!important}
+nav.ic-closed #coBtn,nav.ic-closed .tab-btn,nav.ic-closed .tab-btn:not(.hidden){display:none!important}
+/* v23: مربعات الأقسام تظهر ورا بعض بحركة ناعمة لما القائمة تتفتح */
+@keyframes tileIn{0%{opacity:0;transform:translateY(14px) scale(.9)}100%{opacity:1;transform:none}}
+nav:not(.ic-closed) #coBtn,nav:not(.ic-closed) .no-scrollbar .tab-btn{animation:tileIn .45s cubic-bezier(.22,.9,.32,1.1) both}
+nav:not(.ic-closed) #coBtn{animation-delay:.02s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(1){animation-delay:.05s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(2){animation-delay:.09s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(3){animation-delay:.13s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(4){animation-delay:.17s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(5){animation-delay:.21s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(6){animation-delay:.25s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(7){animation-delay:.29s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(8){animation-delay:.33s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(9){animation-delay:.37s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(10){animation-delay:.41s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(11){animation-delay:.45s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(12){animation-delay:.49s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(13){animation-delay:.53s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(14){animation-delay:.57s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(15){animation-delay:.61s}
+nav:not(.ic-closed) .no-scrollbar .tab-btn:nth-child(16){animation-delay:.65s}
+/* v9: زر التقسيط مربع زي الشركات والخدمات؛ نبّهني والألوان أيقونات صغيرة؛ أضف عقارك بارز */
+#instTopBtn{box-sizing:border-box!important;flex:0 0 auto!important;width:70px!important;min-width:70px!important;max-width:70px!important;height:66px!important;border-radius:16px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;text-align:center!important;font-size:12px!important;line-height:1.35!important;padding:4px 3px!important}
+header button[onclick="openDemandAlertModal()"],header button[onclick="toggleThemePaletteDropdown()"]{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;border-radius:12px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* fix: في وضع القائمة المقفولة زر "الأقسام والبحث" ياخد مقاسه الطبيعي علشان نصه يقرا (كان مضغوط في مربع صغير ومتقصوص) */
+nav.ic-closed button[onclick="toggleFlexibleMenuDrawer()"]{width:auto!important;min-width:0!important;max-width:none!important;aspect-ratio:auto!important;height:44px!important;flex-direction:row!important;padding:6px 14px!important;font-size:12px!important;gap:8px!important;overflow:visible!important}
+header button[onclick="openDemandAlertModal()"] span,header button[onclick="toggleThemePaletteDropdown()"] span.hidden{display:none!important}
+header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-height:48px!important;font-size:13px!important;justify-content:center!important}
+header div.relative{display:flex!important}
+header nav{display:block!important}
+</style>
+<style id="fix723">/* 723: مفيش نص متقطع — بلاطات الأقسام وسهم الرجوع وشريط الأخبار */
+#hdrTrio #coBtn,#hdrTrio #instTopBtn{height:auto!important;min-height:54px!important;overflow:visible!important;font-size:11.5px!important;line-height:1.3!important;padding:4px 6px!important;white-space:normal!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+#hdrTrio #tab-opportunity{height:auto!important;min-height:46px!important;overflow:visible!important}
+#dsIconRow #dsBack{display:inline-flex!important;position:static!important;inset:auto!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important}
+#dsIconRow #dsBack span{display:none!important}
+header .ticker-sticky{height:auto!important;min-height:48px!important}
+header .ticker-sticky .news-ticker-wrap{height:auto!important;max-height:none!important;overflow:visible!important}
+header .ticker-sticky #liveNewsTickerText{overflow:visible!important;white-space:normal!important}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
@@ -400,7 +471,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
   try{var mm=/[?&]it=(\d+)/.exec(location.search);if(mm){IT=(+mm[1])/1000;el.querySelectorAll('*').forEach(function(n){n.style.animationDelay=(-IT)+'s';n.style.animationPlayState='paused';});}}catch(e){}
   try{ if(IT===null && sessionStorage.getItem('sohag_intro')==='1'){ el.parentNode.removeChild(el); try{if(window.__stageGateShow)window.__stageGateShow();}catch(e2){} return; } }catch(e){}
   if(IT!==null){ window.__stageSplashStop=function(){}; return; }
-  var G_TXT='مرحباً بكم في بوابة مصر للعقارات';
+  var G_TXT='مرحباً بكم في بوابة سوهاج العقارية';
   var closed=false,va=null;
   function tts(){try{var u=new SpeechSynthesisUtterance(G_TXT);u.lang='ar-EG';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
   function voice(){try{va=new Audio('audio/gate_intro.mp3');va.onerror=tts;var p=va.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
@@ -412,7 +483,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 })();</script>
 
 
-  <!-- ٦١٤: شريط «تنبيه عاجل» الثابت اتشال — الأخبار بقت في شريط آخر الأخبار المتحرك بس -->
+  <!-- ==================== 1. شريط التنبيهات العاجلة ==================== -->
+  <div id="urgentNewsBanner" class="hidden bg-red-600 text-white text-xs sm:text-sm font-black py-2 px-4 text-center shadow">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
+      <span class="bg-white text-red-700 px-2 py-0.5 rounded-full text-[11px] animate-pulse">تنبيه عاجل</span>
+      <span id="urgentNewsText"></span>
+    </div>
+  </div>
 
   <div id="pushBanner" class="hidden bg-emerald-700 text-white text-xs font-black">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
@@ -581,6 +658,25 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       </div>
     </div>
 
+  <!-- ==================== 1.5 الشريط الإخباري المتحرك ==================== -->
+  <div class="ticker-sticky text-white" style="background-color:#B21119 !important;background-image:none !important;border:0 !important">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2">
+      <span id="newsBadgeBig" class="bg-gold-500 text-navy-950 font-black px-2.5 py-0.5 rounded-lg text-[11px] shrink-0 flex items-center gap-1">
+        <i class="fa-solid fa-bullhorn"></i> آخر الأخبار
+      </span>
+      <div class="news-ticker-wrap flex-1 min-w-0 overflow-hidden relative flex items-center">
+        <div id="liveNewsTickerText" class="news-ticker-track font-bold text-slate-200 cursor-pointer" onclick="switchTab('news')"> قطعة أرض متميزة ناصية على شارع رئيسي بمجاورة 8 (مجاورة 8 - 460م²)       عرض جديد: شقة سوبر لوكس 165م بكمبوند جاردن سيتي 4 (مجاورة 1 - كمبوند جاردن سيتي 4 - 165م²)       عرض جديد: محل تجاري 45م بالدور الأرضي واجهة رئيسية بالداون تاون (الداون تاون (Downtown) - 45م²)</div>
+      </div>
+      <a href="./download/" id="headerDlBtn" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>حمل التطبيق</span>
+      </a>
+      <button type="button" id="mobileNotifyBtn" aria-label="تفعيل الإشعارات" title="تفعيل الإشعارات" onclick="requestMobileNotifications()" class="bg-emerald-600/90 hover:bg-emerald-500 text-white font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
+        <i class="fa-solid fa-bell"></i>
+        <span id="mobileNotifyLabel">إشعارات الموبايل</span>
+      </button>
+    </div>
+  </div>
     <!-- شريط التبويبات المرن + قائمة الأقسام والبحث المنسدلة -->
     <nav class="bg-navy-950/95 border-t border-slate-800 relative">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 py-2 text-xs sm:text-sm font-bold">
@@ -623,17 +719,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <button type="button" onclick="switchTab('factories')" id="tab-factories" data-section-key="factories" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن
           </button>
-          <button type="button" onclick="switchTab('citymap')" id="tab-citymap" data-section-key="citymap" class="tab-btn section-managed-el hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition bg-gold-500 text-navy-950">
-            <i class="fa-solid fa-map text-emerald-400"></i> خريطة المدينة
-          </button>
           <button type="button" onclick="switchTab('landmarks')" id="tab-landmarks" data-section-key="landmarks" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-landmark text-gold-400"></i> المعالم
-          </button>
-          <button type="button" onclick="switchTab('news')" id="tab-news" data-section-key="news" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
-            <i class="fa-solid fa-newspaper text-sky-400"></i> أخبار الجهاز
-          </button>
-          <button type="button" onclick="switchTab('videos')" id="tab-videos" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
-            <i class="fa-solid fa-video text-gold-400"></i> فيديوهات تهمك
           </button>
           <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow()" id="tab-gate" title="رجوع لشاشة اختيار المدينة" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-city text-gold-400"></i> المدن
@@ -665,10 +752,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <button type="button" data-section-key="commercial" onclick="selectSectionFromDrawer('commercial')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> الوحدات التجارية والإدارية</button>
               <button type="button" data-section-key="malls" onclick="selectSectionFromDrawer('malls')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-shop text-gold-400"></i> المولات التجارية</button>
               <button type="button" data-section-key="factories" onclick="selectSectionFromDrawer('factories')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-industry text-gold-400"></i> المصانع والمخازن</button>
-              <button type="button" data-section-key="citymap" onclick="selectSectionFromDrawer('citymap')" class="section-managed-el bg-navy-800 hover:bg-emerald-500 hover:text-navy-950 text-emerald-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-map"></i> خريطة المدينة</button>
               <button type="button" data-section-key="landmarks" onclick="selectSectionFromDrawer('landmarks')" class="section-managed-el bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-white px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-landmark text-gold-400"></i> المعالم</button>
-              <button type="button" data-section-key="news" onclick="selectSectionFromDrawer('news')" class="section-managed-el bg-navy-800 hover:bg-sky-500 hover:text-navy-950 text-sky-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-newspaper"></i> أخبار الجهاز</button>
-<button type="button" id="drawer-videos" onclick="switchTab('videos');toggleFlexibleMenuDrawer(false)" class="bg-navy-800 hover:bg-sky-500 hover:text-navy-950 text-sky-300 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-video"></i> فيديوهات تهمك</button>
               <button type="button" onclick="selectSectionFromDrawer('pending')" class="admin-only-btn bg-amber-500/20 hover:bg-amber-500 hover:text-navy-950 text-amber-300 border border-amber-400/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-inbox"></i> طلبات العملاء</button>
               <button type="button" onclick="selectSectionFromDrawer('chats')" class="admin-only-btn bg-teal-500/20 hover:bg-teal-500 hover:text-navy-950 text-teal-300 border border-teal-400/50 px-3 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"><i class="fa-solid fa-comments"></i> المحادثات</button>
             </div>
@@ -709,38 +793,60 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       </div>
     </nav>
   </header>
+  <script src="hdrfix-ds720.js?v=4"></script>
 
-  <!-- ==================== 1.5 الشريط الإخباري المتحرك ==================== -->
-  <div class="bg-navy-950 text-white border-b border-gold-500/40 text-xs ticker-sticky">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2">
-      <span id="newsBadgeBig" class="bg-gold-500 text-navy-950 font-black px-2.5 py-0.5 rounded-lg text-[11px] shrink-0 flex items-center gap-1">
-        <i class="fa-solid fa-bullhorn"></i> آخر الأخبار
-      </span>
-      <div class="news-ticker-wrap flex-1 min-w-0 overflow-hidden relative flex items-center">
-        <div id="liveNewsTickerText" class="news-ticker-track font-bold text-slate-200 cursor-pointer" onclick="switchTab('news')"> متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة       عرض جديد: قطعة أرض متميزة ناصية على شارع رئيسي بمجاورة 8 (مجاورة 8 - 460م²)       عرض جديد: شقة سوبر لوكس 165م بكمبوند جاردن سيتي 4 (مجاورة 1 - كمبوند جاردن سيتي 4 - 165م²)       عرض جديد: محل تجاري 45م بالدور الأرضي واجهة رئيسية بالداون تاون (الداون تاون (Downtown) - 45م²)</div>
-      </div>
-      <a href="./download/" id="headerDlBtn" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
-        <i class="fa-solid fa-mobile-screen-button"></i>
-        <span>حمل التطبيق</span>
-      </a>
-      <button type="button" id="mobileNotifyBtn" aria-label="تفعيل الإشعارات" title="تفعيل الإشعارات" onclick="requestMobileNotifications()" class="bg-emerald-600/90 hover:bg-emerald-500 text-white font-black px-2.5 py-1 rounded-lg text-[11px] shrink-0 flex items-center gap-1 transition cursor-pointer">
-        <i class="fa-solid fa-bell"></i>
-        <span id="mobileNotifyLabel">إشعارات الموبايل</span>
-      </button>
-    </div>
-  </div>
 
+
+<style id="ds694">
+/* ٦٩٤: شريط «آخر الأخبار» — حجم خط صريح بالبكسل + ارتفاع يكفي الحروف */
+#liveNewsTickerText{font-size:19px!important;line-height:1.6!important;text-align:center!important;color:#FFFFFF!important}
+/* ٧٠٣: البادج أبيض بنص أحمر زي المرجع */
+#newsBadgeBig{font-size:13px!important;background:#FFFFFF!important;color:#B21119!important;border-radius:4px!important;font-weight:900!important}
+#newsBadgeBig i{color:#B21119!important}
+/* ٧٠٠: الارتفاع يطلع من المحتوى — الفراغ حوالين النص ٤px بس */
+.news-ticker-wrap{min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding-block:4px!important}
+/* ٧٠١: شيل الفراغ الرأسي حوالين الشريط — ارتفاع الشريط على قد الكلام */
+.ticker-sticky > div{padding-top:0!important;padding-bottom:0!important}
+@media(min-width:768px){
+  #liveNewsTickerText{font-size:21px!important}
+  .news-ticker-wrap{min-height:0!important;padding-block:4px!important}
+}
+</style>
 <script>/* ٦٠٨: الشريط بقى عنوان ثابت بيتغيّر كل ٦ ثواني بفيد هادي — مفيش حركة أفقية خالص */
 (function () {
+  /* ٦٨١: الشريط كان بيبدأ من نص القايمة (مش من الأحدث) لأن التشغيل كان بيتكرر والعدّاد
+     ما بيرجعش صفر. دلوقتي: تشغيل واحد بس + العدّاد صفر كل ما القايمة تتغيّر. */
+  try { if (window.__dsTicker681) return; window.__dsTicker681 = 1; } catch (e) {}
   var parts = [], idx = 0, timer = null, el = null;
   function collect() {
     try {
       var ps = [];
       /* ٦١٠: الشريط اسمه «آخر الأخبار» — أخبار الجهاز بس، مفيش إعلانات عقارات */
       if (typeof newsItems !== 'undefined' && newsItems && newsItems.length) {
-        newsItems.slice(0, 8).forEach(function (n) { if (n && n.title) ps.push(n.title); });
+        /* ٦٦٠: «آخر الأخبار» يبدأ بأحدث خبر — بنحوّل التاريخ لأرقام لاتينية ونرتّب تنازلي */
+        function tsOf(n) {
+          try {
+            if (n && typeof n._ts === 'number' && n._ts > 0) return n._ts;
+            var d = String((n && n.date) || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 1776); });
+            /* ٦٨٣: التاريخ بصيغة 2026-12-14 كان بيتقرأ غلط (يوم/شهر/سنة) فالشريط كان بيبدأ
+               من أخبار نوفمبر. بنقرأ ISO الأول: سنة-شهر-يوم. */
+            var iso = d.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (iso) return new Date(+iso[1], (+iso[2]) - 1, +iso[3]).getTime();
+            var m = d.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
+            if (m) { var y = +m[3] < 100 ? 2000 + (+m[3]) : +m[3]; return new Date(y, (+m[2]) - 1, +m[1]).getTime(); }
+          } catch (e) {}
+          return 0;
+        }
+        var ordered = newsItems.map(function (n, i) { return { n: n, i: i, t: tsOf(n) }; });
+        var anyTs = ordered.some(function (o) { return o.t > 0; });
+        if (anyTs) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
+        ordered.slice(0, 8).forEach(function (o) { if (o.n && o.n.title) ps.push(o.n.title); });
       }
-      if (ps.length) parts = ps;
+      if (ps.length) {
+        var same = ps.length === parts.length && ps.every(function (t, i) { return t === parts[i]; });
+        parts = ps;
+        if (!same) idx = 0;   /* ٦٨١: أي تغيير في الأخبار يرجّع الشريط لأحدث خبر */
+      }
     } catch (e) {}
   }
   function style() {
@@ -753,9 +859,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     el.style.webkitBoxOrient = 'vertical';
     el.style.wordBreak = 'break-word';
     el.style.direction = 'rtl';
-    el.style.textAlign = 'right';
-    el.style.fontSize = '11.5px';
-    el.style.lineHeight = '1.55';
+    el.style.textAlign = 'center';
+    /* ٦٩٤: حجم خط صريح وكبير لشريط آخر الأخبار (طلب المالك متكرر) */
+    el.style.fontSize = (window.innerWidth >= 768 ? 21 : 19) + 'px';
+    el.style.lineHeight = '1.6';
     el.style.transition = 'opacity .28s ease';
     el.classList.remove('seamless', 'static');
     el.style.animation = 'none';
@@ -773,14 +880,18 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     el.style.opacity = '0';
     setTimeout(show, 300);
   }
+  var booted = false;
   function boot() {
     el = document.getElementById('liveNewsTickerText');
     if (!el) return setTimeout(boot, 800);
+    if (booted) return;   /* ٦٨١: تشغيل واحد — كان بيتشغّل مرتين فالشريط بيبدأ من نص القايمة */
+    booted = true;
     style();
     collect();
+    idx = 0;
     if (parts.length) show();
     if (!timer) timer = setInterval(tick, 6000);
-    setInterval(collect, 7000);
+    if (!window.__dsTickerCollect) window.__dsTickerCollect = setInterval(collect, 7000);
     try { window.refreshLiveNewsTicker = function () { collect(); }; } catch (e) {}
     /* ٦١٠: الشريط كله يتداس — يفتح تفاصيل الخبر الظاهر */
     try {
@@ -919,27 +1030,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         </div>
       </div>
       <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between space-y-3">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-[11px] font-bold">
-                <span class="bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full font-black">أخبار جهاز المدينة</span>
-                <span class="text-slate-400">٢٥‏/١١‏/٢٠٢٦</span>
-              </div>
-              <h4 class="text-sm sm:text-base font-black text-navy-900 leading-snug">متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة</h4>
-              <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">يواصل جهاز تنمية مدينة سوهاج الجديدة تنفيذ شبكات المياه والصرف والطرق بالمجاورات المتميزة والمتوسطة تمهيداً للتسليم.</p>
-            </div>
-            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <a href="https://wa.me/?text=%F0%9F%93%B0%20*%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D9%85%D8%B3%D8%AA%D9%85%D8%B1%D8%A9%20%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D8%A7%D9%84%D8%AA%D8%B1%D9%81%D9%8A%D9%82%20%D9%88%D8%A7%D9%84%D8%B7%D8%B1%D9%82%20%D8%A8%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%88%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%20%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D8%B3%D9%88%D9%87%D8%A7%D8%AC%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9*%0A%D9%8A%D9%88%D8%A7%D8%B5%D9%84%20%D8%AC%D9%87%D8%A7%D8%B2%20%D8%AA%D9%86%D9%85%D9%8A%D8%A9%20%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D8%B3%D9%88%D9%87%D8%A7%D8%AC%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%20%D8%AA%D9%86%D9%81%D9%8A%D8%B0%20%D8%B4%D8%A8%D9%83%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87%20%D9%88%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D9%88%D8%A7%D9%84%D8%B7%D8%B1%D9%82%20%D8%A8%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%88%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%AA%D9%85%D9%8A%D8%B2%D8%A9%20%D9%88%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20%D8%AA%D9%85%D9%87%D9%8A%D8%AF%D8%A7%D9%8B%20%D9%84%D9%84%D8%AA%D8%B3%D9%84%D9%8A%D9%85.%0A%0A%F0%9F%93%8D%20%D8%B3%D9%88%D9%87%D8%A7%D8%AC%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%20%E2%80%94%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A3%20%2F%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A3%D8%A8%D9%88%D8%A7%D9%84%D8%AD%D9%85%D8%AF%20(01112303616)" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                  <i class="fa-brands fa-whatsapp"></i> واتساب
-                </a>
-                <button type="button" onclick="shareNewsToFacebook('news-1')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer">
-                  <i class="fa-brands fa-facebook"></i> فيسبوك
-                </button>
-              </div>
-              
-            </div>
-          </div>
+          <!-- ٦٨٩: مفيش كارت ثابت في الكود. القسم بيعرض «جاري تحميل الأخبار» لحد ما أخبار الجهاز الحقيقية توصل -->
+          <div id="newsLoading" class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل الأخبار...</div>
         </div>
     </section>
 
@@ -2339,6 +2431,12 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
               <option value="تنويه هام">تنويه هام</option>
             </select>
           </div>
+          <div class="flex items-end pb-1">
+            <label class="flex items-center gap-2 text-xs font-black text-red-700 cursor-pointer">
+              <input type="checkbox" id="newsIsUrgent" class="w-4 h-4 accent-red-600">
+              <span>تثبيت كشريط تنبيه عاجل بالأعلى</span>
+            </label>
+          </div>
         </div>
         <div>
           <label class="block text-xs font-black text-slate-700 mb-1">عنوان الخبر *</label>
@@ -2423,10 +2521,11 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <button type="button" onclick="closeVideoPlayer()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-xl font-black text-slate-200 flex items-center justify-center cursor-pointer">×</button>
         </div>
       </div>
-      <div class="relative bg-black rounded-2xl overflow-hidden w-full aspect-video flex items-center justify-center">
+      <div id="vpBox" class="relative bg-black rounded-2xl overflow-hidden w-full aspect-video flex items-center justify-center">
         <video id="internalVideoEl" controls="" playsinline="" class="hidden w-full h-full object-contain bg-black"></video>
         <iframe id="internalVideoIframe" src="" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen="" class="hidden w-full h-full border-0"></iframe>
       </div>
+      <div id="vpSummary" class="hidden text-[11.5px] leading-relaxed text-slate-300 whitespace-pre-line"></div>
     </div>
   </div>
 
@@ -2460,7 +2559,8 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       });
       return out;
     }
-    let mallsList = mallClean(JSON.parse(localStorage.getItem('abuelhamd_malls') || 'null') || [...DEFAULT_MALLS]);
+    /* ٦٩٣: ممنوع أسماء مولات مزروعة في الكود تظهر في الفلترة قبل ما داتا المولات الحقيقية توصل. */
+    let mallsList = mallClean(JSON.parse(localStorage.getItem('abuelhamd_malls') || 'null') || []);
 
     const LOCATION_META = {
       "مجاورة 3": { area: 500, hint: "متميز مرفق وخالص الأقساط — المساحة: 500م — مهلة بناء لا تزيد عن عام واحد", nonServiced4Inst: false },
@@ -2946,76 +3046,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
       }
     }
 
-    const DEFAULT_PROPERTIES = [
-      {
-        id: 'prop-demo-1',
-        category: 'lands',
-        subcategory: 'أراضي متميز — مرفقة وخالصة الأقساط',
-        location: 'مجاورة 8',
-        title: 'قطعة أرض متميزة ناصية على شارع رئيسي بمجاورة 8',
-        area: 460,
-        totalPrice: 3650000,
-        paymentStatus: 'خالص الأقساط (كاش)',
-        secretNumber: '',
-        ownerPhone: '',
-        notes: 'مرفقة بالكامل وخالصة الأقساط — مهلة بناء لا تزيد عن عام واحد — موقع مميز جداً.',
-        images: [],
-        sold: false,
-        createdAt: Date.now() - 3600000
-      },
-      {
-        id: 'prop-demo-2',
-        category: 'compounds',
-        subcategory: 'شركة ABC العقارية',
-        location: 'مجاورة 1 - كمبوند جاردن سيتي 4',
-        title: 'شقة سوبر لوكس 165م بكمبوند جاردن سيتي 4',
-        area: 165,
-        totalPrice: 2850000,
-        paymentStatus: 'بالتقسيط',
-        secretNumber: '',
-        ownerPhone: '',
-        compoundDetails: {
-          building: 'B3',
-          floor: 'الثالث',
-          delivery: 'بعد سنة',
-          pricePerMeter: 17272,
-          remInstallments: 950000,
-          duration: '3 سنوات',
-          freq: 'ربع سنوي'
-        },
-        notes: 'فيو مفتوح على اللاندسكيب مباشرة — حصة في الجراج.',
-        images: [],
-        sold: false,
-        createdAt: Date.now() - 7200000
-      },
-      {
-        id: 'prop-demo-3',
-        category: 'malls',
-        subcategory: 'محلات تجارية',
-        location: 'الداون تاون (Downtown)',
-        title: 'محل تجاري 45م بالدور الأرضي واجهة رئيسية بالداون تاون',
-        area: 45,
-        totalPrice: 4500000,
-        paymentStatus: 'بالتقسيط',
-        secretNumber: '',
-        ownerPhone: '',
-        mallDetails: {
-          floor: 'الأرضي',
-          pricePerMeter: 100000,
-          paid: 2100000,
-          over: 350000,
-          cashNow: 2450000,
-          remaining: 2400000,
-          installmentVal: 200000,
-          freq: 'ربع سنوي',
-          remYears: '3 سنوات'
-        },
-        notes: 'موقع تجاري حيوي جداً يصلح لكافة الأنشطة التجارية والبراندات.',
-        images: [],
-        sold: false,
-        createdAt: Date.now() - 10800000
-      }
-    ];
+    /* ٦٩٣: DEFAULT_PROPERTIES (بيانات إعلانات وهمية) اتشالت — كانت كود ميت مش مستخدم. */
 
     const DEFAULT_NEWS = [
       {
@@ -3066,7 +3097,9 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     /* v459: شبكة أمان — الأقسام الفاضية ما تفضلش «جاري تحميل العروض» للأبد لو التحميل اتأخر أو فشل */
     setTimeout(function () { if (window.__propsLoading) { window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {} } }, 4000);
     let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
-    let newsItems = JSON.parse(localStorage.getItem('abuelhamd_news') || 'null') || DEFAULT_NEWS;
+    /* ٧١٨: الزائر ميشوفش DEFAULT_NEWS أبدًا — لو مفيش أخبار متزامنة القسم يعرض «جاري تحميل الأخبار»
+       لحد ما المزامنة توصل، وساعتها renderNews() بيرسم الأخبار الحقيقية. */
+    let newsItems = JSON.parse(localStorage.getItem('abuelhamd_news') || 'null') || [];
     let adminAccounts = JSON.parse(localStorage.getItem('abuelhamd_admins') || 'null') || DEFAULT_ADMINS;
     let adminActivityLogs = JSON.parse(localStorage.getItem('abuelhamd_logs') || 'null') || [];
     let hiddenSections = JSON.parse(localStorage.getItem('abuelhamd_hidden_sections') || 'null') || {};
@@ -4328,13 +4361,13 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
 
     /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
     function stageCat(p){ /* 2026-12-06 طلب المالك: فصل «الوحدات التجارية والإدارية» عن «المولات التجارية» */ if(!p) return p; if(p.category==='malls' && ['محلات تجارية','مكاتب إدارية','عيادات طبية'].indexOf(String(p.subcategory||'').trim())>=0) return 'commercial'; if(p.category==='commercial') return 'commercial'; return p.category; }
+    /* ٦١٥: الفلتر المخفي — قيمة بحث محفوظة من المتصفح كانت بتفلتر كل الأقسام من غير ما تبان */
     window.clearAllFilters = function () {
       try {
         var s1 = document.getElementById('searchInput'); if (s1) s1.value = '';
         var s2 = document.getElementById('filterSubcat'); if (s2) s2.value = '';
         var s3 = document.getElementById('filterStatus'); if (s3) s3.value = '';
         window.__compFilter = null;
-        try { if (window.appStateSave) window.appStateSave(); } catch (e) {}
         if (typeof handleSearchFilter === 'function') handleSearchFilter();
       } catch (e) {}
     };
@@ -6348,9 +6381,36 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     }
 
     function renderNews() {
+      const urgent = newsItems.find(n => n.urgent);
+      const banner = document.getElementById('urgentNewsBanner');
+      if (banner) {
+        if (urgent) {
+          document.getElementById('urgentNewsText').textContent = urgent.title;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
 
       const grid = document.getElementById('newsGrid');
       if (!grid) return;
+      /* ٦٨٩: مفيش أخبار لسه = «جاري تحميل الأخبار» بدل أي خبر مزروع */
+      if (!newsItems || !newsItems.length) {
+        grid.innerHTML = '<div id="newsLoading" class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل الأخبار...</div>';
+        /* ٧١٨: لو المزامنة اتأخرت أو فشلت، ما نسيبهاش «جاري تحميل» للأبد — حالة فاضية صريحة بدل خبر مزروع */
+        if (!window.__newsEmptyTimer) {
+          window.__newsEmptyTimer = setTimeout(function () {
+            window.__newsEmptyTimer = 1;
+            try {
+              if (newsItems && newsItems.length) return;
+              var g = document.getElementById('newsGrid');
+              if (g) g.innerHTML = '<div id="newsLoading" class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">لا توجد أخبار منشورة حاليًا</div>';
+            } catch (_) {}
+          }, 9000);
+        }
+        return;
+      }
+      try { if (window.__newsEmptyTimer && window.__newsEmptyTimer !== 1) { clearTimeout(window.__newsEmptyTimer); } window.__newsEmptyTimer = 1; } catch (_) {}
       grid.innerHTML = newsItems.map(n => {
         const shareMsg = encodeURIComponent(` *${n.title}*\n${n.body}\n\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد (01112303616)`);
         return `
@@ -6399,7 +6459,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
         title: newTitle,
         body: newBody,
         date: new Date().toLocaleDateString('ar-EG'),
-        urgent: false
+        urgent: document.getElementById('newsIsUrgent').checked
       });
       safeSaveStorage('abuelhamd_news', newsItems);
       closeNewsModal();
@@ -6562,8 +6622,10 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     });
   </script>
 
-<script src="maprpc.js?v=451"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=412"></script>
+<script src="maprpc.js?v=999"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=413"></script>
 <script src="chat-ds487.js?v=1"></script>
+<script src="assist-ds688.js?v=8"></script>
+<script src="palfix-ds702.js?v=6"></script>
 <script src="admin-chats.js?v=410"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script>/* v487 — إصلاح ذاتي للنسخة: الصفحة تقارن رقم البناء بالسيرفر وتعمل تنقّل جديد لو مختلف
@@ -7024,14 +7086,15 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     // ==================== رسالة عاجلة: عرض مباشر داخل التطبيق ====================
     var __urgentCur = null;
     async function pollUrgent() {
-      return; /* staging: urgent banner hidden by owner request; live untouched */
       try {
         const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_latest_urgent', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' });
         if (!r.ok) return;
         const m = await r.json();
         if (!m || !m.id) return;
-        let seen = 0; try { seen = Number(localStorage.getItem('sohag_urgent_seen') || 0); } catch (_) {}
-        if (m.id <= seen) return;
+        /* ٦١٥: مرة واحدة لكل زائر لكل رسالة + تختفي بعد ٢٤ ساعة من وقت النشر */
+        try { if (localStorage.getItem('sohag_urgent_seen_' + m.id)) return; } catch (_) {}
+        let born = 0; try { born = new Date(m.created_at || m.published_at || 0).getTime(); } catch (_) {}
+        if (!born || (Date.now() - born) > 24 * 3600 * 1000) return;
         __urgentCur = m.id;
         document.getElementById('urgentBannerText').textContent = m.body;
         document.getElementById('urgentBanner').classList.remove('hidden');
@@ -7039,7 +7102,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       } catch (_) {}
     }
     function dismissUrgent() {
-      try { if (__urgentCur) localStorage.setItem('sohag_urgent_seen', String(__urgentCur)); } catch (_) {}
+      try { if (__urgentCur) localStorage.setItem('sohag_urgent_seen_' + __urgentCur, '1'); } catch (_) {}
       document.getElementById('urgentBanner').classList.add('hidden');
     }
     setInterval(pollUrgent, 20000);
@@ -7518,15 +7581,15 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=410"></script><script src="stage-voice.js?v=410"></script><script src="compco.js?v=410"></script><script src="sohag.js?v=463"></script>
+<script src="stage-sync.js?v=411"></script><script src="stage-voice.js?v=416"></script><script src="compco.js?v=411"></script><script src="sohag.js?v=468"></script>
 
-<script src="updategate.js?v=452"></script>
+<script src="updategate.js?v=528"></script>
 <script src="views.js?v=411"></script>
-<script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=3"></script>
+<script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=9"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=410"></script>
 <script src="adminar.js?v=410"></script>
 <script src="numhint.js?v=410"></script>
-<script src="wholesale.js?v=416"></script>
+<script src="wholesale.js?v=417"></script>
 <script src="layout-ds487.js?v=1"></script>
 <script src="storage-fix.js?v=410"></script>
 <script>
@@ -7970,10 +8033,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 </script>
 <script src="photo-guard.js?v=411"></script>
 <!-- ملفات الأقسام: كل مطوّر قسم يملك ملفه لوحده. لو الملف مش موجود مفيش حاجة بتتكسر. -->
-<script src="sections/land.js?v=410" defer onerror="this.remove()"></script>
-<script src="sections/homes.js?v=410" defer onerror="this.remove()"></script>
+<script src="sections/land.js?v=411" defer onerror="this.remove()"></script>
+<script src="sections/homes.js?v=411" defer onerror="this.remove()"></script>
 
-<script src="sections/soc-buildings.js?v=410" defer onerror="this.remove()"></script>
+<script src="sections/soc-buildings.js?v=411" defer onerror="this.remove()"></script>
 
 <script>/* spAutoProfile (١٦ ديسمبر): مشترك محفوظ على الجهاز → البروفايل يفتح لوحده */
 (function(){
@@ -8198,31 +8261,33 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
       <link rel="stylesheet" href="icons-ds499.css?v=64">
-  <script src="icons-ds499.js?v=12"></script>
+  <script src="icons-ds499.js?v=14"></script>
   <script src="filters-ds499.js?v=1"></script>
-  <script src="bottomnav-ds499.js?v=7"></script>
+  <script src="bottomnav-ds499.js?v=11"></script>
+  <script src="navfix-ds719.js?v=3"></script>
   <script src="coldstart-ds500.js?v=1"></script>
   <script src="prem-top-ds576.js?v=1"></script>
   <script src="msg-ds512.js?v=2"></script>
-  <script src="guard-ds514.js?v=7"></script>
-  <script src="layout-ds517.js?v=2"></script>
-  <script src="nav-ds518.js?v=11"></script>
+  <script src="guard-ds514.js?v=8"></script>
+  <script src="layout-ds517.js?v=4"></script>
+  <script src="nav-ds518.js?v=5"></script>
   <script src="pal-ds528.js?v=1"></script>
-  <script src="hdr-ds533.js?v=1"></script>
+  <script src="hdr-ds533.js?v=3"></script>
   <script src="cards-ds534.js?v=2"></script>
-  <script src="home-ds536.js?v=1"></script>
+  <script src="home-ds536.js?v=5"></script>
   <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
-  <script src="appstate-ds575.js?v=2"></script>
-  <script src="grid-ds578.js?v=3"></script>
+  <script src="appstate-ds575.js?v=4"></script>
+  <script src="grid-ds578.js?v=4"></script>
   
-  <script src="news-img-ds544.js?v=5"></script>
+  <script src="news-img-ds544.js?v=6"></script>
   <script src="tileicons-ds546.js?v=1"></script>
   <script src="locnews-ds556.js?v=1"></script>
   <script src="navlbl-ds567.js?v=1"></script>
-  <script src="videos-ds494.js?v=1"></script>
-  <script src="ui-ds615.js?v=615"></script>
+  <script src="videos-ds494.js?v=27"></script>
+  <script src="ui-ds615.js?v=908"></script>
+  <script src="plotbtn-ds667.js?v=4"></script>
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
 <script src="reqerr-ds578.js?v=1"></script>
-<script src="palfix-ds702.js?v=1"></script>
+<script src="tkfix-ds724.js?v=726"></script>
 </body></html>

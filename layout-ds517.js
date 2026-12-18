@@ -18,9 +18,8 @@
       if ((secs[i].innerText || '').indexOf('إحصائيات العروض المتاحة') >= 0 && secs[i].id !== 'propertiesSection') { stats = secs[i]; break; }
     }
     if (stats) moveBelowProps(stats);
-    /* شريط الأخبار المتحرك */
-    var ticker = document.querySelector('.ticker-sticky');
-    if (ticker) moveBelowProps(ticker);
+    /* ٦٧١: شريط الأخبار مايتنقلش تحت — المالك عايزه تحت الهيدر على طول في كل المقاسات */
+    /* (كان هنا moveBelowProps على .ticker-sticky — اتشال بطلب المالك) */
   }
   function emptyStates() {
     try {

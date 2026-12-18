@@ -11,9 +11,9 @@
       { ic: 'fa-location-dot', t: 'الخريطة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
       { ic: 'fa-pen-to-square', t: 'أضف إعلان', mid: true, f: function () { go('openClientSubmitModal'); } },
       { ic: 'fa-bullhorn', t: 'الأخبار', f: function () { try { switchTab('news'); } catch (e) {} } },
-      { ic: 'fa-whatsapp', t: 'تواصل معنا', brand: true, f: function () {
-          var f = document.getElementById('sc-fab'); if (f) { f.click(); return; }
-          window.open('https://wa.me/201112303616', '_blank', 'noopener');
+      /* ٦١٥: «تواصل معنا» انتقلت لأيقونة في الهيدر — التاب الخامس بقى «فيديوهات تهمك» */
+      { ic: 'fa-video', t: 'فيديوهات تهمك', f: function () {
+          try { switchTab('videos'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
         } }
     ];
     items.forEach(function (it) {
@@ -24,8 +24,6 @@
     document.body.appendChild(nav);
   }
   function buildSignup() {
-    /* bundle: صف الحسابات (سجل الآن/تسجيل الدخول) مش بينزل اللايف — بيترسم بس لو العلم اتفعّل صريح */
-    if (window.SOHAG_ACCOUNTS_UI !== true) return;
     if (document.getElementById('dsSignupBtn')) return;
     var host = document.querySelector('header .flex.items-center.gap-2\\.5') || document.querySelector('header');
     if (!host) return;
@@ -80,7 +78,7 @@
     row.appendChild(b); row.appendChild(login);
     (grid || host).appendChild(row);
   }
-  function boot() { buildNav(); buildSignup(); }
+  function boot() { buildNav(); } /* ٦٤٠: صف «سجل الآن/تسجيل الدخول» مش جزء من تصميم الهيدر — اتشال من الستيدج */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', boot); setTimeout(boot, 1500); setTimeout(boot, 3500);
 })();
