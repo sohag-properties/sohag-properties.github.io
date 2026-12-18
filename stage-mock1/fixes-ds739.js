@@ -138,7 +138,9 @@
     }
   }
 
-  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); } catch (e) {} }
+  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow();
+  setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
+  window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
   window.addEventListener('load', loop);
