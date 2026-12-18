@@ -18,13 +18,13 @@
   }
   function gold(){var g=document.getElementById('dsGoldLbl');if(g){var fs=parseFloat(getComputedStyle(g).fontSize);if(fs>0&&fs<12)g.style.setProperty('font-size','12px','important');}}
   function run(){try{bump();gold();taps();}catch(e){}}
-  [400,1200,2600,4500,7000,11000,16000,22000,30000,38000,45000].forEach(function(t){setTimeout(run,t);});
+  [400,1200,2600,4500,7000,11000,16000,22000,30000,38000,45000,60000,80000].forEach(function(t){setTimeout(run,t);});
   (function(){
     var pend=false;
     try{
       new MutationObserver(function(){ if(pend)return; pend=true; setTimeout(function(){pend=false; run();}, 500); })
-        .observe(document.body, {childList:true, subtree:true});
-      setTimeout(function(){ window.__a11yStop=1; }, 60000);
+        .observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['style','class']});
+      setTimeout(function(){ window.__a11yStop=1; }, 110000);
     }catch(e){}
   })();
   document.addEventListener('click',function(){setTimeout(run,400);},true);
