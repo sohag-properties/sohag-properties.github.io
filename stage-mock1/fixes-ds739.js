@@ -172,7 +172,7 @@
       if (!row) {
         row = document.createElement('div');
         row.className = 'ds-swatch-row';
-        dd.appendChild(row);
+        dd.insertBefore(row, dd.firstChild);
         set(dd, 'overflow', 'visible');
         set(dd, 'max-height', 'none');
       }
@@ -342,10 +342,14 @@
     if (v) el.setAttribute('style', v); else el.removeAttribute('style');
   }
 
+  function killStrip() {
+    [].slice.call(document.querySelectorAll('#dsPalStrip')).forEach(function (e) { e.remove(); });
+  }
+
   function run() {
-    try { var _st = document.getElementById('dsPalStrip'); if (_st) _st.remove(); } catch (e) {} try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip();
+    killStrip(); try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
-  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip(); }, t); });
+  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); killStrip(); }, t); });
   window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
