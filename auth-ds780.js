@@ -105,7 +105,7 @@
     card.appendChild(tabs);
 
     var fName = field('الاسم بالكامل', 'text', 'dsAuthName');
-    var fMob = field('رقم الموبايل', 'tel', 'dsAuthMobile');
+    var fMob = field('الموبايل أو اسم المستخدم', 'text', 'dsAuthMobile');
     var fPass = field('كلمة السر', 'password', 'dsAuthPass');
     card.appendChild(fName.wrap); card.appendChild(fMob.wrap); card.appendChild(fPass.wrap);
     fName.wrap.id = 'dsAuthNameWrap';
@@ -177,7 +177,8 @@
     var err = document.getElementById('dsAuthErr');
     var go = document.getElementById('dsAuthGo');
     err.textContent = '';
-    if (!mobile.trim()) { err.textContent = 'اكتب رقم الموبايل.'; return; }
+    if (!mobile.trim()) { err.textContent = mode === 'login' ? 'اكتب الموبايل أو اسم المستخدم.' : 'اكتب رقم الموبايل.'; return; }
+    if (mode === 'signup' && !/[0-9]{8,}/.test(mobile.replace(/[^0-9]/g, ''))) { err.textContent = 'اكتب رقم موبايل صحيح.'; return; }
     if (!pass) { err.textContent = 'اكتب كلمة السر.'; return; }
     go.disabled = true; go.textContent = 'لحظة…';
     var call = mode === 'login'
