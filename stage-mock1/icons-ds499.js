@@ -16,29 +16,45 @@
         pal.innerHTML = '<i class="fa-solid fa-palette"></i><span>الألوان</span>';
         /* الألوان اللي طلبها المالك جوه قائمة الألوان */
         var dd = pal.parentElement && pal.parentElement.querySelector('div');
-        if (dd && !dd.querySelector('.ds-swatch-row')) {
-          var row = document.createElement('div');
-          row.className = 'ds-swatch-row';
-          row.style.cssText = 'display:flex;gap:8px;padding:6px 8px;border-bottom:1px solid #334155;margin-bottom:4px';
-          var pals = [
-            { k: 'navy', c: '#0b1626', t: 'كحلي' },
-            { k: 'black', c: '#0A0D0C', t: 'أسود' },
-            { k: 'charcoal', c: '#1F1F1F', t: 'فحمي' }
-          ];
-          pals.forEach(function (pz) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.title = pz.t;
-            b.setAttribute('data-pal', pz.k);
-            b.style.cssText = 'width:30px;height:30px;border-radius:9999px;background:' + pz.c + ';border:2px solid #D4AF37;cursor:pointer';
-            b.onclick = function () {
-              document.documentElement.classList.remove('ds-pal-navy', 'ds-pal-black', 'ds-pal-charcoal');
-              document.documentElement.classList.add('ds-pal-' + pz.k);
-              try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
-            };
-            row.appendChild(b);
-          });
-          dd.insertBefore(row, dd.firstChild);
+        if (dd) {
+          var act = (String(document.documentElement.className).match(/ds-pal-(navy|black|charcoal)/) || [])[1] || 'navy';
+          var row = dd.querySelector('.ds-swatch-row');
+          if (!row || row.getAttribute('data-act') !== act) {
+            if (!row) {
+              row = document.createElement('div');
+              row.className = 'ds-swatch-row';
+              dd.insertBefore(row, dd.firstChild);
+            }
+            row.setAttribute('data-act', act);
+            row.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 8px;border-bottom:1px solid #334155;margin:0 0 4px;width:100%;box-sizing:border-box';
+            row.innerHTML = '';
+            [{ k: 'navy', c: '#0b1626', t: 'كحلي' }, { k: 'black', c: '#0A0D0C', t: 'أسود' }, { k: 'charcoal', c: '#1F1F1F', t: 'فحمي' }].forEach(function (pz) {
+              var col = document.createElement('div');
+              col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.title = pz.t;
+              b.setAttribute('aria-label', pz.t);
+              b.setAttribute('data-pal', pz.k);
+              b.style.cssText = 'width:44px;height:44px;min-width:44px;border-radius:9999px;box-sizing:border-box;padding:0;cursor:pointer;' +
+                'display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;line-height:1;color:#D4AF37;' +
+                'background-color:' + pz.c + ';border:' + (pz.k === act ? '2px solid #D4AF37' : '1px solid rgba(255,255,255,.2)');
+              b.textContent = pz.k === act ? '\u2713' : '';
+              b.onclick = function () {
+                document.documentElement.classList.remove('ds-pal-navy', 'ds-pal-black', 'ds-pal-charcoal');
+                document.documentElement.classList.add('ds-pal-' + pz.k);
+                try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
+                row.setAttribute('data-act', '');
+                apply();
+              };
+              var lab = document.createElement('span');
+              lab.textContent = pz.t;
+              lab.style.cssText = 'font-size:11px;font-weight:800;line-height:1;color:#E2E8F0;white-space:nowrap';
+              col.appendChild(b);
+              col.appendChild(lab);
+              row.appendChild(col);
+            });
+          }
         }
         try {
           var saved = localStorage.getItem('sohag_pal');

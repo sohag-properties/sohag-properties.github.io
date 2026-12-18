@@ -159,84 +159,8 @@
 
 
   /* 750/759: باليتة الألوان — كحلي/أسود/فحمي ظاهرة ومرسومة */
-  function swatches() {
-    var panels = [].slice.call(document.querySelectorAll('#themePaletteDropdown, .ds-pal-panel'));
-    if (!panels.length) {
-      var btn0 = document.querySelector('button[onclick*="toggleThemePaletteDropdown"]');
-      var p0 = btn0 && btn0.parentElement ? btn0.parentElement.querySelector('div') : null;
-      if (p0) panels = [p0];
-    }
-    panels.forEach(function (dd) {
-      if (!dd) return;
-      var set = function (el, k, v) { el.style.setProperty(k, v, 'important'); };
-      var row = dd.querySelector('.ds-swatch-row');
-      if (!row) {
-        row = document.createElement('div');
-        row.className = 'ds-swatch-row';
-        dd.insertBefore(row, dd.firstChild);
-        set(dd, 'overflow', 'visible');
-        set(dd, 'max-height', 'none');
-      }
-      set(row, 'display', 'flex');
-      set(row, 'flex-direction', 'row');
-      set(row, 'align-items', 'center');
-      set(row, 'justify-content', 'center');
-      set(row, 'gap', '10px');
-      set(row, 'padding', '10px 8px');
-      set(row, 'margin', '0');
-      set(row, 'width', '100%');
-      set(row, 'box-sizing', 'border-box');
-      set(row, 'background-color', '#0b1626');
-      set(row, 'border-bottom', '1px solid #334155');
-      set(row, 'position', 'relative');
-      set(row, 'z-index', '10');
-      set(row, 'visibility', 'visible');
-      set(row, 'opacity', '1');
-      set(row, 'height', 'auto');
-      set(row, 'min-height', '56px');
-      var act = (String(document.documentElement.className).match(/ds-pal-(navy|black|charcoal)/) || [])[1] || 'navy';
-      if (row.children.length !== 3 || row.getAttribute('data-act') !== act) {
-        row.setAttribute('data-act', act);
-        row.innerHTML = '';
-        [{ k: 'navy', c: '#0b1626', t: 'كحلي' }, { k: 'black', c: '#0A0D0C', t: 'أسود' }, { k: 'charcoal', c: '#1F1F1F', t: 'فحمي' }].forEach(function (pz) {
-          var col = document.createElement('div');
-          set(col, 'display', 'flex'); set(col, 'flex-direction', 'column');
-          set(col, 'align-items', 'center'); set(col, 'gap', '4px');
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.setAttribute('data-pal', pz.k);
-          b.title = pz.t;
-          b.setAttribute('aria-label', pz.t);
-          set(b, 'width', '44px'); set(b, 'height', '44px'); set(b, 'min-width', '44px');
-          set(b, 'border-radius', '9999px');
-          set(b, 'background-color', pz.c);
-          set(b, 'border', pz.k === act ? '2px solid #D4AF37' : '1px solid rgba(255,255,255,.2)');
-          set(b, 'box-sizing', 'border-box');
-          set(b, 'display', 'flex'); set(b, 'align-items', 'center'); set(b, 'justify-content', 'center');
-          set(b, 'padding', '0');
-          set(b, 'cursor', 'pointer');
-          set(b, 'color', '#D4AF37');
-          set(b, 'font-size', '16px'); set(b, 'font-weight', '900'); set(b, 'line-height', '1');
-          b.textContent = pz.k === act ? '\u2713' : '';
-          b.onclick = function () {
-            document.documentElement.classList.remove('ds-pal-navy', 'ds-pal-black', 'ds-pal-charcoal');
-            document.documentElement.classList.add('ds-pal-' + pz.k);
-            try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
-            row.setAttribute('data-act', '');
-            swatches();
-          };
-          var lab = document.createElement('span');
-          lab.textContent = pz.t;
-          set(lab, 'font-size', '11px'); set(lab, 'font-weight', '800');
-          set(lab, 'color', '#E2E8F0'); set(lab, 'line-height', '1');
-          set(lab, 'white-space', 'nowrap');
-          col.appendChild(b);
-          col.appendChild(lab);
-          row.appendChild(col);
-        });
-      }
-    });
-  }
+  /* 775: الحقن بقى في icons-ds499.js لوحده — نسخة واحدة بس عشان مفيش صراع */
+  function swatches() { }
 
   /* 759: زر «حمل التطبيق» في صف لوحده فوق العنوان على الموبايل */
   function dlPill() {
