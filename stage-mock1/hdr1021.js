@@ -66,6 +66,17 @@
         c.style.setProperty('min-width','0','important');
         c.style.setProperty('text-align','center','important');
       });
+      if(auth){
+        Array.prototype.forEach.call(auth.children,function(c){
+          c.style.setProperty('flex','1 1 0','important');
+          c.style.setProperty('width','0','important');
+          c.style.setProperty('min-width','0','important');
+          c.style.setProperty('max-width','none','important');
+          c.style.setProperty('min-height','44px','important');
+          c.style.setProperty('text-align','center','important');
+          c.style.setProperty('justify-content','center','important');
+        });
+      }
     }
     /* ٣) القسم الذهبي صف لوحده، بنفس عرض صف الدخول */
     var gold=document.getElementById('dsGoldRow');
@@ -74,6 +85,8 @@
       gold.style.setProperty('order','3','important');
       gold.style.setProperty('flex','0 0 100%','important');
       gold.style.setProperty('width','100%','important');
+      gold.style.setProperty('max-width','none','important');
+      gold.style.setProperty('min-width','0','important');
       gold.style.setProperty('display','flex','important');
       gold.style.setProperty('justify-content','center','important');
       gold.style.setProperty('align-items','center','important');
@@ -114,6 +127,8 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);
   build();
-  var n=0,iv=setInterval(function(){build();if(++n>60)clearInterval(iv);},500);
+  var n=0,iv=setInterval(function(){build();if(++n>140)clearInterval(iv);},500);
+  var tr=document.getElementById('hdrTrio');
+  if(tr&&!tr.__hdr1021){tr.__hdr1021=1;new MutationObserver(function(){var g=document.getElementById('dsGoldRow');var a=rowA();if(g&&a&&g.parentNode!==a){try{a.appendChild(g);}catch(e){}}}).observe(tr,{childList:true});}
   [300,900,1800,3200,5000,8000,12000].forEach(function(t){setTimeout(build,t);});
 })();
