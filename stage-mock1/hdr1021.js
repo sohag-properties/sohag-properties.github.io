@@ -68,10 +68,11 @@
       });
       if(auth){
         Array.prototype.forEach.call(auth.children,function(c){
-          c.style.setProperty('flex','1 1 0','important');
-          c.style.setProperty('width','0','important');
+          c.style.setProperty('flex','1 1 50%','important');
+          c.style.setProperty('width','50%','important');
           c.style.setProperty('min-width','0','important');
-          c.style.setProperty('max-width','none','important');
+          c.style.setProperty('max-width','50%','important');
+          c.style.setProperty('box-sizing','border-box','important');
           c.style.setProperty('min-height','44px','important');
           c.style.setProperty('text-align','center','important');
           c.style.setProperty('justify-content','center','important');
