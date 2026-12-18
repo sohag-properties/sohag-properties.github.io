@@ -1,12 +1,10 @@
 {
- "stage_build": "932",
+ "stage_build": "933",
  "live_build": "738",
- "changed_count": 6,
+ "changed_count": 4,
  "files": [
-  "imgperf-ds932.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
-  "stage-mock1/imgperf-ds932.js",
   "stage-mock1/index.html",
   "stage-mock1/updategate.js"
  ]
