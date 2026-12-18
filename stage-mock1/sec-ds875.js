@@ -15,7 +15,19 @@
 
   function apply() {
     var k = current();
-    if (!k || !MAP[k]) return false;
+    if (!k) return false;
+    /* 925: قيمة غير معروفة = الرئيسية (مش نسيبه على قسم محفوظ) */
+    if (!MAP[k]) {
+      try { if (typeof window.switchTab === 'function') window.switchTab('latest'); } catch (e) { }
+      return true;
+    }
+    /* 925: نضغط زرار القسم الحقيقي بدل ما ننادي switchTab —
+       عشان العنوان والعداد والمحتوى ييجوا من نفس مسار التطبيق */
+    var btn = document.querySelector('[data-test="sec-' + k + '"]');
+    if (btn && btn.getAttribute('data-sec-clicked') !== '1') {
+      btn.setAttribute('data-sec-clicked', '1');
+      try { btn.click(); return true; } catch (e) { btn.removeAttribute('data-sec-clicked'); }
+    }
     if (typeof window.switchTab !== 'function') return false;
     try { window.switchTab(MAP[k]); } catch (e) { return false; }
     try { document.documentElement.setAttribute('data-sec', k); } catch (e) { }
