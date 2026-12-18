@@ -257,7 +257,17 @@
     token: function () { return state.token; }
   };
 
+  /* 789: premLogin بتاعت المشتركين لازم تقفل مودال العميل الأول (كانت بتفتح تحته) */
+  function gatePremLogin() {
+    if (typeof window.premLogin !== 'function' || window.premLogin.__dsPremWrapped) return;
+    var op = window.premLogin;
+    var w = function () { closeModal(); return op.apply(this, arguments); };
+    w.__dsPremWrapped = 1;
+    window.premLogin = w;
+  }
+
   function boot() {
+    gatePremLogin();
     buildModal();
     buildStrip();
     gatePrem();
@@ -267,5 +277,5 @@
   [300, 800, 1500, 2600, 4000].forEach(function (t) {
     setTimeout(function () { try { renderStrip(); } catch (e) {} }, t);
   });
-  setInterval(function () { try { renderStrip(); gatePrem(); } catch (e) {} }, 1200);
+  setInterval(function () { try { renderStrip(); gatePrem(); gatePremLogin(); } catch (e) {} }, 1200);
 })();
