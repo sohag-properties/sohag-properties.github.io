@@ -60,6 +60,11 @@
     var fabEl=g('sc-fab');
     if(fabEl){ try{ fabEl.style.setProperty('left','auto','important'); fabEl.style.setProperty('right','12px','important'); fabEl.style.setProperty('bottom','var(--ds-fab-b,74px)','important'); }catch(e){} }
     var hb=g('headerDlBtn'); if(hb){ try{hb.remove();}catch(e){} }
+    /* رقم التليفون يتشال من الهيدر خالص */
+    var cw=g('dsContactWrap');
+    if(cw){ Array.prototype.forEach.call(cw.querySelectorAll('a,span,div'),function(e){
+      if(e.children.length===0 && /0111\s*230\s*3616|01112303616/.test((e.textContent||'').replace(/\s+/g,''))){ try{e.remove();}catch(x){} }
+    }); }
     /* «فرصة» أحمر #B21119 زي شريط الأخبار */
     var opp=g('tab-opportunity');
     if(opp){ try{ opp.style.setProperty('background-color','#B21119','important'); opp.style.setProperty('border-color','#B21119','important'); opp.style.setProperty('color','#fff','important'); }catch(e){} }
