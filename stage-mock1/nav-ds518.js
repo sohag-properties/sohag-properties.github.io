@@ -63,7 +63,7 @@
       b.style.removeProperty('top');
       var gt = document.getElementById('stageGate');
       var gateHidden = gt ? (getComputedStyle(gt).display === 'none') : true;
-      b.style.setProperty('display', gateHidden ? 'inline-flex' : 'none', 'important');
+      /* 817: ممنوع نتحكم في display هنا — backVis هي المالك الوحيد، وكانت بتحطها none بسبب بوابة المدن */
       b.style.setProperty('height', '44px', 'important');
       b.style.setProperty('min-height', '44px', 'important');
       b.style.setProperty('max-height', '44px', 'important');
@@ -76,7 +76,7 @@
     var gate = document.getElementById('stageGate');
     var inApp = gate ? (getComputedStyle(gate).display === 'none') : true;
     var b = document.getElementById('dsBack');
-    if (b) b.style.display = inApp ? 'inline-flex' : 'none';
+    /* 817: نفس السبب — display ملك backVis */
   }
   /* زرار رجوع الجهاز/إيماءة المتصفح */
   try {
