@@ -145,6 +145,35 @@ bash data/check-cachebust.sh
 MSG="${1:-publish}"
 TOKFILE="/home/sandbox/.vault/github-pat-instinct-agent-repo-push-repo-push-token-not-the-5cc317/password"
 TOK="$(cat "$TOKFILE")"
+# ٧٥٨: مانيفست البناء — أسماء الملفات اللي اتغيرت في النشرة دي بس (لحارس النشر)
+python3 - <<'PYMANIFEST'
+import io, json, subprocess
+def build_no(path):
+    try:
+        return io.open(path, encoding='utf-8').read().strip()
+    except Exception:
+        return ''
+out = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True).stdout
+files = []
+for line in out.splitlines():
+    if not line.strip():
+        continue
+    path = line[3:].strip()
+    if ' -> ' in path:
+        path = path.split(' -> ')[-1]
+    if path == 'build-manifest.json':
+        continue
+    files.append(path)
+files = sorted(set(files))
+man = {
+    'stage_build': build_no('stage-mock1/build.txt'),
+    'live_build': build_no('build.txt'),
+    'changed_count': len(files),
+    'files': files,
+}
+io.open('build-manifest.json', 'w', encoding='utf-8').write(json.dumps(man, ensure_ascii=False, indent=1) + '\n')
+print('↑ build-manifest.json: %d ملف' % len(files))
+PYMANIFEST
 git add -A
 if git diff --cached --quiet; then echo "مفيش تغييرات — مفيش كوميت"; else
   git -c user.name="sohag-bot" -c user.email="bot@local" commit -q -m "$MSG"
