@@ -152,7 +152,7 @@
     }).join('');
     show(
       '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 6px">' + chips + '</div>' +
-      (areaChips ? '<div style="display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none">' + areaChips + '</div>' : '') +
+      (areaChips ? '<div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px">' + areaChips + '</div>' : '') +
       sohagPushCard() +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
