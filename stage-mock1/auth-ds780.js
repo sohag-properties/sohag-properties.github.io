@@ -227,6 +227,29 @@
     }).catch(function () { renderStrip(); });
   }
 
+  /* ---------- 782: القسم الذهبي مربوط بتسجيل العميل ---------- */
+  var pendingPrem = false;
+  function gatePrem() {
+    if (typeof window.premOpen !== 'function' || window.premOpen.__dsGated) return;
+    var orig = window.premOpen;
+    var g = function () {
+      if (!state.user) {
+        pendingPrem = true;
+        openModal('signup');
+        return;
+      }
+      return orig.apply(this, arguments);
+    };
+    g.__dsGated = 1;
+    window.premOpen = g;
+  }
+  document.addEventListener('sohag:auth', function (e) {
+    if (e.detail && pendingPrem) {
+      pendingPrem = false;
+      setTimeout(function () { try { if (window.premOpen) window.premOpen(); } catch (err) {} }, 120);
+    }
+  });
+
   window.sohagAuth = {
     open: openModal,
     logout: logout,
@@ -237,11 +260,12 @@
   function boot() {
     buildModal();
     buildStrip();
+    gatePrem();
     restore();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   [300, 800, 1500, 2600, 4000].forEach(function (t) {
     setTimeout(function () { try { renderStrip(); } catch (e) {} }, t);
   });
-  setInterval(function () { try { renderStrip(); } catch (e) {} }, 1200);
+  setInterval(function () { try { renderStrip(); gatePrem(); } catch (e) {} }, 1200);
 })();
