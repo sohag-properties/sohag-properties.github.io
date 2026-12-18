@@ -313,8 +313,6 @@
 
   /* 761: صف الرقم/واتساب كان absolute وبيغطي اسم التطبيق على الموبايل */
   function contactRow() {
-    /* 894: الهيدر بقى شبكة ثابتة في الـHTML — القواعد دي كانت بتتغلب على أي ترتيب جديد */
-    if (document.getElementById('hdrGrid')) return;
     var c = document.getElementById('dsContactWrap');
     if (!c) return;
     origStyle(c, 'Contact');
