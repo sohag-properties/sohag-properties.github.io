@@ -46,12 +46,19 @@
 
   /* الرجوع يظهر جوه الأقسام بس */
   var inSection = !!window.__inSection;
+  function activeTab() {
+    var a = document.querySelector('.tab-btn.bg-gold-500');
+    if (!a || !a.id) return '';
+    return String(a.id).replace(/^tab-/, '');
+  }
   function backVis() {
     var back = document.getElementById('dsBack');
     if (!back) return;
     var gate = document.getElementById('stageGate');
     var gateHidden = gate ? getComputedStyle(gate).display === 'none' : true;
-    var show = gateHidden && inSection;
+    var tab = activeTab();
+    var show = gateHidden && (inSection || (tab && tab !== 'home'));
+    window.__inSection = show;
     back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
   }
   try {
