@@ -229,10 +229,9 @@
     if (!a) return;
     var h1 = document.querySelector('header h1');
     var hdr = document.querySelector('header');
+    origStyle(a, 'Pill'); origStyle(h1, 'H1'); origStyle(hdr, 'Hdr');
     if (window.innerWidth > 480) {
-      a.style.removeProperty('display');
-      ['position', 'left', 'top', 'width', 'max-width', 'height', 'min-height', 'font-size', 'padding', 'z-index'].forEach(function (k) { a.style.removeProperty(k); });
-      if (h1) h1.style.removeProperty('padding-left');
+      restoreStyle(a, 'Pill'); restoreStyle(h1, 'H1'); restoreStyle(hdr, 'Hdr');
       return;
     }
     if (!hdr || !h1) return;
@@ -282,6 +281,7 @@
   function contactRow() {
     var c = document.getElementById('dsContactWrap');
     if (!c) return;
+    origStyle(c, 'Contact');
     if (window.innerWidth <= 480) {
       c.style.setProperty('position', 'static', 'important');
       c.style.setProperty('width', '100%', 'important');
@@ -298,7 +298,7 @@
         if (ps) ps.style.setProperty('order', '4', 'important');
       }
     } else {
-      ['position', 'width', 'margin', 'order', 'inset', 'justify-content'].forEach(function (k) { c.style.removeProperty(k); });
+      restoreStyle(c, 'Contact');
     }
   }
 
@@ -329,6 +329,17 @@
       });
       row.parentElement.insertBefore(strip, row.nextSibling);
     }
+  }
+
+
+  function origStyle(el, key) {
+    if (!el) return;
+    if (el.dataset['dsOrig' + key] === undefined) el.dataset['dsOrig' + key] = el.getAttribute('style') || '';
+  }
+  function restoreStyle(el, key) {
+    if (!el || el.dataset['dsOrig' + key] === undefined) return;
+    var v = el.dataset['dsOrig' + key];
+    if (v) el.setAttribute('style', v); else el.removeAttribute('style');
   }
 
   function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip();
