@@ -77,17 +77,37 @@
         if (!r || !r.ok) return r;
         return r.clone().json().then(function (rows) {
           if (!Array.isArray(rows)) return r;
-          var out = rows.map(function (row) {
-            if (!row || row.key !== OLD_KEY) return row;
-            var o = {}; for (var k in row) o[k] = row[k];
-            o.key = PUBLIC_KEY;
-            return o;
+          /* 810: التصحيح — لازم نجيب القيمة المنزوعة فعلاً، مش نغيّر اسم المفتاح ونسيب نفس القيمة.
+             كده السعر مبيوصلش للكلاينت أصلاً. */
+          return getPublicValue().then(function (pv) {
+            if (!pv) return r;
+            var out = rows.map(function (row) {
+              if (!row || row.key !== OLD_KEY) return row;
+              var o = {}; for (var k in row) o[k] = row[k];
+              o.value = pv;
+              return o;
+            });
+            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
           });
-          return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
         }).catch(function () { return r; });
       });
     };
     window.fetch.__pg = 1;
+  }
+
+  /* النسخة المنزوعة من السيرفر — بتتجاب مرة وتتخزن في الذاكرة */
+  var pubVal = null, pubReq = null;
+  function getPublicValue() {
+    if (pubVal) return Promise.resolve(pubVal);
+    if (pubReq) return pubReq;
+    pubReq = of(URL_ + '/rest/v1/public_kv?select=value&key=eq.' + PUBLIC_KEY, {
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      pubVal = (rows && rows[0] && rows[0].value) || null;
+      pubReq = null;
+      return pubVal;
+    }).catch(function () { pubReq = null; return null; });
+    return pubReq;
   }
 
   /* ---- ٢) النص الظاهر: «اتصل للسعر» تبقى سطر الحجب ---- */

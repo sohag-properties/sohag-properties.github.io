@@ -68,6 +68,9 @@
       var ci = document.getElementById('coIntro');
       if (ci) inner = true;
       if (document.getElementById('coList')) inner = true;
+      if (document.getElementById('coModal')) inner = true;
+      var ig = document.getElementById('imageGalleryModal');
+      if (ig && getComputedStyle(ig).display !== 'none') inner = true;
     } catch (eI) { }
     /* 807: أي شاشة داخلية = الزر ظاهر، حتى لو بوابة المدن لسه في الـDOM */
     var show = inner || (gateHidden && !isHome);
