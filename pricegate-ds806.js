@@ -142,7 +142,17 @@
         }
         fix.forEach(function (nd) {
           var card = nd.parentElement && nd.parentElement.closest ? nd.parentElement.closest('[data-pid]') : null;
-          if (card) nd.nodeValue = ' ' + gateText() + ' ';
+          if (!card) return;
+          nd.nodeValue = ' ' + gateText() + ' ';
+          /* 874: لاحقة العملة «ج.م» بتبقى عقدة نصية جنبه — تتشال عشان الجملة تطلع لوحدها */
+          try {
+            var par = nd.parentElement;
+            if (par) {
+              [].slice.call(par.childNodes).forEach(function (ch) {
+                if (ch !== nd && ch.nodeType === 3 && /^\s*(ج\.?\s*م|جنيه)\s*$/.test(ch.nodeValue || '')) ch.nodeValue = '';
+              });
+            }
+          } catch (e2) { }
         });
       } catch (eZ) { }
       /* 813: أي سطر فلوس بيتولد في الواجهة (إجمالي الوحدة / المطلوب كاش / مقدم / قسط / سعر المتر / المتبقي)
