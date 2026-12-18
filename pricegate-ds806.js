@@ -79,7 +79,7 @@
         if (typeof input === 'string') input = url;
         else { try { input = new Request(url, input); } catch (e) { } }
       }
-      var p = of.apply(this, arguments);
+      var p = of.call(this, input, init);
       /* 811: ممنوع نستنى ready — أول قراءة للعروض بتحصل قبل ما الفحص يخلص، وكانت بتعدّي بالأسعار */
       if (!GATE || !isPropsUrl(url)) return p;
       return p.then(function (r) {
