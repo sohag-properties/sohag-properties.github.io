@@ -3751,6 +3751,24 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     // بانر ثابت يفضل ظاهر طول ما فيه تعديلات ما اترفعتش — الفشل مستحيل يتفوت
     window.__cloudRetry = function () { try { cloudFlushAll(); } catch (e) { } };
+    /* 1074: تصدير كل التعديلات المحلية كملف JSON — شبكة أمان لو المتصفح مسح البيانات أو الجلسة ضاعت */
+    window.__cloudExportLocal = function () {
+      try {
+        var out = { exported_at: new Date().toISOString(), dirty: cloudDirtyGet(), keys: {} };
+        for (var i = 0; i < CLOUD_SYNC_KEYS.length; i++) {
+          var k = CLOUD_SYNC_KEYS[i];
+          var raw = (k in cloudOverride) ? cloudOverride[k] : localStorage.getItem(k);
+          if (raw !== null && raw !== undefined) { try { out.keys[k] = JSON.parse(raw); } catch (e) { out.keys[k] = raw; } }
+        }
+        var blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sohag-local-backup-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+        return true;
+      } catch (e) { try { showToast('التصدير فشل: ' + (e && e.message ? e.message : e)); } catch (_) {} return false; }
+    };
     /* 584: البانر ده أداة إدارة — ممنوع يظهر لزائر. الزائر مش بيعرف يرفع للسحابة أصلاً،
        فالبانر كان بيفضل ظاهر للأبد ويقوله «فيه تعديلات محفوظة عندك» وده مش صحيح. */
     /* 586: علامة إدارة دائمة في localStorage — adm-on مش دليل وقت initCloudSync (وضع الإدارة مش بيرجع بعد التحميل) */
@@ -3774,7 +3792,8 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       const head = n > 0
         ? ' على جهازك ' + n + ' إعلان مش مرفوع للسحابة — ارفعهم'
         : ' فيه تعديلات اتحفظت على جهازك بس ولسه ما اترفعتش للسحابة — بيحاول تلقائيًا كل 15 ثانية. لو البانر فضل ظاهر، شوف النت أو سجل دخول السحابة من جديد.';
-      const btn = '<button type="button" onclick="try{window.__cloudRetry()}catch(e){}" style="margin-top:7px;background:#fff;color:#b91c1c;border:0;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">ارفعهم دلوقتي</button>';
+      const btn = '<button type="button" onclick="try{window.__cloudRetry()}catch(e){}" style="margin-top:7px;background:#fff;color:#b91c1c;border:0;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">ارفعهم دلوقتي</button>'
+        + '<button type="button" onclick="try{window.__cloudExportLocal()}catch(e){}" style="margin-top:7px;margin-right:8px;background:#0b1626;color:#E6C36A;border:1px solid #E6C36A66;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">نزّل نسخة من التعديلات المحلية</button>';
       b.innerHTML = '<div class="flex items-start gap-2"><i class="fa-solid fa-cloud-arrow-up mt-0.5"></i><div>' + head + reason + btn + '</div></div>';
     }
 
