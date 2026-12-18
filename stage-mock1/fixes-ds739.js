@@ -372,13 +372,20 @@
     }
   } catch (e) {}
 
-  /* 771: البانل بيتفتح بعد تحميل السكربت، فاللف مش بيتثبت — نعيد المحاولة كل 400ms */
-  setInterval(function () {
+  /* 772: كشف الأخطاء + مراقبة الـDOM بدل التايمر */
+  window.__dsSw = swatches;
+  window.__dsSwErr = [];
+  function trySw() {
     try {
       var open = document.querySelector('#themePaletteDropdown, .ds-pal-panel');
       if (open && !open.querySelector('.ds-swatch-row')) swatches();
-    } catch (e) {}
-  }, 400);
+      window.__dsSwOpen = !!open;
+    } catch (e) { window.__dsSwErr.push(String(e && e.message || e)); }
+  }
+  try {
+    new MutationObserver(function () { trySw(); }).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) { window.__dsSwErr.push('mo:' + e.message); }
+  setInterval(trySw, 500);
 
   function run() {
     killStrip(); try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow();
