@@ -1,0 +1,25 @@
+/* 884 — تقليل ارتفاع الهيدر على الموبايل (كان ٤٧٧px على ٣٦٠).
+   الشعار والاسم والتعريفي وأزرار الدخول بياخدوا ١٧٤px لوحدهم. */
+(function () {
+  'use strict';
+  if (window.__hdr884) return; window.__hdr884 = 1;
+  function css() {
+    if (document.getElementById('hdr884')) return;
+    var s = document.createElement('style');
+    s.id = 'hdr884';
+    s.textContent = ''
+      + '@media (max-width:480px){'
+      + 'header .max-w-7xl > div:first-child{gap:6px !important;align-items:flex-start !important}'
+      + 'header #hdrLogoImg{width:32px !important;height:32px !important}'
+      + 'header .max-w-7xl > div:first-child > button{width:34px !important;height:34px !important}'
+      + 'header h1{font-size:15px !important;line-height:1.2 !important}'
+      + 'header .max-w-7xl > div:first-child p{font-size:9.5px !important;line-height:1.25 !important;'
+      + 'display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important}'
+      + '#dsAuthStrip button{height:30px !important;min-height:30px !important;padding:0 10px !important;font-size:12px !important}'
+      + '#dsIconRow button,#dsIconRow a{width:36px !important;height:36px !important}'
+      + '}';
+    document.head.appendChild(s);
+  }
+  css();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', css);
+})();

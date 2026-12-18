@@ -1,12 +1,13 @@
 {
- "stage_build": "883",
+ "stage_build": "884",
  "live_build": "738",
- "changed_count": 5,
+ "changed_count": 6,
  "files": [
+  "hdr360-ds884.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
+  "stage-mock1/hdr360-ds884.js",
   "stage-mock1/index.html",
-  "stage-mock1/ui-ds615.js",
   "stage-mock1/updategate.js"
  ]
 }
