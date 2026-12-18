@@ -122,7 +122,7 @@
       k.style.setProperty('max-width', 'none', 'important');
       k.style.setProperty('min-height', '54px', 'important');
       k.style.setProperty('margin', '0', 'important');
-      k.style.setProperty('font-size', '11.5px', 'important');
+      k.style.setProperty('font-size', '12px', 'important');
     });
     gold.style.setProperty('display', 'flex', 'important');
     gold.style.setProperty('align-items', 'center', 'important');
@@ -148,7 +148,7 @@
       inner.style.setProperty('width', '100%', 'important');
       inner.style.setProperty('max-width', 'none', 'important');
       inner.style.setProperty('min-height', '46px', 'important');
-      inner.style.setProperty('font-size', '11.5px', 'important');
+      inner.style.setProperty('font-size', '12px', 'important');
       inner.style.setProperty('overflow', 'visible', 'important');
     }
   }
