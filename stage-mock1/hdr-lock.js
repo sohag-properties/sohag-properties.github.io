@@ -62,6 +62,10 @@
     S(h1,{'flex':'0 1 auto',width:'auto','min-width':'0','white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis','font-size':'clamp(14px,4.3vw,20px)','line-height':'1.15','margin':'0'});
     window.__hdrDbg={brandParent:bp?(bp.tagName+'#'+(bp.id||'')+'.'+String(bp.className||'').slice(0,40)):'none'};
 
+    /* شيل زرار «حمل التطبيق» التاني من صف الهيدر (التكرار) — الشريط العلوي هو الوحيد */
+    var hdl=document.getElementById('headerDlBtn');
+    if(hdl){ try{hdl.remove();}catch(e){} }
+
     /* [3] الدخول/التسجيل + الجرس والتلوين */
     if(auth){ put(L3,auth); S(auth,{'flex':'1 1 auto','min-width':'0',gap:'8px'}); 
       Array.prototype.forEach.call(auth.children,function(c){ S(c,{'flex':'1 1 0',width:'0','min-width':'0','max-width':'none','min-height':'44px'}); });
