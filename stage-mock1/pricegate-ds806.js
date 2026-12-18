@@ -216,6 +216,53 @@
     try { return Array.isArray(v) ? v.map(stripDeep) : v; } catch (e) { return v; }
   };
 
+  /* 827: أي دخول ناجح — من أي زرار — لازم يقرأ العضوية الذهبية.
+     بنلتقط بيانات دخول العميل (sohag_login) ونجرّب نفسها على prem_login_v2،
+     فلو الحساب عنده عضوية سارية بيبقى التوكن موجود والأسعار تظهر من غير ريلود. */
+  function devId() {
+    try {
+      var d = localStorage.getItem('pg_dev');
+      if (!d || d.length < 16) { d = 'pg-' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pg_dev', d); }
+      return d;
+    } catch (e) { return 'pg-fallback-device-000000'; }
+  }
+  function tryPremLogin(c) {
+    if (!c || !c.u || !c.p) return;
+    of(URL_ + '/rest/v1/rpc/prem_login_v2', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_username: c.u, p_password: c.p, p_device: devId() })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.token) {
+        try {
+          localStorage.setItem('prem_tok', j.token);
+          localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
+        } catch (e) { }
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 800);
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 2500);
+      }
+    }).catch(function () { });
+  }
+  try {
+    var _f2 = window.fetch;
+    if (_f2 && !_f2.__pg827) {
+      window.fetch = function (input, init) {
+        var url = (typeof input === 'string') ? input : (input && input.url) || '';
+        var creds = null;
+        if (url.indexOf('/rpc/sohag_login') > -1 && init && init.body) {
+          try { var b = JSON.parse(init.body); creds = { u: b.p_mobile, p: b.p_pass }; } catch (e) { }
+        }
+        var pr = _f2.apply(this, arguments);
+        if (!creds) return pr;
+        return pr.then(function (r) {
+          if (r && r.ok) { r.clone().json().then(function (j) { if (j && j.ok) tryPremLogin(creds); }).catch(function () { }); }
+          return r;
+        });
+      };
+      window.fetch.__pg827 = 1;
+    }
+  } catch (e) { }
+
   /* 824: تسجيل دخول المشترك من غير ريلود — بعد النجاح بنجيب الأسعار فورًا */
   window.__priceGateRefresh = function () { try { loadPrices(); } catch (e) { } try { sweep(); } catch (e) { } };
   try {
