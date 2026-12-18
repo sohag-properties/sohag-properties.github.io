@@ -68,10 +68,10 @@
       });
       if(auth){
         Array.prototype.forEach.call(auth.children,function(c){
-          c.style.setProperty('flex','1 1 50%','important');
-          c.style.setProperty('width','50%','important');
+          c.style.setProperty('flex','1 1 0','important');
+          c.style.setProperty('width','0','important');
           c.style.setProperty('min-width','0','important');
-          c.style.setProperty('max-width','50%','important');
+          c.style.setProperty('max-width','none','important');
           c.style.setProperty('box-sizing','border-box','important');
           c.style.setProperty('min-height','44px','important');
           c.style.setProperty('text-align','center','important');
@@ -81,9 +81,10 @@
     }
     /* ٣) القسم الذهبي صف لوحده، بنفس عرض صف الدخول */
     var gold=document.getElementById('dsGoldRow');
+    var b=a.nextElementSibling;
     if(gold){
-      if(gold.parentNode!==a){try{a.appendChild(gold);}catch(e){}}
-      gold.style.setProperty('order','3','important');
+      if(b&&gold.parentNode!==b){try{b.insertBefore(gold,b.firstChild);}catch(e){}}
+      gold.style.setProperty('order','-1','important');
       gold.style.setProperty('flex','0 0 100%','important');
       gold.style.setProperty('width','100%','important');
       gold.style.setProperty('max-width','none','important');
@@ -91,7 +92,7 @@
       gold.style.setProperty('display','flex','important');
       gold.style.setProperty('justify-content','center','important');
       gold.style.setProperty('align-items','center','important');
-      gold.style.setProperty('margin','6px 0 0','important');
+      gold.style.setProperty('margin','0 0 8px','important');
       gold.style.setProperty('padding','10px 12px','important');
       gold.style.setProperty('min-height','44px','important');
       gold.style.setProperty('border-radius','14px','important');
@@ -105,6 +106,8 @@
       trio.style.setProperty('align-items','stretch','important');
       trio.style.setProperty('justify-content','space-between','important');
       trio.style.setProperty('gap','8px','important');
+      trio.style.setProperty('margin','0 0 6px','important');
+      trio.style.setProperty('padding','0','important');
       trio.style.setProperty('margin','0 0 6px','important');
       Array.prototype.forEach.call(trio.children,function(c){
         c.style.setProperty('flex','1 1 0','important');
