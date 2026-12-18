@@ -168,6 +168,7 @@
     }
     panels.forEach(function (dd) {
       if (!dd) return;
+      var set = function (el, k, v) { el.style.setProperty(k, v, 'important'); };
       var row = dd.querySelector('.ds-swatch-row');
       if (!row) {
         row = document.createElement('div');
@@ -176,7 +177,6 @@
         set(dd, 'overflow', 'visible');
         set(dd, 'max-height', 'none');
       }
-      var set = function (el, k, v) { el.style.setProperty(k, v, 'important'); };
       set(row, 'display', 'flex');
       set(row, 'flex-direction', 'row');
       set(row, 'align-items', 'center');
