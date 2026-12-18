@@ -18,7 +18,19 @@
     box.style.setProperty('min-width','0','important');
     if(h1){h1.style.setProperty('width','100%','important');h1.style.setProperty('flex','0 0 100%','important');}
     var p=box.querySelector('p');if(p){p.style.setProperty('width','100%','important');p.style.setProperty('flex','0 0 100%','important');}
-    if(auth){auth.style.setProperty('flex','0 0 auto','important');auth.style.setProperty('margin','0','important');}
+    if(auth){
+      auth.style.setProperty('flex','0 0 auto','important');
+      auth.style.setProperty('width','auto','important');
+      auth.style.setProperty('max-width','none','important');
+      auth.style.setProperty('margin','0','important');
+      [].slice.call(auth.querySelectorAll('button')).forEach(function(b){
+        b.style.setProperty('width','auto','important');
+        b.style.setProperty('min-width','0','important');
+        b.style.setProperty('flex','0 0 auto','important');
+        b.style.setProperty('padding-left','8px','important');
+        b.style.setProperty('padding-right','8px','important');
+      });
+    }
     icons.style.setProperty('flex','0 0 auto','important');
     icons.style.setProperty('width','auto','important');
     icons.style.setProperty('height','44px','important');
