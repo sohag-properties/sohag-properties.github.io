@@ -49,8 +49,13 @@
   var lastState = null;
   function btn(id, text, bg, fg, fn) {
     var b = el('button', 'flex:0 0 auto;background:' + bg + ';color:' + fg + ';border:1px solid #D4AF37;' +
-      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', text);
+      'border-radius:9px;padding:6px 9px;font-size:12px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', text);
     b.type = 'button'; b.id = id; b.onclick = fn;
+    /* 839: سيلكتور ثابت للحارس/البوابة */
+    try {
+      var dt = { dsLoginBtn: 'login', dsSignupBtn: 'signup', dsLogoutBtn: 'logout' }[id];
+      if (dt) b.setAttribute('data-test', dt);
+    } catch (e) { }
     return b;
   }
   function renderStrip() {
@@ -81,6 +86,7 @@
     overlay = el('div', 'position:fixed;inset:0;background:rgba(3,10,20,.72);z-index:2147483000;display:none;' +
       'align-items:center;justify-content:center;padding:16px;box-sizing:border-box');
     overlay.id = 'dsAuthModal';
+    try { overlay.setAttribute('data-test', 'auth-modal'); } catch (e) { }
     var card = el('div', 'width:100%;max-width:360px;background:#0b1626;border:1px solid #D4AF37;border-radius:18px;' +
       'padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);box-sizing:border-box;font-family:inherit;direction:rtl');
     card.id = 'dsAuthCard';
@@ -107,6 +113,10 @@
     var fName = field('الاسم بالكامل', 'text', 'dsAuthName');
     var fMob = field('الموبايل أو اسم المستخدم', 'text', 'dsAuthMobile');
     var fPass = field('كلمة السر', 'password', 'dsAuthPass');
+    try {
+      var eM = document.getElementById('dsAuthMobile'); if (eM) eM.setAttribute('data-test', 'mobile');
+      var eP = document.getElementById('dsAuthPass'); if (eP) eP.setAttribute('data-test', 'password');
+    } catch (e) { }
     card.appendChild(fName.wrap); card.appendChild(fMob.wrap); card.appendChild(fPass.wrap);
     fName.wrap.id = 'dsAuthNameWrap';
 
@@ -117,6 +127,7 @@
     var go = el('button', 'width:100%;background:#D4AF37;color:#0b1626;border:0;border-radius:12px;padding:12px;' +
       'font-size:14px;font-weight:900;cursor:pointer', 'دخول');
     go.type = 'button'; go.id = 'dsAuthGo';
+    try { go.setAttribute('data-test', 'submit'); } catch (e) { }
     go.onclick = submit;
     card.appendChild(go);
 
