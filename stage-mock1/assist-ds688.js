@@ -37,7 +37,8 @@
 
   function place() {
     var nb = bottomNav(); navH = nb ? Math.round(nb.getBoundingClientRect().height) : 62;
-    var b = navH + 12;
+    /* 918: فوق زرار الزوم بهامش كافي — كان navH+12 فبيغطي «−» */
+    var b = navH + 34;
     document.documentElement.style.setProperty('--ds-fab-b', b + 'px');
     try { if (fab) fab.style.setProperty('bottom', b + 'px', 'important'); } catch (e) {}
     try { if (panel) panel.style.setProperty('bottom', b + 'px', 'important'); } catch (e) {}

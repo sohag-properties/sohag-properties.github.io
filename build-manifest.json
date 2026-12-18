@@ -1,8 +1,9 @@
 {
- "stage_build": "917",
+ "stage_build": "919",
  "live_build": "738",
- "changed_count": 4,
+ "changed_count": 5,
  "files": [
+  "stage-mock1/assist-ds688.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/index.html",
