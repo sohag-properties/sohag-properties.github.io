@@ -49,6 +49,13 @@
              c.style.setProperty('overflow','visible','important');
              c.style.setProperty('text-overflow','clip','important');
              c.style.setProperty('padding','0 4px','important');
+             Array.prototype.forEach.call(c.querySelectorAll('span,i,div'),function(k){
+               k.style.setProperty('white-space','normal','important');
+               k.style.setProperty('line-height','1.25','important');
+               k.style.setProperty('font-size','12px','important');
+               k.style.setProperty('overflow','visible','important');
+               k.style.setProperty('text-overflow','clip','important');
+             });
              c.style.setProperty('font-size','12px','important');
              c.style.setProperty('white-space','nowrap','important');
            });
