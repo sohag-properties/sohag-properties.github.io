@@ -92,6 +92,18 @@
     }
   } catch (e) { }
 
+  /* 853: لو قراءة الشبكة فشلت أو اتأخرت، بنعيد المحاولة لحد ما تنجح — الشارة مش تتعلق بنداء واحد */
+  function loadLoop(tries) {
+    fetchReviews().then(function (m) {
+      if (!m && tries < 8) { setTimeout(function () { loadLoop(tries + 1); }, 3000); return; }
+      if (!m) return;
+      DATA = m;
+      try { localStorage.setItem('sh_reviews_cache', JSON.stringify(m)); } catch (e) { }
+      apply();
+    });
+  }
+  loadLoop(0);
+
   fetchReviews().then(function (m) {
     if (!m) return;
     DATA = m;
