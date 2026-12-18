@@ -24,7 +24,7 @@
       if(tw&&tick){ var band=tick.querySelector('.max-w-7xl')||tick; if(tw.parentNode!==band){ try{band.appendChild(tw);}catch(e){} } }
       put('hdrSlotIcons',icons);
     }
-    if(gold){ try{ gold.style.setProperty('width','100%','important'); gold.style.setProperty('min-width','100%','important'); gold.style.setProperty('max-width','100%','important'); }catch(e){} }
+    if(gold){ try{ gold.style.setProperty('grid-column','1 / -1','important'); gold.style.setProperty('grid-row','1','important'); gold.style.setProperty('width','100%','important'); gold.style.setProperty('min-width','0','important'); gold.style.setProperty('max-width','none','important'); }catch(e){} }
     if(trio) put('hdrSlotTrio',trio);
     if(tick) put('hdrSlotTicker',tick);
     if(nav) put('hdrSlotNav',nav);
