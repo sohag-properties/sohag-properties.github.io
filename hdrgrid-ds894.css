@@ -1,0 +1,20 @@
+/* 894 — شبكة الهيدر: عمودين على الديسكتوب، صفوف على الموبايل */
+#hdrGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:start;width:100%;box-sizing:border-box;direction:ltr}
+#hdrLeft{grid-column:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;direction:ltr}
+#hdrRight{grid-column:2;display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0;direction:rtl}
+#hdrLeft>*, #hdrRight>*{min-width:0;max-width:100%}
+#hdrRight h1,#hdrRight p{max-width:100%;overflow-wrap:anywhere}
+#dsPhoneRow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;direction:rtl}
+
+@media (max-width:480px){
+  #hdrGrid{grid-template-columns:112px minmax(0,1fr);column-gap:8px;row-gap:8px}
+  #hdrDlBtn{padding:7px 8px;font-size:11px;gap:4px;max-width:112px}
+  #hdrRight h1{font-size:15px;line-height:1.2}
+  #hdrRight p{display:none}
+  #hdrLeft > #dsIconRow{width:112px}
+  #hdrLeft > #dsIconRow > *{width:34px;height:34px}
+  #dsAuthStrip{gap:6px;flex-wrap:nowrap}
+  #dsAuthStrip button{height:30px;min-height:30px;padding:0 8px;font-size:11.5px}
+  #hdrRight > .hdr-actions{display:none}
+  #dsGoldRow{display:none}
+}
