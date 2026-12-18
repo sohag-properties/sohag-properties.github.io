@@ -162,7 +162,7 @@
     if (dd.querySelector('.ds-swatch-row')) return;
     var row = document.createElement('div');
     row.className = 'ds-swatch-row';
-    row.style.cssText = 'display:flex;gap:8px;padding:8px;border-bottom:1px solid #334155;margin-bottom:4px;align-items:center';
+    row.style.cssText = 'display:flex!important;gap:10px;padding:8px;border-bottom:1px solid #334155;margin:0 0 6px 0;align-items:center;justify-content:center;position:relative;z-index:9;visibility:visible;opacity:1;height:auto;flex-wrap:nowrap';
     var pal = [{k:'navy',c:'#0b1626',t:'كحلي'},{k:'black',c:'#0A0D0C',t:'أسود'},{k:'charcoal',c:'#1F1F1F',t:'فحمي'}];
     pal.forEach(function (pz) {
       var b = document.createElement('button');
@@ -170,7 +170,7 @@
       b.setAttribute('data-pal', pz.k);
       b.title = pz.t;
       b.setAttribute('aria-label', pz.t);
-      b.style.cssText = 'width:32px;height:32px;min-width:32px;border-radius:9999px;background:' + pz.c +
+      b.style.cssText = 'width:34px!important;height:34px!important;min-width:34px;border-radius:9999px;background:' + pz.c +
         ';border:2px solid #D4AF37;cursor:pointer;display:inline-block;padding:0';
       b.onclick = function () {
         document.documentElement.classList.remove('ds-pal-navy','ds-pal-black','ds-pal-charcoal');
