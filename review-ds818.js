@@ -83,9 +83,19 @@
     });
   }
 
+  /* 849: الشارة تظهر من أول رندر — نسخة محلية من آخر حالة معروفة، والتحديث من الشبكة بعدها */
+  try {
+    var cached = localStorage.getItem('sh_reviews_cache');
+    if (cached) {
+      var cm = JSON.parse(cached);
+      if (cm && typeof cm === 'object') { DATA = cm; setTimeout(apply, 60); setTimeout(apply, 400); }
+    }
+  } catch (e) { }
+
   fetchReviews().then(function (m) {
     if (!m) return;
     DATA = m;
+    try { localStorage.setItem('sh_reviews_cache', JSON.stringify(m)); } catch (e) { }
     apply();
     try {
       var mo = new MutationObserver(function () { apply(); });
