@@ -8,31 +8,28 @@
     if (r0.height < 8 || r0.width < 20) return;            /* مش متعرض للشاشة — مش بنلمسه */
     var full = el.getAttribute('data-ds-full');
     if (!full) { full = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!full) return; el.setAttribute('data-ds-full', full); }
-    var cs = getComputedStyle(el), lh = lhOf(cs), maxH = Math.round(lh * lines) + 1;
-    /* الأول: نلغي أي nowrap موروث ونخلي النص يلف طبيعي، وبعدين نقيس */
     el.style.setProperty('display', 'block', 'important');
     el.style.setProperty('white-space', 'normal', 'important');
     el.style.setProperty('overflow', 'hidden', 'important');
     el.style.removeProperty('height'); el.style.removeProperty('max-height');
     el.textContent = full;
-    if (el.scrollHeight <= maxH + 1) {
-      /* داخل في السطور: نثبّت نفس الارتفاع عشان الكروت تفضل متساوية، بدون نقط */
+    var cs = getComputedStyle(el), lh = lhOf(cs), maxH = Math.round(lh * lines);
+    var clampTo = function () {
       el.style.setProperty('height', maxH + 'px', 'important');
       el.style.setProperty('max-height', maxH + 'px', 'important');
-      el.removeAttribute('title');
-      return;
-    }
-    el.style.setProperty('height', maxH + 'px', 'important');
-    el.style.setProperty('max-height', maxH + 'px', 'important');
+    };
+    if (el.scrollHeight <= maxH + 1) { clampTo(); el.removeAttribute('title'); return; }
     el.setAttribute('title', full);
+    var words = full.split(' ');
     function cut(n) { var t = words.slice(0, n).join(' ').replace(/[\s.…]+$/, ''); return t + '…'; }
-    var words = full.split(' '), lo = 1, hi = words.length, best = '';
+    var lo = 1, hi = words.length, best = '';
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
       el.textContent = cut(mid);
       if (el.scrollHeight <= maxH + 1) { best = el.textContent; lo = mid + 1; } else { hi = mid - 1; }
     }
     el.textContent = best || cut(2);
+    clampTo();
   }
   function run() {
     if (busy) return; busy = true;
