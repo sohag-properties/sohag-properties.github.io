@@ -226,7 +226,44 @@
       return d;
     } catch (e) { return 'pg-fallback-device-000000'; }
   }
+  /* 828: الدخول العادي بيرسل الموبايل، والعضوية مسجّلة باسم المستخدم.
+     بنحوّل الموبايل لاسم المستخدم الأول (sohag_username_for) وبعدها بنجرّب العضوية. */
+  function premAttempt(c, uname) {
+    if (window.__pgLog) window.__pgLog.push('prem try: ' + uname);
+    return of(URL_ + '/rest/v1/rpc/prem_login_v2', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_username: uname, p_password: c.p, p_device: devId() })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (window.__pgLog) window.__pgLog.push('prem result: ' + (j && j.token ? 'ok' : JSON.stringify(j && j.error || j)));
+      if (j && j.token) {
+        try {
+          localStorage.setItem('prem_tok', j.token);
+          localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
+        } catch (e) { }
+        if (window.__pgLog) window.__pgLog.push('token stored');
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 800);
+        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 2500);
+        return true;
+      }
+      return false;
+    }).catch(function () { return false; });
+  }
   function tryPremLogin(c) {
+    if (!c || !c.u || !c.p) return;
+    window.__pgLog = window.__pgLog || [];
+    window.__pgLog.push('login ok for ' + c.u);
+    of(URL_ + '/rest/v1/rpc/sohag_username_for', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: c.u })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (u) {
+      var uname = (typeof u === 'string' && u) ? u : c.u;
+      window.__pgLog.push('username: ' + uname);
+      return premAttempt(c, uname);
+    }).catch(function () { return premAttempt(c, c.u); });
+  }
+  function _unusedTryPremLogin(c) {
     if (!c || !c.u || !c.p) return;
     of(URL_ + '/rest/v1/rpc/prem_login_v2', {
       method: 'POST',
