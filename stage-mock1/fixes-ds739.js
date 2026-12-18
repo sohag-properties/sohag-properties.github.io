@@ -128,7 +128,7 @@
     gold.style.setProperty('align-items', 'center', 'important');
     gold.style.setProperty('justify-content', 'center', 'important');
     gold.style.setProperty('overflow', 'visible', 'important');
-    gold.style.setProperty('padding', '4px 6px', 'important');
+    gold.style.setProperty('padding', '0', 'important');
     var inner = gold.querySelector('#premBtn') || gold.firstElementChild;
     if (inner) {
       var lbl = inner.querySelector('span');
@@ -147,7 +147,10 @@
       }
       inner.style.setProperty('width', '100%', 'important');
       inner.style.setProperty('max-width', 'none', 'important');
-      inner.style.setProperty('min-height', '46px', 'important');
+      inner.style.setProperty('height', '54px', 'important');
+      inner.style.setProperty('min-height', '54px', 'important');
+      inner.style.setProperty('box-sizing', 'border-box', 'important');
+      inner.style.setProperty('margin', '0', 'important');
       inner.style.setProperty('font-size', '12px', 'important');
       inner.style.setProperty('overflow', 'visible', 'important');
     }
