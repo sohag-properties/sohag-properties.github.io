@@ -213,7 +213,8 @@
       var lbl = inner.querySelector('span');
       if (lbl) {
         lbl.id = 'dsGoldLbl';
-        lbl.textContent = (window.innerWidth <= 480) ? 'الذهبي' : 'القسم الذهبي';
+        /* 909: المالك عايز «القسم الذهبي» على كل المقاسات */
+        lbl.textContent = 'القسم الذهبي';
         lbl.style.setProperty('white-space', 'nowrap', 'important');
         lbl.style.setProperty('overflow', 'visible', 'important');
         lbl.style.setProperty('text-overflow', 'clip', 'important');
