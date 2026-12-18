@@ -48,17 +48,26 @@
 
     /* [2] اللوجو + الاسم */
     put(L2,logo); S(logo,{'flex':'0 0 44px',width:'44px',height:'44px'});
-    if(brandBox){ put(L2,brandBox); S(brandBox,{'flex':'1 1 auto','min-width':'0','flex-wrap':'nowrap'}); }
-    S(h1,{'flex':'1 1 auto','min-width':'0','white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis','font-size':'clamp(14px,4.3vw,20px)','line-height':'1.15'});
+    var bp=h1.parentElement;
+    if(bp){
+      put(L2,bp);
+      S(bp,{display:'flex','flex-direction':'row','flex-wrap':'nowrap','align-items':'center',gap:'8px','flex':'1 1 auto','min-width':'0',width:'auto'});
+    }
+    S(h1,{'flex':'0 1 auto',width:'auto','min-width':'0','white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis','font-size':'clamp(14px,4.3vw,20px)','line-height':'1.15','margin':'0'});
+    window.__hdrDbg={brandParent:bp?(bp.tagName+'#'+(bp.id||'')+'.'+String(bp.className||'').slice(0,40)):'none'};
 
     /* [3] الدخول/التسجيل + الجرس والتلوين */
     if(auth){ put(L3,auth); S(auth,{'flex':'1 1 auto','min-width':'0',gap:'8px'}); 
-      Array.prototype.forEach.call(auth.children,function(c){ S(c,{'flex':'1 1 0','min-width':'0','min-height':'44px'}); });
+      Array.prototype.forEach.call(auth.children,function(c){ S(c,{'flex':'1 1 0',width:'0','min-width':'0','max-width':'none','min-height':'44px'}); });
+      window.__hdrDbg.authKids=Array.prototype.map.call(auth.children,function(c){var cs=getComputedStyle(c);return c.id+':'+Math.round(c.getBoundingClientRect().width)+'/'+cs.flex+'/'+cs.minWidth;}).join(' | ');
     }
+    var own=cont('hdrIconsOwn');
+    if(own.parentNode!==L3) L3.appendChild(own);
+    S(own,{display:'flex','flex-direction':'row','align-items':'center',gap:'10px','flex':'0 0 auto',width:'auto','min-width':'0'});
     if(icons){
       var tw=icons.querySelector('.news-ticker-wrap');
       if(tw&&tick){ var band=tick.querySelector('.max-w-7xl')||tick; put(band,tw); }
-      put(L3,icons);
+      put(own,icons);
       S(icons,{'flex':'0 0 auto',width:'auto',height:'44px',gap:'10px','flex-direction':'row','align-items':'center'});
       Array.prototype.forEach.call(icons.children,function(c){
         if(c.classList&&c.classList.contains('news-ticker-wrap')) return;
@@ -67,7 +76,7 @@
     }
 
     /* [4] القسم الذهبي */
-    if(gold){ put(L4,gold); S(gold,{width:'100%','min-width':'100%','max-width':'100%','min-height':'44px'}); }
+    if(gold){ put(L4,gold); S(gold,{width:'100%','min-width':'100%','max-width':'100%','min-height':'44px','margin':'0','box-sizing':'border-box'}); }
 
     /* [5] التلاتة */
     put(L5,trio);
@@ -75,18 +84,27 @@
     Array.prototype.forEach.call(trio.children,function(c){ S(c,{'flex':'1 1 0','min-width':'0','min-height':'44px'}); });
 
     /* [6] التيكر  [7] الأقسام */
-    put(L6,tick); S(tick,{width:'100%'});
+    put(L6,tick); S(tick,{width:'100%',overflow:'hidden'});
+    var tt=document.getElementById('liveNewsTickerText');
+    if(tt&&tick){
+      S(tt,{'font-size':'15px'});
+      var guard=0;
+      while(tt.scrollWidth>tt.clientWidth&&guard<6&&tt.clientWidth>0){ guard++; S(tt,{'font-size':(15-guard)+'px'}); }
+    }
     put(L7,nav);  S(nav,{width:'100%'});
 
     /* القمر بره الهيدر */
     if(moon){
       if(moon.parentNode!==document.body) document.body.appendChild(moon);
-      S(moon,{position:'fixed',bottom:'92px',left:'50%',right:'auto',top:'auto',transform:'translateX(-50%)','z-index':'99990',width:'44px',height:'44px','min-width':'44px','display':'inline-flex','align-items':'center','justify-content':'center'});
+      S(moon,{position:'fixed',bottom:'92px',left:'50%',right:'auto',top:'auto',transform:'translateX(-50%)','z-index':'9998',width:'44px',height:'44px','min-width':'44px','display':'inline-flex','align-items':'center','justify-content':'center'});
     }
   }
   function tick(){ try{arrange();}catch(e){} }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
   tick();
   window.addEventListener('resize',tick);
-  var n=0, iv=setInterval(function(){ tick(); if(++n>40) clearInterval(iv); },500);
+  document.addEventListener('click',tick,true);
+  document.addEventListener('scroll',tick,true);
+  setTimeout(tick,65000);
+  var n=0, iv=setInterval(function(){ tick(); if(++n>120) clearInterval(iv); },500);
 })();
