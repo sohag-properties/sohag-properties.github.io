@@ -114,8 +114,8 @@
     var fMob = field('الموبايل أو اسم المستخدم', 'text', 'dsAuthMobile');
     var fPass = field('كلمة السر', 'password', 'dsAuthPass');
     try {
-      var eM = document.getElementById('dsAuthMobile'); if (eM) eM.setAttribute('data-test', 'mobile');
-      var eP = document.getElementById('dsAuthPass'); if (eP) eP.setAttribute('data-test', 'password');
+      var eM = fMob || document.getElementById('dsAuthMobile'); if (eM) eM.setAttribute('data-test', 'mobile');
+      var eP = fPass || document.getElementById('dsAuthPass'); if (eP) eP.setAttribute('data-test', 'password');
     } catch (e) { }
     card.appendChild(fName.wrap); card.appendChild(fMob.wrap); card.appendChild(fPass.wrap);
     fName.wrap.id = 'dsAuthNameWrap';
