@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="739";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="740";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -377,8 +377,10 @@ header .ticker-sticky #liveNewsTickerText{overflow:visible!important;white-space
 /* شريط التحميل: النص في مساحة محجوزة، والزرار و× ثابتين فوقه — CSS بس */
 #appDlBanner{overflow:hidden!important;contain:layout paint!important}
 #appDlBanner>div{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
-#appDlBanner>div>a:first-child{flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 190px)!important;overflow:hidden!important;position:static!important}
-#appDlBanner>div>a:first-child span{display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#appDlBanner>div>a:first-child{flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 190px)!important;overflow:hidden!important;position:relative!important}
+#appDlBanner>div>a:first-child span{display:inline-block!important;min-width:0!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;animation:dl-marquee 11s linear infinite!important;will-change:transform}
+@keyframes dl-marquee{0%{transform:translateX(0)}6%{transform:translateX(0)}96%{transform:translateX(105%)}100%{transform:translateX(105%)}}
+@media (prefers-reduced-motion:reduce){#appDlBanner>div>a:first-child span{animation:none!important}}
 #appDlBanner>div>a:nth-child(2){flex:0 0 auto!important;position:relative!important;z-index:3!important;white-space:nowrap!important}
 #appDlBanner>div>button{flex:0 0 auto!important;position:relative!important;z-index:3!important;min-width:32px!important;min-height:32px!important}
 @media (max-width:400px){
@@ -4607,7 +4609,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
                     ${item.images.map((rawSrc, sIdx) => {
                       const imgSrc = normalizeExternalImageUrl(rawSrc);
                       return `
-                        <img src="${imgSrc}" referrerpolicy="no-referrer" loading="lazy"
+                        <img ${sIdx === 0 ? `src="${imgSrc}"` : `data-src="${imgSrc}"`} referrerpolicy="no-referrer" loading="lazy" decoding="async" width="640" height="480"
                              data-card-slide="${item.id}-${sIdx}"
                              onclick="openImageGallery('${item.id}', ${sIdx})"
                              class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 ${sIdx === 0 ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'}" />
@@ -6539,6 +6541,8 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
         const img = document.querySelector(`[data-card-slide="${propId}-${i}"]`);
         const dot = document.querySelector(`[data-card-dot="${propId}-${i}"]`);
         if (img) {
+          /* 1067: صور الكارت ما بتتحملش غير لما تتعرض — الباقي data-src */
+          if (i === idx && !img.getAttribute('src') && img.getAttribute('data-src')) { img.setAttribute('src', img.getAttribute('data-src')); }
           img.classList.toggle('opacity-100', i === idx);
           img.classList.toggle('z-10', i === idx);
           img.classList.toggle('opacity-0', i !== idx);
@@ -6842,19 +6846,20 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     function go(y){ selfAt = Date.now(); try { window.scrollTo(0, y); } catch (_) {} }
     function screenOpen(){ try { var g=document.getElementById('stageGate'); if (g && g.style.display!=='none' && getComputedStyle(g).display!=='none') return true; if (document.getElementById('splashScreen')) return true; var m=document.querySelector('#dsAuthModal:not(.hidden),#wsModal:not(.hidden),#sectionsManagerModal:not(.hidden)'); if (m) return true; } catch (_) {} return false; }
     if (screenOpen()) { target = 0; }
-    if (target > 40 && target <= maxY() + 4) {
+    if (target > 40) {
+      /* 1067: لو الهدف لسه مش متاح (الصفحة بتكبر أثناء التحميل) نستنى — بحد أقصى ١٥٠٠ms و٢٠ محاولة تمرير */
       restoring = true;
       var tries = 0, t0 = 0;
-      go(target);
       var step = function(ts){
         if (!restoring) { raf = null; return; }
-        if (userMoved || tries >= 20) { stop(); return; }
+        if (userMoved) { stop(); return; }
         if (!t0) t0 = ts;
-        if (ts - t0 > 1500) { stop(); return; }
-        if (target > maxY() + 4) { stop(); return; }
-        tries++;
-        go(target);
-        if (Math.abs((window.scrollY || 0) - target) < 4) { stop(); return; }
+        if (ts - t0 > 1500 || tries >= 20) { stop(); return; }
+        if (target <= maxY() + 4) {
+          tries++;
+          go(target);
+          if (Math.abs((window.scrollY || 0) - target) < 4) { stop(); return; }
+        }
         raf = window.requestAnimationFrame(step);
       };
       raf = window.requestAnimationFrame(step);
@@ -7629,7 +7634,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=412"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=469"></script>
 
-<script src="updategate.js?v=543"></script>
+<script src="updategate.js?v=544"></script>
 <script src="views.js?v=412"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=9"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=411"></script>
