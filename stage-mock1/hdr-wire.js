@@ -31,7 +31,8 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',pass);
   pass();
-  [120,400,900,1600,2600,4000,6000,9000,12000].forEach(function(t){setTimeout(pass,t);});
+  [120,400,900,1600,2600,4000,6000,8000,10000,12000,15000,18000,21000].forEach(function(t){setTimeout(pass,t);});
   document.addEventListener('click',pass,true);
+document.addEventListener('scroll',pass,true);
   window.addEventListener('resize',pass);
 })();
