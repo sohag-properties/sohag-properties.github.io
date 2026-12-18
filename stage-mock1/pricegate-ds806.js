@@ -258,13 +258,71 @@
           localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
         } catch (e) { }
         if (window.__pgLog) window.__pgLog.push('token stored');
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 800);
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 2500);
+        refreshLoop();
+        refreshLoop();
         return true;
       }
       return false;
     }).catch(function () { return false; });
   }
+  /* 838: بعد أي توكن عضوية، الأسعار بتتطبق لحد ما تظهر (١٠ محاولات × ١٫٥ث) */
+  function refreshLoop() {
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      try { window.__priceGateRefresh(); } catch (e) { }
+      var still = 0;
+      try {
+        var gt = gateText();
+        var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        var x;
+        while ((x = w.nextNode())) { if (x.nodeValue && x.nodeValue.indexOf(gt) > -1) still++; }
+      } catch (e) { still = 1; }
+      if (!still) { clearInterval(iv); return; }
+      if (n >= 10) clearInterval(iv);
+    }, 1500);
+  }
+
+  /* 838: حالة واحدة للعضوية — تتندى عند التحميل وبعد الدخول وبعد الخروج */
+  function applyMembershipState() {
+    window.__pgLog = window.__pgLog || [];
+    if (!tok()) {
+      window.__pgLog.push('membership: none -> gate');
+      for (var k in prices) { delete prices[k]; }
+      try { sweep(); } catch (e) { }
+      return;
+    }
+    window.__pgLog.push('membership: token found -> loadPrices');
+    try { loadPrices(); } catch (e) { }
+    refreshLoop();
+  }
+  window.__applyMembershipState = applyMembershipState;
+
+  /* الخروج (العميل أو المشترك) بيمسح توكن العضوية ويرجّع سطور الحجب */
+  function clearMembership() {
+    try {
+      localStorage.removeItem('prem_tok');
+      sessionStorage.removeItem('prem_tok');
+      localStorage.removeItem('prem_remember_until');
+    } catch (e) { }
+    for (var k in prices) { delete prices[k]; }
+    applyMembershipState();
+  }
+  try {
+    var _f3 = window.fetch;
+    if (_f3 && !_f3.__pg838) {
+      window.fetch = function (input, init) {
+        var url = (typeof input === 'string') ? input : (input && input.url) || '';
+        var pr = _f3.apply(this, arguments);
+        if (url.indexOf('/rpc/sohag_logout') > -1 || url.indexOf('/rpc/prem_logout') > -1) {
+          pr.then(function () { setTimeout(clearMembership, 300); }).catch(function () { });
+        }
+        return pr;
+      };
+      window.fetch.__pg838 = 1;
+    }
+  } catch (e) { }
+
   function tryPremLogin(c) {
     if (!c || !c.u || !c.p) return;
     window.__pgLog = window.__pgLog || [];
@@ -291,8 +349,8 @@
           localStorage.setItem('prem_tok', j.token);
           localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
         } catch (e) { }
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 800);
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 2500);
+        refreshLoop();
+        refreshLoop();
       }
     }).catch(function () { });
   }
@@ -337,8 +395,8 @@
           localStorage.setItem('prem_tok', j.token);
           localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
         } catch (e) { }
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 600);
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 2500);
+        refreshLoop();
+        refreshLoop();
       }
     }).catch(function () { });
   }
@@ -349,8 +407,8 @@
     if (typeof _pl === 'function' && !_pl.__pg824) {
       window.premLogin = function () {
         var r = _pl.apply(this, arguments);
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 1500);
-        setTimeout(function () { try { window.__priceGateRefresh(); } catch (e) { } }, 4000);
+        refreshLoop();
+        refreshLoop();
         return r;
       };
       window.premLogin.__pg824 = 1;
