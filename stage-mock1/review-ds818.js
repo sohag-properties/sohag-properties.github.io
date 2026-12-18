@@ -49,14 +49,22 @@
     var who = rec && rec.reviewer ? String(rec.reviewer).trim() : '';
     if (who.length > 14) who = who.slice(0, 14) + '…';
     var when = shortDate(rec && rec.updated_at);
-    b.textContent = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
-    b.style.borderColor = COL[st] || COL.pending;
-    b.style.color = COL[st] || COL.pending;
-    b.setAttribute('data-st', st);
+    /* 835: ممنوع نكتب نفس النص تاني — الكتابة بتطلق MutationObserver تاني = لوب لانهائي كان بيعلّق التاب */
+    var txt = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
+    if (b.textContent !== txt) b.textContent = txt;
+    var c = COL[st] || COL.pending;
+    if (b.style.borderColor !== c) b.style.borderColor = c;
+    if (b.style.color !== c) b.style.color = c;
+    if (b.getAttribute('data-st') !== st) b.setAttribute('data-st', st);
   }
 
+  var applying = false;
   function apply() {
-    if (!DATA) return;
+    if (!DATA || applying) return;
+    applying = true;
+    try { applyInner(); } finally { setTimeout(function () { applying = false; }, 300); }
+  }
+  function applyInner() {
     /* كروت الإعلانات — بنحدّث الشارة الموجودة كمان، مش بنضيف واحدة جديدة */
     [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
       var id = c.getAttribute('data-pid');
