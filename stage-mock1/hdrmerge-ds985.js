@@ -36,6 +36,13 @@
     icons.style.setProperty('height','44px','important');
     icons.style.setProperty('gap','2px','important');
     [].slice.call(icons.children).forEach(function(b){b.style.setProperty('margin','0','important');b.style.setProperty('width','44px','important');b.style.setProperty('min-width','44px','important');});
+    /* تأكيد مساواة البلاطات الأربعة بعد أي تغيير في الهيدر */
+    var t=document.getElementById('hdrTrio');
+    if(t){
+      var k=[].slice.call(t.children).filter(function(e){return e.id;});
+      if(k.length===4){var cw=t.clientWidth;if(cw){var w=Math.floor((cw-12)/4);
+        k.forEach(function(e){e.style.setProperty('flex','0 0 '+w+'px','important');e.style.setProperty('width',w+'px','important');e.style.setProperty('max-width',w+'px','important');e.style.setProperty('min-width','0','important');e.style.setProperty('box-sizing','border-box','important');});}}
+    }
   }
   [150,600,1300,2500,4000,7000,11000,16000,22000,30000].forEach(function(t){setTimeout(apply,t);});
   (function(){
