@@ -13,8 +13,8 @@
     if(!a||!id) return;
     /* ١) القمر بس ينزل للشريط العايم — الجرس والتلوين يفضلوا في الهيدر */
     var icons=document.getElementById('dsIconRow');
-    var band=document.querySelector('.ticker-sticky .max-w-7xl')||document.querySelector('.ticker-sticky');
-    if(icons&&band&&icons.parentNode!==band){try{band.appendChild(icons);}catch(e){}}
+    var host=document.getElementById('hdrActions');
+    if(icons&&host&&icons.parentNode!==host){try{host.appendChild(icons);}catch(e){}}
     if(icons){
       icons.style.setProperty('display','flex','important');
       icons.style.setProperty('flex','1 1 auto','important');
@@ -68,10 +68,10 @@
       });
       if(auth){
         Array.prototype.forEach.call(auth.children,function(c){
-          c.style.setProperty('flex','1 1 0','important');
-          c.style.setProperty('width','0','important');
+          c.style.setProperty('flex','0 0 50%','important');
+          c.style.setProperty('width','50%','important');
           c.style.setProperty('min-width','0','important');
-          c.style.setProperty('max-width','none','important');
+          c.style.setProperty('max-width','50%','important');
           c.style.setProperty('box-sizing','border-box','important');
           c.style.setProperty('min-height','44px','important');
           c.style.setProperty('text-align','center','important');
@@ -81,14 +81,13 @@
     }
     /* ٣) القسم الذهبي صف لوحده، بنفس عرض صف الدخول */
     var gold=document.getElementById('dsGoldRow');
-    var b=a.nextElementSibling;
     if(gold){
-      if(b&&gold.parentNode!==b){try{b.insertBefore(gold,b.firstChild);}catch(e){}}
-      gold.style.setProperty('order','-1','important');
+      if(gold.parentNode!==a){try{a.appendChild(gold);}catch(e){}}
+      gold.style.setProperty('order','3','important');
       gold.style.setProperty('flex','0 0 100%','important');
       gold.style.setProperty('width','100%','important');
-      gold.style.setProperty('max-width','none','important');
-      gold.style.setProperty('min-width','0','important');
+      gold.style.setProperty('max-width','100%','important');
+      gold.style.setProperty('min-width','100%','important');
       gold.style.setProperty('display','flex','important');
       gold.style.setProperty('justify-content','center','important');
       gold.style.setProperty('align-items','center','important');
