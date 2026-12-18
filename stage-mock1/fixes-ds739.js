@@ -243,8 +243,8 @@
     a.style.setProperty('top', Math.round(hr.top - base.top) + 'px', 'important');
     a.style.setProperty('width', 'auto', 'important');
     a.style.setProperty('max-width', '118px', 'important');
-    a.style.setProperty('height', '40px', 'important');
-    a.style.setProperty('min-height', '40px', 'important');
+    a.style.setProperty('height', '44px', 'important');
+    a.style.setProperty('min-height', '44px', 'important');
     a.style.setProperty('font-size', '12px', 'important');
     a.style.setProperty('padding', '0 8px', 'important');
     a.style.setProperty('z-index', '5', 'important');
@@ -342,7 +342,8 @@
     if (v) el.setAttribute('style', v); else el.removeAttribute('style');
   }
 
-  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip();
+  function run() {
+    try { var _st = document.getElementById('dsPalStrip'); if (_st) _st.remove(); } catch (e) {} try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
   [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip(); }, t); });
   window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
