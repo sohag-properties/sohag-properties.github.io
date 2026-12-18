@@ -17,6 +17,14 @@
     });
   }
   function run(){try{bump();taps();}catch(e){}}
-  [400,1200,2600,4500,7000,11000,16000].forEach(function(t){setTimeout(run,t);});
+  [400,1200,2600,4500,7000,11000,16000,22000,30000].forEach(function(t){setTimeout(run,t);});
+  (function(){
+    var pend=false;
+    try{
+      new MutationObserver(function(){ if(pend)return; pend=true; setTimeout(function(){pend=false; run();}, 500); })
+        .observe(document.body, {childList:true, subtree:true});
+      setTimeout(function(){ window.__a11yStop=1; }, 45000);
+    }catch(e){}
+  })();
   document.addEventListener('click',function(){setTimeout(run,400);},true);
 })();

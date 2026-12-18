@@ -1,11 +1,13 @@
 {
- "stage_build": "999",
+ "stage_build": "1000",
  "live_build": "738",
- "changed_count": 4,
+ "changed_count": 6,
  "files": [
+  "stage-mock1/a11y-997.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/index.html",
+  "stage-mock1/precheck.js",
   "stage-mock1/updategate.js"
  ]
 }
