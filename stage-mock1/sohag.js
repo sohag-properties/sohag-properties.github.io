@@ -137,11 +137,21 @@
           : '<div style="' + C + ';color:#93a7c2;font-size:12.5px;text-align:center;padding:16px">مفيش إعلانات لحد الآن</div>')
         + '</div>';
     });
-    if (!ads.length && !order.length) {
-      body += '<div style="' + C + ';text-align:center;color:#93a7c2;font-size:13px">مفيش إعلانات معتمدة في القسم ده لحد الآن.</div>';
+    if (!ads.length) {
+      var what = st.type ? ('إعلانات «' + esc(st.type) + '»') : 'إعلانات';
+      body += '<div style="' + C + ';text-align:center;color:#cbd5e1;font-size:13px;padding:22px 14px;line-height:1.7">'
+        + 'مفيش ' + what + ' معتمدة في سوهاج القديمة لسه — كن أول من يضيف'
+        + '<div style="margin-top:12px"><button type="button" onclick="sohagForm()" style="' + B1 + ';display:inline-block;width:auto;padding:10px 18px">+ أضف إعلانك</button></div>'
+        + '</div>';
     }
+    var areaChips = (st.areas || []).slice(0, 14).map(function (a) {
+      var nm = a.name || '';
+      var on = st.area === nm;
+      return '<button type="button" onclick="sohagSetArea(\'' + String(nm).replace(/'/g, '') + '\')" style="padding:7px 11px;border-radius:11px;border:1px solid ' + (on ? GOLD : '#c9a24a44') + ';background:' + (on ? GOLD : 'transparent') + ';color:' + (on ? '#0b1626' : '#cbd5e1') + ';font-weight:800;font-size:11.5px;white-space:nowrap;cursor:pointer;font-family:inherit">' + esc(nm) + '</button>';
+    }).join('');
     show(
       '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 6px">' + chips + '</div>' +
+      (areaChips ? '<div style="display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none">' + areaChips + '</div>' : '') +
       sohagPushCard() +
       '<div style="display:flex;gap:8px;align-items:center;padding:2px 0 12px;flex-wrap:wrap">' +
       '<button type="button" onclick="sohagNewArea()" style="padding:8px 12px;border-radius:11px;border:1px dashed ' + GOLD + ';background:transparent;color:' + GOLD + ';font-weight:900;font-size:12px;cursor:pointer;font-family:inherit">+ إضافة مكان جديد</button>' +
@@ -218,7 +228,7 @@
   window.sohagSetArea = function (a) { st.area = a; loadAds(); };
 
   function loadAds() {
-    return rpc('sohag_ads_list', { p_type: st.type, p_area: '' }).then(function (r) { st.ads = pubOnly(r); home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
+    return rpc('sohag_ads_list', { p_type: st.type, p_area: st.area || '' }).then(function (r) { st.ads = pubOnly(r); home(); }).catch(function (e) { show('<div style="' + C + '">' + esc(e.message) + '</div>', 'سوهاج'); });
   }
   function loadAreas() {
     return rpc('sohag_areas_list', { p_dev: devId() }).then(function (r) { st.areas = r || []; });
