@@ -5,7 +5,8 @@
     if(!icons||!h1||!h1.parentNode)return;
     var box=h1.parentNode;
     var auth=document.getElementById('dsAuthStrip');
-    if(!auth||auth.parentNode!==box)return;
+    if(!auth)return;
+    if(auth.parentNode!==box){try{box.appendChild(auth);}catch(e){return;}}
     if(icons.parentNode!==box){
       try{box.appendChild(icons);}catch(e){return;}
     }
