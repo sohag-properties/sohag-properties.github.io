@@ -10,7 +10,12 @@
     var w = function () {
       entered = true;
       try { localStorage.setItem(KEY, val); } catch (e) {}
-      return f.apply(this, arguments);
+      var r = f.apply(this, arguments);
+      /* 950: بعد أي دخول للمدينة (ضغطة المستخدم أو تلقائي) البوابة تتقفل —
+         كانت بتفضل فوق الصفحة بـz-index 99998 وتمنع كل الضغطات */
+      setTimeout(hideGate, 250);
+      setTimeout(hideGate, 1200);
+      return r;
     };
     w.__cityWrapped = 1;
     window[name] = w;
