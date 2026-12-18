@@ -258,6 +258,8 @@
           localStorage.setItem('prem_remember_until', String(Date.now() + 30 * 864e5));
         } catch (e) { }
         if (window.__pgLog) window.__pgLog.push('token stored');
+        /* 846: نكتب الأسعار فورًا على الكروت اللي على الشاشة، مش نستنى دورة المسح */
+        try { window.__priceGateRefresh(); } catch (e) { }
         refreshLoop();
         refreshLoop();
         return true;
