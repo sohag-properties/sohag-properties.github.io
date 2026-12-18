@@ -32,7 +32,8 @@
   function snap(){
     try{
       var act=document.querySelector('.tab-btn.bg-gold-500');var cur=(act&&act.id&&act.id.indexOf('tab-')===0)?act.id.slice(4):'latest';
-      var s={t:cur,q:'',sub:'',st:'',so:val('sortSelect'),y:(window.scrollY||0),hl:(history.length||0),ts:Date.now()};
+      /* 943: q/sub/st كانوا فاضيين بالغلط — الحفظ كان بيضيّع البحث والفلتر */
+      var s={t:cur,q:val('searchInput'),sub:val('filterSubcat'),st:val('filterStatus'),so:val('sortSelect'),y:(window.scrollY||0),hl:(history.length||0),ts:Date.now()};
       try{ s.prem = !!(document.getElementById('premShell') && !document.getElementById('premShell').classList.contains('hidden')); }catch(e){}
       localStorage.setItem(KEY,JSON.stringify(s));
     }catch(e){}

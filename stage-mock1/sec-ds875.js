@@ -13,9 +13,21 @@
     try { return new URLSearchParams(location.search).get('sec') || ''; } catch (e) { return ''; }
   }
 
+  /* 943: لينك القسم لازم يدخل المدينة الأول — كان بيضغط الزرار والبابا (بوابة المدن) لسه فوقه */
+  function ensureCity() {
+    try {
+      var g = document.getElementById('stageGate');
+      var onGate = !!(g && !g.classList.contains('out') && g.style.display !== 'none');
+      if (!onGate) return;
+      if (typeof window.sgEnterNew === 'function') { window.sgEnterNew(); return; }
+      if (typeof window.sohagOpen === 'function') { window.sohagOpen(); }
+    } catch (e) { }
+  }
+
   function apply() {
     var k = current();
     if (!k) return false;
+    ensureCity();
     /* 925: قيمة غير معروفة = الرئيسية (مش نسيبه على قسم محفوظ) */
     if (!MAP[k]) {
       try { if (typeof window.switchTab === 'function') window.switchTab('latest'); } catch (e) { }
