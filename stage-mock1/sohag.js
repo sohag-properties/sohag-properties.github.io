@@ -743,8 +743,8 @@
       var head = '<div style="font-weight:900;font-size:11.5px;line-height:1.3;margin-bottom:1px">الإشعارات مطلوبة للتطبيق</div>';
       if (denied) {
         w.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
-          + '<span style="flex:1;min-width:0;color:#fca5a5;font-size:11px;font-weight:800;line-height:1.35">🔕 الإشعارات مقفولة من إعدادات المتصفح</span>'
-          + '<button type="button" id="shPushStepsBtn" style="flex:0 0 auto;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:9px;padding:7px 10px;font:900 11px Cairo,sans-serif;cursor:pointer">الخطوات</button>'
+          + '<span style="flex:1;min-width:0;color:#fca5a5;font-size:12px;font-weight:800;line-height:1.35">الإشعارات مقفولة من إعدادات المتصفح</span>'
+          + '<button type="button" id="shPushStepsBtn" style="flex:0 0 auto;background:#16273f;color:#e6c36a;border:1px solid #c9a24a66;border-radius:9px;padding:7px 10px;font:900 12px Cairo,sans-serif;cursor:pointer">الخطوات</button>'
           + '</div>';
       } else {
         /* ٦٥٠: سطر واحد رفيع — اسم التطبيق لازم يفضل أول حاجة والزائر ميزعلش */

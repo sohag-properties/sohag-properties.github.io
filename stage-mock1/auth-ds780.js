@@ -49,7 +49,7 @@
   var lastState = null;
   function btn(id, text, bg, fg, fn) {
     var b = el('button', 'flex:0 0 auto;background:' + bg + ';color:' + fg + ';border:1px solid #D4AF37;' +
-      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', text);
+      'border-radius:9px;padding:6px 9px;font-size:12px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', text);
     b.type = 'button'; b.id = id; b.onclick = fn;
     return b;
   }

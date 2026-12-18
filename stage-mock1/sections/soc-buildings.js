@@ -461,7 +461,12 @@
     'إسكان الشباب': ['إسكان الشباب']
   };
   function badgePending() {
-    var cards = [].slice.call(document.querySelectorAll('.pmZCard,.pmSocArea,.pmZBody'));
+    var all = [].slice.call(document.querySelectorAll('.pmZCard,.pmSocArea,.pmZBody'));
+    /* 793: المحددات دي متداخلة (الكارت جواه .pmZBody جواه .pmSocArea)، فكل كارت
+       كان بياخد ٣ بادجات. بنسيب العنصر الخارجي بس. */
+    var cards = all.filter(function (c) {
+      return !all.some(function (o) { return o !== c && o.contains(c); });
+    });
     if (!cards.length) return;
     cards.forEach(function (card) {
       if (card.querySelector('[data-socb-badge]')) return;
