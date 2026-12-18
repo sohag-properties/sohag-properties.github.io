@@ -1,20 +1,24 @@
-/* 894 — شبكة الهيدر: عمودين على الديسكتوب، صفوف على الموبايل */
+/* 900 — شبكة الهيدر النهائية (من صفحة المعمل hdr-test.html) */
 #hdrGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:start;width:100%;box-sizing:border-box;direction:ltr}
 #hdrLeft{grid-column:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;direction:ltr}
 #hdrRight{grid-column:2;display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0;direction:rtl}
 #hdrLeft>*, #hdrRight>*{min-width:0;max-width:100%}
-#hdrRight h1,#hdrRight p{max-width:100%;overflow-wrap:anywhere}
-#dsPhoneRow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;direction:rtl}
-
+#hdrDlBtn{background:#EAB308;color:#0b1626;border-radius:12px;padding:9px 14px;font:900 13px Cairo,sans-serif;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+#hdrLeft>#dsIconRow{display:flex;gap:8px;width:auto;margin:0;padding:0;position:static}
+#hdrRight h1{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hdrRight p{max-width:100%;overflow-wrap:anywhere}
+#hdrAuthSlot{display:flex;justify-content:flex-end;width:100%}
+#dsAuthStrip{display:flex;gap:8px;flex-wrap:nowrap;justify-content:flex-end}
+#dsAuthStrip button{height:36px;padding:0 14px;border-radius:12px;font-weight:900;font-size:12.5px;white-space:nowrap}
+#dsPhoneRow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;direction:rtl;min-height:0}
 @media (max-width:480px){
   #hdrGrid{grid-template-columns:112px minmax(0,1fr);column-gap:8px;row-gap:8px}
   #hdrDlBtn{padding:7px 8px;font-size:11px;gap:4px;max-width:112px}
+  #hdrLeft>#dsIconRow{gap:6px}
+  #hdrLeft>#dsIconRow>*{width:34px;height:34px;font-size:14px}
   #hdrRight h1{font-size:15px;line-height:1.2}
   #hdrRight p{display:none}
-  #hdrLeft > #dsIconRow{width:112px;position:static;display:flex;flex-wrap:nowrap;gap:6px;margin:0;padding:0}
-  #hdrLeft > #dsIconRow > *{width:34px;height:34px}
-  #dsAuthStrip{gap:6px;flex-wrap:nowrap}
-  #dsAuthStrip button{height:30px;min-height:30px;padding:0 8px;font-size:11.5px}
-  /* التلاتة بلاطات والذهبي موجودين في القائمة السفلية على الموبايل — مش محتاجينهم في الهيدر */
-  #hdrTrio,#dsGoldRow{display:none !important}
+  #dsAuthStrip{gap:6px}
+  #dsAuthStrip button{height:30px;padding:0 8px;font-size:11.5px}
+  #hdrTrio,#dsGoldRow{display:none}
 }
