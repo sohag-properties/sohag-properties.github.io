@@ -35,7 +35,7 @@
         inst.id = 'instTopBtn'; inst.type = 'button';
         inst.onclick = function () { if (typeof window.instOpen === 'function') window.instOpen(); };
         inst.style.cssText = 'background:#1d3354;color:#e6c36a;border:1px solid #c9a24a99;font-weight:900;cursor:pointer';
-        inst.textContent = '🏢 وحدات سكنية بالتقسيط';
+        inst.textContent = 'وحدات سكنية بالتقسيط';
       }
       if (inst.parentElement !== trio) trio.appendChild(inst);
       var iconRow = document.getElementById('dsIconRow');
@@ -44,7 +44,13 @@
       var back = document.getElementById('dsBack');
       var fab = document.getElementById('nightDayFab');
       if (iconRow) {
-        if (back && back.parentElement !== iconRow) iconRow.insertBefore(back, iconRow.firstChild);
+        if (back) {
+          if (back.parentElement !== iconRow) iconRow.insertBefore(back, iconRow.firstChild);
+          back.style.setProperty('display', 'inline-flex', 'important');
+          back.style.setProperty('width', '44px', 'important');
+          back.style.setProperty('height', '44px', 'important');
+          back.style.setProperty('position', 'static', 'important');
+        }
         if (bell && bell.parentElement !== iconRow) iconRow.appendChild(bell);
         if (pal && pal.parentElement !== iconRow) iconRow.appendChild(pal);
         if (fab && fab.parentElement !== iconRow) iconRow.appendChild(fab);
