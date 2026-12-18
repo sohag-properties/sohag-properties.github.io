@@ -72,7 +72,8 @@
     window.fetch = function (input, init) {
       var url = (typeof input === 'string') ? input : (input && input.url) || '';
       var p = of.apply(this, arguments);
-      if (!GATE || !ready || !isPropsUrl(url)) return p;
+      /* 811: ممنوع نستنى ready — أول قراءة للعروض بتحصل قبل ما الفحص يخلص، وكانت بتعدّي بالأسعار */
+      if (!GATE || !isPropsUrl(url)) return p;
       return p.then(function (r) {
         if (!r || !r.ok) return r;
         return r.clone().json().then(function (rows) {
