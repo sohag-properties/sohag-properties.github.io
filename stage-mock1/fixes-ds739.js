@@ -65,11 +65,37 @@
       var sm = document.getElementById('sohagModal');
       if (sm && getComputedStyle(sm).display !== 'none') inner = true;
       if (document.getElementById('premBody')) inner = true;
-      /* 805: ممنوع نقرا __inSection هنا — هو نفسه ناتج الدالة، فكان بيثبّت الزر ظاهر على الرئيسية */
+      var ci = document.getElementById('coIntro');
+      if (ci) inner = true;
+      if (document.getElementById('coList')) inner = true;
     } catch (eI) { }
-    var show = gateHidden && (!isHome || inner);
+    /* 807: أي شاشة داخلية = الزر ظاهر، حتى لو بوابة المدن لسه في الـDOM */
+    var show = inner || (gateHidden && !isHome);
     window.__inSection = show;
+    /* 807: الزر ممنوع يفضل جوه صف أيقونات الهيدر — أي شريط محتوى بيترسم بعده ويغطيه */
+    try { if (back.parentElement && back.parentElement.id !== '' && back.parentElement !== document.body) document.body.appendChild(back); } catch (eM) { }
     back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
+    back.style.setProperty('position', 'fixed', 'important');
+    back.style.setProperty('top', '10px', 'important');
+    back.style.setProperty('left', '10px', 'important');
+    back.style.setProperty('right', 'auto', 'important');
+    back.style.setProperty('z-index', '2147482000', 'important');
+    back.style.setProperty('width', 'auto', 'important');
+    back.style.setProperty('min-width', 'auto', 'important');
+    back.style.setProperty('max-width', 'none', 'important');
+    back.style.setProperty('height', '44px', 'important');
+    back.style.setProperty('min-height', '44px', 'important');
+    back.style.setProperty('padding', '0 14px', 'important');
+    back.style.setProperty('gap', '6px', 'important');
+    back.style.setProperty('align-items', 'center', 'important');
+    back.style.setProperty('justify-content', 'center', 'important');
+    back.style.setProperty('background', '#0b1626', 'important');
+    back.style.setProperty('color', '#E6C36A', 'important');
+    back.style.setProperty('border', '1px solid #c9a24a66', 'important');
+    back.style.setProperty('border-radius', '12px', 'important');
+    back.style.setProperty('box-shadow', '0 4px 14px rgba(0,0,0,.4)', 'important');
+    var sp = back.querySelector('span');
+    if (sp) { sp.style.setProperty('display', 'inline', 'important'); sp.style.setProperty('font-size', '12.5px', 'important'); sp.style.setProperty('font-weight', '900', 'important'); }
     document.documentElement.classList.toggle('ds-home', !show);
   }
   try {
