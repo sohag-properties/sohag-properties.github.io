@@ -8,7 +8,7 @@
   var B = 'background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-weight:900;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block';
   var B2 = 'background:#1d3354;color:#e6c36a;font-weight:800;border:1px solid #c9a24a66;border-radius:12px;padding:9px 14px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block';
   var IN = 'width:100%;box-sizing:border-box;background:#0b1626;color:#fff;border:1px solid #c9a24a66;border-radius:10px;padding:10px;font-size:14px;margin:4px 0 8px';
-  var D = [], M = [], mode = 'ws', curMall = null, TITLE = ' سوق الجملة', tab = 'shop', admin = false, tok = null, edit = null;
+  var D = [], M = [], mode = 'ws', curMall = null, TITLE = '🏪 سوق الجملة', tab = 'shop', admin = false, tok = null, edit = null;
   function root() { var m = document.getElementById('wsModal'); if (!m) { m = document.createElement('div'); m.id = 'wsModal'; m.style.cssText = 'position:fixed;inset:0;z-index:9985;background:#0b1626;overflow:auto;direction:rtl;color:#fff;display:none'; document.body.appendChild(m); } return m; }
   var hist = false, skipPop = false;
   function layerOpen() { var m = document.getElementById('wsModal'); return !!m && m.style.display !== 'none' && m.style.display !== ''; }
@@ -19,8 +19,8 @@
   window.__wsBack = function () { if (skipPop) { skipPop = false; setHash(''); return true; } if (hist && layerOpen()) { hist = false; hide(); setHash(''); return true; } hist = false; return false; };
   function shell(h) { var m = root(); m.style.display = 'block'; document.body.style.overflow = 'hidden'; m.innerHTML = '<div style="max-width:560px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:900;font-size:19px;color:#e6c36a">' + TITLE + '</div><button onclick="wsClose()" style="' + B2 + '">إغلاق ✕</button></div>' + h + '</div>'; }
   function rpc(fn, body, t) { return fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (t || KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  window.wsOpen = function (k) { mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = ' سوق الجملة'; load(); pushLayer(); };
-  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '<i class="fa-solid fa-store" aria-hidden="true"></i> المولات التجارية'; load(); pushLayer(); };
+  window.wsOpen = function (k) { mode = 'ws'; if (k === 'fridge' || k === 'shop') tab = k; TITLE = '🏪 سوق الجملة'; load(); pushLayer(); };
+  window.mallOpen = function () { mode = 'mall'; curMall = null; TITLE = '🏬 المولات التجارية'; load(); pushLayer(); };
   function load() {
     shell('<div style="' + C + '">...</div>');
     Promise.resolve(window.cloudGetToken ? window.cloudGetToken() : null).catch(function () { return null; }).then(function (t) {
@@ -88,7 +88,7 @@
   }
   function wsText(it) {
     var shop = it.kind === 'shop';
-    return '<i class="fa-solid fa-building" aria-hidden="true"></i> *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '<i class="fa-solid fa-coins" aria-hidden="true"></i> السعر: ' + money(it.price) + '\n<i class="fa-solid fa-phone" aria-hidden="true"></i> للتواصل: ' + PHONE;
+    return '🏢 *' + (shop ? 'محل رقم ' : 'تلاجة رقم ') + it.num + ' - سوق الجملة - سوهاج الجديدة*\n📐 المساحة: ' + Number(it.area) + ' م²\n' + (shop && it.activity ? '🏷️ النشاط: ' + it.activity + '\n' : '') + '💰 السعر: ' + money(it.price) + '\n📞 للتواصل: ' + PHONE;
   }
   function wsShare(id, via) {
     var it = (D || []).concat(window.__wsItems || []).filter(function (x) { return x.id === id; })[0]; if (!it || !window.shareAdCore) return;
@@ -103,12 +103,12 @@
     var h = '';
     if (curMall == null) {
       if (admin) h += '<button onclick="mallEdit(0)" style="' + B + ';width:100%;margin:14px 0 6px">+ إضافة مول</button>';
-      h += M.length ? M.map(function (m) { return '<button onclick="mallGo(' + m.id + ')" style="' + C + ';display:flex;align-items:center;gap:12px;width:100%;text-align:right;color:#fff;cursor:pointer"><div style="width:48px;height:48px;border-radius:12px;background:#1d3354;display:flex;align-items:center;justify-content:center;font-size:22px"><i class="fa-solid fa-store" aria-hidden="true"></i></div><div style="flex:1"><div style="font-weight:900;font-size:16px">' + esc(m.name) + (m.sample ? ' <span style="background:#7c2d12;color:#fed7aa;font-size:11px;border-radius:8px;padding:2px 7px">نموذج تجريبي</span>' : '') + '</div><div style="font-size:12px;color:#cbd5e1">' + (m.location ? esc(m.location) + ' • ' : '') + m.shops + ' محل</div></div><span style="color:#e6c36a">◀</span></button>'; }).join('') : '<div style="' + C + ';text-align:center;color:#cbd5e1;margin-top:14px">مفيش مولات متسجلة لسه</div>';
+      h += M.length ? M.map(function (m) { return '<button onclick="mallGo(' + m.id + ')" style="' + C + ';display:flex;align-items:center;gap:12px;width:100%;text-align:right;color:#fff;cursor:pointer"><div style="width:48px;height:48px;border-radius:12px;background:#1d3354;display:flex;align-items:center;justify-content:center;font-size:22px">🏬</div><div style="flex:1"><div style="font-weight:900;font-size:16px">' + esc(m.name) + (m.sample ? ' <span style="background:#7c2d12;color:#fed7aa;font-size:11px;border-radius:8px;padding:2px 7px">نموذج تجريبي</span>' : '') + '</div><div style="font-size:12px;color:#cbd5e1">' + (m.location ? esc(m.location) + ' • ' : '') + m.shops + ' محل</div></div><span style="color:#e6c36a">◀</span></button>'; }).join('') : '<div style="' + C + ';text-align:center;color:#cbd5e1;margin-top:14px">مفيش مولات متسجلة لسه</div>';
       return shell(h);
     }
     var m = M.filter(function (x) { return x.id === curMall; })[0] || { name: '' }, list = sortL(D.filter(function (x) { return x.mall_id === curMall; }));
     h += '<div style="display:flex;gap:8px;align-items:center;margin:14px 0"><button onclick="mallGo(null)" style="' + B2 + '">◀ كل المولات</button><div style="font-weight:900;font-size:16px;flex:1">' + esc(m.name) + '</div>' + (admin ? '<button onclick="mallEdit(' + curMall + ')" style="' + B2 + '">تعديل المول</button>' : '') + '</div>';
-    if (m.location || m.area) h += '<div style="font-size:13px;color:#cbd5e1;margin-bottom:6px">' + (m.location ? '<i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + esc(m.location) : '') + (m.area ? ' • مساحة المول ' + Number(m.area) + ' م²' : '') + (m.lat && m.lng ? ' • <a target="_blank" style="color:#e6c36a" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '">الخريطة</a>' : '') + '</div>';
+    if (m.location || m.area) h += '<div style="font-size:13px;color:#cbd5e1;margin-bottom:6px">' + (m.location ? '📍 ' + esc(m.location) : '') + (m.area ? ' • مساحة المول ' + Number(m.area) + ' م²' : '') + (m.lat && m.lng ? ' • <a target="_blank" style="color:#e6c36a" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '">الخريطة</a>' : '') + '</div>';
     h += '<button onclick="wsEdit(0)" style="' + B + ';width:100%;margin-bottom:6px">' + (admin ? '+ إضافة محل في المول (ريسيل)' : '+ إرسال محل للإدارة (ريسيل)') + '</button>';
     h += list.length ? list.map(card).join('') : '<div style="' + C + ';text-align:center;color:#cbd5e1">مفيش محلات في المول ده حالياً</div>';
     shell(h);
@@ -205,7 +205,7 @@
       b.innerHTML = '<i class="fa-solid fa-warehouse" aria-hidden="true"></i> سوق الجملة'; anchor.insertAdjacentElement('afterend', b);
       var m = document.createElement('button'); m.id = 'mallBtn'; m.type = 'button'; m.className = CLS.replace('section-managed-el ', '') + ' admin-only-btn';
       m.onclick = function () { try { if (typeof toggleFlexibleMenuDrawer === 'function') toggleFlexibleMenuDrawer(); } catch (e) { } window.mallOpen(); };
-      m.innerHTML = '<span><i class="fa-solid fa-store" aria-hidden="true"></i></span> مولات الريسيل (إدارة)'; b.insertAdjacentElement('afterend', m);
+      m.innerHTML = '<span>🏬</span> مولات الريسيل (إدارة)'; b.insertAdjacentElement('afterend', m);
       return true;
     }
     var n = 0, t = setInterval(function () { if (add() || ++n > 40) clearInterval(t); }, 250);
@@ -216,13 +216,13 @@
     function cardHtml(it) {
       var fr = it.kind === 'fridge', img = (it.images || [])[0], t = (fr ? 'تلاجة رقم ' : 'محل رقم ') + esc(it.num) + (it.activity ? ' - ' + esc(it.activity) : fr ? ' - فاكهة' : '');
       return '<div id="wsHomeCard' + it.id + '" data-wshome="1" onclick="wsOpen(\'' + it.kind + '\')" class="bg-white rounded-2xl border-2 border-amber-300 shadow-md overflow-hidden cursor-pointer" style="direction:rtl">' +
-        (img ? '<div style="position:relative"><img src="data:image/jpeg;base64,' + img + '" style="width:100%;height:190px;object-fit:cover;display:block"><span style="position:absolute;top:10px;right:10px;background:#0b1626;color:#e6c36a;font-weight:900;font-size:12px;border-radius:10px;padding:4px 10px"> سوق الجملة</span></div>' : '') +
+        (img ? '<div style="position:relative"><img src="data:image/jpeg;base64,' + img + '" style="width:100%;height:190px;object-fit:cover;display:block"><span style="position:absolute;top:10px;right:10px;background:#0b1626;color:#e6c36a;font-weight:900;font-size:12px;border-radius:10px;padding:4px 10px">🏪 سوق الجملة</span></div>' : '') +
         '<div style="padding:12px"><div style="font-weight:900;font-size:16px;color:#0b1626">' + t + '</div><div style="font-size:12px;color:#475569;margin-top:4px">المساحة: ' + Number(it.area) + ' م²' + (it.negotiable === false ? ' • غير قابل للتفاوض' : it.negotiable ? ' • قابل للتفاوض' : '') + '</div>' +
         '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;color:#047857;font-size:17px">' + money(it.price) + '</span><span style="background:#e6c36a;color:#0b1626;font-weight:900;font-size:12px;border-radius:10px;padding:6px 12px">شوف التفاصيل ◀</span></div></div></div>';
     }
     function hbCard(it) {
       var fr = it.kind === 'fridge', im = (it.images || [])[0], t = (fr ? 'تلاجة رقم ' : 'محل رقم ') + esc(it.num) + (it.activity ? ' - ' + esc(it.activity) : fr ? ' - فاكهة' : '');
-      return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-wshb="1" onclick="wsOpen(\'' + it.kind + '\')"><div class="hb-ph bg-slate-200">' + (im ? '<img src="data:image/jpeg;base64,' + im + '" decoding="async" alt="">' : '') + '<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full"> سوق الجملة</span></div>' +
+      return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-wshb="1" onclick="wsOpen(\'' + it.kind + '\')"><div class="hb-ph bg-slate-200">' + (im ? '<img src="data:image/jpeg;base64,' + im + '" decoding="async" alt="">' : '') + '<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">🏪 سوق الجملة</span></div>' +
         '<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5"><span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">سوق الجملة - سوهاج الجديدة</span><span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">' + Number(it.area) + ' م²</span></div>' +
         '<div class="hb-t text-sm font-black text-navy-900 leading-snug">' + t + '</div><div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">' + money(it.price) + '</span></div></div><div class="hb-sh" style="padding:0 14px 12px;display:flex;gap:6px"><a href="https://wa.me/2' + PHONE + '?text=' + encodeURIComponent('أنا مهتم بـ ' + t + ' - سوق الجملة') + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-emerald-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-whatsapp"></i> تواصل</a><button type="button" onclick="event.stopPropagation();wsFb(' + it.id + ')" class="bg-blue-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-facebook"></i> فيسبوك</button><button type="button" onclick="event.stopPropagation();wsWa(' + it.id + ')" class="bg-teal-700 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button></div></div>';
     }

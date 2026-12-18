@@ -77,6 +77,27 @@
     });
   }
 
+  /* إغلاق سوق الجملة: لو wsClose ما سكّرش الشاشة، اقفلها بالقوة */
+  function hardClose() {
+    setTimeout(function () {
+      try {
+        var m = document.getElementById('wsRoot');
+        if (m && getComputedStyle(m).display !== 'none') {
+          m.style.display = 'none';
+          document.body.style.overflow = '';
+          if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+        }
+      } catch (e) {}
+    }, 180);
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var b = t && t.closest ? t.closest('button, a') : null;
+    if (!b) return;
+    var txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+    if (txt.indexOf('إغلاق') > -1) hardClose();
+  }, true);
+
   function run() { try { label(); nightIcon(); backVis(); waIcon(); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
