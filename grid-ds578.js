@@ -22,6 +22,7 @@
         var list = sec.querySelector('#newsList, .news-list, #newsGrid') || sec;
         var empty = sec.querySelector('.ds-news-empty');
         var items = sec.querySelectorAll('[data-news-id], .news-card, .news-item');
+        if (empty && items.length) { empty.remove(); empty = null; }
         if (!empty && items.length === 0) {
           var d = document.createElement('div');
           d.className = 'ds-news-empty';

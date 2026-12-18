@@ -109,7 +109,7 @@
       for (var i = 0; i < items.length; i++) { if (String(items[i].title || '').trim() === t) { it = items[i]; break; } }
       if (!it) { for (var j = 0; j < items.length; j++) { if (t && String(items[j].title || '').indexOf(t.slice(0, 20)) === 0) { it = items[j]; break; } } }
       if (!it) return false;
-      var list = (it.images || []).map(urlOf).filter(Boolean);
+      var list = (it.images || (it.img ? [it.img] : [])).map(urlOf).filter(Boolean);
       openDetails(it, list);
       return true;
     } catch (e) { return false; }
@@ -124,9 +124,10 @@
       for (var i = 0; i < cards.length && i < items.length; i++) {
         (function (i) {
         var it = items[i], card = cards[i];
-        if (!it || !it.images || !it.images.length) return;
+        var imgs = it && (it.images || (it.img ? [it.img] : null));
+        if (!it || !imgs || !imgs.length) return;
         if (card.querySelector('.ds-news-gal')) return;
-        var list = it.images.map(urlOf).filter(Boolean);
+        var list = imgs.map(urlOf).filter(Boolean);
         if (!list.length) return;
         var old = card.querySelector('.ds-news-img');
         if (old) old.remove();
