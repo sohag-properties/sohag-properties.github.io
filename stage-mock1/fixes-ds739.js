@@ -357,6 +357,21 @@
     [].slice.call(document.querySelectorAll('#dsPalStrip')).forEach(function (e) { e.remove(); });
   }
 
+
+  /* 769: البانل بيتبني من جديد — نحقن السواتش كل مرة يتفتح */
+  try {
+    var origToggle = window.toggleThemePaletteDropdown;
+    if (typeof origToggle === 'function' && !origToggle.__dsWrap) {
+      var wrappedT = function () {
+        var r = origToggle.apply(this, arguments);
+        try { swatches(); } catch (e) {}
+        return r;
+      };
+      wrappedT.__dsWrap = 1;
+      window.toggleThemePaletteDropdown = wrappedT;
+    }
+  } catch (e) {}
+
   function run() {
     killStrip(); try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
