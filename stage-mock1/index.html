@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1056";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1057";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -7741,7 +7741,7 @@ body.theme-charcoal .text-slate-900,body.theme-charcoal .text-navy-950{color:#f1
 </style>
 <script src="stage-sync.js?v=414"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=1101"></script>
 
-<script src="updategate.js?v=12811"></script>
+<script src="updategate.js?v=12812"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=412"></script>
@@ -8529,4 +8529,95 @@ header .ticker-sticky{min-height:auto!important}
 <style id="pv-1010">
 #pvTotal{font-size:12px!important}
 </style>
+
+<style id="sec-sheet-1078">
+/* 1078: خانة القسم في الفورم + شيت اختيار الأقسام ككروت — الوضع الليلي/النهاري من body.dark-mode */
+.sec-field{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0b1626;font:900 13px Cairo,sans-serif;cursor:pointer;text-align:right}
+.sec-field i{color:#c9a24a;font-size:12px}
+body.dark-mode .sec-field{background:#132844;border-color:rgba(226,232,240,.14);color:#E2E8F0}
+#secSheet{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center}
+#secSheet[hidden]{display:none}
+#secSheet .sec-bd{position:absolute;inset:0;background:rgba(3,8,16,.62)}
+#secSheet .sec-panel{position:relative;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#fff;border-top:2px solid rgba(233,167,62,.45);border-radius:18px 18px 0 0;padding:14px 14px 18px;box-shadow:0 -12px 30px -12px rgba(0,0,0,.5);font-family:Cairo,sans-serif}
+body.dark-mode #secSheet .sec-panel{background:#0F1F35;border-top-color:rgba(233,167,62,.45)}
+#secSheet .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#secSheet .sec-title{font:900 18px Cairo,sans-serif;color:#B8860B}
+body.dark-mode #secSheet .sec-title{color:#E9A73E}
+#secSheet .sec-x{width:40px;height:40px;border-radius:12px;border:0;background:#eef2f7;color:#334155;font-size:15px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+body.dark-mode #secSheet .sec-x{background:#1B2C46;color:#E2E8F0}
+#secSheet .sec-list{display:flex;flex-direction:column;gap:10px}
+.sec-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:12px 16px;border-radius:16px;border:1px solid #E2E8F0;background:#fff;color:#0b1626;font:900 15px Cairo,sans-serif;cursor:pointer;text-align:right}
+.sec-card .sec-ring{width:22px;height:22px;border-radius:50%;border:2px solid #CBD5E1;flex:0 0 auto;position:relative}
+.sec-card.sel{background:#FDF6E3;border:1.5px solid #E9A73E;color:#0b1626;box-shadow:0 6px 18px -10px rgba(233,167,62,.5)}
+.sec-card.sel .sec-ring{border-color:#E9A73E;background:#E9A73E}
+body.dark-mode .sec-card{background:#132844;border-color:rgba(226,232,240,.14);color:#E2E8F0}
+body.dark-mode .sec-card .sec-ring{border-color:#94A3B8}
+body.dark-mode .sec-card.sel{background:#1E3A5F;border:1.5px solid #E9A73E;color:#fff;box-shadow:0 8px 20px -10px rgba(233,167,62,.22)}
+body.dark-mode .sec-card.sel .sec-ring{border-color:#E9A73E;background:#E9A73E}
+@media (min-width:700px){#secSheet .sec-panel{border-radius:18px;margin-bottom:5vh;max-height:80vh}#secSheet{align-items:center}}
+</style>
+<div id="secSheet" hidden>
+  <div class="sec-bd" data-secclose="1"></div>
+  <div class="sec-panel" role="dialog" aria-modal="true" aria-label="الأقسام">
+    <div class="sec-head"><span class="sec-title">الأقسام</span><button type="button" class="sec-x" data-secclose="1" aria-label="إغلاق">✕</button></div>
+    <div class="sec-list" id="secSheetList"></div>
+  </div>
+</div>
+<script>
+/* 1078: renderSectionChoices — رندر واحد لكروت اختيار القسم، يستخدمه clientCategory و propCategory */
+(function(){
+  var openEl = null;
+  function labelOf(sel){ var o=sel.options[sel.selectedIndex]; return o?o.text:''; }
+  function renderSectionChoices(container, sel, onPick){
+    container.innerHTML='';
+    Array.prototype.forEach.call(sel.options, function(o){
+      var b=document.createElement('button');
+      b.type='button'; b.className='sec-card'+(o.value===sel.value?' sel':''); b.setAttribute('data-k',o.value);
+      b.innerHTML='<span class="sec-card-name">'+o.text+'</span><span class="sec-ring"></span>';
+      b.onclick=function(){ onPick(o.value); };
+      container.appendChild(b);
+    });
+  }
+  function closeSheet(){ var s=document.getElementById('secSheet'); if(s){s.hidden=true;} openEl=null; }
+  function openSheet(sel){
+    openEl=sel;
+    var s=document.getElementById('secSheet'), list=document.getElementById('secSheetList');
+    renderSectionChoices(list, sel, function(v){
+      sel.value=v;
+      try{ sel.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){ try{ var ev=document.createEvent('HTMLEvents'); ev.initEvent('change',true,false); sel.dispatchEvent(ev); }catch(_){} }
+      syncField(sel); closeSheet();
+    });
+    s.hidden=false;
+    try{ s.querySelector('.sec-panel').scrollTop=0; }catch(e){}
+  }
+  function syncField(sel){
+    var btn=document.getElementById('secField-'+sel.id);
+    if(btn) btn.querySelector('span').textContent = labelOf(sel);
+  }
+  function attach(sel){
+    if(!sel || sel.__secAttached) return;
+    sel.__secAttached=true;
+    sel.style.display='none';
+    var btn=document.createElement('button');
+    btn.type='button'; btn.id='secField-'+sel.id; btn.className='sec-field';
+    btn.innerHTML='<span>'+labelOf(sel)+'</span><i class="fa-solid fa-chevron-down"></i>';
+    btn.onclick=function(){ openSheet(sel); };
+    sel.parentNode.insertBefore(btn, sel);
+  }
+  function attachAll(){ ['clientCategory','propCategory'].forEach(function(id){ attach(document.getElementById(id)); }); }
+  window.renderSectionChoices=renderSectionChoices;
+  window.__secSheetSync=function(){ ['clientCategory','propCategory'].forEach(function(id){ var s=document.getElementById(id); if(s) syncField(s); }); };
+  document.addEventListener('click', function(e){ if(e.target && e.target.getAttribute && e.target.getAttribute('data-secclose')) closeSheet(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', attachAll); else attachAll();
+  [300,1200,3000].forEach(function(t){ setTimeout(attachAll,t); });
+  /* بعد أي إعادة تعبئة للقوائم، حدّث النص الظاهر */
+  if(typeof window.fillCategorySelects==='function' && !window.fillCategorySelects.__wrapped){
+    var of=window.fillCategorySelects;
+    window.fillCategorySelects=function(){ var r=of.apply(this,arguments); try{ window.__secSheetSync(); }catch(e){} return r; };
+    window.fillCategorySelects.__wrapped=true;
+  }
+})();
+</script>
+
 </body></html>
