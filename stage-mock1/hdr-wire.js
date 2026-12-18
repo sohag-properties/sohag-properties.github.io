@@ -12,7 +12,10 @@
     var moon=g('nightDayFab');
     /* الشريط: يظهر، ويتشال منه النص الطويل */
     if(banner){ banner.classList.remove('hidden'); banner.style.setProperty('display','block','important');
-      Array.prototype.forEach.call(banner.querySelectorAll('a'),function(a){ if(a.querySelector('span.truncate')){ try{a.remove();}catch(e){} } });
+      Array.prototype.forEach.call(banner.querySelectorAll('a'),function(a){
+        if(a.querySelector('span.truncate')){ try{a.remove();}catch(e){} return; }
+        if(!(a.textContent||'').trim() && !a.querySelector('i,img,svg')){ try{a.remove();}catch(e){} }
+      });
       put('hdrSlotDl',banner);
     }
     if(logoBtn) put('hdrSlotLogo',logoBtn);
