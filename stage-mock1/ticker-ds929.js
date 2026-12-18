@@ -35,6 +35,17 @@
     }).filter(Boolean).join('   •   ');
     if (!txt) return;
     el.textContent = txt;
+    /* 936: التطبيق بيحط inline (-webkit-line-clamp + white-space:normal) فالنص بيلف ٣ سطور
+       ويغطي زرار الأقسام — بنفرض سطر واحد بقصّ */
+    try {
+      el.style.setProperty('white-space', 'nowrap', 'important');
+      el.style.setProperty('display', 'block', 'important');
+      el.style.setProperty('-webkit-line-clamp', 'unset', 'important');
+      el.style.setProperty('max-height', '1.7em', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
+      el.style.setProperty('text-overflow', 'ellipsis', 'important');
+      el.style.setProperty('width', '100%', 'important');
+    } catch (e) { }
     el.setAttribute('data-tk', 'newest-first');
   }
 
