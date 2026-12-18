@@ -17,6 +17,25 @@
         if(!tx || tx.indexOf('حمل التطبيق')<0){ try{a.remove();}catch(e){} }
       });
       put('hdrSlotDl',banner);
+      /* الزرار يفضل جوه الشريط على كل المقاسات */
+      var inner=banner.firstElementChild;
+      if(inner){
+        try{ inner.style.setProperty('display','flex','important');
+             inner.style.setProperty('flex-wrap','nowrap','important');
+             inner.style.setProperty('align-items','center','important');
+             inner.style.setProperty('justify-content','space-between','important');
+             inner.style.setProperty('gap','8px','important');
+             inner.style.setProperty('padding','0','important');
+             inner.style.setProperty('min-height','52px','important');
+        }catch(e){}
+        Array.prototype.forEach.call(banner.querySelectorAll('a'),function(a){
+          if(a.parentNode!==inner){ try{inner.appendChild(a);}catch(e){} }
+          try{ a.style.setProperty('flex','0 0 auto','important');
+               a.style.setProperty('white-space','nowrap','important');
+               a.style.setProperty('max-width','none','important');
+          }catch(e){}
+        });
+      }
     }
     if(logoBtn) put('hdrSlotLogo',logoBtn);
     if(h1) put('hdrSlotName',h1);
