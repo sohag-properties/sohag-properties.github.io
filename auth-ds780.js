@@ -36,12 +36,12 @@
     if (strip && strip.isConnected) return strip;
     var hdr = document.querySelector('header');
     if (!hdr) return null;
-    var row = hdr.querySelector('.max-w-7xl') || hdr;
-    strip = el('div', 'flex:1 0 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;' +
-      'margin-top:6px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);' +
-      'border:1px solid rgba(212,175,55,.35);box-sizing:border-box');
+    var h1 = hdr.querySelector('h1');
+    var host = (h1 && h1.parentElement) || hdr.querySelector('.max-w-7xl') || hdr;
+    strip = el('div', 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' +
+      'margin-top:5px;padding:0;box-sizing:border-box;max-width:100%');
     strip.id = 'dsAuthStrip';
-    row.appendChild(strip);
+    host.appendChild(strip);
     renderStrip();
     return strip;
   }
@@ -52,19 +52,19 @@
     if (state.user) {
       strip.appendChild(el('span', 'font-size:12px;font-weight:900;color:#F5D67A;line-height:1',
         'أهلاً، ' + state.user.name));
-      var out = el('button', 'margin-inline-start:auto;background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.25);' +
-        'border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer', 'خروج');
+      var out = el('button', 'background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.25);' +
+        'border-radius:9px;padding:5px 8px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap', 'خروج');
       out.type = 'button';
       out.onclick = logout;
       strip.appendChild(out);
       return;
     }
-    var login = el('button', 'flex:1 1 0;min-width:0;background:#0b1626;color:#F5D67A;border:1px solid #D4AF37;' +
-      'border-radius:10px;padding:8px 10px;font-size:12px;font-weight:900;cursor:pointer;line-height:1', 'تسجيل الدخول');
+    var login = el('button', 'flex:0 0 auto;background:#0b1626;color:#F5D67A;border:1px solid #D4AF37;' +
+      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', 'تسجيل الدخول');
     login.type = 'button'; login.id = 'dsLoginBtn';
     login.onclick = function () { openModal('login'); };
-    var reg = el('button', 'flex:1 1 0;min-width:0;background:#D4AF37;color:#0b1626;border:1px solid #D4AF37;' +
-      'border-radius:10px;padding:8px 10px;font-size:12px;font-weight:900;cursor:pointer;line-height:1', 'سجل الآن');
+    var reg = el('button', 'flex:0 0 auto;background:#D4AF37;color:#0b1626;border:1px solid #D4AF37;' +
+      'border-radius:9px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer;line-height:1;white-space:nowrap', 'سجل الآن');
     reg.type = 'button'; reg.id = 'dsSignupBtn';
     reg.onclick = function () { openModal('signup'); };
     strip.appendChild(login);
