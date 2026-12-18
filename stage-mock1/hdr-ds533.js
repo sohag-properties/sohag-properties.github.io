@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   function go() {
+    if (window.__hdr720) return true;   /* 720: الهيدر اتظبط قبل أول رسم — مفيش نقل أيقونات بعد كده */
     try {
       var logo = document.querySelector('header button[onclick="handleAppLogoAdminTrigger()"]');
       var row = logo && logo.parentElement;
