@@ -73,6 +73,25 @@
         var set=function(id,v){var e=document.getElementById(id); if(e&&v!=null&&v!==''){e.value=v;}};
         set('searchInput',s.q); set('filterSubcat',s.sub); set('filterStatus',s.st); set('sortSelect',s.so);
         if((s.q||s.sub||s.st||s.so) && typeof handleSearchFilter==='function'){ try{handleSearchFilter();}catch(e){} }
+        /* 944: التطبيق بيرجّع الفلاتر فاضية بعد التحميل — بنعيد تركيبها كذا مرة
+           طالما المستخدم ما لمسش خانة البحث */
+        if(s.q||s.sub||s.st){
+          var _touched=false;
+          try{ ['searchInput','filterSubcat','filterStatus'].forEach(function(id){
+            var el=document.getElementById(id); if(!el) return;
+            ['input','change','keyup'].forEach(function(ev){ el.addEventListener(ev,function(){_touched=true;},{passive:true}); });
+          }); }catch(eT){}
+          [3000,5000,7000,9000].forEach(function(ms){
+            setTimeout(function(){
+              if(_touched) return;
+              try{
+                var el=document.getElementById('searchInput');
+                if(el && !el.value){ set('searchInput',s.q); set('filterSubcat',s.sub); set('filterStatus',s.st);
+                  if(typeof handleSearchFilter==='function') handleSearchFilter(); }
+              }catch(eR){}
+            }, ms);
+          });
+        }
         setTimeout(function(){
           try{
             var n=document.querySelectorAll('#propertiesGrid > *').length;
