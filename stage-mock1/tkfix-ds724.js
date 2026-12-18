@@ -9,7 +9,7 @@
     if (busy) return;
     busy = true;
     try {
-      el.style.setProperty('font-size', '12.5px', 'important');
+      el.style.setProperty('font-size', '14px', 'important');
       el.style.setProperty('line-height', '1.4', 'important');
       el.style.setProperty('-webkit-line-clamp', '2', 'important');
       el.style.setProperty('overflow', 'hidden', 'important');

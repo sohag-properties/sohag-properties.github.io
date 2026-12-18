@@ -106,7 +106,39 @@
     if (txt.indexOf('إغلاق') > -1) hardClose();
   }, true);
 
-  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); } catch (e) {} }
+
+  /* 744: بلاطة القسم الذهبي جنب التلاتة بنفس المقاس */
+  function goldRow() {
+    var trio = document.getElementById('hdrTrio');
+    var gold = document.getElementById('dsGoldRow');
+    if (!trio || !gold) return;
+    if (gold.parentElement !== trio) trio.appendChild(gold);
+    var kids = [].slice.call(trio.children);
+    kids.forEach(function (k) {
+      k.style.setProperty('flex', '1 1 0', 'important');
+      k.style.setProperty('min-width', '0', 'important');
+      k.style.setProperty('width', 'auto', 'important');
+      k.style.setProperty('max-width', 'none', 'important');
+      k.style.setProperty('min-height', '54px', 'important');
+      k.style.setProperty('margin', '0', 'important');
+      k.style.setProperty('font-size', '11.5px', 'important');
+    });
+    gold.style.setProperty('display', 'flex', 'important');
+    gold.style.setProperty('align-items', 'center', 'important');
+    gold.style.setProperty('justify-content', 'center', 'important');
+    gold.style.setProperty('overflow', 'visible', 'important');
+    gold.style.setProperty('padding', '4px 6px', 'important');
+    var inner = gold.querySelector('#premBtn') || gold.firstElementChild;
+    if (inner) {
+      inner.style.setProperty('width', '100%', 'important');
+      inner.style.setProperty('max-width', 'none', 'important');
+      inner.style.setProperty('min-height', '46px', 'important');
+      inner.style.setProperty('font-size', '11.5px', 'important');
+      inner.style.setProperty('overflow', 'visible', 'important');
+    }
+  }
+
+  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
   window.addEventListener('load', loop);
