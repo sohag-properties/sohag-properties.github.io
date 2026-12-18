@@ -44,7 +44,7 @@
         box.innerHTML = '<i class="fa-solid fa-location-dot" style="color:#D4AF37"></i>' +
           '<span style="color:#cbd5e1">' + it.location + '</span>' +
           '<button type="button" onclick="event.stopPropagation();try{window.dsOpenZone(\'' + zn + '\')}catch(e){}" style="margin-inline-start:6px;background:#D4AF37;color:#0b1626;border:0;border-radius:8px;padding:3px 9px;font:900 11px Cairo,sans-serif;cursor:pointer">الخريطة</button>' +
-          (u ? '<a href="' + u + '" target="_blank" rel="noopener noreferrer" style="margin-inline-start:4px;color:#93a7c2;font-size:10.5px;text-decoration:underline">جوجل</a>' : '');
+          (u ? '<a href="' + u + '" target="_blank" rel="noopener noreferrer" style="margin-inline-start:4px;color:#93a7c2;font-size:10.5px;text-decoration:underline;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;box-sizing:border-box">جوجل</a>' : '');
       }
       var host = card.querySelector('div') || card;
       host.appendChild(box);

@@ -198,11 +198,23 @@
     if (!ready) { GATE = false; return; }
     sweep();
     loadPrices();
+    /* 832: الرندر بيحصل بعد أول sweep أحيانًا فالكارت بيرجع «اتصل للسعر».
+       بنسيب المراقب شغال (بتهدئة) + مسح دوري، بدل ما نقفله بعد ٦٠ ثانية. */
     try {
-      var mo = new MutationObserver(function () { sweep(); });
+      var pendingSweep = false;
+      var mo = new MutationObserver(function () {
+        if (pendingSweep) return;
+        pendingSweep = true;
+        setTimeout(function () { pendingSweep = false; try { sweep(); } catch (e) { } }, 250);
+      });
       mo.observe(document.body, { childList: true, subtree: true });
-      setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 60000);
     } catch (e) { }
+    var ticks = 0;
+    var iv = setInterval(function () {
+      ticks++;
+      try { sweep(); } catch (e) { }
+      if (ticks === 40) { clearInterval(iv); setInterval(function () { try { sweep(); } catch (e) { } }, 15000); }
+    }, 3000);
     /* 809: التطبيق بيكتب الكاش بعد الإقلاع، فبنعيد التنضيف بعد الرندر كمان */
     setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); loadPrices(); }, 1200);
     setTimeout(function () { try { purgeCache(); } catch (e) { } sweep(); loadPrices(); }, 2500);
