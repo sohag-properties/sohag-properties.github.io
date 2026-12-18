@@ -5,8 +5,11 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 /* ١٠٨٢: كارت الإشعار — العنوان من المرسل، والجسم سطرين، وصورة العقار، والدوس يفتح الإعلان نفسه.
    المرسل (notify-listing) بيبعت line1/line2/image/url لو موجودين؛ لو لأ بنفكّ body القديم. */
 function adIdOf(d) {
-  var s = String((d && (d.url || d.ref || d.id)) || '');
-  var m = /[?&]sh_ad=(\d+)/.exec(s) || /prop-(\d+)/.exec(s) || /(\d{10,})/.exec(s);
+  var s = String((d && d.url) || '');
+  var m = /[?&]sh_ad=(\d+)/.exec(s);
+  if (m) return m[1];
+  var t = String((d && (d.id || d.ref || d.url)) || '');
+  m = /prop-(\d+)/.exec(t) || /(\d{10,})/.exec(t);
   return m ? m[1] : '';
 }
 function buildCard(d) {
@@ -21,7 +24,9 @@ function buildCard(d) {
     var parts = String(d.body || '').split(' • ').map(function (s) { return s.trim(); }).filter(Boolean);
     var price = '';
     if (parts.length > 1 && /ج\.م\s*$/.test(parts[parts.length - 1])) price = parts.pop();
-    out.line1 = parts.join(' · ');
+    var name = parts.shift() || '';
+    var rest = parts.filter(function (p) { return name.indexOf(p) < 0; });
+    out.line1 = [name].concat(rest).join(' · ');
     out.line2 = price;
   }
   var img = String(d.image || '');
