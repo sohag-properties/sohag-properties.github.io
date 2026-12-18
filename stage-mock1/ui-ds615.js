@@ -80,31 +80,6 @@
   /* ٦٧٩: «تواصل معنا» في الهيدر الرئيسي قصاد اللوجو واسم التطبيق — عنصر واحد: واتساب + رقم قابل للدوس */
   function addContactEntry() {
     try {
-      /* 879: الهيدر بقى بعمودين في الـHTML نفسه. مفيش wrapper مطلق ولا نقل للـpill —
-         الرقم وواتساب بيتحطوا في سطر جوه العمود اليمين تحت الاسم. */
-      var right = document.getElementById('hdrRight');
-      if (!right) return;
-      if (document.getElementById('dsPhoneRow')) return;
-      var w = document.createElement('div');
-      w.id = 'dsPhoneRow';
-      w.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:nowrap;direction:rtl';
-      var wa = document.createElement('a');
-      wa.href = 'https://wa.me/201112303616';
-      wa.target = '_blank';
-      wa.rel = 'noopener noreferrer';
-      wa.setAttribute('aria-label', 'تواصل معنا على واتساب');
-      wa.style.cssText = 'width:34px;height:34px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;flex:0 0 auto';
-      wa.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
-      var tel = document.createElement('a');
-      tel.href = 'tel:01112303616';
-      tel.textContent = '01112303616';
-      tel.setAttribute('dir', 'ltr');
-      tel.style.cssText = 'color:#E6C36A;font:900 12.5px Cairo,sans-serif;letter-spacing:.4px;text-decoration:none;white-space:nowrap;direction:ltr';
-      w.appendChild(wa); w.appendChild(tel);
-      right.appendChild(w);
-      return;
-    } catch (e) { return; }
-    try {
       if (document.getElementById('dsContactWrap')) return;
       var hdr = document.querySelector('header .max-w-7xl');
       if (!hdr) return;
