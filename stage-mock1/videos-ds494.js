@@ -232,7 +232,7 @@
       var meta = [];
       if (v.dur) meta.push(mmss(v.dur));
       if (v.views) meta.push(vnum(v.views) + ' مشاهدة');
-      return '<button type="button" data-vid="' + i + '" onclick="openVideoFromLibraryIndex(' + i + ')" ' +
+      return '<button type="button" data-test="video-item" data-vid="' + i + '" onclick="openVideoFromLibraryIndex(' + i + ')" ' +
         'class="text-right rounded-2xl border overflow-hidden cursor-pointer block" style="background:#0f1c30;border-color:rgba(234,179,8,.45);box-shadow:0 3px 10px rgba(0,0,0,.35)">' +
         '<span class="block relative" style="aspect-ratio:16/9;overflow:hidden">' + cover +
           '<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(4,10,20,.26)">' +
