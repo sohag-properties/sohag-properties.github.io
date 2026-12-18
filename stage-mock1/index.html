@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1051";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="1052";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -416,10 +416,9 @@ header > .max-w-7xl > div:first-child > button:first-child{flex:0 0 auto!importa
 /* شريط التحميل: النص في مساحة محجوزة، والزرار و× ثابتين فوقه — CSS بس */
 #appDlBanner{overflow:hidden!important;contain:layout paint!important}
 #appDlBanner>div{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
-#appDlBanner>div>a:first-child{flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 190px)!important;overflow:hidden!important;position:relative!important}
-#appDlBanner>div>a:first-child span{display:inline-block!important;min-width:0!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;animation:dl-marquee 11s linear infinite!important;will-change:transform}
-@keyframes dl-marquee{0%{transform:translateX(0)}6%{transform:translateX(0)}96%{transform:translateX(105%)}100%{transform:translateX(105%)}}
-@media (prefers-reduced-motion:reduce){#appDlBanner>div>a:first-child span{animation:none!important}}
+#appDlBanner>div>a:first-child{flex:1 1 auto!important;min-width:0!important;max-width:none!important;overflow:hidden!important;position:relative!important}
+#appDlBanner>div>a:first-child span{display:block!important;min-width:0!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;animation:none!important;transform:none!important;font-size:11px!important;line-height:1.2!important}
+@media (min-width:401px){#appDlBanner>div>a:first-child span{font-size:13px!important}}
 #appDlBanner>div>a:nth-child(2){flex:0 0 auto!important;position:relative!important;z-index:3!important;white-space:nowrap!important}
 #appDlBanner>div>button{flex:0 0 auto!important;position:relative!important;z-index:3!important;min-width:32px!important;min-height:32px!important}
 @media (max-width:400px){
@@ -4521,7 +4520,20 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
         return;
       }
 
-      grid.innerHTML = list.map(item => createPropertyCardHTML(item)).join('');
+      /* 1068: رندر تدريجي — ٨ كروت أول، والباقي دفعات ٤ في وقت الخمول. كل كارت مرة واحدة، والعدّاد يمنع التكرار */
+      var __first = list.slice(0, 8), __rest = list.slice(8);
+      grid.innerHTML = __first.map(function(it){ return createPropertyCardHTML(it); }).join('');
+      window.__pgToken = (window.__pgToken || 0) + 1;
+      var __tok = window.__pgToken, __i = 0;
+      var __idle = (typeof window.requestIdleCallback === 'function') ? window.requestIdleCallback.bind(window) : function(fn){ return setTimeout(function(){ fn({ timeRemaining: function(){ return 8; } }); }, 60); };
+      function __more(){
+        if (__tok !== window.__pgToken) return;
+        if (__i >= __rest.length) return;
+        var chunk = __rest.slice(__i, __i + 4); __i += 4;
+        grid.insertAdjacentHTML('beforeend', chunk.map(function(it){ return createPropertyCardHTML(it); }).join(''));
+        if (__i < __rest.length) __idle(__more);
+      }
+      if (__rest.length) __idle(__more);
     }
 
     function createPropertyCardHTML(item) {
@@ -6918,7 +6930,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
         if (!restoring) { raf = null; return; }
         if (userMoved) { stop(); return; }
         if (!t0) t0 = ts;
-        if (ts - t0 > 1500 || tries >= 20) { stop(); return; }
+        if (ts - t0 > 5000 || tries >= 20) { stop(); return; }
         if (target <= maxY() + 4) {
           tries++;
           go(target);
@@ -7710,7 +7722,7 @@ body.theme-charcoal .text-slate-900,body.theme-charcoal .text-navy-950{color:#f1
 </style>
 <script src="stage-sync.js?v=414"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=1101"></script>
 
-<script src="updategate.js?v=12806"></script>
+<script src="updategate.js?v=12807"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=2"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=412"></script>
