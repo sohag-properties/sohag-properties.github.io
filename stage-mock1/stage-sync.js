@@ -22,12 +22,9 @@
       clearStageCaches().then(function () {
         /* 800: ريلود واحد بس لكل رقم بناء، وبعد ما الصفحة تخلص تحميل، ومش على شبكة ضعيفة.
            قبل كده كان بيريلود فوراً أثناء التحميل، وupdategate كان بيعمل navigation تانية بـ?_r= */
-        if (slow) return;
-        if (sessionStorage.getItem(KEY)) return;
-        try { sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
-        var go = function () { setTimeout(function () { location.reload(); }, 400); };
-        if (document.readyState === 'complete') go();
-        else window.addEventListener('load', go, { once: true });
+        /* 801: مفيش ريلود خالص. بنمسح كاش الستيدج بس، والصفحة الحالية تكمل بالنسخة اللي في إيديها،
+           والزيارة الجاية تفتح بالبناء الجديد. كده كل زائر عنده navigation واحدة. */
+        try { sessionStorage.setItem(KEY, '1'); } catch (e) { }
       });
     }
   } catch (e) { }
