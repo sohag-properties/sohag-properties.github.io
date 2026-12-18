@@ -2,6 +2,10 @@
    بيفضل مقفول لحد ما يتحط ?state=1 أو localStorage.sohag_state='on' */
 (function(){
   var KEY='sohag_nav_state_v1', MAX_AGE=2*60*60*1000; // ساعتين
+  /* 945: ناخد الحالة المحفوظة قبل أي snap — التطبيق بيفضي خانات البحث عند التحميل
+     و snap كان بيكتب الفاضي فوق المحفوظ قبل ما الاسترجاع يقراه */
+  var SAVED=null; try{ SAVED=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e0){ SAVED=null; }
+  window.__stRestored=false;
   /* v479: طول الهيستوري وقت تحميل الصفحة — قبل أي pushState من التطبيق */
   var HL0 = (history.length || 0);
   /* v482: مدخل حارس واحد من نفس المستند — عشان الرجوع ما يخرجش من التطبيق
@@ -30,6 +34,7 @@
   window.__appstateOn=true;
   function val(id){var e=document.getElementById(id);return e?e.value:'';}
   function snap(){
+    if(!window.__stRestored) return;   /* 945 */
     try{
       var act=document.querySelector('.tab-btn.bg-gold-500');var cur=(act&&act.id&&act.id.indexOf('tab-')===0)?act.id.slice(4):'latest';
       /* 943: q/sub/st كانوا فاضيين بالغلط — الحفظ كان بيضيّع البحث والفلتر */
@@ -45,6 +50,7 @@
 
   function read(){
     try{
+      if(SAVED && SAVED.ts && (Date.now()-SAVED.ts)<=MAX_AGE) return SAVED;   /* 945 */
       var raw=localStorage.getItem(KEY); if(!raw) return null;
       var s=JSON.parse(raw); if(!s||!s.ts) return null;
       if(Date.now()-s.ts>MAX_AGE){ localStorage.removeItem(KEY); return null; }
@@ -128,6 +134,7 @@
               }catch(e){}
             }, ms);
           });
+          setTimeout(function(){ window.__stRestored=true; }, 9500);   /* 945: بعد الاسترجاع نسمح بالحفظ */
         }catch(e){}
       }catch(e){}
     })();
