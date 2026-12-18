@@ -35,7 +35,16 @@
     icons.style.setProperty('width','auto','important');
     icons.style.setProperty('height','44px','important');
   }
-  [150,600,1300,2500,4000,7000,11000].forEach(function(t){setTimeout(apply,t);});
+  [150,600,1300,2500,4000,7000,11000,16000,22000,30000].forEach(function(t){setTimeout(apply,t);});
+  (function(){
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var au=document.getElementById('dsAuthStrip');
+      if(au&&!au.__w3){au.__w3=1;new MutationObserver(function(){setTimeout(apply,0);}).observe(au,{attributes:true,attributeFilter:['style']});}
+      if(tries>20)clearInterval(iv);
+    },1000);
+  })();
   window.addEventListener('resize',function(){setTimeout(apply,150);});
   document.addEventListener('click',function(){setTimeout(apply,250);},true);
 })();
