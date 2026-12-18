@@ -33,6 +33,9 @@
     if(nav) put('hdrSlotNav',nav);
     if(moon&&moon.parentNode!==document.body){ try{document.body.appendChild(moon);}catch(e){} }
     var hb=g('headerDlBtn'); if(hb){ try{hb.remove();}catch(e){} }
+    /* «فرصة» أحمر #B21119 زي شريط الأخبار */
+    var opp=g('tab-opportunity');
+    if(opp){ try{ opp.style.setProperty('background-color','#B21119','important'); opp.style.setProperty('border-color','#B21119','important'); opp.style.setProperty('color','#fff','important'); }catch(e){} }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',pass);
   pass();
