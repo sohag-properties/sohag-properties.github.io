@@ -1,13 +1,13 @@
 {
- "stage_build": "875",
+ "stage_build": "876",
  "live_build": "738",
  "changed_count": 6,
  "files": [
-  "sec-ds875.js",
+  "hdr876.js",
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
+  "stage-mock1/hdr876.js",
   "stage-mock1/index.html",
-  "stage-mock1/sec-ds875.js",
   "stage-mock1/updategate.js"
  ]
 }
