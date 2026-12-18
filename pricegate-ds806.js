@@ -321,6 +321,14 @@
       };
       window.fetch.__pg838 = 1;
     }
+    /* 845: زرار الخروج مش بينادي RPC — بنلتقط الضغطة نفسها */
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        var b = t && t.closest ? t.closest('#dsLogoutBtn,[data-test=logout]') : null;
+        if (b) { setTimeout(clearMembership, 400); setTimeout(clearMembership, 1500); }
+      } catch (err) { }
+    }, true);
   } catch (e) { }
 
   function tryPremLogin(c) {
