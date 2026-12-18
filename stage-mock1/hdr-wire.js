@@ -110,6 +110,8 @@
   [120,400,900,1600,2600,4000,6000,8000,10000,12000,15000,18000,21000].forEach(function(t){setTimeout(pass,t);});
   document.addEventListener('click',pass,true);
 document.addEventListener('scroll',pass,true);
-  var n=0, iv=setInterval(function(){ pass(); if(++n>90) clearInterval(iv); },500);
+  var n=0, iv=setInterval(function(){ pass(); if(++n>240) clearInterval(iv); },500);
+  var bn=g('appDlBanner');
+  if(bn&&!bn.__wireWatch){ bn.__wireWatch=1; new MutationObserver(function(){ pass(); }).observe(bn,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']}); }
   window.addEventListener('resize',pass);
 })();
