@@ -68,7 +68,8 @@
       var ci = document.getElementById('coIntro');
       if (ci) inner = true;
       if (document.getElementById('coList')) inner = true;
-      if (document.getElementById('coModal')) inner = true;
+      var cm = document.getElementById('coModal');
+      if (cm && getComputedStyle(cm).display !== 'none') inner = true;
       var ig = document.getElementById('imageGalleryModal');
       if (ig && getComputedStyle(ig).display !== 'none') inner = true;
     } catch (eI) { }
@@ -113,6 +114,25 @@
       window.switchTab = wrapped;
     }
   } catch (e) {}
+
+  /* 814: معرض الصور بيدخل خطوة في الـhistory، وزرار الرجوع بيقفله */
+  try {
+    var _og = window.openImageGallery;
+    if (typeof _og === 'function' && !_og.__pg814) {
+      window.openImageGallery = function () {
+        try { history.pushState({ nav: 'gallery' }, ''); } catch (e) { }
+        return _og.apply(this, arguments);
+      };
+      window.openImageGallery.__pg814 = 1;
+    }
+    window.addEventListener('popstate', function () {
+      var g = document.getElementById('imageGalleryModal');
+      if (g && getComputedStyle(g).display !== 'none') {
+        try { g.style.display = 'none'; } catch (e) { }
+        try { backVis(); } catch (e) { }
+      }
+    });
+  } catch (e) { }
 
   /* 804: إعادة تقييم دورية — الشاشات الداخلية بتفتح وتقفل بدون تغيير تاب */
   try { setInterval(function () { try { backVis(); } catch (e) { } }, 700); } catch (e) { }

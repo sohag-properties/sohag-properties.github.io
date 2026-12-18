@@ -146,6 +146,20 @@
           t.nodeValue = String(t.nodeValue).split(BAD).join(gateText());
         }
       });
+      /* 814: المشترك الذهبي — سطر الحجب بيرجع سعر بعد ما الـRPC يرجع */
+      try {
+        var gt = gateText();
+        if (Object.keys(prices).length) {
+          var w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+          var n2, back = [];
+          while ((n2 = w2.nextNode())) { if (n2.nodeValue && n2.nodeValue.indexOf(gt) > -1) back.push(n2); }
+          back.forEach(function (t2) {
+            var c2 = t2.parentElement && t2.parentElement.closest ? t2.parentElement.closest('[data-pid]') : null;
+            var i2 = c2 ? c2.getAttribute('data-pid') : null;
+            if (i2 && prices[i2]) t2.nodeValue = String(t2.nodeValue).split(gt).join(String(prices[i2]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ج.م');
+          });
+        }
+      } catch (eB) { }
     } catch (e) { }
   }
 
