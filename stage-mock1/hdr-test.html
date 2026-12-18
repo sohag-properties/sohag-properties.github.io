@@ -35,6 +35,22 @@
     #dsAuthStrip{gap:6px}
     #dsAuthStrip button{height:30px;padding:0 8px;font-size:11.5px}
   }
+
+  /* 963: صف البلاطات — أربعة بنفس المقاس، والذهبي واحد منهم */
+  #hdrTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 6px;direction:rtl}
+  #hdrTiles .tile{position:relative;min-height:54px;border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;font:900 11px Cairo,sans-serif;border:1px solid rgba(234,179,8,.45);
+    background:#0f2036;color:#e6f0f8;text-align:center;padding:2px}
+  #hdrTiles .tile i{font-size:13px;color:#e6c36a}
+  #hdrTiles .gold{background:linear-gradient(135deg,#f0cd6d,#d8ab3f);color:#0b1626;border-color:#d8ab3f}
+  #hdrTiles .gold i{color:#0b1626}
+  #hdrTiles .gold .crown{position:absolute;top:2px;inset-inline-end:4px;font-size:9px;color:#b91c1c}
+  #hdrTiles .gold span{white-space:nowrap;font-size:11px;letter-spacing:-.3px}
+  #hdrTicker{background:#B21119;color:#fff;display:flex;align-items:center;gap:8px;padding:6px 10px;overflow:hidden}
+  #hdrTicker .badge{background:#fff;color:#B21119;border-radius:4px;font:900 12px Cairo,sans-serif;padding:2px 8px;flex:0 0 auto}
+  #hdrTicker .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12px Cairo,sans-serif}
+  #hdrSections{margin:8px 12px;background:#EAB308;color:#0b1626;border-radius:12px;height:44px;display:flex;
+    align-items:center;justify-content:center;gap:8px;font:900 14px Cairo,sans-serif}
 </style>
 </head>
 <body>
@@ -68,5 +84,17 @@
     </div>
   </div>
 </header>
+<div id="hdrTiles">
+  <div class="tile"><i class="fa-solid fa-building"></i><span>الشركات</span></div>
+  <div class="tile"><i class="fa-solid fa-bolt"></i><span>فرصة</span></div>
+  <div class="tile"><i class="fa-solid fa-layer-group"></i><span>وحدات سكنية بالتقسيط</span></div>
+  <div class="tile gold"><i class="fa-solid fa-crown crown"></i><span>القسم الذهبي</span></div>
+</div>
+<div id="hdrTicker">
+  <span class="badge">آخر الأخبار</span>
+  <span class="txt">مرافق المنطقة الصناعية الجديدة: ٩٠٪ من المشروع • رشاد يتابع محطة محولات غرب سوهاج</span>
+</div>
+<div id="hdrSections"><i class="fa-solid fa-bars"></i><span>الأقسام والبحث</span></div>
+
 </body>
 </html>
