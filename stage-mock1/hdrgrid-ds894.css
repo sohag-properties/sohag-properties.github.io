@@ -11,7 +11,7 @@
   #hdrDlBtn{padding:7px 8px;font-size:11px;gap:4px;max-width:112px}
   #hdrRight h1{font-size:15px;line-height:1.2}
   #hdrRight p{display:none}
-  #hdrLeft > #dsIconRow{width:112px}
+  #hdrLeft > #dsIconRow{width:112px;position:static;display:flex;flex-wrap:nowrap;gap:6px;margin:0;padding:0}
   #hdrLeft > #dsIconRow > *{width:34px;height:34px}
   #dsAuthStrip{gap:6px;flex-wrap:nowrap}
   #dsAuthStrip button{height:30px;min-height:30px;padding:0 8px;font-size:11.5px}
