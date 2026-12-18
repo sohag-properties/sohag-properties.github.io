@@ -232,6 +232,8 @@
     origStyle(a, 'Pill'); origStyle(h1, 'H1'); origStyle(hdr, 'Hdr');
     if (window.innerWidth > 480) {
       restoreStyle(a, 'Pill'); restoreStyle(h1, 'H1'); restoreStyle(hdr, 'Hdr');
+      var nb2 = h1 ? h1.parentElement : null;
+      if (nb2) [].slice.call(nb2.children).forEach(function (ch) { restoreStyle(ch, 'Desc'); });
       return;
     }
     if (!hdr || !h1) return;
@@ -253,6 +255,15 @@
     a.style.setProperty('justify-content', 'center', 'important');
     a.style.setProperty('white-space', 'nowrap', 'important');
     h1.style.setProperty('padding-left', '124px', 'important');
+    var nb = h1.parentElement;
+    if (nb) {
+      [].slice.call(nb.children).forEach(function (ch) {
+        if (ch === h1) return;
+        origStyle(ch, 'Desc');
+        ch.style.setProperty('padding-left', '124px', 'important');
+        ch.style.setProperty('box-sizing', 'border-box', 'important');
+      });
+    }
   }
 
   /* 759: زر الإحصائيات 44px مرئية (الحاوية عليها transform 0.965 فبنرفع القيمة) */
