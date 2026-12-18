@@ -2513,11 +2513,24 @@ draw(); } catch (e) { } };
         } /* v494: سطر «المساحة» الكلية اتشال من كروت المناطق — قرار المالك: مساحات القطع بس. سطر «متوسط القطعة» فضل لأنه من مساحات القطع. */
       }
       var _ph = zPhotoHead(z.n);
-      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : (window.__pmSocMode ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
+      /* 796: «إسكان عمارات» مش في pmZo الخفيف، فـ zo.indexOf بيرجع -1 والكارت كان بيطلع بره التطبيق.
+         بنفتحه بشاشة المنطقة بالاسم. وكمان أرقامه (١١٥/١١٦/١١٧) بتتعرض جوه الكارت وقابلة للدوس. */
+      var _isIa = /^إسكان عمارات$/.test(z.n);
+      var _oc = z.__grp ? ('pmSocGroup(\'' + String(z.n).replace(/'/g, '') + '\')') : ((window.__pmSocMode || _isIa) ? ('pmSocArea(\'' + String(z.n).replace(/'/g, '') + '\')') : ('premGoZone(' + zo.indexOf(z) + ',\'' + String(z.n).replace(/'/g, '') + '\')'));
+      var _chips = '';
+      if (_isIa) {
+        var _want = ['115', '116', '117'];
+        var _have = (((window.pmBldgPts || {})['إسكان عمارات']) || []).map(function (q) { return String((q || [])[0]); });
+        var _list = _want.filter(function (n2) { return _have.indexOf(n2) > -1; });
+        if (!_list.length) _list = _have.slice(0, 3);
+        if (_list.length) _chips = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + _list.map(function (n2) {
+          return '<span onclick="event.stopPropagation();try{pmSocGo(\'إسكان عمارات\',\'' + n2 + '\')}catch(e){}" style="display:inline-block;padding:3px 10px;border-radius:999px;background:#13233b;border:1px solid #c9a24a66;color:#f0cd6d;font:900 11.5px Cairo,sans-serif;cursor:pointer">' + n2 + '</span>';
+        }).join('') + '</div>';
+      }
       var _ttl = (window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) || (window.PM_NAME && window.PM_NAME[z.n]) || z.n;
       var _ic = (/^(prime_plus|villas_srv|villas_unsrv|mid_srv|mid_unsrv|investor)$/.test(_cl)) ? PM_IC.land : PM_CLASS[_cl].ic;
       if (/^فيلات/.test(_ttl)) _ic = PM_CLASS.villas.ic;
-      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + _ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(_ttl) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' + (z.n === 'عمارات البندق مجاورة 36' ? PM_SOC_MODELS_CARD : '');
+      return '<div class="pmZCard' + (_ph ? ' pmZCardPh' : '') + '" style="animation-delay:' + (0.1 + i * 0.07).toFixed(2) + 's,' + (0.1 + i * 0.07).toFixed(2) + 's" onclick="' + _oc + '">' + (_ph || '<div class="pmZMed">' + _ic + '</div>') + '<div class="pmZBody"><div style="font-weight:900;font-size:13px;color:#fff">' + esc(_ttl) + chip + '</div>' + (((window.PM_VIEW_LABEL && window.PM_VIEW_LABEL[z.n]) && window.PM_VIEW_LABEL[z.n] !== z.n) ? '<div style="font-size:9.5px;color:#8ea3bd;margin-top:1px;line-height:1.35">' + esc(z.n) + '</div>' : '') + ar + bc + _chips + '<div style="color:#e8c658;font-weight:900;font-size:11px;margin-top:4px">' + PM_CLASS[_cl].rt + '</div><div style="color:#4ade80;font-weight:800;font-size:11.5px;margin-top:5px">◀ اضغط للدخول</div></div></div>' + (z.n === 'عمارات البندق مجاورة 36' ? PM_SOC_MODELS_CARD : '');
     }).join('') + '</div>';
   }
   window.pmZoneFilter = function (k, fn) {
