@@ -73,7 +73,8 @@
     } catch (e3) { }
   }, true);
 
-  [300, 900, 1800, 3000, 5000, 7500, 10000].forEach(function (t) { setTimeout(apply, t); });
+  /* 958: قسم فاضي (landmarks) كان بيرجع «أحدث العروض» — بنعيد التثبيت لآخر ١٦ ثانية */
+  [300, 900, 1800, 3000, 5000, 7500, 10000, 13000, 16000].forEach(function (t) { setTimeout(apply, t); });
   var tries = 0;
   (function loop() {
     tries++;
