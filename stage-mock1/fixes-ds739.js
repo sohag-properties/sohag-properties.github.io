@@ -172,7 +172,9 @@
       if (!row) {
         row = document.createElement('div');
         row.className = 'ds-swatch-row';
-        dd.insertBefore(row, dd.firstChild);
+        dd.appendChild(row);
+        set(dd, 'overflow', 'visible');
+        set(dd, 'max-height', 'none');
       }
       var set = function (el, k, v) { el.style.setProperty(k, v, 'important'); };
       set(row, 'display', 'flex');
@@ -221,25 +223,17 @@
 
   /* 759: زر «حمل التطبيق» في صف لوحده فوق العنوان على الموبايل */
   function dlPill() {
-    var a = [].slice.call(document.querySelectorAll('header a, header button')).filter(function (e) {
+    var pills = [].slice.call(document.querySelectorAll('header a, header button')).filter(function (e) {
       return /حمل التطبيق/.test(e.textContent || '') && e.getBoundingClientRect().height > 0;
-    })[0];
-    if (!a) return;
-    var p = a.parentElement;
-    if (!p) return;
-    if (window.innerWidth <= 480) {
-      p.style.setProperty('display', 'flex', 'important');
-      p.style.setProperty('flex-wrap', 'wrap', 'important');
-      p.style.setProperty('align-items', 'center', 'important');
-      a.style.setProperty('flex', '0 0 100%', 'important');
-      a.style.setProperty('width', '100%', 'important');
-      a.style.setProperty('max-width', '100%', 'important');
-      a.style.setProperty('justify-content', 'center', 'important');
-      a.style.setProperty('margin', '0 0 6px 0', 'important');
-      a.style.setProperty('order', '-1', 'important');
-    } else {
-      ['flex', 'width', 'max-width', 'margin', 'order'].forEach(function (k) { a.style.removeProperty(k); });
-    }
+    });
+    pills.forEach(function (a) {
+      if (window.innerWidth <= 480) {
+        /* 760: البانر العلوي فيه «حمل التطبيق» أصلاً — الزرار ده كان بيغطي اسم التطبيق */
+        a.style.setProperty('display', 'none', 'important');
+      } else {
+        a.style.removeProperty('display');
+      }
+    });
   }
 
   /* 759: زر الإحصائيات 44px مرئية (الحاوية عليها transform 0.965 فبنرفع القيمة) */
