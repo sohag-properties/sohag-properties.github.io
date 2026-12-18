@@ -6,9 +6,10 @@
     var box=h1.parentNode;
     var auth=document.getElementById('dsAuthStrip');
     if(!auth)return;
-    if(auth.parentNode!==box){try{box.appendChild(auth);}catch(e){return;}}
+    var tgt=document.getElementById('hdrActions')||box;
+    if(auth.parentNode!==tgt){try{tgt.appendChild(auth);}catch(e){return;}}
     if(icons.parentNode!==box){
-      try{box.appendChild(icons);}catch(e){return;}
+      try{tgt.appendChild(icons);}catch(e){return;}
     }
     box.style.setProperty('display','flex','important');
     box.style.setProperty('flex-wrap','wrap','important');

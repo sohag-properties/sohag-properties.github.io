@@ -22,4 +22,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);
   build();
   [300,900,1800,3200,5000,8000].forEach(function(t){setTimeout(build,t);});
+  var n=0;var iv=setInterval(function(){build();if(++n>40)clearInterval(iv);},600);
 })();

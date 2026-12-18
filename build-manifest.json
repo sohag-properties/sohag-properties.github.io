@@ -1,11 +1,13 @@
 {
- "stage_build": "1019",
+ "stage_build": "1020",
  "live_build": "738",
- "changed_count": 5,
+ "changed_count": 7,
  "files": [
   "stage-mock1/build.json",
   "stage-mock1/build.txt",
   "stage-mock1/hdractions-1019.js",
+  "stage-mock1/hdrfix2-1017.js",
+  "stage-mock1/hdrmerge-ds985.js",
   "stage-mock1/index.html",
   "stage-mock1/updategate.js"
  ]
