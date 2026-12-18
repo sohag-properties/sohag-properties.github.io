@@ -65,7 +65,7 @@
       var sm = document.getElementById('sohagModal');
       if (sm && getComputedStyle(sm).display !== 'none') inner = true;
       if (document.getElementById('premBody')) inner = true;
-      if (window.__inSection) inner = true;
+      /* 805: ممنوع نقرا __inSection هنا — هو نفسه ناتج الدالة، فكان بيثبّت الزر ظاهر على الرئيسية */
     } catch (eI) { }
     var show = gateHidden && (!isHome || inner);
     window.__inSection = show;
