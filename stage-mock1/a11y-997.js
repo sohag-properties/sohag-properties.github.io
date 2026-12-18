@@ -17,6 +17,18 @@
     });
   }
   function gold(){var g=document.getElementById('dsGoldLbl');if(g){var fs=parseFloat(getComputedStyle(g).fontSize);if(fs>0&&fs<12)g.style.setProperty('font-size','12px','important');}}
+  var rafLoop=false;
+  function startRaf(){
+    if(rafLoop)return; rafLoop=true;
+    var last=0, t0=Date.now();
+    function tick(ts){
+      if(Date.now()-t0>120000)return;
+      if(ts-last>400){last=ts;try{bump();gold();taps();}catch(e){}}
+      requestAnimationFrame(tick);
+    }
+    try{requestAnimationFrame(tick);}catch(e){}
+  }
+  startRaf();
   function run(){try{bump();gold();taps();}catch(e){}}
   [400,1200,2600,4500,7000,11000,16000,22000,30000,38000,45000,60000,80000].forEach(function(t){setTimeout(run,t);});
   (function(){
