@@ -468,10 +468,18 @@ function sgEnterNew(){
   if(sndOnce){try{sessionStorage.setItem('sohag_sec_intro','1');}catch(e6){}
     try{var a=new Audio('audio/newsohag_intro.mp3');e._a=a;a.onerror=sgTts;var p=a.play();if(p&&p.catch)p.catch(sgTts);}catch(e2){sgTts();}}
   var hide=function(){if(e._h)return;e._h=1;try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}e.classList.add('out');var g=document.getElementById('stageGate');if(g)g.classList.add('out');setTimeout(function(){e.style.display='none';e.classList.remove('out');e._h=0;if(g){g.style.display='none';g.classList.remove('out');}},600);try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}};
+  sgCitySave('new');
   e.addEventListener('click',hide,{once:true});
   setTimeout(hide,1300); /* v231: الغطاء كان ماسك اللمس ٤٫٤ ثانية بعد «دخول» — اتقصّر */
 }
-window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(!g)return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
+function sgCitySave(v){try{localStorage.setItem('sohag_city',v);localStorage.setItem('sohag_city_ts',String(Date.now()));}catch(e){}}
+function sgCityGet(){try{return localStorage.getItem('sohag_city')||'';}catch(e){return '';}}
+function sgWrapOpen(){try{if(typeof window.sohagOpen==='function'&&!window.__sgOpenWrapped){window.__sgOpenWrapped=1;var o=window.sohagOpen;window.sohagOpen=function(){sgCitySave('sohag');return o.apply(this,arguments);};} }catch(e){}}
+function sgRestoreCity(){try{if(sgCityGet()==='sohag'&&!sessionStorage.getItem('sohag_auto_entered')){sessionStorage.setItem('sohag_auto_entered','1');setTimeout(function(){try{if(typeof window.sohagOpen==='function')window.sohagOpen();}catch(e){}},400);}}catch(e){}}
+sgWrapOpen();
+['DOMContentLoaded','load'].forEach(function(ev){window.addEventListener(ev,function(){sgWrapOpen();sgRestoreCity();});});
+setTimeout(function(){sgWrapOpen();},2500);
+window.__stageGateShow=function(force){var g=document.getElementById('stageGate');if(!g)return;if(!force&&sgCityGet())return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
 <div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=3" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
 <script>(function(){
@@ -556,7 +564,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <span>سوهاج</span>
         </button>
 
-        <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow()" id="hdrGateBtn" title="رجوع لشاشة اختيار القسم" class="bg-navy-800 hover:bg-navy-700 border border-gold-500/50 text-gold-400 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
+        <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow(1)" id="hdrGateBtn" title="رجوع لشاشة اختيار القسم" class="bg-navy-800 hover:bg-navy-700 border border-gold-500/50 text-gold-400 text-xs font-black px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer">
           <i class="fa-solid fa-city"></i>
           <span>الأقسام</span>
         </button>
@@ -736,7 +744,7 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
           <button type="button" onclick="switchTab('landmarks')" id="tab-landmarks" data-section-key="landmarks" class="tab-btn section-managed-el text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-landmark text-gold-400"></i> المعالم
           </button>
-          <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow()" id="tab-gate" title="رجوع لشاشة اختيار المدينة" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
+          <button type="button" onclick="if(window.__stageGateShow)window.__stageGateShow(1)" id="tab-gate" title="رجوع لشاشة اختيار المدينة" class="tab-btn text-slate-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-city text-gold-400"></i> المدن
           </button>
           <button type="button" onclick="switchTab('pending')" id="tab-pending" class="admin-only-btn tab-btn text-amber-300 hover:bg-navy-800 px-3 py-1.5 rounded-xl whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition text-slate-300">
@@ -3261,7 +3269,18 @@ window.__stageGateShow=function(){var g=document.getElementById('stageGate');if(
     function renderLandmarks() {
       const box = document.getElementById('landmarksList');
       if (!box) return;
-      box.innerHTML = LANDMARK_GROUPS.filter(g => g.items.length).map(g => `
+      const __lmGroups = LANDMARK_GROUPS.filter(g => g.items.length);
+      if (!__lmGroups.length) {
+        /* 1066: قسم فاضي مايبقاش شاشة بيضا — رسالة عربية واضحة + البند يتخفي من الدرج */
+        box.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">'
+          + '<div style="font-size:30px;margin-bottom:8px"><i class="fa-solid fa-landmark text-gold-600"></i></div>'
+          + '<h3 class="text-sm font-black text-navy-900" style="margin-bottom:6px">مفيش معالم مضافة في القسم ده لسه</h3>'
+          + '<p class="text-xs text-slate-500">بنجهّز بيانات المعالم وبتتنشر أول ما تكون جاهزة. تقدر تتصفح العروض المتاحة من «أحدث العروض».</p>'
+          + '<button type="button" onclick="switchTab(\'latest\')" class="bg-navy-900 text-gold-400 text-xs font-black px-4 py-2 rounded-xl" style="margin-top:12px">أحدث العروض</button></div>';
+        try { document.querySelectorAll('[data-section-key="landmarks"]').forEach(function(el){ el.classList.add('hidden'); }); } catch (e) {}
+        return;
+      }
+      box.innerHTML = __lmGroups.map(g => `
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <h3 class="text-sm font-black text-navy-900 flex items-center gap-2 mb-3"><i class="fa-solid ${g.icon} text-gold-600"></i> ${g.title}</h3>
           <div class="flex flex-wrap gap-2">${g.items.map(n => `<span class="bg-slate-50 border border-slate-200 text-navy-900 text-xs font-bold px-3 py-1.5 rounded-xl">${n}</span>`).join('')}</div>
@@ -6821,6 +6840,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     function maxY(){ try { return Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight); } catch (_) { return 0; } }
     function stop(){ restoring = false; if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} raf = null; } }
     function go(y){ selfAt = Date.now(); try { window.scrollTo(0, y); } catch (_) {} }
+    function screenOpen(){ try { var g=document.getElementById('stageGate'); if (g && g.style.display!=='none' && getComputedStyle(g).display!=='none') return true; if (document.getElementById('splashScreen')) return true; var m=document.querySelector('#dsAuthModal:not(.hidden),#wsModal:not(.hidden),#sectionsManagerModal:not(.hidden)'); if (m) return true; } catch (_) {} return false; }
+    if (screenOpen()) { target = 0; }
     if (target > 40 && target <= maxY() + 4) {
       restoring = true;
       var tries = 0, t0 = 0;
