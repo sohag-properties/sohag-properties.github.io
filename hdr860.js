@@ -40,10 +40,25 @@
     var L = document.getElementById('dsColLeft');
     var R = document.getElementById('dsColRight');
 
-    /* سكربتات تانية بتحط position مطلق على الـpill — بنثبته قبل النقل */
+    /* 865: #dsContactWrap فيه الـpill + الرقم + واتساب مع بعض.
+       الموكاب: الـpill شمال، والرقم وواتساب يمين تحت الاسم. فبنفصلهم. */
     try { pill.style.setProperty('position', 'static', 'important'); } catch (e) { }
-    if (pill.parentElement !== L) L.appendChild(pill);
-    try { pill.style.setProperty('position', 'static', 'important'); } catch (e) { }
+    var dl = document.getElementById('headerDlBtn');
+    var anchors = [].slice.call(pill.children).filter(function (c) { return c !== dl; });
+    if (dl && dl.parentElement !== L) { dl.style.margin = '0'; L.appendChild(dl); }
+    var phoneRow = document.getElementById('dsPhoneRow');
+    if (!phoneRow) {
+      phoneRow = document.createElement('div');
+      phoneRow.id = 'dsPhoneRow';
+      phoneRow.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:nowrap;direction:rtl';
+      R.appendChild(phoneRow);
+    }
+    anchors.forEach(function (a) { if (a.parentElement !== phoneRow) phoneRow.appendChild(a); });
+    if (pill.parentElement === L || pill.parentElement === R) { try { pill.style.display = 'none'; } catch (e) { } }
+    if (phoneRow.parentElement !== R) R.appendChild(phoneRow);
+    /* الأيقونات تحت الـpill بعرض مضموم */
+    icons.style.width = 'fit-content';
+    icons.style.justifyContent = 'flex-start';
     if (icons.parentElement !== L) L.appendChild(icons);
     if (logo.parentElement !== R) R.appendChild(logo);
 
