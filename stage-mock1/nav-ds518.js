@@ -6,6 +6,17 @@
     if (t) t.style.setProperty('display', 'none', 'important');
   }
   function back() {
+    /* 815: المودالات اللي بتفتح من غير ما تدخل الـhistory — الرجوع يقفلها بالترتيب */
+    var extra = ['imageGalleryModal', 'coModal', 'coIntro', 'propertyModal'];
+    for (var e0 = 0; e0 < extra.length; e0++) {
+      var em = document.getElementById(extra[e0]);
+      if (em && getComputedStyle(em).display !== 'none') {
+        try { em.style.display = 'none'; } catch (e1) { }
+        try { em.classList.add('hidden'); } catch (e2) { }
+        try { if (window.backVis) window.backVis(); } catch (e3) { }
+        return true;
+      }
+    }
     var modals = ['sohagModal', 'premModal', 'cityGate', 'premSubModal'];
     for (var i = 0; i < modals.length; i++) {
       var m = document.getElementById(modals[i]);
