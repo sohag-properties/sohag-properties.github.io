@@ -759,9 +759,12 @@
         var xb = document.createElement('button');
         xb.type = 'button'; xb.id = 'shPushClose'; xb.setAttribute('aria-label', 'إغلاق');
         xb.innerHTML = '×';
-        xb.style.cssText = 'position:absolute;top:2px;left:4px;width:28px;height:28px;border:0;background:transparent;color:#cbd5e1;font:900 18px Cairo,sans-serif;cursor:pointer;line-height:1';
+        xb.style.cssText = 'position:absolute;top:2px;left:4px;width:32px;height:32px;border:0;background:transparent;color:#cbd5e1;font:900 18px Cairo,sans-serif;cursor:pointer;line-height:1;z-index:2';
         xb.onclick = function () { closeAsk(); };
         w.appendChild(xb);
+        /* 802: زر × (على الشمال) كان فوق «الخطوات»/«فعّل» فالكلمة بقت «الخطو×ات».
+           إزاحة على جهة النهاية في RTL بتخلي محتوى الصف يبدأ بعد الـ×. */
+        try { w.style.paddingLeft = '42px'; } catch (ePX) { }
         /* ٦٢١: الصفحة فيها padding-bottom بـ!important للبار السفلي — لازم نفس الأولوية */
         setTimeout(function () { try { document.body.style.setProperty('padding-bottom', (w.getBoundingClientRect().height + 18) + 'px', 'important'); } catch (e) {} }, 60);
       } catch (e) {}
