@@ -45,7 +45,7 @@
   }
 
   /* الرجوع يظهر جوه الأقسام بس */
-  var inSection = !!window.__inSection;
+  var inSection = false;
   function activeTab() {
     var a = document.querySelector('.tab-btn.bg-gold-500');
     if (!a || !a.id) return '';
@@ -58,7 +58,7 @@
     var gateHidden = gate ? getComputedStyle(gate).display === 'none' : true;
     var tab = activeTab();
     var isHome = (!tab || tab === 'home' || tab === 'latest');
-    var show = gateHidden && (inSection || !isHome);
+    var show = gateHidden && !isHome;
     window.__inSection = show;
     back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
   }
@@ -130,6 +130,13 @@
     gold.style.setProperty('padding', '4px 6px', 'important');
     var inner = gold.querySelector('#premBtn') || gold.firstElementChild;
     if (inner) {
+      var lbl = inner.querySelector('span');
+      if (lbl) {
+        lbl.textContent = (window.innerWidth <= 480) ? 'الذهبي' : 'القسم الذهبي';
+        lbl.style.setProperty('white-space', 'nowrap', 'important');
+        lbl.style.setProperty('overflow', 'visible', 'important');
+        lbl.style.setProperty('text-overflow', 'clip', 'important');
+      }
       inner.style.setProperty('width', '100%', 'important');
       inner.style.setProperty('max-width', 'none', 'important');
       inner.style.setProperty('min-height', '46px', 'important');
