@@ -6,7 +6,7 @@
     var box=h1.parentNode; if(!box)return;
     var auth=document.getElementById('dsAuthStrip');
     
-    if(!auth||!icons)return;
+    if(!auth)return;
     var wrap=document.getElementById('hdrActions');
     if(!wrap){wrap=document.createElement('div');wrap.id='hdrActions';}
     if(wrap.parentNode!==box){try{box.appendChild(wrap);}catch(e){return;}}
