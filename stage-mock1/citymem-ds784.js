@@ -35,7 +35,7 @@
       /* دخول قديم خلال آخر ساعتين بدون اختيار مخزّن → التطبيق ده أصله «سوهاج الجديدة» */
       var ts = 0;
       try { ts = Number(localStorage.getItem('sohag_gate_ts') || 0); } catch (e) {}
-      if (ts && Date.now() - ts < 7200000) { try { localStorage.setItem(KEY, 'new'); } catch (e) {} v = 'new'; }
+      if (ts && Date.now() - ts < 7200000) { v = 'new'; }
     }
     if ((!v || v === 'new') && typeof window.sgEnterNew === 'function') {
       entered = true;
