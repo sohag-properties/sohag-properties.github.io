@@ -20,19 +20,27 @@
     }).catch(function () { return null; });
   }
 
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function shortDate(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    return d.getDate() + ' ' + MON[d.getMonth()];
+  }
+  /* 823: سطر نص مقروء على الموبايل — مفيش hover ومفيش نقطة صامتة.
+     «مش متراجع» / «متراجع · فلان · ١٨ ديسمبر» */
   function badge(rec) {
     var st = (rec && rec.status) || 'pending';
     var d = document.createElement('span');
     d.setAttribute('data-review-badge', '1');
-    if (!FULL) {
-      d.style.cssText = 'display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-start:6px;vertical-align:middle;background:' + (COL[st] || COL.pending) + ';box-shadow:0 0 0 1px rgba(0,0,0,.35)';
-      d.title = AR[st] || AR.pending;
-      return d;
-    }
-    var who = rec && rec.reviewer ? rec.reviewer : '';
-    var when = rec && rec.updated_at ? String(rec.updated_at).slice(0, 10) : '';
-    d.style.cssText = 'display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;font:900 10.5px Cairo,sans-serif;background:rgba(15,23,42,.85);border:1px solid ' + (COL[st] || COL.pending) + ';color:' + (COL[st] || COL.pending);
-    d.textContent = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
+    var who = rec && rec.reviewer ? String(rec.reviewer).trim() : '';
+    if (who.length > 14) who = who.slice(0, 14) + '…';
+    var when = shortDate(rec && rec.updated_at);
+    var txt = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
+    d.style.cssText = 'display:block;margin-top:6px;padding:3px 8px;border-radius:9px;font:900 11.5px Cairo,sans-serif;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;' +
+      'background:rgba(15,23,42,.06);border:1px solid ' + (COL[st] || COL.pending) + ';color:' + (COL[st] || COL.pending);
+    d.textContent = txt;
     return d;
   }
 
