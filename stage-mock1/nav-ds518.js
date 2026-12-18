@@ -40,6 +40,13 @@
       try { document.documentElement.classList.add('ds-gate-back'); } catch (e) {}
       return true;
     }
+    /* 919: الرجوع من أي قسم/صفحة داخلية يرجع لكروت المدن (قرار المالك) */
+    try {
+      if (typeof window.__stageGateShow === 'function') {
+        window.__stageGateShow();
+        return true;
+      }
+    } catch (eG) { }
     /* 825: مفيش مودال معروف — الرجوع خطوة في الـhistory (تفاصيل العرض والخريطة بيدخلوا history
        من غير مودال، وكانت الضغطة بترجع false من غير أي أثر). */
     try { if (history.length > 1) { history.back(); return true; } } catch (e) { }
