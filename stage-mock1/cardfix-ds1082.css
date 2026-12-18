@@ -1,0 +1,50 @@
+/* 1082 — كارت العقار: الصورة الفاضية + ترتيب/تباين السعر.
+   السبب: الصور بتتحط base64 جوه src (data-wm-done) وبعضها (١٤ من ٣٤ على اللايف) مابيتفكّش،
+   فالمكان بيفضل مربع فاضي. البديل المستضاف (data-wm-orig) شغال لكلهم. */
+
+/* ١) خلفية بهوية التطبيق بدل المربع الفاضي — بتظهر لحد ما الصورة تتحمّل أو لو فشلت */
+.hb-ph {
+  background: linear-gradient(135deg, #0b1626 0%, #16283f 55%, #0b1626 100%) !important;
+}
+.hb-ph::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("icon-192-clean.png") center / 34% no-repeat;
+  opacity: .5;
+  pointer-events: none;
+  z-index: 0;
+}
+.hb-ph.hb-ph-empty::before { opacity: .92; }
+.hb-ph > img { position: relative; z-index: 1; }
+.hb-ph > .hb-cat,
+.hb-ph > .ds-loc { z-index: 2; }
+
+/* ٢) السعر جوه الكارت وبترتيب واضح: تسمية صغيرة فوق/يمين، ورقم كبير تحتها/شمال */
+.hb-bd .hb-pr {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  padding: 7px 10px !important;
+  margin-top: 4px !important;
+  gap: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  box-shadow: 0 1px 2px rgba(11, 22, 38, .05) !important;
+}
+.hb-bd .hb-pr span:first-child {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  color: #475569 !important;
+  white-space: nowrap;
+}
+/* #065F46 على #FFFFFF = 7.68:1 (كان #047857 على #F8FAFC = 5.24:1) */
+.hb-bd .hb-pr span:last-child {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #065f46 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+}
+.hb-sm .hb-bd .hb-pr span:last-child { font-size: 14px !important; }
