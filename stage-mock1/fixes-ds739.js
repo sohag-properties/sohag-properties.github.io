@@ -192,6 +192,7 @@
     var trio = document.getElementById('hdrTrio');
     var gold = document.getElementById('dsGoldRow');
     if (!trio || !gold) return;
+    if (window.__hdrNoGoldRow) return;   /* الهيدر الجديد بيدير الذهبي بنفسه */
     if (gold.parentElement !== trio) trio.appendChild(gold);
     var kids = [].slice.call(trio.children);
     kids.forEach(function (k) {
