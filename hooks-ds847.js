@@ -12,7 +12,14 @@
     ['#dsSignupBtn', 'signup'],
     ['#dsSubLoginLink', 'sub-login']
   ];
+  var MANY = [['.hb-grid', 'sec-results'], ['.section-managed-el', null]];
   function apply() {
+    /* حاويات نتائج الأقسام بتترسم بالكود — بنهوكها كلها (idempotent) */
+    try {
+      [].slice.call(document.querySelectorAll('.hb-grid')).forEach(function (g) {
+        if (g.getAttribute('data-test') !== 'sec-results') g.setAttribute('data-test', 'sec-results');
+      });
+    } catch (e) { }
     for (var i = 0; i < MAP.length; i++) {
       var el = document.querySelector(MAP[i][0]);
       if (el && el.getAttribute('data-test') !== MAP[i][1]) {
