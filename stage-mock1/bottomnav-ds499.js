@@ -7,7 +7,8 @@
     if (document.getElementById('dsBottomNav')) return;
     var nav = el('div', ''); nav.id = 'dsBottomNav';
     var items = [
-      { ic: 'fa-house', t: 'الرئيسية', f: function () { try { switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
+      /* 913: أيقونة الرئيسية تفتح بوابة المدن (قرار المالك) */
+      { ic: 'fa-house', t: 'الرئيسية', f: function () { try { if (typeof window.__stageGateShow === 'function') { window.__stageGateShow(); return; } switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
       { ic: 'fa-location-dot', t: 'الخريطة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
       { ic: 'fa-pen-to-square', t: 'أضف إعلان', mid: true, f: function () { go('openClientSubmitModal'); } },
       { ic: 'fa-bullhorn', t: 'الأخبار', f: function () { try { switchTab('news'); } catch (e) {} } },
