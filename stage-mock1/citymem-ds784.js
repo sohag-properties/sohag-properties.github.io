@@ -3,10 +3,12 @@
   if (window.__city784) return; window.__city784 = 1;
   var KEY = 'sohag_city';
 
+  var entered = false;
   function wrap(name, val) {
     var f = window[name];
     if (typeof f !== 'function' || f.__cityWrapped) return false;
     var w = function () {
+      entered = true;
       try { localStorage.setItem(KEY, val); } catch (e) {}
       return f.apply(this, arguments);
     };
@@ -19,7 +21,7 @@
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
 
-  var entered = false;
+
   function autoEnter() {
     if (entered) return;
     var v = saved();
@@ -52,7 +54,7 @@
   function tick() {
     wrap('sgEnterNew', 'new');
     wrap('sohagOpen', 'sohag');
-    autoEnter();
+    if (!entered) autoEnter();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
