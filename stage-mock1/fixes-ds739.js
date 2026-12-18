@@ -242,6 +242,15 @@
     row.style.setProperty('justify-content', 'space-between', 'important');
     row.style.setProperty('gap', '8px', 'important');
     row.style.setProperty('flex-wrap', 'nowrap', 'important');
+    row.style.setProperty('width', '100%', 'important');
+    row.style.setProperty('max-width', '100%', 'important');
+    row.style.setProperty('box-sizing', 'border-box', 'important');
+    row.style.setProperty('overflow', 'hidden', 'important');
+    if (nameBlock) {
+      nameBlock.style.setProperty('flex', '1 1 auto', 'important');
+      nameBlock.style.setProperty('min-width', '0', 'important');
+      nameBlock.style.setProperty('max-width', 'none', 'important');
+    }
     a.style.setProperty('display', 'inline-flex', 'important');
     a.style.setProperty('align-items', 'center', 'important');
     a.style.setProperty('justify-content', 'center', 'important');
