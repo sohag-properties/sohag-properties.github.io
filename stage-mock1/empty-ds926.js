@@ -9,7 +9,7 @@
       var vis = [].slice.call(document.querySelectorAll('[data-pid]')).filter(function (c) {
         var r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0;
       }).length;
-      var box = document.querySelector('[data-test="sec-results"]') || document.getElementById('propertiesSection');
+      var box = document.getElementById('propertiesSection') || document.querySelector('[data-test="sec-results"]');
       if (!box) return;
       var old = document.getElementById('dsEmpty926');
       if (vis > 0) { if (old) old.remove(); return; }
@@ -19,7 +19,9 @@
       d.style.cssText = 'margin:18px auto;max-width:420px;padding:18px 14px;border-radius:16px;text-align:center;' +
         'background:rgba(234,179,8,.07);border:1px dashed rgba(234,179,8,.45);color:#e6c36a;font:900 14px Cairo,sans-serif';
       d.textContent = 'مفيش إعلانات في القسم ده دلوقتي';
-      box.parentElement.insertBefore(d, box);
+      /* 927: نحطه جوه حاوية القسم نفسه — الأب مش مضمون */
+      try { box.insertBefore(d, box.firstChild); }
+      catch (e1) { try { (box.parentElement || document.body).insertBefore(d, box); } catch (e2) { document.body.appendChild(d); } }
     } catch (e) { }
   }
   [1200, 2600, 4500, 7000].forEach(function (t) { setTimeout(check, t); });
