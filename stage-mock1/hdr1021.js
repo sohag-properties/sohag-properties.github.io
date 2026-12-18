@@ -13,8 +13,8 @@
     if(!a||!id) return;
     /* ١) القمر بس ينزل للشريط العايم — الجرس والتلوين يفضلوا في الهيدر */
     var icons=document.getElementById('dsIconRow');
-    var host=document.getElementById('hdrActions');
-    if(icons&&host&&icons.parentNode!==host){try{host.appendChild(icons);}catch(e){}}
+    var band=document.querySelector('.ticker-sticky .max-w-7xl')||document.querySelector('.ticker-sticky');
+    if(icons&&band&&icons.parentNode!==band){try{band.appendChild(icons);}catch(e){}}
     if(icons){
       icons.style.setProperty('display','flex','important');
       icons.style.setProperty('flex','1 1 auto','important');
@@ -68,7 +68,7 @@
       });
       if(auth){
         Array.prototype.forEach.call(auth.children,function(c){
-          c.style.setProperty('flex','0 0 50%','important');
+          c.style.setProperty('flex','1 1 50%','important');
           c.style.setProperty('width','50%','important');
           c.style.setProperty('min-width','0','important');
           c.style.setProperty('max-width','50%','important');
@@ -86,12 +86,12 @@
       gold.style.setProperty('order','3','important');
       gold.style.setProperty('flex','0 0 100%','important');
       gold.style.setProperty('width','100%','important');
-      gold.style.setProperty('max-width','100%','important');
-      gold.style.setProperty('min-width','100%','important');
+      gold.style.setProperty('max-width','none','important');
+      gold.style.setProperty('min-width','0','important');
       gold.style.setProperty('display','flex','important');
       gold.style.setProperty('justify-content','center','important');
       gold.style.setProperty('align-items','center','important');
-      gold.style.setProperty('margin','0 0 8px','important');
+      gold.style.setProperty('margin','6px 0 0','important');
       gold.style.setProperty('padding','10px 12px','important');
       gold.style.setProperty('min-height','44px','important');
       gold.style.setProperty('border-radius','14px','important');
@@ -105,8 +105,6 @@
       trio.style.setProperty('align-items','stretch','important');
       trio.style.setProperty('justify-content','space-between','important');
       trio.style.setProperty('gap','8px','important');
-      trio.style.setProperty('margin','0 0 6px','important');
-      trio.style.setProperty('padding','0','important');
       trio.style.setProperty('margin','0 0 6px','important');
       Array.prototype.forEach.call(trio.children,function(c){
         c.style.setProperty('flex','1 1 0','important');

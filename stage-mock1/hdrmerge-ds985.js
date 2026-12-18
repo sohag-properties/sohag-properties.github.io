@@ -28,8 +28,8 @@
       auth.style.setProperty('max-width','none','important');
       auth.style.setProperty('margin','0','important');
       [].slice.call(auth.querySelectorAll('button')).forEach(function(b){
-        
-        b.style.setProperty('min-width','0','important');b.style.setProperty('flex','1 1 0','important');
+        b.style.setProperty('width','auto','important');
+        b.style.setProperty('min-width','0','important');
         b.style.setProperty('flex','0 0 auto','important');
         b.style.setProperty('padding-left','4px','important');
         b.style.setProperty('padding-right','4px','important');
