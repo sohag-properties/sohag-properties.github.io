@@ -152,9 +152,39 @@
     }
   }
 
-  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow();
+
+  /* 750: باليتة الألوان — كحلي/أسود/فحمي ظاهرة للعميل */
+  function swatches() {
+    var btn = document.querySelector('button[onclick*="toggleThemePaletteDropdown"]');
+    if (!btn) return;
+    var dd = btn.parentElement && btn.parentElement.querySelector('div');
+    if (!dd) return;
+    if (dd.querySelector('.ds-swatch-row')) return;
+    var row = document.createElement('div');
+    row.className = 'ds-swatch-row';
+    row.style.cssText = 'display:flex;gap:8px;padding:8px;border-bottom:1px solid #334155;margin-bottom:4px;align-items:center';
+    var pal = [{k:'navy',c:'#0b1626',t:'كحلي'},{k:'black',c:'#0A0D0C',t:'أسود'},{k:'charcoal',c:'#1F1F1F',t:'فحمي'}];
+    pal.forEach(function (pz) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-pal', pz.k);
+      b.title = pz.t;
+      b.setAttribute('aria-label', pz.t);
+      b.style.cssText = 'width:32px;height:32px;min-width:32px;border-radius:9999px;background:' + pz.c +
+        ';border:2px solid #D4AF37;cursor:pointer;display:inline-block;padding:0';
+      b.onclick = function () {
+        document.documentElement.classList.remove('ds-pal-navy','ds-pal-black','ds-pal-charcoal');
+        document.documentElement.classList.add('ds-pal-' + pz.k);
+        try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
+      };
+      row.appendChild(b);
+    });
+    dd.insertBefore(row, dd.firstChild);
+  }
+
+  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
-  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); }, t); });
+  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); }, t); });
   window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
