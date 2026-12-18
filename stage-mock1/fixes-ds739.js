@@ -257,9 +257,55 @@
     });
   }
 
-  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn();
+
+  /* 761: صف الرقم/واتساب كان absolute وبيغطي اسم التطبيق على الموبايل */
+  function contactRow() {
+    var c = document.getElementById('dsContactWrap');
+    if (!c) return;
+    if (window.innerWidth <= 480) {
+      c.style.setProperty('position', 'static', 'important');
+      c.style.setProperty('width', '100%', 'important');
+      c.style.setProperty('margin', '6px 0 0 0', 'important');
+      c.style.setProperty('order', '3', 'important');
+      c.style.setProperty('inset', 'auto', 'important');
+      c.style.setProperty('justify-content', 'center', 'important');
+    } else {
+      ['position', 'width', 'margin', 'order', 'inset', 'justify-content'].forEach(function (k) { c.style.removeProperty(k); });
+    }
+  }
+
+
+  /* 761: شريط ألوان ظاهر تحت صف الأيقونات (البانل المنسدل بيقص المحتوى المحقون) */
+  function palStrip() {
+    var row = document.getElementById('dsIconRow');
+    if (!row || !row.parentElement) return;
+    var strip = document.getElementById('dsPalStrip');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'dsPalStrip';
+      strip.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:center;padding:6px 0 2px';
+      [{ k: 'navy', c: '#0b1626', t: 'كحلي' }, { k: 'black', c: '#0A0D0C', t: 'أسود' }, { k: 'charcoal', c: '#1F1F1F', t: 'فحمي' }].forEach(function (pz) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-pal', pz.k);
+        b.title = pz.t;
+        b.setAttribute('aria-label', pz.t);
+        b.style.cssText = 'width:44px!important;height:44px!important;min-width:44px;border-radius:9999px;background-color:' + pz.c +
+          ';border:3px solid #D4AF37;box-sizing:border-box;padding:0;cursor:pointer;display:inline-block';
+        b.onclick = function () {
+          document.documentElement.classList.remove('ds-pal-navy', 'ds-pal-black', 'ds-pal-charcoal');
+          document.documentElement.classList.add('ds-pal-' + pz.k);
+          try { localStorage.setItem('sohag_pal', pz.k); } catch (e) {}
+        };
+        strip.appendChild(b);
+      });
+      row.parentElement.insertBefore(strip, row.nextSibling);
+    }
+  }
+
+  function run() { try { window.__inSection = inSection; label(); nightIcon(); backVis(); waIcon(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip();
   setTimeout(goldRow, 400); setTimeout(goldRow, 1400);
-  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); dlPill(); statsBtn(); }, t); });
+  [200,600,1200,2500,4000].forEach(function(t){ setTimeout(function(){ backVis(); goldRow(); swatches(); dlPill(); statsBtn(); contactRow(); palStrip(); }, t); });
   window.addEventListener('resize', function(){ setTimeout(goldRow, 60); }); } catch (e) {} }
   function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
