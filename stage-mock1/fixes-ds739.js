@@ -228,42 +228,32 @@
     })[0];
     if (!a) return;
     var h1 = document.querySelector('header h1');
-    var nameBlock = h1 ? (h1.parentElement ? h1.parentElement.parentElement : null) : null;
-    var row = nameBlock && nameBlock.parentElement ? nameBlock : null;
+    var hdr = document.querySelector('header');
     if (window.innerWidth > 480) {
       a.style.removeProperty('display');
-      ['flex', 'width', 'min-width', 'max-width', 'height', 'min-height', 'font-size', 'margin'].forEach(function (k) { a.style.removeProperty(k); });
+      ['position', 'left', 'top', 'width', 'max-width', 'height', 'min-height', 'font-size', 'padding', 'z-index'].forEach(function (k) { a.style.removeProperty(k); });
+      if (h1) h1.style.removeProperty('padding-left');
       return;
     }
-    if (!row) return;
-    if (a.parentElement !== row) row.appendChild(a);
-    row.style.setProperty('display', 'flex', 'important');
-    row.style.setProperty('align-items', 'center', 'important');
-    row.style.setProperty('justify-content', 'space-between', 'important');
-    row.style.setProperty('gap', '8px', 'important');
-    row.style.setProperty('flex-wrap', 'nowrap', 'important');
-    row.style.setProperty('width', '100%', 'important');
-    row.style.setProperty('max-width', '100%', 'important');
-    row.style.setProperty('box-sizing', 'border-box', 'important');
-    row.style.setProperty('overflow', 'hidden', 'important');
-    if (nameBlock) {
-      nameBlock.style.setProperty('flex', '0 1 auto', 'important');
-      nameBlock.style.setProperty('min-width', '0', 'important');
-      nameBlock.style.setProperty('max-width', 'calc(100% - 122px)', 'important');
-    }
-    a.style.setProperty('display', 'inline-flex', 'important');
-    a.style.setProperty('align-items', 'center', 'important');
-    a.style.setProperty('justify-content', 'center', 'important');
-    a.style.setProperty('flex', '0 0 auto', 'important');
+    if (!hdr || !h1) return;
+    var base = hdr.getBoundingClientRect();
+    var hr = h1.getBoundingClientRect();
+    hdr.style.setProperty('position', 'relative', 'important');
+    a.style.setProperty('position', 'absolute', 'important');
+    a.style.setProperty('left', '12px', 'important');
+    a.style.setProperty('top', Math.round(hr.top - base.top) + 'px', 'important');
     a.style.setProperty('width', 'auto', 'important');
-    a.style.setProperty('min-width', '0', 'important');
-    a.style.setProperty('max-width', '140px', 'important');
+    a.style.setProperty('max-width', '118px', 'important');
     a.style.setProperty('height', '40px', 'important');
     a.style.setProperty('min-height', '40px', 'important');
     a.style.setProperty('font-size', '12px', 'important');
-    a.style.setProperty('margin', '0', 'important');
-    a.style.setProperty('padding', '0 10px', 'important');
+    a.style.setProperty('padding', '0 8px', 'important');
+    a.style.setProperty('z-index', '5', 'important');
+    a.style.setProperty('display', 'inline-flex', 'important');
+    a.style.setProperty('align-items', 'center', 'important');
+    a.style.setProperty('justify-content', 'center', 'important');
     a.style.setProperty('white-space', 'nowrap', 'important');
+    h1.style.setProperty('padding-left', '124px', 'important');
   }
 
   /* 759: زر الإحصائيات 44px مرئية (الحاوية عليها transform 0.965 فبنرفع القيمة) */
