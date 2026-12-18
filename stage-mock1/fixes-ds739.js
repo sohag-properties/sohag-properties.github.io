@@ -1,0 +1,86 @@
+/* 739: aria-label للأيقونات + أيقونة الوضع الليلي (شمس/قمر) + الرجوع مخفي على الرئيسية + أيقونة واتساب */
+(function () {
+  if (window.__fx739) return; window.__fx739 = 1;
+
+  function label() {
+    var back = document.getElementById('dsBack');
+    if (back) {
+      back.setAttribute('aria-label', 'رجوع');
+      if (!back.getAttribute('title')) back.setAttribute('title', 'رجوع');
+    }
+    var bell = document.querySelector('header button[onclick="openDemandAlertModal()"]');
+    if (bell) {
+      bell.setAttribute('aria-label', 'تنبيهات الطلبات');
+      if (!bell.getAttribute('title')) bell.setAttribute('title', 'تنبيهات الطلبات');
+    }
+    var pal = document.querySelector('header div.relative > button, #hdrTrio #palBtn');
+    if (pal && !pal.getAttribute('aria-label')) {
+      pal.setAttribute('aria-label', 'تغيير ألوان التطبيق');
+      if (!pal.getAttribute('title')) pal.setAttribute('title', 'تغيير ألوان التطبيق');
+    }
+  }
+
+  function isDark() {
+    try {
+      var b = getComputedStyle(document.body).backgroundColor || '';
+      var m = b.match(/\d+/g);
+      if (!m) return false;
+      var lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]);
+      return lum < 110;
+    } catch (e) { return false; }
+  }
+
+  function nightIcon() {
+    var fab = document.getElementById('nightDayFab');
+    if (!fab) return;
+    var i = fab.querySelector('i');
+    if (!i) return;
+    var dark = isDark();
+    var want = dark ? 'fa-sun' : 'fa-moon';
+    if (!i.classList.contains(want)) {
+      i.className = 'fa-solid ' + want;
+    }
+    fab.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+    fab.setAttribute('title', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+  }
+
+  /* الرجوع يظهر جوه الأقسام بس */
+  var inSection = false;
+  function backVis() {
+    var back = document.getElementById('dsBack');
+    if (!back) return;
+    var gate = document.getElementById('stageGate');
+    var gateHidden = gate ? getComputedStyle(gate).display === 'none' : true;
+    var show = gateHidden && inSection;
+    back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
+  }
+  try {
+    var origSwitch = window.switchTab;
+    if (typeof origSwitch === 'function' && !origSwitch.__wrapped) {
+      var wrapped = function (t) {
+        inSection = !!t && String(t) !== 'home';
+        setTimeout(backVis, 60); setTimeout(backVis, 400);
+        return origSwitch.apply(this, arguments);
+      };
+      wrapped.__wrapped = 1;
+      window.switchTab = wrapped;
+    }
+  } catch (e) {}
+
+  function waIcon() {
+    [].slice.call(document.querySelectorAll('button, a')).forEach(function (el) {
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.indexOf('شارك واتساب') === -1) return;
+      var i = el.querySelector('i');
+      if (i && !i.classList.contains('fa-whatsapp')) { i.className = 'fa-brands fa-whatsapp'; }
+      el.setAttribute('aria-label', 'شارك على واتساب');
+    });
+  }
+
+  function run() { try { label(); nightIcon(); backVis(); waIcon(); } catch (e) {} }
+  function loop() { run(); setTimeout(run, 700); setTimeout(run, 2000); setTimeout(run, 4000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop); else loop();
+  window.addEventListener('load', loop);
+  document.addEventListener('click', function () { setTimeout(run, 120); setTimeout(run, 500); }, true);
+  setInterval(run, 3000);
+})();
