@@ -128,6 +128,23 @@
         var v = n.nodeValue;
         if (v && v.indexOf(BAD) > -1) hits.push(n);
       }
+      /* 870: الحمولة بقت من غير سعر خالص، فالكود بيرسم «٠ ج.م» و«undefined».
+         أي صفر سعر يتحول لنص الحجب، وأي undefined يتحول لشرطة — مفيش رقم غلط ولا كلمة تقنية للمستخدم. */
+      try {
+        var ZERO = /^\s*[٠0]\s*(ج\.?\s*م|جنيه)?\s*$/;
+        var w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        var t2, fix = [];
+        while ((t2 = w2.nextNode())) {
+          var v2 = t2.nodeValue;
+          if (!v2) continue;
+          if (v2.indexOf('undefined') > -1) { t2.nodeValue = v2.split('undefined').join('—'); continue; }
+          if (ZERO.test(v2) && v2.replace(/\s/g, '').length <= 6) fix.push(t2);
+        }
+        fix.forEach(function (nd) {
+          var card = nd.parentElement && nd.parentElement.closest ? nd.parentElement.closest('[data-pid]') : null;
+          if (card) nd.nodeValue = ' ' + gateText() + ' ';
+        });
+      } catch (eZ) { }
       /* 813: أي سطر فلوس بيتولد في الواجهة (إجمالي الوحدة / المطلوب كاش / مقدم / قسط / سعر المتر / المتبقي)
          بيتحوّل لسطر الحجب بدل الرقم */
       try {
