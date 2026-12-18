@@ -46,7 +46,19 @@
     }
     if(tick) put('hdrSlotTicker',tick);
     if(nav) put('hdrSlotNav',nav);
-    if(moon&&moon.parentNode!==document.body){ try{document.body.appendChild(moon);}catch(e){} }
+    if(moon){
+      if(moon.parentNode!==document.body){ try{document.body.appendChild(moon);}catch(e){} }
+      try{ moon.style.setProperty('position','fixed','important');
+           moon.style.setProperty('left','12px','important');
+           moon.style.setProperty('right','auto','important');
+           moon.style.setProperty('bottom','var(--ds-fab-b,74px)','important');
+           moon.style.setProperty('top','auto','important');
+           moon.style.setProperty('transform','none','important');
+           moon.style.setProperty('z-index','9990','important');
+      }catch(e){}
+    }
+    var fabEl=g('sc-fab');
+    if(fabEl){ try{ fabEl.style.setProperty('left','auto','important'); fabEl.style.setProperty('right','12px','important'); fabEl.style.setProperty('bottom','var(--ds-fab-b,74px)','important'); }catch(e){} }
     var hb=g('headerDlBtn'); if(hb){ try{hb.remove();}catch(e){} }
     /* «فرصة» أحمر #B21119 زي شريط الأخبار */
     var opp=g('tab-opportunity');
