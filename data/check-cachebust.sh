@@ -17,6 +17,7 @@ FAIL=0
 for f in $ALL; do
   if [ "${f#stage-mock1/}" != "$f" ]; then HTML="stage-mock1/index.html"
   elif [ "${f#stage-fix1/}" != "$f" ]; then HTML="stage-fix1/index.html"
+  elif [ "${f#stage-cls1/}" != "$f" ]; then HTML="stage-cls1/index.html"
   else HTML="index.html panel/index.html clients/index.html"; fi
   base=$(basename "$f")
   NEWV=""

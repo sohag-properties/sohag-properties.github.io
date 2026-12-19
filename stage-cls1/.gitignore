@@ -1,0 +1,8 @@
+RULES.md
+CHANGELOG.md
+STAGED.md
+_stub_map.json
+stage-mock1/saved/*.txt
+
+# مفتاح Firebase — مش بيتحفظ في الريبو العام
+google-services.json
