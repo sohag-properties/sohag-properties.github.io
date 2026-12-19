@@ -1,11 +1,13 @@
 {
  "stage_build": "1096",
  "live_build": "752",
- "changed_count": 7,
+ "changed_count": 9,
  "files": [
+  "data/bump-ui1.sh",
   "stage-ui1/build.json",
   "stage-ui1/build.txt",
   "stage-ui1/index.html",
+  "stage-ui1/stage-voice.js",
   "stage-ui1/sw.js",
   "stage-ui1/updategate.js",
   "stage-ui1/v3skin.css",

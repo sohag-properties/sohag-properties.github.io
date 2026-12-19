@@ -315,3 +315,6 @@ html[data-v3] #v3pop{right:62px!important;bottom:72px!important}
 /* أيقونات الشريط السفلي SVG (١٨px) — نفس مقاس جيمناي */
 html[data-v3] #dsBottomNav svg{width:18px!important;height:18px!important;display:block!important;margin:0 auto!important}
 html[data-v3] #bottomBar svg{width:18px!important;height:18px!important}
+/* ١٠) قرار المالك ٨:٣٧م: خبر واحد بس ظاهر في أي لحظة — عنصر واحد بيدخل من اليمين ويخرج شمال (بدل نسختين) */
+html[data-v3] .v3tk-track span{padding-inline-end:0!important;min-width:100%!important}
+@keyframes v3tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}

@@ -259,13 +259,13 @@
         host = document.createElement('div');
         host.id = 'v3tkWrap';
         host.className = 'v3tk-wrap';
-        host.innerHTML = '<div class="v3tk-track"><span></span><span aria-hidden="true"></span></div>';
+        host.innerHTML = '<div class="v3tk-track"><span></span></div>';
         host.addEventListener('click', function () { try { if (typeof switchTab === 'function') switchTab('news'); } catch (e) {} });
         wrap.appendChild(host);
       }
       var sp = host.querySelectorAll('.v3tk-track span');
       var txt = (tk.textContent || '').replace(/\s+/g, ' ').trim();
-      if (txt && sp[0].textContent !== txt) { sp[0].textContent = txt; sp[1].textContent = txt; }
+      if (txt && sp[0].textContent !== txt) { sp[0].textContent = txt; }
     } catch (e) {}
   }
 

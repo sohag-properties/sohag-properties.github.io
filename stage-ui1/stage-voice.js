@@ -71,7 +71,8 @@
   function gesture(){try{return navigator.userActivation?navigator.userActivation.isActive:true}catch(e){return true}}
   function wrap(name,fn){var o=window[name];if(typeof o!=='function'||o.__sv)return;var w=function(){var r=o.apply(this,arguments);try{if(gesture())fn.apply(null,arguments)}catch(e){}return r};w.__sv=1;window[name]=w;try{var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){if(bs[i].onclick===o)bs[i].onclick=w;}}catch(e){}}
   function init(){
-    wrap('switchTab',function(tab){if(T[tab]&&tab!==undefined)play(tab)});
+    /* ١٩ ديسمبر ٨:٣٧م — قرار المالك: مفيش ترحيب لأي قسم. الأصوات الباقية: الدخول (سوهاج الجديدة) + الشركات + الخدمات الذهبية بس. */
+    /* wrap('switchTab', ... ) اتشال بالكامل */
     wrap('coOpen',function(){play('companies')});
     wrap('instOpen',function(){play('installments')});
     wrap('wsOpen',function(){play('wholesale')});
