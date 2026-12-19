@@ -1017,9 +1017,9 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2105Z-live-unit-picker">
-<script src="aman-cards.js?v=6"></script>
-<script src="aman-chat.js?v=6"></script>
+<meta name="aman-build" content="20261219T2115Z-live-grabscroll">
+<script src="aman-cards.js?v=7"></script>
+<script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <script>
 /* تسجيل آخر خطأ JS عشان يبقى مقروء في لوج التطبيق (مش صندوق أسود) */
@@ -7780,5 +7780,76 @@ async function clientsImport(salesId, inp){
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){ try{ r.update(); }catch(e){} }).catch(function(){}); }
   if(window.caches && caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ try{ if(k.indexOf('sh-')===0) caches.delete(k); }catch(e){} }); }).catch(function(){}); }
 }catch(e){}})();</script>
+
+<script>
+/* ===== سحب بالماوس للتمرير (grab-to-scroll) — الماوس بس، اللمس زي ما هو ===== */
+(function(){
+  var SKIP='input,textarea,select,canvas,[contenteditable="true"]';
+  var down=false, pid=null, lx=0, ly=0, moved=0, scroller=null;
+  function skip(el){ try{ return !!(el&&el.closest&&el.closest(SKIP)); }catch(e){ return false; } }
+  function nearestScroll(el){
+    try{
+      var n=el;
+      while(n&&n!==document.body&&n!==document.documentElement){
+        var cs=getComputedStyle(n);
+        if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&n.scrollHeight-n.clientHeight>4) return n;
+        n=n.parentElement;
+      }
+    }catch(e){}
+    return null;
+  }
+  /* يوزّع الحركة على أقرب طبقة قابلة للتمرير، ولو خلصت يكمل على الصفحة.
+     scroll-behavior:smooth على الصفحة بيبلع الحركة أثناء السحب، فبنحرك فورًا (instant). */
+  function setTop(el,v){
+    try{ el.scrollTo({top:v,behavior:'instant'}); }
+    catch(_e){ try{ el.style.scrollBehavior='auto'; el.scrollTop=v; }catch(__e){} }
+  }
+  function doScroll(px){
+    var remain=px, n=scroller, guard=0;
+    while(n&&remain!==0&&guard++<12){
+      var before=n.scrollTop;
+      setTop(n,before+remain);
+      var applied=n.scrollTop-before;
+      remain-=applied;
+      if(remain===0) break;
+      var par=n.parentElement;
+      n=(par&&par!==document.body&&par!==document.documentElement)?nearestScroll(par):null;
+    }
+    if(remain!==0) setTop(document.scrollingElement,document.scrollingElement.scrollTop+remain);
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='mouse'||e.button!==0) return;
+    if(skip(e.target)) return;
+    down=true; pid=e.pointerId; lx=e.clientX; ly=e.clientY; moved=0; scroller=nearestScroll(e.target);
+  },true);
+  document.addEventListener('pointermove',function(e){
+    if(!down||e.pointerId!==pid) return;
+    var dy=e.clientY-ly, dx=e.clientX-lx;
+    ly=e.clientY; lx=e.clientX;
+    moved+=Math.abs(dy)+Math.abs(dx);
+    if(moved<4) return;
+    try{ document.body.classList.add('grabbing'); }catch(_e){}
+    doScroll(-dy);
+    if(moved>5&&e.cancelable) e.preventDefault();
+  },{passive:false,capture:true});
+  function end(){
+    if(!down) return;
+    var was=moved>5;
+    down=false; pid=null; scroller=null;
+    try{ document.body.classList.remove('grabbing'); }catch(_e){}
+    if(was){
+      var stop=function(ev){ ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click',stop,{capture:true,once:true});
+      setTimeout(function(){ document.removeEventListener('click',stop,{capture:true}); },450);
+    }
+  }
+  document.addEventListener('pointerup',end,true);
+  document.addEventListener('pointercancel',end,true);
+  document.addEventListener('dragstart',function(e){ if(moved>5) e.preventDefault(); },true);
+  var st=document.createElement('style');
+  st.textContent='body{cursor:grab}body.grabbing{cursor:grabbing}body.grabbing *{cursor:grabbing!important}body.grabbing{user-select:none;-webkit-user-select:none}';
+  document.head.appendChild(st);
+})();
+</script>
 </body>
 </html>
