@@ -54,7 +54,11 @@
           'ua:' + ua() + '  err:' + (window.__jsErr ? window.__jsErr.slice(0, 70) : '-') +
           '  kids:' + (document.body ? document.body.children.length : 0) + '  cards:' + cards +
           '  bg:' + (document.body ? getComputedStyle(document.body).backgroundColor : '-') + '\n' +
-          'at:' + (st.last ? st.last[0] + ',' + st.last[1] : '-') + '  el:' + (el ? (el.tagName + '#' + (el.id || '') + '.' + (el.className || '').toString().slice(0, 16)) : '-') +
+          'bY:' + (document.body ? Math.round(document.body.scrollTop) : 0) +
+          '  dY:' + Math.round(document.documentElement.scrollTop) +
+          '  sc:' + (document.scrollingElement ? document.scrollingElement.tagName : '-') +
+          '  ta:' + (el ? getComputedStyle(el).touchAction : '-') +
+          '  el:' + (el ? (el.tagName + '#' + (el.id || '') + '.' + (el.className || '').toString().slice(0, 14)) : '-') +
           '  ready:' + document.readyState;
       } catch (e) {}
     }

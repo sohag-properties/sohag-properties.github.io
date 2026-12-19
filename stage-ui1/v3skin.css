@@ -332,3 +332,15 @@ html[data-v3] img{user-select:none!important;-webkit-user-select:none!important;
 /* السكرول على documentElement/‏window نفسه، مش على body */
 html[data-v3],html[data-v3] body{height:auto!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior-y:none!important}
 html[data-v3] body{overflow-x:hidden!important}
+/* ١٤) توحيد السكرولر على المستند (documentElement) — body مالوش سكرول ولا ارتفاع ثابت */
+html[data-v3]{height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
+html[data-v3] body{height:auto!important;max-height:none!important;overflow:visible!important}
+/* ١٥) أي عنصر فيه سحب أفقي يسمح بالتمرير الرأسي (pan-y) */
+html[data-v3] .ticker-sticky,
+html[data-v3] #v3hero .hero-slider,
+html[data-v3] #v3hero .hero-dots,
+html[data-v3] #propertiesGrid,
+html[data-v3] .hb-grid,
+html[data-v3] #homeBlocks,
+html[data-v3] #v3sec .sec-dd-menu,
+html[data-v3] #propertiesSection{touch-action:pan-y!important}
