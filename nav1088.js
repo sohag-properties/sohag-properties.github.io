@@ -41,15 +41,15 @@
     }
     var st = document.getElementById('stageGate');
     if (gateShown()) return;                       /* على بوابة الكروت: مفيش ورا */
-    if (st) {                                      /* جوّه التطبيق: ارجع للرئيسية، ولو إحنا فيها → البوابة */
+    if (st) {                                      /* جوّه التطبيق: ارجع للرئيسية، ولو إحنا فيها → ديالوج الخروج */
       var ps = document.getElementById('propertiesSection');
       var atHome = ps && ps.getBoundingClientRect().height > 0 && window.scrollY < 40;
       if (!atHome) { home(); return; }
-      st.classList.remove('out');
-      st.style.setProperty('display', 'block', 'important');
-      st.style.setProperty('opacity', '1', 'important');
-      st.style.setProperty('pointer-events', 'auto', 'important');
-      try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(true); } catch (e) {}
+      /* ٧٩٥: الرجوع من الرئيسية كان بيفتح بوابة المدن (خطوة زيادة) — رجع لسلوك ٧٧٨: ديالوج الخروج */
+      try {
+        if (typeof window.showExitConfirmModal === 'function') { window.showExitConfirmModal(); return; }
+      } catch (e) {}
+      try { history.back(); } catch (e) {}
       return;
     }
     home();
