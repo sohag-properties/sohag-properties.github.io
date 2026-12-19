@@ -1,0 +1,135 @@
+/* 818 — بوابة المراجعة: حالة كل بند (إعلان/قسم/فيديو) ظاهرة جنب الكارت.
+   المصدر: جدول item_reviews (مين راجعه · امتى · الحالة).
+   الافتراضي: نقطة صغيرة على الكارت. مع ?review=1: شريط نصي كامل بالاسم والتاريخ. */
+(function () {
+  'use strict';
+  var URL_ = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var DATA = null, FULL = /[?&]review=1/.test(location.search);
+  var COL = { approved: '#22c55e', flagged: '#f59e0b', rejected: '#ef4444', pending: '#94a3b8' };
+  var AR = { approved: 'متراجع', flagged: 'فيه ملاحظة', rejected: 'مرفوض', pending: 'مش متراجع' };
+
+  function fetchReviews() {
+    return fetch(URL_ + '/rest/v1/item_reviews?select=key,status,reviewer,updated_at', {
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      if (!Array.isArray(rows)) return null;
+      var m = {};
+      rows.forEach(function (x) { m[x.key] = x; });
+      return m;
+    }).catch(function () { return null; });
+  }
+
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function shortDate(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    return d.getDate() + ' ' + MON[d.getMonth()];
+  }
+  /* 823: سطر نص مقروء على الموبايل — مفيش hover ومفيش نقطة صامتة.
+     «مش متراجع» / «متراجع · فلان · ١٨ ديسمبر» */
+  function badge(rec) {
+    var st = (rec && rec.status) || 'pending';
+    var d = document.createElement('span');
+    d.setAttribute('data-review-badge', '1');
+    var who = rec && rec.reviewer ? String(rec.reviewer).trim() : '';
+    if (who.length > 14) who = who.slice(0, 14) + '…';
+    var when = shortDate(rec && rec.updated_at);
+    var txt = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
+    d.style.cssText = 'display:block;margin-top:6px;padding:3px 8px;border-radius:9px;font:900 11.5px Cairo,sans-serif;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;' +
+      'background:rgba(15,23,42,.06);border:1px solid ' + (COL[st] || COL.pending) + ';color:' + (COL[st] || COL.pending);
+    d.textContent = txt;
+    return d;
+  }
+
+  function paint(b, rec) {
+    var st = (rec && rec.status) || 'pending';
+    var who = rec && rec.reviewer ? String(rec.reviewer).trim() : '';
+    if (who.length > 14) who = who.slice(0, 14) + '…';
+    var when = shortDate(rec && rec.updated_at);
+    /* 835: ممنوع نكتب نفس النص تاني — الكتابة بتطلق MutationObserver تاني = لوب لانهائي كان بيعلّق التاب */
+    var txt = (AR[st] || AR.pending) + (who ? ' · ' + who : '') + (when ? ' · ' + when : '');
+    if (b.textContent !== txt) b.textContent = txt;
+    var c = COL[st] || COL.pending;
+    if (b.style.borderColor !== c) b.style.borderColor = c;
+    if (b.style.color !== c) b.style.color = c;
+    if (b.getAttribute('data-st') !== st) b.setAttribute('data-st', st);
+  }
+
+  var applying = false;
+  function apply() {
+    if (!DATA || applying) return;
+    applying = true;
+    try { applyInner(); } finally { setTimeout(function () { applying = false; }, 300); }
+  }
+  function applyInner() {
+    /* كروت الإعلانات — بنحدّث الشارة الموجودة كمان، مش بنضيف واحدة جديدة */
+    [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
+      var id = c.getAttribute('data-pid');
+      var rec = DATA['ad:' + id];
+      var ex = c.querySelector('[data-review-badge]');
+      if (ex) { paint(ex, rec); return; }
+      var host = c.querySelector('.hb-bd') || c;
+      try { host.appendChild(badge(rec)); } catch (e) { }
+    });
+    /* بلاطات الأقسام */
+    [].slice.call(document.querySelectorAll('[data-sec],#sectionsGrid [data-k],nav [data-k]')).forEach(function (c) {
+      if (c.querySelector('[data-review-badge]')) return;
+      var k = c.getAttribute('data-sec') || c.getAttribute('data-k');
+      if (!k) return;
+      try { c.appendChild(badge(DATA['sec:' + k])); } catch (e) { }
+    });
+  }
+
+  /* 849: الشارة تظهر من أول رندر — نسخة محلية من آخر حالة معروفة، والتحديث من الشبكة بعدها */
+  try {
+    var cached = localStorage.getItem('sh_reviews_cache');
+    if (cached) {
+      var cm = JSON.parse(cached);
+      if (cm && typeof cm === 'object') { DATA = cm; setTimeout(apply, 60); setTimeout(apply, 400); }
+    }
+  } catch (e) { }
+
+  /* 853: لو قراءة الشبكة فشلت أو اتأخرت، بنعيد المحاولة لحد ما تنجح — الشارة مش تتعلق بنداء واحد */
+  function loadLoop(tries) {
+    fetchReviews().then(function (m) {
+      if (!m && tries < 8) { setTimeout(function () { loadLoop(tries + 1); }, 3000); return; }
+      if (!m) return;
+      DATA = m;
+      try { localStorage.setItem('sh_reviews_cache', JSON.stringify(m)); } catch (e) { }
+      apply();
+    });
+  }
+  loadLoop(0);
+
+  fetchReviews().then(function (m) {
+    if (!m) return;
+    DATA = m;
+    try { localStorage.setItem('sh_reviews_cache', JSON.stringify(m)); } catch (e) { }
+    apply();
+    try {
+      var mo = new MutationObserver(function () { apply(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 45000);
+    } catch (e) { }
+    setTimeout(apply, 3000);
+    setTimeout(apply, 7000);
+    /* 831: المراجعة بتتسجل في صفحة تانية — التطبيق لازم يشوفها من غير ريلود */
+    function refresh() {
+      fetchReviews().then(function (m2) { if (m2) { DATA = m2; apply(); } }).catch(function () { });
+    }
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    window.addEventListener('focus', refresh);
+  });
+
+  window.__reviewGate = {
+    data: function () { return DATA; },
+    pending: function () {
+      if (!DATA) return null;
+      return Object.keys(DATA).filter(function (k) { return DATA[k].status !== 'approved'; });
+    }
+  };
+})();

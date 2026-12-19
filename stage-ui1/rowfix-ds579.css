@@ -1,0 +1,5 @@
+/* 579: توحيد زرار الألوان (اللي جوه div.relative) مع التلاتة التانية، وأيقونة القمر 18px */
+html.icons-b #dsIconRow > div.relative{ border:0 !important; background:transparent !important; width:44px !important; min-width:44px !important; max-width:44px !important; height:44px !important; box-shadow:none !important; }
+html.icons-b #dsIconRow > div.relative > button{ width:44px !important; min-width:44px !important; max-width:44px !important; height:44px !important; border:1px solid rgba(234,179,8,.5) !important; background:rgb(21,42,69) !important; border-radius:12px !important; box-shadow:none !important; padding:0 !important; display:flex !important; align-items:center !important; justify-content:center !important; }
+html.icons-b #dsIconRow > div.relative > button i{ font-size:18px !important; }
+html.icons-b #dsIconRow #nightDayFabIcon{ font-size:18px !important; }
