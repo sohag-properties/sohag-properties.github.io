@@ -53,10 +53,17 @@ function render(){
   }).join('');
 }
 function load(){
+  if(!t()){document.getElementById('sum').textContent='⚠️ مفيش توكن — الصق توكن المراجعة فوق واضغط تحميل.';return;}
   rpc('review_list',{p_token:t()}).then(function(j){
     if(!Array.isArray(j)){document.getElementById('sum').textContent='التوكن غلط أو مش مفعّل';document.getElementById('list').innerHTML='';return;}
     ROWS=j;render();
-  }).catch(function(){document.getElementById('sum').textContent='تعذّر التحميل';});
+  }).catch(function(e){
+    var m=String((e&&e.message)||e||'');
+    var box=document.getElementById('sum');
+    if(/BAD_TOKEN|token/i.test(m)){box.textContent='⚠️ التوكن انتهى أو غير صالح — اطلب توكن مراجعة جديد.';}
+    else {box.textContent='⚠️ تعذّر التحميل: '+m.slice(0,120);}
+    document.getElementById('list').innerHTML='';
+  });
 }
 document.getElementById('load').onclick=load;
 document.getElementById('flt').onchange=render;
