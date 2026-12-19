@@ -85,5 +85,15 @@
       playCo(name,(window.CO_LIST&&window.CO_LIST[i]||{}).id);
     },0)});
   }
-  addEventListener('load',function(){setTimeout(init,3000)});
+  /* ١٩ ديسمبر ٨:١٩م: التجهيز بيبدأ فورًا بدل ما يستنى load + ٣ ثواني — قسم من غير صوته عيب.
+     init آمنة تتنده كذا مرة (كل wrap بيتخطى اللي اتلف خلاص)، فبنعيدها كل ٢٥٠ms لحد ما الأقسام تتلف. */
+  (function(){
+    var n=0;
+    var t=setInterval(function(){
+      n++;
+      try{init()}catch(e){}
+      var done=window.switchTab&&window.switchTab.__sv&&window.wsOpen&&window.wsOpen.__sv&&window.coOpen&&window.coOpen.__sv;
+      if(done||n>80)clearInterval(t);
+    },250);
+  })();
 })();
