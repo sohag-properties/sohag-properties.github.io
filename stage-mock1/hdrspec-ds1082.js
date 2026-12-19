@@ -7,7 +7,6 @@
   try { document.documentElement.classList.add('hdr-spec3'); } catch (e) { }
   var TILES = ['instTopBtn', 'tab-opportunity', 'coBtn'];
   function apply() {
-    if (window.innerWidth > 480) return;
     var t = document.getElementById('hdrTrio');
     if (!t) return;
     t.style.setProperty('display', 'grid', 'important');
