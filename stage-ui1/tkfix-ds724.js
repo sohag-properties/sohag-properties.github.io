@@ -11,8 +11,8 @@
     try {
       el.style.setProperty('font-size', '19px', 'important');
       el.style.setProperty('line-height', '1.4', 'important');
-      el.style.setProperty('-webkit-line-clamp', 'unset', 'important');
-      el.style.setProperty('overflow', 'visible', 'important');
+      el.style.setProperty('-webkit-line-clamp', '2', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
       var full = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!full) { busy = false; return; }
       var head = full.split('عرض جديد')[0].trim() || full;

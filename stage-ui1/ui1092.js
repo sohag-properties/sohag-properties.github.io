@@ -11,7 +11,7 @@
       'header .w-11.h-11{width:52px!important;height:52px!important;border-radius:16px!important}',
       'header .w-11.h-11 i,header .w-11.h-11 img{font-size:26px!important;width:40px!important;height:40px!important}',
       'header .flex.items-center.gap-2\\.5{flex-wrap:nowrap!important;align-items:center!important}',
-      'header .flex.items-center.gap-2\\.5 > div{flex:1 1 auto!important;min-width:0!important}',
+      'header .flex.items-center.gap-2\\.5 > div{flex:0 1 auto!important;min-width:0!important}',
       '@media(max-width:767px){#dsIconRow{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;width:auto!important}}',
       '@media(max-width:767px){#dsIconRow > *{width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;border-radius:12px!important}}',
       '@media(max-width:767px){#dsIconRow > * i{font-size:14px!important}}',
