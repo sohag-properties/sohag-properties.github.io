@@ -367,3 +367,11 @@ html[data-v3] #v3fabs{bottom:calc(80px + env(safe-area-inset-bottom,0px))!import
 html[data-v3] #v3pop{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #sc-fab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+
+/* ١٢) ١٠:٣٢م — عرض الشريط السفلي: ١٠٠vw مع الاسكرول بار كان بيزحّه ١٥px لبره (قص أول ليبل).
+   الحل: left/right = 0 وwidth:auto. وپيل الزوار فوق زرار الشات مش فوقه. */
+html[data-v3] #dsBottomNav,html[data-v3] #bottomBar{
+  left:0!important;right:0!important;width:auto!important;max-width:none!important;
+  padding-left:4px!important;padding-right:4px!important;
+}
+html[data-v3] #pvTotal{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
