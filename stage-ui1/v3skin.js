@@ -142,6 +142,7 @@
     document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
     document.getElementById('v3Login').onclick = function(){ accountsSheet('login'); };
     document.getElementById('v3Reg').onclick = function(){ accountsSheet('reg'); };
+    try{ var __tr=document.querySelector('#v3hdr .trio-row'); if(__tr){ __tr.style.setProperty('grid-template-columns','1fr 1fr 1.45fr','important'); __tr.style.setProperty('display','grid','important'); } }catch(e){}
     var __co=document.getElementById('v3Co'); if(__co) __co.onclick=function(){ try{ if(typeof window.coOpen==='function') window.coOpen(); }catch(e){} };
     var __op=document.getElementById('v3Opp'); if(__op) __op.onclick=function(){ try{ if(typeof window.switchTab==='function') window.switchTab('opportunity'); }catch(e){} };
     var __in=document.getElementById('v3Inst'); if(__in) __in.onclick=function(){ try{ if(typeof window.instOpen==='function') window.instOpen(); }catch(e){} };
