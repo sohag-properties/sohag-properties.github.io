@@ -429,7 +429,7 @@ html[data-v3] #dsBottomNav,html[data-v3] #bottomBar{overflow:visible!important}
 html[data-v3] #dsBottomNav button,html[data-v3] #bottomBar button{overflow:visible!important}
 html[data-v3] #dsBottomNav button > span,html[data-v3] #bottomBar button > span,
 html[data-v3] #dsBottomNav button > div:last-child,html[data-v3] #bottomBar button > div:last-child{
-  font-size:9.5px!important;line-height:1.3!important;left:2px!important;right:2px!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.25!important;left:2px!important;right:2px!important;
   overflow:visible!important;white-space:nowrap!important;
 }
 html[data-v3] #pvWrap{text-align:center!important;margin:6px 0 2px!important}
