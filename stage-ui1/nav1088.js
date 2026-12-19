@@ -4,7 +4,15 @@
   if (window.__nav1088) return; window.__nav1088 = 1;
 
   function home() {
-    try { if (typeof switchTab === 'function') switchTab('properties'); } catch (e) {}
+    /* ١٠٨٨ب: «الرئيسية» = قسم العروض ظاهر وباقي الأقسام مخفية — من غير switchTab
+       لأن 'properties' مش تاب حقيقي وكان بيرسم قسم فاضي اسمه properties */
+    try {
+      var ps = document.getElementById('propertiesSection');
+      if (ps) { ps.classList.remove('hidden'); ps.style.removeProperty('display'); }
+      ['newsSection', 'citymapSection', 'landmarksSection', 'pendingSection', 'calculatorSection', 'clientsSection', 'videosSection', 'filterSection']
+        .forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.add('hidden'); });
+      var pv = document.getElementById('propertiesView'); if (pv) pv.classList.remove('hidden');
+    } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function gateShown() {
