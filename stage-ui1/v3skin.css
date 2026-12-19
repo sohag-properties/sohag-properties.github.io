@@ -244,3 +244,16 @@ html[data-v3][data-mode="light"] .sgGo.off{background:#F1EFE8!important;color:#8
 html[data-v3][data-mode="light"] #sgSoon .box{background:#FFFFFF!important}
 html[data-v3][data-mode="light"] #sgSoon p{color:#475569!important}
 html[data-v3][data-mode="light"] nav,html[data-v3][data-mode="light"] #flexibleMenuDrawer{background:#FFFFFF!important}
+
+/* الوضع النهاري: نص شريط الأخبار وقائمة الأقسام لازم ياخدوا ألوان الوضع النهاري (كان النص أبيض على أبيض) */
+html[data-v3][data-mode="light"] #liveNewsTickerText{color:#0F172A!important}
+html[data-v3][data-mode="light"] .ticker-sticky #newsBadgeBig{color:#0B1626!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger{background:#FFFFFF!important;border-color:rgba(15,23,42,.12)!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger *{color:#0F172A!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger .glass-ic{background:rgba(184,134,45,.12)!important;border-color:rgba(184,134,45,.30)!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger .glass-ic svg{color:#8A6A1F!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-menu{background:#FFFFFF!important;border-color:rgba(15,23,42,.12)!important;box-shadow:0 18px 40px rgba(15,23,42,.18)!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item{background:#F8FAFC!important;border-color:rgba(15,23,42,.10)!important;color:#0F172A!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item svg{color:#8A6A1F!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item.active{background:rgba(184,134,45,.14)!important;border-color:#B8862D!important;color:#6B4E12!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item.active svg{color:#6B4E12!important}
