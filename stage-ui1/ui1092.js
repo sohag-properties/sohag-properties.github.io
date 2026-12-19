@@ -30,7 +30,25 @@
     });
   }
 
-  function run() { css(); name(); }
+  function row() {
+    var r = document.getElementById('dsIconRow');
+    if (!r) return;
+    r.style.setProperty('display', 'grid', 'important');
+    r.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
+    r.style.setProperty('gap', '6px', 'important');
+    r.style.setProperty('width', '100%', 'important');
+    [].slice.call(r.children).forEach(function (c) {
+      c.style.setProperty('width', '100%', 'important');
+      c.style.setProperty('min-width', '0', 'important');
+      c.style.setProperty('max-width', 'none', 'important');
+      c.style.setProperty('height', '36px', 'important');
+      c.style.setProperty('min-height', '36px', 'important');
+      c.style.setProperty('max-height', '36px', 'important');
+      c.style.setProperty('padding', '0', 'important');
+    });
+  }
+
+  function run() { css(); name(); row(); }
   var n = 0, t = setInterval(function () { run(); if (++n > 60) clearInterval(t); }, 400);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('load', run);
