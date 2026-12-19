@@ -82,7 +82,34 @@
     } catch (e) {}
   }
 
+  /* ١٠٩٠ك: سكربتات الأقسام بتلفّ fetch بعدنا — بنعيد تركيب الغلاف بتاعنا فوقهم */
+  function install() {
+    var cur = window.fetch;
+    if (!cur || cur.__ph1090) return;
+    var base = cur;
+    var w = function (input, init) {
+      var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+      var p = base.apply(this, arguments);
+      if (tok()) return p;
+      if (url.indexOf('/rest/v1/public_kv') < 0 || url.indexOf('abuelhamd_properties') < 0) return p;
+      return p.then(function (r) {
+        if (!r || !r.ok) return r;
+        return r.clone().json().then(function (rows) {
+          var out = (Array.isArray(rows) ? rows : []).map(function (row) {
+            if (!row || !row.value) return row;
+            var o = {}; for (var k in row) o[k] = row[k];
+            try { o.value = stripObj(row.value); } catch (e) {}
+            return o;
+          });
+          return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
+        }).catch(function () { return r; });
+      });
+    };
+    w.__ph1090 = 1;
+    window.fetch = w;
+  }
   css(); flag();
-  var n = 0, t = setInterval(function () { flag(); sweep(); if (++n > 400) clearInterval(t); }, 700);
+  install();
+  var n = 0, t = setInterval(function () { flag(); install(); sweep(); if (++n > 400) clearInterval(t); }, 700);
   window.addEventListener('load', sweep);
 })();

@@ -1,6 +1,11 @@
 {
  "stage_build": "1095",
  "live_build": "751",
- "changed_count": 0,
- "files": []
+ "changed_count": 4,
+ "files": [
+  "stage-ui1/index.html",
+  "stage-ui1/premium-stage.js",
+  "stage-ui1/premium.js",
+  "stage-ui1/pricehide1090.js"
+ ]
 }
