@@ -1022,7 +1022,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2310Z-live-pick-click">
+<meta name="aman-build" content="20261219T2325Z-live-updprompt">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -6474,6 +6474,54 @@ try{
   pollSchedule();
 }catch(e){}
 if(document.readyState!=='loading') setTimeout(splashMount,60); else document.addEventListener('DOMContentLoaded',()=>setTimeout(splashMount,60));
+setTimeout(function(){ try{ updCheck(); }catch(e){} }, 2500);
+
+/* ===== تحديث التطبيق: يسأل لوحده أول ما يفتح ===== */
+function appVc(){
+  try{ var m=String(location.search||'').match(/[?&]vc=(\d+)/); if(m) return Number(m[1]); }catch(e){}
+  try{ var m2=String(navigator.userAgent||'').match(/aman\/(\d+)/i); if(m2) return Number(m2[1]); }catch(e){}
+  return 0;
+}
+function updClean(t){ return String(t==null?'':t).replace(/[<>]/g,'').slice(0,200); }
+async function updCheck(){
+  var isApp=false; try{ isApp = !!(window.AndroidAman && window.AndroidAman.getToken); }catch(e){}
+  if(!isApp) return;
+  var v=null;
+  try{ var r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(r.ok) v=await r.json(); }catch(e){}
+  if(!v||!Number(v.versionCode)) return;
+  var installed=appVc(), seen=0;
+  try{ seen=Number(localStorage.getItem('aman_app_vc')||0)||0; }catch(e){}
+  if(!installed){
+    if(seen) installed=seen;
+    else { installed=Number(v.versionCode); try{ localStorage.setItem('aman_app_vc',String(v.versionCode)); }catch(e){} }
+  }
+  if(Number(v.versionCode)>installed) updShow(v);
+}
+function updShow(v){
+  try{ if(sessionStorage.getItem('aman_upd_shown')==='1') return; sessionStorage.setItem('aman_upd_shown','1'); }catch(e){}
+  var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._-]/g,'');
+  var ver=updClean(v.versionName), notes=updClean(v.notes);
+  var tries=0;
+  /* نستنى شاشة البداية تختفي — الـsplash فوق أي مودال (z-index أعلى) */
+  (function waitSplash(){
+    var sp=document.getElementById('splash');
+    if(sp && String(sp.className).indexOf('out')<0 && tries++<40){ setTimeout(waitSplash,500); return; }
+    setTimeout(function(){
+      try{
+        amModal('<h3>في تحديث جديد للتطبيق</h3>'
+          +'<p class="muted">نسخة '+ver+' نزلت'+(notes?' — '+notes:'')+'. حدّث عشان كل حاجة تشتغل صح.</p>'
+          +'<div class="row" style="margin-top:12px"><button onclick="updGo(\''+apk+'\')">حدّث دلوقتي</button><button class="alt" onclick="amClose()">بعدين</button></div>');
+      }catch(e){}
+    },900);
+  })();
+}
+function updGo(apk){
+  var url='https://sohag-properties.github.io/aman/'+(apk||'aman-app.apk');
+  try{ if(window.AndroidAman&&AndroidAman.logJs) AndroidAman.logJs('UPDATE '+url); }catch(e){}
+  try{ window.open(url,'_blank'); }catch(e){}
+  setTimeout(function(){ try{ location.href=url; }catch(e){} },500);
+  amClose();
+}
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
