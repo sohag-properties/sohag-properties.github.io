@@ -1,9 +1,8 @@
 {
  "stage_build": "1095",
  "live_build": "751",
- "changed_count": 2,
+ "changed_count": 1,
  "files": [
-  "stage-ui1/build.txt",
   "stage-ui1/index.html"
  ]
 }
