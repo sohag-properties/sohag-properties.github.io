@@ -733,6 +733,7 @@ function markInstPaid(contractId, idx) {
   .staff-top b { flex: 1; color: var(--text); }
   .staff-top em { font-style: normal; color: var(--gold-hi); font-weight: 800; }
 
+  .fin-check { font-size: 11px; color: #34D399; margin: 2px 0 8px; }
 </style>
 </head>
 <body>
@@ -872,11 +873,12 @@ function finRound(n){ return Math.round(Number(n)||0); }
 function finSchedule(c){
   const step = c.freq === 'monthly' ? 1 : (c.freq === 'quarterly' ? 3 : 6);
   const financed = Math.max(0, Number(c.unitPrice||0) - Number(c.down||0));
-  const per = c.count ? financed / c.count : 0;
+  const n = Number(c.count||0);
+  const per = n ? Math.floor(financed / n) : 0;
   const rows = [];
-  for (let i = 1; i <= Number(c.count||0); i++) {
+  for (let i = 1; i <= n; i++) {
     const due = finAddMonths(c.start, i * step);
-    rows.push({ no: i, due: finISO(due), amount: finRound(per) });
+    rows.push({ no: i, due: finISO(due), amount: i === n ? financed - per * (n - 1) : per });
   }
   return rows;
 }
@@ -892,21 +894,24 @@ function defaultFinance(){
     { id:'fc3', code:'D-301', client:'أ. سامي فتحي', unitPrice:5460000, down:819000, count:32, freq:'quarterly', start:'2026-01-10', salesId:'u_s1', brokerPct:0, paid:3 },
     { id:'fc4', code:'M-05', client:'شركة النور للتجارة', unitPrice:4420000, down:884000, count:24, freq:'quarterly', start:'2026-08-20', salesId:'u_s2', brokerPct:0.5, paid:1 },
     { id:'fc5', code:'O-11', client:'مكتب الأمل للمحاماة', unitPrice:2992000, down:448800, count:72, freq:'monthly', start:'2025-11-05', salesId:'u_s1', brokerPct:0, paid:12 },
-    { id:'fc6', code:'C-207', client:'أ. إيمان صابر', unitPrice:2870000, down:430500, count:48, freq:'monthly', start:'2026-10-01', salesId:'u_s2', brokerPct:0, paid:2 }
+    { id:'fc6', code:'C-207', client:'أ. إيمان صابر', unitPrice:2870000, down:430500, count:48, freq:'monthly', start:'2026-10-01', salesId:'u_s2', brokerPct:0, paid:2 },
+    { id:'fc7', code:'C-212', client:'أ. مصطفى جابر', unitPrice:3100000, down:465000, count:32, freq:'quarterly', start:'2026-09-28', salesId:'u_s1', brokerPct:0, paid:0 }
   ];
+  const paidOn = {};
+  paidOn['fc2#7'] = today;
+  paidOn['fc6#3'] = yest;
+  paidOn['fc4#2'] = mk(0, 2);
+  paidOn['fc3#4'] = mk(-1, 18);
+  paidOn['fc5#13'] = mk(-1, 9);
   const payments = [];
   contracts.forEach(c => {
     payments.push({ id:'fp_'+c.id+'_0', contractId:c.id, no:0, date:c.start, amount:c.down, type:'مقدم' });
-    finSchedule(c).slice(0, c.paid).forEach(r => {
-      payments.push({ id:'fp_'+c.id+'_'+r.no, contractId:c.id, no:r.no, date:r.due, amount:r.amount, type:'قسط' });
+    finSchedule(c).forEach((r, idx) => {
+      const forced = paidOn[c.id + '#' + r.no];
+      if (idx >= (c.paid || 0) && !forced) return;
+      payments.push({ id:'fp_'+c.id+'_'+r.no, contractId:c.id, no:r.no, date: forced || r.due, amount:r.amount, type:'قسط' });
     });
   });
-  payments.push({ id:'fp_x1', contractId:'fc2', no:0, date:today, amount:24500, type:'حجز وحدة' });
-  payments.push({ id:'fp_x2', contractId:'fc6', no:0, date:today, amount:59800, type:'قسط' });
-  payments.push({ id:'fp_x3', contractId:'fc1', no:0, date:yest, amount:402953, type:'قسط' });
-  payments.push({ id:'fp_x4', contractId:'fc4', no:0, date:mk(0,2), amount:350000, type:'قسط' });
-  payments.push({ id:'fp_x5', contractId:'fc3', no:0, date:mk(-1,18), amount:615000, type:'قسط' });
-  payments.push({ id:'fp_x6', contractId:'fc5', no:0, date:mk(-1,9), amount:210000, type:'قسط' });
   const expenses = [
     { id:'fe1', date:today, type:'تشغيل', desc:'مصاريف موقع ومعاينات', amount:6500 },
     { id:'fe2', date:yest, type:'تسويق', desc:'حملة إعلانات ممولة', amount:9000 },
@@ -921,7 +926,7 @@ function defaultFinance(){
     { id:'fs3', userId:'u_s1', name:'كريم حسن', base:9000, allow:1500, deduct:0, advance:1000 },
     { id:'fs4', userId:'u_s2', name:'سارة محمد', base:9000, allow:1500, deduct:250, advance:0 }
   ];
-  return { contracts, payments, expenses, salaries, salesPct:0.5, brokerPct:0.25, entries: [] };
+  return { v: 2, contracts, payments, expenses, salaries, salesPct:0.5, brokerPct:0.25, entries: [] };
 }
 
 function finMetrics(){
@@ -930,15 +935,17 @@ function finMetrics(){
   const thisM = finMonthKey(today);
   const lastM = finMonthKey(finISO(finAddMonths(new Date(), -1)));
   const paidMap = {};
-  f.payments.forEach(p => { paidMap[p.contractId + '#' + p.no] = true; });
-  let contractValue = 0, collected = 0, dueThisMonth = 0, overdue = 0, upcoming = 0;
+  f.payments.forEach(p => { if (p.no > 0) paidMap[p.contractId + '#' + p.no] = true; });
+  let contractValue = 0, installmentsTotal = 0, paidInstallments = 0, downTotal = 0;
+  let dueThisMonth = 0, overdue = 0, upcoming = 0;
   const aging = { d30:0, d60:0, d90:0, over:0 };
-  const overdueRows = [];
-  const monthRows = [];
+  const overdueRows = [], monthRows = [];
   f.contracts.forEach(c => {
     contractValue += Number(c.unitPrice || 0);
+    downTotal += Number(c.down || 0);
     finSchedule(c).forEach(r => {
-      if (paidMap[c.id + '#' + r.no]) return;
+      installmentsTotal += r.amount;
+      if (paidMap[c.id + '#' + r.no]) { paidInstallments += r.amount; return; }
       const days = Math.floor((new Date(today) - new Date(r.due)) / 86400000);
       if (days > 0) {
         overdue += r.amount;
@@ -952,18 +959,20 @@ function finMetrics(){
       }
     });
   });
-  collected = f.payments.reduce((s,p) => s + Number(p.amount||0), 0);
-  const sumBy = (arr, fn) => arr.filter(fn).reduce((s,p) => s + Number(p.amount||0), 0);
-  const todayIncome = sumBy(f.payments, p => p.date === today);
-  const yestIncome = sumBy(f.payments, p => p.date === finISO(new Date(Date.now() - 86400000)));
-  const monthIncome = sumBy(f.payments, p => finMonthKey(p.date) === thisM);
-  const lastMonthIncome = sumBy(f.payments, p => finMonthKey(p.date) === lastM);
+  const collected = f.payments.reduce((s,p) => s + Number(p.amount||0), 0);
+  const unpaidInstallments = installmentsTotal - paidInstallments;
+  const remaining = contractValue - collected;
+  const sumBy = (fn) => f.payments.filter(fn).reduce((s,p) => s + Number(p.amount||0), 0);
+  const todayIncome = sumBy(p => p.date === today);
+  const yestIncome = sumBy(p => p.date === finISO(new Date(Date.now() - 86400000)));
+  const monthIncome = sumBy(p => finMonthKey(p.date) === thisM);
+  const lastMonthIncome = sumBy(p => finMonthKey(p.date) === lastM);
   const expToday = f.expenses.filter(e => e.date === today).reduce((s,e) => s + Number(e.amount||0), 0);
   const expMonth = f.expenses.filter(e => finMonthKey(e.date) === thisM).reduce((s,e) => s + Number(e.amount||0), 0);
   const salariesTotal = f.salaries.reduce((s,x) => s + Number(x.base||0) + Number(x.allow||0) - Number(x.deduct||0) - Number(x.advance||0), 0);
-  const remaining = Math.max(0, contractValue - collected);
   return {
-    contractValue, collected, remaining, dueThisMonth, overdue, upcoming, aging, overdueRows, monthRows,
+    contractValue, installmentsTotal, paidInstallments, unpaidInstallments, downTotal,
+    collected, remaining, dueThisMonth, overdue, upcoming, aging, overdueRows, monthRows,
     todayIncome, yestIncome, monthIncome, lastMonthIncome,
     monthChange: lastMonthIncome ? ((monthIncome - lastMonthIncome) / lastMonthIncome) * 100 : 0,
     expToday, expMonth, netMonth: monthIncome - expMonth,
@@ -1005,18 +1014,18 @@ function finKpiList(){
   const chg = m.monthChange;
   const arrow = chg >= 0 ? '▲' : '▼';
   return [
-    { k:'collected', lbl:'إجمالي المحصل', val:finK(m.collected), sub:'من ' + finK(m.contractValue) },
-    { k:'remaining', lbl:'المتبقي', val:finK(m.remaining), sub:'نسبة التحصيل ' + m.collectionRate.toFixed(1) + '%' },
-    { k:'installments', lbl:'قيمة الأقساط', val:finK(m.dueThisMonth + m.overdue + m.upcoming), sub:'مستحق الشهر ' + finK(m.dueThisMonth) + ' · متأخر ' + finK(m.overdue) + ' · جاي ' + finK(m.upcoming) },
-    { k:'balance', lbl:'الرصيد القائم', val:finK(m.remaining), sub:'على ' + m.activeContracts + ' عميل' },
+    { k:'collected', lbl:'إجمالي المحصل', val:finK(m.collected), sub:'من تعاقدات ' + finK(m.contractValue) },
+    { k:'remaining', lbl:'المتبقي على العملاء', val:finK(m.remaining), sub:'التعاقدات ' + finK(m.contractValue) + ' − المحصل ' + finK(m.collected) },
+    { k:'installments', lbl:'قيمة الأقساط', val:finK(m.installmentsTotal), sub:'مدفوع ' + finK(m.paidInstallments) + ' · غير مسدد ' + finK(m.unpaidInstallments) },
+    { k:'balance', lbl:'الرصيد القائم', val:finK(m.unpaidInstallments), sub:'أقساط غير مسددة = المتبقي' },
     { k:'today', lbl:'دخل اليوم', val:finK(m.todayIncome), sub:'امبارح ' + finK(m.yestIncome) },
     { k:'month', lbl:'دخل الشهر', val:finK(m.monthIncome), sub:'الشهر اللي فات ' + finK(m.lastMonthIncome) + ' ' + arrow + ' ' + Math.abs(chg).toFixed(1) + '%' },
     { k:'expenses', lbl:'المصروفات', val:finK(m.expMonth), sub:'يومي ' + finK(m.expToday) + ' · شهري ' + finK(m.expMonth) },
-    { k:'net', lbl:'الصافي', val:finK(m.netMonth), sub:'دخل الشهر − المصروفات' },
+    { k:'net', lbl:'الصافي', val:finK(m.netMonth), sub:'دخل ' + finK(m.monthIncome) + ' − مصروفات ' + finK(m.expMonth) },
     { k:'salaries', lbl:'المرتبات', val:finK(m.salariesTotal), sub:(state.finance.salaries || []).length + ' موظف' },
-    { k:'rate', lbl:'نسبة التحصيل', val:m.collectionRate.toFixed(1) + '%', sub:'محصل ' + finK(m.collected) },
+    { k:'rate', lbl:'نسبة التحصيل', val:m.collectionRate.toFixed(1) + '%', sub:'محصل ' + finK(m.collected) + ' من ' + finK(m.contractValue) },
     { k:'contracts', lbl:'العقود السارية', val:String(m.activeContracts), sub:'متوسط الوحدة ' + finK(m.avgUnitPrice) },
-    { k:'avg', lbl:'متوسط سعر الوحدة', val:finK(m.avgUnitPrice), sub:'إجمالي ' + finK(m.contractValue) },
+    { k:'avg', lbl:'متوسط سعر الوحدة', val:finK(m.avgUnitPrice), sub:'إجمالي ' + finK(m.contractValue) + ' ÷ ' + m.activeContracts + ' عقد' },
     { k:'aging', lbl:'أعمار المتأخرات', val:finK(m.overdue), sub:'30: ' + finK(m.aging.d30) + ' · 60: ' + finK(m.aging.d60) + ' · 90: ' + finK(m.aging.d90) + ' · أكثر: ' + finK(m.aging.over) }
   ];
 }
@@ -1118,11 +1127,20 @@ function openKpi(key){
   const money = v => fmt(v);
   const table = (head, rows) => `<div class="table-wrap"><table class="calc-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   let body = '';
-  if (key === 'collected' || key === 'today' || key === 'month' || key === 'remaining' || key === 'balance') {
-    const rows = f.payments.filter(p => key === 'collected' ? true : (key === 'today' ? p.date === finToday() : key === 'month' ? finMonthKey(p.date) === finMonthKey(finToday()) : true))
+  if (key === 'collected' || key === 'today' || key === 'month') {
+    const rows = f.payments.filter(p => key === 'collected' ? true : (key === 'today' ? p.date === finToday() : finMonthKey(p.date) === finMonthKey(finToday())))
       .slice().reverse().slice(0, 40)
       .map(p => { const c = f.contracts.find(x => x.id === p.contractId) || {}; return `<tr><td>${p.date}</td><td>${c.code || '-'}</td><td>${p.type}</td><td>${money(p.amount)}</td></tr>`; });
-    body = table(['التاريخ','الوحدة','النوع','المبلغ'], rows) + `<div class="fin-note">إجمالي المحصل: <b>${money(m.collected)}</b> · المتبقي: <b>${money(m.remaining)}</b></div>`;
+    body = table(['التاريخ','الوحدة','النوع','المبلغ'], rows) + `<div class="fin-note">إجمالي المحصل: <b>${money(m.collected)}</b> = مقدمات <b>${money(m.downTotal)}</b> + أقساط مدفوعة <b>${money(m.paidInstallments)}</b></div>`;
+  } else if (key === 'balance') {
+    const rows = m.overdueRows.concat(m.monthRows).map(r => `<tr><td>${r.code}</td><td>${r.client}</td><td>${r.due}</td><td>${money(r.amount)}</td></tr>`);
+    body = `<div class="fin-note">أقساط غير مسددة: <b>${money(m.unpaidInstallments)}</b> = إجمالي الأقساط <b>${money(m.installmentsTotal)}</b> − المدفوع <b>${money(m.paidInstallments)}</b> · ويساوي المتبقي على العملاء <b>${money(m.remaining)}</b></div>` + table(['الوحدة','العميل','الاستحقاق','المبلغ'], rows);
+  } else if (key === 'remaining') {
+    const rows = f.contracts.map(c => {
+      const paid = f.payments.filter(p => p.contractId === c.id).reduce((s,p) => s + Number(p.amount||0), 0);
+      return `<tr><td>${c.code}</td><td>${c.client}</td><td>${money(c.unitPrice)}</td><td>${money(paid)}</td><td>${money(c.unitPrice - paid)}</td></tr>`;
+    });
+    body = `<div class="fin-note">المتبقي على العملاء: <b>${money(m.remaining)}</b> = التعاقدات <b>${money(m.contractValue)}</b> − المحصل <b>${money(m.collected)}</b></div>` + table(['الوحدة','العميل','قيمة العقد','المدفوع','المتبقي'], rows);
   } else if (key === 'installments' || key === 'rate') {
     const rows = m.monthRows.map(r => `<tr><td>${r.code}</td><td>${r.client}</td><td>${r.due}</td><td>${money(r.amount)}</td></tr>`);
     body = `<div class="fin-note">مستحق الشهر: <b>${money(m.dueThisMonth)}</b> · متأخر: <b>${money(m.overdue)}</b> · جاي: <b>${money(m.upcoming)}</b></div>` + table(['الوحدة','العميل','الاستحقاق','المبلغ'], rows);
@@ -1223,21 +1241,33 @@ function calcRun(id){
       sum += v;
     }
     amount = Math.round(sum);
-    label = 'حاسبة أقساط: ' + count + ' قسط';
+    const freqLabel = freq === 'monthly' ? 'شهري' : (freq === 'quarterly' ? 'ربع سنوي' : 'نصف سنوي');
+    label = 'إجمالي الأقساط — ' + count + ' قسط ' + freqLabel;
     rows = list.map(r => `<tr><td>${r.no}</td><td>${r.due}</td><td>${fmt(r.amount)}</td></tr>`).join('');
-    detail = `<div class="fin-note">المقدم: <b>${fmt(down)}</b> · الممول: <b>${fmt(financed)}</b> · عدد الأقساط: <b>${count}</b> · إجمالي الأقساط: <b>${fmt(amount)}</b></div>
+    detail = `<div class="fin-note">
+      إجمالي المبلغ: <b>${fmt(total)}</b><br>
+      المقدم: <b>${fmt(down)}</b><br>
+      المتبقي بعد المقدم (الممول): <b>${fmt(financed)}</b><br>
+      عدد الأقساط: <b>${count}</b> (${freqLabel}) · قيمة القسط الأول: <b>${fmt(list[0] ? list[0].amount : 0)}</b><br>
+      إجمالي الأقساط: <b>${fmt(sum)}</b><br>
+      الزيادة السنوية: <b>${fmt(sum - financed)}</b><br>
+      الإجمالي الكلي (مقدم + أقساط): <b>${fmt(down + sum)}</b>
+      </div>
+      <div class="fin-check">✓ مقدم + أقساط = ${fmt(down + sum)} = الإجمالي + الزيادة</div>
       <div class="calc-scroll"><table class="calc-table"><thead><tr><th>#</th><th>الاستحقاق</th><th>القيمة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   } else if (id === 'remaining') {
     const total = finNum('cr_total'), paid = finNum('cr_paid');
     const rem = Math.max(0, total - paid);
     const pct = total ? (paid / total) * 100 : 0;
     amount = rem; label = 'حاسبة المتبقي';
-    detail = `<div class="fin-note">إجمالي العقد: <b>${fmt(total)}</b> · المدفوع: <b>${fmt(paid)}</b> · نسبة السداد: <b>${pct.toFixed(1)}%</b></div>`;
+    detail = `<div class="fin-note">إجمالي العقد: <b>${fmt(total)}</b> · المدفوع: <b>${fmt(paid)}</b> · نسبة السداد: <b>${pct.toFixed(1)}%</b></div>
+      <div class="fin-check">✓ المدفوع + المتبقي = ${fmt(paid + rem)} = إجمالي العقد</div>`;
   } else if (id === 'commission') {
     const amt = finNum('cc_amount'), sp = finNum('cc_sales'), bp = finNum('cc_broker');
     const sales = amt * sp / 100, broker = amt * bp / 100;
     amount = sales + broker; label = 'حاسبة عمولة';
-    detail = `<div class="fin-note">عمولة السيلز: <b>${fmt(sales)}</b> · عمولة البروكر: <b>${fmt(broker)}</b> · صافي الشركة: <b>${fmt(amt - sales - broker)}</b></div>`;
+    detail = `<div class="fin-note">الأساس (${finVal('cc_base') === 'down' ? 'من المقدم' : 'من المحصل'}): <b>${fmt(amt)}</b><br>عمولة السيلز (${sp}%): <b>${fmt(sales)}</b> · عمولة البروكر (${bp}%): <b>${fmt(broker)}</b> · صافي الشركة: <b>${fmt(amt - sales - broker)}</b></div>
+      <div class="fin-check">✓ سيلز + بروكر + صافي الشركة = ${fmt(amt)} = الأساس</div>`;
   } else if (id === 'salary') {
     const base = finNum('cs_base'), allow = finNum('cs_allow'), ded = finNum('cs_deduct'), adv = finNum('cs_adv');
     amount = base + allow - ded - adv; label = 'حاسبة مرتب';
@@ -1270,7 +1300,6 @@ function calcSave(id){
   state.finance.entries.push({ id:'ce' + Date.now(), date:finToday(), kind:'حاسبة', label:last.label, amount:last.amount, by:currentUser.name, status:'pending' });
   save(); closeModal(); renderMain(); toast('اتحفظت كقيد بانتظار الاعتماد');
 }
-
 
 /* ================= Staff section (chairman view) ================= */
 const STAFF_SEED = {
@@ -1513,7 +1542,7 @@ let audioChunks = [];
 function loadState() {
   try {
     const r = localStorage.getItem(STORAGE_KEY);
-    if (r) { const st = JSON.parse(r); if (!st.finance) st.finance = defaultFinance(); return st; }
+    if (r) { const st = JSON.parse(r); if (!st.finance || st.finance.v !== 2) st.finance = defaultFinance(); return st; }
   } catch(e){}
   return defaultState();
 }
