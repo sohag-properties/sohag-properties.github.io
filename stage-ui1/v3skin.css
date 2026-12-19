@@ -154,3 +154,13 @@ html[data-v3] #propertiesGrid > article::after,html[data-v3] .hb-grid .hb-card::
 #v3Soon .v3SoonT{font-size:17px;font-weight:900;color:var(--accent)}
 #v3Soon .v3SoonS{font-size:12.5px;font-weight:700;color:#CBD5E1;line-height:1.9;margin:6px 0 14px}
 #v3Soon .v3SoonB{width:100%;border:1px solid var(--accent-glow);border-radius:13px;padding:9px;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#0B1626;font-family:'Cairo',sans-serif}
+
+/* ==== إصلاحات مراجعة ٧:٠٦م ==== */
+/* ١) عناوين الأقسام لازم تاخد لون النص بتاع الثيم */
+html[data-v3] h2.text-base,html[data-v3] h3.text-sm,html[data-v3] h3.text-base,html[data-v3] .sec-head,html[data-v3] #secTitle{color:var(--text-main)!important}
+html[data-v3] .sec-sub,html[data-v3] .sec-count{color:var(--text-muted)!important}
+/* ٢) سطر السعر: مسافة حقيقية بين «السعر المطلوب» والرقم + عزل الاتجاه */
+html[data-v3] .hb-card .hb-pr{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;direction:rtl!important;flex-wrap:nowrap!important}
+html[data-v3] .hb-card .hb-pr span:first-child{white-space:nowrap!important;flex:0 0 auto!important}
+html[data-v3] .hb-card .hb-pr span:last-child{padding-inline-start:12px!important;margin-inline-start:0!important;white-space:nowrap!important;unicode-bidi:isolate!important;direction:rtl!important;flex:0 1 auto!important;text-align:left!important}
+html[data-v3] .hb-card .hb-pr bdi{unicode-bidi:isolate!important;direction:ltr!important;display:inline-block!important}

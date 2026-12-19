@@ -271,3 +271,22 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* ٣) توحيد الأرقام العربية-الهندية جوه كروت العروض (من غير أي observer أو إعادة ترتيب) */
+(function () {
+  var MAP = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+  function v3Ar() {
+    var roots = document.querySelectorAll('.hb-grid .hb-card, .hb-card');
+    if (!roots.length) return;
+    for (var i = 0; i < roots.length; i++) {
+      var w = document.createTreeWalker(roots[i], NodeFilter.SHOW_TEXT, null, false), n, buf = [];
+      while ((n = w.nextNode())) { if (/[0-9]/.test(n.nodeValue)) buf.push(n); }
+      for (var j = 0; j < buf.length; j++) buf[j].nodeValue = buf[j].nodeValue.replace(/[0-9]/g, function (d) { return MAP[d]; });
+    }
+  }
+  window.v3Ar = v3Ar;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(v3Ar, 800); });
+  else setTimeout(v3Ar, 800);
+  document.addEventListener('click', function(){ setTimeout(v3Ar, 350); }, true);
+  setTimeout(v3Ar, 2500); setTimeout(v3Ar, 5000);
+})();
