@@ -159,7 +159,7 @@
       var meta = [];
       if (it.area) meta.push(it.area + ' م²');
       if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
-      if (it.type || it.category) meta.push(it.type || it.category);
+      if (it.type || it.category) meta.push(typeTxt(it));
       return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))">' +
         '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
         '<span class="hs-num">' + (i + 1) + ' / ' + items.length + '</span>' +
