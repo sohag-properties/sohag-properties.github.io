@@ -63,7 +63,9 @@
             back.setAttribute('aria-label', 'الإعدادات');
             back.onclick = function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} try { toggleNightDayFab(); } catch (x) {} };
           }
-          ['width', 'min-width', 'max-width', 'height', 'min-height', 'max-height'].forEach(function (k) { back.style.setProperty(k, window.innerWidth <= 420 ? '34px' : '38px', 'important'); });
+          var __sz = window.innerWidth <= 420 ? '36px' : '38px';
+          ['width', 'min-width', 'max-width', 'height', 'min-height', 'max-height'].forEach(function (k) { back.style.setProperty(k, __sz, 'important'); });
+          [].slice.call(ic.children).forEach(function (e) { try { e.style.setProperty('border-radius', '50%', 'important'); e.style.setProperty('width', __sz, 'important'); e.style.setProperty('height', __sz, 'important'); } catch (x) {} });
           back.style.setProperty('border-radius', '50%', 'important');
           back.style.setProperty('flex', '0 0 auto', 'important');
         } catch (e) {}
