@@ -710,7 +710,7 @@ body.dark .pcard-h{background:#141b36;border-color:#27304f}
 body.dark .pcard-h .bd b{color:#eef1fb}
 .imgbox{margin-top:10px}
 .imgpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.imgbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;border:0}
+.imgbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;border:0;position:relative;overflow:hidden}
 .imgthumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ithumb{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1017,7 +1017,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261217T1726Z-live-notif-route2">
+<meta name="aman-build" content="20261219T2105Z-live-unit-picker">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=6"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1297,8 +1297,9 @@ function imgBox(key,kind,id,note){
   if(id!=null&&S.id!==id){ S.id=id; S.stored=[]; S.loaded=false; }
   if(id==null){ S.id=null; S.stored=[]; S.loaded=true; }
   return '<div class="imgbox" id="ibx_'+key+'"><div class="imgpick">'
-    +'<label class="imgbtn" for="if_'+key+'">📷 اختر صورة من الجهاز</label>'
-    +'<input id="if_'+key+'" type="file" accept="image/*" multiple style="display:none" onchange="imgPick(\''+key+'\',this)">'
+    +'<label class="imgbtn">📷 اختر صورة من الجهاز'
+    +'<input id="if_'+key+'" type="file" accept="image/*" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0" onchange="imgPick(\''+key+'\',this)">'
+    +'</label>'
     +'<span class="muted">'+(note||'تقدر تختار أكتر من صورة')+'</span></div>'
     +'<div class="imgthumbs" id="it_'+key+'">'+imgThumbs(key)+'</div><div class="note" id="ie_'+key+'" style="display:'+(S.err?'block':'none')+'">'+e(S.err||'')+'</div></div>';
 }
