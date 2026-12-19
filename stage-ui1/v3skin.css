@@ -167,3 +167,13 @@ html[data-v3] .hb-card .hb-pr bdi{unicode-bidi:isolate!important;direction:ltr!i
 /* ١ب) أي نص مكتوب بكود غامق (text-navy-900) لازم ياخد لون النص بتاع الثيم */
 html[data-v3] .text-navy-900,html[data-v3] .text-navy-800,html[data-v3] .text-navy-700,html[data-v3] .text-slate-900,html[data-v3] .text-slate-800{color:var(--text-main)!important}
 html[data-v3][data-mode="light"] .text-navy-900,html[data-v3][data-mode="light"] .text-slate-900{color:#0F172A!important}
+/* ٤) الوضع النهاري: تغطية أي خلفية ثابتة بالكود على مستوى الصفحة والهيدر والشريط */
+html[data-v3][data-mode="light"],html[data-v3][data-mode="light"] body{background:#F4F2EC!important;background-color:#F4F2EC!important;color:#0F172A!important}
+html[data-v3][data-mode="light"] #v3hdr{background:#FFFFFF!important;border-bottom:1px solid rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] #v3hdr .v3-h-t,html[data-v3][data-mode="light"] #v3hdr *{color:#0F172A!important}
+html[data-v3][data-mode="light"] .ticker-sticky{background:#FFFFFF!important;color:#0F172A!important}
+html[data-v3][data-mode="light"] #bottomBar,html[data-v3][data-mode="light"] #dsBottomNav{background:#FFFFFF!important;border-color:rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] #bottomBar *,html[data-v3][data-mode="light"] #dsBottomNav *{color:#334155!important}
+html[data-v3][data-mode="light"] .hb-card{background:#FFFFFF!important;border-color:rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] .hb-card .hb-pr{background:#F8FAFC!important;border-color:rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] .hb-card .hb-pr span:first-child{color:#64748B!important}
