@@ -717,6 +717,9 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 .ithumb{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ithumb .ix{position:absolute;top:4px;left:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:rgba(11,21,80,.85);color:#fff;font-weight:900;line-height:26px;text-align:center;border:0;cursor:pointer}
+.ithumb.delmark{border:2px dashed #b3261e}
+.ithumb.delmark img{opacity:.35;filter:grayscale(1)}
+.ithumb .ix.undo{background:#b3261e}
 body.dark .ithumb{border-color:#27304f;background:#1b2340}
 /* ===== قسم «فرصة استثمارية» — طابع خاص (الشكل القديم للكروت ما اتلمسش) ===== */
 .forsa-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:900;font-size:12px;background:linear-gradient(135deg,#d79f14,#f0c14b);color:#20180a;letter-spacing:.2px}
@@ -1019,7 +1022,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2140Z-live-pickers">
+<meta name="aman-build" content="20261219T2145Z-live-unit-imgs">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1266,7 +1269,7 @@ function amRestoreScreen(){ try{ const s=JSON.parse(localStorage.getItem('aman_s
 try{ window.addEventListener('pagehide',function(){ amSaveScreen(); });
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') amSaveScreen(); }); }catch(e){}
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
-function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} }
+function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} try{ if(IMGB['unit_edit']) imgDiscard('unit_edit'); }catch(e){} }
 
 
 /* ===== شاشة الموظفين (للمدير): حضور + موقع + عدادات + تغيير دور ===== */
@@ -1293,7 +1296,7 @@ function personSvg(g){
 }
 /* ===== صور من الجهاز: وحدة / عرض / مشروع ===== */
 const IMGB={};
-function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pending:[],busy:false,err:'',loaded:false}; return IMGB[key]; }
+function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pending:[],del:[],busy:false,err:'',loaded:false}; return IMGB[key]; }
 /* منتقي الصور الموحّد: زرار حقيقي + إنپوت شفاف فوقه (مش display:none ولا label for) */
 function pickBlock(key,extra,label){
   return '<span class="pickwrap">'
@@ -1312,6 +1315,7 @@ function imgBox(key,kind,id,note){
 }
 function imgThumbs(key){
   const S=imgState(key); let h='';
+  (S.del||[]).forEach(function(m){ h+='<div class="ithumb delmark"><img src="'+e(m.url)+'" alt="هتتحذف" loading="lazy"><button type="button" class="ix undo" onclick="imgUndoDel(\''+key+'\','+m.id+')" title="رجّعها">↺</button></div>'; });
   S.stored.forEach(function(m){ h+='<div class="ithumb"><img src="'+e(m.url)+'" alt="صورة" loading="lazy"><button type="button" class="ix" onclick="imgDelStored(\''+key+'\','+m.id+')">✕</button></div>'; });
   S.pending.forEach(function(f,i){ h+='<div class="ithumb"><img src="'+URL.createObjectURL(f)+'" alt="صورة جديدة"><button type="button" class="ix" onclick="imgRmPending(\''+key+'\','+i+')">✕</button></div>'; });
   if(S.busy) h+='<div class="ithumb t12" style="display:flex;align-items:center;justify-content:center;color:#6b7080">بيرفع…</div>';
@@ -1345,23 +1349,26 @@ async function imgLoad(key){
   catch(err){ S.err=err.message; }
   imgRefresh(key);
 }
-async function imgDelStored(key,mid){
-  const S=imgState(key), it=(S.stored||[]).find(function(x){return x.id===mid;}); if(!it) return;
-  if(!confirm('تحذف الصورة دي من السجل؟')) return;
-  S.busy=true; S.err=''; imgRefresh(key);
-  try{
-    await api('aman_crm_media_del',{p_token:tok,p_id:mid});
-    S.stored=S.stored.filter(function(x){return x.id!==mid;});
-    try{
-      const pth=String(it.url||'').replace(/^.*\/aman-media\//,'');
-      if(pth) await fetch(SB+'/storage/v1/object/aman-media',{method:'DELETE',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[pth]})});
-    }catch(_e){}
-  }catch(err){ S.err=err.message; }
-  S.busy=false; imgRefresh(key);
-  try{ await refresh(); render(); }catch(_e){}
+/* الحذف مش بيتنفذ هنا — بنعلّم الصورة بس، والمسح الحقيقي بيحصل مع «حفظ» في imgFlush */
+function imgDelStored(key,mid){
+  const S=imgState(key); if(!S.del) S.del=[];
+  const it=(S.stored||[]).find(function(x){return x.id===mid;}); if(!it) return;
+  S.stored=S.stored.filter(function(x){return x.id!==mid;});
+  S.del.push(it); S.err=''; imgRefresh(key);
+}
+function imgUndoDel(key,mid){
+  const S=imgState(key); if(!S.del) return;
+  const it=S.del.find(function(x){return x.id===mid;}); if(!it) return;
+  S.del=S.del.filter(function(x){return x.id!==mid;});
+  S.stored.push(it); imgRefresh(key);
+}
+function imgDiscard(key){
+  const S=IMGB[key]; if(!S) return;
+  (S.pending||[]).forEach(function(f){ try{ URL.revokeObjectURL(f); }catch(e){} });
+  delete IMGB[key];
 }
 async function imgFlush(key){
-  const S=imgState(key); if(!S.pending.length||!S.id) return 0;
+  const S=imgState(key); if((!S.pending.length&&!(S.del&&S.del.length))||!S.id) return 0;
   let n=0; S.busy=true; S.err=''; imgRefresh(key);
   try{
     while(S.pending.length){
@@ -1380,8 +1387,17 @@ async function imgFlush(key){
       S.pending.shift(); n++;
     }
   }catch(err){ S.err=err.message; }
+  /* الحذف الحقيقي (السجل + الملف من التخزين) بيحصل هنا مع الحفظ */
+  for(const it of (S.del||[]).slice()){
+    try{
+      await api('aman_crm_media_del',{p_token:tok,p_id:it.id});
+      const pth=String(it.url||'').replace(/^.*\/aman-media\//,'');
+      if(pth){ try{ await fetch(SB+'/storage/v1/object/aman-media',{method:'DELETE',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[pth]})}); }catch(_e){} }
+      S.del=S.del.filter(function(x){return x.id!==it.id;});
+    }catch(err){ S.err='الصورة ما اتحذفتش — '+(err.message||'حاول تاني'); }
+  }
   S.busy=false;
-  if(n){ S.loaded=false; await imgLoad(key); }
+  if(n||(S.del&&S.del.length===0)){ S.loaded=false; await imgLoad(key); }
   imgRefresh(key);
   return n;
 }
@@ -6765,15 +6781,24 @@ function unitEdit(id){
     '<div class="row"><div><label>الدور</label><input id="eu_floor" value="'+e(v('floor'))+'"></div>'+
     '<div><label>الحالة</label><select id="eu_status">'+Object.keys(STL).map(function(k){ return '<option value="'+k+'"'+(x.status===k?' selected':'')+'>'+STL[k]+'</option>'; }).join('')+'</select></div></div>'+
     '<label>ملاحظة</label><input id="eu_note" value="'+e(v('note'))+'">'+
+    '<label style="margin-top:12px;display:block">صور الوحدة</label>'+imgBox('unit_edit','unit',id,'أقصى ١٢ صورة · الحذف بيتنفذ مع «حفظ»')+
     '</div>'+
     '<div class="row" style="margin-top:12px"><button onclick="saveUnitEdit('+id+')">حفظ</button><button class="alt" onclick="amClose()">إلغاء</button></div>');
+  imgState('unit_edit').id=id; imgState('unit_edit').loaded=false; imgLoad('unit_edit');
 }
 async function saveUnitEdit(id){
   const n=function(k){ const s=val(k); return s===''?null:Number(s); };
   const r=await call('aman_crm_unit_edit',{p_id:id,p_no:val('eu_no'),p_type:val('eu_type'),
     p_area:n('eu_area'),p_garden_area:n('eu_ga'),p_price:n('eu_price'),p_price_m2:n('eu_pm2'),
     p_floor:val('eu_floor'),p_note:val('eu_note'),p_status:val('eu_status')},'اتحفظت بيانات الوحدة');
-  if(r) amClose();
+  if(!r) return;
+  const S=imgState('unit_edit');
+  if((S.pending&&S.pending.length)||(S.del&&S.del.length)){
+    S.id=id; const k=await imgFlush('unit_edit');
+    if((S.pending&&S.pending.length)||(S.del&&S.del.length)){ flash(S.err||'الصور ما اتحفظتش — حاول تاني',true); imgRefresh('unit_edit'); return; }
+    if(k) flash('اتحفظت الوحدة مع '+num(k)+' صورة');
+  }
+  imgDiscard('unit_edit'); amClose();
 }
 function unitDel(id){
   const x=((U&&U.units)||[]).find(function(u){ return u.id===id; })||{};
