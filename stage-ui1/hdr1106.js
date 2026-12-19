@@ -4,7 +4,7 @@
   'use strict';
   function css() {
     return [
-      'header > div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:8px!important;row-gap:4px!important}',
+      'header > div{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;column-gap:8px!important;row-gap:6px!important}',
       'header > div > div:first-child{flex:0 1 auto!important;max-width:calc(100% - 132px)!important}',
       '#dsIconRow{flex:0 0 auto!important}',
       '.ticker-sticky > div{min-height:56px!important;height:auto!important}',
@@ -55,7 +55,7 @@
     } catch (e) { }
   }
   apply(); clearInline(); pulse();
-  var n = 0, iv = setInterval(function () { pulse(); if (++n > 50) clearInterval(iv); }, 500);
+  var n = 0, iv = setInterval(function () { var h = document.querySelector('header > div'); if (h) { try { h.style.setProperty('flex-direction', 'row', 'important'); h.style.setProperty('flex-wrap', 'wrap', 'important'); } catch (e) { } } pulse(); if (++n > 50) clearInterval(iv); }, 500);
   window.addEventListener('load', apply);
   setTimeout(function(){apply();clearInline();}, 800); setTimeout(function(){apply();clearInline();}, 2500);
   window.addEventListener('resize', function () { setTimeout(function(){apply();clearInline();}, 60); });
