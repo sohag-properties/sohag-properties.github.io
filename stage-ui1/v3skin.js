@@ -7,11 +7,11 @@
   var DOTS = { 'royal-navy': 'linear-gradient(135deg,#0B1626,#E6C36A)', 'obsidian-gold': 'linear-gradient(135deg,#09090B,#F0C45C)', 'emerald-luxe': 'linear-gradient(135deg,#05201A,#E2C275)', 'charcoal-bronze': 'linear-gradient(135deg,#16181D,#D99B66)' };
   var SEC = [
     { id: 'all', label: 'الكل', cat: 'latest', svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', word: '' },
-    { id: 'apts', label: 'شقق سكنية', cat: 'apartments', svg: '<path d="M4 21V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v16"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>', word: 'شقق' },
-    { id: 'land', label: 'أراضي', cat: 'lands', svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/>', word: 'أرض' },
-    { id: 'shops', label: 'محلات وتجاري', cat: 'commercial', svg: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9h16v11H4z"/>', word: 'محل' },
-    { id: 'villas', label: 'فيلات', cat: 'houses', svg: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', word: 'فيلا' },
-    { id: 'sohag', label: 'سوهاج القديمة', svg: '<path d="M3 21h18M5 18h14M12 3l7 5H5l7-5zM7 8v10M17 8v10"/>', tab: 'map' },
+    { id: 'apts', label: 'الوحدات السكنية', cat: 'apartments', svg: '<path d="M4 21V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v16"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>', word: 'شقق' },
+    { id: 'land', label: 'الأراضي', cat: 'lands', svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/>', word: 'أرض' },
+    { id: 'shops', label: 'الوحدات التجارية والإدارية', cat: 'commercial', svg: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9h16v11H4z"/>', word: 'محل' },
+    { id: 'villas', label: 'المنازل والفيلات', cat: 'houses', svg: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', word: 'فيلا' },
+    { id: 'wholesale', label: 'سوق الجملة', cat: 'wholesale', svg: '<path d="M3 21h18M5 18h14M12 3l7 5H5l7-5zM7 8v10M17 8v10"/>', tab: 'map' },
     { id: 'landmarks', label: 'المعالم', svg: '<path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>', tab: 'landmarks' },
     { id: 'map', label: 'الخريطة', svg: '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>', tab: 'map' }
   ];
@@ -159,7 +159,7 @@
     if (!items.length) return;
     var w = document.createElement('div');
     w.id = 'v3hero';
-    var _hc = items.length ? 'أحدث ' + arNum(items.length) + ' إعلانات مميزة' : 'مفيش إعلانات مميزة حالياً';
+    var _hc = items.length ? 'أحدث الإعلانات المميزة' : 'مفيش إعلانات مميزة حالياً';
     w.innerHTML = '<div class="section-head"><h3>' + _hc + '</h3></div>' +
       '<div class="hero-slider" id="v3slider"></div><div class="hero-dots" id="v3dots"></div>';
     sec.parentNode.insertBefore(w, sec.nextSibling);
