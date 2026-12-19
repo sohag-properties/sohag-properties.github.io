@@ -43,7 +43,7 @@
   }
 
   function sweep() {
-    var list = document.querySelectorAll('.hb-ph img');
+    var list = document.querySelectorAll('img.hb-ph, .hb-ph img');
     for (var i = 0; i < list.length; i++) {
       var im = list[i];
       if (given[im]) continue;

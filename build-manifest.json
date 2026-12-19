@@ -1,9 +1,8 @@
 {
  "stage_build": "1094",
  "live_build": "751",
- "changed_count": 3,
+ "changed_count": 2,
  "files": [
-  "data/check-cachebust.sh",
   "stage-fix1/cardfix-ds1082.js",
   "stage-fix1/index.html"
  ]
