@@ -4,7 +4,9 @@
   'use strict';
   function css() {
     return [
-      'header > div{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:8px!important;row-gap:4px!important;align-items:center!important}',
+      'header > div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:8px!important;row-gap:4px!important}',
+      'header > div > div:first-child{flex:0 1 auto!important;max-width:calc(100% - 132px)!important}',
+      '#dsIconRow{flex:0 0 auto!important}',
       'header > div > div:first-child{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}',
       '#dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:auto!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0!important;padding:0!important;overflow:visible!important}',
       '#dsIconRow > *{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;border-radius:12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important}',
