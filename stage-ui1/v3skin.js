@@ -1,0 +1,210 @@
+/* v3skin.js — سكربت واحد لتصميم المالك (v3.html) جوه التطبيق.
+   مفيش setInterval بيعدّل مقاسات ولا كتابة inline متكررة. سلايدر واحد بمؤقت واحد للتبديل بس. */
+(function () {
+  'use strict';
+  var THEMES = ['royal-navy', 'obsidian-gold', 'emerald-luxe', 'charcoal-bronze'];
+  var LABELS = { 'royal-navy': 'كحلي ذهبي ملكي', 'obsidian-gold': 'أسود أوبسيديان', 'emerald-luxe': 'زمردي فاخر', 'charcoal-bronze': 'فحمي برونزي' };
+  var DOTS = { 'royal-navy': 'linear-gradient(135deg,#0B1626,#E6C36A)', 'obsidian-gold': 'linear-gradient(135deg,#09090B,#F0C45C)', 'emerald-luxe': 'linear-gradient(135deg,#05201A,#E2C275)', 'charcoal-bronze': 'linear-gradient(135deg,#16181D,#D99B66)' };
+  var SEC = [
+    { id: 'all', label: 'الكل', svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', word: '' },
+    { id: 'apts', label: 'شقق سكنية', svg: '<path d="M4 21V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v16"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>', word: 'شقق' },
+    { id: 'land', label: 'أراضي', svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/>', word: 'أرض' },
+    { id: 'shops', label: 'محلات وتجاري', svg: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9h16v11H4z"/>', word: 'محل' },
+    { id: 'villas', label: 'فيلات', svg: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', word: 'فيلا' },
+    { id: 'sohag', label: 'سوهاج القديمة', svg: '<path d="M3 21h18M5 18h14M12 3l7 5H5l7-5zM7 8v10M17 8v10"/>', tab: 'map' },
+    { id: 'landmarks', label: 'المعالم', svg: '<path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>', tab: 'landmarks' },
+    { id: 'map', label: 'الخريطة', svg: '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>', tab: 'map' }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function runSec(s) {
+    try {
+      if (s.tab) { switchTab(s.tab); return; }
+      switchTab('properties');
+      var f = document.getElementById('searchInput');
+      if (f) {
+        f.value = s.word || '';
+        try { f.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /* ===== الثيمات والوضع ===== */
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('v3theme', t); } catch (e) {}
+    var p = document.getElementById('v3pop'); if (p) p.classList.remove('open');
+  }
+  function toggleMode() {
+    var h = document.documentElement;
+    h.setAttribute('data-mode', h.getAttribute('data-mode') === 'light' ? 'dark' : 'light');
+    try { localStorage.setItem('v3mode', h.getAttribute('data-mode')); } catch (e) {}
+  }
+
+  /* ===== الهيدر ===== */
+  function buildHeader() {
+    var hdr = document.querySelector('header.bg-navy-900');
+    if (!hdr || document.getElementById('v3hdr')) return;
+    var d = document.createElement('div');
+    d.id = 'v3hdr';
+    d.innerHTML =
+      '<div class="brand-row"><div class="logo-big">س</div><div class="brand-text">' +
+        '<div class="brand-title">بوابة سوهاج العقارية</div>' +
+        '<div class="brand-sub">إدارة أ / محمد على ابوالحمد</div></div></div>' +
+      '<div class="auth-row">' +
+        '<button type="button" class="auth-btn auth-login" id="v3Login">تسجيل الدخول</button>' +
+        '<button type="button" class="auth-btn auth-reg" id="v3Reg">التسجيل</button></div>' +
+      '<button type="button" class="gold-bar" id="v3Gold">' +
+        '<svg class="gold-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.8 4L12 5l-2.7 7-4.8-4L3 18zm1 2a1 1 0 0 0 1 1h14a1 1 0 1 0 0-2H5a1 1 0 0 0-1 1z"/></svg>' +
+        '<span>القسم الذهبي</span></button>';
+    hdr.insertBefore(d, hdr.firstChild);
+    document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
+    document.getElementById('v3Login').onclick = function () { try { showCloudLogin(); } catch (e) {} };
+    document.getElementById('v3Reg').onclick = function () {
+      try { if (window.openClientSignup) { window.openClientSignup(); return; } } catch (e) {}
+      alert('التسجيل هيتفتح مع تفعيل حسابات العملاء — لسه مش مفعّل في النسخة دي.');
+    };
+  }
+
+  /* ===== قايمة الأقسام ===== */
+  function buildSections() {
+    var ticker = document.querySelector('.ticker-sticky');
+    if (!ticker || document.getElementById('v3sec')) return;
+    var w = document.createElement('div');
+    w.id = 'v3sec';
+    w.innerHTML =
+      '<button type="button" class="sec-dd-trigger" id="v3secBtn"><span class="sec-dd-left">' +
+        '<span class="glass-ic" id="v3secIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + SEC[0].svg + '</svg></span>' +
+        '<span id="v3secLbl">الأقسام — الكل</span></span>' +
+        '<svg class="sec-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<div class="sec-dd-menu" id="v3secMenu"></div>';
+    ticker.parentNode.insertBefore(w, ticker.nextSibling);
+    document.getElementById('v3secMenu').innerHTML = SEC.map(function (s, i) {
+      return '<button type="button" class="sec-dd-item' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
+        '<span class="glass-ic" style="width:30px;height:30px;border-radius:9px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + s.svg + '</svg></span>' +
+        '<span>' + s.label + '</span></button>';
+    }).join('');
+    document.getElementById('v3secBtn').onclick = function () { w.classList.toggle('open'); };
+    document.getElementById('v3secMenu').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.sec-dd-item') : null;
+      if (!b) return;
+      var s = SEC[+b.dataset.i];
+      document.getElementById('v3secLbl').textContent = 'الأقسام — ' + s.label;
+      document.getElementById('v3secIc').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + s.svg + '</svg>';
+      [].slice.call(document.querySelectorAll('#v3secMenu .sec-dd-item')).forEach(function (el) {
+        el.classList.toggle('active', el === b);
+      });
+      w.classList.remove('open');
+      runSec(s);
+    });
+  }
+
+  /* ===== سلايدر أحدث 5 ===== */
+  function allProps() {
+    var list = null;
+    try { if (typeof properties !== 'undefined' && properties) list = properties; } catch (e) {}
+    if (!list) list = window.properties;
+    if (!list || !list.length) { try { list = JSON.parse(localStorage.getItem('abuelhamd_properties') || '[]'); } catch (e) { list = []; } }
+    return list || [];
+  }
+  function stamp(it) {
+    var v = it.createdAt || it.created_at || it.ts || it.date || 0;
+    var n = typeof v === 'number' ? v : Date.parse(v);
+    return isNaN(n) ? 0 : n;
+  }
+  function buildHero() {
+    var sec = document.getElementById('v3sec');
+    if (!sec || document.getElementById('v3hero')) return;
+    var items = allProps().slice().sort(function (a, b) { return stamp(b) - stamp(a); }).slice(0, 5);
+    if (!items.length) return;
+    var w = document.createElement('div');
+    w.id = 'v3hero';
+    w.innerHTML = '<div class="section-head"><h3>أحدث 5 إعلانات مميزة</h3><span>تتبدل تلقائياً بنعومة</span></div>' +
+      '<div class="hero-slider" id="v3slider"></div><div class="hero-dots" id="v3dots"></div>';
+    sec.parentNode.insertBefore(w, sec.nextSibling);
+    var sl = document.getElementById('v3slider'), dt = document.getElementById('v3dots');
+    sl.innerHTML = items.map(function (it, i) {
+      var meta = [];
+      if (it.area) meta.push(it.area + ' م²');
+      if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
+      if (it.type || it.category) meta.push(it.type || it.category);
+      return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))">' +
+        '<span class="hs-badge">' + esc(it.type || it.category || 'عرض') + '</span>' +
+        '<span class="hs-num">' + (i + 1) + ' / ' + items.length + '</span>' +
+        '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
+        '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
+        '<div class="hs-foot"><span class="hs-price">حسب الإعلان</span>' +
+        '<button type="button" class="hs-cta" data-i="' + i + '">التفاصيل</button></div></div>';
+    }).join('');
+    dt.innerHTML = items.map(function (_, i) {
+      return '<button type="button" class="h-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '"></button>';
+    }).join('');
+    var cur = 0;
+    function go(i) {
+      cur = i;
+      [].slice.call(sl.children).forEach(function (s, k) { s.classList.toggle('active', k === i); });
+      [].slice.call(dt.children).forEach(function (d, k) { d.classList.toggle('active', k === i); });
+    }
+    dt.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.h-dot') : null;
+      if (b) go(+b.dataset.i);
+    });
+    sl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.hs-cta') : null;
+      if (!b) return;
+      try { switchTab('properties'); window.scrollTo({ top: document.getElementById('propertiesSection').offsetTop, behavior: 'smooth' }); } catch (err) {}
+    });
+    setInterval(function () { go((cur + 1) % items.length); }, 3800);
+  }
+
+  /* ===== أزرار الثيم + الوضع + قايمة الثيمات ===== */
+  function buildFabs() {
+    if (document.getElementById('v3fabs')) return;
+    var f = document.createElement('div');
+    f.id = 'v3fabs';
+    f.innerHTML =
+      '<button type="button" class="fab-btn" id="v3modeBtn" title="الوضع الليلي / النهاري">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>' +
+      '<button type="button" class="fab-btn" id="v3themeBtn" title="تغيير الثيم">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 0 0 3.6-3.6C21 6.5 17 3 12 3z"/></svg></button>';
+    document.body.appendChild(f);
+    var p = document.createElement('div');
+    p.id = 'v3pop';
+    p.innerHTML = THEMES.map(function (t) {
+      return '<button type="button" class="tp-item" data-t="' + t + '"><span class="tp-dot" style="background:' + DOTS[t] + '"></span>' + LABELS[t] + '</button>';
+    }).join('');
+    document.body.appendChild(p);
+    document.getElementById('v3modeBtn').onclick = toggleMode;
+    document.getElementById('v3themeBtn').onclick = function () { p.classList.toggle('open'); };
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.tp-item') : null;
+      if (b) setTheme(b.dataset.t);
+    });
+  }
+
+  function boot() {
+    document.documentElement.setAttribute('data-v3', '1');
+    try {
+      var t = localStorage.getItem('v3theme'); if (t) document.documentElement.setAttribute('data-theme', t);
+      var m = localStorage.getItem('v3mode'); if (m) document.documentElement.setAttribute('data-mode', m);
+    } catch (e) {}
+    buildHeader();
+    buildSections();
+    buildFabs();
+    buildHero();
+    /* السلايدر محتاج بيانات الإعلانات اللي بتوصل بعد المزامنة — بنحاول كذا مرة من غير أي كتابة مقاسات */
+    var tries = 0;
+    var t2 = setInterval(function () {
+      tries++;
+      if (document.getElementById('v3hero') || tries > 20) { clearInterval(t2); return; }
+      buildHero();
+    }, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
