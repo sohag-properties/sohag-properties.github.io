@@ -3,9 +3,9 @@
 (function () {
   'use strict';
   if (window.__ph1090) return; window.__ph1090 = 1;
-  var GATE = 'السعر والموقع للمشتركين الذهبيين';
-  var PRICE_KEYS = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstValue','paidPercent','installmentsCount','remainingCount','paidCount','instCount','currency','negotiable','unitTotal','totalUnit','unitPrice','cashAmount','cashToSeller','sellerCash','totalAmount','amount','installmentVal','lat','lng','latitude','longitude'];
-  var MONEY = /ج\.م|مليون|المطلوب كاش|إجمالي الوحدة|[٠-٩0-9]{1,3}[,٬][٠-٩0-9]{3}/;
+  var GATE = 'الموقع للمشتركين الذهبيين';
+  var PRICE_KEYS = ['lat','lng','latitude','longitude'];   /* قاعدة المالك ٦:٣٤م: السعر للكل، الموقع بس للمشترك */
+  var MONEY = /$^/;   /* مفيش تنضيف نص فلوس — السعر بيظهر للكل */
 
   function tok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
 

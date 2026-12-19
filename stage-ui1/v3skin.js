@@ -16,6 +16,12 @@
     { id: 'map', label: 'الخريطة', svg: '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>', tab: 'map' }
   ];
 
+  function priceTxt(it) {
+    var v = it.totalPrice || it.price || it.unitTotal || 0;
+    var n = Number(v);
+    if (!n) return 'حسب الإعلان';
+    try { return n.toLocaleString('ar-EG') + ' ج.م'; } catch (e) { return n + ' ج.م'; }
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
@@ -138,7 +144,7 @@
         '<span class="hs-num">' + (i + 1) + ' / ' + items.length + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
-        '<div class="hs-foot"><span class="hs-price">حسب الإعلان</span>' +
+        '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
         '<button type="button" class="hs-cta" data-i="' + i + '">التفاصيل</button></div></div>';
     }).join('');
     dt.innerHTML = items.map(function (_, i) {
