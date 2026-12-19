@@ -78,15 +78,7 @@
       l.onclick = function () {
         try { window.custLogout(); } catch (e) {}
         syncAuth(); refreshAfterAuth();
-        /* لو أي كارت فضل فيه رقم بعد الخروج، الريلود هو الأمان */
-        setTimeout(function () {
-          try {
-            var bad = [].slice.call(document.querySelectorAll('.hb-pr,.hs-price')).some(function (e) {
-              var t = e.textContent || ''; return /[0-9\u0660-\u0669]/.test(t) && !/\u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0633\u062c\u0644\u064a\u0646/.test(t);
-            });
-            if (bad) location.reload();
-          } catch (e) {}
-        }, 400);
+        setTimeout(function () { syncAuth(); refreshAfterAuth(); }, 250);
       };
       r.style.display = 'none';
       l.title = c.name ? ('مسجّل: ' + c.name) : 'خروج';
@@ -98,12 +90,31 @@
       l.title = '';
     }
   }
+
+  /* بعد الخروج: مفيش أي رقم سعر ولا ج.م في الـDOM ولا في أي attribute */
+  function scrubPriceDom() {
+    try {
+      if (window.priceVisible && window.priceVisible()) return;
+      var pat = /[0-9\u0660-\u0669][0-9\u0660-\u0669.,\u066B\u066C\s]*(ج\.م|جنيه)/;
+      var attrs = ['title', 'aria-label', 'data-price', 'data-totalprice', 'data-price-txt'];
+      [].slice.call(document.querySelectorAll('[title],[aria-label],[data-price],[data-totalprice],[data-price-txt]')).forEach(function (e) {
+        attrs.forEach(function (a) { var v = e.getAttribute(a); if (v && pat.test(v)) e.removeAttribute(a); });
+      });
+      [].slice.call(document.querySelectorAll('.hb-pr,.hs-price,.v3-price,[data-price-txt],.pv-badge,.priceTxt')).forEach(function (e) {
+        var tx = e.textContent || '';
+        if (pat.test(tx) && !/العملاء المسجلين/.test(tx)) e.textContent = 'السعر للعملاء المسجلين';
+      });
+    } catch (e) {}
+  }
+  window.scrubPriceDom = scrubPriceDom;
   function refreshAfterAuth() {
     try { var h = document.getElementById('v3hero'); if (h && h.parentNode) h.parentNode.removeChild(h); } catch (e) {}
     try { buildHero(); } catch (e) {}
     try { if (window.handleSearchFilter) window.handleSearchFilter(); } catch (e) {}
+    try { if (window.__home) { if (window.__home.invalidate) window.__home.invalidate(); if (window.__home.render) window.__home.render(); } } catch (e) {}
     try { if (window.renderHome) window.renderHome(); } catch (e) {}
     try { syncAuth(); } catch (e) {}
+    try { scrubPriceDom(); } catch (e) {}
   }
   window.v3RefreshAuth = refreshAfterAuth;
 
