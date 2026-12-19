@@ -15,7 +15,9 @@ if [ -z "$ALL" ]; then echo "مفيش ملفات js متغيّرة — تمام"
 FAIL=0
 
 for f in $ALL; do
-  if [ "${f#stage-mock1/}" != "$f" ]; then HTML="stage-mock1/index.html"; else HTML="index.html panel/index.html clients/index.html"; fi
+  if [ "${f#stage-mock1/}" != "$f" ]; then HTML="stage-mock1/index.html"
+  elif [ "${f#stage-fix1/}" != "$f" ]; then HTML="stage-fix1/index.html"
+  else HTML="index.html panel/index.html clients/index.html"; fi
   base=$(basename "$f")
   NEWV=""
   for h in $HTML; do v=$(grep -ho "[^\"' >]*${base}?v=[0-9]*" "$h" 2>/dev/null | sort -u); [ -n "$v" ] && NEWV="$v"; done

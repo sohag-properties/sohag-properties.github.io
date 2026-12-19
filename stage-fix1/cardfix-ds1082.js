@@ -50,14 +50,14 @@
       if (im.complete && im.naturalWidth > 0) { pending[im] = 0; continue; }
       if (!inView(im)) continue;
       pending[im] = (pending[im] || 0) + 1;
-      if (pending[im] >= 2) fallback(im);   // مرتين (~1.6 ثانية) وهو في الشاشة ومش متحمّل
+      fallback(im);   // 1082: بديل فوري أول ما يبان في الشاشة ومش متحمّل
     }
   }
 
   var n = 0;
   var t = setInterval(function () {
     sweep();
-    if (++n >= 24) clearInterval(t);        // ~٢٠ ثانية وبعدها بنقف
+    if (++n >= 90) clearInterval(t);        // ~٢٠ ثانية وبعدها بنقف
   }, 800);
   window.addEventListener('load', sweep);
   window.addEventListener('scroll', function () { if (n < 24) sweep(); }, { passive: true });
