@@ -1,11 +1,10 @@
 {
  "stage_build": "1096",
  "live_build": "752",
- "changed_count": 8,
+ "changed_count": 7,
  "files": [
   "stage-ui1/build.json",
   "stage-ui1/build.txt",
-  "stage-ui1/diag-ds1202.js",
   "stage-ui1/index.html",
   "stage-ui1/sw.js",
   "stage-ui1/updategate.js",

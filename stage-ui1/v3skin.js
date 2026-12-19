@@ -311,6 +311,15 @@
     } catch (e) {}
   }
 
+  /* السلايدر في الرئيسية بس — بيتظبط مع كل تبديل قسم */
+  function syncHero() {
+    try {
+      var t = (typeof currentTab !== 'undefined') ? currentTab : 'latest';
+      var h = document.getElementById('v3hero');
+      if (h) h.style.display = (t === 'latest') ? '' : 'none';
+    } catch (e) {}
+  }
+
   function boot() {
     document.documentElement.setAttribute('data-v3', '1');
     try {
