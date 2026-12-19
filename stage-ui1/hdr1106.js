@@ -7,6 +7,9 @@
       'header > div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:8px!important;row-gap:4px!important}',
       'header > div > div:first-child{flex:0 1 auto!important;max-width:calc(100% - 132px)!important}',
       '#dsIconRow{flex:0 0 auto!important}',
+      '.ticker-sticky > div{min-height:56px!important;height:auto!important}',
+      '#liveNewsTickerText{font-size:19px!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:3!important;display:block!important}',
+      '@media(max-width:420px){header > div > div:first-child{min-width:0!important;max-width:calc(100% - 128px)!important}header > div > div:first-child > div{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}header > div > div:first-child > div:nth-child(2),header > div > div:first-child > div:nth-child(3){font-size:9.5px!important;line-height:1.25!important}}',
       'header > div > div:first-child{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}',
       '#dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:auto!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0!important;padding:0!important;overflow:visible!important}',
       '#dsIconRow > *{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;border-radius:12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important}',
@@ -32,6 +35,7 @@
   function clearInline() {
     try {
       var ic = document.getElementById('dsIconRow');
+  if (ic) { try { ic.style.setProperty('flex','0 0 auto','important'); ic.style.setProperty('flex-basis','auto','important'); ic.style.setProperty('align-self','center','important'); } catch(e){} }
       if (!ic) return;
       ['display', 'grid-template-columns', 'gap', 'width'].forEach(function (k) { ic.style.removeProperty(k); });
       [].slice.call(ic.children).forEach(function (e) {
