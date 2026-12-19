@@ -16,6 +16,7 @@
     { id: 'map', label: 'الخريطة', svg: '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>', tab: 'map' }
   ];
 
+  function arNum(v){return String(v==null?'':v).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
   var TYPE_AR = { compounds: 'كمبوندات', houses: 'منازل وبيوت', lands: 'أراضي', flats: 'وحدات سكنية', villas: 'فيلات', shops: 'وحدات تجارية', apartments: 'شقق', factories: 'مصانع', malls: 'مولات تجارية' };
   function typeTxt(it) {
     var v = it.type || it.category || '';
@@ -164,12 +165,12 @@
     var sl = document.getElementById('v3slider'), dt = document.getElementById('v3dots');
     sl.innerHTML = items.map(function (it, i) {
       var meta = [];
-      if (it.area) meta.push(it.area + ' م²');
+      if (it.area) meta.push(arNum(it.area) + ' م²');
       if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
       if (it.type || it.category) meta.push(typeTxt(it));
       return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))">' +
         '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
-        '<span class="hs-num">' + (i + 1) + ' / ' + items.length + '</span>' +
+        '<span class="hs-num">' + arNum(i + 1) + ' / ' + arNum(items.length) + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
         '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
