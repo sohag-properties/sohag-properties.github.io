@@ -229,7 +229,7 @@ html[data-v3] #flexibleMenuDrawer{background:var(--card-bg)!important;border-top
 html[data-v3] #flexibleMenuDrawer .bg-navy-800{background:var(--hdr-bg-1)!important;color:var(--text-main)!important}
 html[data-v3] #filterSection{background:var(--hdr-bg-1)!important;border-color:var(--accent-border)!important}
 html[data-v3] #filterSection input,html[data-v3] #filterSection select{background:var(--card-bg)!important;color:var(--text-main)!important;border-color:var(--accent-border)!important}
-html[data-v3] #dsGoldRow #premBtn{background:linear-gradient(135deg,var(--accent-deep),var(--accent-glow))!important;color:var(--hdr-bg-1)!important}
+/* شريط «القسم الذهبي» مقصود إنه كحلي بإطار ذهبي (طلب المالك 555) — مش بنلمسه */
 
 /* الوضع النهاري: البوابة والأقسام */
 html[data-v3][data-mode="light"] #stageGate{background:radial-gradient(120% 90% at 50% 0%,#FFFFFF 0%,#F4F2EC 65%)!important}
