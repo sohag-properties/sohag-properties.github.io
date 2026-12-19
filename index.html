@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script src="custgate-ds1203.js?v=44"></script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="768";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script src="custgate-ds1203.js?v=44"></script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="769";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -6690,9 +6690,11 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     function goToCardSlide(propId, nextIdx) {
       const item = properties.find(p => p.id === propId);
-      if (!item || !item.images || item.images.length === 0) return;
-      const total = item.images.length;
-      const idx = ((nextIdx % total) + total) % total;
+      if (!item) return;
+      const _imgs = validImgs(item);
+      const total = _imgs.length;
+      if (!total) return;
+      const idx = ((Number(nextIdx) || 0) % total + total) % total;
       cardSlideIndices[propId] = idx;
       for (let i = 0; i < total; i++) {
         const img = document.querySelector(`[data-card-slide="${propId}-${i}"]`);
@@ -6717,6 +6719,29 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     }
 
     function stepCardSlide(propId, delta) { goToCardSlide(propId, getCardSlideIndex(propId) + delta); }
+
+    /* تطبيع عدّاد الكارت: يبدأ من ١، وميتعداش عدد الشرايح المرسومة فعلاً، والكارت بصورة واحدة مالهوش عدّاد ولا أسهم */
+    function fixCardCounters() {
+      try {
+        document.querySelectorAll('[data-card-counter]').forEach(function (c) {
+          const pid = c.getAttribute('data-card-counter');
+          const slides = document.querySelectorAll('[data-card-slide^="' + pid + '-"]');
+          const n = slides.length;
+          const host = c.closest('[data-slide-prop]') || c.closest('.hb-card') || c.parentNode;
+          if (n <= 1) {
+            c.textContent = '1 / 1';
+            [].forEach.call(host ? host.querySelectorAll('button[onclick*="stepCardSlide"], [data-card-dot]') : [], function (e) { e.style.display = 'none'; });
+            if (c.parentNode) c.parentNode.style.display = 'none';
+            return;
+          }
+          const m = (c.textContent || '').match(/^\s*([0-9]+)\s*\/\s*([0-9]+)\s*$/);
+          let cur = m ? parseInt(m[1], 10) : 1;
+          if (!(cur >= 1) || cur > n) cur = 1;
+          c.textContent = cur + ' / ' + n;
+        });
+      } catch (e) {}
+    }
+    window.fixCardCounters = fixCardCounters;
 
     function handleCardTouchStart(e, propId) {
       if (e.touches && e.touches.length === 1) cardTouchStartX[propId] = e.touches[0].clientX;
@@ -7673,6 +7698,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     /* قرار الأستاذ ٦ ديسمبر: الصفحة الأولى = أحدث العروض بس. صفوف الأقسام تتشال — اللي عايز قسم يدخل من «الأقسام والبحث» */
     if(!window.HOME_LATEST_ONLY) keys.forEach(function(k){ var l=all.filter(function(p){return stageCat(p)===k}); if(l.length) h+=block(k,getCategoryLabel(k),icon(k),l); });
     box.innerHTML=h; wire(box);
+    try { fixCardCounters(); } catch (e) {}
   }
   function apply(){
     var sec=document.getElementById('propertiesSection'); if(!sec) return;
@@ -7830,7 +7856,7 @@ header nav{display:block!important}
 </style>
 <script src="stage-sync.js?v=413"></script><script src="stage-voice.js?v=434"></script><script src="compco.js?v=413"></script><script src="sohag.js?v=470"></script>
 
-<script src="updategate.js?v=589"></script>
+<script src="updategate.js?v=590"></script>
 <script src="views.js?v=413"></script>
 <script src="stage-diyar.js?v=412"></script><script src="companies-ds487.js?v=42"></script>
 <script src="installments-ds487.js?v=42"></script><script src="imgreview.js?v=412"></script>
@@ -8562,5 +8588,5 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script src="reserve1085.js?v=42"></script>
 <script src="fix1082.js?v=42"></script>
 <!-- v3skin: hdr1106.js معطّل على الستيدج -->
-<script src="v3skin.js?v=57"></script>
+<script src="v3skin.js?v=58"></script>
 </body></html>
