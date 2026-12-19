@@ -21,7 +21,7 @@
       '#dsContactWrap{display:none!important}',
       '@media(max-width:640px){',
       'header > div > div:first-child{gap:6px!important}',
-      '#dsIconRow > *{flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;border-radius:12px!important}',
+      '#dsIconRow > *{flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;border-radius:50%!important}',
       'header h1{font-size:15px!important;line-height:1.15!important}',
       '}',
       '@keyframes tkmarq{from{transform:translateX(var(--tkd,0px))}to{transform:translateX(0)}}',
