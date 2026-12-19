@@ -40,9 +40,13 @@
   }
 
   function run() {
+    var ck = 'sf1091_union:' + location.pathname;
     var cached = null;
-    try { cached = sessionStorage.getItem('sf1091_union'); } catch (e) {}
-    if (cached === 'denied') { note({union: 'skipped-denied-cached'}); return; }
+    try { cached = sessionStorage.getItem(ck); } catch (e) {}
+    if (cached && cached.indexOf('denied:') === 0) {
+      var at = +cached.split(':')[1] || 0;
+      if (Date.now() - at < 600000) { note({union: 'skipped-denied-cached', page: location.pathname}); return; }
+    }
     var tokP = (typeof window.cloudGetToken === 'function') ? Promise.resolve(window.cloudGetToken()).catch(function () { return null; }) : Promise.resolve(null);
     tokP.then(function (tok) {
       var appP = fetch(URL_ + '/rest/v1/app_kv?select=value&key=eq.' + NEWS, {
@@ -61,11 +65,11 @@
         if (!Array.isArray(a)) a = [];
         if (!Array.isArray(b)) b = [];
         if (app.status !== 200) {
-          try { sessionStorage.setItem('sf1091_union', 'denied'); } catch (e) {}
+          try { sessionStorage.setItem(ck, 'denied:' + Date.now()); } catch (e) {}
           note({ union: { appStatus: app.status, appErr: app.err || null, pub: b.length, applied: false } });
           return;
         }
-        try { sessionStorage.setItem('sf1091_union', 'ok'); } catch (e) {}
+        try { sessionStorage.setItem(ck, 'ok:' + Date.now()); } catch (e) {}
         var byId = {}, order = [];
         a.concat(b).forEach(function (n) {
           if (!n) return;
