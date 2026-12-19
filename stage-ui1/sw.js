@@ -1,6 +1,17 @@
 /* بوابة سوهاج العقارية — Service Worker: استقبال إشعارات Web Push (VAPID) */
+/* ١٢٠١: رقم نسخة الـSW — بيتزوّد مع كل دفعة (data/bump-ui1.sh) عشان أي كاش قديم يتشال */
+var SW_BUILD = 'ui1-2';
 self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        if (k === 'sh-push-log') return null;
+        return caches.delete(k);
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
 
 self.addEventListener('push', function (e) {
   var d = {};
