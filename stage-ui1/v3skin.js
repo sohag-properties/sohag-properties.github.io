@@ -373,7 +373,23 @@
           lastY = e.clientY;
         } catch (err) {}
       }, true);
-      document.addEventListener('pointerup', stop, true);
+      document.addEventListener('pointerup', function (e) {
+        try {
+          if (moved) {
+            /* السحب مش دوسة: بنمنع الكليك اللي جاي بعد سحب فعلي (كان بيفتح معرض الصور بالغلط) */
+            window.__v3NoClick = Date.now();
+          }
+        } catch (err) {}
+        stop();
+      }, true);
+      document.addEventListener('click', function (e) {
+        try {
+          if (window.__v3NoClick && Date.now() - window.__v3NoClick < 400) {
+            e.preventDefault(); e.stopPropagation();
+            window.__v3NoClick = 0;
+          }
+        } catch (err) {}
+      }, true);
       document.addEventListener('pointercancel', stop, true);
       window.addEventListener('blur', stop);
     })();
