@@ -260,7 +260,7 @@
   var _heroWait = 0;
   function heroSkeleton() {
     var sec = document.getElementById('v3sec');
-    if (!sec || document.getElementById('v3hero')) return;
+    if (!sec || document.querySelector('#v3hero')) return;
     var w = document.createElement('div');
     w.id = 'v3hero'; w.setAttribute('data-skel', '1');
     w.innerHTML = '<div class="section-head"><h3>أحدث الإعلانات المميزة</h3></div>' +
@@ -286,7 +286,9 @@
       if (!window.__propsReady) waitForHeroData();
       return;
     }
-    if (cur) { try { cur.parentNode.removeChild(cur); } catch (e) {} }
+    /* نشيل كل نسخ الهيرو القديمة — ممكن يكون فيه أكتر من واحد بنفس الـid فيتراكبوا */
+    try { [].slice.call(document.querySelectorAll('#v3hero')).forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); } catch (e) {}
+    cur = null;
     var w = document.createElement('div');
     w.id = 'v3hero';
     var _hc = items.length ? 'أحدث الإعلانات المميزة' : 'مفيش إعلانات مميزة حالياً';
