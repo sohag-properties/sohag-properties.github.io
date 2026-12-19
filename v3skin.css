@@ -435,3 +435,11 @@ html[data-v3] #dsBottomNav button > div:last-child,html[data-v3] #bottomBar butt
 html[data-v3] #pvWrap{text-align:center!important;margin:6px 0 2px!important}
 html[data-v3] #pvTotal{position:static!important;bottom:auto!important;left:auto!important;right:auto!important;
   top:auto!important;transform:none!important;z-index:auto!important;display:inline-block!important}
+
+/* ٧٨٧ — (١) صف التلاتة: «وحدات سكنية بالتقسيط» كان نصّه ١٣٦px في خانة ١٣٥ فكان بيتقص عند حرف الشاشة.
+   الصف بقى flex بمسافات متساوية، وكل زرار واخد عرض محتواه على الأقل، فمفيش قص ومفيش خروج عن هوامش الهيدر (١٢px من الجهتين).
+   (٢) شيب الزوار تحت خالص في تدفق الصفحة فوق الشريط السفلي — مش عايم على أي محتوى. */
+html[data-v3] #v3hdr .trio-row{display:flex!important;gap:6px!important;align-items:stretch!important}
+html[data-v3] #v3hdr .trio-row > button{flex:1 1 auto!important;min-width:max-content!important;
+  padding:0 6px!important;white-space:nowrap!important;box-sizing:border-box!important}
+html[data-v3] #pvWrap{text-align:center!important;margin:16px 0 6px!important}
