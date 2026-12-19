@@ -75,6 +75,8 @@
     } catch (eI) { }
     /* 807: أي شاشة داخلية = الزر ظاهر، حتى لو بوابة المدن لسه في الـDOM */
     var show = inner || (gateHidden && !isHome);
+    /* 1082: على الستيدج البوابة مالهاش زرار ظاهر — السهم يفضل ظاهر ويفتحها. الفلاج بيتحط من ملف ستيدج بس. */
+    if (!show && gateHidden && window.__stageBackGate) show = true;
     window.__inSection = show;
     /* 807: الزر ممنوع يفضل جوه صف أيقونات الهيدر — أي شريط محتوى بيترسم بعده ويغطيه */
     try { if (back.parentElement && back.parentElement.id !== '' && back.parentElement !== document.body) document.body.appendChild(back); } catch (eM) { }

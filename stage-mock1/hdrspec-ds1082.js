@@ -3,6 +3,7 @@
    hdr-wire.js بيحط flex-wrap:nowrap !important على نفس العنصر. */
 (function () {
   window.__hdrSpec3 = 1;
+  window.__stageBackGate = 1;   /* يخلي سهم الرجوع ظاهر على الرئيسية ويفتح بوابة المدن */
   try { document.documentElement.classList.add('hdr-spec3'); } catch (e) { }
   var TILES = ['instTopBtn', 'tab-opportunity', 'coBtn'];
   function apply() {
@@ -33,6 +34,19 @@
     }
   }
   [120, 400, 900, 1800, 3000, 5000, 8000, 12000].forEach(function (ms) { setTimeout(apply, ms); });
+  /* سهم الرجوع = مدخل بوابة المدن على الستيدج */
+  function wireBack() {
+    var b = document.getElementById('dsBack');
+    if (!b) return;
+    if (b.__gateWired) return;
+    b.__gateWired = 1;
+    b.onclick = function () {
+      try { if (window.__stageGateShow) { window.__stageGateShow(1); return; } } catch (e) { }
+      try { history.back(); } catch (e2) { }
+    };
+  }
+  [300, 900, 1800, 3000, 6000, 10000].forEach(function (ms) { setTimeout(wireBack, ms); });
+  window.addEventListener('load', wireBack);
   window.addEventListener('resize', apply);
   window.addEventListener('load', apply);
 })();
