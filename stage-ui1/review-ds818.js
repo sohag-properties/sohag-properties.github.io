@@ -69,9 +69,11 @@
     [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
       var id = c.getAttribute('data-pid');
       var rec = DATA['ad:' + id];
-      var ex = c.querySelector('[data-review-badge]');
+      /* ١٠٩٨: عنصرين [data-pid] لكل كارت كانوا بيرسموا شارتين — بنشوف الكارت نفسه */
+      var card = (c.closest && c.closest('.hb-card')) || c;
+      var ex = card.querySelector('[data-review-badge]') || c.querySelector('[data-review-badge]');
       if (ex) { paint(ex, rec); return; }
-      var host = c.querySelector('.hb-bd') || c;
+      var host = card.querySelector('.hb-bd') || card;
       try { host.appendChild(badge(rec)); } catch (e) { }
     });
     /* بلاطات الأقسام */

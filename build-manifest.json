@@ -1,12 +1,9 @@
 {
  "stage_build": "1096",
  "live_build": "751",
- "changed_count": 5,
+ "changed_count": 2,
  "files": [
-  "stage-mock1/build.json",
-  "stage-mock1/build.txt",
-  "stage-mock1/index.html",
-  "stage-mock1/review/index.html",
-  "stage-mock1/updategate.js"
+  "stage-ui1/index.html",
+  "stage-ui1/review-ds818.js"
  ]
 }
