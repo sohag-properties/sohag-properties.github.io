@@ -30,7 +30,7 @@ if k3 == 1:
     io.open(d+'sw.js','w',encoding='utf-8').write(s2)
 
 h = io.open(d+'index.html', encoding='utf-8').read()
-for name in ['v3skin.css', 'v3skin.js', 'cacheguard-ds1201.js', 'updategate.js', 'stage-voice.js', 'diag-ds1202.js', 'custgate-ds1203.js']:
+for name in ['v3skin.css', 'v3skin.js', 'cacheguard-ds1201.js', 'updategate.js', 'stage-voice.js', 'diag-ds1202.js', 'custgate-ds1203.js', 'wholesale.js']:
     mm = re.search(re.escape(name) + r'\?v=(\d+)', h)
     if mm:
         h = h.replace(name + '?v=' + mm.group(1), name + '?v=%d' % (int(mm.group(1)) + 1), 1)
