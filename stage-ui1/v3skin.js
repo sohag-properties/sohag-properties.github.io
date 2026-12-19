@@ -16,7 +16,7 @@
     { id: 'map', label: 'الخريطة', svg: '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>', tab: 'map' }
   ];
 
-  var TYPE_AR = { compounds: 'كمبوندات', houses: 'منازل وبيوت', lands: 'أراضي', flats: 'وحدات سكنية', villas: 'فيلات', shops: 'وحدات تجارية' };
+  var TYPE_AR = { compounds: 'كمبوندات', houses: 'منازل وبيوت', lands: 'أراضي', flats: 'وحدات سكنية', villas: 'فيلات', shops: 'وحدات تجارية', apartments: 'شقق', factories: 'مصانع', malls: 'مولات تجارية' };
   function typeTxt(it) {
     var v = it.type || it.category || '';
     var k = String(v).trim().toLowerCase();
@@ -53,8 +53,14 @@
   }
   function toggleMode() {
     var h = document.documentElement;
-    h.setAttribute('data-mode', h.getAttribute('data-mode') === 'light' ? 'dark' : 'light');
-    try { localStorage.setItem('v3mode', h.getAttribute('data-mode')); } catch (e) {}
+    var nx = h.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
+    h.setAttribute('data-mode', nx);
+    try { localStorage.setItem('v3mode', nx); } catch (e) {}
+    var b = document.getElementById('v3modeBtn');
+    if (b) b.innerHTML = nx === 'light'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    if (b) b.title = nx === 'light' ? 'الوضع الليلي' : 'الوضع النهاري';
   }
 
   /* ===== الهيدر ===== */

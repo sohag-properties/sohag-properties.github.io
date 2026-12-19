@@ -111,6 +111,22 @@ html[data-v3] #bottomBar,html[data-v3] #dsBottomNav{width:100vw!important;max-wi
 html[data-v3]{overflow-x:hidden!important;max-width:100vw!important}
 html[data-v3] body{overflow-x:hidden!important;max-width:100vw!important;width:100%!important}
 
+/* ===== توصيل الثيمات بالعناصر الفعلية (كانت الـtokens معرّفة بس مش موصولة) ===== */
+html[data-v3] body{background:var(--page-bg)!important;color:var(--text-main)!important}
+html[data-v3] #v3hdr{background:linear-gradient(180deg,var(--hdr-bg-1) 0%,var(--hdr-bg-2) 100%)!important}
+html[data-v3] .ticker-sticky{background:var(--ticker-bg)!important;border-color:var(--accent-border)!important}
+html[data-v3] #bottomBar,html[data-v3] #dsBottomNav{background:var(--hdr-bg-1)!important;border-top:1px solid var(--accent-border)!important}
+html[data-v3] #bottomBar *,html[data-v3] #dsBottomNav *{color:var(--text-muted)!important}
+html[data-v3] .hb-grid .hb-card{background:var(--card-bg)!important;border-color:var(--card-border)!important}
+html[data-v3] .hb-grid .hb-card .hb-t{color:var(--text-main)!important}
+html[data-v3] .hb-grid .hb-card .hb-m,html[data-v3] .hb-grid .hb-card .hb-meta,html[data-v3] .hb-grid .hb-card .hb-loc{color:var(--text-muted)!important}
+/* سطر السعر: سطر واحد من غير قلب — «السعر المطلوب» ثم الرقم ثم ج.م */
+html[data-v3] .hb-card .hb-pr{background:var(--accent-soft)!important;border:1px solid var(--accent-border)!important;justify-content:flex-start!important;gap:8px!important;direction:rtl!important;overflow:visible!important}
+html[data-v3] .hb-card .hb-pr span:first-child{color:var(--text-muted)!important;font-size:11px!important;white-space:nowrap!important}
+html[data-v3] .hb-card .hb-pr span:last-child{color:var(--accent-glow)!important;font-size:15px!important;white-space:nowrap!important;unicode-bidi:isolate}
+html[data-mode="light"][data-v3] #v3hdr{color:#0F172A!important}
+
+
 /* ===== كروت «تصفح الإعلانات» بشكل flash-card (حركة على التمرير بـCSS بس، بدون مراقب DOM) ===== */
 html[data-v3] #propertiesGrid > article,html[data-v3] .hb-grid .hb-card{
   border-radius:18px!important;border:1px solid var(--card-border)!important;overflow:hidden!important;position:relative;
