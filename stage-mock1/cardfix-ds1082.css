@@ -87,9 +87,3 @@ body > #shPushAsk { position: absolute !important; top: 0 !important; left: 0 !i
   html.hdr-spec3 #hdrTrio { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; width: 100% !important; }
   html.hdr-spec3 #hdrTrio > #dsGoldRow { grid-column: 1 / -1 !important; }
 }
-
-/* ٧) شريط التابات كان بيترسم مكوّم (٢١٧px) وبعدين يتفرد (٦٣px) → إزاحة ٩٣px في main.
-   بنمنع اللف من أول رسم عشان الارتفاع النهائي يبقى هو نفسه من أول لحظة. */
-header nav > div.max-w-7xl { flex-wrap: nowrap !important; }
-header nav > div.max-w-7xl > button,
-header nav > div.max-w-7xl [class*="overflow-x-auto"] { white-space: nowrap !important; }
