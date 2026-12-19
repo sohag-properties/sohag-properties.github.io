@@ -257,11 +257,36 @@
     var n = typeof v === 'number' ? v : Date.parse(v);
     return isNaN(n) ? 0 : n;
   }
-  function buildHero() {
+  var _heroWait = 0;
+  function heroSkeleton() {
     var sec = document.getElementById('v3sec');
     if (!sec || document.getElementById('v3hero')) return;
+    var w = document.createElement('div');
+    w.id = 'v3hero'; w.setAttribute('data-skel', '1');
+    w.innerHTML = '<div class="section-head"><h3>أحدث الإعلانات المميزة</h3></div>' +
+      '<div class="hero-slider v3-hero-skel" aria-hidden="true"></div>';
+    sec.parentNode.insertBefore(w, sec.nextSibling);
+  }
+  function waitForHeroData() {
+    if (_heroWait) return; _heroWait = 1;
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      if (window.__propsReady || n > 60) { clearInterval(t); _heroWait = 0; try { buildHero(); } catch (e) {} }
+    }, 250);
+  }
+  function buildHero() {
+    var sec = document.getElementById('v3sec');
+    if (!sec) return;
     var items = allProps().slice().sort(function (a, b) { return stamp(b) - stamp(a); }).slice(0, 5);
-    if (!items.length) return;
+    var cur = document.getElementById('v3hero');
+    /* الهيرو ما يترسمش غير بعد ما البيانات توصل — قبل كده skeleton من غير بادج ولا أسهم ولا أرقام */
+    if (!items.length || !window.__propsReady) {
+      if (!cur) heroSkeleton();
+      if (!window.__propsReady) waitForHeroData();
+      return;
+    }
+    if (cur) { try { cur.parentNode.removeChild(cur); } catch (e) {} }
     var w = document.createElement('div');
     w.id = 'v3hero';
     var _hc = items.length ? 'أحدث الإعلانات المميزة' : 'مفيش إعلانات مميزة حالياً';
@@ -281,7 +306,7 @@
         : 'background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))';
       return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="' + _bg + '">' +
         '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
-        '<span class="hs-num">' + arNum(i + 1) + ' / ' + arNum(items.length) + '</span>' +
+        '<span class="hs-num">' + arNum(Math.max(1, Math.min(i + 1, items.length))) + ' / ' + arNum(items.length) + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
         '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
@@ -467,7 +492,8 @@
     var tries = 0;
     var t2 = setInterval(function () {
       tries++;
-      if (document.getElementById('v3hero') || tries > 20) { clearInterval(t2); return; }
+      var _hv = document.getElementById('v3hero');
+      if ((_hv && !_hv.hasAttribute('data-skel')) || tries > 20) { clearInterval(t2); return; }
       buildHero();
     }, 1500);
   }
