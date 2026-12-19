@@ -297,3 +297,7 @@ html[data-v3][data-mode="light"] .v3tk-track span{color:#0F172A!important}
 /* ٧) حاوية الماركي كانت عرضها ٠ (flex item بـmin-width:0 جوه صف) — النص كان بيرسم بره الصندوق */
 html[data-v3] .news-ticker-wrap{display:block!important;width:100%!important;overflow:hidden!important;height:46px!important}
 html[data-v3] .v3tk-wrap{width:100%!important;max-width:100%!important;flex:0 0 auto!important;min-width:0!important}
+/* ٨) الفراغ الميت: كنت حاطط padding-bottom ٧٦px على قسم العقارات — الفوتر أصلاً تحت آخر كارت فمش محتاجها.
+   (المشكلة الأصلية «الكارت مقطوع بالشريط» بتحصل بس لما الكارت يبقى آخر حاجة في الصفحة) */
+html[data-v3] #propertiesSection{padding-bottom:0!important}
+html[data-v3] #propertiesGrid{padding-bottom:0!important}
