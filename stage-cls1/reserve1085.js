@@ -9,12 +9,13 @@
   function cardH() { var w = window.innerWidth; return w < 640 ? 443 : (w < 1024 ? 458 : 491); }
   function reserved() {
     var rows = Math.ceil(N / cols());
-    return 162 + rows * cardH() + (rows - 1) * 12;
+    return 54 + rows * cardH() + (rows - 1) * 12;
   }
 
   function paint() {
-    var m = document.querySelector('main');
-    if (m && !m.querySelector('.hb-card')) m.style.minHeight = reserved() + 'px';
+    /* ١٠٨٦: الحجز على سكشن العروض نفسه — ده اللي بيدفع سكشن الإحصائيات والفوتر */
+    var ps = document.getElementById('propertiesSection');
+    if (ps && !document.querySelector('.hb-card')) ps.style.minHeight = reserved() + 'px';
     var g = document.getElementById('hb-grid');
     if (!g) return false;
     if (g.querySelector('.hb-card')) { clear(); return true; }
@@ -36,8 +37,8 @@
   function clear() {
     var s = document.querySelectorAll('.sk1085');
     for (var i = 0; i < s.length; i++) if (s[i].parentNode) s[i].parentNode.removeChild(s[i]);
-    var m = document.querySelector('main');
-    if (m) m.style.minHeight = '';
+    var ps = document.getElementById('propertiesSection');
+    if (ps) ps.style.minHeight = '';
   }
 
   var n = 0, t = setInterval(function () {
@@ -46,5 +47,5 @@
     if (++n > 140) clearInterval(t);
   }, 300);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
-  window.addEventListener('resize', function () { var m = document.querySelector('main'); if (m && !document.querySelector('.hb-card')) m.style.minHeight = reserved() + 'px'; });
+  window.addEventListener('resize', function () { var ps = document.getElementById('propertiesSection'); if (ps && !document.querySelector('.hb-card')) ps.style.minHeight = reserved() + 'px'; });
 })();
