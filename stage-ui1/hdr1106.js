@@ -1,0 +1,34 @@
+/* 1106 — آخر طبقة ترتيب للهيدر: بتتحقن بعد كل السكربتات فبتغلب قواعدهم المحقونة.
+   مش بتشيل سكربت ومش بتعمل عناصر — CSS بس. */
+(function () {
+  'use strict';
+  function css() {
+    return [
+      'header > div{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:8px!important;row-gap:4px!important;align-items:center!important}',
+      'header > div > div:first-child{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}',
+      '#dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:auto!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0!important;padding:0!important;overflow:visible!important}',
+      '#dsIconRow > *{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;border-radius:12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important}',
+      'header .ic-actions{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}',
+      '#dsGoldRow{grid-column:1/-1!important;grid-row:3!important;width:100%!important;min-width:0!important;transform:none!important;position:static!important;left:auto!important;right:auto!important;margin:0!important}',
+      '#dsContactWrap{display:none!important}',
+      '@media(max-width:640px){',
+      'header > div > div:first-child{gap:6px!important}',
+      '#dsIconRow > *{flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;border-radius:12px!important}',
+      'header h1{font-size:15px!important;line-height:1.15!important}',
+      '}',
+      '.ticker-sticky > div{min-height:3.6em!important;padding-top:3px!important;padding-bottom:3px!important;align-items:center!important}',
+      '#liveNewsTickerText{font-size:19px!important;line-height:1.45!important;max-height:3.2em!important;-webkit-line-clamp:2!important;overflow:hidden!important}'
+    ].join('\n');
+  }
+  function apply() {
+    try {
+      var s = document.getElementById('hdr1106css');
+      if (!s) { s = document.createElement('style'); s.id = 'hdr1106css'; (document.head || document.documentElement).appendChild(s); }
+      s.textContent = css();
+    } catch (e) { }
+  }
+  apply();
+  window.addEventListener('load', apply);
+  setTimeout(apply, 800); setTimeout(apply, 2500);
+  window.addEventListener('resize', function () { setTimeout(apply, 60); });
+})();
