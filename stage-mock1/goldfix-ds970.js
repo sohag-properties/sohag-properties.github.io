@@ -1,4 +1,5 @@
 (function(){
+  if (window.innerWidth > 480) return;   /* 1082: الهيدر على الديسكتوب زي اللايف — السكربتات دي للموبايل بس */
   var lock=false;
   function eq(){
     if(window.__hdrSpec3&&window.innerWidth<=480)return;   /* 1082: مواصفة المالك — ٣ بلاطات + الذهبي صف كامل */

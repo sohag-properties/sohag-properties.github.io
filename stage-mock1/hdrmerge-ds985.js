@@ -1,4 +1,5 @@
 (function(){
+  if (window.innerWidth > 480) return;   /* 1082: الهيدر على الديسكتوب زي اللايف — السكربتات دي للموبايل بس */
   function apply(){
     var icons=document.getElementById('dsIconRow');
     var h1=document.querySelector('header h1');
