@@ -130,6 +130,14 @@
     '.tchat-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--tb-me-bg);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
     '.tchat-send svg{width:20px;height:20px}',
     '.tchat-send[disabled]{background:var(--am-surface-3,#e9ebf3);color:var(--am-muted,#5f6676);cursor:default}',
+    '.tchat.bg-dots{background-color:var(--am-chat-bg,#f6f4ee);background-image:radial-gradient(rgba(11,21,80,.10) 1px,transparent 1px);background-size:14px 14px;background-position:0 0}',
+    '.tchat.bg-lines{background-color:var(--am-chat-bg,#f6f4ee);background-image:repeating-linear-gradient(45deg,rgba(11,21,80,.055) 0 6px,transparent 6px 15px)}',
+    '.tchat.bg-plain{background:var(--am-chat-bg,#f6f4ee)}',
+    'body.dark .tchat.bg-dots{background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1px)}',
+    'body.dark .tchat.bg-lines{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 15px)}',
+    '.tchat-bgbtn{flex:none;width:36px;height:36px;border:0;background:transparent;color:var(--am-primary,#0b1550);display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;padding:0}',
+    '.tchat-bgbtn svg{width:20px;height:20px}',
+    'body.dark .tchat-bgbtn{color:#e9ecf7}',
     '.tchat.side-right .trow.me{justify-content:flex-start}',
     '.tchat.side-right .trow.them{justify-content:flex-end}',
     '.tchat.side-right .trow.me .tbub{border-radius:16px 16px 16px 4px}',
@@ -163,7 +171,15 @@
 
   /* ---------------- الحالة ---------------- */
   var CHAT_SIDE = 'out-right';
-  var S = { side: CHAT_SIDE, pres: null, token: '', el: null, onBack: null, view: 'list', me: null,
+  var BG_KEY = 'aman_chat_bg', BG_OPTS = ['dots', 'lines', 'plain'];
+  function bgLoad() { try { var v = localStorage.getItem(BG_KEY); return BG_OPTS.indexOf(v) >= 0 ? v : 'dots'; } catch (e) { return 'dots'; } }
+  function bgSave(v) { try { localStorage.setItem(BG_KEY, v); } catch (e) {} }
+  function bgSafe() { var v = S.bg; return BG_OPTS.indexOf(v) >= 0 ? v : 'dots'; }
+  function bgCycle() {
+    var i = BG_OPTS.indexOf(bgSafe());
+    S.bg = BG_OPTS[(i + 1) % BG_OPTS.length]; bgSave(S.bg); render();
+  }
+  var S = { bg: bgLoad(), side: CHAT_SIDE, pres: null, token: '', el: null, onBack: null, view: 'list', me: null,
             targets: null, threads: null, conv: null, data: null,
             err: '', busy: false, timer: null, alive: false };
 
@@ -297,11 +313,13 @@
       lastFrom = m.from_user; lastAt = at;
     }
     if (!msgs.length) out = '<div class="ac-empty">مفيش رسايل لسه — ابدأ المحادثة.</div>';
-    return '<div class="ac-card ac-thread"><div class="tchat' + side + '">' +
+    return '<div class="ac-card ac-thread"><div class="tchat' + side + ' bg-' + bgSafe() + '">' +
       '<div class="tchat-hd"><button class="tchat-back" data-act="back" aria-label="رجوع">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' +
       '</button><div class="tchat-t"><b>' + esc(nm) + '</b><span>' + String(sub) + '</span></div>' +
-      '<span class="tchat-av">' + esc(initial(nm)) + '</span></div>' +
+      '<button class="tchat-bgbtn" data-act="bg" aria-label="شكل الخلفية" title="شكل الخلفية">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.15" fill="currentColor" stroke="none"/></svg>' +
+      '</button><span class="tchat-av">' + esc(initial(nm)) + '</span></div>' +
       '<div class="tchat-body" id="ac-msgs">' + out + '</div>' +
       '<div class="tchat-in"><button class="tchat-send" id="ac-send" data-act="send" aria-label="إرسال" disabled>' +
       '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.85.7L4 9.6l10 2.4-10 2.4-1.45 6.3a.6.6 0 0 0 .85.7z"/></svg>' +
@@ -398,6 +416,7 @@
     else if (act === 'pick') { S.view = 'pick'; S.err = ''; render(); }
     else if (act === 'back') back();
     else if (act === 'send') send();
+    else if (act === 'bg') bgCycle();
   }
   var LP = { t: null, bub: null };
   function closeMenu() {
