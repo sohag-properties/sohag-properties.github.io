@@ -545,11 +545,11 @@ function sgEnterNew(){
 function sgCitySave(v){try{localStorage.setItem('sohag_city',v);localStorage.setItem('sohag_city_ts',String(Date.now()));}catch(e){}}
 function sgCityGet(){try{return localStorage.getItem('sohag_city')||'';}catch(e){return '';}}
 function sgWrapOpen(){try{if(typeof window.sohagOpen==='function'&&!window.__sgOpenWrapped){window.__sgOpenWrapped=1;var o=window.sohagOpen;window.sohagOpen=function(){sgCitySave('sohag');return o.apply(this,arguments);};} }catch(e){}}
-function sgRestoreCity(){try{if(sgCityGet()==='sohag'&&!sessionStorage.getItem('sohag_auto_entered')){sessionStorage.setItem('sohag_auto_entered','1');setTimeout(function(){try{if(typeof window.sohagOpen==='function')window.sohagOpen();}catch(e){}},400);}}catch(e){}}
+function sgRestoreCity(){/* 1108: مفيش دخول تلقائي — المستخدم يختار من البوابة كل مرة */}
 sgWrapOpen();
 ['DOMContentLoaded','load'].forEach(function(ev){window.addEventListener(ev,function(){sgWrapOpen();sgRestoreCity();});});
 setTimeout(function(){sgWrapOpen();},2500);
-window.__stageGateShow=function(force){var g=document.getElementById('stageGate');if(!g)return;if(!force&&sgCityGet())return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
+window.__stageGateShow=function(force){var g=document.getElementById('stageGate');if(!g)return;/* 1108: البوابة تفتح كل مرة — مفيش تخطي بالمحفوظ */g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
 <div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=3" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
 <script>(function(){
@@ -8457,13 +8457,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   }
 })();
 </script>
-<script>/* v439: ريفريش/رجوع من تطبيق تاني = نفس الشاشة، مش بوابة الدخول تاني (لو دخل خلال آخر ساعتين) */
-try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
- if(__gts && Date.now()-__gts < 7200000){
-   var __g=document.getElementById('stageGate'); if(__g){__g.style.display='none';__g.classList.add('out');}
-   var __sp=document.getElementById('splashScreen'); if(__sp){__sp.style.display='none';}
-   try{window.__stageSplashStop&&window.__stageSplashStop()}catch(e1){}
- }}catch(e){}</script>
+<script>/* 1108: اتشال تخطي البوابة (كان بيفتح على الشاشة الداخلية لو دخل خلال ساعتين) */</script>
 <div id="bottomBar"></div>
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
@@ -8527,5 +8521,5 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script src="nav1088.js?v=2"></script>
 <script src="reserve1085.js?v=3"></script>
 <script src="fix1082.js?v=2"></script>
-<script src="hdr1106.js?v=9"></script>
+<script src="hdr1106.js?v=10"></script>
 </body></html>

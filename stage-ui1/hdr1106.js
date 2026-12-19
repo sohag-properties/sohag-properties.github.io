@@ -7,6 +7,7 @@
       'header > div{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;column-gap:8px!important;row-gap:6px!important}',
       'header > div > div:first-child{flex:0 1 auto!important;max-width:calc(100% - 132px)!important}',
       '#dsIconRow{flex:0 0 auto!important}',
+      '#dsIconRow,#dsIconRow > *{animation:none!important;transform:none!important}',
       '.ticker-sticky > div{min-height:56px!important;height:auto!important}',
       '#liveNewsTickerText{font-size:19px!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:3!important;display:block!important}',
       '@media(max-width:420px){header > div > div:first-child{min-width:0!important;max-width:calc(100% - 128px)!important}header > div > div:first-child > div{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}header > div > div:first-child > div:nth-child(2),header > div > div:first-child > div:nth-child(3){font-size:9.5px!important;line-height:1.25!important}}',
@@ -49,7 +50,7 @@
   function pulse() {
     try {
       var ic = document.getElementById('dsIconRow');
-      if (ic) { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('width', 'auto', 'important'); ic.style.setProperty('max-width', 'none', 'important'); ic.style.setProperty('align-self', 'center', 'important'); ic.style.setProperty('justify-content', 'flex-start', 'important'); }
+      if (ic) { ic.style.setProperty('grid-row', '1', 'important'); ic.style.setProperty('grid-column', '2', 'important'); ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('width', 'auto', 'important'); ic.style.setProperty('max-width', 'none', 'important'); ic.style.setProperty('align-self', 'center', 'important'); ic.style.setProperty('justify-content', 'flex-start', 'important'); }
       var t = document.getElementById('liveNewsTickerText');
       var tw = document.querySelector('.ticker-sticky > div');
       if (tw) { var __nh = window.innerWidth <= 480 ? '40px' : '52px'; tw.style.setProperty('height', __nh, 'important'); tw.style.setProperty('max-height', __nh, 'important'); tw.style.setProperty('overflow', 'hidden', 'important'); }
