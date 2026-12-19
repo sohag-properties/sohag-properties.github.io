@@ -36,6 +36,7 @@
     };
   } catch (e) {}
   stripStore();
+  setTimeout(stripStore, 3000);
 
   var MONEY = /(ج\.م|جنيه)/;
   function tok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
@@ -93,6 +94,7 @@
     };
   } catch (e) {}
   stripStore();
+  setTimeout(stripStore, 3000);
 
   var MONEY = /ج\.م|[٠-٩0-9]{1,3}([,٬][٠-٩0-9]{3})+/;
   function sweepText() {
@@ -119,7 +121,7 @@
   }
   css(); flag();
 
-  var n = 0, t = setInterval(function () { flag(); stripStore(); run(); sweepText(); if (++n > 400) clearInterval(t); }, 500);
+  var n = 0, t = setInterval(function () { flag(); run(); if (++n > 400) clearInterval(t); }, 700);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('load', run);
 })();
