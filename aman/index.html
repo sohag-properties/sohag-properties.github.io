@@ -712,7 +712,7 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 .imgpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .imgbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;border:0;position:relative;overflow:hidden}
 .pickwrap{position:relative;display:inline-flex;align-items:center}
-.pickfile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:100px;border:0;padding:0;margin:0;z-index:2}
+.pickfile{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;opacity:0;filter:alpha(opacity=0);cursor:pointer;font-size:100px;border:0;padding:0;margin:0;z-index:2;display:block;-webkit-appearance:none;appearance:none}
 .imgthumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ithumb{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1022,7 +1022,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2145Z-live-unit-imgs">
+<meta name="aman-build" content="20261219T2300Z-live-pick-fix">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1373,17 +1373,24 @@ async function imgFlush(key){
   try{
     while(S.pending.length){
       const blob=await projectPhotoJpeg(S.pending[0]);
-      let ok=false, last='';
+      const path=S.kind+'/'+S.id+'/'+uid()+'.jpg';
+      let ok=false, last='', uploaded=false;
       for(let attempt=0; attempt<3&&!ok; attempt++){
-        const path=S.kind+'/'+S.id+'/'+uid()+'.jpg';
-        try{
-          const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'image/jpeg'},body:blob});
-          if(r.ok){ await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path}); ok=true; }
-          else last='السيرفر رفض الصورة ('+r.status+')';
-        }catch(e){ last=e.message; }
+        if(!uploaded){
+          try{
+            const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'image/jpeg'},body:blob});
+            if(r.ok) uploaded=true;
+            else { last='السيرفر رفض الصورة ('+r.status+')'; if(r.status===403||r.status===413||r.status===415) break; }
+          }catch(e){ last=e.message; }
+        }
+        if(uploaded){
+          /* الملف وصل التخزين — لو التسجيل في السجل فشل مفيش فايدة نرفع تاني، نوقف ونقول السبب */
+          try{ await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path}); ok=true; }
+          catch(e){ last=(e&&e.message)?e.message:'التسجيل في سجل الصور فشل'; break; }
+        }
         if(!ok) await new Promise(function(x){ setTimeout(x,600*(attempt+1)); });
       }
-      if(!ok) throw Error('الصورة ما اترفعتش — '+(last||'حاول تاني')+' · جرّب تاني بعد شوية');
+      if(!ok) throw Error('الصورة ما اترفعتش — '+(last||'حاول تاني'));
       S.pending.shift(); n++;
     }
   }catch(err){ S.err=err.message; }
