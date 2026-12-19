@@ -1022,7 +1022,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2300Z-live-pick-fix">
+<meta name="aman-build" content="20261219T2310Z-live-pick-click">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1300,10 +1300,12 @@ function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pend
 /* منتقي الصور الموحّد: زرار حقيقي + إنپوت شفاف فوقه (مش display:none ولا label for) */
 function pickBlock(key,extra,label){
   return '<span class="pickwrap">'
-    +'<button type="button" class="imgbtn pickbtn">'+(label||'📷 اختر صورة من الجهاز')+'</button>'
+    +'<button type="button" class="imgbtn pickbtn" onclick="pickOpen(\'if_'+key+'\')">'+(label||'📷 اختر صورة من الجهاز')+'</button>'
     +'<input id="if_'+key+'" type="file" accept="image/*" class="pickfile" '+(extra||'')+' onchange="imgPick(\''+key+'\',this)">'
     +'</span>';
 }
+/* لو الطبقة الشفافة مش شغالة على جهاز معين، الزرار نفسه بيفتح الإنپوت بالنداء البرمجي */
+function pickOpen(id){ try{ var el=document.getElementById(id); if(el&&el.click) el.click(); }catch(e){} }
 function imgBox(key,kind,id,note){
   const S=imgState(key); S.kind=kind;
   if(id!=null&&S.id!==id){ S.id=id; S.stored=[]; S.loaded=false; }
@@ -2695,7 +2697,7 @@ function projectPhotoPage(){
   if(!p) return '<div class="card">المشروع مش متاح</div>';
   return `<div class="card"><button class="alt sm" onclick="__amanBackTo('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
     <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
-    <span class="pickwrap"><button type="button" class="imgbtn pickbtn">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" ${PHOTO_BUSY?'disabled':''} onchange="var s=document.getElementById('pickinfo');if(s)s.textContent=(this.files&&this.files.length)?(this.files.length+' صورة مختارة — اضغط «رفع الصور»'):''"></span>
+    <span class="pickwrap"><button type="button" class="imgbtn pickbtn" onclick="pickOpen('project-images')">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" ${PHOTO_BUSY?'disabled':''} onchange="var s=document.getElementById('pickinfo');if(s)s.textContent=(this.files&&this.files.length)?(this.files.length+' صورة مختارة — اضغط «رفع الصور»'):''"></span>
     <div class="muted" id="pickinfo" style="margin:6px 0 0"></div>
     <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
     <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
