@@ -177,3 +177,11 @@ html[data-v3][data-mode="light"] #bottomBar *,html[data-v3][data-mode="light"] #
 html[data-v3][data-mode="light"] .hb-card{background:#FFFFFF!important;border-color:rgba(15,23,42,.10)!important}
 html[data-v3][data-mode="light"] .hb-card .hb-pr{background:#F8FAFC!important;border-color:rgba(15,23,42,.10)!important}
 html[data-v3][data-mode="light"] .hb-card .hb-pr span:first-child{color:#64748B!important}
+/* ٥) شريط الأخبار: منع أي فايض أفقي يقصّ بادج «آخر الأخبار» */
+html[data-v3] .ticker-sticky{overflow:hidden!important;max-width:100vw!important}
+html[data-v3] .ticker-sticky>div{max-width:100%!important;box-sizing:border-box!important;padding-inline:10px!important}
+html[data-v3] .ticker-sticky #newsBadgeBig{flex:0 0 auto!important}
+/* ٦) شبكة قسم العقارات: ٣ أعمدة على الشاشات الكبيرة صريحة */
+html[data-v3] #propertiesGrid{display:grid!important;grid-template-columns:repeat(1,minmax(0,1fr))!important;gap:16px!important}
+@media (min-width:768px){html[data-v3] #propertiesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (min-width:1024px){html[data-v3] #propertiesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
