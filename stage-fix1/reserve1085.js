@@ -26,6 +26,13 @@
     return false;
   }
 
+  function enough() {
+    var cards = document.querySelectorAll('.hb-card').length;
+    var g = document.getElementById('hb-grid');
+    var gh = g ? g.getBoundingClientRect().height : 0;
+    return cards >= 25 && gh >= reserved() * 0.9;
+  }
+
   function clear() {
     var s = document.querySelectorAll('.sk1085');
     for (var i = 0; i < s.length; i++) if (s[i].parentNode) s[i].parentNode.removeChild(s[i]);
@@ -33,7 +40,11 @@
     if (m) m.style.minHeight = '';
   }
 
-  var n = 0, t = setInterval(function () { if (paint()) clearInterval(t); if (++n > 100) clearInterval(t); }, 300);
+  var n = 0, t = setInterval(function () {
+    if (enough()) { clear(); clearInterval(t); return; }
+    paint();
+    if (++n > 140) clearInterval(t);
+  }, 300);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
   window.addEventListener('resize', function () { var m = document.querySelector('main'); if (m && !document.querySelector('.hb-card')) m.style.minHeight = reserved() + 'px'; });
 })();
