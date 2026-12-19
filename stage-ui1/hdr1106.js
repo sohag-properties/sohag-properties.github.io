@@ -21,8 +21,8 @@
       '#dsIconRow > *{flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;border-radius:12px!important}',
       'header h1{font-size:15px!important;line-height:1.15!important}',
       '}',
-      '.ticker-sticky > div{min-height:3.6em!important;padding-top:3px!important;padding-bottom:3px!important;align-items:center!important}',
-      '#liveNewsTickerText{font-size:19px!important;line-height:1.45!important;max-height:3.2em!important;-webkit-line-clamp:2!important;overflow:hidden!important}'
+      '.ticker-sticky > div{min-height:56px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important;align-items:center!important}',
+      '#liveNewsTickerText{font-size:19px!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:3!important;display:block!important}'
     ].join('\n');
   }
   function apply() {
@@ -37,13 +37,25 @@
       var ic = document.getElementById('dsIconRow');
   if (ic) { try { ic.style.setProperty('flex','0 0 auto','important'); ic.style.setProperty('flex-basis','auto','important'); ic.style.setProperty('align-self','center','important'); } catch(e){} }
       if (!ic) return;
-      ['display', 'grid-template-columns', 'gap', 'width'].forEach(function (k) { ic.style.removeProperty(k); });
+      ['display', 'grid-template-columns', 'gap', 'width', 'flex', 'flex-basis', 'flex-grow', 'flex-shrink'].forEach(function (k) { ic.style.removeProperty(k); });
+      try { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); } catch (e) { }
       [].slice.call(ic.children).forEach(function (e) {
         ['width', 'min-width', 'max-width', 'height', 'min-height', 'flex'].forEach(function (k) { e.style.removeProperty(k); });
       });
     } catch (e) { }
   }
-  apply(); clearInline();
+  function pulse() {
+    try {
+      var ic = document.getElementById('dsIconRow');
+      if (ic) { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('align-self', 'center', 'important'); }
+      var t = document.getElementById('liveNewsTickerText');
+      if (t) { t.style.setProperty('max-height', 'none', 'important'); t.style.setProperty('overflow', 'visible', 'important'); t.style.setProperty('font-size', '19px', 'important'); t.style.setProperty('-webkit-line-clamp', '3', 'important'); }
+      var tw = document.querySelector('.ticker-sticky > div');
+      if (tw) { tw.style.setProperty('min-height', '56px', 'important'); tw.style.setProperty('height', 'auto', 'important'); }
+    } catch (e) { }
+  }
+  apply(); clearInline(); pulse();
+  var n = 0, iv = setInterval(function () { pulse(); if (++n > 50) clearInterval(iv); }, 500);
   window.addEventListener('load', apply);
   setTimeout(function(){apply();clearInline();}, 800); setTimeout(function(){apply();clearInline();}, 2500);
   window.addEventListener('resize', function () { setTimeout(function(){apply();clearInline();}, 60); });
