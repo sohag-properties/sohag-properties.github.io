@@ -159,7 +159,8 @@
     if (!items.length) return;
     var w = document.createElement('div');
     w.id = 'v3hero';
-    w.innerHTML = '<div class="section-head"><h3>أحدث 5 إعلانات مميزة</h3><span>تتبدل تلقائياً بنعومة</span></div>' +
+    var _hc = items.length ? 'أحدث ' + arNum(items.length) + ' إعلانات مميزة' : 'مفيش إعلانات مميزة حالياً';
+    w.innerHTML = '<div class="section-head"><h3>' + _hc + '</h3></div>' +
       '<div class="hero-slider" id="v3slider"></div><div class="hero-dots" id="v3dots"></div>';
     sec.parentNode.insertBefore(w, sec.nextSibling);
     var sl = document.getElementById('v3slider'), dt = document.getElementById('v3dots');

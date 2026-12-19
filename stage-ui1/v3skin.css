@@ -185,3 +185,14 @@ html[data-v3] .ticker-sticky #newsBadgeBig{flex:0 0 auto!important}
 html[data-v3] #propertiesGrid{display:grid!important;grid-template-columns:repeat(1,minmax(0,1fr))!important;gap:16px!important}
 @media (min-width:768px){html[data-v3] #propertiesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (min-width:1024px){html[data-v3] #propertiesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* ٧) كارت السلايدر على الموبايل: بادج فوق، عنوان، سطر صغير، سعر تحته مباشرة، الزرار آخر حاجة */
+@media (max-width:430px){
+  html[data-v3] #v3hero .hero-slider{height:198px!important}
+  html[data-v3] #v3hero .hero-slide{padding:12px 14px!important;justify-content:flex-start!important}
+  html[data-v3] #v3hero .hs-badge{position:static!important;align-self:flex-start!important;margin:0 0 8px!important;font-size:10px!important}
+  html[data-v3] #v3hero .hs-num{top:12px!important;left:14px!important}
+  html[data-v3] #v3hero .hs-title{font-size:14.5px!important;margin:0 0 3px!important;line-height:1.35!important}
+  html[data-v3] #v3hero .hs-meta{font-size:11px!important;margin:0 0 8px!important}
+  html[data-v3] #v3hero .hs-foot{margin-top:0!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+  html[data-v3] #v3hero .hs-price{font-size:15px!important}
+}
