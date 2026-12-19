@@ -410,3 +410,8 @@ html[data-v3] #dsBottomNav button > div:last-child,html[data-v3] #bottomBar butt
 #v3hero .v3-hero-skel{background:linear-gradient(100deg,var(--hdr-bg-1) 30%,rgba(255,255,255,.06) 50%,var(--hdr-bg-1) 70%);background-size:200% 100%;animation:v3skel 1.2s linear infinite}
 @keyframes v3skel{from{background-position:180% 0}to{background-position:-80% 0}}
 @media(prefers-reduced-motion:reduce){#v3hero .v3-hero-skel{animation:none}}
+
+/* 774: الأرقام العربية (٤/٥) كانت بتتقلب بصريًا في السياق العربي فالبادج كان بيتقرأ ٥/٤ (وشكله ٠/٤) */
+#v3hero .hs-num,[data-card-counter],#galleryCounter{direction:ltr!important;unicode-bidi:bidi-override!important}
+/* 774: مفيش fade ولا zoom بين السلايدات — كان بيخلي طبقة السلايد القديمة تفضل مرسومة فوق الجديدة (نص متراكب) */
+#v3hero .hero-slide,#v3hero .hero-slide.active{transition:none!important;transform:none!important}
