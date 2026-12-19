@@ -1024,7 +1024,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T1610Z-stage-leads-fu-chat-owns">
+<meta name="aman-build" content="20261219T2108Z-stage-unit-total">
 <script src="aman-cards.js?v=6"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -5592,6 +5592,8 @@ function body(){
          <div><label>الدور</label><input id="u_floor" placeholder="أرضي / أول ..."></div></div>
        <div class="row"><div><label>المساحة (م²)</label><input id="u_area" type="number" inputmode="decimal"></div>
          <div><label>سعر المتر (ج.م)</label><input id="u_pm2" type="number" inputmode="decimal"></div></div>
+       <div class="row"><div><label>السعر الإجمالي (ج.م)</label><input id="u_total" type="number" inputmode="decimal" placeholder="لو كتبته هو اللي بيتحفظ"></div>
+         <div><span class="muted" style="display:block;font-size:12px;line-height:1.6;padding-top:22px">اكتب الاتنين مع بعض عادي — الإجمالي هو اللي بيتحفظ، وسعر المتر بيتحسب منه.</span></div></div>
        <div class="row"><div><label>رقم القطعة</label><input id="u_plot"></div>
          <div><label>رقم المجاورة</label><input id="u_jawar"></div></div>
        <div class="row"><div><label>مساحة الحديقة / الأريا (م²)</label><input id="u_ga" type="number" inputmode="decimal"></div>
@@ -6980,13 +6982,15 @@ async function saveSale(){ const u=((U&&U.units)||[]).find(x=>x.id===(SALE&&SALE
   SALE=null; render(); }
 function unitCalc(){
   const n=id=>Number(val(id))||0;
-  const area=n('u_area'), pm2=n('u_pm2'), ga=n('u_ga'), gpm2=n('u_gpm2'), pct=n('u_down');
-  const total=area*pm2+ga*gpm2;
+  const area=n('u_area'), pm2=n('u_pm2'), ga=n('u_ga'), gpm2=n('u_gpm2'), pct=n('u_down'), tset=n('u_total');
+  const calc=area*pm2+ga*gpm2;
+  const total=tset||calc;
   const el=$('#ucalc'); if(!el) return;
   if(!total){ el.innerHTML='اكتب المساحة وسعر المتر عشان الحساب يظهر'; return; }
   const parts=[];
-  if(area&&pm2) parts.push('الوحدة: '+num(area)+' م² × '+cur(pm2)+' = '+cur(area*pm2));
-  if(ga&&gpm2) parts.push('الحديقة/الأريا: '+num(ga)+' م² × '+cur(gpm2)+' = '+cur(ga*gpm2));
+  if(tset&&area) parts.push('سعر المتر المحسوب: '+cur(tset/area)+' (من الإجمالي '+cur(tset)+' ÷ '+num(area)+' م²)');
+  if(!tset&&area&&pm2) parts.push('الوحدة: '+num(area)+' م² × '+cur(pm2)+' = '+cur(area*pm2));
+  if(!tset&&ga&&gpm2) parts.push('الحديقة/الأريا: '+num(ga)+' م² × '+cur(gpm2)+' = '+cur(ga*gpm2));
   parts.push('<b>الإجمالي: '+cur(total)+'</b>');
   if(val('u_pay')==='install'){
     const yrs=n('u_years'), sys=val('u_sys');
@@ -7004,11 +7008,12 @@ async function saveUnit(){
   const n=id=>Number(val(id))||0;
   const pay=val('u_pay');
   if(!val('u_no')){ flash('اكتب رقم الوحدة',true); return; }
+  const tot=n('u_total');
   const r=await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
-    p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
-    p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
+    p_area:n('u_area')||null,p_price:tot||null,p_status:'available',p_note:null,p_img:null,
+    p_pay_type:pay,p_price_m2:tot?null:(n('u_pm2')||null),p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
     p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
-    p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
+    p_garden_area:n('u_ga')||null,p_garden_price_m2:tot?null:(n('u_gpm2')||null),p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
   if(r&&r.id){ const k=await imgSaveThen('unit_new',r.id); if(k) flash('اتضافت الوحدة مع '+num(k)+' صورة'); }
 }
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
