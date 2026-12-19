@@ -2,6 +2,7 @@
    بنوقف goldfix-ds970 (كان بيقسّم ٤ بلاطات بالتساوي) وبنفرض المقاسات inline مهم لأن
    hdr-wire.js بيحط flex-wrap:nowrap !important على نفس العنصر. */
 (function () {
+  if (window.innerWidth > 480) return;   /* 1082: على الديسكتوب الهيدر زي اللايف — منلمسوش */
   window.__hdrSpec3 = 1;
   window.__stageBackGate = 1;
   window.__stageNoAuthMargin = 1;   /* hdrspec-ds983 هي مالك margin شريط الدخول/الأيقونات */   /* يخلي سهم الرجوع ظاهر على الرئيسية ويفتح بوابة المدن */
