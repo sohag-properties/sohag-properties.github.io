@@ -711,6 +711,8 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 .imgbox{margin-top:10px}
 .imgpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .imgbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;border:0;position:relative;overflow:hidden}
+.pickwrap{position:relative;display:inline-flex;align-items:center}
+.pickfile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:100px;border:0;padding:0;margin:0;z-index:2}
 .imgthumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ithumb{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1017,7 +1019,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2115Z-live-grabscroll">
+<meta name="aman-build" content="20261219T2140Z-live-pickers">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1292,14 +1294,19 @@ function personSvg(g){
 /* ===== صور من الجهاز: وحدة / عرض / مشروع ===== */
 const IMGB={};
 function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pending:[],busy:false,err:'',loaded:false}; return IMGB[key]; }
+/* منتقي الصور الموحّد: زرار حقيقي + إنپوت شفاف فوقه (مش display:none ولا label for) */
+function pickBlock(key,extra,label){
+  return '<span class="pickwrap">'
+    +'<button type="button" class="imgbtn pickbtn">'+(label||'📷 اختر صورة من الجهاز')+'</button>'
+    +'<input id="if_'+key+'" type="file" accept="image/*" class="pickfile" '+(extra||'')+' onchange="imgPick(\''+key+'\',this)">'
+    +'</span>';
+}
 function imgBox(key,kind,id,note){
   const S=imgState(key); S.kind=kind;
   if(id!=null&&S.id!==id){ S.id=id; S.stored=[]; S.loaded=false; }
   if(id==null){ S.id=null; S.stored=[]; S.loaded=true; }
   return '<div class="imgbox" id="ibx_'+key+'"><div class="imgpick">'
-    +'<label class="imgbtn">📷 اختر صورة من الجهاز'
-    +'<input id="if_'+key+'" type="file" accept="image/*" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0" onchange="imgPick(\''+key+'\',this)">'
-    +'</label>'
+    +pickBlock(key,'multiple')
     +'<span class="muted">'+(note||'تقدر تختار أكتر من صورة')+'</span></div>'
     +'<div class="imgthumbs" id="it_'+key+'">'+imgThumbs(key)+'</div><div class="note" id="ie_'+key+'" style="display:'+(S.err?'block':'none')+'">'+e(S.err||'')+'</div></div>';
 }
@@ -2665,7 +2672,8 @@ function projectPhotoPage(){
   if(!p) return '<div class="card">المشروع مش متاح</div>';
   return `<div class="card"><button class="alt sm" onclick="__amanBackTo('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
     <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
-    <label for="project-images">اختيار الصور</label><input id="project-images" type="file" accept="image/*" multiple ${PHOTO_BUSY?'disabled':''}>
+    <span class="pickwrap"><button type="button" class="imgbtn pickbtn">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" ${PHOTO_BUSY?'disabled':''} onchange="var s=document.getElementById('pickinfo');if(s)s.textContent=(this.files&&this.files.length)?(this.files.length+' صورة مختارة — اضغط «رفع الصور»'):''"></span>
+    <div class="muted" id="pickinfo" style="margin:6px 0 0"></div>
     <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
     <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
     ${PHOTO_ERR?`<div class="note" role="alert">${e(PHOTO_ERR)}</div>`:''}</div>`+projectPhotoGallery(PHOTO_LIST);
