@@ -1300,7 +1300,7 @@ function imgBox(key,kind,id,note){
     +'<label class="imgbtn" for="if_'+key+'">📷 اختر صورة من الجهاز</label>'
     +'<input id="if_'+key+'" type="file" accept="image/*" multiple style="display:none" onchange="imgPick(\''+key+'\',this)">'
     +'<span class="muted">'+(note||'تقدر تختار أكتر من صورة')+'</span></div>'
-    +'<div class="imgthumbs" id="it_'+key+'"></div><div class="note" id="ie_'+key+'" style="display:none"></div></div>';
+    +'<div class="imgthumbs" id="it_'+key+'">'+imgThumbs(key)+'</div><div class="note" id="ie_'+key+'" style="display:'+(S.err?'block':'none')+'">'+e(S.err||'')+'</div></div>';
 }
 function imgThumbs(key){
   const S=imgState(key); let h='';
@@ -1322,7 +1322,8 @@ function imgPick(key,input){
   const have={}; S.pending.forEach(function(f){ have[sig(f)]=1; });
   for(const f of files){
     if(have[sig(f)]) continue; have[sig(f)]=1;
-    if(!/^image\//.test(f.type)){ S.err='الملف لازم يكون صورة'; continue; }
+    const looksImg=/\.(jpe?g|png|webp|heic|heif|gif|bmp|avif|tiff?)$/i.test(String(f.name||''));
+    if(f.type&&!/^image\//.test(f.type)&&!looksImg){ S.err='الملف لازم يكون صورة'; continue; }
     if(f.size>25*1024*1024){ S.err='الصورة أكبر من ٢٥ ميجا'; continue; }
     if(S.stored.length+S.pending.length>=12){ S.err='الحد الأقصى ١٢ صورة'; break; }
     S.pending.push(f);
@@ -1357,9 +1358,9 @@ async function imgFlush(key){
   try{
     while(S.pending.length){
       const blob=await projectPhotoJpeg(S.pending[0]);
-      const path=S.kind+'/'+S.id+'/'+crypto.randomUUID()+'.jpg';
+      const path=S.kind+'/'+S.id+'/'+uid()+'.jpg';
       const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'image/jpeg'},body:blob});
-      if(!r.ok) throw Error('رفع الصورة ما تمّش. راجع الاتصال وحاول تاني.');
+      if(!r.ok) throw Error('رفع الصورة ما تمّش ('+r.status+'). راجع الاتصال وحاول تاني.');
       await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path});
       S.pending.shift(); n++;
     }
@@ -2661,18 +2662,36 @@ function projectPhotoPage(){
     <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
     ${PHOTO_ERR?`<div class="note" role="alert">${e(PHOTO_ERR)}</div>`:''}</div>`+projectPhotoGallery(PHOTO_LIST);
 }
+function uid(){ try{ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); }catch(e){} return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
+async function imgDecode(file){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(file); }catch(e){} }
+  return await new Promise(function(res,rej){
+    const u=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){ try{URL.revokeObjectURL(u);}catch(e){} res(im); };
+    im.onerror=function(){ try{URL.revokeObjectURL(u);}catch(e){} rej(Error('الملف ده مش صورة مقروءة — جرّب صورة تانية')); };
+    im.src=u;
+  });
+}
 async function projectPhotoJpeg(file){
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>25*1024*1024) throw Error('اختار صورة JPG أو PNG أو WebP أقل من 25 ميجابايت');
-  const bmp=await createImageBitmap(file);
+  if(!file) throw Error('مفيش صورة');
+  if(file.size>25*1024*1024) throw Error('الصورة أكبر من ٢٥ ميجا — صغّرها وجرّب تاني');
+  const bmp=await imgDecode(file);
+  const w0=bmp.width||bmp.naturalWidth||0, h0=bmp.height||bmp.naturalHeight||0;
+  if(!w0||!h0){ try{ if(bmp.close) bmp.close(); }catch(e){} throw Error('الملف ده مش صورة مقروءة'); }
   try{
-    const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height)), canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(bmp.width*scale)); canvas.height=Math.max(1,Math.round(bmp.height*scale));
-    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
-    if(!blob||blob.size>3145728) throw Error('الصورة لسه أكبر من 3 ميجابايت بعد التصغير');
+    let max=1600, q=0.82, blob=null;
+    for(let i=0;i<4;i++){
+      const scale=Math.min(1,max/Math.max(w0,h0)), canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(w0*scale)); canvas.height=Math.max(1,Math.round(h0*scale));
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+      blob=await new Promise(function(res){ canvas.toBlob(res,'image/jpeg',q); });
+      if(blob&&blob.size<=3145728) return blob;
+      max=Math.round(max*0.75); q=Math.max(0.5,q-0.12);
+    }
+    if(!blob) throw Error('مش قادر أجهّز الصورة للرفع');
     return blob;
-  }finally{bmp.close();}
+  }finally{ try{ if(bmp.close) bmp.close(); }catch(e){} }
 }
 async function projectPhotoUpload(){
   const files=[...(document.getElementById('project-images')?.files||[])];
@@ -2684,7 +2703,7 @@ async function projectPhotoUpload(){
     for(const file of files){
       const blob=await projectPhotoJpeg(file);
       if(tok!==token) break;
-      const path='project/'+id+'/'+crypto.randomUUID()+'.jpg';
+      const path='project/'+id+'/'+uid()+'.jpg';
       const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':token,'Content-Type':'image/jpeg'},body:blob});
       if(!r.ok) throw Error('رفع الصورة ما تمّش. راجع صلاحيتك للمشروع واتصال الإنترنت.');
       await api('aman_crm_project_photo_add',{p_token:token,p_id:id,p_path:path});
@@ -6417,7 +6436,7 @@ if(document.readyState!=='loading') setTimeout(splashMount,60); else document.ad
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
-async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); const kn=await imgSaveThen('proj',Number(nid)); if(kn) flash('اتحفظ المشروع مع '+num(kn)+' صورة'); } }
+async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); const kn=await imgSaveThen('proj',Number(nid)); if(kn) flash('اتحفظ المشروع مع '+num(kn)+' صورة'); else { const SBx=imgState('proj'); if(SBx.pending.length){ msgErr=true; msg='المشروع اتحفظ بس الصور ما اترفعتش — '+(SBx.err||'حاول تاني')+' · صورك لسه معاك، دوس «حفظ المشروع» تاني'; try{ editProj(Number(nid)); }catch(e){ render(); } try{ imgRefresh('proj'); }catch(e){} setTimeout(function(){ msg=''; render(); },9000); } } } }
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
   $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
