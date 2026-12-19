@@ -3,14 +3,14 @@
  "live_build": "752",
  "changed_count": 9,
  "files": [
-  "data/bump-ui1.sh",
   "stage-ui1/build.json",
   "stage-ui1/build.txt",
-  "stage-ui1/diag-ds1202.js",
+  "stage-ui1/custgate-ds1203.js",
   "stage-ui1/index.html",
   "stage-ui1/sw.js",
   "stage-ui1/updategate.js",
   "stage-ui1/v3skin.css",
+  "stage-ui1/v3skin.js",
   "stage-ui2/index.html"
  ]
 }

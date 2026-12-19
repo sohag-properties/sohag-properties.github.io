@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script src="diag-ds1202.js?v=2"></script><script>var SOHAG_BUILD="16";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>window.__stageOnly=1;try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script src="custgate-ds1203.js?v=1"></script><script src="diag-ds1202.js?v=3"></script><script>var SOHAG_BUILD="17";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>window.__stageOnly=1;try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -464,7 +464,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="v3skin.css?v=47">
+<link rel="stylesheet" href="v3skin.css?v=48">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -4624,7 +4624,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     function createPropertyCardHTML(item) {
       item = pubItem(item);
-      const priceStr = Number(item.totalPrice || 0).toLocaleString('ar-EG');
+      const priceStr = (window.priceText ? window.priceText(item.totalPrice) : Number(item.totalPrice || 0).toLocaleString('ar-EG'));
       const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
 
       let extraSpecsHTML = '';
@@ -6517,7 +6517,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     function adShareText(item) {
       item = pubItem(item);
-      return ` *${item.title}*\n الموقع: ${item.location}\n${item.area ? ' المساحة: ' + item.area + ' م²\n' : ''} السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
+      return ` *${item.title}*\n الموقع: ${item.location}\n${item.area ? ' المساحة: ' + item.area + ' م²\n' : ''} ${(window.priceVisible && window.priceVisible()) ? ('السعر: ' + Number(item.totalPrice).toLocaleString('ar-EG') + ' ج.م') : window.PRICE_GATE_TEXT}${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
     }
     async function shareAdCore(text, imgs, via) {
       const link = location.href.split('#')[0].split('?')[0];
@@ -6816,7 +6816,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 <script src="assist-ds688.js?v=8"></script>
 <script src="palfix-ds702.js?v=6"></script>
 <script src="admin-chats.js?v=411"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script><script src="cacheguard-ds1201.js?v=16"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script><script src="cacheguard-ds1201.js?v=17"></script>
 <script>/* v487 — إصلاح ذاتي للنسخة: الصفحة تقارن رقم البناء بالسيرفر وتعمل تنقّل جديد لو مختلف
    (١) بتقرأ build.txt صغير بـno-store بدل تحميل الصفحة كلها، والصفحة الكاملة احتياطي بس
    (٢) التنقّل بيحافظ على كل بارامترات الرابط الحالي (app=2, secsrv=1, ad, intro, snd, it…)
@@ -7613,7 +7613,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       +'<div class="hb-ph bg-slate-200">'+(im?'<img src="'+esc(im)+'" '+(first?'':'loading="lazy" ')+'decoding="async" referrerpolicy="no-referrer" alt="">':'')+'<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">'+esc(getCategoryLabel(p.category))+'</span>'+(p.sold?'<span class="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full">تم البيع</span>':'')+'</div>'
       +'<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">'+(p.location?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.location)+'</span>':'')+((p.mujawaraNo && String(p.mujawaraNo).trim() && String(p.mujawaraNo).trim()!=='0' && String(p.location||'').indexOf('مجاورة '+String(p.mujawaraNo).trim())<0)?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">مجاورة '+esc(String(p.mujawaraNo).trim())+'</span>':'')+(p.area?'<span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.area)+' م²</span>':'')+'</div>'
       +'<div class="hb-t text-sm font-black text-navy-900 leading-snug">'+esc(p.title)+'</div>'
-      +'<div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">'+(price>0?price.toLocaleString('ar-EG')+' ج.م':'اتصل للسعر')+'</span></div>'
+      +'<div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">'+(window.priceText?window.priceText(price):(price>0?price.toLocaleString('ar-EG')+' ج.م':'اتصل للسعر'))+'</span></div>'
       +(p.subcategory?'<div class="hb-loc text-[11px] font-bold text-slate-500 truncate"><i class="fa-solid fa-tag text-gold-600"></i> '+esc(p.subcategory)+'</div>':'')+'</div><div class="pv-badge" data-pv="'+esc(p.id)+'" style="display:none;position:absolute;top:8px;left:8px;z-index:5;background:#0b1626cc;color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:3px 8px"></div><div class="hb-sh" style="padding:0 14px 12px;display:flex;gap:6px"><a href="https://wa.me/201112303616?text='+encodeURIComponent('السلام عليكم، أستفسر عن العرض العقاري: '+(p.title||'')+(p.location?' - '+p.location:''))+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-emerald-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-whatsapp"></i> تواصل</a><button type="button" onclick="event.stopPropagation();sharePropertyToFacebook(\''+esc(p.id)+'\')" class="bg-blue-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-facebook"></i> فيسبوك</button><button type="button" onclick="event.stopPropagation();sharePropertyToWhatsApp(\''+esc(p.id)+'\')" class="bg-teal-700 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button></div></div>';
   }
   function rowHtml(rk,list,open){
@@ -7802,9 +7802,9 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=412"></script><script src="stage-voice.js?v=430"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=469"></script>
+<script src="stage-sync.js?v=412"></script><script src="stage-voice.js?v=431"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=469"></script>
 
-<script src="updategate.js?v=569"></script>
+<script src="updategate.js?v=570"></script>
 <script src="views.js?v=412"></script>
 <script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=9"></script>
 <script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=411"></script>
@@ -8536,5 +8536,5 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script src="reserve1085.js?v=3"></script>
 <script src="fix1082.js?v=2"></script>
 <!-- v3skin: hdr1106.js معطّل على الستيدج -->
-<script src="v3skin.js?v=48"></script>
+<script src="v3skin.js?v=49"></script>
 </body></html>

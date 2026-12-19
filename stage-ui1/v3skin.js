@@ -85,27 +85,64 @@
         '<span>القسم الذهبي</span></button>';
     hdr.insertBefore(d, hdr.firstChild);
     document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
-    document.getElementById('v3Login').onclick = accountsSoon;
-    document.getElementById('v3Reg').onclick = accountsSoon;
+    document.getElementById('v3Login').onclick = function(){ accountsSheet('login'); };
+    document.getElementById('v3Reg').onclick = function(){ accountsSheet('reg'); };
   }
 
-  /* ===== شيت «الحسابات هتتفعل قريباً» ===== */
-  function accountsSoon() {
-    var old = document.getElementById('v3Soon');
-    if (old) { old.classList.add('open'); return; }
-    var d = document.createElement('div');
-    d.id = 'v3Soon';
-    d.className = 'open';
-    d.innerHTML = '<div class="v3SoonCard"><div class="v3SoonIc">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
-      '<div class="v3SoonT">الحسابات هتتفعل قريباً</div>' +
-      '<div class="v3SoonS">حسابات العملاء لسه مش مفعّلة في النسخة دي. لما تتفعل هتقدر تسجل وتشوف العروض باسمك.</div>' +
-      '<button type="button" class="v3SoonB" id="v3SoonX">تمام</button></div>';
-    document.body.appendChild(d);
-    d.addEventListener('click', function (e) {
-      if (e.target === d || (e.target.closest && e.target.closest('#v3SoonX'))) d.classList.remove('open');
-    });
+  /* ===== شيت حساب العميل: رقم تليفون + اسم + PIN (تسجيل/دخول) ===== */
+  function accShell(mode) {
+    var c = window.custGet ? window.custGet() : null;
+    if (c && window.priceVisible && window.priceVisible()) {
+      return '<div class="v3SoonCard">' +
+        '<div class="v3SoonIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
+        '<div class="v3SoonT">أهلاً ' + (c.name || '') + '</div>' +
+        '<div class="v3SoonS">مسجّل برقم ' + (c.phone || '') + '<br>السعر ظاهر لك في كل الإعلانات.</div>' +
+        '<button type="button" class="v3SoonB" id="v3CustOut">تسجيل خروج</button>' +
+        '<button type="button" class="v3SoonB" id="v3SoonX" style="margin-top:8px;background:transparent;border:1px solid var(--accent-border);color:var(--text-main)">رجوع</button></div>';
+    }
+    var reg = mode === 'reg';
+    return '<div class="v3SoonCard">' +
+      '<div class="v3SoonIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
+      '<div class="v3SoonT">' + (reg ? 'تسجيل عميل جديد' : 'تسجيل الدخول') + '</div>' +
+      '<div class="v3SoonS">برقم تليفونك. السعر بيظهر للعملاء المسجلين.</div>' +
+      (reg ? '<input id="v3CustName" class="v3Inp" placeholder="الاسم" autocomplete="name">' : '') +
+      '<input id="v3CustPhone" class="v3Inp" inputmode="numeric" placeholder="رقم التليفون (01xxxxxxxxx)" autocomplete="tel">' +
+      '<input id="v3CustPin" class="v3Inp" inputmode="numeric" maxlength="4" placeholder="PIN ٤ أرقام" autocomplete="off">' +
+      '<div id="v3CustMsg" class="v3CustMsg"></div>' +
+      '<button type="button" class="v3SoonB" id="v3CustGo">' + (reg ? 'تسجيل' : 'دخول') + '</button>' +
+      '<button type="button" class="v3SoonB" id="v3CustSwap" style="margin-top:8px;background:transparent;border:1px solid var(--accent-border);color:var(--text-main)">' + (reg ? 'عندي حساب — دخول' : 'معنديش حساب — تسجيل') + '</button>' +
+      '<button type="button" class="v3SoonB" id="v3SoonX" style="margin-top:8px;background:transparent;border:0;color:var(--text-muted);font-weight:700">رجوع</button></div>';
   }
+
+  function accountsSheet(mode) {
+    var d = document.getElementById('v3Soon');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'v3Soon';
+      document.body.appendChild(d);
+    }
+    d.className = 'open';
+    d.innerHTML = accShell(mode);
+    var msg = function (t, ok) { var m = document.getElementById('v3CustMsg'); if (m) { m.textContent = t || ''; m.style.color = ok ? '#86efac' : '#fca5a5'; } };
+    var close = function () { d.classList.remove('open'); };
+    d.onclick = function (e) { if (e.target === d) close(); };
+    var x = document.getElementById('v3SoonX'); if (x) x.onclick = close;
+    var out = document.getElementById('v3CustOut');
+    if (out) out.onclick = function () { try { window.custLogout(); } catch (e) {} close(); try { switchTab('latest'); } catch (e) {} };
+    var swap = document.getElementById('v3CustSwap');
+    if (swap) swap.onclick = function () { accountsSheet(mode === 'reg' ? 'login' : 'reg'); };
+    var go = document.getElementById('v3CustGo');
+    if (go) go.onclick = function () {
+      var ph = (document.getElementById('v3CustPhone') || {}).value || '';
+      var pin = (document.getElementById('v3CustPin') || {}).value || '';
+      var nm = (document.getElementById('v3CustName') || {}).value || '';
+      var r = (mode === 'reg') ? window.custRegister(ph, nm, pin) : window.custLogin(ph, pin);
+      if (!r.ok) { msg(r.msg); return; }
+      msg('تم ✓', true);
+      setTimeout(function () { close(); try { switchTab('latest'); } catch (e) {} }, 500);
+    };
+  }
+  window.v3AccountsSheet = accountsSheet;
 
   /* ===== قايمة الأقسام ===== */
   function buildSections() {
