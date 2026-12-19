@@ -9,7 +9,12 @@
   /* ١٠٩٥: القرار إن القارئ يفضل على public_kv ومفيش اتحاد في المتصفح.
      بنقفل ملف الاتحاد (1091) قبل ما يشتغل: هو بيرجع فورًا لو __syncUnion1091 موجود.
      لو حبينا نرجّع الاتحاد بعدين: window.__newsUnionEnabled = true قبل التحميل. */
-  if (!window.__newsUnionEnabled) { try { window.__syncUnion1091 = 1; } catch (e) {} }
+  if (!window.__newsUnionEnabled) {
+    try { window.__syncUnion1091 = 1; } catch (e) {}
+    /* قفل إضافي: ملف الاتحاد بيحترم كاش «denied» لمدة ١٠ دقايق لكل مسار.
+       بنحطه هنا عشان ما يبعتش طلب app_kv أصلاً. */
+    try { sessionStorage.setItem('sf1091_union:' + location.pathname, 'denied:' + Date.now()); } catch (e) {}
+  }
   if (window.__syncDual1095) return;
   window.__syncDual1095 = 1;
 
