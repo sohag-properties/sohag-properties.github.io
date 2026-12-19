@@ -68,6 +68,33 @@
     if (b) b.title = nx === 'light' ? 'الوضع الليلي' : 'الوضع النهاري';
   }
 
+  /* ===== حالة الدخول في الهيدر + تحديث الصفحة بعد التسجيل من غير reload ===== */
+  function syncAuth() {
+    var l = document.getElementById('v3Login'), r = document.getElementById('v3Reg');
+    if (!l || !r) return;
+    var c = (window.custGet ? window.custGet() : null);
+    if (c) {
+      l.textContent = 'خروج';
+      l.onclick = function () { try { window.custLogout(); } catch (e) {} syncAuth(); refreshAfterAuth(); };
+      r.style.display = 'none';
+      l.title = c.name ? ('مسجّل: ' + c.name) : 'خروج';
+    } else {
+      l.textContent = 'تسجيل الدخول';
+      l.onclick = function () { accountsSheet('login'); };
+      r.style.display = '';
+      r.onclick = function () { accountsSheet('reg'); };
+      l.title = '';
+    }
+  }
+  function refreshAfterAuth() {
+    try { var h = document.getElementById('v3hero'); if (h && h.parentNode) h.parentNode.removeChild(h); } catch (e) {}
+    try { buildHero(); } catch (e) {}
+    try { if (window.handleSearchFilter) window.handleSearchFilter(); } catch (e) {}
+    try { if (window.renderHome) window.renderHome(); } catch (e) {}
+    try { syncAuth(); } catch (e) {}
+  }
+  window.v3RefreshAuth = refreshAfterAuth;
+
   /* ===== الهيدر ===== */
   function buildHeader() {
     var hdr = document.querySelector('header.bg-navy-900');
@@ -88,6 +115,7 @@
     document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
     document.getElementById('v3Login').onclick = function(){ accountsSheet('login'); };
     document.getElementById('v3Reg').onclick = function(){ accountsSheet('reg'); };
+    syncAuth();
   }
 
   /* ===== شيت حساب العميل: رقم تليفون + اسم + PIN (تسجيل/دخول) ===== */
@@ -140,7 +168,7 @@
       var r = (mode === 'reg') ? window.custRegister(ph, nm, pin) : window.custLogin(ph, pin);
       if (!r.ok) { msg(r.msg); return; }
       msg('تم ✓', true);
-      setTimeout(function () { try { location.reload(); } catch (e) {} }, 600);
+      setTimeout(function () { close(); refreshAfterAuth(); }, 400);
     };
   }
   window.v3AccountsSheet = accountsSheet;

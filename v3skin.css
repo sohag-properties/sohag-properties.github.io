@@ -396,3 +396,12 @@ html[data-v3] #bottomBar button span,html[data-v3] #bottomBar button div{
   font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;display:block!important;
 }
 html[data-v3] body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+
+/* ١٤) ١٠:٤٢م — ليبلات البار السفلي على سطر واحد: الليبل مثبّت على قاعدة الزرار
+   (زرار «أضف إعلان» أيقونته أطول فكان ليبلها ينزل ٣٢px). */
+html[data-v3] #dsBottomNav button,html[data-v3] #bottomBar button{position:relative!important;padding-bottom:17px!important}
+html[data-v3] #dsBottomNav button > span,html[data-v3] #bottomBar button > span,
+html[data-v3] #dsBottomNav button > div:last-child,html[data-v3] #bottomBar button > div:last-child{
+  position:absolute!important;bottom:3px!important;left:0!important;right:0!important;
+  text-align:center!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+}

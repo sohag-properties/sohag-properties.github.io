@@ -1,14 +1,20 @@
 {
  "stage_build": "1096",
- "live_build": "757",
- "changed_count": 7,
+ "live_build": "758",
+ "changed_count": 13,
  "files": [
   "build.json",
   "build.txt",
   "index.html",
   "stage-ui1/index.html",
   "stage-ui1/v3skin.css",
+  "stage-ui1/v3skin.js",
+  "sync-dualwrite-ds1095.js",
+  "sync-fix-ds1090.js",
+  "sync-guard-ds1093.js",
+  "sync-union-ds1091.js",
   "updategate.js",
-  "v3skin.css"
+  "v3skin.css",
+  "v3skin.js"
  ]
 }

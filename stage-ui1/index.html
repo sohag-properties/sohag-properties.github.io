@@ -12,7 +12,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="build" content="stage-ui1-2026-12-19-01">
+  <meta name="build" content="live">
   <title>بوابة سوهاج العقارية | إدارة أ / محمد علي أبوالحمد</title>
   <link rel="stylesheet" href="assets/tw.css?v=1">
   <script>
@@ -464,7 +464,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="v3skin.css?v=45">
+<link rel="stylesheet" href="v3skin.css?v=47">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -4759,8 +4759,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
                 ? `
                   ${wmStrip}
                   <div class="w-full h-full relative">
-                    ${item.images.map((rawSrc, sIdx) => {
-                      const imgSrc = normalizeExternalImageUrl(rawSrc); if(!imgSrc||!String(imgSrc).trim())return '';
+                    ${validImgs(item).map((imgSrc, sIdx) => {
                       return `
                         <img ${sIdx === 0 ? `src="${imgSrc}"` : `data-src="${imgSrc}"`} referrerpolicy="no-referrer" loading="lazy" decoding="async" width="640" height="480"
                              data-card-slide="${item.id}-${sIdx}"
@@ -4784,7 +4783,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
                       `).join('')}
                     </div>
                     <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
-                      <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${validImgs(item).length}</span>
+                      <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span dir="ltr" data-card-counter="${item.id}">1 / ${validImgs(item).length}</span>
                     </button>
                   ` : ''}
                 `
@@ -6518,7 +6517,9 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     function adShareText(item) {
       item = pubItem(item);
-      return ` *${item.title}*\n الموقع: ${item.location}\n${item.area ? ' المساحة: ' + item.area + ' م²\n' : ''} ${(window.priceVisible && window.priceVisible()) ? ('السعر: ' + Number(item.totalPrice).toLocaleString('ar-EG') + ' ج.م') : window.PRICE_GATE_TEXT}${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
+      const _rp = Number(item.totalPrice || 0);
+      const _pline = _rp > 0 ? ('السعر: ' + _rp.toLocaleString('ar-EG') + ' ج.م') : 'السعر: حسب الإعلان';
+      return ` *${item.title}*\n الموقع: ${item.location}\n${item.area ? ' المساحة: ' + item.area + ' م²\n' : ''} ${_pline}${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
     }
     async function shareAdCore(text, imgs, via) {
       const link = location.href.split('#')[0].split('?')[0];
@@ -8539,5 +8540,5 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script src="reserve1085.js?v=3"></script>
 <script src="fix1082.js?v=2"></script>
 <!-- v3skin: hdr1106.js معطّل على الستيدج -->
-<script src="v3skin.js?v=52"></script>
+<script src="v3skin.js?v=53"></script>
 </body></html>
