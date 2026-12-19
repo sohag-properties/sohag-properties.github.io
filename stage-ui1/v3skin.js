@@ -177,7 +177,7 @@
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
         '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
-        '<button type="button" class="hs-cta" data-i="' + i + '">التفاصيل</button></div></div>';
+        '<button type="button" class="hs-cta" data-i="' + i + '" data-id="' + esc(it.id || '') + '">التفاصيل</button></div></div>';
     }).join('');
     dt.innerHTML = items.map(function (_, i) {
       return '<button type="button" class="h-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '"></button>';
@@ -195,7 +195,10 @@
     sl.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.hs-cta') : null;
       if (!b) return;
-      try { switchTab('properties'); window.scrollTo({ top: document.getElementById('propertiesSection').offsetTop, behavior: 'smooth' }); } catch (err) {}
+      /* زي الدوس على الكارت بالظبط: معرض الصور. مفيش شاشة تفاصيل في التطبيق ومش بنخترع واحدة. */
+      var pid = b.getAttribute('data-id');
+      try { if (pid && typeof window.openImageGallery === 'function') { window.openImageGallery(pid, 0); return; } } catch (err) {}
+      try { var ps = document.getElementById('propertiesSection'); if (ps) window.scrollTo({ top: ps.offsetTop, behavior: 'smooth' }); } catch (err) {}
     });
     setInterval(function () { go((cur + 1) % items.length); }, 3800);
   }
