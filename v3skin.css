@@ -1,0 +1,351 @@
+/* v3skin.css — تصميم المالك (v3.html) جوه التطبيق. ملف واحد. مفيش أي كتابة مقاسات بالجافاسكريبت. */
+html[data-v3]{
+  --hdr-bg-1:#0B1626;--hdr-bg-2:#122541;--accent:#E6C36A;--accent-deep:#B8862D;--accent-glow:#FDE68A;
+  --accent-soft:rgba(230,195,106,.16);--accent-border:rgba(230,195,106,.34);
+  --ticker-bg:linear-gradient(90deg,#081220,#162E4E,#081220);--page-bg:#0D1829;--card-bg:#13233B;
+  --card-border:rgba(230,195,106,.22);--text-main:#F8FAFC;--text-muted:#94A3B8;
+}
+html[data-v3][data-theme="obsidian-gold"]{--hdr-bg-1:#09090B;--hdr-bg-2:#18181B;--accent:#F0C45C;--accent-deep:#B8871B;--accent-glow:#FEF08A;--accent-soft:rgba(240,196,92,.14);--accent-border:rgba(240,196,92,.35);--ticker-bg:linear-gradient(90deg,#050506,#1F1F24,#050506);--page-bg:#0C0C0F;--card-bg:#151519;--card-border:rgba(240,196,92,.22);--text-main:#FAFAFA;--text-muted:#A1A1AA}
+html[data-v3][data-theme="emerald-luxe"]{--hdr-bg-1:#05201A;--hdr-bg-2:#0A382E;--accent:#E2C275;--accent-deep:#A68437;--accent-glow:#FDE68A;--accent-soft:rgba(226,194,117,.16);--accent-border:rgba(226,194,117,.34);--ticker-bg:linear-gradient(90deg,#041813,#0F4639,#041813);--page-bg:#061A15;--card-bg:#0B2A22;--card-border:rgba(226,194,117,.22);--text-main:#F0FDF4;--text-muted:#99B5AC}
+html[data-v3][data-theme="charcoal-bronze"]{--hdr-bg-1:#16181D;--hdr-bg-2:#242830;--accent:#D99B66;--accent-deep:#9D6234;--accent-glow:#F5CBA7;--accent-soft:rgba(217,155,102,.16);--accent-border:rgba(217,155,102,.36);--ticker-bg:linear-gradient(90deg,#121418,#2B303A,#121418);--page-bg:#14161A;--card-bg:#1E2128;--card-border:rgba(217,155,102,.22);--text-main:#F1F5F9;--text-muted:#9CA3AF}
+
+html[data-v3][data-mode="light"]{--page-bg:#F4F2EC!important;--card-bg:#FFFFFF!important;--card-border:rgba(15,23,42,.10)!important;--text-main:#0F172A!important;--text-muted:#64748B!important;--accent-soft:rgba(184,134,45,.12)!important;--accent-border:rgba(184,134,45,.30)!important}
+html[data-v3][data-mode="light"] .hb-card .hb-pr span:last-child{color:#0B3B2E!important}
+html[data-v3][data-mode="light"] .hb-card .hb-t{color:#0F172A!important}
+
+/* الهيدر القديم بيتخفي (يفضل في الـDOM — مش بنشيل سكربتات) */
+html[data-v3] header.bg-navy-900 > *:not(#v3hdr):not(.ticker-sticky):not(#v3sec):not(#v3hero){display:none!important}
+html[data-v3] header.bg-navy-900{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-v3].adm-on header.bg-navy-900 > #adminStatsStrip,
+html[data-v3].adm-on header.bg-navy-900 > #dsGoldRow{display:block!important}
+
+/* ===== الهيدر ===== */
+#v3hdr{background:linear-gradient(180deg,var(--hdr-bg-1) 0%,var(--hdr-bg-2) 100%);padding:14px 14px 12px;border-bottom:1px solid var(--accent-border);color:#fff;font-family:'Cairo',system-ui,sans-serif}
+#v3hdr .brand-row{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+#v3hdr .logo-big{width:60px;height:60px;border-radius:17px;flex-shrink:0;background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#0B1626;font-weight:900;font-size:24px;display:grid;place-items:center;border:2px solid var(--accent-glow);box-shadow:0 8px 20px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+#v3hdr .brand-text{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+#v3hdr .brand-title{font-size:19px;font-weight:900;color:var(--accent);line-height:1.2;white-space:nowrap}
+#v3hdr .brand-sub{font-size:12.5px;font-weight:700;color:#E2E8F0;line-height:1.2;white-space:nowrap}
+#v3hdr .auth-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+#v3hdr .auth-btn{border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;font-family:'Cairo',sans-serif}
+#v3hdr .auth-login{background:rgba(255,255,255,.08);border:1px solid var(--accent-border);color:#F8FAFC}
+#v3hdr .auth-reg{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent-glow)}
+#v3hdr .gold-bar{width:100%;border:1px solid var(--accent-glow);border-radius:13px;padding:9px 14px;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--accent-deep) 0%,var(--accent) 55%,var(--accent-glow) 100%);color:#0B1626;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 18px rgba(0,0,0,.28);font-family:'Cairo',sans-serif}
+#v3hdr .gold-crown{width:18px;height:18px;flex-shrink:0}
+
+/* ===== شريط الأخبار ===== */
+html[data-v3] body{overflow-x:hidden!important}
+/* شريط «حمل التطبيق» اللي فوق مش في تصميم v3 */
+html[data-v3] #appDlBanner{display:none!important}
+html[data-v3] #v3sec,html[data-v3] #v3hero{box-sizing:border-box;max-width:100%}
+#v3hero .hs-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v3hero .hs-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){
+  #v3hdr{padding:12px 12px 10px}
+  #v3hdr .logo-big{width:52px;height:52px;border-radius:15px;font-size:21px}
+  #v3hdr .brand-title{font-size:16.5px}
+  #v3hdr .brand-sub{font-size:11.5px}
+  #v3hero .hero-slider{height:200px}
+  #v3hero .hs-title{font-size:15.5px}
+}
+html[data-v3] .ticker-sticky > div{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+html[data-v3] .ticker-sticky{background:var(--ticker-bg)!important;background-image:var(--ticker-bg)!important;border:0!important;border-bottom:1px solid var(--accent-border)!important;padding:8px 12px!important}
+html[data-v3] .ticker-sticky > div{display:flex;align-items:center;gap:9px;overflow:hidden;padding:0!important;max-width:none!important}
+html[data-v3] #newsBadgeBig{background:linear-gradient(135deg,var(--accent-deep),var(--accent))!important;color:#0B1626!important;font-size:10.5px!important;font-weight:900!important;padding:3px 9px!important;border-radius:8px!important;flex-shrink:0}
+html[data-v3] #liveNewsTickerText{font-size:12.5px!important;font-weight:700!important;color:#F8FAFC!important;white-space:nowrap!important;display:inline-block!important;animation:marquee 18s linear infinite!important}
+@keyframes marquee{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+html[data-v3] #headerDlBtn,html[data-v3] #mobileNotifyBtn{display:none!important}
+
+/* ===== قايمة الأقسام المنسدلة ===== */
+#v3sec{position:relative;padding:10px 12px 6px;z-index:25;background:var(--page-bg);font-family:'Cairo',sans-serif}
+#v3sec .sec-dd-trigger{width:100%;border-radius:14px;padding:9px 13px;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--accent-border);color:var(--text-main);display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:13px;font-weight:800;backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.16);font-family:'Cairo',sans-serif}
+#v3sec .sec-dd-left{display:flex;align-items:center;gap:10px}
+#v3sec .glass-ic{width:34px;height:34px;border-radius:11px;flex-shrink:0;background:linear-gradient(145deg,var(--accent-soft),rgba(255,255,255,.05));border:1px solid var(--accent-border);color:var(--accent);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.18)}
+#v3sec .glass-ic svg{width:17px;height:17px}
+#v3sec .sec-dd-chev{width:18px;height:18px;color:var(--accent);transition:transform .22s ease}
+#v3sec.open .sec-dd-chev{transform:rotate(180deg)}
+#v3sec .sec-dd-menu{position:absolute;left:12px;right:12px;top:calc(100% + 2px);background:var(--hdr-bg-1);border:1px solid var(--accent-border);border-radius:16px;padding:8px;box-shadow:0 20px 44px rgba(0,0,0,.5);display:none;grid-template-columns:1fr 1fr;gap:7px}
+#v3sec.open .sec-dd-menu{display:grid}
+#v3sec .sec-dd-item{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 9px;color:#F8FAFC;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:right;font-family:'Cairo',sans-serif}
+#v3sec .sec-dd-item.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-glow)}
+
+/* ===== سلايدر أحدث 5 ===== */
+#v3hero{padding:2px 12px 14px;background:var(--page-bg);font-family:'Cairo',sans-serif}
+#v3hero .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding:0 2px}
+#v3hero .section-head h3{font-size:14.5px;font-weight:800;color:var(--accent)}
+#v3hero .section-head span{font-size:11px;color:var(--text-muted);font-weight:700}
+#v3hero .hero-slider{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--accent-border);box-shadow:0 14px 30px rgba(0,0,0,.28);background:var(--hdr-bg-1);height:215px}
+#v3hero .hero-slide{position:absolute;inset:0;opacity:0!important;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;opacity:0;transform:scale(1.04);transition:opacity .85s ease,transform 1.1s ease;pointer-events:none}
+#v3hero .hero-slide.active{opacity:1!important;transform:scale(1);pointer-events:auto}
+#v3hero .hs-badge{position:absolute;top:14px;right:14px;background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#0B1626;font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:999px}
+#v3hero .hs-num{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.45);border:1px solid var(--accent-border);color:var(--accent-glow);font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px}
+#v3hero .hs-title{font-size:17px;font-weight:900;color:#fff;line-height:1.3;margin-bottom:3px}
+#v3hero .hs-meta{font-size:12px;color:#CBD5E1;margin-bottom:10px}
+#v3hero .hs-foot{display:flex;align-items:center;justify-content:space-between}
+#v3hero .hs-price{font-size:16px;font-weight:900;color:var(--accent-glow)}
+#v3hero .hs-cta{background:rgba(255,255,255,.14);backdrop-filter:blur(6px);border:1px solid var(--accent-border);color:#fff;padding:4px 12px;border-radius:9px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:'Cairo',sans-serif}
+#v3hero .hero-dots{display:flex;justify-content:center;gap:6px;margin-top:9px}
+#v3hero .h-dot{width:7px;height:7px;border-radius:999px;background:rgba(148,163,184,.4);border:none;cursor:pointer;transition:.25s}
+#v3hero .h-dot.active{width:22px;background:var(--accent)}
+
+/* ===== الكروت ===== */
+html[data-v3] #propertiesGrid .card,html[data-v3] .flash-card{background:var(--card-bg)!important;border:1px solid var(--card-border)!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(0,0,0,.16)!important;animation:v3cardIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes v3cardIn{from{opacity:.12;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== أزرار الثيم + الوضع ===== */
+#v3fabs{position:fixed;right:12px;bottom:86px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+#v3fabs .fab-btn{width:42px;height:42px;border-radius:14px;cursor:pointer;background:linear-gradient(145deg,var(--hdr-bg-2),var(--hdr-bg-1));border:1.5px solid var(--accent);color:var(--accent-glow);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#v3fabs .fab-btn svg{width:19px;height:19px}
+#v3pop{position:fixed;right:62px;bottom:86px;z-index:61;background:var(--hdr-bg-1);border:1px solid var(--accent);border-radius:16px;padding:10px;width:185px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;flex-direction:column;gap:6px}
+#v3pop.open{display:flex}
+#v3pop .tp-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;text-align:right;font-family:'Cairo',sans-serif}
+#v3pop .tp-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid #fff;flex-shrink:0}
+
+html[data-v3] header.bg-navy-900,html[data-v3] #v3hdr,html[data-v3] #v3sec,html[data-v3] #v3hero,html[data-v3] .ticker-sticky{width:100%!important;max-width:100vw!important;box-sizing:border-box!important}
+html[data-v3] header.bg-navy-900{overflow:hidden!important}
+html[data-v3] .ticker-sticky > div{width:100%!important;max-width:100%!important;padding:0 2px!important;box-sizing:border-box!important}
+html[data-v3] .ticker-sticky{overflow:hidden!important}
+
+/* ‎#protectMark عنصر fixed بعرض أكبر من الشاشة وكان بيعمل إزاحة أفقية على 360 */
+html[data-v3] #protectMark{width:100vw!important;max-width:100vw!important;left:0!important;right:0!important}
+
+html[data-v3] #bottomBar,html[data-v3] #dsBottomNav{width:100vw!important;max-width:100vw!important;left:0!important;right:0!important;box-sizing:border-box!important}
+
+html[data-v3]{overflow-x:hidden!important;max-width:100vw!important}
+html[data-v3] body{overflow-x:hidden!important;max-width:100vw!important;width:100%!important}
+
+/* ===== توصيل الثيمات بالعناصر الفعلية (كانت الـtokens معرّفة بس مش موصولة) ===== */
+html[data-v3] body{background:var(--page-bg)!important;color:var(--text-main)!important}
+html[data-v3] #v3hdr{background:linear-gradient(180deg,var(--hdr-bg-1) 0%,var(--hdr-bg-2) 100%)!important}
+html[data-v3] .ticker-sticky{background:var(--ticker-bg)!important;border-color:var(--accent-border)!important}
+html[data-v3] #bottomBar,html[data-v3] #dsBottomNav{background:var(--hdr-bg-1)!important;border-top:1px solid var(--accent-border)!important}
+html[data-v3] #bottomBar *,html[data-v3] #dsBottomNav *{color:var(--text-muted)!important}
+html[data-v3] .hb-grid .hb-card{background:var(--card-bg)!important;border-color:var(--card-border)!important}
+html[data-v3] .hb-grid .hb-card .hb-bd{isolation:isolate;background:var(--card-bg)!important;color:var(--text-main)!important}
+html[data-v3] .hb-grid .hb-card .hb-t{color:var(--text-main)!important}
+html[data-v3] .hb-grid .hb-card .hb-m,html[data-v3] .hb-grid .hb-card .hb-meta,html[data-v3] .hb-grid .hb-card .hb-loc{color:var(--text-muted)!important}
+/* سطر السعر: سطر واحد من غير قلب — «السعر المطلوب» ثم الرقم ثم ج.م */
+html[data-v3] .hb-card .hb-pr{background:var(--accent-soft)!important;border:1px solid var(--accent-border)!important;justify-content:flex-start!important;gap:8px!important;direction:rtl!important;overflow:visible!important}
+html[data-v3] .hb-card .hb-pr span:first-child{color:var(--text-muted)!important;font-size:11px!important;white-space:nowrap!important}
+html[data-v3] .hb-card .hb-pr span:last-child{color:var(--accent-glow)!important;font-size:15px!important;white-space:nowrap!important;unicode-bidi:isolate}
+html[data-mode="light"][data-v3] #v3hdr{color:#0F172A!important}
+
+
+/* ===== كروت «تصفح الإعلانات» بشكل flash-card (حركة على التمرير بـCSS بس، بدون مراقب DOM) ===== */
+html[data-v3] #propertiesGrid > article,html[data-v3] .hb-grid .hb-card{
+  border-radius:18px!important;border:1px solid var(--card-border)!important;overflow:hidden!important;position:relative;
+  box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
+  animation:v3cardIn linear both;animation-timeline:view();animation-range:entry 0% entry 55%;
+}
+@keyframes v3cardIn{from{opacity:.12;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+html[data-v3] #propertiesGrid > article::after,html[data-v3] .hb-grid .hb-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:linear-gradient(120deg,transparent 30%,rgba(230,195,106,.22) 50%,transparent 70%);
+  transform:translateX(-120%);
+  animation:v3flash linear both;animation-timeline:view();animation-range:entry 8% entry 75%;
+}
+@keyframes v3flash{to{transform:translateX(120%)}}
+/* ===== شيت الحسابات ===== */
+#v3Soon{position:fixed;inset:0;z-index:99999;background:rgba(4,8,16,.62);display:none;align-items:center;justify-content:center;padding:22px;font-family:'Cairo',sans-serif}
+#v3Soon.open{display:flex}
+#v3Soon .v3SoonCard{background:var(--hdr-bg-1);border:1px solid var(--accent);border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#v3Soon .v3SoonIc{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent-glow)}
+#v3Soon .v3SoonIc svg{width:26px;height:26px}
+#v3Soon .v3SoonT{font-size:17px;font-weight:900;color:var(--accent)}
+#v3Soon .v3SoonS{font-size:12.5px;font-weight:700;color:#CBD5E1;line-height:1.9;margin:6px 0 14px}
+#v3Soon .v3SoonB{width:100%;border:1px solid var(--accent-glow);border-radius:13px;padding:9px;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#0B1626;font-family:'Cairo',sans-serif}
+
+/* ==== إصلاحات مراجعة ٧:٠٦م ==== */
+/* ١) عناوين الأقسام لازم تاخد لون النص بتاع الثيم */
+html[data-v3] h2.text-base,html[data-v3] h3.text-sm,html[data-v3] h3.text-base,html[data-v3] .sec-head,html[data-v3] #secTitle{color:var(--text-main)!important}
+html[data-v3] .sec-sub,html[data-v3] .sec-count{color:var(--text-muted)!important}
+/* ٢) سطر السعر: مسافة حقيقية بين «السعر المطلوب» والرقم + عزل الاتجاه */
+html[data-v3] .hb-card .hb-pr{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;direction:rtl!important;flex-wrap:nowrap!important}
+html[data-v3] .hb-card .hb-pr span:first-child{white-space:nowrap!important;flex:0 0 auto!important}
+html[data-v3] .hb-card .hb-pr span:last-child{padding-inline-start:12px!important;margin-inline-start:0!important;white-space:nowrap!important;unicode-bidi:isolate!important;direction:rtl!important;flex:0 1 auto!important;text-align:left!important}
+html[data-v3] .hb-card .hb-pr bdi{unicode-bidi:isolate!important;direction:ltr!important;display:inline-block!important}
+/* ١ب) أي نص مكتوب بكود غامق (text-navy-900) لازم ياخد لون النص بتاع الثيم */
+html[data-v3] .text-navy-900,html[data-v3] .text-navy-800,html[data-v3] .text-navy-700,html[data-v3] .text-slate-900,html[data-v3] .text-slate-800{color:var(--text-main)!important}
+html[data-v3][data-mode="light"] .text-navy-900,html[data-v3][data-mode="light"] .text-slate-900{color:#0F172A!important}
+/* ٤) الوضع النهاري: تغطية أي خلفية ثابتة بالكود على مستوى الصفحة والهيدر والشريط */
+html[data-v3][data-mode="light"],html[data-v3][data-mode="light"] body{background:#F4F2EC!important;background-color:#F4F2EC!important;color:#0F172A!important}
+html[data-v3][data-mode="light"] #v3hdr{background:#FFFFFF!important;border-bottom:1px solid rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] #v3hdr .v3-h-t,html[data-v3][data-mode="light"] #v3hdr *{color:#0F172A!important}
+html[data-v3][data-mode="light"] .ticker-sticky{background:#FFFFFF!important;color:#0F172A!important}
+html[data-v3][data-mode="light"] #bottomBar,html[data-v3][data-mode="light"] #dsBottomNav{background:#FFFFFF!important;border-color:rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] #bottomBar *,html[data-v3][data-mode="light"] #dsBottomNav *{color:#334155!important}
+html[data-v3][data-mode="light"] .hb-card{background:#FFFFFF!important;border-color:rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] .hb-card .hb-pr{background:#F8FAFC!important;border-color:rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] .hb-card .hb-pr span:first-child{color:#64748B!important}
+/* ٥) شريط الأخبار: منع أي فايض أفقي يقصّ بادج «آخر الأخبار» */
+html[data-v3] .ticker-sticky{overflow:hidden!important;max-width:100vw!important}
+html[data-v3] .ticker-sticky>div{max-width:100%!important;box-sizing:border-box!important;padding-inline:10px!important}
+html[data-v3] .ticker-sticky #newsBadgeBig{flex:0 0 auto!important}
+/* ٦) شبكة قسم العقارات: ٣ أعمدة على الشاشات الكبيرة صريحة */
+html[data-v3] #propertiesGrid{display:grid!important;grid-template-columns:repeat(1,minmax(0,1fr))!important;gap:16px!important}
+@media (min-width:768px){html[data-v3] #propertiesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (min-width:1024px){html[data-v3] #propertiesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* ٧) كارت السلايدر على الموبايل: بادج فوق، عنوان، سطر صغير، سعر تحته مباشرة، الزرار آخر حاجة */
+@media (max-width:430px){
+  html[data-v3] #v3hero .hero-slider{height:198px!important}
+  html[data-v3] #v3hero .hero-slide{padding:12px 14px!important;justify-content:flex-start!important}
+  html[data-v3] #v3hero .hs-badge{position:static!important;align-self:flex-start!important;margin:0 0 8px!important;font-size:10px!important}
+  html[data-v3] #v3hero .hs-num{top:12px!important;left:14px!important}
+  html[data-v3] #v3hero .hs-title{font-size:14.5px!important;margin:0 0 3px!important;line-height:1.35!important}
+  html[data-v3] #v3hero .hs-meta{font-size:11px!important;margin:0 0 8px!important}
+  html[data-v3] #v3hero .hs-foot{margin-top:0!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+  html[data-v3] #v3hero .hs-price{font-size:15px!important}
+}
+
+/* أسماء الأقسام الطويلة تتكسر جوه العنصر بدل ما تخرج بره */
+#v3sec .sec-dd-item{min-height:46px;padding:7px 9px;line-height:1.3;white-space:normal;align-items:center}
+#v3sec .sec-dd-item svg{flex:0 0 auto}
+#v3sec .sec-dd-item span{min-width:0;overflow-wrap:anywhere;font-size:11.5px}
+
+/* ===== ٣) الثيم على شاشة البوابة وشاشة الأقسام (١٩ ديسمبر ٨:١٢م) ===== */
+html[data-v3] #stageGate{background:radial-gradient(120% 90% at 50% 0%,var(--hdr-bg-2) 0%,var(--hdr-bg-1) 65%)!important}
+html[data-v3] #stageGate h1{color:var(--accent)!important}
+html[data-v3] #stageGate .sub{color:var(--text-muted)!important}
+html[data-v3] .sgCard{background:linear-gradient(160deg,var(--hdr-bg-2),var(--hdr-bg-1))!important;border-color:var(--accent-border)!important;box-shadow:0 8px 28px rgba(0,0,0,.35)!important}
+html[data-v3] .sgCard .ic{color:var(--accent)!important}
+html[data-v3] .sgCard b{color:var(--text-main)!important}
+html[data-v3] .sgCard span{color:var(--text-muted)!important}
+html[data-v3] .sgGo{background:linear-gradient(90deg,var(--accent-deep),var(--accent))!important;color:var(--hdr-bg-1)!important}
+html[data-v3] .sgGo.off{background:var(--card-bg)!important;color:var(--accent)!important;border:1px solid var(--accent-border)!important}
+html[data-v3] #sgSoon{background:rgba(4,8,16,.72)!important}
+html[data-v3] #sgSoon .box{background:var(--card-bg)!important;border-color:var(--accent)!important}
+html[data-v3] #sgSoon h2{color:var(--accent)!important}
+html[data-v3] #sgSoon p{color:var(--text-muted)!important}
+html[data-v3] #stageEnter{background:radial-gradient(120% 100% at 50% 30%,var(--hdr-bg-2) 0%,var(--hdr-bg-1) 70%)!important}
+html[data-v3] #stageEnter .tt{color:var(--accent)!important}
+html[data-v3] #stageEnter .lg{box-shadow:0 0 0 3px var(--accent),0 0 50px var(--accent-soft)!important}
+
+/* شاشة الأقسام: الشريط + زر «الأقسام والبحث» + درج القائمة + شريط «القسم الذهبي» */
+html[data-v3] nav{background:var(--hdr-bg-1)!important;border-top:1px solid var(--accent-border)!important}
+html[data-v3] nav button[onclick="toggleFlexibleMenuDrawer()"]{background:linear-gradient(135deg,var(--accent-deep),var(--accent))!important;color:var(--hdr-bg-1)!important;box-shadow:0 4px 14px rgba(0,0,0,.28)!important}
+html[data-v3] nav .tab-btn{color:var(--text-muted)!important}
+html[data-v3] nav .tab-btn i{color:var(--accent)!important}
+html[data-v3] #flexibleMenuDrawer{background:var(--card-bg)!important;border-top:1px solid var(--accent-border)!important;color:var(--text-main)!important}
+html[data-v3] #flexibleMenuDrawer .bg-navy-800{background:var(--hdr-bg-1)!important;color:var(--text-main)!important}
+html[data-v3] #filterSection{background:var(--hdr-bg-1)!important;border-color:var(--accent-border)!important}
+html[data-v3] #filterSection input,html[data-v3] #filterSection select{background:var(--card-bg)!important;color:var(--text-main)!important;border-color:var(--accent-border)!important}
+/* شريط «القسم الذهبي» مقصود إنه كحلي بإطار ذهبي (طلب المالك 555) — مش بنلمسه */
+
+/* الوضع النهاري: البوابة والأقسام */
+html[data-v3][data-mode="light"] #stageGate{background:radial-gradient(120% 90% at 50% 0%,#FFFFFF 0%,#F4F2EC 65%)!important}
+html[data-v3][data-mode="light"] #stageGate h1{color:#8A6A1F!important}
+html[data-v3][data-mode="light"] #stageGate .sub{color:#64748B!important}
+html[data-v3][data-mode="light"] .sgCard{background:#FFFFFF!important;border-color:rgba(184,134,45,.35)!important;box-shadow:0 6px 22px rgba(15,23,42,.10)!important}
+html[data-v3][data-mode="light"] .sgCard b{color:#0F172A!important}
+html[data-v3][data-mode="light"] .sgCard span{color:#64748B!important}
+html[data-v3][data-mode="light"] .sgCard .ic{color:#8A6A1F!important}
+html[data-v3][data-mode="light"] .sgGo{background:linear-gradient(90deg,#B8862D,#E6C36A)!important;color:#0B1626!important}
+html[data-v3][data-mode="light"] .sgGo.off{background:#F1EFE8!important;color:#8A6A1F!important;border-color:rgba(184,134,45,.35)!important}
+html[data-v3][data-mode="light"] #sgSoon .box{background:#FFFFFF!important}
+html[data-v3][data-mode="light"] #sgSoon p{color:#475569!important}
+html[data-v3][data-mode="light"] nav,html[data-v3][data-mode="light"] #flexibleMenuDrawer{background:#FFFFFF!important}
+
+/* الوضع النهاري: نص شريط الأخبار وقائمة الأقسام لازم ياخدوا ألوان الوضع النهاري (كان النص أبيض على أبيض) */
+html[data-v3][data-mode="light"] #liveNewsTickerText{color:#0F172A!important}
+html[data-v3][data-mode="light"] .ticker-sticky #newsBadgeBig{color:#0B1626!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger{background:#FFFFFF!important;border-color:rgba(15,23,42,.12)!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger *{color:#0F172A!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger .glass-ic{background:rgba(184,134,45,.12)!important;border-color:rgba(184,134,45,.30)!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-trigger .glass-ic svg{color:#8A6A1F!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-menu{background:#FFFFFF!important;border-color:rgba(15,23,42,.12)!important;box-shadow:0 18px 40px rgba(15,23,42,.18)!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item{background:#F8FAFC!important;border-color:rgba(15,23,42,.10)!important;color:#0F172A!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item svg{color:#8A6A1F!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item.active{background:rgba(184,134,45,.14)!important;border-color:#B8862D!important;color:#6B4E12!important}
+html[data-v3][data-mode="light"] #v3sec .sec-dd-item.active svg{color:#6B4E12!important}
+
+/* ===== ١٩ ديسمبر ٨:٢١م — الستة الصغار ===== */
+/* ١) زر «تسجيل الدخول» كان مضغوط في ٤٨px والصف كله ١٠٥px فالنص بيتقص */
+html[data-v3] #v3hdr .auth-row{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important;max-width:100%!important;gap:8px!important}
+html[data-v3] #v3hdr .auth-btn{width:100%!important;max-width:none!important;min-width:0!important;overflow:visible!important;white-space:nowrap!important;padding:9px 8px!important;font-size:12.5px!important}
+/* ٢) صندوق البحث جوه قائمة الأقسام */
+#v3sec .v3-search-row{grid-column:1/-1;margin:0 0 2px}
+#v3sec .v3-search-row input{width:100%;box-sizing:border-box;border-radius:11px;padding:9px 12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12.5px;background:rgba(255,255,255,.06);border:1px solid var(--accent-border);color:var(--text-main);outline:none}
+#v3sec .v3-search-row input::placeholder{color:var(--text-muted);font-weight:600}
+#v3sec .v3-search-row input:focus{border-color:var(--accent)}
+html[data-v3][data-mode="light"] #v3sec .v3-search-row input{background:#F8FAFC;color:#0F172A;border-color:rgba(15,23,42,.12)}
+/* ٣) مسافة تحت آخر كارت بقدر الشريط السفلي + ١٦px (الكارت كان مقطوع) */
+html[data-v3] #propertiesSection{padding-bottom:calc(60px + 16px)!important}
+html[data-v3] #propertiesGrid{padding-bottom:16px!important}
+/* ٤) طلب المالك ٨:٢٣م: «تسجيل الدخول والتسجيل تحت اللوجو مش جنبه».
+   hdr1106 بيحط header > div flex row + wrap، فبنخلي كل صف ياخد سطر كامل بالعرض. */
+html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row{width:100%!important;max-width:100%!important;flex:0 0 100%!important;margin-bottom:0!important}
+html[data-v3] header.bg-navy-900 > #v3hdr > .auth-row{width:100%!important;max-width:100%!important;flex:0 0 100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:0!important}
+html[data-v3] header.bg-navy-900 > #v3hdr > .gold-bar{width:100%!important;max-width:100%!important;flex:0 0 100%!important}
+html[data-v3] header.bg-navy-900 > #v3hdr > .auth-btn{width:100%!important}
+/* ٥) الهيدر: القاعدة `header > div{display:grid;grid-template-columns:auto minmax(0,1fr)}` كانت بتحط
+   تسجيل الدخول جنب اللوجو في ١٠٥px فالنص يتقص. بنحوّل #v3hdr لعمود واحد بالترتيب: لوجو+اسم / تسجيل الدخول+التسجيل / القسم الذهبي */
+html[data-v3] header.bg-navy-900 > #v3hdr{display:block!important;grid-template-columns:none!important;width:100%!important;max-width:100%!important}
+html[data-v3] #v3hdr > .brand-row{display:flex!important;width:100%!important;max-width:100%!important;margin:0 0 10px!important}
+html[data-v3] #v3hdr > .auth-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;width:100%!important;max-width:100%!important;margin:0 0 9px!important}
+html[data-v3] #v3hdr > .gold-bar{width:100%!important;max-width:100%!important;margin:0!important}
+/* ٦) شريط آخر الأخبار: ماركي دائري حقيقي + خط أكبر + توسيط رأسي وأفقي (طلب المالك ٨:٢٦/٨:٢٧م) */
+html[data-v3] .ticker-sticky{min-height:46px!important;display:flex!important;align-items:center!important;padding:0 12px!important;overflow:hidden!important}
+html[data-v3] .ticker-sticky > div{display:flex!important;align-items:center!important;gap:10px!important;height:46px!important;min-width:0!important;overflow:hidden!important;padding:0!important;max-width:100%!important}
+html[data-v3] #newsBadgeBig{align-self:center!important;line-height:1!important;display:inline-flex!important;align-items:center!important;height:24px!important}
+html[data-v3] #liveNewsTickerText{display:none!important}
+html[data-v3] .v3tk-wrap{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;height:46px!important;position:relative!important;cursor:pointer}
+html[data-v3] .v3tk-track{display:flex!important;flex-direction:row!important;align-items:center!important;white-space:nowrap!important;animation:v3tk 42s linear infinite!important;will-change:transform}
+html[data-v3] .v3tk-track span{font-family:'Cairo',sans-serif!important;font-size:15.5px!important;font-weight:800!important;color:#F8FAFC!important;line-height:1.25!important;padding-inline-end:70px!important;display:inline-block!important}
+@keyframes v3tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(min-width:768px){html[data-v3] .v3tk-track span{font-size:17px!important}}
+html[data-v3][data-mode="light"] .v3tk-track span{color:#0F172A!important}
+/* ٧) حاوية الماركي كانت عرضها ٠ (flex item بـmin-width:0 جوه صف) — النص كان بيرسم بره الصندوق */
+html[data-v3] .news-ticker-wrap{display:block!important;width:100%!important;overflow:hidden!important;height:46px!important}
+html[data-v3] .v3tk-wrap{width:100%!important;max-width:100%!important;flex:0 0 auto!important;min-width:0!important}
+/* ٨) الفراغ الميت: كنت حاطط padding-bottom ٧٦px على قسم العقارات — الفوتر أصلاً تحت آخر كارت فمش محتاجها.
+   (المشكلة الأصلية «الكارت مقطوع بالشريط» بتحصل بس لما الكارت يبقى آخر حاجة في الصفحة) */
+html[data-v3] #propertiesSection{padding-bottom:0!important}
+html[data-v3] #propertiesGrid{padding-bottom:0!important}
+/* ٩) مطابقة تصميم جيمناي: الزرارين العايمين ٤٢px على bottom:72 · السلايدر ٢١٥px على ٣٦٠ */
+html[data-v3] #v3fabs{right:12px!important;bottom:72px!important;gap:8px!important}
+html[data-v3] #v3fabs .fab-btn{width:42px!important;height:42px!important;border-radius:14px!important}
+html[data-v3] #v3fabs .fab-btn svg{width:19px!important;height:19px!important}
+html[data-v3] #v3pop{right:62px!important;bottom:72px!important}
+@media (max-width:430px){
+  html[data-v3] #v3hero .hero-slider{height:215px!important}
+}
+@media (max-width:359px){
+  html[data-v3] #v3hero .hero-slider{height:200px!important}
+}
+/* أيقونات الشريط السفلي SVG (١٨px) — نفس مقاس جيمناي */
+html[data-v3] #dsBottomNav svg{width:18px!important;height:18px!important;display:block!important;margin:0 auto!important}
+html[data-v3] #bottomBar svg{width:18px!important;height:18px!important}
+/* ١٠) قرار المالك ٨:٣٧م: خبر واحد بس ظاهر في أي لحظة — عنصر واحد بيدخل من اليمين ويخرج شمال (بدل نسختين) */
+html[data-v3] .v3tk-track span{padding-inline-end:0!important;min-width:100%!important}
+@keyframes v3tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+/* ١١) سكرول بالسحب بالماوس — كيرسور grab، وأثناء السحب grabbing ومنع تحديد النص */
+html[data-v3] body{cursor:grab}
+html[data-v3].v3dragging,html[data-v3].v3dragging *{cursor:grabbing!important;user-select:none!important}
+/* ١٢) الهيدر كان مفرود على ١٢٨٠ (زرار ٦٠٠px) — أقصى عرض ٥٦٠px في النص على ≥٧٦٨ */
+@media(min-width:768px){
+  html[data-v3] header.bg-navy-900 > #v3hdr{max-width:560px!important;margin-inline:auto!important;border-radius:0 0 18px 18px}
+  html[data-v3] #v3hdr > .auth-row{grid-template-columns:1fr 1fr!important}
+}
+/* ١٣) منع السحب الأصلي للمتصفح (صورة/نص) اللي بيقطع التمرير على الموبايل وWebView تيليجرام */
+html[data-v3] img,html[data-v3] a{-webkit-user-drag:none!important;user-drag:none!important}
+html[data-v3] img{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
+/* السكرول على documentElement/‏window نفسه، مش على body */
+html[data-v3],html[data-v3] body{height:auto!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior-y:none!important}
+html[data-v3] body{overflow-x:hidden!important}
+/* ١٤) توحيد السكرولر على المستند (documentElement) — body مالوش سكرول ولا ارتفاع ثابت */
+html[data-v3]{height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
+html[data-v3] body{height:auto!important;max-height:none!important;overflow:visible!important}
+/* ١٥) أي عنصر فيه سحب أفقي يسمح بالتمرير الرأسي (pan-y) */
+html[data-v3] .ticker-sticky,
+html[data-v3] #v3hero .hero-slider,
+html[data-v3] #v3hero .hero-dots,
+html[data-v3] #propertiesGrid,
+html[data-v3] .hb-grid,
+html[data-v3] #homeBlocks,
+html[data-v3] #v3sec .sec-dd-menu,
+html[data-v3] #propertiesSection{touch-action:pan-y!important}
+/* شيت حساب العميل */
+#v3Soon .v3Inp{width:100%;box-sizing:border-box;margin:6px 0;border-radius:12px;padding:10px 12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;background:rgba(255,255,255,.07);border:1px solid var(--accent-border);color:var(--text-main);outline:none}
+#v3Soon .v3Inp::placeholder{color:var(--text-muted)}
+#v3Soon .v3CustMsg{min-height:16px;font-size:12px;font-weight:800;margin:2px 0 4px}
+html[data-v3][data-mode="light"] #v3Soon .v3Inp{background:#F8FAFC;color:#0F172A}

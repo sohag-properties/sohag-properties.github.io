@@ -5,25 +5,35 @@
   function fit() {
     var el = document.getElementById('liveNewsTickerText');
     if (!el) return;
-    if (window.innerWidth > 480) return;
     if (busy) return;
     busy = true;
     try {
-      el.style.setProperty('font-size', '12.5px', 'important');
+      var __narrow = window.innerWidth <= 480;
+      el.style.setProperty('font-size', __narrow ? '15px' : '19px', 'important');
       el.style.setProperty('line-height', '1.4', 'important');
-      el.style.setProperty('-webkit-line-clamp', '2', 'important');
-      el.style.setProperty('overflow', 'hidden', 'important');
+      el.style.setProperty('white-space', 'nowrap', 'important');
+      el.style.setProperty('max-height', 'none', 'important');
+      el.style.setProperty('overflow', 'visible', 'important');
+      el.style.setProperty('-webkit-line-clamp', 'unset', 'important');
+      el.style.setProperty('display', 'block', 'important');
+      var box = el.parentElement;
+      if (box) {
+        box.style.setProperty('min-height', '0', 'important');
+        box.style.setProperty('height', (__narrow ? 40 : 52) + 'px', 'important');
+        box.style.setProperty('max-height', (__narrow ? 40 : 52) + 'px', 'important');
+        box.style.setProperty('overflow', 'hidden', 'important');
+        box.style.setProperty('align-items', 'center', 'important');
+        var dist = Math.max(0, el.scrollWidth - box.clientWidth);
+        el.style.setProperty('--tkd', dist + 'px');
+        el.style.setProperty('animation', dist > 4 ? 'tkmarq ' + Math.max(8, Math.round(dist / 22)) + 's linear infinite alternate' : 'none', 'important');
+      }
       var full = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!full) { busy = false; return; }
       var head = full.split('عرض جديد')[0].trim() || full;
       var words = head.split(' ');
       var txt = head;
       el.textContent = txt;
-      var guard = 0;
-      while (el.scrollHeight > el.clientHeight + 1 && words.length > 3 && guard < 30) {
-        words.pop(); txt = words.join(' ') + '…'; el.textContent = txt; guard++;
-      }
-    } catch (e) {}
+          } catch (e) {}
     busy = false;
   }
   function attach() {

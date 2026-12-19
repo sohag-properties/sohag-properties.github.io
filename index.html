@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>var SOHAG_BUILD="752";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><script src="custgate-ds1203.js?v=42"></script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="753";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>window.__stageOnly=1;try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -12,13 +12,18 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="build" content="stage-ui1-2026-12-19-01">
   <title>بوابة سوهاج العقارية | إدارة أ / محمد علي أبوالحمد</title>
-  <link rel="stylesheet" href="assets/tw.css?v=1">
-  <script src="vendor/supabase.js?v=1"></script>
+  <link rel="stylesheet" href="assets/tw.css?v=42">
+  <script>
+/* ١٩ ديسمبر: صور الإعلانات — مدخل فاضي أو مسار مكسور مايسيبش مستطيل فاضي في الكارت */
+function validImgs(it){try{return (it&&it.images?it.images:[]).map(function(s){return normalizeExternalImageUrl(s)}).filter(function(s){return s&&String(s).trim()&&s!=='null'&&s!=='undefined'&&s!=='#'})}catch(e){return []}}
+function cardImgFallback(img){try{img.style.display='none';var host=img.closest('[data-slide-prop]');if(host&&!host.querySelector('.card-img-fallback')){var d=document.createElement('div');d.className='card-img-fallback absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950';d.innerHTML='<i class="fa-solid fa-building-columns text-3xl text-gold-400/80"></i>';host.appendChild(d)}}catch(e){}}
+</script><script src="vendor/supabase.js?v=42"></script><script src="imgfast-1109.js?v=42"></script><script defer src="/stage-mock1/sync-fix-ds1090.js?v=42"></script><script defer src="/stage-mock1/sync-union-ds1091.js?v=42"></script><script defer src="/stage-mock1/sync-guard-ds1093.js?v=42"></script><!-- v3skin: pricehide1090 معطّل على الستيدج — السعر بيظهر للكل (قاعدة المالك ٦:٣٤م) --><script src="uifix1093.js?v=42"></script><script src="review-ds818.js?v=42"></script><script defer src="/stage-mock1/sync-dualwrite-ds1095.js?v=42"></script>
   
   
-  <link rel="stylesheet" href="vendor/cairo.css?v=1">
-  <link rel="stylesheet" href="vendor/fa.css?v=1">
+  <link rel="stylesheet" href="vendor/cairo.css?v=42">
+  <link rel="stylesheet" href="vendor/fa.css?v=42">
   <script>
     function handleGalleryImageError(imgEl) {
       if (!imgEl || !imgEl.getAttribute('src')) return;
@@ -182,6 +187,34 @@
     body.theme-royal .text-navy-900, body.theme-royal .text-navy-800, body.theme-royal .text-slate-900, body.theme-royal .text-slate-700 { color: #f5f3ff !important; }
     body.theme-royal .text-slate-600, body.theme-royal .text-slate-500 { color: #ddd6fe !important; }
     body.theme-royal input, body.theme-royal select, body.theme-royal textarea { background-color: #2e1065 !important; color: #f5f3ff !important; border-color: #8b5cf6 !important; }
+
+    /* 1103 — ثيم إضافي بكود المالك الحرفي (18 ديسمبر 12:31ص) — اختياري، مش بديل */
+    body.theme-ember {
+      --color-bg-canvas: #09263a;
+      --color-bg-ring-dark: #061b2a;
+      --color-bg-ring-light: #123b57;
+      --color-shadow-depth: rgba(3, 15, 25, 0.55);
+      --color-accent-primary: #f26419;
+      --color-accent-emphasis: #ff772b;
+      --color-text-primary: #ffffff;
+      --color-text-secondary: #d6e4ee;
+      --color-text-on-accent: #ffffff;
+      background-color: var(--color-bg-canvas) !important;
+      color: var(--color-text-primary);
+    }
+    html body.theme-ember { background-color: var(--color-bg-canvas) !important; }
+    html body.theme-ember > div, html body.theme-ember main { background-color: transparent !important; }
+    body.theme-ember header, body.theme-ember footer { background: linear-gradient(180deg, var(--color-bg-ring-light) 0%, var(--color-bg-ring-dark) 100%) !important; border-color: var(--color-accent-primary) !important; }
+    body.theme-ember nav { background-color: var(--color-bg-ring-dark) !important; }
+    body.theme-ember .bg-white { background-color: var(--color-bg-ring-dark) !important; color: var(--color-text-primary) !important; border-color: var(--color-bg-ring-light) !important; }
+    body.theme-ember .bg-slate-50, body.theme-ember .bg-slate-100 { background-color: var(--color-bg-ring-light) !important; color: var(--color-text-secondary) !important; border-color: var(--color-bg-ring-light) !important; }
+    body.theme-ember .text-navy-900, body.theme-ember .text-navy-800, body.theme-ember .text-slate-900, body.theme-ember .text-slate-700 { color: var(--color-text-primary) !important; }
+    body.theme-ember .text-slate-600, body.theme-ember .text-slate-500 { color: var(--color-text-secondary) !important; }
+    body.theme-ember input, body.theme-ember select, body.theme-ember textarea { background-color: var(--color-bg-ring-dark) !important; color: var(--color-text-primary) !important; border-color: var(--color-bg-ring-light) !important; }
+    body.theme-ember button:not(.bg-emerald-600):not(.bg-rose-600), body.theme-ember .bg-gold-500, body.theme-ember .bg-amber-400 { }
+    body.theme-ember .text-gold-400, body.theme-ember .text-gold-500, body.theme-ember .text-gold-300 { color: var(--color-accent-emphasis) !important; }
+    body.theme-ember .border-gold-500, body.theme-ember .border-gold-400 { border-color: var(--color-accent-primary) !important; }
+    body.theme-ember .bg-navy-900, body.theme-ember .bg-navy-950, body.theme-ember .bg-navy-800 { background-color: var(--color-bg-ring-dark) !important; }
   </style>
 <style id="splashCss">
 #splashScreen{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 42%,#16284a 0%,#0a1428 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .3s ease;direction:rtl;text-align:center;padding:24px}
@@ -277,8 +310,8 @@ i[class*="fa-"]{font-size:max(12px,1em)}
 /* ٥) صورة الكارت بنسبة ثابتة بدل ارتفاع ثابت */
 .prop-card-img,.card-img{aspect-ratio:4/3!important;height:auto!important}
 </style>
-<link rel="stylesheet" href="rowfix-ds579.css?v=1">
-<link rel="stylesheet" href="clientsbtn-ds583.css?v=1">
+<link rel="stylesheet" href="rowfix-ds579.css?v=42">
+<link rel="stylesheet" href="clientsbtn-ds583.css?v=42">
 <style id="ds708mob">
 /* ٧٠٨: على الموبايل — الاسم ياخد عرض الصف كامل، وزر «حمل التطبيق» ينزل تحته مش فوقه */
 @media (max-width:480px){
@@ -393,6 +426,45 @@ header .ticker-sticky #liveNewsTickerText{overflow:visible!important;white-space
 /* 1071: الهيدر ما يبانش بشكل خام قبل ما سكربتات الترتيب تخلص — visibility بس، مفيش قفزة ارتفاع */
 header{visibility:hidden}
 </style>
+<link rel="stylesheet" href="fix1082.css?v=42">
+<style id="hdr1104">
+/* 1104 — الهيدر جريد من index.html وحده */
+header{overflow:visible!important}
+header > div{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-auto-rows:auto!important;align-items:center!important;column-gap:10px!important;row-gap:8px!important;max-width:100%!important;box-sizing:border-box!important;flex-wrap:nowrap!important}
+header > div > div:first-child{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:10px!important}
+#dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:auto!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;margin:0!important;padding:0!important;overflow:visible!important}
+#dsIconRow > *{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important}
+header .ic-actions{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#dsGoldRow{grid-column:1/-1!important;grid-row:3!important;width:100%!important;min-width:0!important;transform:none!important;position:static!important;left:auto!important;right:auto!important;margin:0!important}
+#dsContactWrap{grid-column:1/-1!important;grid-row:4!important;width:auto!important;justify-self:start!important}
+#dsIconRow > *{border-radius:14px!important}
+@media(max-width:640px){
+  header > div{grid-template-columns:auto minmax(0,1fr)!important;column-gap:6px!important}
+  header > div > div:first-child{grid-column:1!important;grid-row:1!important;gap:6px!important}
+  #dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;width:auto!important;gap:5px!important}
+  #dsIconRow > *{flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;border-radius:12px!important}
+  header h1{font-size:15px!important}
+  header h1 + div{font-size:10px!important}
+  header h1 + div + div{font-size:9.5px!important}
+}
+
+#liveNewsTickerText{font-size:19px!important;line-height:1.45!important}
+@media(min-width:768px){#liveNewsTickerText{font-size:21px!important}}
+header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!important}
+#dsGoldRow{height:36px!important;min-height:36px!important}
+.ticker-sticky > div{padding-top:4px!important;padding-bottom:4px!important;min-height:3.4em;align-items:center!important}
+#liveNewsTickerText{max-height:3.1em!important}
+#dsContactWrap{display:none!important}
+</style>
+<style id="hdr1109">
+#hdrUnder .hdrMini{width:24px;height:24px;border-radius:50%;border:1px solid rgba(230,195,106,.45);color:#e6c36a;display:inline-flex;align-items:center;justify-content:center;font-size:10px;background:rgba(255,255,255,.05);text-decoration:none}
+#dsIconRow{align-items:center!important}
+#dsIconRow > *{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;animation:none!important;transform:none!important}
+#dsIconRow #dsBack{border:1px solid rgba(230,195,106,.45)!important;background:rgba(255,255,255,.05)!important}
+#dsIconRow #dsBack span{display:none!important}
+@media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
+</style>
+<link rel="stylesheet" href="v3skin.css?v=51">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -456,7 +528,7 @@ body.has-bottom-bar{padding-bottom:66px}
     <h1>بوابة سوهاج العقارية</h1>
     <div class="sub">اختار القسم اللي عايز تدخله</div>
     <div class="sgRow">
-      <div class="sgCard d1"><div class="ic"><i class="fa-solid fa-city"></i></div><b>سوهاج</b><span>مدينة سوهاج</span><button class="sgGo" onclick="sohagOpen()">دخول</button></div>
+      <div class="sgCard d1"><div class="ic"><i class="fa-solid fa-city"></i></div><b>سوهاج</b><span>مدينة سوهاج</span><button class="sgGo" onclick="sgEnterSohag()">دخول</button></div>
       <div class="sgCard d2"><div class="ic"><i class="fa-solid fa-city"></i></div><b>سوهاج الجديدة</b><span>المدينة</span><button class="sgGo" onclick="sgEnterNew()">دخول</button></div>
     </div>
     <div class="sgRow"><div class="sgCard w d3"><div class="ic"><i class="fa-solid fa-city"></i></div><b>المدن الجديدة</b><span>قريباً</span><button class="sgGo off" onclick="sgSoonFn('المدن الجديدة')">دخول</button></div></div>
@@ -464,6 +536,10 @@ body.has-bottom-bar{padding-bottom:66px}
 </div>
 <div id="sgSoon"><div class="box"><h2 id="sgSoonT"></h2><p>الواجهة الخارجية جاهزة. الأقسام الداخلية بتتضاف في مرحلة جاية.</p><button class="sgGo" onclick="document.getElementById('sgSoon').classList.remove('on')">رجوع</button></div></div>
 <div id="stageEnter"><img class="lg" src="icon-192.png?v=3" alt="شعار التطبيق"><div class="tt">مرحباً بكم في قسم سوهاج الجديدة</div></div>
+<script>
+/* 1082: زرار «دخول سوهاج» كان بينادي sohagOpen قبل ما sohag.js يجهز */
+function sgEnterSohag(){if(typeof window.sohagOpen==='function'){try{window.sohagOpen();}catch(e){}return;}var n=0;var t=setInterval(function(){n++;if(typeof window.sohagOpen==='function'){clearInterval(t);try{window.sohagOpen();}catch(e){}}else if(n>60){clearInterval(t);}},150);}
+</script>
 <script>
 var N_TXT='مرحباً بكم في قسم سوهاج الجديدة';
 function sgSoonFn(n){document.getElementById('sgSoonT').textContent=n;document.getElementById('sgSoon').classList.add('on');}
@@ -474,19 +550,19 @@ function sgEnterNew(){
   var sndOnce=false;try{sndOnce=sessionStorage.getItem('sohag_sec_intro')!=='1';}catch(e5){sndOnce=true;}
   if(sndOnce){try{sessionStorage.setItem('sohag_sec_intro','1');}catch(e6){}
     try{var a=new Audio('audio/newsohag_intro.mp3');e._a=a;a.onerror=sgTts;var p=a.play();if(p&&p.catch)p.catch(sgTts);}catch(e2){sgTts();}}
-  var hide=function(){if(e._h)return;e._h=1;try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}e.classList.add('out');var g=document.getElementById('stageGate');if(g)g.classList.add('out');setTimeout(function(){e.style.display='none';e.classList.remove('out');e._h=0;if(g){g.style.display='none';g.classList.remove('out');}},600);try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}};
+  var hide=function(keepAudio){if(e._h)return;e._h=1;if(!keepAudio){try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}}e.classList.add('out');var g=document.getElementById('stageGate');if(g)g.classList.add('out');setTimeout(function(){e.style.display='none';e.classList.remove('out');e._h=0;if(g){g.style.display='none';g.classList.remove('out');}},600);try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}/* ١٩ ديسمبر ٧:٥٥م: الدخول من البوابة يفتح على الرئيسية الجديدة بدل شاشة الأقسام */setTimeout(function(){try{if(typeof switchTab==='function'){switchTab('latest');window.scrollTo(0,0);}}catch(e7){}},80);};
   sgCitySave('new');
-  e.addEventListener('click',hide,{once:true});
-  setTimeout(hide,1300); /* v231: الغطاء كان ماسك اللمس ٤٫٤ ثانية بعد «دخول» — اتقصّر */
+  e.addEventListener('click',function(){hide(false);},{once:true});
+  setTimeout(function(){hide(true);},1300); /* 1107: الغطاء بيختفي بدري لكن الصوت بيكمّل لآخره */ /* v231: الغطاء كان ماسك اللمس ٤٫٤ ثانية بعد «دخول» — اتقصّر */
 }
 function sgCitySave(v){try{localStorage.setItem('sohag_city',v);localStorage.setItem('sohag_city_ts',String(Date.now()));}catch(e){}}
 function sgCityGet(){try{return localStorage.getItem('sohag_city')||'';}catch(e){return '';}}
 function sgWrapOpen(){try{if(typeof window.sohagOpen==='function'&&!window.__sgOpenWrapped){window.__sgOpenWrapped=1;var o=window.sohagOpen;window.sohagOpen=function(){sgCitySave('sohag');return o.apply(this,arguments);};} }catch(e){}}
-function sgRestoreCity(){try{if(sgCityGet()==='sohag'&&!sessionStorage.getItem('sohag_auto_entered')){sessionStorage.setItem('sohag_auto_entered','1');setTimeout(function(){try{if(typeof window.sohagOpen==='function')window.sohagOpen();}catch(e){}},400);}}catch(e){}}
+function sgRestoreCity(){/* 1108: مفيش دخول تلقائي — المستخدم يختار من البوابة كل مرة */}
 sgWrapOpen();
 ['DOMContentLoaded','load'].forEach(function(ev){window.addEventListener(ev,function(){sgWrapOpen();sgRestoreCity();});});
 setTimeout(function(){sgWrapOpen();},2500);
-window.__stageGateShow=function(force){var g=document.getElementById('stageGate');if(!g)return;if(!force&&sgCityGet())return;g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
+window.__stageGateShow=function(force){var g=document.getElementById('stageGate');if(!g)return;/* 1108: البوابة تفتح كل مرة — مفيش تخطي بالمحفوظ */g.style.display='block';g.scrollTop=0;g.querySelectorAll('.sgCard,h1,.sub').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';});};
 </script>
 <div id="splashScreen"><span class="spDoor spDoorL"></span><span class="spDoor spDoorR"></span><div class="spWrap"><span class="spShine"></span><span class="spRing"></span><span class="spRing r2"></span><span class="spRing r3"></span><img class="spLogo" src="splash-logo-gold.png?v=3" alt="بوابة سوهاج العقارية"></div><div class="spName">بوابة سوهاج العقارية</div></div>
 <script>(function(){
@@ -553,8 +629,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           <span id="headerPendingDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-navy-900 animate-ping"></span>
         </button>
         <div>
-          <h1 class="text-base sm:text-xl font-black text-gold-400 leading-tight">سوهاج الجديدة</h1>
-          <p class="text-[11px] sm:text-xs text-slate-200 font-bold">إدارة أ / محمد علي أبوالحمد — للتسويق والاستثمار العقاري</p>
+          <h1 class="text-base sm:text-xl font-black text-gold-400 leading-tight">سوهاج الجديدة</h1><div class="text-[11px] sm:text-xs font-bold text-slate-200 leading-tight mt-0.5">إدارة أ / محمد علي أبو الحمد</div><div id="hdrUnder" style="display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:2px"><span class="text-[10px] sm:text-[11px] font-bold leading-tight" style="color:rgba(230,195,106,.78)" dir="ltr">01112303616</span><button type="button" onclick="try{var b=document.getElementById('dsBack');b&&b.click&&b.click()}catch(e){}" title="رجوع" aria-label="رجوع" class="hdrMini"><i class="fa-solid fa-arrow-right"></i></button><a href="https://wa.me/201112303616" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب" class="hdrMini"><i class="fa-brands fa-whatsapp"></i></a></div>
         </div>
       </div>
 
@@ -618,6 +693,10 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
             </button>
             <button type="button" onclick="applyAppTheme('royal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-100 text-xs font-black cursor-pointer">
               <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-purple-900 border border-gold-400"></span> البنفسجي الفاخر</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('ember')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-100 text-xs font-black cursor-pointer">
+              <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-full" style="background:linear-gradient(135deg,#09263a 0%,#123b57 55%,#f26419 100%);border:1px solid #ff772b"></span> الجمر — أزرق داكن وبرتقالي</span>
+              <i class="fa-solid fa-fire" style="color:#f26419"></i>
             </button>
           </div>
         </div>
@@ -822,7 +901,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       </div>
     </nav>
   </header>
-  <script src="hdrfix-ds720.js?v=4"></script>
+  <!-- v3skin: hdrfix-ds720.js معطّل على الستيدج -->
 
 
 
@@ -853,22 +932,37 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       /* ٦١٠: الشريط اسمه «آخر الأخبار» — أخبار الجهاز بس، مفيش إعلانات عقارات */
       if (typeof newsItems !== 'undefined' && newsItems && newsItems.length) {
         /* ٦٦٠: «آخر الأخبار» يبدأ بأحدث خبر — بنحوّل التاريخ لأرقام لاتينية ونرتّب تنازلي */
+        var MON = {'يناير':0,'فبراير':1,'مارس':2,'أبريل':3,'ابريل':3,'مايو':4,'يونيو':5,'يوليو':6,'أغسطس':7,'اغسطس':7,'سبتمبر':8,'أكتوبر':9,'اكتوبر':9,'نوفمبر':10,'ديسمبر':11};
         function tsOf(n) {
           try {
-            if (n && typeof n._ts === 'number' && n._ts > 0) return n._ts;
+            /* ١٠٨٣: _ts ممكن يكون صفر أو رقم غلط — نستخدمه بس لو تاريخ ملّي ثانية معقول */
+            if (n && typeof n._ts === 'number' && n._ts > 100000000000) return n._ts;
             var d = String((n && n.date) || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 1776); });
-            /* ٦٨٣: التاريخ بصيغة 2026-12-14 كان بيتقرأ غلط (يوم/شهر/سنة) فالشريط كان بيبدأ
-               من أخبار نوفمبر. بنقرأ ISO الأول: سنة-شهر-يوم. */
             var iso = d.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
             if (iso) return new Date(+iso[1], (+iso[2]) - 1, +iso[3]).getTime();
             var m = d.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
             if (m) { var y = +m[3] < 100 ? 2000 + (+m[3]) : +m[3]; return new Date(y, (+m[2]) - 1, +m[1]).getTime(); }
+            /* ١٠٨٣: تواريخ بأسماء الشهور العربية — «١٧ ديسمبر ٢٠٢٦» أو «١٧ ديسمبر» */
+            var am = d.match(/(\d{1,2})\s+([\u0600-\u06FF]{3,})/);
+            if (am && MON[am[2]] != null) {
+              var y2 = d.match(/(\d{4})/);
+              return new Date(y2 ? +y2[1] : new Date().getFullYear(), MON[am[2]], +am[1]).getTime();
+            }
           } catch (e) {}
           return 0;
         }
         var ordered = newsItems.map(function (n, i) { return { n: n, i: i, t: tsOf(n) }; });
-        var anyTs = ordered.some(function (o) { return o.t > 0; });
-        if (anyTs) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
+        /* ١٠٨٣: نرتّب بس لو فيه تواريخ مقروءة كفاية — غير كده الترتيب زي ما جاي من البيانات (الأحدث الأول) */
+        var dated = ordered.filter(function (o) { return o.t > 0; }).length;
+        if (dated >= 2) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
+        /* ١٠٨٤: الشريط أخبار بس — بنستثني عروض العقارات الملزوقة («عرض جديد…») والعناوين الطويلة */
+        ordered = ordered.filter(function (o) {
+          var t = String((o.n && o.n.title) || '').replace(/\s+/g, ' ').trim();
+          if (!t) return false;
+          if (t.indexOf('عرض جديد') !== -1) return false;
+          if (t.length > 120) return false;
+          return true;
+        });
         ordered.slice(0, 8).forEach(function (o) { if (o.n && o.n.title) ps.push(o.n.title); });
       }
       if (ps.length) {
@@ -906,9 +1000,19 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
   }
   function tick() {
     if (!el || !parts.length) return;
-    el.style.opacity = '0';
-    setTimeout(show, 300);
+    /* 1107: مفيش فيد ولا اختفاء — النص بيتبدّل مرة واحدة عشان الشريط مايرعشش */
+    show();
   }
+  /* 1107: مصدر واحد للشريط — أي حد عنده أخبار جديدة يغذّي الدوران، مايكتبش على العنصر */
+  window.__dsTickerFeed = function (p) {
+    try {
+      if (!p || !p.length) return;
+      var same = p.length === parts.length && p.every(function (t, i) { return t === parts[i]; });
+      parts = p.slice();
+      if (!same) idx = 0;
+      show();
+    } catch (e) {}
+  };
   var booted = false;
   function boot() {
     el = document.getElementById('liveNewsTickerText');
@@ -946,6 +1050,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     <div class="flex-1"><div class="text-[11px] font-black opacity-90">رسالة عاجلة</div><div id="urgentBannerText" class="text-sm font-black leading-relaxed whitespace-pre-line"></div></div>
     <button type="button" onclick="dismissUrgent()" class="bg-white/20 hover:bg-white/30 rounded-lg px-3 py-1 text-xs font-black cursor-pointer">حسنًا</button></div>
 </div>
+<div id="shPushAskSlot"></div>
 <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 space-y-4">
 
     <!-- قائمة الإحصائيات المنسدلة والمرنة (مغلقة افتراضياً لعدم حجب الشاشة) -->
@@ -2798,7 +2903,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     }
 
     function applyAppTheme(themeName) {
-      document.body.classList.remove('dark-mode', 'theme-light', 'theme-emerald', 'theme-sapphire', 'theme-burgundy', 'theme-royal');
+      document.body.classList.remove('dark-mode', 'theme-light', 'theme-emerald', 'theme-sapphire', 'theme-burgundy', 'theme-royal', 'theme-ember');
       if (themeName === 'dark') {
         document.body.classList.add('dark-mode');
       } else if (themeName && themeName !== 'light') {
@@ -3549,7 +3654,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       properties.filter(p => !p.sold).slice(0, 4).forEach(p => {
         parts.push(` عرض جديد: ${p.title} (${p.location} - ${p.area}م²)`);
       });
-      if (parts.length > 0) ticker.textContent = parts.join('      ');
+      if (parts.length > 0) { try { if (window.__dsTickerFeed) window.__dsTickerFeed(parts); } catch (e) {} }
     }
 
 
@@ -4233,6 +4338,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
         wholesale: 'سوق الجملة',
         malls: 'المولات التجارية',
         factories: 'المصانع والمخازن',
+        villas: 'الفيلات',
         opportunity: 'فرص ٤٨ ساعة'
       };
       return map[cat] || cat;
@@ -4475,6 +4581,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
         });
       }
 
+      if (!(window.priceVisible && window.priceVisible()) && (sortBy === 'priceAsc' || sortBy === 'priceDesc')) sortBy = 'newest';
       if (sortBy === 'priceAsc') list.sort((a, b) => (a.totalPrice || 0) - (b.totalPrice || 0));
       else if (sortBy === 'priceDesc') list.sort((a, b) => (b.totalPrice || 0) - (a.totalPrice || 0));
       else if (sortBy === 'areaDesc') list.sort((a, b) => (b.area || 0) - (a.area || 0));
@@ -4482,14 +4589,14 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
       const counter = document.getElementById('resultsCounter');
       if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = 'بيحمّل…'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
-      if (counter) counter.textContent = `${list.length} عرض`;
+      if (typeof properties !== 'undefined' && properties && properties.length) window.__propsReady = 1;
+      if (counter) counter.textContent = list.length ? `${list.length} عرض` : (window.__propsReady ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...');
 
       const grid = document.getElementById('propertiesGrid');
       if (!grid) return;
 
       /* 1072: الرسم مرة واحدة بس — نفس التاب/الفلتر/العدد = مفيش إعادة بناء للجريد */
-      var __done = 0; try { __done = properties.filter(function (p) { return Number(p && p.totalPrice) > 0; }).length; } catch (e) { __done = 0; }
-      var __sig = [currentTab, list.length, q, subFilter, statusFilter, sortBy, isAdminMode ? 1 : 0, window.__compFilter || '', (properties[0] && properties[0].id) || '', __done].join('|');
+      var __sig = [currentTab, list.length, q, subFilter, statusFilter, sortBy, isAdminMode ? 1 : 0, window.__compFilter || '', (properties[0] && properties[0].id) || ''].join('|');
       if (window.__pgSig === __sig) return;
       window.__pgSig = __sig;
 
@@ -4516,12 +4623,10 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       if (__rest.length) setTimeout(__more, 260);
     }
 
-    function __moneyStr(v) { var n = Number(v); return (v == null || v === '' || !isFinite(n) || n <= 0) ? '—' : n.toLocaleString('ar-EG'); }
     function createPropertyCardHTML(item) {
       item = pubItem(item);
-      const __hasPrice = Number(item.totalPrice) > 0;
-      const priceStr = __hasPrice ? Number(item.totalPrice).toLocaleString('ar-EG') : '—';
-      const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}${__hasPrice ? 'السعر: ' + priceStr + ' ج.م' : 'السعر: عند التواصل'}${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
+      const priceStr = (window.priceText ? window.priceText(item.totalPrice) : Number(item.totalPrice || 0).toLocaleString('ar-EG'));
+      const waMsg = encodeURIComponent(`السلام عليكم، أستفسر عن العرض العقاري:\n*${item.title}*\nالموقع: ${item.location}\n${item.area ? 'المساحة: ' + item.area + ' م²\n' : ''}السعر: ${priceStr} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}`);
 
       let extraSpecsHTML = '';
       if (oppActive(item)) {
@@ -4530,7 +4635,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           <span>فرصة — متبقي: <span data-opp-exp="${item.oppExpiresAt}">${oppRemainingText(item.oppExpiresAt)}</span></span>
         </div>`;
       }
-      if (item.installments4Info && item.installments4Info.paid != null && item.installments4Info.remaining != null) {
+      if (item.installments4Info) {
         extraSpecsHTML += `<div class="bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1.5 rounded-xl text-[11px] font-black">
           نظام 4 أقساط سنوية: مدفوع ${item.installments4Info.paid} • متبقي ${item.installments4Info.remaining} أقساط
         </div>`;
@@ -4547,9 +4652,9 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           الدور: <span class="font-black">${item.apartmentUnitDetails.floor}</span>
         </div>`;
       }
-      if (item.socialInst) { extraSpecsHTML += socHTML(item.socialInst, item.totalPrice); }
+      if (window.priceVisible && window.priceVisible() && item.socialInst) { extraSpecsHTML += socHTML(item.socialInst, item.totalPrice); }
       if (item.plotClass) { extraSpecsHTML += `<div class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-xl text-[11px] font-black">نوع القطعة: ${item.plotClass === 'social' ? 'اجتماعي خالص الأقساط' : 'متوسط'}</div>`; }
-      if (item.apartmentPaymentDelivery) {
+      if (window.priceVisible && window.priceVisible() && item.apartmentPaymentDelivery) {
         const ap = item.apartmentPaymentDelivery;
         extraSpecsHTML += `<div class="bg-emerald-50/90 border border-emerald-200 text-emerald-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
           <div>سعر المتر: <span class="font-black">${Number(ap.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span> • الاستلام: <span class="font-black text-emerald-800">${ap.deliveryTime || 'استلام فوري'}</span> • التشطيب: <span class="font-black">${ap.finishStatus || 'على الطوب'}</span></div>
@@ -4568,23 +4673,23 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           الدور: ${item.smallInvestorDetails.floor}
         </div>`;
       }
-      if (item.compoundDetails) {
+      if (window.priceVisible && window.priceVisible() && item.compoundDetails) {
         const c = item.compoundDetails;
         extraSpecsHTML += `<div class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-2.5 rounded-xl text-[11px] font-bold space-y-1">
           <div>عمارة: <span class="font-black">${c.building || '-'}</span> • الدور: <span class="font-black">${c.floor || '-'}</span> • الاستلام: <span class="font-black text-indigo-700">${c.delivery || '-'}</span></div>
           <div>سعر المتر (من الإجمالي): <span class="font-black">${Number(c.pricePerMeter || 0).toLocaleString('ar-EG')} ج.م</span> • النظام: <span class="font-black">${c.freq || '-'}</span></div>
           ${c.saleType ? `
             <div>قيمة القسط: <span class="font-black">${Number(c.instValue || 0).toLocaleString('ar-EG')} ج.م</span> (${c.freq || ''}) × <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')}</span> قسط${c.lastInstValue && c.lastInstValue !== c.instValue ? ` • القسط الأخير: <span class="font-black">${Number(c.lastInstValue).toLocaleString('ar-EG')} ج.م</span>` : ''} • المقدم: <span class="font-black">${Number(c.downPayment || 0).toLocaleString('ar-EG')} ج.م</span></div>
-            ${c.saleType === 'resale' ? `<div>المدفوع حتى الآن: <span class="font-black">${Number(c.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span> • المتبقي: <span class="font-black">${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span> (${Number(c.remainingCount || 0).toLocaleString('ar-EG')} قسط${c.remainingYears != null ? ' / حوالي ' + c.remainingYears + ' سنة' : ''}) • <span class="font-black text-indigo-700">ريسيل</span></div>` : ''}
-            <div>الإجمالي: <span class="font-black text-indigo-700">${__moneyStr(item.totalPrice)}${__hasPrice ? ' ج.م' : ''}</span></div>
+            ${c.saleType === 'resale' ? `<div>المدفوع حتى الآن: <span class="font-black">${Number(c.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span> • المتبقي: <span class="font-black">${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span> (${Number(c.remainingCount || 0).toLocaleString('ar-EG')} قسط / حوالي ${c.remainingYears} سنة) • <span class="font-black text-indigo-700">ريسيل</span></div>` : ''}
+            <div>الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0).toLocaleString('ar-EG')} ج.م</span></div>
             <div class="text-slate-500">الأرقام تقديرية محسوبة من السعر الإجمالي والمقدم ومدة التقسيط — تُعتمد أقساط العقد عند الاتفاق</div>
             ${isAdminMode && item.overPrice ? `<div class="text-red-700 font-black">الأوفر (للإدارة فقط): ${Number(item.overPrice).toLocaleString('ar-EG')} ج.م</div><div class="text-red-700 font-black">كاش البائع (المدفوع حتى الآن + الأوفر): ${Number((c.paidAmount || 0) + item.overPrice).toLocaleString('ar-EG')} ج.م • المتبقي أقساط: ${Number(c.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</div>` : ''}
-          ` : ((c.instValue && c.paid != null && c.instCount != null) ? `<div>المدفوع: <span class="font-black">${Number(c.paid).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(c.instValue).toLocaleString('ar-EG')} ج.م ${c.freq || ''}</span></div><div>الأقساط المتبقية: <span class="font-black">${Number(c.instCount).toLocaleString('ar-EG')} قسط</span>${c.remInstallments != null ? ' (' + Number(c.remInstallments).toLocaleString('ar-EG') + ' ج.م)' : ''} • الإجمالي: <span class="font-black text-indigo-700">${__moneyStr(item.totalPrice)}${__hasPrice ? ' ج.م' : ''}</span></div>` : (c.remInstallments ? `<div>الأقساط المتبقية: <span class="font-black">${Number(c.remInstallments).toLocaleString('ar-EG')} ج.م</span>${c.duration ? ' (' + c.duration + ')' : ''}</div>` : ''))}
+          ` : (c.instValue ? `<div>المدفوع: <span class="font-black">${Number(c.paid || 0).toLocaleString('ar-EG')} ج.م</span> • القسط: <span class="font-black">${Number(c.instValue).toLocaleString('ar-EG')} ج.م ${c.freq || ''}</span></div><div>الأقساط المتبقية: <span class="font-black">${Number(c.instCount || 0).toLocaleString('ar-EG')} قسط</span> (${Number(c.remInstallments || 0).toLocaleString('ar-EG')} ج.م) • الإجمالي: <span class="font-black text-indigo-700">${Number(item.totalPrice || 0).toLocaleString('ar-EG')} ج.م</span></div>` : c.remInstallments ? `<div>الأقساط المتبقية: <span class="font-black">${Number(c.remInstallments).toLocaleString('ar-EG')} ج.م</span> (${c.duration || ''})</div>` : '')}
         </div>`;
       }
-      if (item.mallDetails) {
+      if (window.priceVisible && window.priceVisible() && item.mallDetails) {
         const m = item.mallDetails;
-        const nf = v => (v == null || !isFinite(Number(v)) || Number(v) <= 0) ? '—' : Number(v).toLocaleString('ar-EG');
+        const nf = v => Number(v || 0).toLocaleString('ar-EG');
         const mcur = (m.currency === 'USD' ? '$' : '\u062C.\u0645');
         m.pricePerMeter = (Number(item.area) > 0 && Number(item.totalPrice) > 0) ? Math.round(item.totalPrice / item.area) : (m.pricePerMeter || 0);
         const totLine = `<div class="text-navy-900 font-black">الإجمالي: ${nf(item.totalPrice)} ${mcur}${m.payMode === 'installments' || (!m.payMode && m.installmentVal) ? '' : ' (كاش دفعة واحدة)'}</div>`;
@@ -4650,21 +4755,21 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
                  data-slide-prop="${item.id}" data-slide-idx="0"
                  ontouchstart="handleCardTouchStart(event, '${item.id}')"
                  ontouchend="handleCardTouchEnd(event, '${item.id}')">
-              ${(item.images && item.images.length > 0)
+              ${(validImgs(item).length > 0)
                 ? `
                   ${wmStrip}
                   <div class="w-full h-full relative">
                     ${item.images.map((rawSrc, sIdx) => {
-                      const imgSrc = normalizeExternalImageUrl(rawSrc);
+                      const imgSrc = normalizeExternalImageUrl(rawSrc); if(!imgSrc||!String(imgSrc).trim())return '';
                       return `
                         <img ${sIdx === 0 ? `src="${imgSrc}"` : `data-src="${imgSrc}"`} referrerpolicy="no-referrer" loading="lazy" decoding="async" width="640" height="480"
                              data-card-slide="${item.id}-${sIdx}"
-                             onclick="openImageGallery('${item.id}', ${sIdx})"
+                             onclick="openImageGallery('${item.id}', ${sIdx})" onerror="cardImgFallback(this)"
                              class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 ${sIdx === 0 ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'}" />
                       `;
                     }).join('')}
                   </div>
-                  ${item.images.length > 1 ? `
+                  ${validImgs(item).length > 1 ? `
                     <button type="button" onclick="event.stopPropagation();stepCardSlide('${item.id}', -1)" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/65 hover:bg-navy-900 text-gold-400 flex items-center justify-center text-xs cursor-pointer shadow">
                       <i class="fa-solid fa-chevron-right"></i>
                     </button>
@@ -4672,14 +4777,14 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
                       <i class="fa-solid fa-chevron-left"></i>
                     </button>
                     <div class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} right-2.5 z-20 flex items-center gap-1 bg-black/60 px-2 py-1 rounded-full">
-                      ${item.images.map((_, dIdx) => `
+                      ${validImgs(item).map((_, dIdx) => `
                         <button type="button" onclick="event.stopPropagation();goToCardSlide('${item.id}', ${dIdx})"
                                 data-card-dot="${item.id}-${dIdx}"
                                 class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer ${dIdx === 0 ? 'bg-gold-400 w-3.5' : 'bg-white/50'}"></button>
                       `).join('')}
                     </div>
                     <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
-                      <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${item.images.length}</span>
+                      <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${validImgs(item).length}</span>
                     </button>
                   ` : ''}
                 `
@@ -4705,7 +4810,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
               <div class="flex items-baseline justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
                 <span class="text-[11px] font-bold text-slate-500">السعر المطلوب</span>
-                <span class="text-base font-black text-emerald-700">${priceStr}${__hasPrice ? ` <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small>` : ''}</span>
+                <span class="text-base font-black text-emerald-700">${priceStr} <small class="text-xs">${(item.mallDetails && item.mallDetails.currency === 'USD') ? '$' : 'ج.م'}</small></span>
               </div>
               ${item.negotiable === true ? '<div class="text-[11px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-handshake"></i> السعر قابل للتفاوض</div>' : (item.negotiable === false ? '<div class="text-[11px] font-black text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> السعر غير قابل للتفاوض</div>' : '')}
               ${item.videoUrl ? `<button type="button" onclick="openVideoPlayer('${item.id}')" class="w-full text-[11px] font-black text-white bg-purple-700 hover:bg-purple-600 border border-purple-500 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 cursor-pointer transition shadow-sm"><i class="fa-solid fa-circle-play text-sm"></i> يوجد فيديو معاينة للعقار — اضغط للمشاهدة</button>` : ''}
@@ -4800,7 +4905,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           document.getElementById('adminAptFloorNo').value = item.apartmentUnitDetails.floor || '';
         }
         socLoad('admin', item);
-        if (item.apartmentPaymentDelivery) {
+        if (window.priceVisible && window.priceVisible() && item.apartmentPaymentDelivery) {
           const ap = item.apartmentPaymentDelivery;
           document.getElementById('adminAptDeliveryTime').value = ap.deliveryTime || 'استلام فوري';
           document.getElementById('adminAptFinishStatus').value = ap.finishStatus || 'على الطوب';
@@ -4819,7 +4924,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
             recalcAdminAptInstallments();
           }
         }
-        if (item.compoundDetails) {
+        if (window.priceVisible && window.priceVisible() && item.compoundDetails) {
           document.getElementById('adminCompBuilding').value = item.compoundDetails.building || '';
           document.getElementById('adminCompFloor').value = item.compoundDetails.floor || '';
           document.getElementById('adminCompDelivery').value = item.compoundDetails.delivery || 'فوري';
@@ -4832,7 +4937,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           document.getElementById('adminCompOver').value = item.overPrice || '';
           try { compSyncInst('admin'); } catch (_) {}
         }
-        if (item.mallDetails) {
+        if (window.priceVisible && window.priceVisible() && item.mallDetails) {
           const m = item.mallDetails;
           document.getElementById('adminMallFloor').value = m.floor || '';
           document.getElementById('adminMallPricePerMeter').value = m.pricePerMeter || '';
@@ -6413,7 +6518,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     function adShareText(item) {
       item = pubItem(item);
-      return ` *${item.title}*\n الموقع: ${item.location}\n${item.area ? ' المساحة: ' + item.area + ' م²\n' : ''} السعر: ${Number(item.totalPrice).toLocaleString('ar-EG')} ج.م${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
+      return ` *${item.title}*\n الموقع: ${item.location}\n${item.area ? ' المساحة: ' + item.area + ' م²\n' : ''} ${(window.priceVisible && window.priceVisible()) ? ('السعر: ' + Number(item.totalPrice).toLocaleString('ar-EG') + ' ج.م') : window.PRICE_GATE_TEXT}${item.negotiable === true ? ' (قابل للتفاوض)' : (item.negotiable === false ? ' (غير قابل للتفاوض)' : '')}\n بوابة سوهاج العقارية — إدارة أ / محمد علي أبوالحمد: 01112303616`;
     }
     async function shareAdCore(text, imgs, via) {
       const link = location.href.split('#')[0].split('?')[0];
@@ -6707,12 +6812,12 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     });
   </script>
 
-<script src="maprpc.js?v=999"></script><script src="adminin.js?v=410"></script><script src="citymap.js?v=413"></script>
-<script src="chat-ds487.js?v=1"></script>
-<script src="assist-ds688.js?v=8"></script>
-<script src="palfix-ds702.js?v=6"></script>
-<script src="admin-chats.js?v=411"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script src="maprpc.js?v=1000"></script><script src="adminin.js?v=411"></script><script src="citymap.js?v=415"></script>
+<script src="chat-ds487.js?v=42"></script>
+<script src="assist-ds688.js?v=42"></script>
+<script src="palfix-ds702.js?v=42"></script>
+<script src="admin-chats.js?v=412"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script><script src="cacheguard-ds1201.js?v=42"></script>
 <script>/* v487 — إصلاح ذاتي للنسخة: الصفحة تقارن رقم البناء بالسيرفر وتعمل تنقّل جديد لو مختلف
    (١) بتقرأ build.txt صغير بـno-store بدل تحميل الصفحة كلها، والصفحة الكاملة احتياطي بس
    (٢) التنقّل بيحافظ على كل بارامترات الرابط الحالي (app=2, secsrv=1, ad, intro, snd, it…)
@@ -7021,6 +7126,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     }
     function getListingInstallmentText(p) {
       try {
+        if (!(window.priceVisible && window.priceVisible())) return '';
         if (p.compoundDetails && Number(p.compoundDetails.instValue) > 0) {
           return 'قسط ' + Number(p.compoundDetails.instValue).toLocaleString('ar-EG') + ' ج.م' + (p.compoundDetails.freq ? ' ' + p.compoundDetails.freq : '');
         }
@@ -7042,6 +7148,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       const grid = document.getElementById('calcGrid');
       const sumEl = document.getElementById('calcSummary');
       if (!grid) return;
+      if (!(window.priceVisible && window.priceVisible())) { grid.innerHTML = '<div class="text-xs font-black text-slate-300">' + (window.PRICE_GATE_TEXT || '') + '</div>'; if (sumEl) sumEl.innerHTML = ''; return; }
       if (eff <= 0) {
         grid.innerHTML = '';
         if (sumEl) sumEl.innerHTML = '<div class="text-xs text-slate-300 font-bold">اكتب ميزانيتك فوق وهتظهرلك العروض المناسبة هنا </div>';
@@ -7509,7 +7616,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       +'<div class="hb-ph bg-slate-200">'+(im?'<img src="'+esc(im)+'" '+(first?'':'loading="lazy" ')+'decoding="async" referrerpolicy="no-referrer" alt="">':'')+'<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">'+esc(getCategoryLabel(p.category))+'</span>'+(p.sold?'<span class="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full">تم البيع</span>':'')+'</div>'
       +'<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">'+(p.location?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.location)+'</span>':'')+((p.mujawaraNo && String(p.mujawaraNo).trim() && String(p.mujawaraNo).trim()!=='0' && String(p.location||'').indexOf('مجاورة '+String(p.mujawaraNo).trim())<0)?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">مجاورة '+esc(String(p.mujawaraNo).trim())+'</span>':'')+(p.area?'<span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.area)+' م²</span>':'')+'</div>'
       +'<div class="hb-t text-sm font-black text-navy-900 leading-snug">'+esc(p.title)+'</div>'
-      +'<div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">'+(price>0?price.toLocaleString('ar-EG')+' ج.م':'اتصل للسعر')+'</span></div>'
+      +'<div class="hb-pr bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[10px] font-bold text-slate-500">السعر المطلوب</span><span class="text-sm font-black text-emerald-700">'+(window.priceText?window.priceText(price):(price>0?price.toLocaleString('ar-EG')+' ج.م':'اتصل للسعر'))+'</span></div>'
       +(p.subcategory?'<div class="hb-loc text-[11px] font-bold text-slate-500 truncate"><i class="fa-solid fa-tag text-gold-600"></i> '+esc(p.subcategory)+'</div>':'')+'</div><div class="pv-badge" data-pv="'+esc(p.id)+'" style="display:none;position:absolute;top:8px;left:8px;z-index:5;background:#0b1626cc;color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:3px 8px"></div><div class="hb-sh" style="padding:0 14px 12px;display:flex;gap:6px"><a href="https://wa.me/201112303616?text='+encodeURIComponent('السلام عليكم، أستفسر عن العرض العقاري: '+(p.title||'')+(p.location?' - '+p.location:''))+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-emerald-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-whatsapp"></i> تواصل</a><button type="button" onclick="event.stopPropagation();sharePropertyToFacebook(\''+esc(p.id)+'\')" class="bg-blue-600 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-brands fa-facebook"></i> فيسبوك</button><button type="button" onclick="event.stopPropagation();sharePropertyToWhatsApp(\''+esc(p.id)+'\')" class="bg-teal-700 text-white text-[11px] font-black py-2 px-1 rounded-xl flex items-center justify-center gap-1 flex-1 cursor-pointer"><i class="fa-solid fa-share-nodes"></i> شارك واتساب</button></div></div>';
   }
   function rowHtml(rk,list,open){
@@ -7521,7 +7628,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     if(gridMode){ body='<div class="hb-in"><div class="hb-grid">'+list.map(function(p,i){return card(p,i<2);}).join('')+'</div></div>'; }
     else if(GROUPED[key] && list.length){ groupList(list).forEach(function(g,gi){ body+='<div class="hb-in">'+subHead(g.info,g.list.length).replace('col-span-full','px-0.5 pb-2')+rowHtml(key+'#'+gi,g.list,open)+'</div>'; }); }
     else body='<div class="hb-in">'+rowHtml(key,list,open)+'</div>';
-    return '<section class="hb'+(COMPACT?' hb-sm':'')+(open?'':' closed')+'" data-k="'+esc(key)+'"><div class="flex items-center justify-between gap-2 mb-2.5"><button type="button" class="flex items-center gap-2 text-base sm:text-lg font-black text-navy-900 cursor-pointer" onclick="window.__home.go(\''+esc(key)+'\')"><i class="fa-solid '+esc(ic)+' text-gold-600"></i><span>'+esc(label)+'</span></button><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">'+list.length+' عرض</span>'+(extra||'')+'<button type="button" class="hb-tg w-8 h-8 rounded-full bg-white border border-slate-200 text-gold-600 cursor-pointer flex items-center justify-center" aria-label="فتح/غلق" onclick="window.__home.tg(\''+esc(key)+'\')"><i class="fa-solid fa-chevron-up text-xs"></i></button></div></div>'
+    return '<section class="hb'+(COMPACT?' hb-sm':'')+(open?'':' closed')+'" data-k="'+esc(key)+'"><div class="flex items-center justify-between gap-2 mb-2.5"><button type="button" class="flex items-center gap-2 text-base sm:text-lg font-black text-navy-900 cursor-pointer" onclick="window.__home.go(\''+esc(key)+'\')"><i class="fa-solid '+esc(ic)+' text-gold-600"></i><span>'+esc(label)+'</span></button><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">'+(list.length?list.length+' عرض':(window.__propsReady?'لا توجد عروض':'جاري التحميل…'))+'</span>'+(extra||'')+'<button type="button" class="hb-tg w-8 h-8 rounded-full bg-white border border-slate-200 text-gold-600 cursor-pointer flex items-center justify-center" aria-label="فتح/غلق" onclick="window.__home.tg(\''+esc(key)+'\')"><i class="fa-solid fa-chevron-up text-xs"></i></button></div></div>'
       +'<div class="hb-body"><div style="min-height:0;overflow:hidden">'+body+'</div></div></section>';
   }
   function wire(root){
@@ -7645,7 +7752,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="cadfix.js?v=413"></script><script src="premium-ds487.js?v=1"></script>
+<script src="cadfix.js?v=414"></script><script src="premium-ds487.js?v=42"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -7698,17 +7805,17 @@ header button[onclick="openClientSubmitModal()"]{flex:1 1 150px!important;min-he
 header div.relative{display:flex!important}
 header nav{display:block!important}
 </style>
-<script src="stage-sync.js?v=412"></script><script src="stage-voice.js?v=417"></script><script src="compco.js?v=412"></script><script src="sohag.js?v=469"></script>
+<script src="stage-sync.js?v=413"></script><script src="stage-voice.js?v=434"></script><script src="compco.js?v=413"></script><script src="sohag.js?v=470"></script>
 
-<script src="updategate.js?v=555"></script>
-<script src="views.js?v=412"></script>
-<script src="stage-diyar.js?v=411"></script><script src="companies-ds487.js?v=9"></script>
-<script src="installments-ds487.js?v=1"></script><script src="imgreview.js?v=411"></script>
-<script src="adminar.js?v=410"></script>
-<script src="numhint.js?v=410"></script>
-<script src="wholesale.js?v=418"></script>
-<script src="layout-ds487.js?v=1"></script>
-<script src="storage-fix.js?v=410"></script>
+<script src="updategate.js?v=574"></script>
+<script src="views.js?v=413"></script>
+<script src="stage-diyar.js?v=412"></script><script src="companies-ds487.js?v=42"></script>
+<script src="installments-ds487.js?v=42"></script><script src="imgreview.js?v=412"></script>
+<script src="adminar.js?v=411"></script>
+<script src="numhint.js?v=411"></script>
+<script src="wholesale.js?v=421"></script>
+<script src="layout-ds487.js?v=42"></script>
+<script src="storage-fix.js?v=411"></script>
 <script>
 /* لوحة النشر داخل التطبيق (للأدمن فقط) */
 function openPubPanel(){
@@ -8082,7 +8189,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     }
     var total = cards + mallsSale.length;
     var counter = document.getElementById('resultsCounter');
-    if (counter && onMalls) counter.textContent = total + ' عرض';
+    if (counter && onMalls) counter.textContent = total ? (total + ' عرض') : (window.__propsReady ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...');
     if (emptyEl) emptyEl.style.display = (onMalls && total > 0) ? 'none' : '';
   }
 
@@ -8148,12 +8255,12 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 })();
 
 </script>
-<script src="photo-guard.js?v=411"></script>
+<script src="photo-guard.js?v=412"></script>
 <!-- ملفات الأقسام: كل مطوّر قسم يملك ملفه لوحده. لو الملف مش موجود مفيش حاجة بتتكسر. -->
-<script src="sections/land.js?v=411" defer onerror="this.remove()"></script>
-<script src="sections/homes.js?v=411" defer onerror="this.remove()"></script>
+<script src="sections/land.js?v=412" defer onerror="this.remove()"></script>
+<script src="sections/homes.js?v=412" defer onerror="this.remove()"></script>
 
-<script src="sections/soc-buildings.js?v=411" defer onerror="this.remove()"></script>
+<script src="sections/soc-buildings.js?v=412" defer onerror="this.remove()"></script>
 
 <script>/* spAutoProfile (١٦ ديسمبر): مشترك محفوظ على الجهاز → البروفايل يفتح لوحده */
 (function(){
@@ -8367,29 +8474,23 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   }
 })();
 </script>
-<script>/* v439: ريفريش/رجوع من تطبيق تاني = نفس الشاشة، مش بوابة الدخول تاني (لو دخل خلال آخر ساعتين) */
-try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
- if(__gts && Date.now()-__gts < 7200000){
-   var __g=document.getElementById('stageGate'); if(__g){__g.style.display='none';__g.classList.add('out');}
-   var __sp=document.getElementById('splashScreen'); if(__sp){__sp.style.display='none';}
-   try{window.__stageSplashStop&&window.__stageSplashStop()}catch(e1){}
- }}catch(e){}</script>
+<script>/* 1108: اتشال تخطي البوابة (كان بيفتح على الشاشة الداخلية لو دخل خلال ساعتين) */</script>
 <div id="bottomBar"></div>
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
-      <link rel="stylesheet" href="icons-ds499.css?v=64">
-  <script src="icons-ds499.js?v=14"></script>
-  <script src="filters-ds499.js?v=1"></script>
-  <script src="bottomnav-ds499.js?v=11"></script>
-  <script src="navfix-ds719.js?v=3"></script>
-  <script src="coldstart-ds500.js?v=1"></script>
-  <script src="prem-top-ds576.js?v=1"></script>
-  <script src="msg-ds512.js?v=2"></script>
-  <script src="guard-ds514.js?v=8"></script>
-  <script src="layout-ds517.js?v=4"></script>
-  <script src="nav-ds518.js?v=5"></script>
-  <script src="pal-ds528.js?v=1"></script>
-  <script src="hdr-ds533.js?v=3"></script>
+      <link rel="stylesheet" href="icons-ds499.css?v=65">
+  <script src="icons-ds499.js?v=42"></script>
+  <script src="filters-ds499.js?v=42"></script>
+  <script src="bottomnav-ds499.js?v=42"></script>
+  <script src="navfix-ds719.js?v=42"></script>
+  <script src="coldstart-ds500.js?v=42"></script>
+  <script src="prem-top-ds576.js?v=42"></script>
+  <script src="msg-ds512.js?v=42"></script>
+  <script src="guard-ds514.js?v=42"></script>
+  <script src="layout-ds517.js?v=42"></script>
+  <script src="nav-ds518.js?v=42"></script>
+  <script src="pal-ds528.js?v=42"></script>
+  <!-- v3skin: hdr-ds533.js معطّل على الستيدج -->
 <script>/* 1071ب: نوريه لما ارتفاعه يثبت ٣ فريمات (مش أول ما السكربتات تشتغل — كانت بتوريه وهو ٨٤٣px وبعدها ينط لـ٤٥٧px).
    محدود: أقصى حاجة ١٥٠٠ms، وبعدها يوري بأي حال. مفيش حلقة مفتوحة. */
 (function(){
@@ -8409,23 +8510,34 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
   requestAnimationFrame(tick);
   setTimeout(rev,1600);
 })();</script>
-  <script src="cards-ds534.js?v=2"></script>
-  <script src="home-ds536.js?v=5"></script>
-  <script src="sections/clients-ds575.js?v=1" defer onerror="this.remove()"></script>
-  <script src="appstate-ds575.js?v=5"></script>
-  <script src="grid-ds578.js?v=5"></script>
+  <script src="cards-ds534.js?v=42"></script>
+  <script src="home-ds536.js?v=42"></script>
+  <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
+  <script src="appstate-ds575.js?v=42"></script>
+  <script src="grid-ds578.js?v=42"></script>
   
-  <script src="news-img-ds544.js?v=7"></script>
-  <script src="tileicons-ds546.js?v=1"></script>
-  <script src="locnews-ds556.js?v=1"></script>
-  <script src="navlbl-ds567.js?v=1"></script>
-  <script src="videos-ds494.js?v=27"></script>
-  <script src="ui-ds615.js?v=908"></script>
-  <script src="plotbtn-ds667.js?v=4"></script>
-<script src="gold-chat-ds576.js?v=1"></script>
-<script src="savebanner-ds577.js?v=1"></script>
-<script src="reqerr-ds578.js?v=1"></script>
-<script src="tkfix-ds724.js?v=726"></script>
-<script src="clampfix-ds726.js?v=734"></script>
-<script src="designfix-ds735.js?v=737"></script>
+  <script src="news-img-ds544.js?v=42"></script>
+  <script src="tileicons-ds546.js?v=42"></script>
+  <script src="locnews-ds556.js?v=42"></script>
+  <script src="navlbl-ds567.js?v=42"></script>
+  <script src="videos-ds494.js?v=42"></script>
+  <script src="ui-ds615.js?v=909"></script>
+  <script src="plotbtn-ds667.js?v=42"></script>
+<script src="gold-chat-ds576.js?v=42"></script>
+<script src="savebanner-ds577.js?v=42"></script>
+<script src="reqerr-ds578.js?v=42"></script>
+<script src="tkfix-ds724.js?v=734"></script>
+<script src="clampfix-ds726.js?v=735"></script>
+<!-- v3skin: designfix-ds735.js معطّل على الستيدج -->
+<script src="cardfix-ds1082.js?v=42"></script>
+<script src="numfix-ds1082.js?v=42"></script>
+<script src="loadfix-ds1082.js?v=42"></script>
+<!-- v3skin: pricegate-ds806 معطّل على الستيدج — السعر للكل بقاعدة المالك ٦:٣٤م -->
+<!-- v3skin: ui1092.js معطّل على الستيدج -->
+<!-- v3skin: ui1091.js معطّل على الستيدج -->
+<script src="nav1088.js?v=42"></script>
+<script src="reserve1085.js?v=42"></script>
+<script src="fix1082.js?v=42"></script>
+<!-- v3skin: hdr1106.js معطّل على الستيدج -->
+<script src="v3skin.js?v=52"></script>
 </body></html>

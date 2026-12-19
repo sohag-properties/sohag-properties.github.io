@@ -111,9 +111,16 @@
   }
   function fit() {
     if (!meta || !host.clientWidth) return;
-    view.s = Math.min(host.clientWidth / meta.w, host.clientHeight / meta.h) * 0.95;
-    minS = view.s * 0.8;
+    var fw = host.clientWidth / meta.w, fh = host.clientHeight / meta.h;
+    /* 1102: على الديسكتوب الخريطة تاخد العرض المتاح (cover) مش شريط رفيع في فراغ أسود */
+    view.s = (host.clientWidth >= 640 ? Math.max(fw, fh) : Math.min(fw, fh)) * 0.95;
+    minS = Math.min(fw, fh) * 0.8;
     view.x = meta.w / 2; view.y = meta.h / 2;
+    if (overview && overview.f && overview.f.length) {
+      var sx = 0, sy = 0, n = 0;
+      for (var i = 0; i < overview.f.length; i++) { var b = overview.f[i].b; if (!b) continue; sx += (b[0] + b[2]) / 2; sy += (b[1] + b[3]) / 2; n++; }
+      if (n) { view.x = sx / n; view.y = sy / n; }
+    }
     request();
   }
   function zoomAt(sx, sy, factor) {
