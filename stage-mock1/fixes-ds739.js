@@ -103,6 +103,20 @@
     var sp = back.querySelector('span');
     if (sp) { sp.style.setProperty('display', 'inline', 'important'); sp.style.setProperty('font-size', '12.5px', 'important'); sp.style.setProperty('font-weight', '900', 'important'); }
     document.documentElement.classList.toggle('ds-home', !show);
+    /* 1082 (ستيدج): السهم زي اللايف بالظبط — جوه صف الأيقونات 44×44 من غير نص */
+    if (window.__stageBackGate) {
+      try { var __ir = document.getElementById('dsIconRow'); if (__ir && back.parentElement !== __ir) __ir.appendChild(back); } catch (eIR) { }
+      try {
+        back.style.setProperty('width', '44px', 'important');
+        back.style.setProperty('min-width', '44px', 'important');
+        back.style.setProperty('max-width', '44px', 'important');
+        back.style.setProperty('padding', '0', 'important');
+        back.style.setProperty('position', 'static', 'important');
+        back.style.setProperty('box-shadow', 'none', 'important');
+        var __sp = back.querySelector('span'); if (__sp) __sp.style.setProperty('display', 'none', 'important');
+        back.style.setProperty('display', show ? 'inline-flex' : 'none', 'important');
+      } catch (eS) { }
+    }
   }
   try {
     var origSwitch = window.switchTab;
