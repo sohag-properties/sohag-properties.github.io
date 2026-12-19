@@ -297,6 +297,20 @@
     } catch (e) {}
   }
 
+  /* ===== منع السحب الأصلي للمتصفح على الصور (بيقطع التمرير على سفاري/WebView) ===== */
+  function killNativeDrag() {
+    try {
+      var imgs = document.querySelectorAll('#propertiesGrid img, #v3hero img, #homeBlocks img, #newsSection img, #videosSection img, img');
+      for (var i = 0; i < imgs.length; i++) {
+        if (imgs[i].getAttribute('draggable') !== 'false') imgs[i].setAttribute('draggable', 'false');
+      }
+      var as = document.querySelectorAll('a[href]');
+      for (var j = 0; j < as.length; j++) {
+        if (as[j].getAttribute('draggable') !== 'false') as[j].setAttribute('draggable', 'false');
+      }
+    } catch (e) {}
+  }
+
   function boot() {
     document.documentElement.setAttribute('data-v3', '1');
     try {
@@ -337,6 +351,7 @@
     buildSections();
     buildTicker(); setTimeout(buildTicker,2500); setTimeout(buildTicker,6000); setTimeout(buildTicker,12000);
     buildNavIcons(); setTimeout(buildNavIcons,2000); setTimeout(buildNavIcons,5000); setTimeout(buildNavIcons,10000);
+    killNativeDrag(); setTimeout(killNativeDrag,1500); setTimeout(killNativeDrag,4000); setTimeout(killNativeDrag,9000); setTimeout(killNativeDrag,15000);
     /* ===== سكرول بالسحب بالماوس (المالك بيسحب بالماوس مش بالعجلة) ===== */
     (function () {
       if (window.__v3drag) return;
@@ -403,6 +418,12 @@
       document.addEventListener('pointercancel', stop, true);
       window.addEventListener('blur', stop);
     })();
+    /* أي dragstart من المتصفح يتمنع — السحب للتمرير بس */
+    document.addEventListener('dragstart', function (e) { try { e.preventDefault(); } catch (err) {} }, true);
+    /* touchstart passive صريح — مفيش أي منع، بس بنضمن إنه passive فمش بيعطّل التمرير */
+    document.addEventListener('touchstart', function () {}, { passive: true });
+    document.addEventListener('touchmove', function () {}, { passive: true });
+
 
 
     /* السلايدر في الرئيسية بس — بيتخفي لما القسم يتغيّر ويرجع لما نرجع للرئيسية.

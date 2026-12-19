@@ -326,3 +326,9 @@ html[data-v3].v3dragging,html[data-v3].v3dragging *{cursor:grabbing!important;us
   html[data-v3] header.bg-navy-900 > #v3hdr{max-width:560px!important;margin-inline:auto!important;border-radius:0 0 18px 18px}
   html[data-v3] #v3hdr > .auth-row{grid-template-columns:1fr 1fr!important}
 }
+/* ١٣) منع السحب الأصلي للمتصفح (صورة/نص) اللي بيقطع التمرير على الموبايل وWebView تيليجرام */
+html[data-v3] img,html[data-v3] a{-webkit-user-drag:none!important;user-drag:none!important}
+html[data-v3] img{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
+/* السكرول على documentElement/‏window نفسه، مش على body */
+html[data-v3],html[data-v3] body{height:auto!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior-y:none!important}
+html[data-v3] body{overflow-x:hidden!important}
