@@ -28,6 +28,21 @@
       'html.no-prem .hb-pr::after{content:"السعر والموقع للمشتركين الذهبيين";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;visibility:visible;font-size:12px;font-weight:900;color:#B21119;line-height:1.4;text-align:center}';
     (document.head || document.documentElement).appendChild(st);
   }
+  function sweepText() {
+    if (tok()) return;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n, hits = [];
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue;
+      if (v && /ج\.م/.test(v)) hits.push(n);
+    }
+    for (var i = 0; i < hits.length; i++) {
+      hits[i].nodeValue = 'السعر والموقع للمشتركين الذهبيين';
+    }
+  }
+
   function flag() {
     try {
       if (tok()) document.documentElement.classList.remove('no-prem');
@@ -36,7 +51,7 @@
   }
   css(); flag();
 
-  var n = 0, t = setInterval(function () { flag(); run(); if (++n > 400) clearInterval(t); }, 500);
+  var n = 0, t = setInterval(function () { flag(); run(); sweepText(); if (++n > 400) clearInterval(t); }, 500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('load', run);
 })();
