@@ -86,3 +86,57 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hidePriceSort);
   else hidePriceSort();
 })();
+
+/* ===== حجب السعر للزائر في التفاصيل والأخبار (قرار المالك ٩:٣١م: الخارج والداخل) ===== */
+(function () {
+  var GATE = 'السعر للعملاء المسجلين';
+  var MONEY = /[0-9\u0660-\u0669][0-9\u0660-\u0669\u066C\u066B.,\s]{0,15}?(?:ج\.م|جنيه)/g;
+  var BIG = /(?<![0-9\u0660-\u0669])[0-9\u0660-\u0669]{5,}(?![0-9\u0660-\u0669])/g;
+  function isGuest() { return !(window.priceVisible && window.priceVisible()); }
+  function scrubRoot(root) {
+    if (!root || !isGuest()) return 0;
+    var n = 0;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (t) {
+      var p = t.parentNode;
+      if (!p || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.nodeName)) return;
+      var s = t.nodeValue || '';
+      if (!s || s.length < 2) return;
+      if (p.closest && p.closest('#v3hdr,header,.ticker-sticky,#bottomBar,.v3-bottom-bar')) return;
+      var out = s.replace(MONEY, GATE).replace(BIG, GATE);
+      if (out !== s) { t.nodeValue = out; n++; }
+    });
+    [].forEach.call(root.querySelectorAll('[title],[aria-label],[alt],[data-price],[data-totalprice]'), function (e) {
+      ['title', 'aria-label', 'alt', 'data-price', 'data-totalprice'].forEach(function (a) {
+        var v = e.getAttribute(a);
+        if (v && (MONEY.test(v) || BIG.test(v))) { e.setAttribute(a, GATE); n++; }
+        MONEY.lastIndex = 0; BIG.lastIndex = 0;
+      });
+    });
+    return n;
+  }
+  window.scrubGuestPrices = function (sel) {
+    try {
+      if (!isGuest()) return 0;
+      var roots = [];
+      if (sel) { var e = document.querySelector(sel); if (e) roots.push(e); }
+      ['#imageGalleryModal', '#newsSection', '#propertiesSection', '#homeBlocks'].forEach(function (s) {
+        var e = document.querySelector(s); if (e) roots.push(e);
+      });
+      var n = 0; roots.forEach(function (r) { n += scrubRoot(r); });
+      return n;
+    } catch (e) { return -1; }
+  };
+  /* بعد أي فتح للتفاصيل أو الأخبار: مسحة واحدة (مفيش MutationObserver) */
+  document.addEventListener('click', function (ev) {
+    if (!isGuest()) return;
+    if (!ev.target.closest) return;
+    if (!ev.target.closest('.hb-card,article,[onclick*="openImageGallery"],[onclick*="openNews"],#newsGrid,#newsSection')) return;
+    setTimeout(function () { window.scrubGuestPrices(); }, 120);
+    setTimeout(function () { window.scrubGuestPrices(); }, 600);
+  }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { window.scrubGuestPrices(); }, 900); });
+  else setTimeout(function () { window.scrubGuestPrices(); }, 900);
+})();
