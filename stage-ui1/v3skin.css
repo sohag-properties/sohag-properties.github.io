@@ -277,3 +277,9 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row{width:100%!important;max-
 html[data-v3] header.bg-navy-900 > #v3hdr > .auth-row{width:100%!important;max-width:100%!important;flex:0 0 100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:0!important}
 html[data-v3] header.bg-navy-900 > #v3hdr > .gold-bar{width:100%!important;max-width:100%!important;flex:0 0 100%!important}
 html[data-v3] header.bg-navy-900 > #v3hdr > .auth-btn{width:100%!important}
+/* ٥) الهيدر: القاعدة `header > div{display:grid;grid-template-columns:auto minmax(0,1fr)}` كانت بتحط
+   تسجيل الدخول جنب اللوجو في ١٠٥px فالنص يتقص. بنحوّل #v3hdr لعمود واحد بالترتيب: لوجو+اسم / تسجيل الدخول+التسجيل / القسم الذهبي */
+html[data-v3] header.bg-navy-900 > #v3hdr{display:block!important;grid-template-columns:none!important;width:100%!important;max-width:100%!important}
+html[data-v3] #v3hdr > .brand-row{display:flex!important;width:100%!important;max-width:100%!important;margin:0 0 10px!important}
+html[data-v3] #v3hdr > .auth-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;width:100%!important;max-width:100%!important;margin:0 0 9px!important}
+html[data-v3] #v3hdr > .gold-bar{width:100%!important;max-width:100%!important;margin:0!important}
