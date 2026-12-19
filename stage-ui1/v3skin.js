@@ -26,6 +26,7 @@
     return 'عرض';
   }
   function priceTxt(it) {
+    if (window.priceVisible && !window.priceVisible()) return 'السعر للعملاء المسجلين';
     var v = it.totalPrice || it.price || it.unitTotal || 0;
     var n = Number(v);
     if (!n) return 'حسب الإعلان';
@@ -139,7 +140,7 @@
       var r = (mode === 'reg') ? window.custRegister(ph, nm, pin) : window.custLogin(ph, pin);
       if (!r.ok) { msg(r.msg); return; }
       msg('تم ✓', true);
-      setTimeout(function () { close(); try { switchTab('latest'); } catch (e) {} }, 500);
+      setTimeout(function () { try { location.reload(); } catch (e) {} }, 600);
     };
   }
   window.v3AccountsSheet = accountsSheet;

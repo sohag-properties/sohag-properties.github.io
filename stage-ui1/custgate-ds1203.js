@@ -56,4 +56,19 @@
       if (Array.isArray(window.properties)) strip(window.properties);
     } catch (e) {}
   }
+
+  /* الزائر مش بيشوف ترتيب بالسعر (الترتيب بيكشف الفروق) */
+  function hidePriceSort() {
+    try {
+      if (window.priceVisible && window.priceVisible()) return;
+      var ss = document.getElementById('sortSelect');
+      if (!ss) return;
+      [].forEach.call(ss.querySelectorAll('option'), function (o) {
+        if (o.value === 'priceAsc' || o.value === 'priceDesc') o.parentNode.removeChild(o);
+      });
+      if (ss.value === 'priceAsc' || ss.value === 'priceDesc') ss.value = 'newest';
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hidePriceSort);
+  else hidePriceSort();
 })();
