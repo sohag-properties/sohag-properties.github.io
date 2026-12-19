@@ -28,18 +28,20 @@
       'html.no-prem .hb-pr::after{content:"السعر والموقع للمشتركين الذهبيين";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;visibility:visible;font-size:12px;font-weight:900;color:#B21119;line-height:1.4;text-align:center}';
     (document.head || document.documentElement).appendChild(st);
   }
+  var MONEY = /ج\.م|[٠-٩0-9]{1,3}([,٬][٠-٩0-9]{3})+/;
   function sweepText() {
     if (tok()) return;
-    var root = document.querySelector('main') || document.body;
-    if (!root) return;
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var n, hits = [];
-    while ((n = w.nextNode())) {
-      var v = n.nodeValue;
-      if (v && /ج\.م/.test(v)) hits.push(n);
-    }
-    for (var i = 0; i < hits.length; i++) {
-      hits[i].nodeValue = 'السعر والموقع للمشتركين الذهبيين';
+    var cards = document.querySelectorAll('.hb-card');
+    for (var i = 0; i < cards.length; i++) {
+      var els = cards[i].querySelectorAll('*');
+      for (var j = 0; j < els.length; j++) {
+        var e = els[j];
+        if (e.children.length) continue;
+        var t = e.textContent || '';
+        if (!MONEY.test(t)) continue;
+        if (/للمشتركين/.test(t)) continue;
+        e.textContent = 'السعر والموقع للمشتركين الذهبيين';
+      }
     }
   }
 
