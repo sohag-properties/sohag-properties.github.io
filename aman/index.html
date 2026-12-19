@@ -2657,7 +2657,7 @@ function projectPhotoPage(){
   if(!p) return '<div class="card">المشروع مش متاح</div>';
   return `<div class="card"><button class="alt sm" onclick="__amanBackTo('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
     <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
-    <label for="project-images">اختيار الصور</label><input id="project-images" type="file" accept="image/jpeg,image/png,image/webp" multiple ${PHOTO_BUSY?'disabled':''}>
+    <label for="project-images">اختيار الصور</label><input id="project-images" type="file" accept="image/*" multiple ${PHOTO_BUSY?'disabled':''}>
     <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
     <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
     ${PHOTO_ERR?`<div class="note" role="alert">${e(PHOTO_ERR)}</div>`:''}</div>`+projectPhotoGallery(PHOTO_LIST);
@@ -6438,7 +6438,7 @@ if(document.readyState!=='loading') setTimeout(splashMount,60); else document.ad
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
 async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); const kn=await imgSaveThen('proj',Number(nid)); if(kn) flash('اتحفظ المشروع مع '+num(kn)+' صورة'); else { const SBx=imgState('proj'); if(SBx.pending.length){ msgErr=true; msg='المشروع اتحفظ بس الصور ما اترفعتش — '+(SBx.err||'حاول تاني')+' · صورك لسه معاك، دوس «حفظ المشروع» تاني'; try{ editProj(Number(nid)); }catch(e){ render(); } try{ imgRefresh('proj'); }catch(e){} setTimeout(function(){ msg=''; render(); },9000); } } } }
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
-  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; window.scrollTo(0,0); }
+  $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; try{ const SP=imgState('proj'); SP.id=p.id; SP.stored=[]; SP.loaded=false; imgLoad('proj'); }catch(e){} window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
 function setStatus(id,s){ call('aman_crm_user_set_status',{p_id:id,p_status:s},'تم تحديث الحالة'); }
 function resetUser(){ ['un','uu','up','uh'].forEach(k=>{const el=$('#'+k); if(el) el.value='';}); const i=$('#uid'); if(i) i.value=''; const f=$('#uf'); if(f) f.textContent='إضافة مستخدم'; const r=$('#ur'); if(r){ r.value='sales'; } }
