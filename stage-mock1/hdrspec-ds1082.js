@@ -9,14 +9,13 @@
     if (window.innerWidth > 480) return;
     var t = document.getElementById('hdrTrio');
     if (!t) return;
-    t.style.setProperty('display', 'flex', 'important');
-    t.style.setProperty('flex-wrap', 'wrap', 'important');
+    t.style.setProperty('display', 'grid', 'important');
+    t.style.setProperty('grid-template-columns', 'repeat(3, 1fr)', 'important');
     t.style.setProperty('gap', '6px', 'important');
     t.style.setProperty('width', '100%', 'important');
     TILES.forEach(function (id) {
       var e = document.getElementById(id);
       if (!e) return;
-      e.style.setProperty('flex', '1 1 0%', 'important');
       e.style.setProperty('width', 'auto', 'important');
       e.style.setProperty('max-width', 'none', 'important');
       e.style.setProperty('min-width', '0', 'important');
@@ -25,8 +24,8 @@
     });
     var g = document.getElementById('dsGoldRow');
     if (g) {
-      g.style.setProperty('flex', '0 0 100%', 'important');
-      g.style.setProperty('width', '100%', 'important');
+      g.style.setProperty('grid-column', '1 / -1', 'important');
+      g.style.setProperty('width', 'auto', 'important');
       g.style.setProperty('max-width', 'none', 'important');
       g.style.setProperty('min-width', '0', 'important');
       g.style.setProperty('height', '58px', 'important');
