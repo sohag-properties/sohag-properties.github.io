@@ -210,6 +210,16 @@
         tk.className = tk.className.replace(/\s*bg-[a-z0-9-]+/g, '');
       }
     } catch (e) {}
+    /* #protectMark عنده عرض inline بـ!important أكبر من الشاشة — بيزح الصفحة أفقياً على 360 */
+    try {
+      var pm = document.getElementById('protectMark');
+      if (pm) {
+        pm.style.setProperty('width', '100vw', 'important');
+        pm.style.setProperty('max-width', '100vw', 'important');
+        pm.style.setProperty('left', '0', 'important');
+        pm.style.setProperty('right', '0', 'important');
+      }
+    } catch (e) {}
     buildHeader();
     buildSections();
     buildFabs();
