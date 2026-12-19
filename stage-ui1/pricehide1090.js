@@ -18,7 +18,7 @@
       b.innerHTML = '<span style="font-size:12px;font-weight:900;color:#B21119;line-height:1.5">' + GATE + '</span>';
     }
   }
-  var n = 0, t = setInterval(function () { run(); if (++n > 120) clearInterval(t); }, 500);
+  var n = 0, t = setInterval(function () { run(); if (++n > 400) clearInterval(t); }, 500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('load', run);
 })();
