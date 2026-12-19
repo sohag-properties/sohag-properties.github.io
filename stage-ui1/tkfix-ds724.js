@@ -9,7 +9,8 @@
     if (busy) return;
     busy = true;
     try {
-      el.style.setProperty('font-size', '19px', 'important');
+      var __narrow = window.innerWidth <= 480;
+      el.style.setProperty('font-size', __narrow ? '15px' : '19px', 'important');
       el.style.setProperty('line-height', '1.4', 'important');
       el.style.setProperty('white-space', 'nowrap', 'important');
       el.style.setProperty('max-height', 'none', 'important');
@@ -19,8 +20,8 @@
       var box = el.parentElement;
       if (box) {
         box.style.setProperty('min-height', '0', 'important');
-        box.style.setProperty('height', '46px', 'important');
-        box.style.setProperty('max-height', '46px', 'important');
+        box.style.setProperty('height', (__narrow ? 40 : 52) + 'px', 'important');
+        box.style.setProperty('max-height', (__narrow ? 40 : 52) + 'px', 'important');
         box.style.setProperty('overflow', 'hidden', 'important');
         box.style.setProperty('align-items', 'center', 'important');
         var dist = Math.max(0, el.scrollWidth - box.clientWidth);

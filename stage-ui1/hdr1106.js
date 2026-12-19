@@ -22,7 +22,8 @@
       'header h1{font-size:15px!important;line-height:1.15!important}',
       '}',
       '@keyframes tkmarq{from{transform:translateX(0)}to{transform:translateX(var(--tkd,0px))}}',
-      '.ticker-sticky > div{min-height:46px!important;height:46px!important;max-height:46px!important;overflow:hidden!important;padding-top:2px!important;padding-bottom:2px!important;align-items:center!important}',
+      '.ticker-sticky > div{min-height:52px!important;height:52px!important;max-height:52px!important;overflow:hidden!important;padding-top:2px!important;padding-bottom:2px!important;align-items:center!important}',
+      '@media(max-width:480px){.ticker-sticky > div{min-height:40px!important;height:40px!important;max-height:40px!important}#liveNewsTickerText{font-size:15px!important}}',
       '#liveNewsTickerText{font-size:19px!important;line-height:1.4!important;white-space:nowrap!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:unset!important;display:block!important;will-change:transform}'
     ].join('\n');
   }
@@ -51,7 +52,7 @@
       if (ic) { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('width', 'auto', 'important'); ic.style.setProperty('max-width', 'none', 'important'); ic.style.setProperty('align-self', 'center', 'important'); ic.style.setProperty('justify-content', 'flex-start', 'important'); }
       var t = document.getElementById('liveNewsTickerText');
       var tw = document.querySelector('.ticker-sticky > div');
-      if (tw) { tw.style.setProperty('height', '46px', 'important'); tw.style.setProperty('max-height', '46px', 'important'); tw.style.setProperty('overflow', 'hidden', 'important'); }
+      if (tw) { var __nh = window.innerWidth <= 480 ? '40px' : '52px'; tw.style.setProperty('height', __nh, 'important'); tw.style.setProperty('max-height', __nh, 'important'); tw.style.setProperty('overflow', 'hidden', 'important'); }
     } catch (e) { }
   }
   apply(); clearInline(); pulse();
