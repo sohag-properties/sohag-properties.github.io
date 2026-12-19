@@ -349,3 +349,21 @@ html[data-v3] #propertiesSection{touch-action:pan-y!important}
 #v3Soon .v3Inp::placeholder{color:var(--text-muted)}
 #v3Soon .v3CustMsg{min-height:16px;font-size:12px;font-weight:800;margin:2px 0 4px}
 html[data-v3][data-mode="light"] #v3Soon .v3Inp{background:#F8FAFC;color:#0F172A}
+
+/* ١١) ١٠:٢٩م — تداخل الشريط السفلي: #bottomBar فاضي وبياخد ٦٢px تحت الناف بار الحقيقي،
+   والناف بار نفسه left:-15 (100vw مع الاسكرول بار) فكان بيقص أول ليبل، وپيل الزوار #pvTotal
+   كان جوه الشريط. القواعد دي بتخلي: بار واحد ظاهر، عرضه ١٠٠٪ بالظبط، ومساحة تحته للعناصر العايمة. */
+html[data-v3] #bottomBar:empty{display:none!important}
+html[data-v3] #dsBottomNav,html[data-v3] #bottomBar{
+  left:0!important;right:0!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;
+  padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
+  min-height:64px!important;
+}
+html[data-v3] #dsBottomNav button,html[data-v3] #bottomBar button{min-width:0!important;flex:1 1 0!important}
+html[data-v3] #dsBottomNav button span,html[data-v3] #dsBottomNav button div{font-size:10.5px!important;line-height:1.15!important;white-space:nowrap!important}
+html[data-v3] #pvTotal{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;top:auto!important;z-index:61!important}
+html[data-v3] #v3fabs{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+html[data-v3] #v3pop{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+html[data-v3] #sc-fab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+html[data-v3] body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}

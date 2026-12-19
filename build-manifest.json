@@ -1,9 +1,14 @@
 {
  "stage_build": "1096",
- "live_build": "754",
- "changed_count": 2,
+ "live_build": "755",
+ "changed_count": 7,
  "files": [
-  "data/props.json",
-  "data/props/"
+  "build.json",
+  "build.txt",
+  "index.html",
+  "stage-ui1/index.html",
+  "stage-ui1/v3skin.css",
+  "updategate.js",
+  "v3skin.css"
  ]
 }
