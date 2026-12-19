@@ -1,6 +1,7 @@
 (function(){
   var lock=false;
   function eq(){
+    if(window.__hdrSpec3&&window.innerWidth<=480)return;   /* 1082: مواصفة المالك — ٣ بلاطات + الذهبي صف كامل */
     var t=document.getElementById('hdrTrio');if(!t)return;
     var k=[].slice.call(t.children).filter(function(e){return e.id&&e.tagName!=='SCRIPT'&&e.tagName!=='STYLE';});
     if(k.length!==4)return;
@@ -17,6 +18,7 @@
     lock=false;
   }
   function watch(){
+    if(window.__hdrSpec3&&window.innerWidth<=480)return;
     var t=document.getElementById('hdrTrio');if(!t)return;
     var k=[].slice.call(t.children);
     k.forEach(function(e){
