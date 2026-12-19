@@ -183,6 +183,32 @@
     body.theme-royal .text-navy-900, body.theme-royal .text-navy-800, body.theme-royal .text-slate-900, body.theme-royal .text-slate-700 { color: #f5f3ff !important; }
     body.theme-royal .text-slate-600, body.theme-royal .text-slate-500 { color: #ddd6fe !important; }
     body.theme-royal input, body.theme-royal select, body.theme-royal textarea { background-color: #2e1065 !important; color: #f5f3ff !important; border-color: #8b5cf6 !important; }
+
+    /* 1103 — ثيم إضافي بكود المالك الحرفي (18 ديسمبر 12:31ص) — اختياري، مش بديل */
+    body.theme-ember {
+      --color-bg-canvas: #09263a;
+      --color-bg-ring-dark: #061b2a;
+      --color-bg-ring-light: #123b57;
+      --color-shadow-depth: rgba(3, 15, 25, 0.55);
+      --color-accent-primary: #f26419;
+      --color-accent-emphasis: #ff772b;
+      --color-text-primary: #ffffff;
+      --color-text-secondary: #d6e4ee;
+      --color-text-on-accent: #ffffff;
+      background-color: var(--color-bg-canvas) !important;
+      color: var(--color-text-primary);
+    }
+    body.theme-ember header, body.theme-ember footer { background: linear-gradient(180deg, var(--color-bg-ring-light) 0%, var(--color-bg-ring-dark) 100%) !important; border-color: var(--color-accent-primary) !important; }
+    body.theme-ember nav { background-color: var(--color-bg-ring-dark) !important; }
+    body.theme-ember .bg-white { background-color: var(--color-bg-ring-dark) !important; color: var(--color-text-primary) !important; border-color: var(--color-bg-ring-light) !important; }
+    body.theme-ember .bg-slate-50, body.theme-ember .bg-slate-100 { background-color: var(--color-bg-ring-light) !important; color: var(--color-text-secondary) !important; border-color: var(--color-bg-ring-light) !important; }
+    body.theme-ember .text-navy-900, body.theme-ember .text-navy-800, body.theme-ember .text-slate-900, body.theme-ember .text-slate-700 { color: var(--color-text-primary) !important; }
+    body.theme-ember .text-slate-600, body.theme-ember .text-slate-500 { color: var(--color-text-secondary) !important; }
+    body.theme-ember input, body.theme-ember select, body.theme-ember textarea { background-color: var(--color-bg-ring-dark) !important; color: var(--color-text-primary) !important; border-color: var(--color-bg-ring-light) !important; }
+    body.theme-ember button:not(.bg-emerald-600):not(.bg-rose-600), body.theme-ember .bg-gold-500, body.theme-ember .bg-amber-400 { }
+    body.theme-ember .text-gold-400, body.theme-ember .text-gold-500, body.theme-ember .text-gold-300 { color: var(--color-accent-emphasis) !important; }
+    body.theme-ember .border-gold-500, body.theme-ember .border-gold-400 { border-color: var(--color-accent-primary) !important; }
+    body.theme-ember .bg-navy-900, body.theme-ember .bg-navy-950, body.theme-ember .bg-navy-800 { background-color: var(--color-bg-ring-dark) !important; }
   </style>
 <style id="splashCss">
 #splashScreen{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 42%,#16284a 0%,#0a1428 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .3s ease;direction:rtl;text-align:center;padding:24px}
@@ -624,6 +650,10 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
             </button>
             <button type="button" onclick="applyAppTheme('royal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-100 text-xs font-black cursor-pointer">
               <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-purple-900 border border-gold-400"></span> البنفسجي الفاخر</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('ember')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-100 text-xs font-black cursor-pointer">
+              <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-full" style="background:linear-gradient(135deg,#09263a 0%,#123b57 55%,#f26419 100%);border:1px solid #ff772b"></span> الجمر — أزرق داكن وبرتقالي</span>
+              <i class="fa-solid fa-fire" style="color:#f26419"></i>
             </button>
           </div>
         </div>
@@ -2820,7 +2850,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     }
 
     function applyAppTheme(themeName) {
-      document.body.classList.remove('dark-mode', 'theme-light', 'theme-emerald', 'theme-sapphire', 'theme-burgundy', 'theme-royal');
+      document.body.classList.remove('dark-mode', 'theme-light', 'theme-emerald', 'theme-sapphire', 'theme-burgundy', 'theme-royal', 'theme-ember');
       if (themeName === 'dark') {
         document.body.classList.add('dark-mode');
       } else if (themeName && themeName !== 'light') {

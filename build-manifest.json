@@ -3,8 +3,8 @@
  "live_build": "751",
  "changed_count": 3,
  "files": [
-  "stage-ui1/citymap.js",
-  "stage-ui1/index.html",
-  "stage-ui1/review-ds818.js"
+  "stage-ui1/data/props.json",
+  "stage-ui1/img/props/",
+  "stage-ui1/index.html"
  ]
 }
