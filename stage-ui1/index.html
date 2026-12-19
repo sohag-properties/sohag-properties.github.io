@@ -546,7 +546,7 @@ function sgEnterNew(){
   var sndOnce=false;try{sndOnce=sessionStorage.getItem('sohag_sec_intro')!=='1';}catch(e5){sndOnce=true;}
   if(sndOnce){try{sessionStorage.setItem('sohag_sec_intro','1');}catch(e6){}
     try{var a=new Audio('audio/newsohag_intro.mp3');e._a=a;a.onerror=sgTts;var p=a.play();if(p&&p.catch)p.catch(sgTts);}catch(e2){sgTts();}}
-  var hide=function(keepAudio){if(e._h)return;e._h=1;if(!keepAudio){try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}}e.classList.add('out');var g=document.getElementById('stageGate');if(g)g.classList.add('out');setTimeout(function(){e.style.display='none';e.classList.remove('out');e._h=0;if(g){g.style.display='none';g.classList.remove('out');}},600);try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}};
+  var hide=function(keepAudio){if(e._h)return;e._h=1;if(!keepAudio){try{if(e._a)e._a.pause();}catch(e3){}try{speechSynthesis.cancel();}catch(e4){}}e.classList.add('out');var g=document.getElementById('stageGate');if(g)g.classList.add('out');setTimeout(function(){e.style.display='none';e.classList.remove('out');e._h=0;if(g){g.style.display='none';g.classList.remove('out');}},600);try{localStorage.setItem('sohag_gate_ts',String(Date.now()));}catch(e5){}/* ١٩ ديسمبر ٧:٥٥م: الدخول من البوابة يفتح على الرئيسية الجديدة بدل شاشة الأقسام */setTimeout(function(){try{if(typeof switchTab==='function'){switchTab('latest');window.scrollTo(0,0);}}catch(e7){}},80);};
   sgCitySave('new');
   e.addEventListener('click',function(){hide(false);},{once:true});
   setTimeout(function(){hide(true);},1300); /* 1107: الغطاء بيختفي بدري لكن الصوت بيكمّل لآخره */ /* v231: الغطاء كان ماسك اللمس ٤٫٤ ثانية بعد «دخول» — اتقصّر */
