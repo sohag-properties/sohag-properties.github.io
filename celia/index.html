@@ -1465,9 +1465,9 @@ function defaultState() {
     priceMode: 'meter', // 'meter' = إظهار السعر للمتر | 'hidden' = إخفاء الأسعار
     users: [
       { id: 'u_ch', name: 'رئيس مجلس الإدارة', role: 'chairman', phone: '01557000051' },
-      { id: 'u_gm', name: 'المدير العام', role: 'gm', phone: '01557000052' },
-      { id: 'u_sm', name: 'مدير المبيعات', role: 'sales_mgr', phone: '01557000053' },
-      { id: 'u_ac', name: 'قسم الحسابات', role: 'accounting', phone: '01557000054' },
+      { id: 'u_gm', name: 'م. محمد أشرف', role: 'gm', phone: '01557000052' },
+      { id: 'u_sm', name: 'أ. هشام عبد العال', role: 'sales_mgr', phone: '01557000053' },
+      { id: 'u_ac', name: 'أ. منى رشاد', role: 'accounting', phone: '01557000054' },
       { id: 'u_s1', name: 'كريم حسن', role: 'sales', phone: '01000000005' },
       { id: 'u_s2', name: 'سارة محمد', role: 'sales', phone: '01000000006' },
       { id: 'u_cu', name: 'أ. محمود الشافعي', role: 'customer', phone: '01012345678', email: 'mahmoud@client.eg', address: 'سوهاج الجديدة', photo: '' }
@@ -1542,7 +1542,9 @@ let audioChunks = [];
 function loadState() {
   try {
     const r = localStorage.getItem(STORAGE_KEY);
-    if (r) { const st = JSON.parse(r); if (!st.finance || st.finance.v !== 2) st.finance = defaultFinance(); return st; }
+    if (r) { const st = JSON.parse(r); if (!st.finance || st.finance.v !== 2) st.finance = defaultFinance();
+    const RN = { 'المدير العام':'م. محمد أشرف', 'مدير المبيعات':'أ. هشام عبد العال', 'قسم الحسابات':'أ. منى رشاد' };
+    (st.users || []).forEach(u => { if (RN[u.name]) u.name = RN[u.name]; }); return st; }
   } catch(e){}
   return defaultState();
 }
