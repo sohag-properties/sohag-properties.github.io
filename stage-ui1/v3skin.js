@@ -247,6 +247,28 @@
     });
   }
 
+  /* ===== شريط آخر الأخبار: ماركي دائري حقيقي (نص مكرر مرتين، حركة -٥٠٪ = لفة سلسة بدون قطع) ===== */
+  function buildTicker() {
+    try {
+      var tk = document.getElementById('liveNewsTickerText');
+      if (!tk) return;
+      var wrap = tk.parentElement;
+      if (!wrap) return;
+      var host = document.getElementById('v3tkWrap');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'v3tkWrap';
+        host.className = 'v3tk-wrap';
+        host.innerHTML = '<div class="v3tk-track"><span></span><span aria-hidden="true"></span></div>';
+        host.addEventListener('click', function () { try { if (typeof switchTab === 'function') switchTab('news'); } catch (e) {} });
+        wrap.appendChild(host);
+      }
+      var sp = host.querySelectorAll('.v3tk-track span');
+      var txt = (tk.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt && sp[0].textContent !== txt) { sp[0].textContent = txt; sp[1].textContent = txt; }
+    } catch (e) {}
+  }
+
   function boot() {
     document.documentElement.setAttribute('data-v3', '1');
     try {
@@ -285,6 +307,8 @@
     });
     buildHeader();
     buildSections();
+    buildTicker(); setTimeout(buildTicker,2500); setTimeout(buildTicker,6000); setTimeout(buildTicker,12000);
+
     /* السلايدر في الرئيسية بس — بيتخفي لما القسم يتغيّر ويرجع لما نرجع للرئيسية.
        مش مراقب DOM ومش مؤقت إعادة ترتيب: بيتقيّم بعد أي دوسة بس. */
     function syncHero() {

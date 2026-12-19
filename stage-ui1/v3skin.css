@@ -283,3 +283,14 @@ html[data-v3] header.bg-navy-900 > #v3hdr{display:block!important;grid-template-
 html[data-v3] #v3hdr > .brand-row{display:flex!important;width:100%!important;max-width:100%!important;margin:0 0 10px!important}
 html[data-v3] #v3hdr > .auth-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;width:100%!important;max-width:100%!important;margin:0 0 9px!important}
 html[data-v3] #v3hdr > .gold-bar{width:100%!important;max-width:100%!important;margin:0!important}
+/* ٦) شريط آخر الأخبار: ماركي دائري حقيقي + خط أكبر + توسيط رأسي وأفقي (طلب المالك ٨:٢٦/٨:٢٧م) */
+html[data-v3] .ticker-sticky{min-height:46px!important;display:flex!important;align-items:center!important;padding:0 12px!important;overflow:hidden!important}
+html[data-v3] .ticker-sticky > div{display:flex!important;align-items:center!important;gap:10px!important;height:46px!important;min-width:0!important;overflow:hidden!important;padding:0!important;max-width:100%!important}
+html[data-v3] #newsBadgeBig{align-self:center!important;line-height:1!important;display:inline-flex!important;align-items:center!important;height:24px!important}
+html[data-v3] #liveNewsTickerText{display:none!important}
+html[data-v3] .v3tk-wrap{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;height:46px!important;position:relative!important;cursor:pointer}
+html[data-v3] .v3tk-track{display:flex!important;flex-direction:row!important;align-items:center!important;white-space:nowrap!important;animation:v3tk 42s linear infinite!important;will-change:transform}
+html[data-v3] .v3tk-track span{font-family:'Cairo',sans-serif!important;font-size:15.5px!important;font-weight:800!important;color:#F8FAFC!important;line-height:1.25!important;padding-inline-end:70px!important;display:inline-block!important}
+@keyframes v3tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(min-width:768px){html[data-v3] .v3tk-track span{font-size:17px!important}}
+html[data-v3][data-mode="light"] .v3tk-track span{color:#0F172A!important}
