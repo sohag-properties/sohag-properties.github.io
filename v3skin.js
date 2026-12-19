@@ -131,6 +131,10 @@
       '<div class="auth-row">' +
         '<button type="button" class="auth-btn auth-login" id="v3Login">تسجيل الدخول</button>' +
         '<button type="button" class="auth-btn auth-reg" id="v3Reg">التسجيل</button></div>' +
+      '<div class="auth-row trio-row">' +
+        '<button type="button" class="auth-btn" id="v3Co">الشركات</button>' +
+        '<button type="button" class="auth-btn" id="v3Opp">فرصة</button>' +
+        '<button type="button" class="auth-btn auth-trio-long" id="v3Inst">وحدات سكنية بالتقسيط</button></div>' +
       '<button type="button" class="gold-bar" id="v3Gold">' +
         '<svg class="gold-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.8 4L12 5l-2.7 7-4.8-4L3 18zm1 2a1 1 0 0 0 1 1h14a1 1 0 1 0 0-2H5a1 1 0 0 0-1 1z"/></svg>' +
         '<span>القسم الذهبي</span></button>';
@@ -138,6 +142,9 @@
     document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
     document.getElementById('v3Login').onclick = function(){ accountsSheet('login'); };
     document.getElementById('v3Reg').onclick = function(){ accountsSheet('reg'); };
+    var __co=document.getElementById('v3Co'); if(__co) __co.onclick=function(){ try{ if(typeof window.coOpen==='function') window.coOpen(); }catch(e){} };
+    var __op=document.getElementById('v3Opp'); if(__op) __op.onclick=function(){ try{ if(typeof window.switchTab==='function') window.switchTab('opportunity'); }catch(e){} };
+    var __in=document.getElementById('v3Inst'); if(__in) __in.onclick=function(){ try{ if(typeof window.instOpen==='function') window.instOpen(); }catch(e){} };
     syncAuth();
   }
 
