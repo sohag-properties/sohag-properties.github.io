@@ -220,6 +220,15 @@
         pm.style.setProperty('right', '0', 'important');
       }
     } catch (e) {}
+    /* الشريط السفلي الثابت بعرض 398 كان بيوسّع الصفحة ويحرّكها أفقياً على 360 */
+    ['bottomBar', 'dsBottomNav'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.style.setProperty('width', '100vw', 'important');
+      b.style.setProperty('max-width', '100vw', 'important');
+      b.style.setProperty('left', '0', 'important');
+      b.style.setProperty('right', '0', 'important');
+    });
     buildHeader();
     buildSections();
     buildFabs();
