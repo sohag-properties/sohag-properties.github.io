@@ -352,6 +352,33 @@
     buildTicker(); setTimeout(buildTicker,2500); setTimeout(buildTicker,6000); setTimeout(buildTicker,12000);
     buildNavIcons(); setTimeout(buildNavIcons,2000); setTimeout(buildNavIcons,5000); setTimeout(buildNavIcons,10000);
     killNativeDrag(); setTimeout(killNativeDrag,1500); setTimeout(killNativeDrag,4000); setTimeout(killNativeDrag,9000); setTimeout(killNativeDrag,15000);
+    /* ===== وضع تشخيص (?diag=1): شريط صغير فوق بيقول أرقام السكرول واللمس — للمالك على موبايله ===== */
+    if (/[?&]diag=1/.test(location.search)) {
+      try {
+        var st = { ts: 0, tm: 0, pt: '-', last: null };
+        window.addEventListener('touchstart', function (e) { st.ts++; var t = e.touches && e.touches[0]; if (t) st.last = [t.clientX, t.clientY]; }, { passive: true, capture: true });
+        window.addEventListener('touchmove', function (e) { st.tm++; var t = e.touches && e.touches[0]; if (t) st.last = [t.clientX, t.clientY]; }, { passive: true, capture: true });
+        window.addEventListener('pointerdown', function (e) { st.pt = e.pointerType || '-'; }, { passive: true, capture: true });
+        var bar = document.createElement('div');
+        bar.id = 'v3diag';
+        bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#000;color:#7CFC7C;font:700 11px/1.5 monospace;padding:3px 6px;direction:ltr;text-align:left;pointer-events:none;white-space:pre;overflow:hidden';
+        document.body.appendChild(bar);
+        setInterval(function () {
+          try {
+            var d = document.scrollingElement;
+            var g = document.getElementById('stageGate');
+            var gc = g ? getComputedStyle(g) : null;
+            var el = st.last ? document.elementFromPoint(st.last[0], st.last[1]) : null;
+            bar.textContent = 'y:' + Math.round(window.scrollY) + '  h:' + window.innerHeight + '  sh:' + (d ? d.scrollHeight : 0) +
+              '  touch:' + st.ts + '  mv:' + st.tm + '  pt:' + st.pt +
+              '  gate:' + (gc ? gc.display + (g.classList.contains('out') ? '/out' : '') : 'none') +
+              '  ov:' + getComputedStyle(document.body).overflow.replace(/\s+/g, '-') +
+              '\nat:' + (st.last ? st.last[0] + ',' + st.last[1] : '-') + '  el:' + (el ? (el.tagName + '#' + (el.id || '') + '.' + (el.className || '').toString().slice(0, 18)) : '-');
+          } catch (e) {}
+        }, 250);
+      } catch (e) {}
+    }
+
     /* ===== سكرول بالسحب بالماوس (المالك بيسحب بالماوس مش بالعجلة) ===== */
     (function () {
       if (window.__v3drag) return;
