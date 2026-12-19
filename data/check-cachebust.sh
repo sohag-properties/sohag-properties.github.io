@@ -19,6 +19,7 @@ for f in $ALL; do
   elif [ "${f#stage-fix1/}" != "$f" ]; then HTML="stage-fix1/index.html"
   elif [ "${f#stage-cls1/}" != "$f" ]; then HTML="stage-cls1/index.html"
   elif [ "${f#stage-ui1/}" != "$f" ]; then HTML="stage-ui1/index.html"
+  elif [ "${f#stage-blank/}" != "$f" ]; then HTML="stage-blank/index.html"
   else HTML="index.html panel/index.html clients/index.html"; fi
   base=$(basename "$f")
   NEWV=""
