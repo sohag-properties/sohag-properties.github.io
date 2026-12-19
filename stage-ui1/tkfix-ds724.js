@@ -5,7 +5,6 @@
   function fit() {
     var el = document.getElementById('liveNewsTickerText');
     if (!el) return;
-    if (window.innerWidth > 480) return;
     if (busy) return;
     busy = true;
     try {
