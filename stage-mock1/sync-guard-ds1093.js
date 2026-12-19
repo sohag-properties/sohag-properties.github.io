@@ -46,7 +46,21 @@
     return true;
   }
 
+  function loadDual() {
+    try {
+      if (window.__syncDual1095) return;
+      if (!window.__newsUnionEnabled) {
+        try { sessionStorage.setItem('sf1091_union:' + location.pathname, 'denied:' + Date.now()); } catch (e) {}
+      }
+      var d = document.createElement('script');
+      d.src = '/stage-mock1/sync-dualwrite-ds1095.js?v=1';
+      d.async = true;
+      (document.head || document.documentElement).appendChild(d);
+    } catch (e) {}
+  }
+
   function boot() {
+    loadDual();
     if (!install()) {
       var tries = 0;
       var t = setInterval(function () { tries++; if (install() || tries > 40) clearInterval(t); }, 250);
