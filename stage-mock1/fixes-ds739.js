@@ -319,6 +319,8 @@
     if (nb) {
       [].slice.call(nb.children).forEach(function (ch) {
         if (ch === h1) return;
+        /* 1082 (ستيدج): هاتان القائمتان لهما مالك آخر — فرض margin-top هنا كان بيترنّح معاه كل ~١٠٠ms */
+        if (window.__stageNoAuthMargin && (ch.id === 'dsAuthStrip' || ch.id === 'dsIconRow')) return;
         origStyle(ch, 'Desc');
         ch.style.setProperty('padding-left', '0', 'important');
         ch.style.setProperty('margin-left', '0', 'important');

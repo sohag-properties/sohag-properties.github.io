@@ -3,7 +3,8 @@
    hdr-wire.js بيحط flex-wrap:nowrap !important على نفس العنصر. */
 (function () {
   window.__hdrSpec3 = 1;
-  window.__stageBackGate = 1;   /* يخلي سهم الرجوع ظاهر على الرئيسية ويفتح بوابة المدن */
+  window.__stageBackGate = 1;
+  window.__stageNoAuthMargin = 1;   /* hdrspec-ds983 هي مالك margin شريط الدخول/الأيقونات */   /* يخلي سهم الرجوع ظاهر على الرئيسية ويفتح بوابة المدن */
   try { document.documentElement.classList.add('hdr-spec3'); } catch (e) { }
   var TILES = ['instTopBtn', 'tab-opportunity', 'coBtn'];
   function apply() {
