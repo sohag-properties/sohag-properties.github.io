@@ -457,3 +457,22 @@ html[data-v3] #dsBottomNav > button > div:last-child{
   white-space:nowrap!important;overflow:visible!important;text-align:center!important;display:block!important;
 }
 html[data-v3] body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+
+/* 791 — التلات أزرار: تلاتة متساويين بالظبط (1fr 1fr 1fr)، نفس الارتفاع والحشو والخط.
+   الليبل الطويل بيلف سطرين لكل التلاتة بنفس الحجم، مش واحد أصغر من التاني. */
+html[data-v3] #v3hdr .trio-row{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;
+  gap:6px!important;align-items:stretch!important;width:100%!important;max-width:100%!important}
+html[data-v3] #v3hdr .trio-row > button{width:auto!important;min-width:0!important;max-width:none!important;flex:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:9px 4px!important;min-height:42px!important;height:auto!important;
+  font-size:11px!important;font-weight:800!important;line-height:1.2!important;
+  white-space:normal!important;overflow:visible!important;text-align:center!important;box-sizing:border-box!important}
+html[data-v3] #v3hdr .trio-row > button.auth-trio-long{font-size:11px!important;line-height:1.2!important;padding:9px 4px!important;white-space:normal!important}
+
+/* 791 — «أضف إعلان» يبقى الأوضح في الشريط: دايرة دهبي كبيرة والأيقونة جواها والنص دهبي */
+html[data-v3] #dsBottomNav > button.ds-mid > i{font-size:17px!important;color:#0b1626!important;
+  background:linear-gradient(180deg,#ffe08a,#e0a81c)!important;border-radius:50%!important;
+  width:34px!important;height:34px!important;line-height:34px!important;text-align:center!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.45)!important;margin-bottom:2px!important;display:inline-block!important}
+html[data-v3] #dsBottomNav > button.ds-mid > span{color:#fde68a!important;font-size:11px!important;font-weight:900!important}
+html[data-v3] #dsBottomNav > button.ds-mid{padding-top:2px!important}

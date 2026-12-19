@@ -1,12 +1,19 @@
 {
  "stage_build": "1096",
- "live_build": "790",
- "changed_count": 5,
+ "live_build": "791",
+ "changed_count": 12,
  "files": [
   "build.json",
   "build.txt",
+  "data/props/prop-1795648662350_images_0_bright.jpg",
+  "data/props/prop-1795649512927_images_0_bright.jpg",
+  "data/props/prop-1795698838751_images_0_bright.jpg",
+  "data/props/prop-1795818871721_images_0_bright.jpg",
+  "data/props/prop-1797110288229_images_0.jpg",
+  "data/props/prop-1797375092127_images_0.jpg",
   "index.html",
   "updategate.js",
-  "v3skin.css"
+  "v3skin.css",
+  "v3skin.js"
  ]
 }
