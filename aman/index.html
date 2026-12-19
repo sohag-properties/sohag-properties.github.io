@@ -6443,7 +6443,23 @@ if(document.readyState!=='loading') setTimeout(splashMount,60); else document.ad
 
 /* ===== أفعال ===== */
 async function doReg(){ try{ const r=await api('aman_crm_register',{p_name:val('rn'),p_username:val('ru'),p_password:val('rp'),p_phone:val('rh')}); view='login'; flash(r.msg); }catch(err){ flash(err.message,true); } }
-async function saveProj(){ const id=val('pid'); const ps=$('#psec'); const r=await call('aman_crm_project_save',{p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null},'تم حفظ المشروع'); const nid=(r&&r.id)||(id?Number(id):null); if(nid){ await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''}); await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null}); const kn=await imgSaveThen('proj',Number(nid)); const SBx0=imgState('proj'); if(kn&&!SBx0.pending.length) flash('اتحفظ المشروع مع '+num(kn)+' صورة'); else { const SBx=imgState('proj'); if(SBx.pending.length){ msgErr=true; msg='المشروع اتحفظ بس الصور ما اترفعتش — '+(SBx.err||'حاول تاني')+' · صورك لسه معاك، دوس «حفظ المشروع» تاني'; try{ editProj(Number(nid)); }catch(e){ render(); } try{ imgRefresh('proj'); }catch(e){} setTimeout(function(){ msg=''; render(); },9000); } } } }
+async function saveProj(){ const id=val('pid'); const ps=$('#psec');
+  let r=null, serr='';
+  try{ r=await api('aman_crm_project_save',{p_token:tok,p_id:id?Number(id):null,p_name:val('pn'),p_location:val('pl'),p_price_from:Number(val('pp'))||null,p_units:Number(val('pu'))||null,p_descr:val('pd'),p_section_id:ps&&ps.value?Number(ps.value):null}); }
+  catch(e){ serr=e.message; }
+  if(!r){ flash(serr||'المشروع ما اتحفظش — حاول تاني',true); return; }
+  const nid=(r&&r.id)||(id?Number(id):null);
+  msg='تم حفظ المشروع'; msgErr=false; render();
+  if(nid){
+    /* الصور الأول — قبل أي خطوة تانية ممكن تفشل، عشان المشروع ميتحفظش من غير صوره */
+    const kn=await imgSaveThen('proj',Number(nid));
+    await call('aman_crm_project_video',{p_id:Number(nid),p_video:val('pv')||''});
+    await call('aman_crm_project_sales',{p_id:Number(nid),p_sales_id:Number(val('psl'))||null});
+    const SBx=imgState('proj');
+    if(kn&&!SBx.pending.length) flash('اتحفظ المشروع مع '+num(kn)+' صورة');
+    else if(SBx.pending.length){ msgErr=true; msg='المشروع اتحفظ بس الصور ما اترفعتش — '+(SBx.err||'حاول تاني')+' · صورك لسه معاك، دوس «حفظ المشروع» تاني'; try{ editProj(Number(nid)); }catch(e){ render(); } try{ imgRefresh('proj'); }catch(e){} setTimeout(function(){ msg=''; render(); },9000); }
+  }
+}
 function editProj(id){ const p=(D.projects||[]).find(x=>x.id===id); if(!p)return; view='projects'; render();
   $('#pid').value=p.id; $('#pn').value=p.name; $('#pl').value=p.location||''; $('#pp').value=p.price_from||''; $('#pu').value=p.units||''; $('#pd').value=p.descr||''; $('#pv').value=p.video||''; $('#psl').value=p.sales_id||''; try{ const SP=imgState('proj'); SP.id=p.id; SP.stored=[]; SP.loaded=false; imgLoad('proj'); }catch(e){} window.scrollTo(0,0); }
 function archProj(id){ if(!confirm('أرشفة المشروع؟ (مش بيمسح)'))return; call('aman_crm_project_archive',{p_id:id},'تم أرشفة المشروع'); }
