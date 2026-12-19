@@ -1,16 +1,9 @@
 {
  "stage_build": "1096",
  "live_build": "751",
- "changed_count": 9,
+ "changed_count": 2,
  "files": [
-  "stage-ui1/audio/",
-  "stage-ui1/cad/",
-  "stage-ui1/city-panel/",
-  "stage-ui1/citymap/",
-  "stage-ui1/data/",
-  "stage-ui1/download/",
-  "stage-ui1/img/",
-  "stage-ui1/mgr-sohag-7f3k9q/",
-  "stage-ui1/review/"
+  "stage-ui1/index.html",
+  "stage-ui1/review-ds818.js"
  ]
 }
