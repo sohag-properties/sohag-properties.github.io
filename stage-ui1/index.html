@@ -15,7 +15,11 @@
   <meta name="build" content="stage-ui1-2026-12-19-01">
   <title>بوابة سوهاج العقارية | إدارة أ / محمد علي أبوالحمد</title>
   <link rel="stylesheet" href="assets/tw.css?v=1">
-  <script src="vendor/supabase.js?v=1"></script><script src="imgfast-1109.js?v=1"></script><script defer src="/stage-mock1/sync-fix-ds1090.js?v=2"></script><script defer src="/stage-mock1/sync-union-ds1091.js?v=1"></script><script defer src="/stage-mock1/sync-guard-ds1093.js?v=2"></script><!-- v3skin: pricehide1090 معطّل على الستيدج — السعر بيظهر للكل (قاعدة المالك ٦:٣٤م) --><script src="uifix1093.js?v=1"></script><script src="review-ds818.js?v=6"></script><script defer src="/stage-mock1/sync-dualwrite-ds1095.js?v=2"></script>
+  <script>
+/* ١٩ ديسمبر: صور الإعلانات — مدخلات فاضية أو مسار مكسور متسيبش مستطيل أسود في الكارت */
+function validImgs(it){try{return (it&&it.images?it.images:[]).map(function(s){return normalizeExternalImageUrl(s)}).filter(function(s){return s&&String(s).trim()&&s!=='null'&&s!=='undefined'&&s!=='#'})}catch(e){return []}}
+function cardImgFallback(img){try{img.style.display='none';var host=img.closest('[data-slide-prop]');if(host&&!host.querySelector('.card-img-fallback')){var d=document.createElement('div');d.className='card-img-fallback absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950';d.innerHTML='<i class="fa-solid fa-building-columns text-3xl text-gold-400/80"></i>';host.appendChild(d)}}catch(e){}}
+</script><script src="vendor/supabase.js?v=1"></script><script src="imgfast-1109.js?v=1"></script><script defer src="/stage-mock1/sync-fix-ds1090.js?v=2"></script><script defer src="/stage-mock1/sync-union-ds1091.js?v=1"></script><script defer src="/stage-mock1/sync-guard-ds1093.js?v=2"></script><!-- v3skin: pricehide1090 معطّل على الستيدج — السعر بيظهر للكل (قاعدة المالك ٦:٣٤م) --><script src="uifix1093.js?v=1"></script><script src="review-ds818.js?v=6"></script><script defer src="/stage-mock1/sync-dualwrite-ds1095.js?v=2"></script>
   
   
   <link rel="stylesheet" href="vendor/cairo.css?v=1">
@@ -4740,30 +4744,23 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       const wmOn = WM_IDS.indexOf(String(item.id)) >= 0;
       const wmStrip = wmOn ? `<div style="position:absolute;left:0;right:0;bottom:0;z-index:16;pointer-events:none;padding:4px 8px;background:rgba(6,15,30,.78);color:#ffffff;font-size:12px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.9)">بوابة سوهاج العقارية — 01112303616</div>` : '';
       return `
-        <article data-pid="${item.id}" class="bg-white rounded-3xl border ${item.hidden ? 'border-purple-400 opacity-75' : 'border-slate-200'} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between relative">
-          ${item.sold ? `<div class="sold-stamp">تم البيع</div>` : ''}
-          <div class="pv-badge" data-pv="${item.id}" style="display:none;position:absolute;bottom:8px;left:8px;z-index:15;background:#0b1626cc;color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:3px 8px"></div>
-          ${oppActive(item) ? `<div class="absolute top-2 left-2 z-20 bg-red-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow-lg opp-blink flex items-center gap-1"><i class="fa-solid fa-bolt"></i> فرصة</div>` : ''}
-          <div>
-            <div class="relative w-full aspect-[4/3] bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 flex items-center justify-center overflow-hidden group"
-                 data-slide-prop="${item.id}" data-slide-idx="0"
+        <article data-pid="${item.id}" class="bg-white rounded-3xl border ${item.hidden ? 'border-purple-400 opacity-75' : 'border-slate-200'} shadow-sm hover:shadow-md transition overfdata-slide-prop="${item.id}" data-slide-idx="0"
                  ontouchstart="handleCardTouchStart(event, '${item.id}')"
                  ontouchend="handleCardTouchEnd(event, '${item.id}')">
-              ${(item.images && item.images.length > 0)
+              ${(validImgs(item).length > 0)
                 ? `
                   ${wmStrip}
                   <div class="w-full h-full relative">
-                    ${item.images.map((rawSrc, sIdx) => {
-                      const imgSrc = normalizeExternalImageUrl(rawSrc);
+                    ${validImgs(item).map((imgSrc, sIdx) => {
                       return `
                         <img ${sIdx === 0 ? `src="${imgSrc}"` : `data-src="${imgSrc}"`} referrerpolicy="no-referrer" loading="lazy" decoding="async" width="640" height="480"
                              data-card-slide="${item.id}-${sIdx}"
-                             onclick="openImageGallery('${item.id}', ${sIdx})"
+                             onclick="openImageGallery('${item.id}', ${sIdx})" onerror="cardImgFallback(this)"
                              class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 ${sIdx === 0 ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'}" />
                       `;
                     }).join('')}
                   </div>
-                  ${item.images.length > 1 ? `
+                  ${validImgs(item).length > 1 ? `
                     <button type="button" onclick="event.stopPropagation();stepCardSlide('${item.id}', -1)" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/65 hover:bg-navy-900 text-gold-400 flex items-center justify-center text-xs cursor-pointer shadow">
                       <i class="fa-solid fa-chevron-right"></i>
                     </button>
@@ -4771,11 +4768,20 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
                       <i class="fa-solid fa-chevron-left"></i>
                     </button>
                     <div class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} right-2.5 z-20 flex items-center gap-1 bg-black/60 px-2 py-1 rounded-full">
-                      ${item.images.map((_, dIdx) => `
+                      ${validImgs(item).map((_, dIdx) => `
                         <button type="button" onclick="event.stopPropagation();goToCardSlide('${item.id}', ${dIdx})"
                                 data-card-dot="${item.id}-${dIdx}"
                                 class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer ${dIdx === 0 ? 'bg-gold-400 w-3.5' : 'bg-white/50'}"></button>
                       `).join('')}
+                    </div>
+                    <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
+                      <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${validImgs(item).length}</span>
+                    </button>
+                  ` : ''}
+                `
+                : `<div class="text-center p-4">
+                    <i class="fa-solid fa-building-columns text-3xl text-gold-400/80 mb-1.5"></i>
+                    <div class="text-xs font-black text-gold-300">${item.location}     `).join('')}
                     </div>
                     <button type="button" onclick="event.stopPropagation();openImageGallery('${item.id}', getCardSlideIndex('${item.id}'))" class="absolute ${wmOn ? 'bottom-9' : 'bottom-2.5'} left-2.5 z-20 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-lg cursor-pointer">
                       <i class="fa-solid fa-images ml-1 text-gold-400"></i> <span data-card-counter="${item.id}">1 / ${item.images.length}</span>
