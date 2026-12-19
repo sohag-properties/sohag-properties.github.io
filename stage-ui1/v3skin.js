@@ -72,8 +72,8 @@
 
   /* ===== قايمة الأقسام ===== */
   function buildSections() {
-    var ticker = document.querySelector('.ticker-sticky');
-    if (!ticker || document.getElementById('v3sec')) return;
+    var hdr = document.querySelector('header.bg-navy-900');
+    if (!hdr || document.getElementById('v3sec')) return;
     var w = document.createElement('div');
     w.id = 'v3sec';
     w.innerHTML =
@@ -82,7 +82,7 @@
         '<span id="v3secLbl">الأقسام — الكل</span></span>' +
         '<svg class="sec-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>' +
       '<div class="sec-dd-menu" id="v3secMenu"></div>';
-    ticker.parentNode.insertBefore(w, ticker.nextSibling);
+    hdr.parentNode.insertBefore(w, hdr.nextSibling);
     document.getElementById('v3secMenu').innerHTML = SEC.map(function (s, i) {
       return '<button type="button" class="sec-dd-item' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
         '<span class="glass-ic" style="width:30px;height:30px;border-radius:9px">' +

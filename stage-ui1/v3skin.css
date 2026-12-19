@@ -11,7 +11,7 @@ html[data-v3][data-theme="charcoal-bronze"]{--hdr-bg-1:#16181D;--hdr-bg-2:#24283
 html[data-v3][data-mode="light"]{--page-bg:#F4F2EC;--card-bg:#FFFFFF;--card-border:rgba(15,23,42,.10);--text-main:#0F172A;--text-muted:#64748B}
 
 /* الهيدر القديم بيتخفي (يفضل في الـDOM — مش بنشيل سكربتات) */
-html[data-v3] header.bg-navy-900 > *:not(#v3hdr){display:none!important}
+html[data-v3] header.bg-navy-900 > *:not(#v3hdr):not(.ticker-sticky):not(#v3sec):not(#v3hero){display:none!important}
 html[data-v3] header.bg-navy-900{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 html[data-v3].adm-on header.bg-navy-900 > #adminStatsStrip,
 html[data-v3].adm-on header.bg-navy-900 > #dsGoldRow{display:block!important}
