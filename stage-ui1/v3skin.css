@@ -32,6 +32,19 @@ html[data-v3].adm-on header.bg-navy-900 > #dsGoldRow{display:block!important}
 
 /* ===== شريط الأخبار ===== */
 html[data-v3] body{overflow-x:hidden!important}
+/* شريط «حمل التطبيق» اللي فوق مش في تصميم v3 */
+html[data-v3] #appDlBanner{display:none!important}
+html[data-v3] #v3sec,html[data-v3] #v3hero{box-sizing:border-box;max-width:100%}
+#v3hero .hs-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v3hero .hs-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){
+  #v3hdr{padding:12px 12px 10px}
+  #v3hdr .logo-big{width:52px;height:52px;border-radius:15px;font-size:21px}
+  #v3hdr .brand-title{font-size:16.5px}
+  #v3hdr .brand-sub{font-size:11.5px}
+  #v3hero .hero-slider{height:200px}
+  #v3hero .hs-title{font-size:15.5px}
+}
 html[data-v3] .ticker-sticky > div{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
 html[data-v3] .ticker-sticky{background:var(--ticker-bg)!important;background-image:var(--ticker-bg)!important;border:0!important;border-bottom:1px solid var(--accent-border)!important;padding:8px 12px!important}
 html[data-v3] .ticker-sticky > div{display:flex;align-items:center;gap:9px;overflow:hidden;padding:0!important;max-width:none!important}
