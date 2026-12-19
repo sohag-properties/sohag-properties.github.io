@@ -110,3 +110,27 @@ html[data-v3] #bottomBar,html[data-v3] #dsBottomNav{width:100vw!important;max-wi
 
 html[data-v3]{overflow-x:hidden!important;max-width:100vw!important}
 html[data-v3] body{overflow-x:hidden!important;max-width:100vw!important;width:100%!important}
+
+/* ===== كروت «تصفح الإعلانات» بشكل flash-card (حركة على التمرير بـCSS بس، بدون مراقب DOM) ===== */
+html[data-v3] #propertiesGrid > article{
+  border-radius:18px!important;border:1px solid var(--card-border)!important;overflow:hidden!important;position:relative;
+  box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
+  animation:v3cardIn linear both;animation-timeline:view();animation-range:entry 0% entry 55%;
+}
+@keyframes v3cardIn{from{opacity:.12;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+html[data-v3] #propertiesGrid > article::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:linear-gradient(120deg,transparent 30%,rgba(230,195,106,.22) 50%,transparent 70%);
+  transform:translateX(-120%);
+  animation:v3flash linear both;animation-timeline:view();animation-range:entry 8% entry 75%;
+}
+@keyframes v3flash{to{transform:translateX(120%)}}
+/* ===== شيت الحسابات ===== */
+#v3Soon{position:fixed;inset:0;z-index:99999;background:rgba(4,8,16,.62);display:none;align-items:center;justify-content:center;padding:22px;font-family:'Cairo',sans-serif}
+#v3Soon.open{display:flex}
+#v3Soon .v3SoonCard{background:var(--hdr-bg-1);border:1px solid var(--accent);border-radius:20px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#v3Soon .v3SoonIc{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent-glow)}
+#v3Soon .v3SoonIc svg{width:26px;height:26px}
+#v3Soon .v3SoonT{font-size:17px;font-weight:900;color:var(--accent)}
+#v3Soon .v3SoonS{font-size:12.5px;font-weight:700;color:#CBD5E1;line-height:1.9;margin:6px 0 14px}
+#v3Soon .v3SoonB{width:100%;border:1px solid var(--accent-glow);border-radius:13px;padding:9px;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#0B1626;font-family:'Cairo',sans-serif}

@@ -16,6 +16,12 @@
     { id: 'map', label: 'الخريطة', svg: '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>', tab: 'map' }
   ];
 
+  var TYPE_AR = { compounds: 'كمبوندات', houses: 'منازل وبيوت', lands: 'أراضي', flats: 'وحدات سكنية', villas: 'فيلات', shops: 'وحدات تجارية' };
+  function typeTxt(it) {
+    var v = it.type || it.category || '';
+    var k = String(v).trim().toLowerCase();
+    return TYPE_AR[k] || v || 'عرض';
+  }
   function priceTxt(it) {
     var v = it.totalPrice || it.price || it.unitTotal || 0;
     var n = Number(v);
@@ -69,11 +75,26 @@
         '<span>القسم الذهبي</span></button>';
     hdr.insertBefore(d, hdr.firstChild);
     document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
-    document.getElementById('v3Login').onclick = function () { try { showCloudLogin(); } catch (e) {} };
-    document.getElementById('v3Reg').onclick = function () {
-      try { if (window.openClientSignup) { window.openClientSignup(); return; } } catch (e) {}
-      alert('التسجيل هيتفتح مع تفعيل حسابات العملاء — لسه مش مفعّل في النسخة دي.');
-    };
+    document.getElementById('v3Login').onclick = accountsSoon;
+    document.getElementById('v3Reg').onclick = accountsSoon;
+  }
+
+  /* ===== شيت «الحسابات هتتفعل قريباً» ===== */
+  function accountsSoon() {
+    var old = document.getElementById('v3Soon');
+    if (old) { old.classList.add('open'); return; }
+    var d = document.createElement('div');
+    d.id = 'v3Soon';
+    d.className = 'open';
+    d.innerHTML = '<div class="v3SoonCard"><div class="v3SoonIc">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
+      '<div class="v3SoonT">الحسابات هتتفعل قريباً</div>' +
+      '<div class="v3SoonS">حسابات العملاء لسه مش مفعّلة في النسخة دي. لما تتفعل هتقدر تسجل وتشوف العروض باسمك.</div>' +
+      '<button type="button" class="v3SoonB" id="v3SoonX">تمام</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      if (e.target === d || (e.target.closest && e.target.closest('#v3SoonX'))) d.classList.remove('open');
+    });
   }
 
   /* ===== قايمة الأقسام ===== */
@@ -140,7 +161,7 @@
       if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
       if (it.type || it.category) meta.push(it.type || it.category);
       return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))">' +
-        '<span class="hs-badge">' + esc(it.type || it.category || 'عرض') + '</span>' +
+        '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
         '<span class="hs-num">' + (i + 1) + ' / ' + items.length + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
