@@ -709,6 +709,30 @@ function markInstPaid(contractId, idx) {
   .form-row .input, .form-row select { width: 100%; box-sizing: border-box; }
   @media (min-width: 640px) { .fin-kpis { grid-template-columns: repeat(4, 1fr); } .fin-calcs { grid-template-columns: repeat(3, 1fr); } }
 
+  /* ===== Staff section ===== */
+  .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .staff-card { background: #141b36; border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+  .staff-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .staff-ava { width: 38px; height: 38px; border-radius: 50%; background: rgba(201,139,80,.18); color: var(--gold-hi); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex: none; }
+  .staff-id { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .staff-id b { font-size: 13px; color: var(--text); }
+  .staff-id small { font-size: 10.5px; color: var(--muted); }
+  .staff-status { font-size: 10px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .staff-status.on { background: rgba(16,185,129,.18); color: #34D399; }
+  .staff-status.off { background: rgba(148,163,184,.18); color: #CBD5E1; }
+  .staff-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .staff-metrics > div { background: rgba(255,255,255,.04); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .staff-metrics span { font-size: 9.5px; color: var(--muted); line-height: 1.25; }
+  .staff-metrics b { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .staff-metrics b.gold { color: var(--gold-hi); }
+  .staff-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .staff-actions .btn { flex: 1 1 auto; }
+  .staff-toplist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .staff-top { display: flex; align-items: center; gap: 8px; font-size: 12px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 7px 10px; }
+  .staff-top span { width: 18px; height: 18px; border-radius: 50%; background: var(--gold-grad); color: #0F172A; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 10px; flex: none; }
+  .staff-top b { flex: 1; color: var(--text); }
+  .staff-top em { font-style: normal; color: var(--gold-hi); font-weight: 800; }
+
 </style>
 </head>
 <body>
@@ -1248,6 +1272,163 @@ function calcSave(id){
 }
 
 
+/* ================= Staff section (chairman view) ================= */
+const STAFF_SEED = {
+  u_gm: { online:true,  lastSeen:'الآن', present:22, late:1, tasksOpen:3, tasksLate:0, rating:4.6, clients:14, units:6, commRate:0,    commPaid:0 },
+  u_sm: { online:true,  lastSeen:'الآن', present:21, late:3, tasksOpen:4, tasksLate:1, rating:4.3, clients:22, units:9, commRate:0.25, commPaid:12000 },
+  u_ac: { online:false, lastSeen:'امبارح 6:40 م', present:23, late:0, tasksOpen:2, tasksLate:0, rating:4.8, clients:0, units:0, commRate:0, commPaid:0 },
+  u_s1: { online:true,  lastSeen:'الآن', present:20, late:5, tasksOpen:5, tasksLate:2, rating:3.9, clients:18, units:4, commRate:0.5, commPaid:9000 },
+  u_s2: { online:false, lastSeen:'النهاردة 11:15 ص', present:22, late:1, tasksOpen:2, tasksLate:0, rating:4.5, clients:16, units:5, commRate:0.5, commPaid:6000 }
+};
+function staffList(){
+  return (state.users || []).filter(u => u.role !== 'customer' && (!currentUser || u.id !== currentUser.id));
+}
+function staffScope(u){
+  const f = state.finance || defaultFinance();
+  if (u.role === 'sales') return f.contracts.filter(c => c.salesId === u.id);
+  return f.contracts;
+}
+function staffStats(u){
+  const seed = STAFF_SEED[u.id] || { online:false, lastSeen:'—', present:0, late:0, tasksOpen:0, tasksLate:0, rating:4, clients:0, units:0, commRate:0, commPaid:0 };
+  const f = state.finance || defaultFinance();
+  const scope = staffScope(u);
+  const ids = scope.map(c => c.id);
+  const value = scope.reduce((s,c) => s + Number(c.unitPrice||0), 0);
+  const collected = f.payments.filter(p => ids.indexOf(p.contractId) >= 0).reduce((s,p) => s + Number(p.amount||0), 0);
+  const rate = Number(seed.commRate || 0);
+  const due = collected * rate / 100;
+  return {
+    user:u, seed,
+    contracts: scope.length,
+    value,
+    collected,
+    commDue: Math.max(0, due - Number(seed.commPaid||0)),
+    commPaid: Number(seed.commPaid||0),
+    rating: Number(seed.rating||0)
+  };
+}
+function staffSummary(){
+  const list = staffList().map(staffStats);
+  const value = list.reduce((s,x) => s + x.value, 0);
+  const collected = list.reduce((s,x) => s + x.collected, 0);
+  const top = list.slice().sort((a,b) => b.rating - a.rating).slice(0,3);
+  return { list, value, collected, top };
+}
+function staffCard(x){
+  const u = x.user, s = x.seed;
+  const initials = (u.name || '').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('');
+  return `
+  <div class="staff-card">
+    <div class="staff-head">
+      <div class="staff-ava">${initials}</div>
+      <div class="staff-id">
+        <b>${u.name}</b>
+        <small>${ROLE_LABELS[u.role] || u.role} · <span dir="ltr">${u.phone || ''}</span></small>
+      </div>
+      <span class="staff-status ${s.online ? 'on' : 'off'}">${s.online ? 'متصل' : 'آخر ظهور ' + s.lastSeen}</span>
+    </div>
+    <div class="staff-metrics">
+      <div><span>عملاؤه</span><b>${s.clients}</b></div>
+      <div><span>وحدات شغال عليها</span><b>${s.units}</b></div>
+      <div><span>عقوده</span><b>${x.contracts}</b></div>
+      <div><span>قيمة التعاقدات</span><b>${finK(x.value)}</b></div>
+      <div><span>التحصيل اللي جابه</span><b>${finK(x.collected)}</b></div>
+      <div><span>عمولة مستحقة</span><b class="gold">${finK(x.commDue)}</b></div>
+      <div><span>عمولة مدفوعة</span><b>${finK(x.commPaid)}</b></div>
+      <div><span>حضور / تأخير</span><b>${s.present} / ${s.late}</b></div>
+      <div><span>مهام مفتوحة / متأخرة</span><b>${s.tasksOpen} / ${s.tasksLate}</b></div>
+      <div><span>التقييم</span><b>★ ${x.rating.toFixed(1)}</b></div>
+    </div>
+    <div class="staff-actions">
+      <button class="btn btn-outline btn-sm" onclick="openStaffDetail('${u.id}')">تفاصيل</button>
+      <button class="btn btn-ghost btn-sm" onclick="openStaffMessage('${u.id}')">رسالة</button>
+      <button class="btn btn-gold btn-sm" onclick="openTransferClient('${u.id}')">تحويل عميل</button>
+    </div>
+  </div>`;
+}
+function viewStaff(){
+  if (!currentUser || currentUser.role !== 'chairman') {
+    return `<div class="panel"><div class="panel-head"><div class="panel-title">الموظفين</div></div><div style="font-size:13px;color:var(--muted);">القسم ده لرئيس مجلس الإدارة فقط.</div></div>`;
+  }
+  const sum = staffSummary();
+  const top = sum.top.map((x,i) => `<div class="staff-top"><span>${i+1}</span><b>${x.user.name}</b><em>★ ${x.rating.toFixed(1)}</em></div>`).join('');
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">الموظفين — نظرة رئيس مجلس الإدارة</div>
+          <div style="font-size:12px;color:var(--muted);">كل الفريق بما فيهم المديرين • اضغط أي كارت للتفاصيل</div>
+        </div>
+      </div>
+      <div class="fin-kpis">
+        <div class="fin-kpi"><span class="lbl">عدد الموظفين</span><span class="val">${sum.list.length}</span><span class="sub">بما فيهم المديرين</span></div>
+        <div class="fin-kpi"><span class="lbl">إجمالي التعاقدات</span><span class="val">${finK(sum.value)}</span><span class="sub">${fmt(sum.value)}</span></div>
+        <div class="fin-kpi"><span class="lbl">إجمالي التحصيل</span><span class="val">${finK(sum.collected)}</span><span class="sub">${fmt(sum.collected)}</span></div>
+        <div class="fin-kpi"><span class="lbl">أعلى ٣ في الأداء</span><span class="val">${sum.top.length}</span><span class="sub">${sum.top.map(x => x.user.name.split(' ').slice(-1)[0]).join(' · ')}</span></div>
+      </div>
+      <div class="staff-toplist">${top}</div>
+    </div>
+    <div class="staff-grid">${sum.list.map(staffCard).join('')}</div>`;
+}
+function openStaffDetail(id){
+  const u = (state.users || []).find(x => x.id === id);
+  if (!u) return;
+  const x = staffStats(u), s = x.seed;
+  openModal(`<h3>${u.name} — ${ROLE_LABELS[u.role] || u.role}</h3>
+    <div class="fin-note">الحالة: <b>${s.online ? 'متصل الآن' : 'آخر ظهور ' + s.lastSeen}</b> · الهاتف: <b dir="ltr">${u.phone || '—'}</b></div>
+    <div class="staff-metrics">
+      <div><span>عملاؤه</span><b>${s.clients}</b></div>
+      <div><span>وحدات شغال عليها</span><b>${s.units}</b></div>
+      <div><span>عقوده</span><b>${x.contracts}</b></div>
+      <div><span>قيمة التعاقدات</span><b>${fmt(x.value)}</b></div>
+      <div><span>التحصيل</span><b>${fmt(x.collected)}</b></div>
+      <div><span>عمولة مستحقة</span><b>${fmt(x.commDue)}</b></div>
+      <div><span>عمولة مدفوعة</span><b>${fmt(x.commPaid)}</b></div>
+      <div><span>أيام الحضور</span><b>${s.present}</b></div>
+      <div><span>مرات التأخير</span><b>${s.late}</b></div>
+      <div><span>مهام مفتوحة</span><b>${s.tasksOpen}</b></div>
+      <div><span>مهام متأخرة</span><b>${s.tasksLate}</b></div>
+      <div><span>التقييم</span><b>★ ${x.rating.toFixed(1)}</b></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="openStaffMessage('${u.id}')">إرسال رسالة</button>
+      <button class="btn btn-gold" onclick="openTransferClient('${u.id}')">تحويل عميل</button>
+      <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+    </div>`);
+}
+function openStaffMessage(id){
+  const u = (state.users || []).find(x => x.id === id);
+  if (!u) return;
+  openModal(`<h3>رسالة إلى ${u.name}</h3>
+    <div class="form-row"><label>الرسالة</label><textarea id="stMsg" class="input" rows="3" placeholder="اكتب رسالتك..."></textarea></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button><button class="btn btn-gold" onclick="sendStaffMessage('${u.id}')">إرسال</button></div>`);
+}
+function sendStaffMessage(id){
+  const el = document.getElementById('stMsg');
+  const txt = el ? el.value.trim() : '';
+  if (!txt) { toast('اكتب الرسالة الأول'); return; }
+  state.chat.push({ id:'m' + Date.now(), userId:id, userName:currentUser.name, roleLabel:ROLE_LABELS[currentUser.role] || '', type:'text', text:txt, time:new Date().toTimeString().slice(0,5) });
+  save(); closeModal(); toast('اتبعتت في غرفة الدردشة');
+}
+function openTransferClient(id){
+  const u = (state.users || []).find(x => x.id === id);
+  if (!u) return;
+  const leads = (state.leads || []).map(l => `<option value="${l.id}">${l.name} — ${l.phone}</option>`).join('');
+  openModal(`<h3>تحويل عميل إلى ${u.name}</h3>
+    <div class="form-row"><label>العميل</label><select id="trClient" class="input">${leads || '<option value="">مفيش عملاء</option>'}</select></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button><button class="btn btn-gold" onclick="doTransferClient('${u.id}')">تحويل</button></div>`);
+}
+function doTransferClient(id){
+  const sel = document.getElementById('trClient');
+  const leadId = sel ? sel.value : '';
+  const lead = (state.leads || []).find(l => l.id === leadId);
+  if (!lead) { toast('اختار عميل'); return; }
+  lead.ownerId = id;
+  save(); closeModal(); renderMain();
+  toast('اتحول ' + lead.name + ' للزميل');
+}
+
+
 function defaultState() {
   return {
     adminPass: '123123',
@@ -1476,6 +1657,7 @@ function getTabs() {
   if (['accounting','gm','chairman'].includes(r)) tabs.push({ id: 'finance', label: 'المالية', sub: 'لوحة الأرقام' });
   if (['sales_mgr','accounting','gm','chairman'].includes(r)) tabs.push({ id: 'cust_accounts', label: 'حسابات العملاء', sub: state.customerContracts.length + ' عقد' });
   tabs.push({ id: 'chat', label: 'غرفة الدردشة', sub: state.chat.length + ' رسالة' });
+  if (r === 'chairman') tabs.push({ id: 'staff', label: 'الموظفين', sub: state.users.filter(u => u.role !== 'customer').length + ' موظف' });
   return tabs;
 }
 const TICONS = {
@@ -1516,6 +1698,7 @@ function renderMain() {
   else if (currentTab === 'my_support') el.innerHTML = viewMySupport();
   else if (currentTab === 'my_profile') el.innerHTML = viewMyProfile();
   else if (currentTab === 'cust_accounts') el.innerHTML = viewCustAccounts();
+  else if (currentTab === 'staff') el.innerHTML = viewStaff();
   else if (currentTab === 'chat') el.innerHTML = viewChat();
   bindCardReveal();
 }
