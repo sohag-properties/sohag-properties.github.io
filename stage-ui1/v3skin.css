@@ -31,6 +31,8 @@ html[data-v3].adm-on header.bg-navy-900 > #dsGoldRow{display:block!important}
 #v3hdr .gold-crown{width:18px;height:18px;flex-shrink:0}
 
 /* ===== شريط الأخبار ===== */
+html[data-v3] body{overflow-x:hidden!important}
+html[data-v3] .ticker-sticky > div{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
 html[data-v3] .ticker-sticky{background:var(--ticker-bg)!important;background-image:var(--ticker-bg)!important;border:0!important;border-bottom:1px solid var(--accent-border)!important;padding:8px 12px!important}
 html[data-v3] .ticker-sticky > div{display:flex;align-items:center;gap:9px;overflow:hidden;padding:0!important;max-width:none!important}
 html[data-v3] #newsBadgeBig{background:linear-gradient(135deg,var(--accent-deep),var(--accent))!important;color:#0B1626!important;font-size:10.5px!important;font-weight:900!important;padding:3px 9px!important;border-radius:8px!important;flex-shrink:0}

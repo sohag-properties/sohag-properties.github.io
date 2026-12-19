@@ -196,7 +196,13 @@
     /* شريط الأخبار: لونه متثبت inline في الـHTML بـ!important — بيتغيّر مرة واحدة هنا */
     try {
       var tk = document.querySelector('.ticker-sticky');
-      if (tk) { tk.style.setProperty('background', 'var(--ticker-bg)', 'important'); tk.style.setProperty('background-image', 'var(--ticker-bg)', 'important'); }
+      if (tk) {
+        tk.style.removeProperty('background-color');
+        tk.style.removeProperty('background-image');
+        tk.style.removeProperty('border');
+        tk.removeAttribute('style');
+        tk.className = tk.className.replace(/\s*bg-[a-z0-9-]+/g, '');
+      }
     } catch (e) {}
     buildHeader();
     buildSections();
