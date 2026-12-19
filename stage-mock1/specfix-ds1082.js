@@ -1,5 +1,4 @@
-/* 1082 — مواصفة المالك ١٩ ديسمبر:
-   «حمل التطبيق» يبقى على الواجهة الرئيسية (البوابة) بس، ويتشال بعد الدخول. */
+/* 1082 — مواصفة المالك ١٩ ديسمبر: «حمل التطبيق» على الواجهة الرئيسية (البوابة) بس، ويتشال بعد الدخول. */
 (function () {
   function gateOpen() {
     var g = document.getElementById('stageGate');
@@ -11,11 +10,23 @@
     var b = document.getElementById('appDlBanner');
     var slot = document.getElementById('hdrSlotDl');
     var show = gateOpen();
-    if (b) b.style.setProperty('display', show ? '' : 'none', show ? '' : 'important');
-    if (slot) slot.style.setProperty('display', show ? '' : 'none', show ? '' : 'important');
+    [b, slot].forEach(function (el) {
+      if (!el) return;
+      if (show) { el.style.removeProperty('display'); }
+      else { el.style.setProperty('display', 'none', 'important'); }
+    });
   }
-  var i = 0;
-  var t = setInterval(function () { apply(); if (++i >= 40) clearInterval(t); }, 500);
-  window.addEventListener('load', apply);
-  document.addEventListener('click', function () { setTimeout(apply, 400); }, true);
+  window.__specDlApply = apply;
+  /* البوابة بتتفتح من دالة معروفة — بنلفّها */
+  try {
+    var of = window.__stageGateShow;
+    if (typeof of === 'function' && !of.__dl) {
+      window.__stageGateShow = function () { var r = of.apply(this, arguments); setTimeout(apply, 60); setTimeout(apply, 600); return r; };
+      window.__stageGateShow.__dl = 1;
+    }
+  } catch (e) { }
+  /* وأي دخول (ضغط على كارت) = الشريط يختفي */
+  document.addEventListener('click', function () { setTimeout(apply, 250); setTimeout(apply, 900); }, true);
+  setInterval(apply, 2000);   /* شبكة أمان رخيصة: قراءتين ستايل كل ثانيتين */
+  apply();
 })();
