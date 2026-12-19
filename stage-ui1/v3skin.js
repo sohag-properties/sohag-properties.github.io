@@ -21,7 +21,9 @@
   function typeTxt(it) {
     var v = it.type || it.category || '';
     var k = String(v).trim().toLowerCase();
-    return TYPE_AR[k] || v || 'عرض';
+    if (TYPE_AR[k]) return TYPE_AR[k];
+    if (/[\u0600-\u06FF]/.test(String(v))) return String(v);
+    return 'عرض';
   }
   function priceTxt(it) {
     var v = it.totalPrice || it.price || it.unitTotal || 0;
