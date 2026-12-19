@@ -424,16 +424,20 @@ header{visibility:hidden}
 </style>
 <link rel="stylesheet" href="fix1082.css?v=3">
 <style id="hdr1104">
-/* 1104 — ترتيب الهيدر من index.html وحده. القواعد المحقونة من السكربتات اتلغت هنا. */
+/* 1104 — الهيدر جريد من index.html وحده */
 header{overflow:visible!important}
-header > div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;max-width:100%!important;box-sizing:border-box!important}
-header > div > div:first-child{flex:0 0 auto!important;width:auto!important;min-width:0!important}
-#dsIconRow{width:auto!important;max-width:100%!important;flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:flex-start!important;margin:0!important;padding:0!important}
-#dsIconRow > *{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important}
-header .ic-actions{width:100%!important;flex:1 0 100%!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;order:3}
-#dsGoldRow{width:100%!important;flex:1 0 100%!important;order:4!important;transform:none!important;left:auto!important;right:auto!important;position:static!important}
-#dsContactWrap{order:5!important;flex:0 0 auto!important}
-header, header > div{overflow-x:clip!important}
+header > div{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-auto-rows:auto!important;align-items:center!important;column-gap:10px!important;row-gap:8px!important;max-width:100%!important;box-sizing:border-box!important;flex-wrap:nowrap!important}
+header > div > div:first-child{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:10px!important}
+#dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:auto!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;margin:0!important;padding:0!important;overflow:visible!important}
+#dsIconRow > *{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important}
+header .ic-actions{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#dsGoldRow{grid-column:1/-1!important;grid-row:3!important;width:100%!important;min-width:0!important;transform:none!important;position:static!important;left:auto!important;right:auto!important;margin:0!important}
+#dsContactWrap{grid-column:1/-1!important;grid-row:4!important;width:auto!important;justify-self:start!important}
+@media(max-width:640px){
+  header > div{grid-template-columns:1fr!important}
+  header > div > div:first-child{grid-column:1!important;grid-row:1!important}
+  #dsIconRow{grid-column:1!important;grid-row:2!important;width:100%!important}
+}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
