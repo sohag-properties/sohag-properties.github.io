@@ -78,15 +78,7 @@
       l.onclick = function () {
         try { window.custLogout(); } catch (e) {}
         syncAuth(); refreshAfterAuth();
-        /* لو أي كارت فضل فيه رقم بعد الخروج، الريلود هو الأمان */
-        setTimeout(function () {
-          try {
-            var bad = [].slice.call(document.querySelectorAll('.hb-pr,.hs-price')).some(function (e) {
-              var t = e.textContent || ''; return /[0-9\u0660-\u0669]/.test(t) && !/\u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0633\u062c\u0644\u064a\u0646/.test(t);
-            });
-            if (bad) location.reload();
-          } catch (e) {}
-        }, 400);
+        setTimeout(function () { syncAuth(); refreshAfterAuth(); }, 250);
       };
       r.style.display = 'none';
       l.title = c.name ? ('مسجّل: ' + c.name) : 'خروج';
@@ -98,12 +90,31 @@
       l.title = '';
     }
   }
+
+  /* بعد الخروج: مفيش أي رقم سعر ولا ج.م في الـDOM ولا في أي attribute */
+  function scrubPriceDom() {
+    try {
+      if (window.priceVisible && window.priceVisible()) return;
+      var pat = /[0-9\u0660-\u0669][0-9\u0660-\u0669.,\u066B\u066C\s]*(ج\.م|جنيه)/;
+      var attrs = ['title', 'aria-label', 'data-price', 'data-totalprice', 'data-price-txt'];
+      [].slice.call(document.querySelectorAll('[title],[aria-label],[data-price],[data-totalprice],[data-price-txt]')).forEach(function (e) {
+        attrs.forEach(function (a) { var v = e.getAttribute(a); if (v && pat.test(v)) e.removeAttribute(a); });
+      });
+      [].slice.call(document.querySelectorAll('.hb-pr,.hs-price,.v3-price,[data-price-txt],.pv-badge,.priceTxt')).forEach(function (e) {
+        var tx = e.textContent || '';
+        if (pat.test(tx) && !/العملاء المسجلين/.test(tx)) e.textContent = 'السعر للعملاء المسجلين';
+      });
+    } catch (e) {}
+  }
+  window.scrubPriceDom = scrubPriceDom;
   function refreshAfterAuth() {
     try { var h = document.getElementById('v3hero'); if (h && h.parentNode) h.parentNode.removeChild(h); } catch (e) {}
     try { buildHero(); } catch (e) {}
     try { if (window.handleSearchFilter) window.handleSearchFilter(); } catch (e) {}
+    try { if (window.__home) { if (window.__home.invalidate) window.__home.invalidate(); if (window.__home.render) window.__home.render(); } } catch (e) {}
     try { if (window.renderHome) window.renderHome(); } catch (e) {}
     try { syncAuth(); } catch (e) {}
+    try { scrubPriceDom(); } catch (e) {}
   }
   window.v3RefreshAuth = refreshAfterAuth;
 
@@ -120,6 +131,10 @@
       '<div class="auth-row">' +
         '<button type="button" class="auth-btn auth-login" id="v3Login">تسجيل الدخول</button>' +
         '<button type="button" class="auth-btn auth-reg" id="v3Reg">التسجيل</button></div>' +
+      '<div class="auth-row trio-row">' +
+        '<button type="button" class="auth-btn" id="v3Co">الشركات</button>' +
+        '<button type="button" class="auth-btn" id="v3Opp">فرصة</button>' +
+        '<button type="button" class="auth-btn auth-trio-long" id="v3Inst">وحدات سكنية بالتقسيط</button></div>' +
       '<button type="button" class="gold-bar" id="v3Gold">' +
         '<svg class="gold-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.8 4L12 5l-2.7 7-4.8-4L3 18zm1 2a1 1 0 0 0 1 1h14a1 1 0 1 0 0-2H5a1 1 0 0 0-1 1z"/></svg>' +
         '<span>القسم الذهبي</span></button>';
@@ -127,6 +142,9 @@
     document.getElementById('v3Gold').onclick = function () { if (window.premOpen) window.premOpen(); };
     document.getElementById('v3Login').onclick = function(){ accountsSheet('login'); };
     document.getElementById('v3Reg').onclick = function(){ accountsSheet('reg'); };
+    var __co=document.getElementById('v3Co'); if(__co) __co.onclick=function(){ try{ if(typeof window.coOpen==='function') window.coOpen(); }catch(e){} };
+    var __op=document.getElementById('v3Opp'); if(__op) __op.onclick=function(){ try{ if(typeof window.switchTab==='function') window.switchTab('opportunity'); }catch(e){} };
+    var __in=document.getElementById('v3Inst'); if(__in) __in.onclick=function(){ try{ if(typeof window.instOpen==='function') window.instOpen(); }catch(e){} };
     syncAuth();
   }
 
@@ -246,11 +264,38 @@
     var n = typeof v === 'number' ? v : Date.parse(v);
     return isNaN(n) ? 0 : n;
   }
+  var _heroWait = 0;
+  function heroSkeleton() {
+    var sec = document.getElementById('v3sec');
+    if (!sec || document.querySelector('#v3hero')) return;
+    var w = document.createElement('div');
+    w.id = 'v3hero'; w.setAttribute('data-skel', '1');
+    w.innerHTML = '<div class="section-head"><h3>أحدث الإعلانات المميزة</h3></div>' +
+      '<div class="hero-slider v3-hero-skel" aria-hidden="true"></div>';
+    sec.parentNode.insertBefore(w, sec.nextSibling);
+  }
+  function waitForHeroData() {
+    if (_heroWait) return; _heroWait = 1;
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      if (window.__propsReady || n > 60) { clearInterval(t); _heroWait = 0; try { buildHero(); } catch (e) {} }
+    }, 250);
+  }
   function buildHero() {
     var sec = document.getElementById('v3sec');
-    if (!sec || document.getElementById('v3hero')) return;
+    if (!sec) return;
     var items = allProps().slice().sort(function (a, b) { return stamp(b) - stamp(a); }).slice(0, 5);
-    if (!items.length) return;
+    var cur = document.getElementById('v3hero');
+    /* الهيرو ما يترسمش غير بعد ما البيانات توصل — قبل كده skeleton من غير بادج ولا أسهم ولا أرقام */
+    if (!items.length || !window.__propsReady) {
+      if (!cur) heroSkeleton();
+      if (!window.__propsReady) waitForHeroData();
+      return;
+    }
+    /* نشيل كل نسخ الهيرو القديمة — ممكن يكون فيه أكتر من واحد بنفس الـid فيتراكبوا */
+    try { [].slice.call(document.querySelectorAll('#v3hero')).forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); } catch (e) {}
+    cur = null;
     var w = document.createElement('div');
     w.id = 'v3hero';
     var _hc = items.length ? 'أحدث الإعلانات المميزة' : 'مفيش إعلانات مميزة حالياً';
@@ -258,7 +303,7 @@
       '<div class="hero-slider" id="v3slider"></div><div class="hero-dots" id="v3dots"></div>';
     sec.parentNode.insertBefore(w, sec.nextSibling);
     var sl = document.getElementById('v3slider'), dt = document.getElementById('v3dots');
-    sl.innerHTML = items.map(function (it, i) {
+    var __heroHTML = items.map(function (it, i) {
       var meta = [];
       if (it.area) meta.push(arNum(it.area) + ' م²');
       if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
@@ -270,12 +315,13 @@
         : 'background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))';
       return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="' + _bg + '">' +
         '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
-        '<span class="hs-num">' + arNum(i + 1) + ' / ' + arNum(items.length) + '</span>' +
+        '<span class="hs-num" dir="ltr">' + arNum(Math.max(1, Math.min(i + 1, items.length))) + ' / ' + arNum(items.length) + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
         '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
         '<button type="button" class="hs-cta" data-i="' + i + '" data-id="' + esc(it.id || '') + '">التفاصيل</button></div></div>';
     }).join('');
+    sl.innerHTML = (window.__gateMoneyHTML ? window.__gateMoneyHTML(__heroHTML) : __heroHTML);
     dt.innerHTML = items.map(function (_, i) {
       return '<button type="button" class="h-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '"></button>';
     }).join('');
@@ -456,7 +502,8 @@
     var tries = 0;
     var t2 = setInterval(function () {
       tries++;
-      if (document.getElementById('v3hero') || tries > 20) { clearInterval(t2); return; }
+      var _hv = document.getElementById('v3hero');
+      if ((_hv && !_hv.hasAttribute('data-skel')) || tries > 20) { clearInterval(t2); return; }
       buildHero();
     }, 1500);
   }
