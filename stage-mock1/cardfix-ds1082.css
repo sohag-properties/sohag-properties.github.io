@@ -66,15 +66,17 @@ body > #shPushAsk { position: absolute !important; top: 0 !important; left: 0 !i
 
 /* ٥) مواصفة هيدر المالك على الموبايل: ٣ بلاطات ١٠٧×٥٨ في صف، و«القسم الذهبي» صف كامل ٣٣٦ تحتهم */
 @media (max-width: 480px) {
-  html.hdr-spec3 #hdrTrio { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; width: 100% !important; }
+  /* شبكة ٣ أعمدة: خصائص flex المضمّنة مش بتأثر على عناصر الشبكة، فده بيقفل حرب السكربتات */
+  html.hdr-spec3 #hdrTrio { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; width: 100% !important; }
   html.hdr-spec3 #hdrTrio > #instTopBtn,
   html.hdr-spec3 #hdrTrio > #tab-opportunity,
   html.hdr-spec3 #hdrTrio > #coBtn {
-    flex: 1 1 0 !important; width: auto !important; max-width: none !important; min-width: 0 !important;
+    width: auto !important; max-width: none !important; min-width: 0 !important;
     height: 58px !important; box-sizing: border-box !important;
   }
   html.hdr-spec3 #hdrTrio > #dsGoldRow {
-    flex: 0 0 100% !important; width: 100% !important; max-width: none !important; min-width: 0 !important;
+    grid-column: 1 / -1 !important;
+    width: auto !important; max-width: none !important; min-width: 0 !important;
     height: 58px !important; box-sizing: border-box !important;
   }
 }
