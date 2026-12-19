@@ -858,22 +858,29 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       /* ٦١٠: الشريط اسمه «آخر الأخبار» — أخبار الجهاز بس، مفيش إعلانات عقارات */
       if (typeof newsItems !== 'undefined' && newsItems && newsItems.length) {
         /* ٦٦٠: «آخر الأخبار» يبدأ بأحدث خبر — بنحوّل التاريخ لأرقام لاتينية ونرتّب تنازلي */
+        var MON = {'يناير':0,'فبراير':1,'مارس':2,'أبريل':3,'ابريل':3,'مايو':4,'يونيو':5,'يوليو':6,'أغسطس':7,'اغسطس':7,'سبتمبر':8,'أكتوبر':9,'اكتوبر':9,'نوفمبر':10,'ديسمبر':11};
         function tsOf(n) {
           try {
-            if (n && typeof n._ts === 'number' && n._ts > 0) return n._ts;
+            /* ١٠٨٣: _ts ممكن يكون صفر أو رقم غلط — نستخدمه بس لو تاريخ ملّي ثانية معقول */
+            if (n && typeof n._ts === 'number' && n._ts > 100000000000) return n._ts;
             var d = String((n && n.date) || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 1776); });
-            /* ٦٨٣: التاريخ بصيغة 2026-12-14 كان بيتقرأ غلط (يوم/شهر/سنة) فالشريط كان بيبدأ
-               من أخبار نوفمبر. بنقرأ ISO الأول: سنة-شهر-يوم. */
             var iso = d.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
             if (iso) return new Date(+iso[1], (+iso[2]) - 1, +iso[3]).getTime();
             var m = d.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
             if (m) { var y = +m[3] < 100 ? 2000 + (+m[3]) : +m[3]; return new Date(y, (+m[2]) - 1, +m[1]).getTime(); }
+            /* ١٠٨٣: تواريخ بأسماء الشهور العربية — «١٧ ديسمبر ٢٠٢٦» أو «١٧ ديسمبر» */
+            var am = d.match(/(\d{1,2})\s+([\u0600-\u06FF]{3,})/);
+            if (am && MON[am[2]] != null) {
+              var y2 = d.match(/(\d{4})/);
+              return new Date(y2 ? +y2[1] : new Date().getFullYear(), MON[am[2]], +am[1]).getTime();
+            }
           } catch (e) {}
           return 0;
         }
         var ordered = newsItems.map(function (n, i) { return { n: n, i: i, t: tsOf(n) }; });
-        var anyTs = ordered.some(function (o) { return o.t > 0; });
-        if (anyTs) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
+        /* ١٠٨٣: نرتّب بس لو فيه تواريخ مقروءة كفاية — غير كده الترتيب زي ما جاي من البيانات (الأحدث الأول) */
+        var dated = ordered.filter(function (o) { return o.t > 0; }).length;
+        if (dated >= 2) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
         ordered.slice(0, 8).forEach(function (o) { if (o.n && o.n.title) ps.push(o.n.title); });
       }
       if (ps.length) {
