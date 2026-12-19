@@ -119,13 +119,27 @@
         '<span id="v3secLbl">الأقسام — الكل</span></span>' +
         '<svg class="sec-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>' +
       '<div class="sec-dd-menu" id="v3secMenu"></div>';
+
     hdr.parentNode.insertBefore(w, hdr.nextSibling);
-    document.getElementById('v3secMenu').innerHTML = SEC.map(function (s, i) {
+    document.getElementById('v3secMenu').innerHTML =
+      '<div class="v3-search-row"><input type="text" id="v3Search" autocomplete="off" spellcheck="false" placeholder="ابحث بالمجاورة، الكمبوند، المول، المساحة أو الكود..."></div>' +
+      SEC.map(function (s, i) {
       return '<button type="button" class="sec-dd-item' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
         '<span class="glass-ic" style="width:30px;height:30px;border-radius:9px">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + s.svg + '</svg></span>' +
         '<span>' + s.label + '</span></button>';
     }).join('');
+    /* بحث حقيقي جوه قائمة الأقسام — بيكتب في نفس #searchInput اللي التطبيق بيسمع منه */
+    var v3s = document.getElementById('v3Search');
+    if (v3s) {
+      v3s.addEventListener('input', function () {
+        try {
+          if (typeof currentTab !== 'undefined' && currentTab !== 'latest' && typeof switchTab === 'function') switchTab('latest');
+          var f = document.getElementById('searchInput');
+          if (f) { f.value = v3s.value; f.dispatchEvent(new Event('input', { bubbles: true })); }
+        } catch (e) {}
+      });
+    }
     document.getElementById('v3secBtn').onclick = function () { w.classList.toggle('open'); };
     document.getElementById('v3secMenu').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.sec-dd-item') : null;
@@ -271,6 +285,17 @@
     });
     buildHeader();
     buildSections();
+    /* السلايدر في الرئيسية بس — بيتخفي لما القسم يتغيّر ويرجع لما نرجع للرئيسية.
+       مش مراقب DOM ومش مؤقت إعادة ترتيب: بيتقيّم بعد أي دوسة بس. */
+    function syncHero() {
+      try {
+        var t = (typeof currentTab !== 'undefined') ? currentTab : 'latest';
+        var h = document.getElementById('v3hero');
+        if (h) h.style.display = (t === 'latest') ? '' : 'none';
+      } catch (e) {}
+    }
+    document.addEventListener('click', function () { setTimeout(syncHero, 220); }, true);
+    setTimeout(syncHero, 1200);
     buildFabs();
     buildHero();
     /* السلايدر محتاج بيانات الإعلانات اللي بتوصل بعد المزامنة — بنحاول كذا مرة من غير أي كتابة مقاسات */

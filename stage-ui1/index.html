@@ -464,7 +464,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="v3skin.css?v=27">
+<link rel="stylesheet" href="v3skin.css?v=28">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -4588,7 +4588,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
       const counter = document.getElementById('resultsCounter');
       if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = 'بيحمّل…'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
-      if (counter) counter.textContent = `${list.length} عرض`;
+      if (counter) counter.textContent = list.length ? `${list.length} عرض` : 'لا توجد عروض في القسم حاليًا';
 
       const grid = document.getElementById('propertiesGrid');
       if (!grid) return;
@@ -7624,7 +7624,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     if(gridMode){ body='<div class="hb-in"><div class="hb-grid">'+list.map(function(p,i){return card(p,i<2);}).join('')+'</div></div>'; }
     else if(GROUPED[key] && list.length){ groupList(list).forEach(function(g,gi){ body+='<div class="hb-in">'+subHead(g.info,g.list.length).replace('col-span-full','px-0.5 pb-2')+rowHtml(key+'#'+gi,g.list,open)+'</div>'; }); }
     else body='<div class="hb-in">'+rowHtml(key,list,open)+'</div>';
-    return '<section class="hb'+(COMPACT?' hb-sm':'')+(open?'':' closed')+'" data-k="'+esc(key)+'"><div class="flex items-center justify-between gap-2 mb-2.5"><button type="button" class="flex items-center gap-2 text-base sm:text-lg font-black text-navy-900 cursor-pointer" onclick="window.__home.go(\''+esc(key)+'\')"><i class="fa-solid '+esc(ic)+' text-gold-600"></i><span>'+esc(label)+'</span></button><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">'+list.length+' عرض</span>'+(extra||'')+'<button type="button" class="hb-tg w-8 h-8 rounded-full bg-white border border-slate-200 text-gold-600 cursor-pointer flex items-center justify-center" aria-label="فتح/غلق" onclick="window.__home.tg(\''+esc(key)+'\')"><i class="fa-solid fa-chevron-up text-xs"></i></button></div></div>'
+    return '<section class="hb'+(COMPACT?' hb-sm':'')+(open?'':' closed')+'" data-k="'+esc(key)+'"><div class="flex items-center justify-between gap-2 mb-2.5"><button type="button" class="flex items-center gap-2 text-base sm:text-lg font-black text-navy-900 cursor-pointer" onclick="window.__home.go(\''+esc(key)+'\')"><i class="fa-solid '+esc(ic)+' text-gold-600"></i><span>'+esc(label)+'</span></button><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">'+(list.length?list.length+' عرض':'لا توجد عروض')+'</span>'+(extra||'')+'<button type="button" class="hb-tg w-8 h-8 rounded-full bg-white border border-slate-200 text-gold-600 cursor-pointer flex items-center justify-center" aria-label="فتح/غلق" onclick="window.__home.tg(\''+esc(key)+'\')"><i class="fa-solid fa-chevron-up text-xs"></i></button></div></div>'
       +'<div class="hb-body"><div style="min-height:0;overflow:hidden">'+body+'</div></div></section>';
   }
   function wire(root){
@@ -8185,7 +8185,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     }
     var total = cards + mallsSale.length;
     var counter = document.getElementById('resultsCounter');
-    if (counter && onMalls) counter.textContent = total + ' عرض';
+    if (counter && onMalls) counter.textContent = total ? (total + ' عرض') : 'لا توجد عروض في القسم حاليًا';
     if (emptyEl) emptyEl.style.display = (onMalls && total > 0) ? 'none' : '';
   }
 
@@ -8535,5 +8535,5 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script src="reserve1085.js?v=3"></script>
 <script src="fix1082.js?v=2"></script>
 <!-- v3skin: hdr1106.js معطّل على الستيدج -->
-<script src="v3skin.js?v=31"></script>
+<script src="v3skin.js?v=32"></script>
 </body></html>

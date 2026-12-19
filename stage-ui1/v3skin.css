@@ -257,3 +257,17 @@ html[data-v3][data-mode="light"] #v3sec .sec-dd-item{background:#F8FAFC!importan
 html[data-v3][data-mode="light"] #v3sec .sec-dd-item svg{color:#8A6A1F!important}
 html[data-v3][data-mode="light"] #v3sec .sec-dd-item.active{background:rgba(184,134,45,.14)!important;border-color:#B8862D!important;color:#6B4E12!important}
 html[data-v3][data-mode="light"] #v3sec .sec-dd-item.active svg{color:#6B4E12!important}
+
+/* ===== ١٩ ديسمبر ٨:٢١م — الستة الصغار ===== */
+/* ١) زر «تسجيل الدخول» كان مضغوط في ٤٨px والصف كله ١٠٥px فالنص بيتقص */
+html[data-v3] #v3hdr .auth-row{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important;max-width:100%!important;gap:8px!important}
+html[data-v3] #v3hdr .auth-btn{width:100%!important;max-width:none!important;min-width:0!important;overflow:visible!important;white-space:nowrap!important;padding:9px 8px!important;font-size:12.5px!important}
+/* ٢) صندوق البحث جوه قائمة الأقسام */
+#v3sec .v3-search-row{grid-column:1/-1;margin:0 0 2px}
+#v3sec .v3-search-row input{width:100%;box-sizing:border-box;border-radius:11px;padding:9px 12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12.5px;background:rgba(255,255,255,.06);border:1px solid var(--accent-border);color:var(--text-main);outline:none}
+#v3sec .v3-search-row input::placeholder{color:var(--text-muted);font-weight:600}
+#v3sec .v3-search-row input:focus{border-color:var(--accent)}
+html[data-v3][data-mode="light"] #v3sec .v3-search-row input{background:#F8FAFC;color:#0F172A;border-color:rgba(15,23,42,.12)}
+/* ٣) مسافة تحت آخر كارت بقدر الشريط السفلي + ١٦px (الكارت كان مقطوع) */
+html[data-v3] #propertiesSection{padding-bottom:calc(60px + 16px)!important}
+html[data-v3] #propertiesGrid{padding-bottom:16px!important}
