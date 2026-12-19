@@ -3,7 +3,7 @@
  "live_build": "751",
  "changed_count": 2,
  "files": [
-  "data/check-cachebust.sh",
-  "stage-ui1/"
+  "stage-ui1/index.html",
+  "stage-ui1/nav1088.js"
  ]
 }
