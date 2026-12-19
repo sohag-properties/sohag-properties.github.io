@@ -1022,7 +1022,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261219T2325Z-live-updprompt">
+<meta name="aman-build" content="20261220T0015Z-live-unitpick-hard">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1301,11 +1301,69 @@ function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pend
 function pickBlock(key,extra,label){
   return '<span class="pickwrap">'
     +'<button type="button" class="imgbtn pickbtn" onclick="pickOpen(\'if_'+key+'\')">'+(label||'📷 اختر صورة من الجهاز')+'</button>'
-    +'<input id="if_'+key+'" type="file" accept="image/*" class="pickfile" '+(extra||'')+' onchange="imgPick(\''+key+'\',this)">'
+    +'<input id="if_'+key+'" type="file" accept="image/*" class="pickfile" data-pickkey="'+key+'" '+(extra||'')+' onchange="imgPick(\''+key+'\',this)">'
     +'</span>';
 }
 /* لو الطبقة الشفافة مش شغالة على جهاز معين، الزرار نفسه بيفتح الإنپوت بالنداء البرمجي */
-function pickOpen(id){ try{ var el=document.getElementById(id); if(el&&el.click) el.click(); }catch(e){} }
+/* إنپوت واحد ثابت بره أي رسم للصفحة — عشان ما يتشالش مع أي تحديث للشاشة والملف ما يضيعش */
+function amPickInput(){
+  var el=document.getElementById('am_pickfile');
+  if(!el){
+    el=document.createElement('input'); el.type='file'; el.accept='image/*'; el.multiple=true; el.id='am_pickfile';
+    el.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    el.addEventListener('change',function(){ amPicked(el); });
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function pickOpen(id){
+  var key=String(id||'').replace(/^if_/,'');
+  try{ window.__pickWait={id:id,at:Date.now(),key:key}; }catch(e){}
+  try{
+    var el=amPickInput(); el.value=''; el.setAttribute('data-pickkey',key); el.click();
+  }catch(e){ try{ var old=document.getElementById(id); if(old&&old.click) old.click(); }catch(_e){} }
+}
+function amPicked(el){
+  var key=''; try{ key=el.getAttribute('data-pickkey')||''; }catch(e){}
+  try{ window.__pickWait=null; }catch(e){}
+  if(!key) return;
+  if(key==='project-images'||key==='projphotos'){
+    try{ window.AM_PICK_FILES=[].slice.call(el.files||[]); }catch(e){ window.AM_PICK_FILES=[]; }
+    try{ var sp=document.getElementById('pickinfo'); if(sp) sp.textContent=(window.AM_PICK_FILES.length)?(window.AM_PICK_FILES.length+' صورة مختارة — اضغط «رفع الصور»'):''; }catch(e){}
+    return;
+  }
+  try{ imgPick(key, el); }catch(err){ pickNote(key,'تعذر قراءة الصورة — '+((err&&err.message)||'جرّب صورة تانية')); }
+}
+/* منتقي الصور بيرجع أحيانًا وإحنا مش سامعينه (الصفحة بتترسم من جديد والإنپوت بيتشال) —
+   بنسمع الـchange على الـdocument نفسه عشان ما نضيّعش الملف، ولو رجع من غير أي حدث بنقول للمستخدم */
+function pickNote(key,txt){
+  try{ var b=document.getElementById('ie_'+key); if(b){ b.style.display='block'; b.textContent=txt; return; } }catch(e){}
+  try{ flash(txt,true); }catch(e){}
+}
+document.addEventListener('change',function(e){
+  var el=e&&e.target; if(!el||el.type!=='file') return;
+  var k=null; try{ k=el.getAttribute('data-pickkey'); }catch(_e){}
+  if(!k) return;
+  try{ window.__pickWait=null; }catch(_e){}
+  if(k==='projphotos'){
+    try{ var sp=document.getElementById('pickinfo'); if(sp) sp.textContent=(el.files&&el.files.length)?(el.files.length+' صورة مختارة — اضغط «رفع الصور»'):''; }catch(_e){}
+    return;
+  }
+  try{ imgPick(k,el); }
+  catch(err){ pickNote(k,'تعذر قراءة الصورة — '+((err&&err.message)||'جرّب صورة تانية')); }
+},true);
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible') return;
+  var w=null; try{ w=window.__pickWait; }catch(e){}
+  if(!w||!w.at) return;
+  if(Date.now()-w.at<700) return;
+  setTimeout(function(){
+    var still=null; try{ still=window.__pickWait; }catch(e){}
+    if(!still||still.id!==w.id) return;                 /* الحدث وصل — تمام */
+    window.__pickWait=null;
+    pickNote(w.id==='project-images'?'projphotos':String(w.id).replace(/^if_/,''),'الاختيار ما وصلش للتطبيق — جرّب تختار الصورة تاني');
+  },1500);
+});
 function imgBox(key,kind,id,note){
   const S=imgState(key); S.kind=kind;
   if(id!=null&&S.id!==id){ S.id=id; S.stored=[]; S.loaded=false; }
@@ -2697,7 +2755,7 @@ function projectPhotoPage(){
   if(!p) return '<div class="card">المشروع مش متاح</div>';
   return `<div class="card"><button class="alt sm" onclick="__amanBackTo('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
     <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
-    <span class="pickwrap"><button type="button" class="imgbtn pickbtn" onclick="pickOpen('project-images')">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" ${PHOTO_BUSY?'disabled':''} onchange="var s=document.getElementById('pickinfo');if(s)s.textContent=(this.files&&this.files.length)?(this.files.length+' صورة مختارة — اضغط «رفع الصور»'):''"></span>
+    <span class="pickwrap"><button type="button" class="imgbtn pickbtn" onclick="pickOpen('project-images')">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" data-pickkey="projphotos" ${PHOTO_BUSY?'disabled':''} onchange="var s=document.getElementById('pickinfo');if(s)s.textContent=(this.files&&this.files.length)?(this.files.length+' صورة مختارة — اضغط «رفع الصور»'):''"></span>
     <div class="muted" id="pickinfo" style="margin:6px 0 0"></div>
     <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
     <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
@@ -2709,7 +2767,7 @@ async function imgDecode(file){
   return await new Promise(function(res,rej){
     const u=URL.createObjectURL(file), im=new Image();
     im.onload=function(){ try{URL.revokeObjectURL(u);}catch(e){} res(im); };
-    im.onerror=function(){ try{URL.revokeObjectURL(u);}catch(e){} rej(Error('الملف ده مش صورة مقروءة — جرّب صورة تانية')); };
+    im.onerror=function(){ try{URL.revokeObjectURL(u);}catch(e){} rej(Error('الصورة دي بصيغة مش مدعومة على الموبايل (زي HEIC) — حوّلها JPEG أو صوّر من الكاميرا')); };
     im.src=u;
   });
 }
@@ -2735,7 +2793,7 @@ async function projectPhotoJpeg(file){
   }finally{ try{ if(bmp.close) bmp.close(); }catch(e){} }
 }
 async function projectPhotoUpload(){
-  const files=[...(document.getElementById('project-images')?.files||[])];
+  const files=(window.AM_PICK_FILES&&window.AM_PICK_FILES.length)?window.AM_PICK_FILES.slice():[...(document.getElementById('project-images')?.files||[])];
   if(!files.length||PHOTO_BUSY) return;
   if(files.length>12-PHOTO_LIST.length){PHOTO_ERR='عدد الصور أكبر من الأماكن المتبقية للمشروع';render();return;}
   const id=PHOTO_PROJ, token=tok; let count=0;
@@ -2751,6 +2809,7 @@ async function projectPhotoUpload(){
       count++;
     }
   }catch(e){ PHOTO_ERR=(count?'اترفع '+count+' قبل ما يحصل الخطأ. ':'')+e.message; }
+  try{ window.AM_PICK_FILES=[]; }catch(e){}
   try{ if(tok===token){ PHOTO_LIST=await api('aman_crm_project_photos',{p_id:id}); if(count){const [p,d]=await Promise.all([api('aman_crm_public'),api('aman_crm_data',{p_token:token})]); if(tok===token){P=p;D=d;} } } }
   catch(e){ if(!PHOTO_ERR) PHOTO_ERR='اتحفظ الرفع، بس القائمة ما اتحدّثتش. افتح صور المشروع تاني.'; }
   finally{ PHOTO_BUSY=false; if(view==='projectphotos') render(); }
