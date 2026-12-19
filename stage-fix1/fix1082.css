@@ -15,7 +15,12 @@
 .hb-sm .hb-bd .hb-pr span:last-child { font-size: 14px !important; }
 
 /* ٣) مساحة بانر الإشعارات محجوزة + مبيزقّش main */
-html.pa-slot #shPushAskSlot { min-height: 72px; }
+#shPushAskSlot.has-ask { min-height: 72px; }
 #shPushAskSlot { width: 100%; }
 body > #shPushAsk { position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 5 !important; }
 #shPushAskSlot > #shPushAsk { position: relative !important; top: auto !important; left: auto !important; right: auto !important; z-index: auto !important; }
+
+/* ١٠٨٥: سكيلتون الشبكة — يحجز نفس مساحة الكروت قبل الداتا */
+.sk1085 { min-height: 443px; border-radius: 16px; background: linear-gradient(135deg, #0b1626 0%, #16283f 55%, #0b1626 100%); opacity: .35; }
+@media (min-width: 640px) { .sk1085 { min-height: 458px; } }
+@media (min-width: 1024px) { .sk1085 { min-height: 491px; } }

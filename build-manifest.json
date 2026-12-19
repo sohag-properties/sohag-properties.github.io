@@ -1,8 +1,11 @@
 {
  "stage_build": "1094",
  "live_build": "751",
- "changed_count": 1,
+ "changed_count": 4,
  "files": [
-  "stage-fix1/index.html"
+  "stage-fix1/fix1082.css",
+  "stage-fix1/fix1082.js",
+  "stage-fix1/index.html",
+  "stage-fix1/reserve1085.js"
  ]
 }
