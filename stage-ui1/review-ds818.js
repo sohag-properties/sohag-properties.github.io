@@ -66,7 +66,8 @@
   }
   function applyInner() {
     /* كروت الإعلانات — بنحدّث الشارة الموجودة كمان، مش بنضيف واحدة جديدة */
-    [].slice.call(document.querySelectorAll('[data-pid]')).forEach(function (c) {
+    /* ١٠٩٨ب: الشارة على كروت العروض بس — كان فيه ٨٠ عنصر data-pid في الصفحة فبتترسم شارات على حاجات مخفية */
+    [].slice.call(document.querySelectorAll('.hb-card')).forEach(function (c) {
       var id = c.getAttribute('data-pid');
       var rec = DATA['ad:' + id];
       /* ١٠٩٨: عنصرين [data-pid] لكل كارت كانوا بيرسموا شارتين — بنشوف الكارت نفسه */
