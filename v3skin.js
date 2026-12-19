@@ -75,7 +75,19 @@
     var c = (window.custGet ? window.custGet() : null);
     if (c) {
       l.textContent = 'خروج';
-      l.onclick = function () { try { window.custLogout(); } catch (e) {} syncAuth(); refreshAfterAuth(); };
+      l.onclick = function () {
+        try { window.custLogout(); } catch (e) {}
+        syncAuth(); refreshAfterAuth();
+        /* لو أي كارت فضل فيه رقم بعد الخروج، الريلود هو الأمان */
+        setTimeout(function () {
+          try {
+            var bad = [].slice.call(document.querySelectorAll('.hb-pr,.hs-price')).some(function (e) {
+              var t = e.textContent || ''; return /[0-9\u0660-\u0669]/.test(t) && !/\u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0633\u062c\u0644\u064a\u0646/.test(t);
+            });
+            if (bad) location.reload();
+          } catch (e) {}
+        }, 400);
+      };
       r.style.display = 'none';
       l.title = c.name ? ('مسجّل: ' + c.name) : 'خروج';
     } else {
