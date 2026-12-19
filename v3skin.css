@@ -417,7 +417,7 @@ html[data-v3] #dsBottomNav button > div:last-child,html[data-v3] #bottomBar butt
 #v3hero .hero-slide,#v3hero .hero-slide.active{transition:none!important;transform:none!important}
 
 /* 779: صف الشركات/فرصة/وحدات بالتقسيط في الهيدر — نفس ستايل ومقاس أزرار الهيدر، والقسم الذهبي تحته */
-#v3hdr .auth-row.trio-row{grid-template-columns:1fr 1fr 1.45fr!important;margin-bottom:9px}
+html[data-v3] #v3hdr > .auth-row.trio-row,#v3hdr .auth-row.trio-row{grid-template-columns:1fr 1fr 1.45fr!important;margin-bottom:9px}
 #v3hdr .auth-row.trio-row .auth-btn{font-size:12px;padding:8px 6px;background:rgba(255,255,255,.08);border:1px solid var(--accent-border);color:#F8FAFC}
 #v3hdr .auth-row.trio-row .auth-trio-long{font-size:11.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){#v3hdr .auth-row.trio-row .auth-trio-long{font-size:10.5px}}
