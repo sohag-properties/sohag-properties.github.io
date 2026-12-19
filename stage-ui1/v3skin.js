@@ -337,6 +337,47 @@
     buildSections();
     buildTicker(); setTimeout(buildTicker,2500); setTimeout(buildTicker,6000); setTimeout(buildTicker,12000);
     buildNavIcons(); setTimeout(buildNavIcons,2000); setTimeout(buildNavIcons,5000); setTimeout(buildNavIcons,10000);
+    /* ===== سكرول بالسحب بالماوس (المالك بيسحب بالماوس مش بالعجلة) ===== */
+    (function () {
+      if (window.__v3drag) return;
+      window.__v3drag = 1;
+      var dragging = false, lastY = 0, startX = 0, startY = 0, moved = false;
+      var SKIP = 'a,button,input,canvas,select,textarea,label,[contenteditable="true"],[role="button"]';
+      function stop() {
+        dragging = false; moved = false;
+        try { document.documentElement.classList.remove('v3dragging'); } catch (e) {}
+      }
+      document.addEventListener('pointerdown', function (e) {
+        try {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
+          if (e.button !== 0) return;
+          var t = e.target;
+          if (t && t.closest && t.closest(SKIP)) return;
+          dragging = true; moved = false;
+          lastY = e.clientY; startX = e.clientX; startY = e.clientY;
+        } catch (err) {}
+      }, true);
+      document.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        try {
+          if (e.pointerType && e.pointerType !== 'mouse') { stop(); return; }
+          var dy = e.clientY - lastY;
+          if (!moved && (Math.abs(e.clientY - startY) > 4 || Math.abs(e.clientX - startX) > 4)) {
+            moved = true;
+            document.documentElement.classList.add('v3dragging');
+          }
+          if (moved) {
+            window.scrollBy(0, -dy);
+            if (e.cancelable) e.preventDefault();
+          }
+          lastY = e.clientY;
+        } catch (err) {}
+      }, true);
+      document.addEventListener('pointerup', stop, true);
+      document.addEventListener('pointercancel', stop, true);
+      window.addEventListener('blur', stop);
+    })();
+
 
     /* السلايدر في الرئيسية بس — بيتخفي لما القسم يتغيّر ويرجع لما نرجع للرئيسية.
        مش مراقب DOM ومش مؤقت إعادة ترتيب: بيتقيّم بعد أي دوسة بس. */

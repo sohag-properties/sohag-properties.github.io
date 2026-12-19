@@ -318,3 +318,11 @@ html[data-v3] #bottomBar svg{width:18px!important;height:18px!important}
 /* ١٠) قرار المالك ٨:٣٧م: خبر واحد بس ظاهر في أي لحظة — عنصر واحد بيدخل من اليمين ويخرج شمال (بدل نسختين) */
 html[data-v3] .v3tk-track span{padding-inline-end:0!important;min-width:100%!important}
 @keyframes v3tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+/* ١١) سكرول بالسحب بالماوس — كيرسور grab، وأثناء السحب grabbing ومنع تحديد النص */
+html[data-v3] body{cursor:grab}
+html[data-v3].v3dragging,html[data-v3].v3dragging *{cursor:grabbing!important;user-select:none!important}
+/* ١٢) الهيدر كان مفرود على ١٢٨٠ (زرار ٦٠٠px) — أقصى عرض ٥٦٠px في النص على ≥٧٦٨ */
+@media(min-width:768px){
+  html[data-v3] header.bg-navy-900 > #v3hdr{max-width:560px!important;margin-inline:auto!important;border-radius:0 0 18px 18px}
+  html[data-v3] #v3hdr > .auth-row{grid-template-columns:1fr 1fr!important}
+}
