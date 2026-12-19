@@ -8,7 +8,10 @@ html[data-v3]{
 html[data-v3][data-theme="obsidian-gold"]{--hdr-bg-1:#09090B;--hdr-bg-2:#18181B;--accent:#F0C45C;--accent-deep:#B8871B;--accent-glow:#FEF08A;--accent-soft:rgba(240,196,92,.14);--accent-border:rgba(240,196,92,.35);--ticker-bg:linear-gradient(90deg,#050506,#1F1F24,#050506);--page-bg:#0C0C0F;--card-bg:#151519;--card-border:rgba(240,196,92,.22);--text-main:#FAFAFA;--text-muted:#A1A1AA}
 html[data-v3][data-theme="emerald-luxe"]{--hdr-bg-1:#05201A;--hdr-bg-2:#0A382E;--accent:#E2C275;--accent-deep:#A68437;--accent-glow:#FDE68A;--accent-soft:rgba(226,194,117,.16);--accent-border:rgba(226,194,117,.34);--ticker-bg:linear-gradient(90deg,#041813,#0F4639,#041813);--page-bg:#061A15;--card-bg:#0B2A22;--card-border:rgba(226,194,117,.22);--text-main:#F0FDF4;--text-muted:#99B5AC}
 html[data-v3][data-theme="charcoal-bronze"]{--hdr-bg-1:#16181D;--hdr-bg-2:#242830;--accent:#D99B66;--accent-deep:#9D6234;--accent-glow:#F5CBA7;--accent-soft:rgba(217,155,102,.16);--accent-border:rgba(217,155,102,.36);--ticker-bg:linear-gradient(90deg,#121418,#2B303A,#121418);--page-bg:#14161A;--card-bg:#1E2128;--card-border:rgba(217,155,102,.22);--text-main:#F1F5F9;--text-muted:#9CA3AF}
-html[data-v3][data-mode="light"]{--page-bg:#F4F2EC;--card-bg:#FFFFFF;--card-border:rgba(15,23,42,.10);--text-main:#0F172A;--text-muted:#64748B}
+
+html[data-v3][data-mode="light"]{--page-bg:#F4F2EC!important;--card-bg:#FFFFFF!important;--card-border:rgba(15,23,42,.10)!important;--text-main:#0F172A!important;--text-muted:#64748B!important;--accent-soft:rgba(184,134,45,.12)!important;--accent-border:rgba(184,134,45,.30)!important}
+html[data-v3][data-mode="light"] .hb-card .hb-pr span:last-child{color:#0B3B2E!important}
+html[data-v3][data-mode="light"] .hb-card .hb-t{color:#0F172A!important}
 
 /* الهيدر القديم بيتخفي (يفضل في الـDOM — مش بنشيل سكربتات) */
 html[data-v3] header.bg-navy-900 > *:not(#v3hdr):not(.ticker-sticky):not(#v3sec):not(#v3hero){display:none!important}
@@ -118,6 +121,7 @@ html[data-v3] .ticker-sticky{background:var(--ticker-bg)!important;border-color:
 html[data-v3] #bottomBar,html[data-v3] #dsBottomNav{background:var(--hdr-bg-1)!important;border-top:1px solid var(--accent-border)!important}
 html[data-v3] #bottomBar *,html[data-v3] #dsBottomNav *{color:var(--text-muted)!important}
 html[data-v3] .hb-grid .hb-card{background:var(--card-bg)!important;border-color:var(--card-border)!important}
+html[data-v3] .hb-grid .hb-card .hb-bd{isolation:isolate;background:var(--card-bg)!important;color:var(--text-main)!important}
 html[data-v3] .hb-grid .hb-card .hb-t{color:var(--text-main)!important}
 html[data-v3] .hb-grid .hb-card .hb-m,html[data-v3] .hb-grid .hb-card .hb-meta,html[data-v3] .hb-grid .hb-card .hb-loc{color:var(--text-muted)!important}
 /* سطر السعر: سطر واحد من غير قلب — «السعر المطلوب» ثم الرقم ثم ج.م */

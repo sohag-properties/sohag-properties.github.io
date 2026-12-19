@@ -1,10 +1,9 @@
 {
  "stage_build": "1096",
  "live_build": "752",
- "changed_count": 3,
+ "changed_count": 2,
  "files": [
   "stage-ui1/index.html",
-  "stage-ui1/v3skin.css",
-  "stage-ui1/v3skin.js"
+  "stage-ui1/v3skin.css"
  ]
 }
