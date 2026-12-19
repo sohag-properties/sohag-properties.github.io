@@ -271,3 +271,9 @@ html[data-v3][data-mode="light"] #v3sec .v3-search-row input{background:#F8FAFC;
 /* ٣) مسافة تحت آخر كارت بقدر الشريط السفلي + ١٦px (الكارت كان مقطوع) */
 html[data-v3] #propertiesSection{padding-bottom:calc(60px + 16px)!important}
 html[data-v3] #propertiesGrid{padding-bottom:16px!important}
+/* ٤) طلب المالك ٨:٢٣م: «تسجيل الدخول والتسجيل تحت اللوجو مش جنبه».
+   hdr1106 بيحط header > div flex row + wrap، فبنخلي كل صف ياخد سطر كامل بالعرض. */
+html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row{width:100%!important;max-width:100%!important;flex:0 0 100%!important;margin-bottom:0!important}
+html[data-v3] header.bg-navy-900 > #v3hdr > .auth-row{width:100%!important;max-width:100%!important;flex:0 0 100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:0!important}
+html[data-v3] header.bg-navy-900 > #v3hdr > .gold-bar{width:100%!important;max-width:100%!important;flex:0 0 100%!important}
+html[data-v3] header.bg-navy-900 > #v3hdr > .auth-btn{width:100%!important}

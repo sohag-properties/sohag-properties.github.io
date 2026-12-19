@@ -294,8 +294,17 @@
         if (h) h.style.display = (t === 'latest') ? '' : 'none';
       } catch (e) {}
     }
-    document.addEventListener('click', function () { setTimeout(syncHero, 220); }, true);
-    setTimeout(syncHero, 1200);
+    /* بنلف switchTab نفسه بدل ما نستنى دوسة — عشان أي تبديل برمجي كمان يظبط السلايدر */
+    try {
+      if (typeof window.switchTab === 'function' && !window.switchTab.__v3h) {
+        var _st = window.switchTab;
+        var _sw = function () { var r = _st.apply(this, arguments); try { syncHero(); } catch (e) {} return r; };
+        _sw.__v3h = 1; window.switchTab = _sw;
+        var _bs = document.querySelectorAll('button');
+        for (var _i = 0; _i < _bs.length; _i++) { if (_bs[_i].onclick === _st) _bs[_i].onclick = _sw; }
+      }
+    } catch (e) {}
+    setTimeout(syncHero, 300);
     buildFabs();
     buildHero();
     /* السلايدر محتاج بيانات الإعلانات اللي بتوصل بعد المزامنة — بنحاول كذا مرة من غير أي كتابة مقاسات */
