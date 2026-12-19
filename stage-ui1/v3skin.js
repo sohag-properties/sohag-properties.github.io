@@ -342,7 +342,15 @@
       if (window.__v3drag) return;
       window.__v3drag = 1;
       var dragging = false, lastY = 0, startX = 0, startY = 0, moved = false;
-      var SKIP = 'a,button,input,canvas,select,textarea,label,[contenteditable="true"],[role="button"]';
+      var SKIP = 'input,textarea,select,canvas,[contenteditable="true"]';
+      /* لو البوابة مفتوحة، السحب بيحرّك البوابة نفسها (هي الحاوية الظاهرة) مش الصفحة اللي وراها */
+      function scrollHost() {
+        try {
+          var g = document.getElementById('stageGate');
+          if (g && getComputedStyle(g).display !== 'none' && !g.classList.contains('out')) return g;
+        } catch (e) {}
+        return null;
+      }
       function stop() {
         dragging = false; moved = false;
         try { document.documentElement.classList.remove('v3dragging'); } catch (e) {}
@@ -367,7 +375,9 @@
             document.documentElement.classList.add('v3dragging');
           }
           if (moved) {
-            window.scrollBy(0, -dy);
+            var host = scrollHost();
+            if (host) { if (host.scrollHeight > host.clientHeight + 2) host.scrollTop -= dy; }
+            else window.scrollBy(0, -dy);
             if (e.cancelable) e.preventDefault();
           }
           lastY = e.clientY;

@@ -1,7 +1,7 @@
 /* Update gate: if the server's build.json differs from this page's build, block the app with an "update required" screen. */
 (function () {
   'use strict';
-  var BUILD = '7', shown = false;
+  var BUILD = '8', shown = false;
   function show() {
     if (shown) return; shown = true;
     /* ٦٢٢: على الستيدج البوابة بتعمل reload مرة واحدة بدل ما تقفل الشاشة — رقم البيلد بيتغير كل نشرة */
