@@ -1,7 +1,6 @@
 /* 533: الجرس + الألوان في صف الهيدر · «سجل الآن/تسجيل الدخول» فوق بلاطات الأقسام */
 (function () {
   'use strict';
-  if (window.__stageOnly && window.innerWidth > 480) return;   /* 1082: الديسكتوب زي اللايف */
   function go() {
     if (window.__hdr720) return true;   /* 720: الهيدر اتظبط قبل أول رسم — مفيش نقل أيقونات بعد كده */
     try {
