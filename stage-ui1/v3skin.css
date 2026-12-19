@@ -301,3 +301,17 @@ html[data-v3] .v3tk-wrap{width:100%!important;max-width:100%!important;flex:0 0 
    (المشكلة الأصلية «الكارت مقطوع بالشريط» بتحصل بس لما الكارت يبقى آخر حاجة في الصفحة) */
 html[data-v3] #propertiesSection{padding-bottom:0!important}
 html[data-v3] #propertiesGrid{padding-bottom:0!important}
+/* ٩) مطابقة تصميم جيمناي: الزرارين العايمين ٤٢px على bottom:72 · السلايدر ٢١٥px على ٣٦٠ */
+html[data-v3] #v3fabs{right:12px!important;bottom:72px!important;gap:8px!important}
+html[data-v3] #v3fabs .fab-btn{width:42px!important;height:42px!important;border-radius:14px!important}
+html[data-v3] #v3fabs .fab-btn svg{width:19px!important;height:19px!important}
+html[data-v3] #v3pop{right:62px!important;bottom:72px!important}
+@media (max-width:430px){
+  html[data-v3] #v3hero .hero-slider{height:215px!important}
+}
+@media (max-width:359px){
+  html[data-v3] #v3hero .hero-slider{height:200px!important}
+}
+/* أيقونات الشريط السفلي SVG (١٨px) — نفس مقاس جيمناي */
+html[data-v3] #dsBottomNav svg{width:18px!important;height:18px!important;display:block!important;margin:0 auto!important}
+html[data-v3] #bottomBar svg{width:18px!important;height:18px!important}

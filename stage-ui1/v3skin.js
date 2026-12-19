@@ -269,6 +269,34 @@
     } catch (e) {}
   }
 
+  /* ===== أيقونات الشريط السفلي SVG زي تصميم جيمناي بالظبط (18px) ===== */
+  var NAVIC = {
+    'الرئيسية': '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    'الخريطة': '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',
+    'أضف إعلان': '<path d="M12 5v14M5 12h14"/>',
+    'الأخبار': '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    'فيديوهات': '<polygon points="6 4 20 12 6 20 6 4"/>'
+  };
+  function buildNavIcons() {
+    try {
+      var nav = document.getElementById('dsBottomNav');
+      if (!nav) return;
+      var btns = nav.querySelectorAll('button,a');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (b.__v3ic) continue;
+        var lbl = (b.textContent || '').replace(/\s+/g, ' ').trim();
+        var key = null;
+        for (var k in NAVIC) { if (lbl.indexOf(k) === 0 || lbl === k) { key = k; break; } }
+        if (!key) continue;
+        var old = b.querySelector('i,svg');
+        var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (key === 'أضف إعلان' ? '2.5' : '1.9') + '" width="18" height="18" style="width:18px;height:18px;flex:0 0 auto">' + NAVIC[key] + '</svg>';
+        if (old) { old.outerHTML = svg; } else { b.insertAdjacentHTML('afterbegin', svg); }
+        b.__v3ic = 1;
+      }
+    } catch (e) {}
+  }
+
   function boot() {
     document.documentElement.setAttribute('data-v3', '1');
     try {
@@ -308,6 +336,7 @@
     buildHeader();
     buildSections();
     buildTicker(); setTimeout(buildTicker,2500); setTimeout(buildTicker,6000); setTimeout(buildTicker,12000);
+    buildNavIcons(); setTimeout(buildNavIcons,2000); setTimeout(buildNavIcons,5000); setTimeout(buildNavIcons,10000);
 
     /* السلايدر في الرئيسية بس — بيتخفي لما القسم يتغيّر ويرجع لما نرجع للرئيسية.
        مش مراقب DOM ومش مؤقت إعادة ترتيب: بيتقيّم بعد أي دوسة بس. */
