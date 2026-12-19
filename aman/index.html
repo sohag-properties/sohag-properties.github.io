@@ -1022,7 +1022,7 @@ header{padding:7px 9px;gap:6px;min-height:52px}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<meta name="aman-build" content="20261220T0015Z-live-unitpick-hard">
+<meta name="aman-build" content="20261220T0020Z-live-pickguard">
 <script src="aman-cards.js?v=7"></script>
 <script src="aman-chat.js?v=7"></script>
 <script>try{if(localStorage.getItem('aman_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
@@ -1316,8 +1316,13 @@ function amPickInput(){
   }
   return el;
 }
+function pickBusy(on){
+  window.__picking=!!on; window.__pickingUntil=on?(Date.now()+180000):0;
+  if(!on){ var rp=window.__renderPending; window.__renderPending=false; if(rp){ try{ render(); }catch(e){} } }
+}
 function pickOpen(id){
   var key=String(id||'').replace(/^if_/,'');
+  pickBusy(true);
   try{ window.__pickWait={id:id,at:Date.now(),key:key}; }catch(e){}
   try{
     var el=amPickInput(); el.value=''; el.setAttribute('data-pickkey',key); el.click();
@@ -1326,6 +1331,7 @@ function pickOpen(id){
 function amPicked(el){
   var key=''; try{ key=el.getAttribute('data-pickkey')||''; }catch(e){}
   try{ window.__pickWait=null; }catch(e){}
+  pickBusy(false);
   if(!key) return;
   if(key==='project-images'||key==='projphotos'){
     try{ window.AM_PICK_FILES=[].slice.call(el.files||[]); }catch(e){ window.AM_PICK_FILES=[]; }
@@ -1340,11 +1346,15 @@ function pickNote(key,txt){
   try{ var b=document.getElementById('ie_'+key); if(b){ b.style.display='block'; b.textContent=txt; return; } }catch(e){}
   try{ flash(txt,true); }catch(e){}
 }
+document.addEventListener('pointerdown',function(e){
+  try{ var t=e&&e.target; if(t&&t.tagName==='INPUT'&&t.type==='file'){ pickBusy(true); window.__pickWait={id:t.id||'',at:Date.now()}; } }catch(_e){}
+},true);
 document.addEventListener('change',function(e){
   var el=e&&e.target; if(!el||el.type!=='file') return;
   var k=null; try{ k=el.getAttribute('data-pickkey'); }catch(_e){}
   if(!k) return;
   try{ window.__pickWait=null; }catch(_e){}
+  try{ pickBusy(false); }catch(_e){}
   if(k==='projphotos'){
     try{ var sp=document.getElementById('pickinfo'); if(sp) sp.textContent=(el.files&&el.files.length)?(el.files.length+' صورة مختارة — اضغط «رفع الصور»'):''; }catch(_e){}
     return;
@@ -1354,6 +1364,7 @@ document.addEventListener('change',function(e){
 },true);
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible') return;
+  if(window.__picking) setTimeout(function(){ try{ pickBusy(false); }catch(e){} },400);
   var w=null; try{ w=window.__pickWait; }catch(e){}
   if(!w||!w.at) return;
   if(Date.now()-w.at<700) return;
@@ -1387,6 +1398,7 @@ function imgRefresh(key){
   if(b){ if(S.err){ b.style.display='block'; b.textContent=S.err; } else { b.style.display='none'; b.textContent=''; } }
 }
 function imgPick(key,input){
+  try{ pickBusy(false); }catch(_e){}
   const S=imgState(key), files=[].slice.call(input.files||[]);
   try{ input.value=''; }catch(_e){}
   S.err='';
@@ -6423,7 +6435,7 @@ function remWatch(){
   },60000);
 }
 function markZeros(){ try{ document.querySelectorAll(".kf .kpi b,.kpi b,.scard-g b,.scard-r b,.scard-h b").forEach(function(el){ var t=(el.textContent||"").trim(); if(/^[0٠](\.[0٠]+)?$/.test(t)) el.classList.add("z"); else el.classList.remove("z"); }); }catch(e){} }
-function render(){ try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
+function render(){ if(window.__picking&&Date.now()<(window.__pickingUntil||0)){ window.__renderPending=true; return; } try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
   try{ if(PV&&PV.on){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
   const app=$('#app'); if(!app) return;
   /* ui152: توكن سليم وبيانات مش موجودة = فشل إقلاع، مش زائر */
