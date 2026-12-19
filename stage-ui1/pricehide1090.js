@@ -64,16 +64,14 @@
 
   function sweep() {
     if (tok()) return;
-    var cards = document.querySelectorAll('.hb-card');
-    for (var i = 0; i < cards.length; i++) {
-      var els = cards[i].querySelectorAll('*');
-      for (var j = 0; j < els.length; j++) {
-        var e = els[j];
-        if (e.children.length) continue;
-        var t = e.textContent || '';
-        if (!MONEY.test(t) || t.indexOf('للمشتركين') > -1) continue;
-        e.textContent = GATE;
-      }
+    var els = document.querySelectorAll('main *, header *, footer *, [id*=Modal] *, [class*=modal] *');
+    for (var j = 0; j < els.length; j++) {
+      var e = els[j];
+      if (e.children.length) continue;
+      if (e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.tagName === 'TEXTAREA' || e.tagName === 'INPUT') continue;
+      var t = e.textContent || '';
+      if (!MONEY.test(t) || t.indexOf('للمشتركين') > -1) continue;
+      e.textContent = GATE;
     }
   }
 
