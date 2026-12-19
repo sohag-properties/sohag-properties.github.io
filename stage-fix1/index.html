@@ -881,6 +881,14 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
         /* ١٠٨٣: نرتّب بس لو فيه تواريخ مقروءة كفاية — غير كده الترتيب زي ما جاي من البيانات (الأحدث الأول) */
         var dated = ordered.filter(function (o) { return o.t > 0; }).length;
         if (dated >= 2) ordered.sort(function (a, b) { return (b.t - a.t) || (a.i - b.i); });
+        /* ١٠٨٤: الشريط أخبار بس — بنستثني عروض العقارات الملزوقة («عرض جديد…») والعناوين الطويلة */
+        ordered = ordered.filter(function (o) {
+          var t = String((o.n && o.n.title) || '').replace(/\s+/g, ' ').trim();
+          if (!t) return false;
+          if (t.indexOf('عرض جديد') !== -1) return false;
+          if (t.length > 120) return false;
+          return true;
+        });
         ordered.slice(0, 8).forEach(function (o) { if (o.n && o.n.title) ps.push(o.n.title); });
       }
       if (ps.length) {
