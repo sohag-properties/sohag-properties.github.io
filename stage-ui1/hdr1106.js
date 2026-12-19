@@ -21,8 +21,9 @@
       '#dsIconRow > *{flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;border-radius:12px!important}',
       'header h1{font-size:15px!important;line-height:1.15!important}',
       '}',
-      '.ticker-sticky > div{min-height:56px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important;align-items:center!important}',
-      '#liveNewsTickerText{font-size:19px!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:3!important;display:block!important}'
+      '@keyframes tkmarq{from{transform:translateX(0)}to{transform:translateX(var(--tkd,0px))}}',
+      '.ticker-sticky > div{min-height:46px!important;height:46px!important;max-height:46px!important;overflow:hidden!important;padding-top:2px!important;padding-bottom:2px!important;align-items:center!important}',
+      '#liveNewsTickerText{font-size:19px!important;line-height:1.4!important;white-space:nowrap!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:unset!important;display:block!important;will-change:transform}'
     ].join('\n');
   }
   function apply() {
@@ -49,9 +50,8 @@
       var ic = document.getElementById('dsIconRow');
       if (ic) { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('align-self', 'center', 'important'); }
       var t = document.getElementById('liveNewsTickerText');
-      if (t) { t.style.setProperty('max-height', 'none', 'important'); t.style.setProperty('overflow', 'visible', 'important'); t.style.setProperty('font-size', '19px', 'important'); t.style.setProperty('-webkit-line-clamp', '3', 'important'); }
       var tw = document.querySelector('.ticker-sticky > div');
-      if (tw) { tw.style.setProperty('min-height', '56px', 'important'); tw.style.setProperty('height', 'auto', 'important'); }
+      if (tw) { tw.style.setProperty('height', '46px', 'important'); tw.style.setProperty('max-height', '46px', 'important'); tw.style.setProperty('overflow', 'hidden', 'important'); }
     } catch (e) { }
   }
   apply(); clearInline(); pulse();
