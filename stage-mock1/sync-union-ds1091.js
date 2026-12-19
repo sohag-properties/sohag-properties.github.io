@@ -15,6 +15,17 @@
   var URL_ = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) ? SUPABASE_URL : 'https://ddjdejmzuucdbsprigbz.supabase.co';
   var KEY = (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) ? SUPABASE_ANON_KEY : 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var NEWS = 'abuelhamd_news';
+  /* الحارس (1093) بيتحمّل من هنا بدل تعديل index.html — بيحرس مفاتيح المحتوى
+     من أي رفع بيقصّر المصفوفة، وبيرجع يحاول يلفّ cloudFlushKey لحد ما يظهر. */
+  try {
+    if (!window.__syncGuard1093) {
+      var gs = document.createElement('script');
+      gs.src = '/stage-mock1/sync-guard-ds1093.js?v=1';
+      gs.async = true;
+      (document.head || document.documentElement).appendChild(gs);
+    }
+  } catch (e) {}
+
   var log = [];
   window.__syncUnion1091Log = log;
   function note(o) { try { log.push(o); if (log.length > 30) log.shift(); } catch (e) {} }
