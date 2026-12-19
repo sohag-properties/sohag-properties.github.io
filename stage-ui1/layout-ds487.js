@@ -38,7 +38,12 @@
 (function () {
   'use strict';
   window.coImgFall = window.coImgFall || function (el) {
-    if (!el || el.__fb) return; el.__fb = 1; try { el.onerror = null; } catch (e) {}
+    /* ١٢٠٥ (١٠:٤٨م): صورة من غير src مش «باينة» — دي لسه مجاتش. ممنوع نستبدلها بـ«الصور قريباً»
+       وإلا الكارت بيفضل من غير صورة للأبد حتى بعد ما الصور توصل. */
+    if (!el) return;
+    var _s = el.getAttribute ? (el.getAttribute('src') || '') : '';
+    if (!String(_s).trim()) { try { el.style.visibility = 'hidden'; } catch (e) {} return; }
+    if (el.__fb) return; el.__fb = 1; try { el.onerror = null; } catch (e) {}
     var d = document.createElement('div');
     d.style.cssText = 'margin:8px;padding:26px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font-weight:800;font-size:13px';
     d.textContent = ' الصور قريباً';
