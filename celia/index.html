@@ -1338,8 +1338,10 @@ function staffStats(u){
 }
 function staffSummary(){
   const list = staffList().map(staffStats);
-  const value = list.reduce((s,x) => s + x.value, 0);
-  const collected = list.reduce((s,x) => s + x.collected, 0);
+  const f = state.finance || defaultFinance();
+  const ids = f.contracts.map(c => c.id);
+  const value = f.contracts.reduce((s,c) => s + Number(c.unitPrice||0), 0);
+  const collected = f.payments.filter(p => ids.indexOf(p.contractId) >= 0).reduce((s,p) => s + Number(p.amount||0), 0);
   const top = list.slice().sort((a,b) => b.rating - a.rating).slice(0,3);
   return { list, value, collected, top };
 }
@@ -1359,7 +1361,7 @@ function staffCard(x){
     <div class="staff-metrics">
       <div><span>عملاؤه</span><b>${s.clients}</b></div>
       <div><span>وحدات شغال عليها</span><b>${s.units}</b></div>
-      <div><span>عقوده</span><b>${x.contracts}</b></div>
+      <div><span>${u.role === 'sales' ? 'عقوده' : 'عقود تحت إشرافه'}</span><b>${x.contracts}</b></div>
       <div><span>قيمة التعاقدات</span><b>${finK(x.value)}</b></div>
       <div><span>التحصيل اللي جابه</span><b>${finK(x.collected)}</b></div>
       <div><span>عمولة مستحقة</span><b class="gold">${finK(x.commDue)}</b></div>
@@ -1393,7 +1395,7 @@ function viewStaff(){
         <div class="fin-kpi"><span class="lbl">عدد الموظفين</span><span class="val">${sum.list.length}</span><span class="sub">بما فيهم المديرين</span></div>
         <div class="fin-kpi"><span class="lbl">إجمالي التعاقدات</span><span class="val">${finK(sum.value)}</span><span class="sub">${fmt(sum.value)}</span></div>
         <div class="fin-kpi"><span class="lbl">إجمالي التحصيل</span><span class="val">${finK(sum.collected)}</span><span class="sub">${fmt(sum.collected)}</span></div>
-        <div class="fin-kpi"><span class="lbl">أعلى ٣ في الأداء</span><span class="val">${sum.top.length}</span><span class="sub">${sum.top.map(x => x.user.name.split(' ').slice(-1)[0]).join(' · ')}</span></div>
+        <div class="fin-kpi"><span class="lbl">أعلى ٣ في الأداء</span><span class="val">${sum.top.length}</span><span class="sub">${sum.top.map(x => x.user.name).join(' · ')}</span></div>
       </div>
       <div class="staff-toplist">${top}</div>
     </div>
@@ -1408,7 +1410,7 @@ function openStaffDetail(id){
     <div class="staff-metrics">
       <div><span>عملاؤه</span><b>${s.clients}</b></div>
       <div><span>وحدات شغال عليها</span><b>${s.units}</b></div>
-      <div><span>عقوده</span><b>${x.contracts}</b></div>
+      <div><span>${u.role === 'sales' ? 'عقوده' : 'عقود تحت إشرافه'}</span><b>${x.contracts}</b></div>
       <div><span>قيمة التعاقدات</span><b>${fmt(x.value)}</b></div>
       <div><span>التحصيل</span><b>${fmt(x.collected)}</b></div>
       <div><span>عمولة مستحقة</span><b>${fmt(x.commDue)}</b></div>
