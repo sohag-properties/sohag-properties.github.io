@@ -48,7 +48,6 @@
       var im = list[i];
       if (given[im]) continue;
       if (im.complete && im.naturalWidth > 0) { pending[im] = 0; continue; }
-      if (!inView(im)) continue;
       pending[im] = (pending[im] || 0) + 1;
       fallback(im);   // 1082: بديل فوري أول ما يبان في الشاشة ومش متحمّل
     }
