@@ -171,7 +171,12 @@
       if (it.area) meta.push(arNum(it.area) + ' م²');
       if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
       if (it.type || it.category) meta.push(typeTxt(it));
-      return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))">' +
+      var _pimg = '';
+      try { var _arr = (typeof validImgs === 'function') ? validImgs(it) : (it.images || []); _pimg = _arr.length ? _arr[0] : ''; } catch (e) {}
+      var _bg = _pimg
+        ? "background-image:linear-gradient(rgba(6,15,30,.58),rgba(6,15,30,.8)),url('" + esc(_pimg) + "');background-size:cover;background-position:center"
+        : 'background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))';
+      return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="' + _bg + '">' +
         '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
         '<span class="hs-num">' + arNum(i + 1) + ' / ' + arNum(items.length) + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
