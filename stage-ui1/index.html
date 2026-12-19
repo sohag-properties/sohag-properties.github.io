@@ -433,10 +433,15 @@ header > div > div:first-child{grid-column:1!important;grid-row:1!important;widt
 header .ic-actions{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
 #dsGoldRow{grid-column:1/-1!important;grid-row:3!important;width:100%!important;min-width:0!important;transform:none!important;position:static!important;left:auto!important;right:auto!important;margin:0!important}
 #dsContactWrap{grid-column:1/-1!important;grid-row:4!important;width:auto!important;justify-self:start!important}
+#dsIconRow > *{border-radius:14px!important}
 @media(max-width:640px){
-  header > div{grid-template-columns:1fr!important}
-  header > div > div:first-child{grid-column:1!important;grid-row:1!important}
-  #dsIconRow{grid-column:1!important;grid-row:2!important;width:100%!important}
+  header > div{grid-template-columns:auto minmax(0,1fr)!important;column-gap:6px!important}
+  header > div > div:first-child{grid-column:1!important;grid-row:1!important;gap:6px!important}
+  #dsIconRow{grid-column:2!important;grid-row:1!important;justify-self:start!important;width:auto!important;gap:5px!important}
+  #dsIconRow > *{flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;border-radius:12px!important}
+  header h1{font-size:15px!important}
+  header h1 + div{font-size:10px!important}
+  header h1 + div + div{font-size:9.5px!important}
 }
 
 #liveNewsTickerText{font-size:19px!important;line-height:1.45!important}
@@ -8499,14 +8504,14 @@ try{var __gts=Number(localStorage.getItem('sohag_gate_ts')||0);
 <script src="gold-chat-ds576.js?v=1"></script>
 <script src="savebanner-ds577.js?v=1"></script>
 <script src="reqerr-ds578.js?v=1"></script>
-<script src="tkfix-ds724.js?v=727"></script>
+<script src="tkfix-ds724.js?v=728"></script>
 <script src="clampfix-ds726.js?v=734"></script>
 <script src="designfix-ds735.js?v=737"></script>
 <script src="cardfix-ds1082.js?v=3"></script>
 <script src="numfix-ds1082.js?v=1"></script>
 <script src="loadfix-ds1082.js?v=1"></script>
 <script src="pricegate-ds806.js?v=1"></script>
-<script src="ui1092.js?v=4"></script>
+<script src="ui1092.js?v=5"></script>
 <script src="ui1091.js?v=2"></script>
 <script src="nav1088.js?v=2"></script>
 <script src="reserve1085.js?v=3"></script>

@@ -27,7 +27,7 @@
       if (e.children.length) return;
       var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
       if (/^إدارة أ/.test(t) && t.length < 70 && t.indexOf('أستاذ') === -1) {
-        e.textContent = t.replace(/^إدارة أ\s*\/?\s*/, 'إدارة أستاذ ').replace(/\s+/g, ' ').trim();
+        e.textContent = t.replace(/\s+/g, ' ').trim(); /* 1105: صيغة الموكاب بالحرف «إدارة أ / …» */
       }
     });
   }
