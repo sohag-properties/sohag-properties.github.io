@@ -233,7 +233,7 @@ function viewCustAccounts() {
                 <td>${c.unitCode}</td>
                 <td>${c.buildingNo}</td>
                 <td>${fmt(c.totalValue)}</td>
-                <td>${paidCnt} / ${c.installments.length}</td>
+                <td>${paidCnt} من ${c.installments.length}</td>
                 <td><button class="btn btn-outline btn-sm" onclick="openManageInstModal('${c.id}')">إدارة الأقساط</button></td>
               </tr>`;
             }).join('')}
@@ -1366,8 +1366,10 @@ function staffCard(x){
       <div><span>التحصيل اللي جابه</span><b>${finK(x.collected)}</b></div>
       <div><span>عمولة مستحقة</span><b class="gold">${finK(x.commDue)}</b></div>
       <div><span>عمولة مدفوعة</span><b>${finK(x.commPaid)}</b></div>
-      <div><span>حضور / تأخير</span><b>${s.present} / ${s.late}</b></div>
-      <div><span>مهام مفتوحة / متأخرة</span><b>${s.tasksOpen} / ${s.tasksLate}</b></div>
+      <div><span>أيام الحضور</span><b>${s.present}</b></div>
+      <div><span>مرات التأخير</span><b>${s.late}</b></div>
+      <div><span>مهام مفتوحة</span><b>${s.tasksOpen}</b></div>
+      <div><span>مهام متأخرة</span><b>${s.tasksLate}</b></div>
       <div><span>التقييم</span><b>★ ${x.rating.toFixed(1)}</b></div>
     </div>
     <div class="staff-actions">
@@ -2179,7 +2181,7 @@ function viewCustAccounts() {
                 <td>${c.unitCode}</td>
                 <td>${c.buildingNo}</td>
                 <td>${fmt(c.totalValue)}</td>
-                <td>${paidCnt} / ${c.installments.length}</td>
+                <td>${paidCnt} من ${c.installments.length}</td>
                 <td><button class="btn btn-outline btn-sm" onclick="openManageInstModal('${c.id}')">إدارة الأقساط</button></td>
               </tr>`;
             }).join('')}
