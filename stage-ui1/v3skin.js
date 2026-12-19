@@ -193,6 +193,11 @@
       var t = localStorage.getItem('v3theme'); if (t) document.documentElement.setAttribute('data-theme', t);
       var m = localStorage.getItem('v3mode'); if (m) document.documentElement.setAttribute('data-mode', m);
     } catch (e) {}
+    /* شريط الأخبار: لونه متثبت inline في الـHTML بـ!important — بيتغيّر مرة واحدة هنا */
+    try {
+      var tk = document.querySelector('.ticker-sticky');
+      if (tk) { tk.style.setProperty('background', 'var(--ticker-bg)', 'important'); tk.style.setProperty('background-image', 'var(--ticker-bg)', 'important'); }
+    } catch (e) {}
     buildHeader();
     buildSections();
     buildFabs();
