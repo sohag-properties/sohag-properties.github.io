@@ -164,3 +164,6 @@ html[data-v3] .hb-card .hb-pr{display:flex!important;align-items:center!importan
 html[data-v3] .hb-card .hb-pr span:first-child{white-space:nowrap!important;flex:0 0 auto!important}
 html[data-v3] .hb-card .hb-pr span:last-child{padding-inline-start:12px!important;margin-inline-start:0!important;white-space:nowrap!important;unicode-bidi:isolate!important;direction:rtl!important;flex:0 1 auto!important;text-align:left!important}
 html[data-v3] .hb-card .hb-pr bdi{unicode-bidi:isolate!important;direction:ltr!important;display:inline-block!important}
+/* ١ب) أي نص مكتوب بكود غامق (text-navy-900) لازم ياخد لون النص بتاع الثيم */
+html[data-v3] .text-navy-900,html[data-v3] .text-navy-800,html[data-v3] .text-navy-700,html[data-v3] .text-slate-900,html[data-v3] .text-slate-800{color:var(--text-main)!important}
+html[data-v3][data-mode="light"] .text-navy-900,html[data-v3][data-mode="light"] .text-slate-900{color:#0F172A!important}
