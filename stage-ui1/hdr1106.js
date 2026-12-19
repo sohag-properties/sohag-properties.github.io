@@ -48,7 +48,7 @@
   function pulse() {
     try {
       var ic = document.getElementById('dsIconRow');
-      if (ic) { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('align-self', 'center', 'important'); }
+      if (ic) { ic.style.setProperty('flex', '0 0 auto', 'important'); ic.style.setProperty('flex-basis', 'auto', 'important'); ic.style.setProperty('width', 'auto', 'important'); ic.style.setProperty('max-width', 'none', 'important'); ic.style.setProperty('align-self', 'center', 'important'); ic.style.setProperty('justify-content', 'flex-start', 'important'); }
       var t = document.getElementById('liveNewsTickerText');
       var tw = document.querySelector('.ticker-sticky > div');
       if (tw) { tw.style.setProperty('height', '46px', 'important'); tw.style.setProperty('max-height', '46px', 'important'); tw.style.setProperty('overflow', 'hidden', 'important'); }
