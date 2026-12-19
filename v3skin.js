@@ -308,7 +308,7 @@
         : 'background:linear-gradient(135deg,var(--hdr-bg-1),var(--hdr-bg-2))';
       return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" style="' + _bg + '">' +
         '<span class="hs-badge">' + esc(typeTxt(it)) + '</span>' +
-        '<span class="hs-num">' + arNum(Math.max(1, Math.min(i + 1, items.length))) + ' / ' + arNum(items.length) + '</span>' +
+        '<span class="hs-num" dir="ltr">' + arNum(Math.max(1, Math.min(i + 1, items.length))) + ' / ' + arNum(items.length) + '</span>' +
         '<div class="hs-title">' + esc(it.title || it.name || 'إعلان') + '</div>' +
         '<div class="hs-meta">' + esc(meta.join(' • ')) + '</div>' +
         '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
