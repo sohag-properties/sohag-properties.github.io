@@ -27,8 +27,18 @@
       s.textContent = css();
     } catch (e) { }
   }
-  apply();
+  function clearInline() {
+    try {
+      var ic = document.getElementById('dsIconRow');
+      if (!ic) return;
+      ['display', 'grid-template-columns', 'gap', 'width'].forEach(function (k) { ic.style.removeProperty(k); });
+      [].slice.call(ic.children).forEach(function (e) {
+        ['width', 'min-width', 'max-width', 'height', 'min-height', 'flex'].forEach(function (k) { e.style.removeProperty(k); });
+      });
+    } catch (e) { }
+  }
+  apply(); clearInline();
   window.addEventListener('load', apply);
-  setTimeout(apply, 800); setTimeout(apply, 2500);
-  window.addEventListener('resize', function () { setTimeout(apply, 60); });
+  setTimeout(function(){apply();clearInline();}, 800); setTimeout(function(){apply();clearInline();}, 2500);
+  window.addEventListener('resize', function () { setTimeout(function(){apply();clearInline();}, 60); });
 })();
