@@ -296,7 +296,7 @@
       '<div class="hero-slider" id="v3slider"></div><div class="hero-dots" id="v3dots"></div>';
     sec.parentNode.insertBefore(w, sec.nextSibling);
     var sl = document.getElementById('v3slider'), dt = document.getElementById('v3dots');
-    sl.innerHTML = items.map(function (it, i) {
+    var __heroHTML = items.map(function (it, i) {
       var meta = [];
       if (it.area) meta.push(arNum(it.area) + ' م²');
       if (it.location || it.district || it.zone) meta.push(it.location || it.district || it.zone);
@@ -314,6 +314,7 @@
         '<div class="hs-foot"><span class="hs-price">' + priceTxt(it) + '</span>' +
         '<button type="button" class="hs-cta" data-i="' + i + '" data-id="' + esc(it.id || '') + '">التفاصيل</button></div></div>';
     }).join('');
+    sl.innerHTML = (window.__gateMoneyHTML ? window.__gateMoneyHTML(__heroHTML) : __heroHTML);
     dt.innerHTML = items.map(function (_, i) {
       return '<button type="button" class="h-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '"></button>';
     }).join('');
