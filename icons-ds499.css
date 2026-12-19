@@ -908,3 +908,12 @@ html.icons-b #dsIconRow #nightDayFab{ width:44px !important; min-width:44px !imp
   height:44px !important; border-radius:9999px !important; border:1px solid rgba(234,179,8,.5) !important;
   background:rgb(21,42,69) !important; color:#E6C36A !important; box-shadow:none !important; }
 html.icons-b #dsIconRow i{ font-size:18px !important; }
+
+/* ٧٨٥: ليبلات البار السفلي كانت بتتراكب — الليبل ١٢px وnowrap وoverflow:visible،
+   فالكلمة الأعرض من خانتها كانت بتفيض على الليبل اللي جنبها. تصغير + قص بنقط. */
+html.icons-b #dsBottomNav > button > span,
+html[data-v3] #dsBottomNav > button > span{
+  font-size:9.5px !important; line-height:1.1 !important;
+  overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important;
+  left:2px !important; right:2px !important;
+}
