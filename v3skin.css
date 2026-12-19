@@ -470,9 +470,12 @@ html[data-v3] #v3hdr .trio-row > button{width:auto!important;min-width:0!importa
 html[data-v3] #v3hdr .trio-row > button.auth-trio-long{font-size:11px!important;line-height:1.2!important;padding:9px 4px!important;white-space:normal!important}
 
 /* 791 — «أضف إعلان» يبقى الأوضح في الشريط: دايرة دهبي كبيرة والأيقونة جواها والنص دهبي */
-html[data-v3] #dsBottomNav > button.ds-mid > i{font-size:17px!important;color:#0b1626!important;
-  background:linear-gradient(180deg,#ffe08a,#e0a81c)!important;border-radius:50%!important;
-  width:34px!important;height:34px!important;line-height:34px!important;text-align:center!important;
-  box-shadow:0 3px 10px rgba(0,0,0,.45)!important;margin-bottom:2px!important;display:inline-block!important}
+html[data-v3] #dsBottomNav > button.ds-mid > svg,
+html[data-v3] #dsBottomNav > button.ds-mid > i{
+  width:27px!important;height:27px!important;padding:5px!important;box-sizing:border-box!important;
+  color:#0b1626!important;background:linear-gradient(180deg,#ffe08a,#e0a81c)!important;
+  border-radius:50%!important;box-shadow:0 3px 10px rgba(0,0,0,.5)!important;
+  stroke:#0b1626!important;display:inline-block!important;vertical-align:middle!important}
+html[data-v3] #dsBottomNav > button.ds-mid > svg *{stroke:#0b1626!important;stroke-width:2.6!important}
 html[data-v3] #dsBottomNav > button.ds-mid > span{color:#fde68a!important;font-size:11px!important;font-weight:900!important}
-html[data-v3] #dsBottomNav > button.ds-mid{padding-top:2px!important}
+html[data-v3] #dsBottomNav > button.ds-mid{background:linear-gradient(180deg,rgba(253,230,138,.14),rgba(253,230,138,0))!important}
