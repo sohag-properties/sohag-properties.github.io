@@ -421,3 +421,17 @@ html[data-v3] #v3hdr > .auth-row.trio-row,#v3hdr .auth-row.trio-row{grid-templat
 #v3hdr .auth-row.trio-row .auth-btn{font-size:12px;padding:8px 6px;background:rgba(255,255,255,.08);border:1px solid var(--accent-border);color:#F8FAFC}
 #v3hdr .auth-row.trio-row .auth-trio-long{font-size:10px;line-height:1.1;white-space:normal;overflow:visible;text-align:center;padding:4px 3px}
 @media(max-width:380px){#v3hdr .auth-row.trio-row .auth-trio-long{font-size:10.5px}}
+
+/* ٧٨٤ — (١) ليبلات البار السفلي كانت بتفيض على بعض (الرئيسية/الخريطة، أضف إعلان/الأخبار)
+   لأن الليبل nowrap بعرض أكبر من الزرار. الحل: تصغير + قص بنقط بدل الفيضان.
+   (٢) پيل الزوار #pvTotal بقى في التدفق تحت الهيدر مش عايم فوق المحتوى. */
+html[data-v3] #dsBottomNav,html[data-v3] #bottomBar{overflow:hidden!important}
+html[data-v3] #dsBottomNav button,html[data-v3] #bottomBar button{overflow:hidden!important}
+html[data-v3] #dsBottomNav button > span,html[data-v3] #bottomBar button > span,
+html[data-v3] #dsBottomNav button > div:last-child,html[data-v3] #bottomBar button > div:last-child{
+  font-size:9px!important;line-height:1.1!important;left:1px!important;right:1px!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+html[data-v3] #pvWrap{text-align:center!important;margin:6px 0 2px!important}
+html[data-v3] #pvTotal{position:static!important;bottom:auto!important;left:auto!important;right:auto!important;
+  top:auto!important;transform:none!important;z-index:auto!important;display:inline-block!important}
