@@ -16,17 +16,18 @@
   window.__syncGuard1093Log = log;
   function note(o) { try { log.push(o); if (log.length > 30) log.shift(); } catch (e) {} }
 
-  function install() {
-    var orig = window.cloudFlushKey;
-    if (typeof orig !== 'function' || orig.__guarded1093) { return false; }
+  /* 804: اللف بيدور جوّه أي لف تاني (dualwrite) فيبقى الحارس هو الظاهر.
+     makeWrapper بيرجّع لفّة جديدة، وrearm بيخلّيها الأحدث — عشان __guarded1093 يبان true
+     والرفض يحصل قبل أي فحص جلسة. */
+  function makeWrapper(inner) {
     var wrapped = function (key) {
-      if (GUARDED.indexOf(key) === -1) return orig.apply(this, arguments);
+      if (GUARDED.indexOf(key) === -1) return inner.apply(this, arguments);
       var raw = null;
-      try { raw = localStorage.getItem(key); } catch (e) { return orig.apply(this, arguments); }
-      if (raw === null) return orig.apply(this, arguments);
+      try { raw = localStorage.getItem(key); } catch (e) { return inner.apply(this, arguments); }
+      if (raw === null) return inner.apply(this, arguments);
       var localArr = null;
-      try { localArr = JSON.parse(raw); } catch (e) { return orig.apply(this, arguments); }
-      if (!Array.isArray(localArr)) return orig.apply(this, arguments);
+      try { localArr = JSON.parse(raw); } catch (e) { return inner.apply(this, arguments); }
+      if (!Array.isArray(localArr)) return inner.apply(this, arguments);
       return fetch(URL_ + '/rest/v1/public_kv?select=value&key=eq.' + encodeURIComponent(key), {
         headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, cache: 'no-store'
       }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -38,12 +39,29 @@
           return { uploaded: false, reason: msg };
         }
         note({ key: key, allowed: true, local: localArr.length, cloud: Array.isArray(cloud) ? cloud.length : null });
-        return orig.apply(this, arguments);
-      }).catch(function () { return orig.apply(this, arguments); });
+        return inner.apply(this, arguments);
+      }).catch(function () { return inner.apply(this, arguments); });
     };
     wrapped.__guarded1093 = 1;
-    window.cloudFlushKey = wrapped;
+    return wrapped;
+  }
+
+  function install() {
+    var orig = window.cloudFlushKey;
+    if (typeof orig !== 'function' || orig.__guarded1093) { return false; }
+    window.cloudFlushKey = makeWrapper(orig);
     return true;
+  }
+
+  /* يخلّي الحارس هو اللفّة الخارجية حتى لو حد لفّ بعده */
+  function rearm() {
+    try {
+      var cur = window.cloudFlushKey;
+      if (typeof cur !== 'function') return;
+      if (cur.__guarded1093) return;
+      window.cloudFlushKey = makeWrapper(cur);
+      note({ rearmed: true });
+    } catch (e) {}
   }
 
   function loadDual() {
@@ -60,4 +78,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+  /* 804: إعادة التسليح بعد ما أي سكربت تاني يلفّ cloudFlushKey */
+  [600, 1500, 3000, 6000].forEach(function (t) { setTimeout(rearm, t); });
 })();
