@@ -1,12 +1,13 @@
 {
  "stage_build": "1096",
- "live_build": "804",
- "changed_count": 5,
+ "live_build": "805",
+ "changed_count": 6,
  "files": [
   "build.json",
   "build.txt",
   "index.html",
-  "sync-guard-ds1093.js",
-  "updategate.js"
+  "updategate.js",
+  "v3skin.css",
+  "v3skin.js"
  ]
 }

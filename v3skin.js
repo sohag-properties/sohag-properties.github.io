@@ -125,7 +125,7 @@
     var d = document.createElement('div');
     d.id = 'v3hdr';
     d.innerHTML =
-      '<div class="brand-row"><div class="logo-big">س</div><div class="brand-text">' +
+      '<div class="brand-row"><div class="logo-big"><img src="icon-header-gold.png?v=2" alt="بوابة سوهاج العقارية" width="60" height="60" decoding="async"></div><div class="brand-text">' +
         '<div class="brand-title">بوابة سوهاج العقارية</div>' +
         '<div class="brand-sub">إدارة أ / محمد على ابوالحمد</div></div></div>' +
       '<div class="auth-row">' +
