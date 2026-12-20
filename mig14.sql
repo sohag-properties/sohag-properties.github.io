@@ -28,9 +28,10 @@ create table if not exists public.customer_favorites (
 
 -- ===== ٣) تشفير الـPIN =====
 -- ٤ أرقام زي ما هي (تجربة العميل ما تتغيرش)، بس متخزنة bcrypt.
+-- ملاحظة: pgcrypto مثبّت في سكيما extensions على Supabase، فلازم نداء مؤهّل
 create or replace function public.cust_hash_pin(p_pin text) returns text
 language sql immutable as $$
-  select crypt(p_pin, gen_salt('bf', 10));
+  select extensions.crypt(p_pin, extensions.gen_salt('bf', 10));
 $$;
 
 create or replace function public.cust_norm_phone(p text) returns text
@@ -82,7 +83,7 @@ $$;
 
 -- ===== ٥) دخول =====
 create or replace function public.cust_login(p_phone text, p_pin text) returns json
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_phone text := cust_norm_phone(p_phone);
   r customer_profiles;
@@ -90,7 +91,7 @@ begin
   select * into r from customer_profiles where phone = v_phone;
   if not found then raise exception 'NO_ACCOUNT'; end if;
   if r.status <> 'active' then raise exception 'BLOCKED'; end if;
-  if r.pin_hash <> crypt(p_pin, r.pin_hash) then raise exception 'PIN_WRONG'; end if;
+  if r.pin_hash <> extensions.crypt(p_pin, r.pin_hash) then raise exception 'PIN_WRONG'; end if;
   update customer_profiles set last_login = now() where id = r.id;
   return json_build_object('ok', true, 'customer_id', r.id, 'name', r.name, 'phone', r.phone);
 end;
