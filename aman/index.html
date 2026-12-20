@@ -1149,7 +1149,10 @@ async function api(fn,args){
   if(!r.ok){let m=t;try{const j=JSON.parse(t);m=j.message||j.hint||t}catch(x){}throw new Error(m)}
   return t?JSON.parse(t):null;
 }
-function flash(m,err){msg=m;msgErr=!!err;render();setTimeout(()=>{msg='';render()},4000)}
+function amSnap(){ const o={}; try{ document.querySelectorAll('input[id],select[id],textarea[id]').forEach(function(el){ if(el.type==='file') return; o[el.id]=(el.type==='checkbox')?!!el.checked:String(el.value); }); }catch(e){} return o; }
+function amRestore(o){ if(!o) return; try{ Object.keys(o).forEach(function(k){ const el=document.getElementById(k); if(!el||el.type==='file') return; if(el.type==='checkbox') el.checked=!!o[k]; else el.value=o[k]; }); }catch(e){} }
+let AM_SNAP=null;
+function flash(m,err){ if(!AM_SNAP) AM_SNAP=amSnap(); msg=m;msgErr=!!err;render(); amRestore(AM_SNAP); setTimeout(()=>{msg='';AM_SNAP=null;render()},err?9000:4000); }
 async function refresh(){ D=await api('aman_crm_data',{p_token:tok});
   if(D&&D.me) window.AMNETERR=''; try{ if(typeof remWatch==='function') remWatch(); }catch(e){} MY=null; CP=null; CA=null;
   const R=(D&&D.me&&D.me.role)||'';
@@ -1395,7 +1398,16 @@ function imgThumbs(key){
 function imgRefresh(key){
   const t=document.getElementById('it_'+key); if(t) t.innerHTML=imgThumbs(key);
   const b=document.getElementById('ie_'+key), S=imgState(key);
-  if(b){ if(S.err){ b.style.display='block'; b.textContent=S.err; } else { b.style.display='none'; b.textContent=''; } }
+  if(!b) return;
+  if(S.err){ b.style.display='block'; b.innerHTML=e(S.err)+' <button type="button" class="alt sm" onclick="imgRetry(\''+key+'\')">جرّب تاني</button>'; }
+  else if(S.stat){ b.style.display='block'; b.textContent=S.stat; }
+  else { b.style.display='none'; b.textContent=''; }
+}
+function imgRetry(key){
+  const S=imgState(key);
+  if(!S.pending.length&&!(S.del&&S.del.length)){ S.err=''; imgLoad(key); return; }
+  if(!S.id){ flash('دوس «حفظ» تاني عشان الصور تترفع مع الحفظ',true); return; }
+  S.err=''; imgFlush(key);
 }
 function imgPick(key,input){
   try{ pickBusy(false); }catch(_e){}
@@ -1441,42 +1453,57 @@ function imgDiscard(key){
 }
 async function imgFlush(key){
   const S=imgState(key); if((!S.pending.length&&!(S.del&&S.del.length))||!S.id) return 0;
-  let n=0; S.busy=true; S.err=''; imgRefresh(key);
+  let n=0; S.busy=true; S.err=''; S.stat=''; imgRefresh(key);
+  const total=S.pending.length;
   try{
     while(S.pending.length){
+      S.stat='جارٍ رفع الصورة '+num(total-S.pending.length+1)+' من '+num(total)+'…'; imgRefresh(key);
       const blob=await projectPhotoJpeg(S.pending[0]);
       const path=S.kind+'/'+S.id+'/'+uid()+'.jpg';
       let ok=false, last='', uploaded=false;
       for(let attempt=0; attempt<3&&!ok; attempt++){
         if(!uploaded){
           try{
-            const r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'image/jpeg'},body:blob});
+            let ctl=null, tm=0;
+            try{ if(window.AbortController){ ctl=new AbortController(); tm=setTimeout(function(){ try{ctl.abort();}catch(e){} },90000); } }catch(e){ ctl=null; }
+            let r=null;
+            try{
+              r=await fetch(SB+'/storage/v1/object/aman-media/'+path,{method:'POST',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'image/jpeg'},body:blob,signal:ctl?ctl.signal:undefined});
+            }finally{ if(tm) clearTimeout(tm); }
             if(r.ok) uploaded=true;
-            else { last='السيرفر رفض الصورة ('+r.status+')'; if(r.status===403||r.status===413||r.status===415) break; }
-          }catch(e){ last=e.message; }
+            else{
+              let bt='', m='';
+              try{ bt=await r.text(); }catch(e){}
+              try{ m=(JSON.parse(bt).message||JSON.parse(bt).error||''); }catch(e){}
+              last='التخزين رفض الصورة — كود '+r.status+(m?': '+m:'');
+              if(r.status===403||r.status===413||r.status===415) break;
+            }
+          }catch(e){
+            last=(e&&e.name==='AbortError')?'الرفع عدّى ٩٠ ثانية وما خلصش — النت بطيء، جرّب تاني':('الشبكة قطعت — '+((e&&e.message)||'خطأ في الاتصال'));
+          }
         }
         if(uploaded){
-          /* الملف وصل التخزين — لو التسجيل في السجل فشل مفيش فايدة نرفع تاني، نوقف ونقول السبب */
           try{ await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path}); ok=true; }
-          catch(e){ last=(e&&e.message)?e.message:'التسجيل في سجل الصور فشل'; break; }
+          catch(e){ last='الملف وصل التخزين بس تسجيله في الوحدة فشل — '+((e&&e.message)||'خطأ'); break; }
         }
         if(!ok) await new Promise(function(x){ setTimeout(x,600*(attempt+1)); });
       }
-      if(!ok) throw Error('الصورة ما اترفعتش — '+(last||'حاول تاني'));
-      S.pending.shift(); n++;
+      if(!ok) throw Error(last||'سبب غير معروف');
+      S.pending.shift(); n++; imgRefresh(key);
     }
-  }catch(err){ S.err=err.message; }
-  /* الحذف الحقيقي (السجل + الملف من التخزين) بيحصل هنا مع الحفظ */
+  }catch(err){ S.err='فشل رفع الصورة — '+((err&&err.message)||'سبب غير معروف')+' · الصور اللي اخترتها لسه معاك'; }
   for(const it of (S.del||[]).slice()){
     try{
       await api('aman_crm_media_del',{p_token:tok,p_id:it.id});
       const pth=String(it.url||'').replace(/^.*\/aman-media\//,'');
       if(pth){ try{ await fetch(SB+'/storage/v1/object/aman-media',{method:'DELETE',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[pth]})}); }catch(_e){} }
       S.del=S.del.filter(function(x){return x.id!==it.id;});
-    }catch(err){ S.err='الصورة ما اتحذفتش — '+(err.message||'حاول تاني'); }
+    }catch(err){ S.err='الصورة ما اتحذفتش — '+((err&&err.message)||'حاول تاني'); }
   }
   S.busy=false;
   if(n||(S.del&&S.del.length===0)){ S.loaded=false; await imgLoad(key); }
+  if(!S.err&&n) S.stat='تم رفع '+num(n)+' صورة ✓';
+  if(!S.err&&!n&&total===0&&S.stat==='') S.stat='';
   imgRefresh(key);
   return n;
 }
@@ -2481,7 +2508,25 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
   PHOTO_IDS=[]; SR={uid:null,mode:'att',report:null,date:'',seq:SR.seq+1}; await refresh();
   if(!amRestoreScreen()) view=startView();
   startBadgePoll(); startPresence(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
-async function call(fn,args,okMsg){ try{ const r=await api(fn,Object.assign({p_token:tok},args)); await refresh(); msg=okMsg||(r&&r.msg)||'تم'; msgErr=false; render(); setTimeout(()=>{msg='';render()},3500); return r; }catch(err){ flash(err.message,true); return null; } }
+let AM_SAVING='';
+async function call(fn,args,okMsg){
+  const sig=String(fn)+'|'+JSON.stringify(args||{});
+  if(AM_SAVING&&AM_SAVING===sig) return null;          /* دوس مرتين = طلب واحد */
+  const snap=amSnap(); AM_SAVING=sig;
+  msg='جارٍ التنفيذ…'; msgErr=false; render(); amRestore(snap);
+  try{
+    const r=await api(fn,Object.assign({p_token:tok},args));
+    await refresh();
+    msg=okMsg||(r&&r.msg)||'تم ✓'; msgErr=false; render(); amRestore(snap);
+    setTimeout(()=>{msg='';render()},3500);
+    return r;
+  }catch(err){
+    msg='فشل — '+((err&&err.message)||'سبب غير معروف')+' · بياناتك لسه زي ما هي، جرّب تاني';
+    msgErr=true; render(); amRestore(snap);
+    setTimeout(()=>{ if(msgErr){ msg=''; render(); } },12000);
+    return null;
+  }finally{ AM_SAVING=''; }
+}
 /* ===== إضافة مشروع جديد من داخل أي فورم — بيتضاف في الداتابيز وبيتختار على طول ===== */
 const PROJ_SEL={opr:'opr_newp',ua_project:'ua_newp',acPr:'ac_newp',apr:'ap_newp'};
 function projPick(selId){ const s=document.getElementById(selId), b=document.getElementById(PROJ_SEL[selId]); if(b) b.style.display=(s&&s.value==='__new')?'block':'none'; }
@@ -2775,7 +2820,11 @@ function projectPhotoPage(){
 }
 function uid(){ try{ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); }catch(e){} return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
 async function imgDecode(file){
-  if(window.createImageBitmap){ try{ return await createImageBitmap(file); }catch(e){} }
+  /* فك الترميز بحجم مصغّر — صورة موبايل ١٢ ميجا بيكسل بتاكل ذاكرة كبيرة في الويب فيو */
+  if(window.createImageBitmap){
+    try{ return await Promise.race([createImageBitmap(file,{resizeWidth:1600,resizeQuality:'high'}), new Promise(function(_r,j){ setTimeout(function(){ j(Error('timeout')); },30000); })]); }catch(e){}
+    try{ return await Promise.race([createImageBitmap(file), new Promise(function(_r,j){ setTimeout(function(){ j(Error('timeout')); },30000); })]); }catch(e){}
+  }
   return await new Promise(function(res,rej){
     const u=URL.createObjectURL(file), im=new Image();
     im.onload=function(){ try{URL.revokeObjectURL(u);}catch(e){} res(im); };
