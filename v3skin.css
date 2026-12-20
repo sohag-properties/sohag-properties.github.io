@@ -510,6 +510,4 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
   body:has(#imageGalleryModal:not(.hidden)) #dsBottomNav{display:none!important}
   /* شبكة أمان للمتصفحات اللي مش بتدعم :has — مسافة سفلية بقدر الشريط */
   #imageGalleryModal > div:first-child{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
-  /* صورة المعرض تقصر 40px عشان الأزرار تبان من غير سكرول */
-  #imageGalleryModal #galleryStage{height:min(calc(46vh - 40px),520px)!important}
 }
