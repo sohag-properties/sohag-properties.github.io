@@ -6549,6 +6549,8 @@ setTimeout(function(){ try{ updCheck(); }catch(e){} }, 2500);
 
 /* ===== تحديث التطبيق: يسأل لوحده أول ما يفتح ===== */
 function appVc(){
+  /* نسخة التطبيق من الجسر (AndroidAman.appVersion = "vc|vn") — دي المصدر الحقيقي */
+  try{ var a=appVerInfo(); if(a&&a.vc) return Number(a.vc); }catch(e){}
   try{ var m=String(location.search||'').match(/[?&]vc=(\d+)/); if(m) return Number(m[1]); }catch(e){}
   try{ var m2=String(navigator.userAgent||'').match(/aman\/(\d+)/i); if(m2) return Number(m2[1]); }catch(e){}
   return 0;
@@ -6560,12 +6562,8 @@ async function updCheck(){
   var v=null;
   try{ var r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(r.ok) v=await r.json(); }catch(e){}
   if(!v||!Number(v.versionCode)) return;
-  var installed=appVc(), seen=0;
-  try{ seen=Number(localStorage.getItem('aman_app_vc')||0)||0; }catch(e){}
-  if(!installed){
-    if(seen) installed=seen;
-    else { installed=Number(v.versionCode); try{ localStorage.setItem('aman_app_vc',String(v.versionCode)); }catch(e){} }
-  }
+  /* لو النسخة مش معروفة (APK قديم من غير جسر appVersion) تتحسب قديمة — ما ينفعش نفترض إنه محدّث */
+  var installed=appVc()||0;
   if(Number(v.versionCode)>installed) updShow(v);
 }
 function updShow(v){
