@@ -47,16 +47,8 @@
   }
 
   function loadDual() {
-    try {
-      if (window.__syncDual1095) return;
-      if (!window.__newsUnionEnabled) {
-        try { sessionStorage.setItem('sf1091_union:' + location.pathname, 'denied:' + Date.now()); } catch (e) {}
-      }
-      var d = document.createElement('script');
-      d.src = '/stage-mock1/sync-dualwrite-ds1095.js?v=1';
-      d.async = true;
-      (document.head || document.documentElement).appendChild(d);
-    } catch (e) {}
+    /* 803: اتشال حقن نسخة /stage-mock1 من sync-dualwrite — بيتحمّل من الجذر في index.html */
+    return;
   }
 
   function boot() {
