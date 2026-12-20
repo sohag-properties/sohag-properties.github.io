@@ -138,7 +138,18 @@
     document.body.appendChild(b);
   }
 
+  /* فورم الإضافة في الثيم الغامق: لون النص كان أبيض على خلفية بيضاء → القيمة مكتوبة ومش باينة */
+  function fixInputColors() {
+    if (document.getElementById('accStageCss')) return;
+    var st = document.createElement('style');
+    st.id = 'accStageCss';
+    st.textContent = '#clientSubmitModal input,#clientSubmitModal textarea,#clientSubmitModal select{color:#0f172a!important;caret-color:#0f172a!important}'
+      + '#clientSubmitModal input::placeholder,#clientSubmitModal textarea::placeholder{color:#94a3b8!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function boot() {
+    fixInputColors();
     if (!hookOpen()) {
       var n = 0;
       var t = setInterval(function () { n++; if (hookOpen() || n > 40) clearInterval(t); }, 250);
