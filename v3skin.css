@@ -504,3 +504,7 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
 /* 808: خانات فورم «أضف إعلان» كان نصها أبيض على خلفية بيضا — العميل مش شايف اللي بيكتبه */
 #clientSubmitModal input,#clientSubmitModal textarea,#clientSubmitModal select{color:#0f172a!important;caret-color:#0f172a!important}
 #clientSubmitModal input::placeholder,#clientSubmitModal textarea::placeholder{color:#94a3b8!important}
+/* 807: شيت تفاصيل العقار (نافذة المعرض) — الشريط السفلي (74px) كان بيغطي «واتساب المكتب» و«فيسبوك» و«شارك واتساب». مسافة سفلية بقدر الشريط + safe-area */
+@media (max-width:820px){
+  #imageGalleryModal > div:first-child{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+}
