@@ -47,6 +47,4 @@ html[data-v3] body .hb-bd .hb-pr{flex-wrap:wrap!important;gap:3px!important;row-
 html[data-v3] .hb-ph{background:#1b2a41!important;
   background-image:linear-gradient(100deg,#1b2a41 30%,#26374f 50%,#1b2a41 70%)!important;
   background-size:220% 100%!important;animation:hbShimmer 1.3s linear infinite!important}
-html[data-v3] .hb-ph img{opacity:0;transition:opacity .25s ease}
-html[data-v3] .hb-ph img[data-hbload="1"],html[data-v3] .hb-ph img:not([loading]){opacity:1}
 @keyframes hbShimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
