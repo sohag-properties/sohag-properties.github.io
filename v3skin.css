@@ -506,7 +506,10 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
 #clientSubmitModal input::placeholder,#clientSubmitModal textarea::placeholder{color:#94a3b8!important}
 /* 807: شيت تفاصيل العقار (نافذة المعرض) — الشريط السفلي (74px) كان بيغطي «واتساب المكتب» و«فيسبوك» و«شارك واتساب». مسافة سفلية بقدر الشريط + safe-area */
 @media (max-width:820px){
+  /* الشريط السفلي يختفي والشيت مفتوح — الأنضف: مفيش تغطية ومفيش سكرول مطلوب */
+  body:has(#imageGalleryModal:not(.hidden)) #dsBottomNav{display:none!important}
+  /* شبكة أمان للمتصفحات اللي مش بتدعم :has — مسافة سفلية بقدر الشريط */
   #imageGalleryModal > div:first-child{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
-  /* صورة المعرض تقصر 40px عشان الأزرار التلاتة تبان فوق الشريط من غير سكرول */
+  /* صورة المعرض تقصر 40px عشان الأزرار تبان من غير سكرول */
   #imageGalleryModal #galleryStage{height:min(calc(46vh - 40px),520px)!important}
 }
