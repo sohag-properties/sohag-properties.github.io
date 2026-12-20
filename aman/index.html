@@ -1414,7 +1414,8 @@ function imgPick(key,input){
   const S=imgState(key), files=[].slice.call(input.files||[]);
   try{ input.value=''; }catch(_e){}
   S.err='';
-  const sig=function(f){ return f.name+'|'+f.size+'|'+(f.lastModified||0); };
+  if(!files.length){ S.err='المستكشف رجّع صفر صور — جرّب تختار الصورة تاني'; imgRefresh(key); return; }
+  const sig=function(f){ return f.name+'|'+(f.size||0)+'|'+(f.lastModified||0); };
   const have={}; S.pending.forEach(function(f){ have[sig(f)]=1; });
   for(const f of files){
     if(have[sig(f)]) continue; have[sig(f)]=1;
@@ -5542,7 +5543,8 @@ function body(){
          <div><label>سعر متر الحديقة / الأريا</label><input id="u_gpm2" type="number" inputmode="decimal"></div></div>
        <div class="row"><div><label>مدة التقسيط (سنوات)</label><input id="u_years" type="number" inputmode="numeric"></div>
          <div><label>نظام التقسيط</label><select id="u_sys"><option value="quarter">ربع سنوي</option><option value="semi">نصف سنوي</option></select></div>
-         <div><label>المقدم %</label><input id="u_down" type="number" inputmode="decimal"></div></div>
+         <div><label>المقدم %</label><input id="u_down" type="number" inputmode="decimal"></div>
+         <div><label>تاريخ أول قسط</label><input id="u_first" type="date"></div></div>
        <div class="card" style="background:var(--bg);border:1px solid var(--line);margin:12px 0 0"><b style="color:var(--ink)">الحساب</b>
          <div id="ucalc" style="line-height:1.95;margin-top:6px;color:var(--ink)">اكتب المساحة وسعر المتر عشان الحساب يظهر</div></div>
        <label>صور الوحدة من الجهاز</label>${imgBox('unit_new','unit',null,'بتترفع مع الوحدة لما تحفظ')}
@@ -7025,10 +7027,24 @@ async function saveUnit(){
   const n=id=>Number(val(id))||0;
   const pay=val('u_pay');
   if(!val('u_no')){ flash('اكتب رقم الوحدة',true); return; }
+  /* عدد الأقساط وقيمتها بنفس معادلة الحاسبة اللي على الشاشة (مش معادلة جديدة) */
+  const areaU=n('u_area'), pm2U=n('u_pm2'), gaU=n('u_ga'), gpm2U=n('u_gpm2'), pctU=n('u_down');
+  const totalU=areaU*pm2U+gaU*gpm2U;
+  const yrsU=n('u_years'), sysU=val('u_sys');
+  const cntU=yrsU?(yrsU*(sysU==='semi'?2:4)):0;
+  const remU=totalU-totalU*pctU/100;
+  const instU=cntU>0?Math.round(remU/cntU*100)/100:0;
+  if(pay==='install'){
+    if(!cntU){ flash('اكتب مدة التقسيط بالسنوات',true); return; }
+    if(!instU){ flash('اكتب المساحة وسعر المتر عشان القسط يتحسب',true); return; }
+    if(!val('u_first')){ flash('حدد تاريخ أول قسط',true); return; }
+  }
   const r=await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
     p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
     p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
     p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
+    p_inst_count:pay==='install'?(cntU||null):null,p_inst_amount:pay==='install'?(instU||null):null,
+    p_first_due:pay==='install'?(val('u_first')||null):null,
     p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
   if(r&&r.id){ const k=await imgSaveThen('unit_new',r.id); if(k) flash('اتضافت الوحدة مع '+num(k)+' صورة'); }
 }
