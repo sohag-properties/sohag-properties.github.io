@@ -6570,11 +6570,15 @@ async function updCheck(){
   var installed=appVc()||0;
   if(Number(v.versionCode)>installed) updShow(v);
 }
+function updSnooze(){ try{ localStorage.setItem('aman_upd_snooze',String(Date.now()+3600000)); }catch(e){} amClose(); }
 function updShow(v){
-  /* يظهر في كل فتحة للتطبيق — البوابة دقيقتين بس عشان ما يتكررش مرتين في نفس الفتحة */
+  /* يظهر في كل فتحة — إلا لو المستخدم داس «لاحقًا» فيظهر بعد ساعة */
+  try{ var _s=Number(localStorage.getItem('aman_upd_snooze')||0)||0; if(Date.now()<_s) return; }catch(e){}
   try{ var _k='aman_upd_at', _t=Number(localStorage.getItem(_k)||0)||0; if(Date.now()-_t<120000) return; localStorage.setItem(_k,String(Date.now())); }catch(e){}
-  var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._-]/g,'');
+  var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._?=&-]/g,'');
   var ver=updClean(v.versionName), notes=updClean(v.notes);
+  var cur=Number(appVc())||0;
+  var curTxt=cur?('إصدارك الحالي: '+cur):'إصدارك الحالي: قديم (مش معروف)';
   var tries=0;
   /* نستنى شاشة البداية تختفي — الـsplash فوق أي مودال (z-index أعلى) */
   (function waitSplash(){
@@ -6583,8 +6587,9 @@ function updShow(v){
     setTimeout(function(){
       try{
         amModal('<h3>في تحديث جديد للتطبيق</h3>'
-          +'<p class="muted">نسخة '+ver+' نزلت'+(notes?' — '+notes:'')+'. حدّث عشان كل حاجة تشتغل صح.</p>'
-          +'<div class="row" style="margin-top:12px"><button onclick="updGo(\''+apk+'\')">حدّث دلوقتي</button><button class="alt" onclick="amClose()">بعدين</button></div>');
+          +'<p class="muted">نسخة '+ver+' نزلت'+(notes?' — '+notes:'')+'.</p>'
+          +'<p class="muted">'+e(curTxt)+'</p>'
+          +'<div class="row" style="margin-top:12px"><button onclick="updGo(\''+apk+'\')">نزّل التحديث</button><button class="alt" onclick="updSnooze()">لاحقًا (بعد ساعة)</button></div>');
       }catch(e){}
     },900);
   })();
