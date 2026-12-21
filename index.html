@@ -3235,6 +3235,80 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     window.__propsLoading = !localStorage.getItem('abuelhamd_properties');
     /* v459: شبكة أمان — الأقسام الفاضية ما تفضلش «جاري تحميل العروض» للأبد لو التحميل اتأخر أو فشل */
     setTimeout(function () { if (window.__propsLoading) { window.__propsLoading = false; try { handleSearchFilter(); } catch (_) {} } }, 4000);
+
+    /* 1204: حالة تحميل صريحة — loading / ready / empty / error.
+       العلَم بيتحدد في كل نهاية جلب (نجح / رجع فاضي / فشل)، مش من عدد العروض.
+       مفيش سبينر صامت، ومفيش «مفيش عروض» كذّابة. */
+    (function () {
+      if (window.__propsState1204) return;
+      window.__propsState1204 = 1;
+      if (!window.__propsState) window.__propsState = 'loading';
+
+      function gridEl() { return document.getElementById('propertiesGrid'); }
+      function hasCard() { try { return document.querySelectorAll('article[data-pid]').length > 0; } catch (e) { return false; } }
+      function spinnerHTML() { return '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; }
+      function boxHTML(title, sub, reason) {
+        return '<div class="col-span-full bg-white p-8 rounded-3xl border border-slate-200 text-center space-y-3">'
+          + '<div class="text-sm font-black text-slate-800">' + title + '</div>'
+          + (sub ? '<div class="text-xs font-bold text-slate-500">' + sub + '</div>' : '')
+          + (reason ? '<div class="text-[11px] font-bold text-red-700 break-words" dir="auto">السبب: ' + reason + '</div>' : '')
+          + '<button type="button" onclick="window.__retryProps1204()" class="inline-flex items-center gap-2 bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-black px-4 py-2 rounded-xl cursor-pointer"><i class="fa-solid fa-rotate-right"></i> جرّب تاني</button>'
+          + '</div>';
+      }
+      window.__propsBox1204 = function (kind, reason) {
+        try {
+          if (hasCard()) return;
+          var g = gridEl(); if (!g) return;
+          if (g.getAttribute('data-loadmsg1204') === kind) return;
+          g.setAttribute('data-loadmsg1204', kind);
+          if (kind === 'error') g.innerHTML = boxHTML('تعذّر تحميل العروض', 'البيانات موصلتش من السيرفر.', String(reason || '').slice(0, 140));
+          else g.innerHTML = boxHTML('التحميل بياخد وقت أطول من المعتاد', 'لسه مفيش عروض ظاهرة — غالباً الشبكة بطيئة.');
+        } catch (e) {}
+      };
+      function settle(err) {
+        try {
+          window.__propsReady = 1;
+          window.__propsState = (typeof properties !== 'undefined' && properties && properties.length) ? 'ready' : (err ? 'error' : 'empty');
+          if (err) window.__propsError1204 = String(err);
+          try { handleSearchFilter(); } catch (e) {}
+          if (window.__propsState === 'error') window.__propsBox1204('error', err);
+        } catch (e) {}
+      }
+      window.__propsSettle1204 = settle;
+      window.__retryProps1204 = function () {
+        try {
+          var g = gridEl();
+          if (g) { g.removeAttribute('data-loadmsg1204'); g.innerHTML = spinnerHTML(); }
+          window.__propsState = 'loading';
+          window.__propsLoading = true;
+          var c = document.getElementById('resultsCounter'); if (c) c.textContent = 'بيحمّل…';
+        } catch (e) {}
+        var fn = window.__initCloudSync1204;
+        if (!fn) { try { location.reload(); } catch (e) {} return; }
+        var pr;
+        try { pr = fn(); } catch (e) { settle((e && e.message) || e); return; }
+        if (pr && pr.then) pr.then(function () { settle(null); }, function (e) { settle((e && e.message) || e); });
+        else settle(null);
+      };
+      try {
+        var __orig = window.initCloudSync;
+        if (typeof __orig === 'function' && !window.__initCloudSync1204) {
+          window.__initCloudSync1204 = __orig;
+          window.initCloudSync = function () {
+            window.__propsState = 'loading';
+            var r;
+            try { r = __orig.apply(this, arguments); }
+            catch (e) { settle((e && e.message) || e); throw e; }
+            if (r && r.then) {
+              return r.then(function (v) { settle(null); return v; }, function (e) { settle((e && e.message) || e); throw e; });
+            }
+            settle(null); return r;
+          };
+        }
+      } catch (e) {}
+      setTimeout(function () { if (window.__propsState === 'loading' && !hasCard()) window.__propsBox1204('slow'); }, 12000);
+      setTimeout(function () { if (window.__propsState === 'loading' && !hasCard()) window.__propsBox1204('slow'); }, 20000);
+    })();
     let pendingSubmissions = JSON.parse(localStorage.getItem('abuelhamd_pending') || 'null') || [];
     /* ٧١٨: الزائر ميشوفش DEFAULT_NEWS أبدًا — لو مفيش أخبار متزامنة القسم يعرض «جاري تحميل الأخبار»
        لحد ما المزامنة توصل، وساعتها renderNews() بيرسم الأخبار الحقيقية. */
@@ -4590,8 +4664,9 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
       const counter = document.getElementById('resultsCounter');
       if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = 'بيحمّل…'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
-      if (typeof properties !== 'undefined' && properties && properties.length) window.__propsReady = 1;
-      if (counter) counter.textContent = list.length ? `${list.length} عرض` : (window.__propsReady ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...');
+      /* 1204: العلَم والحالة بيتحددوا بعد الجلب في settle() — هنا بس تأكيد إن فيه عروض */
+      if (typeof properties !== 'undefined' && properties && properties.length) { window.__propsReady = 1; if (!window.__propsState || window.__propsState === 'loading') window.__propsState = 'ready'; }
+      if (counter) counter.textContent = list.length ? `${list.length} عرض` : (window.__propsState === 'error' ? 'تعذّر التحميل' : ((window.__propsState === 'empty' || window.__propsReady) ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...'));
 
       const grid = document.getElementById('propertiesGrid');
       if (!grid) return;
