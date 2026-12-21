@@ -1,12 +1,13 @@
 {
  "stage_build": "1096",
- "live_build": "815",
- "changed_count": 5,
+ "live_build": "818",
+ "changed_count": 6,
  "files": [
+  "bottomnav-ds499.js",
   "build.json",
   "build.txt",
   "index.html",
-  "updategate.js",
-  "v3skin.css"
+  "nav-ds518.js",
+  "updategate.js"
  ]
 }

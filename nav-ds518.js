@@ -35,6 +35,7 @@
     if (document.getElementById('dsBack')) return;
     var b = document.createElement('button');
     b.id = 'dsBack';
+    b.setAttribute('data-test','back-btn');
     b.type = 'button';
     b.innerHTML = '<i class="fa-solid fa-arrow-right"></i><span>رجوع</span>';
     b.onclick = function () { back(); };

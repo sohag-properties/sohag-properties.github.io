@@ -5,7 +5,7 @@
   function go(fn) { try { if (typeof window[fn] === 'function') { window[fn](); return true; } } catch (e) {} return false; }
   function buildNav() {
     if (document.getElementById('dsBottomNav')) return;
-    var nav = el('div', ''); nav.id = 'dsBottomNav';
+    var nav = el('div', ''); nav.id = 'dsBottomNav'; nav.setAttribute('data-test','bottom-nav');
     var items = [
       { ic: 'fa-house', t: 'الرئيسية', f: function () { try { switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
       { ic: 'fa-location-dot', t: 'الخريطة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
