@@ -717,6 +717,8 @@ body.dark .pcard-h .bd b{color:#eef1fb}
 .ithumb{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
 .ithumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ithumb .ix{position:absolute;top:4px;left:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:rgba(11,21,80,.85);color:#fff;font-weight:900;line-height:26px;text-align:center;border:0;cursor:pointer}
+.ithumb .iok{position:absolute;bottom:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;line-height:22px;text-align:center;font-weight:900}
+.ithumb.done{border-color:var(--navy)}
 .ithumb.delmark{border:2px dashed #b3261e}
 .ithumb.delmark img{opacity:.35;filter:grayscale(1)}
 .ithumb .ix.undo{background:#b3261e}
@@ -1149,6 +1151,8 @@ async function api(fn,args){
   if(!r.ok){let m=t;try{const j=JSON.parse(t);m=j.message||j.hint||t}catch(x){}throw new Error(m)}
   return t?JSON.parse(t):null;
 }
+const arNum=function(n){ return String(n==null?'':n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+function imgCount(n){ n=Number(n)||0; if(n===1) return 'صورة واحدة'; if(n===2) return 'صورتين'; if(n>=3&&n<=10) return arNum(n)+' صور'; return arNum(n)+' صورة'; }
 function amSnap(){ const o={}; try{ document.querySelectorAll('input[id],select[id],textarea[id]').forEach(function(el){ if(el.type==='file') return; o[el.id]=(el.type==='checkbox')?!!el.checked:String(el.value); }); }catch(e){} return o; }
 function amRestore(o){ if(!o) return; try{ Object.keys(o).forEach(function(k){ const el=document.getElementById(k); if(!el||el.type==='file') return; if(el.type==='checkbox') el.checked=!!o[k]; else el.value=o[k]; }); }catch(e){} }
 let AM_SNAP=null;
@@ -1353,13 +1357,13 @@ window.__amanPickedImage=function(dataUrl,key,idx,total){
     for(var i=0;i<n;i++) u8[i]=bin.charCodeAt(i);
     var f=new File([u8],'photo-'+Date.now()+'-'+(idx||1)+'.jpg',{type:'image/jpeg'});
     imgPick(key,{files:[f],value:''});
-    if(idx&&total){ var S=imgState(key); S.stat='وصلت صورة '+num(idx)+' من '+num(total)+'…'; imgRefresh(key); }
+    if(idx&&total){ var S=imgState(key); S.stat='وصلت صورة '+arNum(idx)+' من '+arNum(total)+'…'; imgRefresh(key); }
   }catch(e){ pickNote(key,'تعذر قراءة الصورة من المنتقي — '+((e&&e.message)||'')); }
 };
 window.__amanPickedDone=function(key,total){
   key=String(key||''); if(!key) return;
   var S=imgState(key);
-  if(Number(total)>0){ S.err=''; S.stat='تم اختيار '+num(total)+' صورة ✓ — دوس «حفظ» عشان تترفع'; }
+  if(Number(total)>0){ S.err=''; S.stat='تم اختيار '+imgCount(total)+' ✓ — دوس «حفظ» عشان تترفع'; }
   else { S.err='المنتقي رجع بدون صور — جرّب تاني'; }
   imgRefresh(key);
 };
@@ -1441,9 +1445,9 @@ function imgBox(key,kind,id,note){
 }
 function imgThumbs(key){
   const S=imgState(key); let h='';
-  (S.del||[]).forEach(function(m){ h+='<div class="ithumb delmark"><img src="'+e(m.url)+'" alt="هتتحذف" loading="lazy"><button type="button" class="ix undo" onclick="imgUndoDel(\''+key+'\','+m.id+')" title="رجّعها">↺</button></div>'; });
-  S.stored.forEach(function(m){ h+='<div class="ithumb"><img src="'+e(m.url)+'" alt="صورة" loading="lazy"><button type="button" class="ix" onclick="imgDelStored(\''+key+'\','+m.id+')">✕</button></div>'; });
-  S.pending.forEach(function(f,i){ h+='<div class="ithumb"><img src="'+URL.createObjectURL(f)+'" alt="صورة جديدة"><button type="button" class="ix" onclick="imgRmPending(\''+key+'\','+i+')">✕</button></div>'; });
+  (S.del||[]).forEach(function(m){ h+='<div class="ithumb delmark"><img src="'+e(m.url)+'" alt="" loading="lazy"><button type="button" class="ix undo" onclick="imgUndoDel(\''+key+'\','+m.id+')" title="رجّعها">↺</button></div>'; });
+  S.stored.forEach(function(m){ h+='<div class="ithumb'+(m._just?' done':'')+'"><img src="'+e(m.url)+'" alt="" loading="lazy">'+(m._just?'<span class="iok">✓</span>':'')+'<button type="button" class="ix" onclick="imgDelStored(\''+key+'\','+m.id+')">✕</button></div>'; });
+  S.pending.forEach(function(f,i){ h+='<div class="ithumb"><img src="'+URL.createObjectURL(f)+'" alt=""><button type="button" class="ix" onclick="imgRmPending(\''+key+'\','+i+')">✕</button></div>'; });
   if(S.busy) h+='<div class="ithumb t12" style="display:flex;align-items:center;justify-content:center;color:#6b7080">بيرفع…</div>';
   return h;
 }
@@ -1476,14 +1480,19 @@ function imgPick(key,input){
     if(f.size>25*1024*1024){ S.err='الصورة أكبر من ٢٥ ميجا'; continue; }
     if(S.stored.length+S.pending.length>=12){ S.err='الحد الأقصى ١٢ صورة'; break; }
     S.pending.push(f);
-    S.stat='تم اختيار الصورة ✓ — بتترفع مع «حفظ»';
+    S.stat='تم اختيار صورة واحدة ✓ — بتترفع مع «حفظ»';
   }
   imgRefresh(key);
 }
 function imgRmPending(key,i){ const S=imgState(key); S.pending.splice(i,1); S.err=''; imgRefresh(key); }
 async function imgLoad(key){
   const S=imgState(key); if(!S.id){ S.loaded=true; imgRefresh(key); return; }
-  try{ S.stored=await api('aman_crm_media_list',{p_kind:S.kind,p_id:S.id})||[]; S.loaded=true; }
+  try{
+    const list=await api('aman_crm_media_list',{p_kind:S.kind,p_id:S.id})||[];
+    const have={}; list.forEach(function(m){ have[m.url]=1; });
+    (S.stored||[]).forEach(function(m){ if(m._just&&!have[m.url]) list.push(m); });   /* ما نضيّعش اللي لسه اترفع قدامه */
+    S.stored=list; S.loaded=true;
+  }
   catch(err){ S.err=err.message; }
   imgRefresh(key);
 }
@@ -1511,7 +1520,7 @@ async function imgFlush(key){
   const total=S.pending.length;
   try{
     while(S.pending.length){
-      S.stat='جارٍ رفع الصورة '+num(total-S.pending.length+1)+' من '+num(total)+'…'; imgRefresh(key);
+      S.stat='جارٍ رفع الصورة '+arNum(total-S.pending.length+1)+' من '+arNum(total)+'…'; imgRefresh(key);
       const blob=await projectPhotoJpeg(S.pending[0]);
       const path=S.kind+'/'+S.id+'/'+uid()+'.jpg';
       let ok=false, last='', uploaded=false;
@@ -1537,7 +1546,12 @@ async function imgFlush(key){
           }
         }
         if(uploaded){
-          try{ await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path}); ok=true; }
+          try{
+            const res=await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path});
+            ok=true;
+            if(res&&res.url){ S.stored.push({id:res.id,url:res.url,_just:true}); }
+            else { S.stored.push({id:'tmp-'+Date.now(),url:URL.createObjectURL(blob),_just:true}); }
+          }
           catch(e){ last='الملف وصل التخزين بس تسجيله في الوحدة فشل — '+((e&&e.message)||'خطأ'); break; }
         }
         if(!ok) await new Promise(function(x){ setTimeout(x,600*(attempt+1)); });
@@ -1556,7 +1570,7 @@ async function imgFlush(key){
   }
   S.busy=false;
   if(n||(S.del&&S.del.length===0)){ S.loaded=false; await imgLoad(key); }
-  if(!S.err&&n) S.stat='تم رفع '+num(n)+' صورة ✓';
+  if(!S.err&&n) S.stat='تم رفع '+imgCount(n)+' ✓';
   if(!S.err&&!n&&total===0&&S.stat==='') S.stat='';
   imgRefresh(key);
   return n;
@@ -3061,7 +3075,7 @@ async function oppSave(){
     p_project_id:Number(val('opr'))||null,p_location:val('ol'),p_area:Number(val('oa'))||null,p_price:Number(val('op'))||null,
     p_yield_pct:(val('oy')===''?null:Number(val('oy'))),p_note:val('on'),p_img:val('oi'),
     p_featured:($('#of')?$('#of').checked:null),p_sort:($('#os')&&val('os')!==''?Number(val('os')):null)},'تم حفظ الفرصة');
-  if(r&&r.id){ const n=await imgSaveThen('opp_new',r.id); let m='تم حفظ الفرصة'; if(n) m+=' مع '+num(n)+' صورة';
+  if(r&&r.id){ const n=await imgSaveThen('opp_new',r.id); let m='تم حفظ الفرصة'; if(n) m+=' مع '+imgCount(n);
     if(r.announce&&r.announce.ok) m+=' · الإشعار اتبعت لـ '+num(r.announce.devices)+' جهاز'; flash(m); }
   if(r) oppReset();
 }
@@ -7043,7 +7057,7 @@ async function saveUnitEdit(id){
   if((S.pending&&S.pending.length)||(S.del&&S.del.length)){
     S.id=id; const k=await imgFlush('unit_edit');
     if((S.pending&&S.pending.length)||(S.del&&S.del.length)){ flash(S.err||'الصور ما اتحفظتش — حاول تاني',true); imgRefresh('unit_edit'); return; }
-    if(k) flash('اتحفظت الوحدة مع '+num(k)+' صورة');
+    if(k) flash('اتحفظت الوحدة مع '+imgCount(k));
   }
   imgDiscard('unit_edit'); amClose();
 }
@@ -7115,7 +7129,7 @@ async function saveUnit(){
       setTimeout(function(){ msg=''; render(); },15000);
       return;
     }
-    if(k){ msg='تم الحفظ ✓ الوحدة اتسجلت مع '+num(k)+' صورة'; msgErr=false; render(); setTimeout(function(){ msg=''; render(); },7000); }
+    if(k){ msg='تم الحفظ ✓ الوحدة اتسجلت مع '+imgCount(k); msgErr=false; render(); setTimeout(function(){ msg=''; render(); },7000); }
   }
 }
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
