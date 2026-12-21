@@ -1342,7 +1342,7 @@ function pickOpen(id){
     var el=amPickInput(); el.value=''; el.setAttribute('data-pickkey',key); el.click();
   }catch(e){ try{ var old=document.getElementById(id); if(old&&old.click) old.click(); }catch(_e){} }
 }
-window.__amanPickedImage=function(dataUrl,key){
+window.__amanPickedImage=function(dataUrl,key,idx,total){
   try{ window.__pickWait=null; }catch(e){}
   key=String(key||''); if(!key) return;
   try{ pickBusy(false); }catch(e){}
@@ -1351,9 +1351,17 @@ window.__amanPickedImage=function(dataUrl,key){
     var b64=String(dataUrl).split(',')[1]||'';
     var bin=atob(b64), n=bin.length, u8=new Uint8Array(n);
     for(var i=0;i<n;i++) u8[i]=bin.charCodeAt(i);
-    var f=new File([u8],'photo-'+Date.now()+'.jpg',{type:'image/jpeg'});
+    var f=new File([u8],'photo-'+Date.now()+'-'+(idx||1)+'.jpg',{type:'image/jpeg'});
     imgPick(key,{files:[f],value:''});
+    if(idx&&total){ var S=imgState(key); S.stat='وصلت صورة '+num(idx)+' من '+num(total)+'…'; imgRefresh(key); }
   }catch(e){ pickNote(key,'تعذر قراءة الصورة من المنتقي — '+((e&&e.message)||'')); }
+};
+window.__amanPickedDone=function(key,total){
+  key=String(key||''); if(!key) return;
+  var S=imgState(key);
+  if(Number(total)>0){ S.err=''; S.stat='تم اختيار '+num(total)+' صورة ✓ — دوس «حفظ» عشان تترفع'; }
+  else { S.err='المنتقي رجع بدون صور — جرّب تاني'; }
+  imgRefresh(key);
 };
 window.__amanPickDiag=function(o){
   try{ window.__pickWait=null; }catch(e){}
