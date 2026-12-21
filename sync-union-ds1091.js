@@ -52,8 +52,10 @@
     }
     var tokP = (typeof window.cloudGetToken === 'function') ? Promise.resolve(window.cloudGetToken()).catch(function () { return null; }) : Promise.resolve(null);
     tokP.then(function (tok) {
-      var appP = fetch(URL_ + '/rest/v1/app_kv?select=value&key=eq.' + NEWS, {
-        headers: { apikey: KEY, Authorization: 'Bearer ' + (tok || KEY) }, cache: 'no-store'
+      /* 821: الزائر مالوش جلسة، وapp_kv بيرفض anon (RLS) — فالطلب كان بيرجع 401 ويضيّع round trip.
+         بقى مايتطلبش خالص من غير توكن. */
+      var appP = (!tok) ? Promise.resolve({ status: 0, rows: null, skipped: 'no-session' }) : fetch(URL_ + '/rest/v1/app_kv?select=value&key=eq.' + NEWS, {
+        headers: { apikey: KEY, Authorization: 'Bearer ' + tok }, cache: 'no-store'
       }).then(function (r) {
         return r.ok ? r.json().then(function (j) { return { status: r.status, rows: j }; })
                     : r.text().then(function (t) { return { status: r.status, err: String(t).replace(/\s+/g, ' ').slice(0, 140) }; });
