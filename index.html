@@ -3267,13 +3267,37 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       };
       function settle(err) {
         try {
+          var kv = window.__kvLast1204 || null;
+          var failed = err || (kv && kv.ok === 0 ? kv.err : null);
+          var has = (typeof properties !== 'undefined' && properties && properties.length > 0);
+          window.__propsLoading = false;              /* مهم: السبينر ما يفضلش شغال لو الجلب فشل */
           window.__propsReady = 1;
-          window.__propsState = (typeof properties !== 'undefined' && properties && properties.length) ? 'ready' : (err ? 'error' : 'empty');
-          if (err) window.__propsError1204 = String(err);
+          window.__propsState = has ? 'ready' : (failed ? 'error' : 'empty');
+          if (failed) window.__propsError1204 = String(failed);
           try { handleSearchFilter(); } catch (e) {}
-          if (window.__propsState === 'error') window.__propsBox1204('error', err);
+          if (window.__propsState === 'error') window.__propsBox1204('error', failed);
         } catch (e) {}
       }
+      /* 1204ب: initCloudSync بياكل الخطأ جوه — فبنسجّل نتيجة طلب الخصائص بنفسنا عشان نعرف فشل فعلاً ولا لأ */
+      try {
+        var __of = window.fetch;
+        if (__of && !window.__fetchWrap1204) {
+          window.__fetchWrap1204 = 1;
+          window.fetch = function (input, init) {
+            var u = typeof input === 'string' ? input : ((input && input.url) || '');
+            var pr = __of.apply(this, arguments);
+            if (u.indexOf('public_kv') !== -1 || u.indexOf('abuelhamd_properties') !== -1) {
+              try {
+                pr.then(function (r) {
+                  if (r && r.ok) window.__kvLast1204 = { ok: 1 };
+                  else window.__kvLast1204 = { ok: 0, err: 'HTTP ' + (r && r.status) };
+                }, function (e) { window.__kvLast1204 = { ok: 0, err: (e && e.message) || String(e) }; });
+              } catch (e2) {}
+            }
+            return pr;
+          };
+        }
+      } catch (e) {}
       window.__propsSettle1204 = settle;
       window.__retryProps1204 = function () {
         try {
@@ -3296,6 +3320,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
           window.__initCloudSync1204 = __orig;
           window.initCloudSync = function () {
             window.__propsState = 'loading';
+            window.__kvLast1204 = null;
             var r;
             try { r = __orig.apply(this, arguments); }
             catch (e) { settle((e && e.message) || e); throw e; }
