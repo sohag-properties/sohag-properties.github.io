@@ -1277,6 +1277,43 @@ try{ window.addEventListener('pagehide',function(){ amSaveScreen(); });
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') amSaveScreen(); }); }catch(e){}
 function amModal(html){ try{ const o=document.createElement('div'); o.className='amov'; o.id='ammodal'; o.innerHTML='<div class="amcard">'+html+'</div>'; o.addEventListener('click',function(ev){ if(ev.target===o) amClose(); }); document.body.appendChild(o); }catch(e){} }
 function amClose(){ try{ const o=document.getElementById('ammodal'); if(o) o.remove(); }catch(e){} try{ if(IMGB['unit_edit']) imgDiscard('unit_edit'); }catch(e){} }
+/* ===== نموذج جوه مودال بدل prompt() — prompt ممنوع جوه التطبيق (مفيش onJsPrompt) ===== */
+window.__amFormCb=window.__amFormCb||{};
+/* esc بتهرب HTML بس من غير ما تحوّل الأرقام العربية (e() بتحوّلها لاتيني) */
+function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function amForm(opt){
+  opt=opt||{};
+  const fid='amf'+Math.random().toString(36).slice(2,8);
+  const fs=(opt.fields||[]).map(function(f,i){
+    const id=fid+'_'+i, v=(f.value==null?'':String(f.value)), nm=esc(f.name||('f'+i));
+    let inp;
+    if(f.type==='textarea'){ inp='<textarea id="'+id+'" data-nm="'+nm+'" rows="3" placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea>'; }
+    else { inp='<input id="'+id+'" data-nm="'+nm+'" type="'+(f.type||'text')+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"'
+      +(f.type==='number'?' inputmode="decimal"':'')
+      +(f.type==='password'?' autocomplete="current-password"':'')+'>'; }
+    return '<label for="'+id+'" style="display:block;margin-top:12px">'+esc(f.label||'')+'</label>'
+      +(f.note?'<div class="muted" style="margin:2px 0 4px">'+esc(f.note)+'</div>':'')+inp;
+  }).join('');
+  amModal('<b>'+esc(opt.title||'')+'</b>'
+    +(opt.note?'<div class="muted" style="margin-top:6px">'+esc(opt.note)+'</div>':'')
+    +fs
+    +'<div class="row" style="margin-top:16px;gap:8px;flex-wrap:wrap">'
+    +'<button type="button" onclick="amFormOk(\''+fid+'\')">'+esc(opt.ok||'حفظ')+'</button>'
+    +'<button type="button" class="alt" onclick="amClose()">إلغاء</button></div>');
+  window.__amFormCb[fid]=function(vals){
+    try{ amClose(); }catch(err){}
+    try{ delete window.__amFormCb[fid]; }catch(err){}
+    try{ opt.onOk(vals); }catch(err){ flash((err&&err.message)||'حصل خطأ',true); }
+  };
+  setTimeout(function(){ try{ const el=document.getElementById(fid+'_0'); if(el) el.focus(); }catch(err){} },80);
+}
+function amFormOk(fid){
+  const cb=window.__amFormCb&&window.__amFormCb[fid]; if(!cb) return;
+  const vals={}; let i=0;
+  while(true){ const el=document.getElementById(fid+'_'+i); if(!el) break;
+    vals[el.getAttribute('data-nm')||('f'+i)]=el.value; i++; }
+  cb(vals);
+}
 
 
 /* ===== شاشة الموظفين (للمدير): حضور + موقع + عدادات + تغيير دور ===== */
@@ -1308,7 +1345,7 @@ function imgState(key){ if(!IMGB[key]) IMGB[key]={kind:'',id:null,stored:[],pend
 function pickBlock(key,extra,label){
   return '<span class="pickwrap">'
     +'<button type="button" class="imgbtn pickbtn" onclick="pickOpen(\'if_'+key+'\')">'+(label||'📷 اختر صورة من الجهاز')+'</button>'
-    +'<input id="if_'+key+'" type="file" accept="image/*" class="pickfile" data-pickkey="'+key+'" '+(extra||'')+' onchange="imgPick(\''+key+'\',this)">'
+    +'<input id="if_'+key+'" type="file" accept="image/*" class="pickfile" data-pickkey="'+key+'" '+(extra||'')+'>'
     +'</span>';
 }
 /* لو الطبقة الشفافة مش شغالة على جهاز معين، الزرار نفسه بيفتح الإنپوت بالنداء البرمجي */
@@ -1324,9 +1361,14 @@ function amPickInput(){
   return el;
 }
 function pickBusy(on){
-  window.__picking=!!on; window.__pickingUntil=on?(Date.now()+180000):0;
+  window.__picking=!!on; window.__pickingUntil=on?(Date.now()+12000):0;
+  if(window.__pickTimer){ clearTimeout(window.__pickTimer); window.__pickTimer=null; }
+  if(on){ window.__pickTimer=setTimeout(function(){ try{ pickBusy(false); }catch(e){} },12000); }
   if(!on){ var rp=window.__renderPending; window.__renderPending=false; if(rp){ try{ render(); }catch(e){} } }
 }
+/* رجوع الصفحة بعد المنتقي لازم يفكّ القفل فورًا (مافيش تعليق ٣ دقايق لو اختار ورجع من غير صورة) */
+try{ window.addEventListener('focus',function(){ if(window.__picking) setTimeout(function(){ try{ pickBusy(false); }catch(e){} },300); }); }catch(e){}
+try{ window.addEventListener('pageshow',function(){ if(window.__picking) setTimeout(function(){ try{ pickBusy(false); }catch(e){} },300); }); }catch(e){}
 function pickOpen(id){
   var key=String(id||'').replace(/^if_/,'');
   pickBusy(true);
@@ -1415,7 +1457,7 @@ document.addEventListener('change',function(e){
   try{ window.__pickWait=null; }catch(_e){}
   try{ pickBusy(false); }catch(_e){}
   if(k==='projphotos'){
-    try{ var sp=document.getElementById('pickinfo'); if(sp) sp.textContent=(el.files&&el.files.length)?(el.files.length+' صورة مختارة — اضغط «رفع الصور»'):''; }catch(_e){}
+    try{ var sp=document.getElementById('pickinfo'); if(sp) sp.textContent=(el.files&&el.files.length)?(arNum(el.files.length)+' صورة مختارة — اضغط «رفع الصور»'):''; }catch(_e){}
     return;
   }
   try{ imgPick(k,el); }
@@ -1470,7 +1512,12 @@ function imgPick(key,input){
   const S=imgState(key), files=[].slice.call(input.files||[]);
   try{ input.value=''; }catch(_e){}
   S.err='';
-  if(!files.length){ S.err='المستكشف رجّع صفر صور — جرّب تختار الصورة تاني'; imgRefresh(key); return; }
+  if(!files.length){
+    /* نفس الاختيار بيتنادى مرتين (مستمع المستند + onchange) — المرة التانية بتلاقي الإنپوت فاضي، فما نطلعش خطأ أحمر كداب */
+    if(input.__amConsumedAt&&(Date.now()-input.__amConsumedAt)<2000){ input.__amConsumedAt=0; return; }
+    S.err='المستكشف رجّع صفر صور — جرّب تختار الصورة تاني'; imgRefresh(key); return;
+  }
+  input.__amConsumedAt=Date.now();
   const sig=function(f){ return f.name+'|'+(f.size||0)+'|'+(f.lastModified||0); };
   const have={}; S.pending.forEach(function(f){ have[sig(f)]=1; });
   for(const f of files){
@@ -1480,8 +1527,8 @@ function imgPick(key,input){
     if(f.size>25*1024*1024){ S.err='الصورة أكبر من ٢٥ ميجا'; continue; }
     if(S.stored.length+S.pending.length>=12){ S.err='الحد الأقصى ١٢ صورة'; break; }
     S.pending.push(f);
-    S.stat='تم اختيار صورة واحدة ✓ — بتترفع مع «حفظ»';
   }
+  if(files.length) S.stat='تم اختيار '+imgCount(S.pending.length)+' ✓ — بتترفع مع «حفظ»';
   imgRefresh(key);
 }
 function imgRmPending(key,i){ const S=imgState(key); S.pending.splice(i,1); S.err=''; imgRefresh(key); }
@@ -2880,7 +2927,7 @@ function projectPhotoPage(){
   if(!p) return '<div class="card">المشروع مش متاح</div>';
   return `<div class="card"><button class="alt sm" onclick="__amanBackTo('projects')">رجوع للمشاريع</button><h3>${e(p.name)}</h3>
     <p class="muted">اختار من صور الموبايل. الصور اللي بترفعها بتظهر في صفحة المشروع للزوار. ما ترفعش صور عقود أو بيانات عملاء.</p>
-    <span class="pickwrap"><button type="button" class="imgbtn pickbtn" onclick="pickOpen('project-images')">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" data-pickkey="projphotos" ${PHOTO_BUSY?'disabled':''} onchange="var s=document.getElementById('pickinfo');if(s)s.textContent=(this.files&&this.files.length)?(this.files.length+' صورة مختارة — اضغط «رفع الصور»'):''"></span>
+    <span class="pickwrap"><button type="button" class="imgbtn pickbtn" onclick="pickOpen('project-images')">📷 اختيار الصور</button><input id="project-images" type="file" accept="image/*" multiple class="pickfile" data-pickkey="projphotos" ${PHOTO_BUSY?'disabled':''}></span>
     <div class="muted" id="pickinfo" style="margin:6px 0 0"></div>
     <button onclick="projectPhotoUpload()" ${PHOTO_BUSY||PHOTO_LIST.length>=12?'disabled':''}>${PHOTO_BUSY?'بيرفع الصور…':'رفع الصور'}</button>
     <div class="muted" style="margin-top:8px">${PHOTO_LIST.length} من 12 صورة · أقصى حجم بعد التصغير 3 ميجابايت للصورة</div>
@@ -3922,7 +3969,15 @@ function remAdd(cid,kind){
   if(kind==='2h') t=new Date(now+2*3600*1000);
   else if(kind==='tomorrow'){ t=new Date(now+24*3600*1000); t.setHours(10,0,0,0); }
   else if(kind==='3d'){ t=new Date(now+3*24*3600*1000); t.setHours(10,0,0,0); }
-  else { const v=window.prompt('وقت التذكير (مثال 2026-12-13 10:00)'); if(!v) return; t=new Date(String(v).replace(' ','T')); }
+  else {
+    amForm({title:'وقت التذكير',note:'اكتب التاريخ والوقت، مثال: 2026-12-13 10:00',
+      fields:[{name:'t',label:'وقت التذكير',ph:'2026-12-13 10:00'}],ok:'ضبط التذكير',
+      onOk:function(v){ const sv=String(v.t||'').trim(); if(!sv) return;
+        const tt=new Date(sv.replace(' ','T'));
+        if(!tt||isNaN(tt.getTime())){ flash('وقت التذكير مش صحيح',true); return; }
+        call('aman_crm_reminder_add',{p_client_id:cid,p_due_at:tt.toISOString(),p_note:null},'تم ضبط التذكير'); }});
+    return;
+  }
   if(!t||isNaN(t.getTime())){ flash('وقت التذكير مش صحيح',true); return; }
   call('aman_crm_reminder_add',{p_client_id:cid,p_due_at:t.toISOString(),p_note:null},'تم ضبط التذكير');
 }
@@ -6819,8 +6874,14 @@ function notify(id){ const b=val('br'+id); if(!b){ flash('اختر بروكر ا
 function seen(id){ call('aman_crm_note_seen',{p_id:id}); }
 function saveDeal(){ call('aman_crm_deal_save',{p_id:null,p_project_id:Number(val('dp'))||null,p_client_id:Number(val('dc'))||null,p_unit:val('du'),p_price:Number(val('dpr'))||0,p_paid:Number(val('dpa'))||0,p_broker_id:Number(val('db'))||null,p_status:'open'},'تم حفظ البيع'); }
 function editDeal(id){ const d=(D.deals||[]).find(x=>x.id===id); if(!d)return;
-  const np=prompt('السعر',d.price); if(np===null)return; const npd=prompt('المدفوع',d.paid); if(npd===null)return;
-  call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(np),p_paid:Number(npd),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }
+  amForm({title:'تعديل البيع',fields:[
+      {name:'price',label:'السعر',type:'number',value:d.price},
+      {name:'paid',label:'المدفوع',type:'number',value:d.paid}],ok:'حفظ التعديل',
+    onOk:function(v){
+      const np=String(v.price==null?'':v.price).trim(), npd=String(v.paid==null?'':v.paid).trim();
+      if(np===''||npd===''){ flash('اكتب السعر والمدفوع',true); return; }
+      call('aman_crm_deal_save',{p_id:id,p_project_id:d.project_id,p_client_id:d.client_id,p_unit:d.unit,p_price:Number(ar2en(np)),p_paid:Number(ar2en(npd)),p_broker_id:d.broker_id,p_status:d.status},'تم تحديث البيع'); }});
+}
 function openProject(id){ PID=id; SALE=null; pushView('units'); msg=''; render(); }
 function openSale(id){ SALE={id:id}; render(); }
 /* ===== مؤشر حالة النشر ===== */
@@ -7152,8 +7213,13 @@ async function loadReport(){ const q=++REPORT_SEQ, token=tok; let r;
  if(q===REPORT_SEQ&&token===tok){RPT=r;if(view==='daily')render();} }
 async function copyCompanyReport(){ const pre=document.getElementById('company-report-copy'); if(!pre)return;
  try{ await navigator.clipboard.writeText(pre.textContent); flash('اتنسخ'); }catch(e){flash('ما قدرناش ننسخ التقرير على الجهاز ده',true);} }
-function pw(){ const o=prompt('كلمة المرور الحالية (بتاعتك)'); if(o===null)return; const n=prompt('كلمة المرور الجديدة (٦ حروف على الأقل)'); if(!n)return;
-  call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }
+function pw(){
+  amForm({title:'تغيير كلمة المرور',fields:[
+      {name:'o',label:'كلمة المرور الحالية (بتاعتك)',type:'password'},
+      {name:'n',label:'كلمة المرور الجديدة (٦ حروف على الأقل)',type:'password'}],ok:'تغيير كلمة المرور',
+    onOk:function(v){ const o=String(v.o||''), n=String(v.n||''); if(!n) return;
+      call('aman_crm_set_password',{p_old:o,p_new:n},'تم تغيير كلمة المرور'); }});
+}
 
 /* حارس الأرقام: أي رقم عربي-هندي في شاشات المحاسبة بيتحول لغربي (0-9) */
 function accFixDigits(root){ try{ if(!root) return;
@@ -7348,10 +7414,11 @@ function accSavePayable(){
 }
 function accPayPayable(id){
   const p=accPayList().find(x=>x.id===id); if(!p) return;
-  const v=prompt('مبلغ السداد (المتبقي '+num(p.remaining)+' ج.م)');
-  if(v===null) return; const amt=Number(ar2en(v)||0);
-  if(!(amt>0)){ flash('مبلغ غير صحيح',true); return; }
-  accCall('aman_acc_payable_pay',{p_id:id,p_amount:amt,p_paid_at:null,p_note:'سداد من شاشة المحاسب'},'تم تسجيل السداد');
+  amForm({title:'سداد التزام',note:'المتبقي '+num(p.remaining)+' ج.م',
+      fields:[{name:'amt',label:'مبلغ السداد',type:'number',ph:'0'}],ok:'تسجيل السداد',
+    onOk:function(v){ const amt=Number(ar2en(String(v.amt==null?'':v.amt).trim())||0);
+      if(!(amt>0)){ flash('مبلغ غير صحيح',true); return; }
+      accCall('aman_acc_payable_pay',{p_id:id,p_amount:amt,p_paid_at:null,p_note:'سداد من شاشة المحاسب'},'تم تسجيل السداد'); }});
 }
 /* ---------- المرتبات ---------- */
 function accPayroll(){
@@ -7387,11 +7454,13 @@ function accBuildPayroll(){ accCall('aman_acc_payroll_build',{p_period:(ACC&&ACC
 function accPayrollSet(id,st){ accCall('aman_acc_payroll_set',{p_id:id,p_status:st},st==='approved'?'تم الاعتماد':'تم تسجيل الصرف'); }
 function accPayrollAdjust(id){
   const y=accPayrollRows().find(x=>x.id===id); if(!y) return;
-  const v=prompt('قيمة التعديل بالجنيه (سالب للخصم، موجب للإضافة)');
-  if(v===null) return; const amt=Number(ar2en(v)||0);
-  const r=prompt('سبب التعديل (بيتسجل في سجل التدقيق)');
-  if(!r){ flash('لازم سبب للتعديل',true); return; }
-  accCall('aman_acc_payroll_adjust',{p_id:id,p_adjustment:amt,p_note:r},'تم تعديل المسير');
+  amForm({title:'تعديل المسير',fields:[
+      {name:'amt',label:'قيمة التعديل بالجنيه',type:'number',ph:'0',note:'سالب للخصم، موجب للإضافة'},
+      {name:'rsn',label:'سبب التعديل (بيتسجل في سجل التدقيق)'}],ok:'حفظ التعديل',
+    onOk:function(v){ const amt=Number(ar2en(String(v.amt==null?'':v.amt).trim())||0);
+      const r=String(v.rsn||'').trim();
+      if(!r){ flash('لازم سبب للتعديل',true); return; }
+      accCall('aman_acc_payroll_adjust',{p_id:id,p_adjustment:amt,p_note:r},'تم تعديل المسير'); }});
 }
 /* ---------- سجل التدقيق ---------- */
 function accAudit(){
@@ -7432,8 +7501,10 @@ function accSaveDeduction(){
 }
 /* ---------- أفعال الأقساط ---------- */
 function accReceive(id){
-  const n=prompt('ملاحظة استلام (اختياري) — مثال: تحويل بنكي / كاش');
-  accCall('aman_acc_installment_receive',{p_id:id,p_note:n||''},'تم تسجيل الاستلام — بانتظار تأكيد المدير');
+  amForm({title:'تسجيل استلام قسط',note:'الملاحظة اختيارية — مثال: تحويل بنكي / كاش',
+      fields:[{name:'n',label:'ملاحظة استلام',ph:'تحويل بنكي / كاش'}],ok:'تسجيل الاستلام',
+    onOk:function(v){ const n=String(v.n==null?'':v.n).trim();
+      accCall('aman_acc_installment_receive',{p_id:id,p_note:n},'تم تسجيل الاستلام — بانتظار تأكيد المدير'); }});
 }
 function accConfirm(id){ accCall('aman_acc_installment_confirm',{p_id:id},'تم تأكيد القسط'); }
 
