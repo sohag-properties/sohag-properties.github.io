@@ -508,6 +508,8 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
 @media (max-width:820px){
   /* الشريط السفلي يختفي والشيت مفتوح — الأنضف: مفيش تغطية ومفيش سكرول مطلوب */
   body:has(#imageGalleryModal:not(.hidden)) #dsBottomNav{display:none!important}
+  /* وأزرار الثيم/التحديث العائمة كانت بتغطي طرف «شارك واتساب» */
+  body:has(#imageGalleryModal:not(.hidden)) #v3fabs{display:none!important}
   /* شبكة أمان للمتصفحات اللي مش بتدعم :has — مسافة سفلية بقدر الشريط */
   #imageGalleryModal > div:first-child{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important}
 }
