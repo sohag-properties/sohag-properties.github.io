@@ -1328,7 +1328,16 @@ function pickOpen(id){
   pickBusy(true);
   try{ window.__pickWait={id:id,at:Date.now(),key:key}; }catch(e){}
   /* جسر أصلي: منتقي صور من النظام — مش بيمر على مستكشف الويب فيو خالص */
-  try{ if(window.AmanNative&&window.AmanNative.pickImage){ window.AmanNative.pickImage(key); return; } }catch(e){}
+  try{
+    if(window.AmanNative&&window.AmanNative.pickImage){
+      window.__pickPath='bridge';
+      pickNote(key,'المنتقي: جسر التطبيق (منتقي النظام)');
+      window.AmanNative.pickImage(key);
+      return;
+    }
+  }catch(e){ window.__pickPath='bridge_err:'+((e&&e.message)||''); }
+  window.__pickPath='webview';
+  pickNote(key,'المنتقي: مستكشف الويب فيو (الجسر مش موجود في النسخة دي)');
   try{
     var el=amPickInput(); el.value=''; el.setAttribute('data-pickkey',key); el.click();
   }catch(e){ try{ var old=document.getElementById(id); if(old&&old.click) old.click(); }catch(_e){} }
