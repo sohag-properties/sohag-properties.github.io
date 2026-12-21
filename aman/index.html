@@ -1327,10 +1327,34 @@ function pickOpen(id){
   var key=String(id||'').replace(/^if_/,'');
   pickBusy(true);
   try{ window.__pickWait={id:id,at:Date.now(),key:key}; }catch(e){}
+  /* جسر أصلي: منتقي صور من النظام — مش بيمر على مستكشف الويب فيو خالص */
+  try{ if(window.AmanNative&&window.AmanNative.pickImage){ window.AmanNative.pickImage(key); return; } }catch(e){}
   try{
     var el=amPickInput(); el.value=''; el.setAttribute('data-pickkey',key); el.click();
   }catch(e){ try{ var old=document.getElementById(id); if(old&&old.click) old.click(); }catch(_e){} }
 }
+window.__amanPickedImage=function(dataUrl,key){
+  try{ window.__pickWait=null; }catch(e){}
+  key=String(key||''); if(!key) return;
+  try{ pickBusy(false); }catch(e){}
+  if(!dataUrl){ pickNote(key,'مفيش صورة اتاختارت — جرّب تختار تاني'); return; }
+  try{
+    var b64=String(dataUrl).split(',')[1]||'';
+    var bin=atob(b64), n=bin.length, u8=new Uint8Array(n);
+    for(var i=0;i<n;i++) u8[i]=bin.charCodeAt(i);
+    var f=new File([u8],'photo-'+Date.now()+'.jpg',{type:'image/jpeg'});
+    imgPick(key,{files:[f],value:''});
+  }catch(e){ pickNote(key,'تعذر قراءة الصورة من المنتقي — '+((e&&e.message)||'')); }
+};
+window.__amanPickDiag=function(o){
+  try{ window.__pickWait=null; }catch(e){}
+  o=o||{};
+  var k=String(o.key||'');
+  if(o.note){ try{ pickNote(k,'المنتقي: '+o.note); }catch(e){} return; }
+  if(o.dataNull||!o.uri){
+    try{ pickNote(k,'المنتقي رجع بدون صورة — كود '+o.resultCode+' · بيانات '+(o.dataNull?'فاضية':'موجودة')+' · رابط '+(o.uri?'موجود':'مفقود')+' · عناصر '+o.clip); }catch(e){}
+  }
+};
 function amPicked(el){
   var key=''; try{ key=el.getAttribute('data-pickkey')||''; }catch(e){}
   try{ window.__pickWait=null; }catch(e){}
@@ -1351,6 +1375,17 @@ function pickNote(key,txt){
 }
 document.addEventListener('pointerdown',function(e){
   try{ var t=e&&e.target; if(t&&t.tagName==='INPUT'&&t.type==='file'){ pickBusy(true); window.__pickWait={id:t.id||'',at:Date.now()}; } }catch(_e){}
+},true);
+/* الإنپوت الشفاف هو اللي بياخد اللمسة — بنمنع منتقي الويب فيو ونروح للمنتقي الأصلي */
+document.addEventListener('click',function(e){
+  try{
+    var t=e&&e.target;
+    if(!t||t.tagName!=='INPUT'||t.type!=='file') return;
+    if(!(window.AmanNative&&window.AmanNative.pickImage)) return;
+    e.preventDefault(); e.stopPropagation();
+    var k=t.getAttribute('data-pickkey')||String(t.id||'').replace(/^if_/,'');
+    if(k) pickOpen('if_'+k);
+  }catch(_e){}
 },true);
 document.addEventListener('change',function(e){
   var el=e&&e.target; if(!el||el.type!=='file') return;
