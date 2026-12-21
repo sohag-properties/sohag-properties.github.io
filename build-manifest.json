@@ -1,11 +1,8 @@
 {
  "stage_build": "1096",
  "live_build": "818",
- "changed_count": 4,
+ "changed_count": 1,
  "files": [
-  "data/prices-by-id.json",
-  "data/props-lite.json",
-  "stage-egress/egress-stage.js",
-  "stage-egress/index.html"
+  "data/prices-by-id.json"
  ]
 }
