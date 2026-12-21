@@ -509,5 +509,5 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
   /* الشريط السفلي يختفي والشيت مفتوح — الأنضف: مفيش تغطية ومفيش سكرول مطلوب */
   body:has(#imageGalleryModal:not(.hidden)) #dsBottomNav{display:none!important}
   /* شبكة أمان للمتصفحات اللي مش بتدعم :has — مسافة سفلية بقدر الشريط */
-  #imageGalleryModal > div:first-child{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  #imageGalleryModal > div:first-child{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important}
 }
