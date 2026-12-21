@@ -74,6 +74,18 @@
       }).catch(function () { return of.apply(self, args); });
     }
 
-    return of.apply(self, args);
+    /* (٣) أي طلب تاني على public_kv: لو نفس الـURL شغال، نشارك نفس الطلب بدل ما نكرره */
+    return dedupe(url, init, self, args);
   };
+
+  var pending = {};
+  function dedupe(url, init, self, args) {
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (method !== 'GET') return of.apply(self, args);
+    if (pending[url]) return pending[url].then(function (r) { return r.clone(); });
+    var p = of.apply(self, args);
+    pending[url] = p;
+    setTimeout(function () { delete pending[url]; }, 1500);
+    return p.then(function (r) { return r.clone(); });
+  }
 })();
