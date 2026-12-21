@@ -1,13 +1,11 @@
 {
  "stage_build": "1096",
  "live_build": "818",
- "changed_count": 6,
+ "changed_count": 4,
  "files": [
-  "bottomnav-ds499.js",
-  "build.json",
-  "build.txt",
-  "index.html",
-  "nav-ds518.js",
-  "updategate.js"
+  "data/prices-by-id.json",
+  "data/props-lite.json",
+  "stage-egress/egress-stage.js",
+  "stage-egress/index.html"
  ]
 }
