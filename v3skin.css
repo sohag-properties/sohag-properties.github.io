@@ -510,9 +510,9 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
   body:has(#imageGalleryModal:not(.hidden)) #dsBottomNav{display:none!important}
   /* وأزرار الثيم/التحديث العائمة كانت بتغطي طرف «شارك واتساب» */
   body:has(#imageGalleryModal:not(.hidden)) #v3fabs{display:none!important}
-  /* وزرار المحادثة العائم كان بيلمس «فيسبوك» */
-  body:has(#imageGalleryModal:not(.hidden)) #sc-fab,
-  body:has(#imageGalleryModal:not(.hidden)) #sc-tease{display:none!important}
+  /* زرار المحادثة العائم بيفرض display:flex!important inline فمش ممكن يتشال بـCSS —
+     بنرفع الشيت فوقه (z-index) فبيبقى ورا الخلفية الغامقة ومش بيغطي ولا بيمسك لمس */
+  #imageGalleryModal{z-index:10000!important}
   /* شبكة أمان للمتصفحات اللي مش بتدعم :has — مسافة سفلية بقدر الشريط */
   #imageGalleryModal > div:first-child{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important}
 }
