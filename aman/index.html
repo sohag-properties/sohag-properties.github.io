@@ -1459,6 +1459,7 @@ function imgPick(key,input){
     if(f.size>25*1024*1024){ S.err='الصورة أكبر من ٢٥ ميجا'; continue; }
     if(S.stored.length+S.pending.length>=12){ S.err='الحد الأقصى ١٢ صورة'; break; }
     S.pending.push(f);
+    S.stat='تم اختيار الصورة ✓ — بتترفع مع «حفظ»';
   }
   imgRefresh(key);
 }
@@ -2545,11 +2546,11 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
   if(!amRestoreScreen()) view=startView();
   startBadgePoll(); startPresence(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 let AM_SAVING='';
-async function call(fn,args,okMsg){
+async function call(fn,args,okMsg,busyMsg){
   const sig=String(fn)+'|'+JSON.stringify(args||{});
   if(AM_SAVING&&AM_SAVING===sig) return null;          /* دوس مرتين = طلب واحد */
   const snap=amSnap(); AM_SAVING=sig;
-  msg='جارٍ التنفيذ…'; msgErr=false; render(); amRestore(snap);
+  msg=(busyMsg||'جارٍ التنفيذ…'); msgErr=false; render(); amRestore(snap);
   try{
     const r=await api(fn,Object.assign({p_token:tok},args));
     await refresh();
@@ -6639,7 +6640,7 @@ function appVc(){
   try{ var a=appVerInfo(); if(a&&a.vc) return Number(a.vc); }catch(e){}
   try{ var m=String(location.search||'').match(/[?&]vc=(\d+)/); if(m) return Number(m[1]); }catch(e){}
   try{ var m2=String(navigator.userAgent||'').match(/aman\/(\d+)/i); if(m2) return Number(m2[1]); }catch(e){}
-  return 0;
+  return null;   /* مش عارف نسخته — ما نعتبرهوش صفر */
 }
 function updClean(t){ return String(t==null?'':t).replace(/[<>]/g,'').slice(0,200); }
 async function updCheck(){
@@ -6652,9 +6653,11 @@ async function updCheck(){
     if(_i<3) await new Promise(function(res){ setTimeout(res, _i===0?3000:(_i===1?8000:20000)); });
   }
   if(!v||!Number(v.versionCode)) return;
-  /* لو النسخة مش معروفة (APK قديم من غير جسر appVersion) تتحسب قديمة — ما ينفعش نفترض إنه محدّث */
-  var installed=appVc()||0;
-  if(Number(v.versionCode)>installed) updShow(v);
+  /* النسخة لو مش معروفة: مانعرضش مودال خالص — ما نفتكروش قديم ونزنّ عليه */
+  var installed=appVc();
+  try{ window.__updDbg={installed:(installed===null?'unknown':installed), live:Number(v.versionCode), at:Date.now()}; }catch(e){}
+  if(installed===null||installed===undefined||!Number(installed)) return;
+  if(Number(v.versionCode)>Number(installed)) updShow(v);
 }
 function updSnooze(){ try{ localStorage.setItem('aman_upd_snooze',String(Date.now()+3600000)); }catch(e){} amClose(); }
 function updShow(v){
@@ -6664,7 +6667,8 @@ function updShow(v){
   var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._?=&-]/g,'');
   var ver=updClean(v.versionName), notes=updClean(v.notes);
   var cur=Number(appVc())||0;
-  var curTxt=cur?('إصدارك الحالي: '+cur):'إصدارك الحالي: قديم (مش معروف)';
+  var curTxt=cur?('إصدارك الحالي: '+num(cur)):'إصدارك الحالي: مش معروف للتطبيق';
+  var dbgTxt='تشخيص: التطبيق شايف نفسه '+(cur?('vc '+num(cur)):'مش عارف')+' · اللايف vc '+num(Number(v.versionCode)||0);
   var tries=0;
   /* نستنى شاشة البداية تختفي — الـsplash فوق أي مودال (z-index أعلى) */
   (function waitSplash(){
@@ -6675,6 +6679,7 @@ function updShow(v){
         amModal('<h3>في تحديث جديد للتطبيق</h3>'
           +'<p class="muted">نسخة '+ver+' نزلت'+(notes?' — '+notes:'')+'.</p>'
           +'<p class="muted">'+e(curTxt)+'</p>'
+          +'<p class="muted" style="font-size:12px">'+e(dbgTxt)+'</p>'
           +'<div class="row" style="margin-top:12px"><button onclick="updGo(\''+apk+'\')">نزّل التحديث</button><button class="alt" onclick="updSnooze()">لاحقًا (بعد ساعة)</button></div>');
       }catch(e){}
     },900);
@@ -7074,14 +7079,27 @@ async function saveUnit(){
     if(!instU){ flash('اكتب المساحة وسعر المتر عشان القسط يتحسب',true); return; }
     if(!val('u_first')){ flash('حدد تاريخ أول قسط',true); return; }
   }
+  const _snap=amSnap();
   const r=await call('aman_crm_unit_save',{p_id:null,p_project_id:PID,p_no:val('u_no'),p_kind:'primary',p_type:val('u_type')||null,
     p_area:n('u_area')||null,p_price:null,p_status:'available',p_note:null,p_img:null,
     p_pay_type:pay,p_price_m2:n('u_pm2')||null,p_floor:val('u_floor')||null,p_plot_no:val('u_plot')||null,p_jawar_no:val('u_jawar')||null,
     p_years:pay==='install'?(n('u_years')||null):null,p_inst_system:pay==='install'?val('u_sys'):null,
     p_inst_count:pay==='install'?(cntU||null):null,p_inst_amount:pay==='install'?(instU||null):null,
     p_first_due:pay==='install'?(val('u_first')||null):null,
-    p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'تم إضافة الوحدة');
-  if(r&&r.id){ const k=await imgSaveThen('unit_new',r.id); if(k) flash('اتضافت الوحدة مع '+num(k)+' صورة'); }
+    p_garden_area:n('u_ga')||null,p_garden_price_m2:n('u_gpm2')||null,p_down_pct:pay==='install'?(n('u_down')||0):null},'اتحفظت الوحدة ✓','جارٍ حفظ الوحدة…');
+  if(!r||!r.id) return;
+  const S=imgState('unit_new');
+  if(S.pending&&S.pending.length){
+    msg='جارٍ رفع الصور…'; msgErr=false; render(); amRestore(_snap);
+    const k=await imgSaveThen('unit_new',r.id);
+    if(S.pending&&S.pending.length){
+      msg='الوحدة اتحفظت بس الصور ما اترفعتش — '+(S.err||'حاول تاني')+' · صورك لسه معاك، دوس «حفظ الوحدة» تاني';
+      msgErr=true; render(); amRestore(_snap);
+      setTimeout(function(){ msg=''; render(); },15000);
+      return;
+    }
+    if(k){ msg='تم الحفظ ✓ الوحدة اتسجلت مع '+num(k)+' صورة'; msgErr=false; render(); setTimeout(function(){ msg=''; render(); },7000); }
+  }
 }
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
    p_kind:'resell',p_type:val('rt'),p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')},'تمت إضافة وحدة الريسيل'); }
