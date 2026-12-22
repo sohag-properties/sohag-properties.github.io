@@ -1,11 +1,10 @@
 {
  "stage_build": "1096",
- "live_build": "830",
- "changed_count": 5,
+ "live_build": "831",
+ "changed_count": 4,
  "files": [
   "build.json",
   "build.txt",
-  "img/t640/",
   "index.html",
   "updategate.js"
  ]
