@@ -3,7 +3,7 @@
  "live_build": "833",
  "changed_count": 3,
  "files": [
-  "data/sql/",
+  "data/sql/03_app_stats.sql",
   "mgrfull.js",
   "mgrpreview/index.html"
  ]

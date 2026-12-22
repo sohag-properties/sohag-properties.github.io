@@ -8775,14 +8775,6 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   <script src="bundle10-ds1204.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
   <script src="bundle11-ds1204.js?v=1"></script>
-<script src="../mgrfull.js?v=7"></script>
-<script>/* 1211 (ستيدج): عدّاد الزوار — fire-and-forget، مش بيستنى رد ومش بيرمي خطأ */
-(function(){try{
-  var U='https://ddjdejmzuucdbsprigbz.supabase.co',K='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE',LSK='sohag_dev_id';
-  var d=null; try{ d=localStorage.getItem(LSK); }catch(e){}
-  var first=!d; if(!d){ d='d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8); try{ localStorage.setItem(LSK,d); }catch(e){} }
-  var send=function(kind){ try{ fetch(U+'/rest/v1/rpc/app_touch',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_dev:d,p_kind:kind}),keepalive:true}).catch(function(){}); }catch(e){} };
-  send('open'); if(first) send('first_open');
-}catch(e){}})();
-</script>
+<script src="../mgrfull.js?v=8"></script>
+
 </body></html>

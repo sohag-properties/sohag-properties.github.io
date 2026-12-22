@@ -123,8 +123,8 @@
     var vis = 0, inst = 0, today = 0, opens = 0, statNote = '';
     if (STATS && STATS.ready && STATS.data) {
       vis = STATS.data.visitors || 0; inst = STATS.data.installs || 0;
-      today = STATS.data.today || 0; opens = STATS.data.opens || 0;
-      statNote = 'العدد تقديري: مسح بيانات المتصفح بيتحسب زائر جديد.';
+      today = STATS.data.visitors_today || 0; opens = STATS.data.page_opens || 0;
+      statNote = 'من عدّاد التطبيق على السيرفر. العدد تقديري: مسح بيانات المتصفح بيتحسب زائر جديد.';
     } else if (STATS && STATS.ready) {
       statNote = 'لسه مفيش بيانات: جدول العدّ (app_events) مش متفعّل على السيرفر بعد. الرقم ٠ لحد ما يتفعّل.';
     } else {
