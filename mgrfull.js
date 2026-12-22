@@ -98,14 +98,38 @@
     { k: 'news', label: 'قسم أخبار الجهاز', icon: 'fa-newspaper' }
   ];
 
+  var SUPA_URL = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var SUPA_KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var STATS = null;
+  function loadStats() {
+    if (STATS) return;
+    STATS = { ready: false };
+    try {
+      fetch(SUPA_URL + '/rest/v1/rpc/app_stats', { method: 'POST', headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          STATS = { ready: true, data: (j && typeof j === 'object') ? j : null };
+          try { if (cur === 'home') { var b = $('mgrFullInner'); if (b) b.innerHTML = VIEWS.home(); } } catch (e) {}
+        })
+        .catch(function () { STATS = { ready: true, data: null }; });
+    } catch (e) { STATS = { ready: true, data: null }; }
+  }
   VIEWS.home = function () {
+    loadStats();
     var props = arr(P()), news = arr(NW()), malls = arr(ML()), adm = arr(AD());
     var pend = 0;
     try { pend = arr(JSON.parse(localStorage.getItem('abuelhamd_pending') || '[]')).length; } catch (e) {}
     var secs = 0; try { secLoad(); secs = SEC.items.length; } catch (e) {}
-    var vis = '-', inst = '-';
-    try { if ($('statVisitors')) vis = $('statVisitors').textContent || '0'; } catch (e) {}
-    try { if ($('statInstalls')) inst = $('statInstalls').textContent || '0'; } catch (e) {}
+    var vis = 0, inst = 0, today = 0, opens = 0, statNote = '';
+    if (STATS && STATS.ready && STATS.data) {
+      vis = STATS.data.visitors || 0; inst = STATS.data.installs || 0;
+      today = STATS.data.today || 0; opens = STATS.data.opens || 0;
+      statNote = 'العدد تقديري: مسح بيانات المتصفح بيتحسب زائر جديد.';
+    } else if (STATS && STATS.ready) {
+      statNote = 'لسه مفيش بيانات: جدول العدّ (app_events) مش متفعّل على السيرفر بعد. الرقم ٠ لحد ما يتفعّل.';
+    } else {
+      statNote = 'بيتحمّل…';
+    }
     var cats = ['lands','apartments','compounds','houses','malls','factories'];
     var perCat = cats.map(function (k) {
       var n = props.filter(function (p) { return p && p.category === k; }).length;
@@ -117,7 +141,9 @@
         stat('إجمالي الإعلانات', props.length) + stat('الأقسام', secs) + stat('الأخبار', news.length) +
         stat('المولات', malls.length) + stat('طلبات واردة', pend) + stat('المشرفين', adm.length) +
         stat('الزوار', vis) + stat('التحميلات / أول فتح', inst) +
-        '</div>') +
+        stat('زوار النهاردة', today) + stat('مرات الفتح', opens) +
+        '</div>' +
+        (statNote ? '<div style="color:#93a7c2;font-size:10.5px;font-weight:700;margin-top:7px">' + E(statNote) + '</div>' : '')) +
       card('🗂 الإعلانات حسب القسم', '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px">' + perCat + '</div>') +
       card('⚡ اختصارات', '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
         act('➕ إضافة عرض', 'openPropertyModal()', '#059669') +
