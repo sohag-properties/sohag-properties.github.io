@@ -280,14 +280,14 @@
     var rows = SEC.items.map(function (it, i) {
       return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border:1px solid ' + (it.hidden ? '#7f1d1d' : '#22314a') + ';border-radius:12px;margin-bottom:7px;background:' + (it.hidden ? '#2a1218' : '#132339') + '">' +
         '<i class="fa-solid ' + E(it.icon) + '" style="color:#c9a24a;width:16px"></i>' +
-        '<input data-sec="label" data-i="' + i + '" value="' + E(it.label) + '" style="flex:1;min-width:120px;background:#0b1626;border:1px solid #22314a;color:#e8eef7;border-radius:9px;padding:7px 9px;font:800 12px Cairo">' +
-        '<select data-sec="icon" data-i="' + i + '" style="background:#0b1626;border:1px solid #22314a;color:#c9d6e6;border-radius:9px;padding:7px;font:800 11px Cairo">' +
+        '<input data-msec="label" data-i="' + i + '" value="' + E(it.label) + '" style="flex:1;min-width:120px;background:#0b1626;border:1px solid #22314a;color:#e8eef7;border-radius:9px;padding:7px 9px;font:800 12px Cairo">' +
+        '<select data-msec="icon" data-i="' + i + '" style="background:#0b1626;border:1px solid #22314a;color:#c9d6e6;border-radius:9px;padding:7px;font:800 11px Cairo">' +
           ICONS.map(function (ic) { return '<option value="' + ic + '"' + (ic === it.icon ? ' selected' : '') + '>' + ic.replace('fa-', '') + '</option>'; }).join('') +
         '</select>' +
-        '<button type="button" data-sec="hide" data-i="' + i + '" style="background:' + (it.hidden ? '#166534' : '#7f1d1d') + ';color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">' + (it.hidden ? 'إظهار' : 'إخفاء') + '</button>' +
-        '<button type="button" data-sec="up" data-i="' + i + '" style="background:#334155;color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">▲</button>' +
-        '<button type="button" data-sec="down" data-i="' + i + '" style="background:#334155;color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">▼</button>' +
-        '<button type="button" data-sec="del" data-i="' + i + '" style="background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">حذف</button>' +
+        '<button type="button" data-msec="hide" data-i="' + i + '" style="background:' + (it.hidden ? '#166534' : '#7f1d1d') + ';color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">' + (it.hidden ? 'إظهار' : 'إخفاء') + '</button>' +
+        '<button type="button" data-msec="up" data-i="' + i + '" style="background:#334155;color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">▲</button>' +
+        '<button type="button" data-msec="down" data-i="' + i + '" style="background:#334155;color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">▼</button>' +
+        '<button type="button" data-msec="del" data-i="' + i + '" style="background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:6px 9px;font:800 11px Cairo;cursor:pointer">حذف</button>' +
         (it.custom ? '<span style="color:#93a7c2;font-size:10px;font-weight:800">قسم مخصص</span>' : '') +
       '</div>';
     }).join('');
@@ -298,14 +298,14 @@
     return card('🧩 الأقسام (' + SEC.items.length + ')',
         '<div style="color:#93a7c2;font-size:11.5px;font-weight:700;margin-bottom:8px">ده المحرر الوحيد للأقسام: الاسم والأيقونة والترتيب والإخفاء والحذف. الحفظ بيمشي على نفس مخزن التطبيق (abuelhamd_hidden_sections) فمفيش تعارض بين لوحة والتطبيق.</div>' +
         rows + delHtml,
-        '<button type="button" data-sec="save" style="margin-inline-start:auto;background:#059669;color:#fff;border:0;border-radius:9px;padding:7px 12px;font:800 11.5px Cairo;cursor:pointer">💾 حفظ الأقسام</button>') +
+        '<button type="button" data-msec="save" style="margin-inline-start:auto;background:#059669;color:#fff;border:0;border-radius:9px;padding:7px 12px;font:800 11.5px Cairo;cursor:pointer">💾 حفظ الأقسام</button>') +
       card('➕ قسم جديد',
         '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
         '<input id="mgrNewSecName" placeholder="اسم القسم" style="flex:1;min-width:140px;background:#0b1626;border:1px solid #22314a;color:#e8eef7;border-radius:9px;padding:8px 10px;font:800 12px Cairo">' +
         '<select id="mgrNewSecIcon" style="background:#0b1626;border:1px solid #22314a;color:#c9d6e6;border-radius:9px;padding:8px;font:800 11px Cairo">' +
           ICONS.map(function (ic) { return '<option value="' + ic + '">' + ic.replace('fa-', '') + '</option>'; }).join('') +
         '</select>' +
-        '<button type="button" data-sec="add" style="background:#6d28d9;color:#fff;border:0;border-radius:9px;padding:8px 12px;font:800 11.5px Cairo;cursor:pointer">إضافة</button>' +
+        '<button type="button" data-msec="add" style="background:#6d28d9;color:#fff;border:0;border-radius:9px;padding:8px 12px;font:800 11.5px Cairo;cursor:pointer">إضافة</button>' +
         '</div>');
   };
 
@@ -313,18 +313,18 @@
     var body = $('mgrFullBody');
     body.addEventListener('input', function (ev) {
       var t = ev.target; if (!t || !t.getAttribute) return;
-      var kind = t.getAttribute('data-sec'); if (!kind) return;
+      var kind = t.getAttribute("data-msec"); if (!kind) return;
       var i = parseInt(t.getAttribute('data-i'), 10); if (isNaN(i) || !SEC.items[i]) return;
       if (kind === 'label') SEC.items[i].label = t.value;
       if (kind === 'icon') SEC.items[i].icon = t.value;
     });
     body.addEventListener('change', function (ev) {
       var t = ev.target; if (!t || !t.getAttribute) return;
-      if (t.getAttribute('data-sec') === 'icon') { var i = parseInt(t.getAttribute('data-i'), 10); if (SEC.items[i]) SEC.items[i].icon = t.value; }
+      if (t.getAttribute("data-msec") === 'icon') { var i = parseInt(t.getAttribute('data-i'), 10); if (SEC.items[i]) SEC.items[i].icon = t.value; }
     });
     body.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('[data-sec]') : null; if (!b) return;
-      var kind = b.getAttribute('data-sec'), i = parseInt(b.getAttribute('data-i'), 10);
+      var kind = b.getAttribute("data-msec"), i = parseInt(b.getAttribute('data-i'), 10);
       if (kind === 'save') { if (secSave()) { toast('اتحفظ ✓ — الصفحة هتتحدث'); } return; }
       if (kind === 'add') {
         var nm = ($('mgrNewSecName') || {}).value || '';
