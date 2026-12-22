@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><base href="/panel/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -735,8 +735,8 @@ function bindCardMap(box){
   var lb=box.querySelector('[data-mlogin]');
   if(lb)lb.addEventListener('click',function(){
     lb.disabled=true;lb.textContent='بيفتح تسجيل الدخول...';
-    var p=(typeof window.SPAdz==='function')?window.SPAdz():Promise.reject(new Error('no adz'));
-    p.then(function(){try{renderAds();}catch(e){}}).catch(function(){lb.disabled=false;lb.textContent='ادخل باسورد السحابة';});
+    var p=(typeof window.SPAdminToken==='function')?window.SPAdminToken():Promise.reject(new Error('no auth'));
+    p.then(function(){try{var z=window.AdImg&&window.AdImg.zones();}catch(e){} try{renderAds();}catch(e){}}).catch(function(){lb.disabled=false;lb.textContent='ادخل باسورد السحابة';});
   });
   var it=S.items.filter(function(x){return x.id===id;})[0];if(!it)return;
   function read(){var sel=S.mapSel[id]||{};sel.zone=box.querySelector('[data-mz]').value;sel.plot=box.querySelector('[data-mp]').value.trim();sel.cat=box.querySelector('[data-mc]').value;S.mapSel[id]=sel;return sel;}
