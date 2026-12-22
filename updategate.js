@@ -3,7 +3,7 @@
    مفيش أي قفل للشاشة ومفيش body.overflow:hidden. */
 (function () {
   'use strict';
-  var BUILD = '835', barShown = false;
+  var BUILD = '836', barShown = false;
   var ATTEMPT_KEY = 'updAttempt', WINDOW_MS = 120000;
 
   function clearLock() { try { document.body.style.overflow = ''; } catch (e) {} }
