@@ -173,6 +173,17 @@
       };
     }), deleted: del, cat: c.cat || {}, orig: keys.slice() };
   }
+  function secLabelOf(k) {
+    try {
+      var h = G(function () { return hiddenSections; }, null) || LS('abuelhamd_hidden_sections', {});
+      var cu = ((h.__custom || {}).sections || {})[k] || {};
+      if (cu.label) return cu.label;
+      if (h.__labels && h.__labels[k]) return h.__labels[k];
+      var b = BASE_SEC.filter(function (x) { return x.k === k; })[0];
+      if (b) return b.label;
+    } catch (e) {}
+    return '';
+  }
   function secSave() {
     var h = G(function () { return hiddenSections; }, null) || LS('abuelhamd_hidden_sections', {});
     if (!h || typeof h !== 'object') { toast('مش قادر أوصل لبيانات الأقسام'); return false; }
@@ -212,7 +223,9 @@
       '</div>';
     }).join('');
     var delKeys = Object.keys(SEC.deleted || {});
-    var delHtml = delKeys.length ? '<div style="color:#f87171;font-size:11px;font-weight:800;margin-top:6px">محذوف (مخفي من التطبيق، البيانات لسه موجودة): ' + delKeys.map(E).join(' · ') + '</div>' : '';
+    var delNames = delKeys.map(function (k) { var n = secLabelOf(k); return n ? E(n) : E(k); });
+    var delHtml = delKeys.length ? '<div style="color:#f87171;font-size:11.5px;font-weight:800;margin-top:6px">محذوف (مخفي من التطبيق، البيانات لسه موجودة): ' + delNames.join(' · ') +
+      '<div style="color:#64748b;font-size:10px;font-weight:700;margin-top:3px">المفاتيح: ' + delKeys.map(E).join(' · ') + '</div></div>' : '';
     return card('🧩 الأقسام (' + SEC.items.length + ')',
         '<div style="color:#93a7c2;font-size:11.5px;font-weight:700;margin-bottom:8px">ده المحرر الوحيد للأقسام: الاسم والأيقونة والترتيب والإخفاء والحذف. الحفظ بيمشي على نفس مخزن التطبيق (abuelhamd_hidden_sections) فمفيش تعارض بين لوحة والتطبيق.</div>' +
         rows + delHtml,
