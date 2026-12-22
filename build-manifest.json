@@ -1,21 +1,10 @@
 {
  "stage_build": "1096",
- "live_build": "826",
- "changed_count": 15,
+ "live_build": "827",
+ "changed_count": 4,
  "files": [
   "build.json",
   "build.txt",
-  "bundle01-ds1204.js",
-  "bundle02-ds1204.js",
-  "bundle03-ds1204.js",
-  "bundle04-ds1204.js",
-  "bundle05-ds1204.js",
-  "bundle06-ds1204.js",
-  "bundle07-ds1204.js",
-  "bundle08-ds1204.js",
-  "bundle09-ds1204.js",
-  "bundle10-ds1204.js",
-  "bundle11-ds1204.js",
   "index.html",
   "updategate.js"
  ]
