@@ -38,7 +38,7 @@
         '<span id="mgrFullNote" style="margin-inline-start:auto;color:#93a7c2;font-size:11px;font-weight:700"></span>' +
       '</div>' +
       '<div id="mgrFullTabs" style="display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#0b1626;border-bottom:1px solid #22314a;flex:0 0 auto"></div>' +
-      '<div id="mgrFullBody" style="flex:1;overflow-y:auto;padding:12px;background:#0b1626"></div>';
+      '<div id="mgrFullBody" style="flex:1;overflow-y:auto;padding:12px;background:#0b1626"><div id="mgrFullInner" style="max-width:1120px;margin:0 auto"></div></div>';
     document.body.appendChild(b);
     var tb = $('mgrFullTabs');
     tb.innerHTML = TABS.map(function (x) {
@@ -56,7 +56,7 @@
       btn.style.background = on ? '#c9a24a' : '#0e1c2e';
       btn.style.color = on ? '#0b1626' : '#c9d6e6';
     });
-    var body = $('mgrFullBody');
+    var body = $('mgrFullInner') || $('mgrFullBody');
     body.innerHTML = (VIEWS[cur] || VIEWS.home)();
     var note = $('mgrFullNote');
     if (note) note.textContent = 'الأرقام من التطبيق الحالي';
@@ -80,7 +80,12 @@
   function P() { var v = LS('abuelhamd_properties', []); return Array.isArray(v) ? v : []; }
   function NW() { var v = LS('abuelhamd_news', []); return Array.isArray(v) ? v : []; }
   function ML() { var v = LS('abuelhamd_malls', []); return Array.isArray(v) ? v : []; }
-  function AD() { return []; }
+  function AD() {
+    var v = LS('abuelhamd_admins', null);
+    if (Array.isArray(v) && v.length) return v;
+    var d = G(function () { return DEFAULT_ADMINS; }, null);
+    return Array.isArray(d) ? d : [];
+  }
   var BASE_SEC = [
     { k: 'lands', label: 'قسم الأراضي', icon: 'fa-map-location-dot' },
     { k: 'apartments', label: 'قسم الوحدات السكنية', icon: 'fa-building' },
@@ -108,12 +113,12 @@
       return stat(lbl, n);
     }).join('');
     return card('📊 الأرقام',
-        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px">' +
         stat('إجمالي الإعلانات', props.length) + stat('الأقسام', secs) + stat('الأخبار', news.length) +
         stat('المولات', malls.length) + stat('طلبات واردة', pend) + stat('المشرفين', adm.length) +
         stat('الزوار', vis) + stat('التحميلات / أول فتح', inst) +
         '</div>') +
-      card('🗂 الإعلانات حسب القسم', '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">' + perCat + '</div>') +
+      card('🗂 الإعلانات حسب القسم', '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px">' + perCat + '</div>') +
       card('⚡ اختصارات', '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
         act('➕ إضافة عرض', 'openPropertyModal()', '#059669') +
         act('🧩 الأقسام', "window.__mgrFullGo('sections')", '#6d28d9') +
