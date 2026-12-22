@@ -187,7 +187,7 @@
     try { safeSaveStorage('abuelhamd_hidden_sections', h); } catch (e) { toast('مش قادر أحفظ على الجهاز', true); return false; }
     try { applySectionVisibilityUI(); } catch (e) {}
     try { logAdminAction('أقسام', 'حفظ الأقسام من لوحة التحكم'); } catch (e) {}
-    setTimeout(function () { try { location.reload(); } catch (e) {} }, 900);
+    if (!window.__mgrNoReload) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900);
     return true;
   }
   VIEWS.sections = function () {
