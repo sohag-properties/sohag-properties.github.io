@@ -37,12 +37,19 @@
         '<span style="color:#e6c36a;font-weight:900;font-size:15px">لوحة التحكم</span>' +
         '<span id="mgrFullNote" style="margin-inline-start:auto;color:#93a7c2;font-size:11px;font-weight:700"></span>' +
       '</div>' +
-      '<div id="mgrFullTabs" style="display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#0b1626;border-bottom:1px solid #22314a;flex:0 0 auto"></div>' +
+      '<style id="mgrTabs1213">' +
+        '#mgrFullTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 10px;background:#0b1626;border-bottom:1px solid #22314a;flex:0 0 auto;overflow:visible}' +
+        '#mgrFullTabs .mgrtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;padding:8px 4px;border:1px solid #22314a;background:#0e1c2e;color:#c9d6e6;border-radius:12px;cursor:pointer;font:800 11.5px/1.15 Cairo,sans-serif;white-space:normal;word-break:keep-all;text-align:center;overflow-wrap:anywhere}' +
+        '#mgrFullTabs .mgrtab i{font-size:15px;color:#c9a24a}' +
+        '#mgrFullTabs .mgrtab span{display:block;width:100%}' +
+        '@media(min-width:640px){#mgrFullTabs{grid-template-columns:repeat(10,minmax(0,1fr))}#mgrFullTabs .mgrtab{min-height:62px;font-size:12px}}' +
+        '</style>' +
+        '<div id="mgrFullTabs"></div>' +
       '<div id="mgrFullBody" style="flex:1;overflow-y:auto;padding:12px;background:#0b1626"><div id="mgrFullInner" style="max-width:1120px;margin:0 auto"></div></div>';
     document.body.appendChild(b);
     var tb = $('mgrFullTabs');
     tb.innerHTML = TABS.map(function (x) {
-      return '<button type="button" data-mgrtab="' + x.k + '" style="white-space:nowrap;border:1px solid #22314a;background:#0e1c2e;color:#c9d6e6;font:800 12px Cairo,sans-serif;padding:8px 12px;border-radius:11px;cursor:pointer"><i class="fa-solid ' + x.ic + '" style="color:#c9a24a;margin-inline-end:6px"></i>' + x.t + '</button>';
+      return '<button type="button" class="mgrtab" data-mgrtab="' + x.k + '"><i class="fa-solid ' + x.ic + '"></i><span>' + x.t + '</span></button>';
     }).join('');
     Array.prototype.forEach.call(tb.querySelectorAll('[data-mgrtab]'), function (btn) {
       btn.onclick = function () { cur = btn.getAttribute('data-mgrtab'); paint(); };
@@ -55,6 +62,8 @@
       var on = btn.getAttribute('data-mgrtab') === cur;
       btn.style.background = on ? '#c9a24a' : '#0e1c2e';
       btn.style.color = on ? '#0b1626' : '#c9d6e6';
+      var ic = btn.querySelector('i');
+      if (ic) ic.style.color = on ? '#0b1626' : '#c9a24a';
     });
     var body = $('mgrFullInner') || $('mgrFullBody');
     body.innerHTML = (VIEWS[cur] || VIEWS.home)();

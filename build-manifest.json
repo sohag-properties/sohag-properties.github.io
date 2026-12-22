@@ -1,8 +1,9 @@
 {
  "stage_build": "1096",
  "live_build": "834",
- "changed_count": 1,
+ "changed_count": 2,
  "files": [
+  "mgrfull.js",
   "mgrpreview/index.html"
  ]
 }
