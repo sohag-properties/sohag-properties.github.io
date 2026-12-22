@@ -382,4 +382,22 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   try { new MutationObserver(function () { if (!document.getElementById('mgrFullBtn')) inject(); }).observe(document.body, { childList: true, subtree: false }); } catch (e) {}
+
+  /* خطاف تشخيص — شغال في نسخة المعاينة بس (/mgrpreview/) ومش بيتحمّل على اللايف */
+  if (location.pathname.indexOf('/mgrpreview/') === 0) {
+    window.__mgrFullDebug = {
+      keys: function () { try { return allKeys(); } catch (e) { return null; } },
+      label: function (k) { try { return taxoSectionLabel(k); } catch (e) { return null; } },
+      snap: function () { try { return JSON.stringify(hiddenSections); } catch (e) { return null; } },
+      restore: function (json) {
+        try {
+          hiddenSections = JSON.parse(json);
+          safeSaveStorage('abuelhamd_hidden_sections', hiddenSections);
+          applySections(); applySectionVisibilityUI();
+          if (window.__sec2 && window.__sec2.apply) window.__sec2.apply();
+          return true;
+        } catch (e) { return false; }
+      }
+    };
+  }
 })();
