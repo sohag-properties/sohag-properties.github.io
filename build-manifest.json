@@ -1,10 +1,11 @@
 {
  "stage_build": "1096",
- "live_build": "833",
- "changed_count": 3,
+ "live_build": "834",
+ "changed_count": 4,
  "files": [
-  "data/sql/03_app_stats.sql",
-  "mgrfull.js",
-  "mgrpreview/index.html"
+  "build.json",
+  "build.txt",
+  "index.html",
+  "updategate.js"
  ]
 }
