@@ -38,12 +38,20 @@
         '<span id="mgrFullNote" style="margin-inline-start:auto;color:#93a7c2;font-size:11px;font-weight:700"></span>' +
       '</div>' +
       '<style id="mgrTabs1213">' +
-        '#mgrFullTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 10px;background:#0b1626;border-bottom:1px solid #22314a;flex:0 0 auto;overflow:visible}' +
-        '#mgrFullTabs .mgrtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;padding:8px 4px;border:1px solid #22314a;background:#0e1c2e;color:#c9d6e6;border-radius:12px;cursor:pointer;font:800 11.5px/1.15 Cairo,sans-serif;white-space:normal;word-break:keep-all;text-align:center;overflow-wrap:anywhere}' +
+        '#mgrTabsWrap{position:relative;background:#0b1626;border-bottom:1px solid #22314a;flex:0 0 auto;padding:8px 10px}' +
+        '#mgrTabBtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 12px;border:1px solid #c9a24a66;border-radius:12px;background:#132339;color:#e6c36a;font:900 13px Cairo,sans-serif;cursor:pointer}' +
+        '#mgrTabBtn .t{flex:1;text-align:start}' +
+        '#mgrTabMenu{display:none;position:absolute;inset-inline:10px;top:calc(100% - 4px);z-index:5;background:#0e1c2e;border:1px solid #22314a;border-radius:14px;padding:6px;max-height:62vh;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.55)}' +
+        '#mgrTabMenu.open{display:block}' +
+        '#mgrTabMenu .mgrtab{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#dbe6f2;font:800 13px Cairo,sans-serif;cursor:pointer;text-align:start}' +
+        '#mgrTabMenu .mgrtab i{width:18px;text-align:center;color:#c9a24a}' +
+        '#mgrTabMenu .mgrtab.on{background:#c9a24a;color:#0b1626}#mgrTabMenu .mgrtab.on i{color:#0b1626}' +
+        '#mgrFullTabs{display:none}' +
+        '@media(min-width:640px){#mgrTabsWrap{display:none}#mgrFullTabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:8px 10px;background:#0b1626;border-bottom:1px solid #22314a;flex:0 0 auto}}' +
+        '#mgrFullTabs .mgrtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:8px 4px;border:1px solid #22314a;background:#0e1c2e;color:#c9d6e6;border-radius:12px;cursor:pointer;font:800 12px/1.15 Cairo,sans-serif;white-space:normal;word-break:keep-all;text-align:center}' +
         '#mgrFullTabs .mgrtab i{font-size:15px;color:#c9a24a}' +
-        '#mgrFullTabs .mgrtab span{display:block;width:100%}' +
-        '@media(min-width:640px){#mgrFullTabs{grid-template-columns:repeat(10,minmax(0,1fr))}#mgrFullTabs .mgrtab{min-height:62px;font-size:12px}}' +
         '</style>' +
+        '<div id="mgrTabsWrap"><button type="button" id="mgrTabBtn"><i class="fa-solid fa-chart-line"></i><span class="t">نظرة عامة</span><i class="fa-solid fa-chevron-down" style="font-size:11px"></i></button><div id="mgrTabMenu"></div></div>' +
         '<div id="mgrFullTabs"></div>' +
       '<div id="mgrFullBody" style="flex:1;overflow-y:auto;padding:12px;background:#0b1626"><div id="mgrFullInner" style="max-width:1120px;margin:0 auto"></div></div>';
     document.body.appendChild(b);
@@ -51,9 +59,24 @@
     tb.innerHTML = TABS.map(function (x) {
       return '<button type="button" class="mgrtab" data-mgrtab="' + x.k + '"><i class="fa-solid ' + x.ic + '"></i><span>' + x.t + '</span></button>';
     }).join('');
-    Array.prototype.forEach.call(tb.querySelectorAll('[data-mgrtab]'), function (btn) {
-      btn.onclick = function () { cur = btn.getAttribute('data-mgrtab'); paint(); };
+    var menu = $('mgrTabMenu');
+    menu.innerHTML = TABS.map(function (x) {
+      return '<button type="button" class="mgrtab" data-mgrtab="' + x.k + '"><i class="fa-solid ' + x.ic + '"></i><span>' + x.t + '</span></button>';
+    }).join('');
+    var pick = function (k) { cur = k; $('mgrTabMenu').classList.remove('open'); paint(); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mgrtab]'), function (btn) {
+      btn.onclick = function () { pick(btn.getAttribute('data-mgrtab')); };
     });
+    $('mgrTabBtn').onclick = function (ev) {
+      ev.stopPropagation();
+      $('mgrTabMenu').classList.toggle('open');
+    };
+    document.addEventListener('click', function (ev) {
+      var m = $('mgrTabMenu');
+      if (!m || !m.classList.contains('open')) return;
+      if (m.contains(ev.target) || ev.target.closest('#mgrTabBtn')) return;
+      m.classList.remove('open');
+    }, true);
     return b;
   }
   function paint() {
@@ -67,6 +90,17 @@
     });
     var body = $('mgrFullInner') || $('mgrFullBody');
     body.innerHTML = (VIEWS[cur] || VIEWS.home)();
+    var curTab = TABS.filter(function (x) { return x.k === cur; })[0] || TABS[0];
+    var pb = $('mgrTabBtn');
+    if (pb) {
+      pb.querySelector('.t').textContent = curTab.t;
+      var pi = pb.querySelector('i');
+      if (pi) pi.className = 'fa-solid ' + curTab.ic;
+    }
+    var menu = $('mgrTabMenu');
+    if (menu) Array.prototype.forEach.call(menu.querySelectorAll('[data-mgrtab]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mgrtab') === cur);
+    });
     var note = $('mgrFullNote');
     if (note) note.textContent = 'الأرقام من التطبيق الحالي';
     try { (BIND[cur] || function () {})(); } catch (e) { console.warn(e); }
