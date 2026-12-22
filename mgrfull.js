@@ -323,7 +323,7 @@
       if (t.getAttribute("data-msec") === 'icon') { var i = parseInt(t.getAttribute('data-i'), 10); if (SEC.items[i]) SEC.items[i].icon = t.value; }
     });
     body.addEventListener('click', function (ev) {
-      var b = ev.target.closest ? ev.target.closest('[data-sec]') : null; if (!b) return;
+      var b = ev.target.closest ? ev.target.closest('[data-msec]') : null; if (!b) return;
       var kind = b.getAttribute("data-msec"), i = parseInt(b.getAttribute('data-i'), 10);
       if (kind === 'save') { if (secSave()) { toast('اتحفظ ✓ — الصفحة هتتحدث'); } return; }
       if (kind === 'add') {
