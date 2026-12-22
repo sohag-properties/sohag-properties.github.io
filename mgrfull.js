@@ -76,16 +76,28 @@
   }
   function arr(x) { return Array.isArray(x) ? x : []; }
   function G(fn, fb) { try { return fn(); } catch (e) { return fb; } }
-  function P() { return G(function () { return properties; }, []); }
-  function NW() { return G(function () { return newsItems; }, []); }
-  function ML() { return G(function () { return mallsList; }, []); }
-  function AD() { return G(function () { return adminAccounts; }, []); }
+  function LS(k, fb) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fb : v; } catch (e) { return fb; } }
+  function P() { var v = LS('abuelhamd_properties', []); return Array.isArray(v) ? v : []; }
+  function NW() { var v = LS('abuelhamd_news', []); return Array.isArray(v) ? v : []; }
+  function ML() { var v = LS('abuelhamd_malls', []); return Array.isArray(v) ? v : []; }
+  function AD() { return []; }
+  var BASE_SEC = [
+    { k: 'lands', label: 'قسم الأراضي', icon: 'fa-map-location-dot' },
+    { k: 'apartments', label: 'قسم الوحدات السكنية', icon: 'fa-building' },
+    { k: 'compounds', label: 'قسم وحدات الكمبوندات', icon: 'fa-city' },
+    { k: 'houses', label: 'قسم المنازل والفيلات', icon: 'fa-house-chimney' },
+    { k: 'malls', label: 'قسم المولات التجارية', icon: 'fa-shop' },
+    { k: 'factories', label: 'قسم المصانع والمخازن', icon: 'fa-industry' },
+    { k: 'citymap', label: 'قسم خريطة المدينة', icon: 'fa-map' },
+    { k: 'landmarks', label: 'قسم المعالم', icon: 'fa-landmark' },
+    { k: 'news', label: 'قسم أخبار الجهاز', icon: 'fa-newspaper' }
+  ];
 
   VIEWS.home = function () {
     var props = arr(P()), news = arr(NW()), malls = arr(ML()), adm = arr(AD());
     var pend = 0;
     try { pend = arr(JSON.parse(localStorage.getItem('abuelhamd_pending') || '[]')).length; } catch (e) {}
-    var secs = 0; try { secs = allKeys().length; } catch (e) {}
+    var secs = 0; try { secLoad(); secs = SEC.items.length; } catch (e) {}
     var vis = '-', inst = '-';
     try { if ($('statVisitors')) vis = $('statVisitors').textContent || '0'; } catch (e) {}
     try { if ($('statInstalls')) inst = $('statInstalls').textContent || '0'; } catch (e) {}
@@ -136,26 +148,29 @@
   /* ===== الأقسام: المحرر الكامل (إضافة / تعديل / حذف / تغيير اسم / ترتيب) ===== */
   var SEC = null;
   function secLoad() {
-    var keys = [];
-    try { keys = allKeys(); } catch (e) { keys = []; }
-    var h = G(function () { return hiddenSections; }, {});
+    var h = G(function () { return hiddenSections; }, null) || LS('abuelhamd_hidden_sections', {});
     var c = (h && h.__custom) || {};
     var csec = c.sections || {}, del = c.deleted || {}, labels = h.__labels || {};
+    var base = BASE_SEC.map(function (x) { return x.k; });
+    var order = (Array.isArray(c.order) && c.order.length) ? c.order.slice() : base.slice();
+    base.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    Object.keys(csec).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    var keys = order.filter(function (k) { return !del[k]; });
     SEC = { items: keys.map(function (k) {
-      var meta = G(function () { return MANAGED_SECTIONS_META.filter(function (m) { return m.key === k; })[0]; }, null);
+      var meta = BASE_SEC.filter(function (m) { return m.k === k; })[0];
       var cu = csec[k] || {};
       return {
         k: k,
         label: cu.label || labels[k] || (meta && meta.label) || k,
         icon: cu.icon || (meta && meta.icon) || 'fa-folder',
         hidden: !!h[k],
-        custom: !!csec[k]
+        custom: !meta
       };
     }), deleted: del, cat: c.cat || {}, orig: keys.slice() };
   }
   function secSave() {
-    var h = G(function () { return hiddenSections; }, null);
-    if (!h) { toast('مش قادر أوصل لبيانات الأقسام'); return false; }
+    var h = G(function () { return hiddenSections; }, null) || LS('abuelhamd_hidden_sections', {});
+    if (!h || typeof h !== 'object') { toast('مش قادر أوصل لبيانات الأقسام'); return false; }
     if (!h.__custom || typeof h.__custom !== 'object') h.__custom = { v: 1, order: [], sections: {}, cat: {}, deleted: {} };
     var c = h.__custom;
     c.order = SEC.items.map(function (x) { return x.k; });
@@ -168,13 +183,11 @@
       else { h.__labels[it.k] = it.label; }
       if (it.hidden) h[it.k] = true; else delete h[it.k];
     });
-    try { safeSaveStorage('abuelhamd_hidden_sections', h); } catch (e) { toast('مش قادر أحفظ على الجهاز', true); }
-    try { applySections(); } catch (e) {}
+    try { hiddenSections = h; } catch (e) {}
+    try { safeSaveStorage('abuelhamd_hidden_sections', h); } catch (e) { toast('مش قادر أحفظ على الجهاز', true); return false; }
     try { applySectionVisibilityUI(); } catch (e) {}
-    try { window.__sec2 && window.__sec2.apply && window.__sec2.apply(); } catch (e) {}
-    try { window.__sec2 && window.__sec2.render && window.__sec2.render(); } catch (e) {}
-    try { window.__home && window.__home.invalidate && window.__home.invalidate(); window.__home && window.__home.render && window.__home.render(); } catch (e) {}
     try { logAdminAction('أقسام', 'حفظ الأقسام من لوحة التحكم'); } catch (e) {}
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 900);
     return true;
   }
   VIEWS.sections = function () {
@@ -225,14 +238,14 @@
     body.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('[data-sec]') : null; if (!b) return;
       var kind = b.getAttribute('data-sec'), i = parseInt(b.getAttribute('data-i'), 10);
-      if (kind === 'save') { if (secSave()) { toast('اتحفظ ✓'); paint(); } return; }
+      if (kind === 'save') { if (secSave()) { toast('اتحفظ ✓ — الصفحة هتتحدث'); } return; }
       if (kind === 'add') {
         var nm = ($('mgrNewSecName') || {}).value || '';
         nm = String(nm).trim(); if (nm.length < 2) { toast('اكتب اسم القسم'); return; }
         var ic = ($('mgrNewSecIcon') || {}).value || 'fa-folder';
         var k = 'c' + Date.now().toString(36);
         SEC.items.push({ k: k, label: nm, icon: ic, hidden: false, custom: true });
-        if (secSave()) { toast('اتضاف ✓ — اضغط حفظ لو ظهر تاني'); paint(); }
+        if (secSave()) { toast('اتضاف ✓'); }
         return;
       }
       if (isNaN(i) || !SEC.items[i]) return;
@@ -386,8 +399,8 @@
   /* خطاف تشخيص — شغال في نسخة المعاينة بس (/mgrpreview/) ومش بيتحمّل على اللايف */
   if (location.pathname.indexOf('/mgrpreview/') === 0) {
     window.__mgrFullDebug = {
-      keys: function () { try { return allKeys(); } catch (e) { return null; } },
-      label: function (k) { try { return taxoSectionLabel(k); } catch (e) { return null; } },
+      keys: function () { try { secLoad(); return SEC.items.map(function (x) { return x.k; }); } catch (e) { return null; } },
+      label: function (k) { try { secLoad(); var f = SEC.items.filter(function (x) { return x.k === k; })[0]; return f ? f.label : null; } catch (e) { return null; } },
       snap: function () { try { return JSON.stringify(hiddenSections); } catch (e) { return null; } },
       restore: function (json) {
         try {
