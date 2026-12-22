@@ -468,11 +468,11 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 </style>
 <link rel="stylesheet" href="v3skin.css?v=73">
 <style id="coMobile1215">
-/* 1215: صفحة الشركة على الموبايل — المشاريع تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
+/* 1215: صفحة الشركة على الموبايل — المشروعات تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
 @media (max-width:640px){
   #coModal{padding-bottom:92px!important}
-  #coModal img[src*="/co/"]{max-height:180px!important;height:180px!important;object-fit:cover!important}
-  #coModal img[src*="hero"]{max-height:170px!important;height:170px!important;object-fit:cover!important}
+  #coModal img[src*="co/"][src*="hero"]{max-height:150px!important;height:150px!important;object-fit:cover!important}
+  html.co-open #v3fabs{display:none!important}
 }
 </style>
 </head>
@@ -8856,5 +8856,21 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 })();
 </script>
 
+<script id="coOpenWrap1215">
+(function(){
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    if(window.coOpen && !window.__coWrapped){
+      window.__coWrapped=1;
+      var o=window.coOpen, h=window.coHide;
+      window.coOpen=function(){ try{document.documentElement.classList.add('co-open');}catch(e){} return o.apply(this,arguments); };
+      if(h) window.coHide=function(){ try{document.documentElement.classList.remove('co-open');}catch(e){} return h.apply(this,arguments); };
+      clearInterval(t);
+    }
+    if(tries>200) clearInterval(t);
+  },200);
+})();
+</script>
 <script src="/mgrfull.js?v=12"></script>
 </body></html>

@@ -1,8 +1,13 @@
 {
  "stage_build": "1096",
- "live_build": "834",
- "changed_count": 1,
+ "live_build": "835",
+ "changed_count": 6,
  "files": [
-  "mgrpreview/index.html"
+  "build.json",
+  "build.txt",
+  "index.html",
+  "mgrpreview/index.html",
+  "panel/index.html",
+  "updategate.js"
  ]
 }

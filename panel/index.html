@@ -1445,15 +1445,12 @@ function m2SecPreview(){
 }
 function m2SectionsView(){
   var h='<div class="card"><h3>🧩 الأقسام</h3>'
-   +'<div class="mut">الترتيب والإظهار بيتحفظوا في السيرفر، يعني الزائر بيشوف نفس اللي انت بتحدده. مفيش حذف نهائي — «إخفاء» بس، والقسم بيفضل موجود.</div>'
+   +'<div class="mut">تعديل الأقسام (إضافة / تغيير اسم / حذف / ترتيب / إخفاء) بقى في لوحة التحكم جوه التطبيق، من زر «لوحة التحكم» في صف الإدارة. التاب ده للعرض بس — أي حفظ من هنا اتقفل عشان ما يبقاش فيه كاتبان.</div>'
    +'<div class="mut" id="m2msg" style="margin-top:6px;min-height:16px"></div>'
    +'<div id="m2secSuggest"></div>'
    +'<div id="m2secList" style="margin-top:10px">بيتحمّل…</div>'
    +'<div id="m2secPrev"></div>'
-   +'<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">'
-   +'<button class="btn-gold" id="m2secSave" style="flex:1">حفظ الأقسام</button>'
-   +'<button class="btn-ghost" id="m2secRestore">استرجاع الكل ظاهر</button>'
-   +'</div></div>';
+   +'</div>';
   $('m2view').innerHTML=h;
   m2LoadSections().then(function(){ m2SecRender(); });
 }
