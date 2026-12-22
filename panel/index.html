@@ -707,7 +707,7 @@ function mapInfo(it){
   var recolored=!!(CADMAP&&it.imgs&&it.imgs[0]&&CADMAP[cadKey(it.imgs[0])]);
   var st,msg;
   if(S.mapImg[it.id]){st='ok';msg='✅ صورة الخريطة الجديدة جاهزة (من بياناتنا)';}
-  else if(!Z){st='login';msg='محتاج باسورد السحابة عشان بيانات الخرائط تظهر';}
+  else if(!Z){st='load';msg='بيتحمّل بيانات الخرائط...';}
   else if(!sel.zone){st='nozone';msg='⚠️ المجاورة مش معروفة من الإعلان. اختارها من القايمة.';}
   else if(!z){st='nodata';msg='⚠️ '+sel.zone+': مفيش قطع في بياناتنا لحد دلوقتي، فمينفعش نبني الصورة. '+(recolored?'اتستخدمت صورة الرفع بعد إعادة التلوين.':'هتتستخدم صورة الرفع زي ما هي.');}
   else if(!sel.plot){st='noplot';msg='✏️ اكتب رقم القطعة وهنبني الصورة.';}
@@ -720,7 +720,6 @@ function cardMapHtml(it){
   var mi=mapInfo(it),sel=mi.sel,Zs=window.AdImg&&AdImg.zones();
   var h='<div class="mapbox" data-mapfor="'+esc(it.id)+'" style="margin-top:8px;padding:8px;border:1px dashed var(--gold);border-radius:10px;background:#0b1626">'+
    '<div style="font-size:12px;font-weight:800;margin-bottom:6px" id="mm-'+esc(it.id)+'">🗺️ '+esc(mi.msg)+'</div>'+
-   (mi.st==='login'?'<div style="margin-bottom:6px"><button class="btn-gold btn-sm" data-mlogin>ادخل باسورد السحابة</button></div>':'')+
    '<div class="row" style="gap:6px;flex-wrap:wrap"><select data-mz style="flex:2;min-width:110px"><option value="">المجاورة/المنطقة</option>';
   if(Zs)Object.keys(Zs).forEach(function(k){h+='<option value="'+esc(k)+'"'+(sel.zone===k?' selected':'')+'>'+esc(k)+'</option>';});
   var cat=sel.cat||(mi.z&&mi.z.c)||'';
@@ -732,12 +731,6 @@ function cardMapHtml(it){
 }
 function bindCardMap(box){
   var id=box.getAttribute('data-mapfor');
-  var lb=box.querySelector('[data-mlogin]');
-  if(lb)lb.addEventListener('click',function(){
-    lb.disabled=true;lb.textContent='بيفتح تسجيل الدخول...';
-    var p=(typeof window.SPAdminToken==='function')?window.SPAdminToken():Promise.reject(new Error('no auth'));
-    p.then(function(){try{var z=window.AdImg&&window.AdImg.zones();}catch(e){} try{renderAds();}catch(e){}}).catch(function(){lb.disabled=false;lb.textContent='ادخل باسورد السحابة';});
-  });
   var it=S.items.filter(function(x){return x.id===id;})[0];if(!it)return;
   function read(){var sel=S.mapSel[id]||{};sel.zone=box.querySelector('[data-mz]').value;sel.plot=box.querySelector('[data-mp]').value.trim();sel.cat=box.querySelector('[data-mc]').value;S.mapSel[id]=sel;return sel;}
   box.querySelector('[data-mz]').addEventListener('change',function(){var sel=read(),Z=AdImg.zones(),z=Z&&Z[sel.zone];if(z&&z.c){sel.cat=z.c;box.querySelector('[data-mc]').value=z.c;}});
