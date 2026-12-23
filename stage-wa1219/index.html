@@ -8958,4 +8958,49 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   setTimeout(sync,1500);
 })();
 </script>
+<script id="coImgFix1221">
+/* ١٢٢١: صور الشركات والمخططات كانت بتفضل مربّع أبيض — lazy جوه حاوية بتترسم متأخر
+   فمابتبدأش تحمّل أصلًا. الحل: نلغي lazy فورًا، ونعيد المحاولة مرة، وبعدها placeholder
+   مكتوب فيه السبب وزرار إعادة محاولة. مفيش صورة تفشل تسيب مربع أبيض. */
+(function(){
+  function fix(root){
+    var ims=[]; try{ ims=Array.from(root.querySelectorAll('img')); }catch(e){ return; }
+    ims.forEach(function(im){
+      try{
+        if(im.getAttribute('loading')==='lazy'){ im.setAttribute('loading','eager'); im.loading='eager'; }
+        if(im.complete&&im.naturalWidth>0) return;
+        if(im.__ph) return; im.__ph=1;
+        setTimeout(function(){
+          try{
+            if(im.complete&&im.naturalWidth>0) return;
+            if(!im.__retry){ im.__retry=1; var s0=im.getAttribute('src'); if(s0){ im.src=s0+(s0.indexOf('?')<0?'?':'&')+'r='+Date.now(); } return; }
+            if(im.complete&&im.naturalWidth>0) return;
+            var d=document.createElement('div');
+            d.style.cssText='margin:8px;padding:16px 10px;text-align:center;background:#0f1f35;border:1px dashed #c9a24a66;border-radius:12px;color:#cbd5e1;font:800 12px/1.7 Cairo,system-ui,sans-serif;cursor:pointer';
+            d.textContent='الصورة مش بتحمّل دلوقتي — اضغط لإعادة المحاولة';
+            d.onclick=function(){
+              var n=document.createElement('img'); n.src=im.getAttribute('src');
+              n.style.cssText=im.getAttribute('style')||''; n.className=im.className||'';
+              if(d.parentNode) d.parentNode.replaceChild(n,d);
+              fix(d.parentNode||document);
+            };
+            if(im.parentNode) im.parentNode.replaceChild(d,im);
+          }catch(e){}
+        },2200);
+      }catch(e){}
+    });
+  }
+  window.__coImgFix=fix;
+  var t=setInterval(function(){
+    var m=document.getElementById('coModal');
+    if(!m) return;
+    clearInterval(t);
+    try{
+      new MutationObserver(function(){ setTimeout(function(){ fix(m); },250); }).observe(m,{childList:true,subtree:true});
+    }catch(e){}
+    setTimeout(function(){ fix(m); },400);
+  },400);
+  setTimeout(function(){ var m=document.getElementById('coModal'); if(m) fix(m); },3000);
+})();
+</script>
 </body></html>
