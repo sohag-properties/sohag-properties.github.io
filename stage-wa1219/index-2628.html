@@ -800,6 +800,7 @@ border: 0;
 flex-shrink: 0;
 }
 </style>
+<style id="v3tk-dir-1223">html[data-v3] .v3tk-track{animation-direction:reverse!important}</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -984,7 +985,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       #adminPage .adm-group{margin:0 0 16px}
       #adminPage .adm-group>h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:900 12px Cairo,sans-serif;color:var(--adm-muted)}
       #adminPage .adm-group>h3 .n{font:800 10px Cairo,sans-serif;background:var(--adm-line);color:var(--adm-muted);border-radius:999px;padding:1px 7px}
-      #adminPage .adm-grid{display:grid;grid-template-columns:1fr;gap:10px}
+      #adminPage .adm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
       @media(min-width:480px){#adminPage .adm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       #adminPage .adm-card{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px;background:var(--adm-surface);border:1px solid var(--adm-line);border-radius:var(--adm-radius);box-shadow:0 1px 2px rgba(16,24,40,.04);cursor:pointer;text-align:right;color:var(--adm-ink);font-family:Cairo,sans-serif}
       #adminPage .adm-card:active{transform:scale(.995)}
@@ -997,6 +998,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       #adminPage .adm-card.danger .ico{background:rgba(180,60,60,.10);color:#b4433c}
       #adminPage .adm-card.danger .txt b{color:#b4433c}
 #adminPage .adm-card.is-disabled,#adminPage .adm-card:disabled{opacity:.48;cursor:not-allowed;pointer-events:none;filter:grayscale(.6)}
+#adminPage ~ #propertyModal,#propertyModal,#sectionsManagerModal,#mallsManagerModal,#adminsManagerModal,#newsModal,#cloudLoginModal,#deleteConfirmModal{z-index:9800!important}
 #adminPage .adm-card .adm-meta{display:block;font-size:11px;opacity:.75;margin-top:2px}
     </style>
     <div id="adminRow" dir="rtl">
@@ -9208,13 +9210,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     </div>
 
     <div class="adm-group">
-      <h3>التقارير <span class="n">٥</span></h3>
+      <h3>التقارير <span class="n">٣</span></h3>
       <div class="adm-grid">
-        <button type="button" class="sk-card adm-card" data-adm="stats">
-          <span class="ico"><i class="fa-solid fa-chart-line"></i></span>
-          <span class="txt"><b>إحصائيات التطبيق</b><span>الزوار والتحميلات والطلبات</span></span>
-          <span class="ch">‹</span>
-        </button>
         <button type="button" class="sk-card adm-card" data-adm="backup">
           <span class="ico"><i class="fa-solid fa-download"></i></span>
           <span class="txt"><b>نسخة احتياطية</b><span>تنزيل كل البيانات في ملف واحد<span id="admLastBackup">لسه مفيش نسخة</span></span></span>
@@ -9223,11 +9220,6 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         <button type="button" class="sk-card adm-card" data-adm="editPub">
           <span class="ico"><i class="fa-solid fa-pen-to-square"></i></span>
           <span class="txt"><b>تعديل إعلان منشور</b><span>ابحث بالاسم أو الرقم وافتح الفورم</span></span>
-          <span class="ch">‹</span>
-        </button>
-        <button type="button" class="sk-card adm-card" data-adm="reports">
-          <span class="ico"><i class="fa-solid fa-chart-column"></i></span>
-          <span class="txt"><b>التقارير</b><span>مشاهدات الإعلانات وتقارير المشرفين</span></span>
           <span class="ch">‹</span>
         </button>
         <button type="button" class="sk-card adm-card" data-adm="dl">
@@ -9239,7 +9231,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     </div>
 
     <div class="adm-group">
-      <h3>الإعدادات <span class="n">٤</span></h3>
+      <h3>الإعدادات <span class="n">٣</span></h3>
       <div class="adm-grid">
         <button type="button" class="sk-card adm-card" data-adm="cloud">
           <span class="ico"><i class="fa-solid fa-cloud"></i></span>
@@ -9249,11 +9241,6 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         <button type="button" class="sk-card adm-card" data-adm="pub">
           <span class="ico"><i class="fa-solid fa-paper-plane"></i></span>
           <span class="txt"><b>لوحة النشر</b><span>نشر التعديلات ومراجعة حالتها</span></span>
-          <span class="ch">‹</span>
-        </button>
-        <button type="button" class="sk-card adm-card" data-adm="themes">
-          <span class="ico"><i class="fa-solid fa-palette"></i></span>
-          <span class="txt"><b>الثيمات</b><span>شكل التطبيق والألوان</span></span>
           <span class="ch">‹</span>
         </button>
         <button type="button" class="sk-card adm-card danger" data-adm="logout">
@@ -9449,8 +9436,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     var fn = ACTIONS[key];
     if (!fn) return;
     ev.preventDefault();
-    hideUI();
-    try { if (location.hash === '#admin') history.replaceState({}, '', location.pathname + location.search); } catch (_) {}
+    if (key === 'pending' || key === 'chats' || key === 'logout') {
+      hideUI();
+      try { if (location.hash === '#admin') history.replaceState({}, '', location.pathname + location.search); } catch (_) {}
+    }
     setTimeout(function () { try { fn(); } catch (e) { try { console.warn('[adminPage]', key, e); } catch (_) {} } }, 60);
   }, true);
 
