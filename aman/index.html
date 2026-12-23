@@ -4367,7 +4367,7 @@ function cdbCard(c,clickFn,extra,noEmpty){
   const tel=(typeof shTel==='function'?shTel(c.phone):('+'+String(c.phone||'').replace(/[^0-9]/g,''))).replace(/^\+/,''), wa=waph(c.whatsapp||c.phone||'');
   return '<div class="cdb-c" role="button" tabindex="0" onclick="'+(clickFn||'cdbOpenDetail')+'('+c.id+')">'
         +'<div class="cdb-c-h"><span class="cdb-av">'+e(typeof shInit==='function'?shInit(nm):cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
-        +'<div style="font-size:11.5px;color:#64748b;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">مسجّل: '+e(regWhen(c.created_at)||'—')+'</div>'
+        +'<div style="font-size:11.5px;color:#64748b;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">مسجّل: '+esc(regWhen(c.created_at)||'—')+'</div>'
         +'<div class="cdb-c-r">'+(req?e(req):(noEmpty?'':'<span class="cdb-mut">مفيش طلب مسجل</span>'))+'</div>'
         +(extra||'')
         +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
@@ -4841,7 +4841,7 @@ function cdbDetailHTML(c,opt){
       +cdbRow2('الجدية',c.seriousness?e(LEVEL[c.seriousness]||c.seriousness):'')
       +cdbRow2('المسؤول',e(c.owner||''))
       +cdbRow2('المشروع / الوحدة',(c.project?e(c.project):'')+(c.unit_no?(' · وحدة '+e(c.unit_no)):''))
-      +cdbRow2('تاريخ التسجيل',c.created_at?e(regWhen(c.created_at)):'—')
+      +cdbRow2('تاريخ التسجيل',c.created_at?esc(regWhen(c.created_at)):'—')
       +cdbRow2('آخر متابعة',last?(e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')):'لسه ما اتواصلش')
     +'</div></div>'
     /* ٦) حالة التواصل */
@@ -5072,7 +5072,7 @@ function shRowHTML(c){
     : '<button class="ok sm" onclick="shMove('+c.id+',\'contacted\')">تسجيل تواصل جديد</button>';
   const card='<div class="cdb-c" role="button" tabindex="0" onclick="shCardOpen('+c.id+')">'
     +'<div class="cdb-c-h"><span class="cdb-av">'+e(shInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+evPill+'</div>'
-    +'<div style="font-size:11.5px;color:#64748b;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">مسجّل: '+e(regWhen(c.created_at)||'—')+'</div>'
+    +'<div style="font-size:11.5px;color:#64748b;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">مسجّل: '+esc(regWhen(c.created_at)||'—')+'</div>'
     +'<div class="cdb-c-r">'+(reqTxt?e(reqTxt):'')+'</div>'
     +'<div class="cdb-c-ct">'+shStateLine(c)+'</div>'
     +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
@@ -5354,7 +5354,7 @@ function clientCard(c){
    <div class="muted">${e(c.phone||'—')}${c.profession?' · '+e(c.profession):''}${c.whatsapp?' · واتساب '+e('+'+c.whatsapp):''} · مسؤول: ${e(c.owner||'-')}</div>
    ${c.request_note?`<div class="muted" style="margin-top:2px">عايز: ${e(c.request_note)}</div>`:''}
    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center">
-     <span class="tag n">مسجّل: ${e(regWhen(c.created_at)||'—')}</span><span class="tag n">تواصل: ${num(c.contacted_n||0)} مرة</span>
+     <span class="tag n">مسجّل: ${esc(regWhen(c.created_at)||'—')}</span><span class="tag n">تواصل: ${num(c.contacted_n||0)} مرة</span>
      <button class="sm" onclick="followOpen(${c.id})">سجل المتابعة</button>
      <span class="muted">تذكير:</span><button class="alt sm" onclick="remAdd(${c.id},'2h')">بعد ساعتين</button><button class="alt sm" onclick="remAdd(${c.id},'tomorrow')">بكرة</button><button class="alt sm" onclick="remAdd(${c.id},'3d')">بعد 3 أيام</button><button class="alt sm" onclick="remAdd(${c.id},'custom')">وقت مخصص</button></div>
    ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
