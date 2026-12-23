@@ -221,6 +221,7 @@ nav .nsep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 4px}
 #notifbtn.on,#chatbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00}
 header{flex-wrap:nowrap;gap:8px;padding:8px 12px;min-height:56px;align-items:center}
 .hlogo{height:38px;width:auto;border-radius:9px;background:#fff;padding:2px;box-shadow:0 4px 14px rgba(0,0,0,.25);order:1}
+.hlogo,.brand img{-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:default}
 #header-login{order:2}
 .hwho{order:2;display:flex;flex-direction:row;align-items:baseline;gap:6px;line-height:1.2;min-width:0;white-space:nowrap}
 .hwho b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2396,17 +2397,33 @@ async function staffSuspendDo(id,status){
 }
 
 /* ===== لوحة المالك السرية: ضغطة ٥ ثواني تحت اللوجو ===== */
-let OWNER_PRESS=null, OWNER_AT=0;
+let OWNER_PRESS=null, OWNER_AT=0, OWNER_TAPS=0, OWNER_TAP_LAST=0;
+function ownerIsLogo(t){ try{ return !!(t&&t.closest&&t.closest('.brand,.hlogo')); }catch(e){ return false; } }
 function ownerPressStart(ev){
   try{
-    const t=ev.target; const el=t&&t.closest?t.closest('.brand,.hlogo'):null; if(!el) return;
-    clearTimeout(OWNER_PRESS); OWNER_AT=Date.now();
-    OWNER_PRESS=setTimeout(function(){ OWNER_PRESS=null; ownerAsk(); },5000);
+    if(!ownerIsLogo(ev.target)) return;
+    /* ٥ ضغطات سريعة (خلال ٢ ثانية) = مدخل تاني غير الضغط المطول */
+    const now=Date.now();
+    if(now-OWNER_TAP_LAST>2000) OWNER_TAPS=0;
+    OWNER_TAP_LAST=now; OWNER_TAPS++;
+    if(OWNER_TAPS>=5){ OWNER_TAPS=0; OWNER_TAP_LAST=0; clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0; ownerAsk(); return; }
+    clearTimeout(OWNER_PRESS); OWNER_AT=now;
+    OWNER_PRESS=setTimeout(function(){ OWNER_PRESS=null; OWNER_AT=0; OWNER_TAPS=0; ownerAsk(); },5000);
   }catch(e){}
 }
-function ownerPressEnd(){
-  try{ const held=OWNER_AT?Date.now()-OWNER_AT:0; clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0; if(held>=4700){ ownerAsk(); } }catch(e){}
+function ownerPressEnd(ev){
+  try{
+    const held=OWNER_AT?Date.now()-OWNER_AT:0;
+    clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0;
+    if(held>=4700){ OWNER_TAPS=0; ownerAsk(); }
+  }catch(e){}
 }
+/* منع قائمة المتصفح (فتح الصورة/نسخها/تنزيلها) على اللوجو — دي اللي كانت بتاكل الضغط المطول على أندرويد */
+document.addEventListener('contextmenu',function(ev){ try{ if(ownerIsLogo(ev.target)){ ev.preventDefault(); } }catch(e){} },true);
+document.addEventListener('dragstart',function(ev){ try{ if(ownerIsLogo(ev.target)){ ev.preventDefault(); } }catch(e){} },true);
+document.addEventListener('pointerdown',ownerPressStart,true);
+document.addEventListener('pointerup',ownerPressEnd,true);
+document.addEventListener('pointercancel',ownerPressEnd,true);
 document.addEventListener('touchstart',ownerPressStart,true);
 document.addEventListener('mousedown',ownerPressStart,true);
 document.addEventListener('touchend',ownerPressEnd,true);
@@ -2906,7 +2923,7 @@ function backBar(){
 function header(){
   const r=D?D.me.role:null;
   const L=r?navFor(r):[['المشروعات','public'],['ريسيل','resellpub'],['دخول','login']];
-  return `  <header><img class="hlogo" src="aman-logo.jpg" alt="أمان">${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}${D?`<span class="hwho"><b>${e(D.me.name||'')}</b><small>${RLAB[r]||''}</small></span>`:''}
+  return `  <header><img class="hlogo" src="aman-logo.jpg" alt="أمان" draggable="false">${D?'':`<button id="header-login" type="button" onclick="go('login')">دخول</button>`}${D?`<span class="hwho"><b>${e(D.me.name||'')}</b><small>${RLAB[r]||''}</small></span>`:''}
   <div class="hact"><button id="navbtn" class="hic" onclick="dropToggle()" aria-label="القائمة" title="القائمة">${IC('menu',20)}</button>${D?`<button id="notifbtn" class="hic" aria-label="الإشعارات" title="الإشعارات" onclick="go('notifs')"></button><button id="chatbtn" class="hic" aria-label="الشات" title="الشات" onclick="go('chat')"></button><button id="pubb" class="hic" aria-label="نشر" title="نشر" onclick="go('publisher')"${canOpenPublisher()?'':' disabled'}>${IC('publish',20)}</button>`:''}</div>
   <div id="dropmask" onclick="dropClose()"></div>
   <div id="dropmenu" role="menu">${(()=>{
