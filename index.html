@@ -465,7 +465,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="v3skin.css?v=79">
+<link rel="stylesheet" href="v3skin.css?v=80">
 <style id="coMobile1215">
 /* 1215: صفحة الشركة على الموبايل — المشروعات تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
 @media (max-width:640px){
@@ -9111,11 +9111,24 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     document.body.appendChild(pill);
     return pill;
   }
+  function hdrTop(){
+    /* ١٢٢٦: البيل مايقعدش فوق الهيدر — بنقيس آخر الهيدر الفعلي ونحط تحته */
+    try{
+      var cands=[document.querySelector('header'),document.getElementById('appHeader'),document.querySelector('.app-header'),document.querySelector('#dsHeader')];
+      for(var i=0;i<cands.length;i++){
+        var h=cands[i]; if(!h) continue;
+        var r=h.getBoundingClientRect();
+        if(r.height>8 && r.bottom>0 && r.bottom<innerHeight*0.45) return Math.round(r.bottom)+8;
+      }
+    }catch(e){}
+    return 10;
+  }
   function paint(txt, kind){
     var p=el(); p.innerHTML='';
     if(kind==='busy'){ var sp=document.createElement('span'); sp.className='st-sp'; p.appendChild(sp); }
     var s=document.createElement('span'); s.textContent=txt; p.appendChild(s);
     p.style.display='flex';
+    p.style.top=hdrTop()+'px';
     if(kind==='busy'){ p.style.borderColor='#c9a24a66'; } else if(kind==='done'){ p.style.borderColor='#22c55e88'; } else { p.style.borderColor='#ef444488'; }
     state=kind;
     clearTimeout(hideT);
