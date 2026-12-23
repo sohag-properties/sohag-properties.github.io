@@ -535,3 +535,45 @@ html[data-v3] #dsBottomNav > button > div:last-child{
 }
 html[data-v3] body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #coModal{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+
+/* ===================== ١٢٢٠ — سلّم الطبقات الواحد =====================
+   مفيش رقمين مختلفين لنفس المستوى، والترتيب: محتوى < هيدر < شريط سفلي < أزرار عائمة
+   < قائمة عائمة < مودال كارت < شاشة قسم (شركات/أقسام) < خريطة < شيت < جاليري
+   < بوابة المدينة < حماية. أي شاشة بتفتح بتبقى فوق اللي تحتها. */
+:root{
+  --z-sticky:40;
+  --z-nav:100;
+  --z-fab:120;
+  --z-pop:130;
+  --z-modal:200;
+  --z-section:240;
+  --z-map:260;
+  --z-sheet:280;
+  --z-gallery:300;
+  --z-gate:400;
+  --z-shield:500;
+}
+/* ١) الشريط السفلي */
+html[data-v3] #dsBottomNav,html[data-v3] #bottomBar{z-index:var(--z-nav)!important}
+/* ٢) الأزرار العائمة وقوائمها */
+#v3fabs,#adminRow,#nightDayFab{z-index:var(--z-fab)!important}
+html[data-v3] body #sc-fab{z-index:var(--z-fab)!important}
+#coWaFab{z-index:var(--z-fab)!important}
+#v3pop{z-index:var(--z-pop)!important}
+/* ٣) مودالات الكروت والنماذج — فوق الأزرار العائمة والشريط */
+#propertyModal,#clientSubmitModal,#newsModal,#mallsManagerModal,#sectionsManagerModal,
+#videoPlayerModal,#demandAlertModal,#deleteConfirmModal,#adminLoginModal,#adminsManagerModal,
+#cloudLoginModal,#mallSaleModal{z-index:var(--z-modal)!important}
+/* ٤) شاشات الأقسام الكبيرة */
+#sohagModal,#coModal{z-index:var(--z-section)!important}
+#coIntro{z-index:calc(var(--z-section) + 5)!important}
+/* ٥) الخريطة */
+#cityMapCanvasHost > div.absolute.bottom-3.left-3{z-index:calc(var(--z-map) + 1)!important}
+/* ٦) الجاليري */
+#imageGalleryModal{z-index:var(--z-gallery)!important}
+/* ٧) بوابة المدينة */
+#stageGate{z-index:var(--z-gate)!important}
+/* ٨) الحماية ولوحة النشر */
+#protectMark{z-index:var(--z-shield)!important}
+#protectShield{z-index:calc(var(--z-shield) + 10)!important}
+#pubPanelBox{z-index:calc(var(--z-shield) + 20)!important}
