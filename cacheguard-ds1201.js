@@ -15,7 +15,9 @@
         try { seen = sessionStorage.getItem(KEY) || ''; } catch (e) {}
         if (seen === srv) return;
         try { sessionStorage.setItem(KEY, srv); } catch (e) {}
-        var base = location.pathname.replace(/\/index\.html$/, '/') + 'index.html';
+        /* ٨٤٩: المسار اللي بينتهي بملف تاني (زي stage-wa1219/index-2632.html) مكانش بيطابق الـregex فكان بيطلع index-2632.htmlindex.html */
+        var p = location.pathname;
+        var base = /\/$/.test(p) ? (p + 'index.html') : p;
         location.replace(base + '?r=' + Date.now());
       })
       .catch(function () {});
