@@ -465,7 +465,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=79">
+<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=80">
 <style id="coMobile1215">
 /* 1215: صفحة الشركة على الموبايل — المشروعات تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
 @media (max-width:640px){
@@ -9124,7 +9124,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   window.statusMsg=function(txt, kind){ try{ paint(String(txt||''), kind||'done'); }catch(e){} };
   window.statusBusy=function(txt){ try{ paint(String(txt||'جاري التحميل…'), 'busy'); }catch(e){} };
   function startBusy(){ clearTimeout(timer); if(state==='busy') return; timer=setTimeout(function(){ if(inflight>0) paint('جاري التحميل…','busy'); }, 350); }
-  function endBusy(bad){ inflight=Math.max(0,inflight-1); if(inflight>0) return; clearTimeout(timer); if(state==='busy'){ paint(bad?'فيه خطأ في الاتصال':'تم ✓', bad?'fail':'done'); } }
+  function endBusy(bad){ inflight=Math.max(0,inflight-1); if(inflight>0) return; clearTimeout(timer); if(bad){ paint('فيه خطأ في الاتصال','fail'); return; } if(state==='busy'){ paint('تم ✓','done'); } }
   var orig=window.fetch;
   if(typeof orig==='function' && !orig.__stWrapped){
     var wrapped=function(){ inflight++; startBusy(); var pr=orig.apply(this,arguments); try{ pr.then(function(){endBusy(false);}, function(){endBusy(true);}); }catch(e){} return pr; };
