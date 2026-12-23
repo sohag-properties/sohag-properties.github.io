@@ -2962,7 +2962,7 @@ function publicPage(){
    ${companyCard()}`;
 }
 function projectPhotoGallery(photos){
-  if(!photos?.length) return '';
+  if(!photos?.length) return `<div class="card"><b>صور المشروع</b><div class="muted" style="margin-top:6px">مفيش صور مرفوعة للمشروع لسه — الصور اللي بتترفع من لوحة المشاريع هي اللي بتظهر هنا.</div></div>`;
   return `<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${photos.map((x,i)=>`<a href="${e(x.url)}" target="_blank" rel="noopener"><img src="${e(x.url)}" alt="صورة المشروع ${i+1}" loading="lazy" onerror="this.closest('a').classList.add('bad')"></a>`).join('')}</div></div>`;
 }
 let PHOTO_IDS=[], PHOTO_PROJ=null, PHOTO_LIST=[], PHOTO_ERR='', PHOTO_BUSY=false;
