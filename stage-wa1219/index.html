@@ -465,7 +465,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=81">
+<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=82">
 <style id="coMobile1215">
 /* 1215: صفحة الشركة على الموبايل — المشروعات تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
 @media (max-width:640px){
@@ -9107,7 +9107,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     style();
     pill=document.createElement('div');
     pill.id='statusPill';
-    pill.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:240;display:none;align-items:center;gap:8px;background:#0b1626f2;border:1px solid #c9a24a66;color:#e8eef7;border-radius:999px;padding:8px 14px;font:800 12.5px Cairo,system-ui,sans-serif;box-shadow:0 6px 18px #0007;direction:rtl;max-width:90vw;text-align:center';
+    pill.style.cssText='position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:100000;display:none;align-items:center;gap:8px;background:#0b1626f7;border:1px solid #c9a24a66;color:#e8eef7;border-radius:999px;padding:8px 14px;font:800 12.5px Cairo,system-ui,sans-serif;box-shadow:0 6px 18px #0007;direction:rtl;max-width:70vw;text-align:center;pointer-events:none';
     document.body.appendChild(pill);
     return pill;
   }
@@ -9128,7 +9128,9 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     if(kind==='busy'){ var sp=document.createElement('span'); sp.className='st-sp'; p.appendChild(sp); }
     var s=document.createElement('span'); s.textContent=txt; p.appendChild(s);
     p.style.display='flex';
-    p.style.top=hdrTop()+'px';
+    /* ١٢٢٦: مكان البيل تحت — بين الأزرار العائمة وفوق الشريط السفلي، وفوق كل المودالات (z=100000)
+       عشان يبان في شاشة الشركات والجاليري كمان، ومايغطيش الهيدر ولا العنوان ولا الشريط. */
+    p.style.bottom='calc(80px + env(safe-area-inset-bottom,0px))';
     if(kind==='busy'){ p.style.borderColor='#c9a24a66'; } else if(kind==='done'){ p.style.borderColor='#22c55e88'; } else { p.style.borderColor='#ef444488'; }
     state=kind;
     clearTimeout(hideT);
