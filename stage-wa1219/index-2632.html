@@ -9563,8 +9563,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     }
 #adminPage#adminPage .actions-grid{
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
 #adminPage#adminPage .action-card{
       position: relative;
@@ -9572,8 +9572,9 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 20px 12px;
+      gap: 6px;
+      padding: 14px 6px;
+      min-width: 0;
       border-radius: var(--radius-lg);
       background: var(--surface);
       border: 1px solid var(--border-subtle);
@@ -9927,19 +9928,34 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 #adminPage#adminPage .swatch-label{
         display: none;
       }}
-/* PATCH 32 overrides */
-#adminPage#adminPage{overflow:hidden}
+/* PATCH 32c overrides */
 #adminPage#adminPage .app-container{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+#adminPage#adminPage .topbar{display:flex!important;flex-wrap:nowrap}
+#adminPage#adminPage .profile-group{display:flex!important;flex-direction:row!important;align-items:center!important;grid-template-columns:none!important;gap:10px!important;min-width:0}
+#adminPage#adminPage .avatar{width:42px!important;height:42px!important;min-width:42px!important;flex:0 0 42px!important}
+#adminPage#adminPage .profile-name{font-size:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+#adminPage#adminPage .topbar-actions{display:flex!important;grid-template-columns:none!important;gap:6px!important}
+#adminPage#adminPage .icon-btn{width:34px!important;height:34px!important;min-width:34px!important}
+#adminPage#adminPage .actions-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#adminPage#adminPage .action-card{padding:14px 6px!important;min-height:96px;gap:6px!important;min-width:0}
+#adminPage#adminPage .action-card .action-icon i{font-size:20px!important}
+#adminPage#adminPage .action-card .action-title{font-size:12px!important;line-height:1.35!important;white-space:normal!important;text-align:center;max-width:100%;overflow-wrap:anywhere}
+#adminPage#adminPage .kpi-card{padding:12px 10px!important;min-width:0}
+#adminPage#adminPage .kpi-card .kpi-value{font-size:20px!important}
+#adminPage#adminPage .kpi-card .kpi-label{font-size:11px!important;white-space:normal!important}
+#adminPage#adminPage .compact-card{padding:10px 6px!important;min-width:0}
+#adminPage#adminPage .compact-card .compact-label{font-size:11px!important;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
+#adminPage#adminPage .list-card{min-width:0}
+#adminPage#adminPage .list-card .list-title{font-size:13px!important;white-space:normal!important}
 #adminPage#adminPage .modal-backdrop{z-index:9900}
 #adminPage#adminPage .toast{z-index:9950}
-#adminPage#adminPage .action-card{position:relative}
-#adminPage#adminPage .action-card .adm-badge{position:absolute;top:8px;left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--danger,#ef4444);color:#fff;font:800 11px Cairo,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(239,68,68,.45);z-index:3}
+#adminPage#adminPage .action-card .adm-badge{position:absolute;top:6px;left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger,#ef4444);color:#fff;font:800 10px Cairo,sans-serif;display:flex;align-items:center;justify-content:center;z-index:3}
 #adminPage#adminPage .action-card .adm-badge[hidden]{display:none!important}
 
 </style>
 <section id="adminPage" dir="rtl" aria-hidden="true" aria-label="لوحة الإدارة" data-theme="dark" data-accent="gold">
   <div class="app-container">
-    <header class="topbar">
+    <div class="topbar" role="banner">
       <div class="profile-group">
         <div class="avatar" aria-hidden="true">م</div>
         <span class="profile-name">أ / محمد علي أبو الحمد</span>
@@ -9950,7 +9966,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         <button type="button" class="icon-btn" id="adm2SearchBtn" title="بحث في العروض" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></button>
         <button type="button" class="icon-btn" id="adm2SettingsBtn" title="تخصيص المظهر والألوان" aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
       </div>
-    </header>
+    </div>
 
     <section class="hero-header">
       <div class="hero-title-row">
