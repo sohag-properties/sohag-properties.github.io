@@ -4827,18 +4827,21 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       }
 
       /* 1068: رندر تدريجي — ٨ كروت أول، والباقي دفعات ٤ في وقت الخمول. كل كارت مرة واحدة، والعدّاد يمنع التكرار */
-      var __first = list.slice(0, 12), __rest = list.slice(12);
+      var INITIAL_COUNT = 12, BATCH_COUNT = 7, CHUNK_DELAY_MS = 260;
+      var __first = list.slice(0, INITIAL_COUNT), __rest = list.slice(INITIAL_COUNT);
       grid.innerHTML = __first.map(function(it){ return createPropertyCardHTML(it); }).join('');
+      if (typeof updCardPos === 'function') updCardPos();
       window.__pgToken = (window.__pgToken || 0) + 1;
       var __tok = window.__pgToken, __i = 0;
       function __more(){
         if (__tok !== window.__pgToken) return;
         if (__i >= __rest.length) return;
-        var chunk = __rest.slice(__i, __i + 7); __i += 7;
+        var chunk = __rest.slice(__i, __i + BATCH_COUNT); __i += BATCH_COUNT;
         grid.insertAdjacentHTML('beforeend', chunk.map(function(it){ return createPropertyCardHTML(it); }).join(''));
-        if (__i < __rest.length) setTimeout(__more, 260);
+        if (typeof updCardPos === 'function') updCardPos();
+        if (__i < __rest.length) setTimeout(__more, CHUNK_DELAY_MS);
       }
-      if (__rest.length) setTimeout(__more, 260);
+      if (__rest.length) setTimeout(__more, CHUNK_DELAY_MS);
     }
 
     /* 1206: خريطة المصغّرات — الكارت بيقرا نسخة 640px، وصفحة التفاصيل بتفضل على الأصل */
@@ -7086,12 +7089,6 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       if (Math.abs(dx) < 60 || Math.abs(dy) > 45) return;
       navCard(a.getAttribute('data-pid'), dx < 0 ? 1 : -1);
     }, { passive: true });
-    (function () {
-      var t = 0;
-      function soon() { clearTimeout(t); t = setTimeout(function () { try { updCardPos(); } catch (e) { } }, 350); }
-      try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
-      setTimeout(soon, 800);
-    })();
 
     /* تطبيع عدّاد الكارت: يبدأ من ١، وميتعداش عدد الشرايح المرسومة فعلاً، والكارت بصورة واحدة مالهوش عدّاد ولا أسهم */
     function fixCardCounters() {
@@ -8888,7 +8885,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
       <link rel="stylesheet" href="icons-ds499.css?v=68">
-  <script src="bundle09-ds1204.js?v=1"></script>
+  <script src="stage-wa1219/bundle09-ds1204.js?v=2"></script>
   <!-- v3skin: hdr-ds533.js معطّل على الستيدج -->
 <script>/* 1071ب: نوريه لما ارتفاعه يثبت ٣ فريمات (مش أول ما السكربتات تشتغل — كانت بتوريه وهو ٨٤٣px وبعدها ينط لـ٤٥٧px).
    محدود: أقصى حاجة ١٥٠٠ms، وبعدها يوري بأي حال. مفيش حلقة مفتوحة. */
@@ -8911,7 +8908,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 })();</script>
   <script src="bundle10-ds1204.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
-  <script src="stage-wa1219/bundle11-ds1204.js?v=2"></script>
+  <script src="stage-wa1219/bundle11-ds1204.js?v=3"></script>
 <style id="resilience1212">
 /* 1212: لو خط الأيقونات ما وصلش، الأيقونة تختفي بدل ما تبقى مربع فاضي — والنص يفضل مقروء */
 html.no-fa i[class*="fa-"],html.no-fa .fa-solid,html.no-fa .fa-brands,html.no-fa .fa-regular,html.no-fa .fa-light{display:none!important}

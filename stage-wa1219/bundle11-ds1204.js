@@ -87,25 +87,6 @@
         },600);
         if(s.prem && typeof window.premOpen==='function'){ try{window.premOpen();}catch(e){} }
         if(!hlDiff) setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
-        try{ if(history.pushState && !hlDiff && s.t && s.t!=='latest') history.pushState({nav:'tab:'+s.t},''); }catch(e){}
-        /* v479: تحميل بيانات الصفحة بيرجّع التاب الافتراضي بعدنا — بنعيد التثبيت كذا مرة
-           لحد ما المحتوى يستقر، وبنوقف أول ما المستخدم يلمس الشاشة. */
-        try{
-          var _um=false;
-          ['pointerdown','touchstart','keydown','wheel'].forEach(function(ev){
-            try{ window.addEventListener(ev,function(){_um=true;},{once:true,passive:true}); }catch(e){}
-          });
-          [700,1400,2100,2800,3500].forEach(function(ms){
-            setTimeout(function(){
-              if(_um) return;
-              try{
-                var act=document.querySelector('.tab-btn.bg-gold-500');
-                if(s.t && typeof switchTab==='function' && (!act || act.id!=='tab-'+s.t)){ switchTab(s.t); }
-                if(!hlDiff) window.scrollTo(0, s.y||0);
-              }catch(e){}
-            }, ms);
-          });
-        }catch(e){}
       }catch(e){}
     })();
   }
