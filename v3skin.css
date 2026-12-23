@@ -516,3 +516,22 @@ html[data-v3] .hero-slide .hs-title{margin:0 0 9px!important}
   /* شبكة أمان للمتصفحات اللي مش بتدعم :has — مسافة سفلية بقدر الشريط */
   #imageGalleryModal > div:first-child{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* ١٢١٩ — الشريط السفلي: ٧٠px (٥ أزرار × ٧٠) + مساحة شريط النظام.
+   الليبلات بتقعد فوق شريط النظام (env safe-area) مش تحته، والمحتوى بياخد
+   مسافة سفلية = ارتفاع الشريط + الـinset عشان آخر عنصر مايتغطّاش. */
+html[data-v3] #dsBottomNav{
+  height:auto!important;min-height:70px!important;max-height:none!important;
+  box-sizing:border-box!important;
+  padding:0 0 calc(env(safe-area-inset-bottom,0px) + 2px)!important;
+}
+html[data-v3] #dsBottomNav > button{
+  min-height:66px!important;max-height:none!important;height:auto!important;
+  padding:8px 0 0!important;
+}
+html[data-v3] #dsBottomNav > button > span,
+html[data-v3] #dsBottomNav > button > div:last-child{
+  bottom:8px!important;font-size:11px!important;line-height:1.35!important;
+}
+html[data-v3] body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+html[data-v3] #coModal{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
