@@ -9985,6 +9985,9 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 #adminRow > *:not(.adm-entry){display:none!important}
 #adminRow{overflow:hidden!important}
 
+/* PATCH 36 — بيل «تم» فوق الشريط السفلي وأصغر */
+#statusPill{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;max-width:min(70vw,300px)!important;padding:6px 12px!important;font-size:11.5px!important}
+
 </style>
 <section id="adminPage" dir="rtl" aria-hidden="true" aria-label="لوحة الإدارة" data-theme="dark" data-accent="gold">
   <div class="app-container">
@@ -11451,6 +11454,83 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     }
     setInterval(guardNav, 500);
     window.__guardNav33 = guardNav;
+  })();
+
+
+  /* PATCH 34 — عنوان مودال العرض = عنوان الكارت بالحرف + عدّاد المعرض عربي */
+  (function () {
+    'use strict';
+    function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+    function syncTitle(pid) {
+      try {
+        var art = document.querySelector('article[data-pid="' + pid + '"]');
+        var h3 = art && art.querySelector('h3');
+        var gt = document.getElementById('galleryTitle');
+        if (h3 && gt) {
+          var t = h3.textContent.replace(/\s+/g, ' ').trim();
+          if (t && gt.textContent.replace(/\s+/g, ' ').trim() !== t) gt.textContent = t;
+        }
+      } catch (e) {}
+    }
+    function wrapOpen() {
+      var f = window.openImageGallery;
+      if (typeof f !== 'function' || f.__t34) return;
+      var w = function (pid) {
+        var r = f.apply(this, arguments);
+        try { setTimeout(function () { syncTitle(pid); }, 60); setTimeout(function () { syncTitle(pid); }, 350); setTimeout(function () { syncTitle(pid); }, 900); } catch (e) {}
+        return r;
+      };
+      w.__t34 = 1; window.openImageGallery = w;
+    }
+    wrapOpen(); setTimeout(wrapOpen, 1200); setTimeout(wrapOpen, 4000);
+
+    function fixGalleryNums() {
+      var m = document.getElementById('imageGalleryModal');
+      if (!m) return;
+      var els = m.querySelectorAll('span,div,b,strong');
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (e.children.length) continue;
+        var t = (e.textContent || '').trim();
+        if (/^[0-9]+\s*\/\s*[0-9]+$/.test(t)) {
+          var ar = arNum(t);
+          if (e.textContent !== ar) e.textContent = ar;
+        }
+      }
+    }
+    setInterval(fixGalleryNums, 600);
+  })();
+
+
+  /* PATCH 35 — كل العدّادات «س / ص» عربي في الصفحة كلها */
+  (function () {
+    'use strict';
+    var SKIP = { INPUT: 1, TEXTAREA: 1, SCRIPT: 1, STYLE: 1, SELECT: 1 };
+    function arNum(t) { return t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+    function convert(root) {
+      try {
+        var els = (root || document).querySelectorAll('span,div,b,strong,small,em,p,li');
+        for (var i = 0; i < els.length; i++) {
+          var e = els[i];
+          if (SKIP[e.tagName] || e.children.length) continue;
+          var t = (e.textContent || '').trim();
+          if (!t || t.length > 12) continue;
+          if (!/^[0-9]+\s*\/\s*[0-9]+$/.test(t)) continue;
+          e.textContent = arNum(t);
+        }
+      } catch (err) {}
+    }
+    window.__arCounters35 = convert;
+    convert();
+    setInterval(function () { convert(); }, 900);
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var n = muts[i].target;
+          if (n && n.nodeType === 1 && !SKIP[n.tagName]) convert(n.parentElement || document);
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
   })();
 
   function boot() {
