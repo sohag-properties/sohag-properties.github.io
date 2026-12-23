@@ -9971,6 +9971,11 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   #adminPage#adminPage .avatar{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important}
 }
 
+/* PATCH 32h — بيل «تم ✓»: تحت الشاشة، مش فوق أي كارت */
+#statusPill{position:fixed!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(88vw,360px)!important;pointer-events:none!important;z-index:100001!important;text-align:center;line-height:1.5}
+#adminPage#adminPage .icon-btn{width:32px!important;height:32px!important;min-width:32px!important}
+#adminPage#adminPage .avatar{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important}
+
 </style>
 <section id="adminPage" dir="rtl" aria-hidden="true" aria-label="لوحة الإدارة" data-theme="dark" data-accent="gold">
   <div class="app-container">
@@ -9983,6 +9988,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         <button type="button" class="icon-btn" id="adm2BackBtn" title="رجوع" aria-label="رجوع" onclick="if(typeof adminPageClose==='function')adminPageClose()"><i class="fa-solid fa-arrow-right"></i></button>
         <button type="button" class="icon-btn" id="adm2ModeBtn" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع"><i class="fa-solid fa-moon" id="adm2ModeIcon"></i></button>
         <button type="button" class="icon-btn" id="adm2NotifBtn" title="الإشعارات" aria-label="الإشعارات"><i class="fa-solid fa-bell"></i><span class="dot-badge" id="adm2NotifDot" hidden></span></button>
+        <button type="button" class="icon-btn" id="adm2SearchBtn" title="بحث في العروض" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></button>
         <button type="button" class="icon-btn" id="adm2SettingsBtn" title="تخصيص المظهر والألوان" aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
       </div>
     </div>
@@ -11360,6 +11366,27 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     var v = e ? (e.textContent || '').trim() : '';
     return v || '0';
   }
+
+
+  function capStatusPill() {
+    var pill = document.getElementById('statusPill');
+    if (!pill) return;
+    var txt = (pill.textContent || '').replace(/\s+/g, ' ').trim();
+    var visible = getComputedStyle(pill).display !== 'none';
+    if (visible && txt.indexOf('تم') >= 0) {
+      clearTimeout(capStatusPill._t);
+      capStatusPill._t = setTimeout(function () { pill.style.display = 'none'; }, 2500);
+    }
+  }
+  function watchStatusPill() {
+    if (watchStatusPill._on) return;
+    watchStatusPill._on = 1;
+    try {
+      new MutationObserver(function () { capStatusPill(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    } catch (e) {}
+    setInterval(capStatusPill, 400);
+  }
+  watchStatusPill();
 
   function boot() {
     var p = panel(); if (!p) return;
