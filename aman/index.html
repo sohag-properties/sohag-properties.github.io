@@ -6820,43 +6820,13 @@ async function updCheck(){
 }
 function updSnooze(){ try{ localStorage.setItem('aman_upd_snooze',String(Date.now()+3600000)); updLog('snooze', Number(window.__updDbg&&window.__updDbg.live)||0); }catch(e){} try{ amClose(); updLog('close', Number(window.__updDbg&&window.__updDbg.live)||0); }catch(e){} }
 function updShow(v){
-  /* يظهر في كل فتحة — إلا لو المستخدم داس «لاحقًا» فيظهر بعد ساعة */
-  try{ var _s=Number(localStorage.getItem('aman_upd_snooze')||0)||0; if(Date.now()<_s) return; }catch(e){}
-  try{ var _k='aman_upd_at', _t=Number(localStorage.getItem(_k)||0)||0; if(Date.now()-_t<120000) return; localStorage.setItem(_k,String(Date.now())); }catch(e){}
-  var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._?=&-]/g,'');
-  var ver=updClean(v.versionName), notes=updClean(v.notes);
-  var reqVc=Number(v.versionCode)||0;
-  var cur=Number(appVc())||0;
-  if(!cur || cur>=reqVc){ updHideBar(); return; }
-  var st=updState(reqVc, false);
-  if(st.count>UPD_MAX_ATTEMPTS){ updLog('seen-again', reqVc); updShowBar(v); return; }
-  updLog('show', reqVc);
-  var curTxt=cur?('إصدارك الحالي: '+num(cur)):'إصدارك الحالي: مش معروف للتطبيق';
-  var dbgTxt='تشخيص: التطبيق شايف نفسه '+(cur?('vc '+num(cur)):'مش عارف')+' · اللايف vc '+num(Number(v.versionCode)||0);
-  var tries=0;
-  /* نستنى شاشة البداية تختفي — الـsplash فوق أي مودال (z-index أعلى) */
-  (function waitSplash(){
-    var sp=document.getElementById('splash');
-    if(sp && String(sp.className).indexOf('out')<0 && tries++<40){ setTimeout(waitSplash,500); return; }
-    setTimeout(function(){
-      try{
-        amModal('<h3>في تحديث جديد للتطبيق</h3>'
-          +'<p class="muted">نسخة '+ver+' نزلت'+(notes?' — '+notes:'')+'.</p>'
-          +'<p class="muted">'+e(curTxt)+'</p>'
-          +'<p class="muted" style="font-size:12px">'+e(dbgTxt)+'</p>'
-          +'<div class="row" style="margin-top:12px"><button onclick="updGo(\''+apk+'\')">نزّل التحديث</button><button class="alt" onclick="updSnooze()">لاحقًا (بعد ساعة)</button></div>');
-      }catch(e){}
-    },900);
-  })();
+  /* مفيش مودال خالص — سطر نصي غير معطّل بس */
+  try{ updLog('show', Number(v&&v.versionCode)||0); }catch(e){}
+  updShowBar(v);
 }
 function updGo(apk){
-  var url='https://sohag-properties.github.io/aman/'+(apk||'aman-app.apk');
-  try{ if(window.AndroidAman&&AndroidAman.logJs) AndroidAman.logJs('UPDATE '+url); }catch(e){}
-  /* التحميل جوه التطبيق نفسه (DownloadManager) — من غير متصفح */
-  try{ updLog('download', Number(window.__updDbg&&window.__updDbg.live)||0); if(window.AndroidAman&&AndroidAman.downloadApk){ AndroidAman.downloadApk(url); amClose(); return; } }catch(e){}
-  try{ window.open(url,'_blank'); }catch(e){}
-  setTimeout(function(){ try{ location.href=url; }catch(e){} },500);
-  amClose();
+  /* معطّلة عن قصد: مفيش تحميل ولا تثبيت ولا فتح رابط APK */
+  return;
 }
 try{ window.addEventListener('online', function(){ setTimeout(function(){ try{ updCheck(); }catch(e){} },1500); }); }catch(e){}
 
