@@ -30,10 +30,28 @@
   /* v2: اتفتح دايمًا (طلب المالك ٣:٠٩ ص) — التطبيق يرجع لنفس الشاشة والموضع بعد الخروج */
   window.__appstateOn=true;
   function val(id){var e=document.getElementById(id);return e?e.value:'';}
+  var _restoreDone = false;
+  var _bootTs = Date.now();
+  window.__appStateMarkRestored = function () { _restoreDone = true; };
+  function isDefaultState(s) {
+    return !!(s && (s.t || 'latest') === 'latest' && (Number(s.y) || 0) < 50 && !s.q && !s.sub && !s.st && !s.prem);
+  }
   function snap(){
     try{
+      var unlocked = _restoreDone || (Date.now() - _bootTs >= 8000);
+      if(!unlocked) return;
       var act=document.querySelector('.tab-btn.bg-gold-500');var cur=(act&&act.id&&act.id.indexOf('tab-')===0)?act.id.slice(4):'latest';
-      var s={t:cur,q:'',sub:'',st:'',so:val('sortSelect'),y:(window.scrollY||0),hl:(history.length||0),ts:Date.now()};
+      var y=(window.scrollY||0);
+      if(cur==='latest' && y<50){
+        try{
+          var rawPrev=localStorage.getItem(KEY);
+          if(rawPrev){
+            var prev=JSON.parse(rawPrev);
+            if(prev && prev.ts && (Date.now()-prev.ts<=MAX_AGE) && !isDefaultState(prev)) return;
+          }
+        }catch(e){}
+      }
+      var s={t:cur,q:'',sub:'',st:'',so:val('sortSelect'),y:y,hl:(history.length||0),ts:Date.now()};
       try{ s.prem = !!(document.getElementById('premShell') && !document.getElementById('premShell').classList.contains('hidden')); }catch(e){}
       localStorage.setItem(KEY,JSON.stringify(s));
     }catch(e){}
@@ -87,9 +105,56 @@
         },600);
         if(s.prem && typeof window.premOpen==='function'){ try{window.premOpen();}catch(e){} }
         if(!hlDiff) setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} },180);
+        if (typeof window.__appStateMarkRestored === 'function') { try { window.__appStateMarkRestored(); } catch (e) {} }
       }catch(e){}
     })();
   }
+var _navAppliedOnce = false;
+var _userNavigatedAfterApply = false;
+var _userScrolledSinceLoad = false;
+var _initialScrollY = window.scrollY || window.pageYOffset || 0;
+
+['wheel', 'touchmove', 'scroll'].forEach(function (ev) {
+  try {
+    window.addEventListener(ev, function () {
+      var curY = window.scrollY || window.pageYOffset || 0;
+      if (curY !== _initialScrollY) _userScrolledSinceLoad = true;
+    }, { passive: true });
+  } catch (e) {}
+});
+
+['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+  try {
+    document.addEventListener(ev, function (e) {
+      if (!_navAppliedOnce) return;
+      var target = e && e.target;
+      if (target && target.closest && target.closest('#dsBottomNav, .tab-btn, [data-nav-tab]')) {
+        _userNavigatedAfterApply = true;
+      }
+    }, { capture: true, passive: true });
+  } catch (e) {}
+});
+
+function reapplyNavState() {
+  if (_navAppliedOnce && _userNavigatedAfterApply) return;
+  var s = typeof read === 'function' ? read() : null;
+  if (!s || !s.t) return;
+  if (typeof MAX_AGE === 'number' && s.ts && (Date.now() - s.ts > MAX_AGE)) return;
+  try {
+    var act = document.querySelector('.tab-btn.bg-gold-500') || document.querySelector('.tab-btn.active');
+    var cur = (act && act.id && act.id.indexOf('tab-') === 0) ? act.id.slice(4) : '';
+    if (cur !== s.t && typeof switchTab === 'function') {
+      switchTab(s.t);
+    }
+    var hlDiff = !!(typeof HL0 !== 'undefined' && s.hl && HL0 !== s.hl);
+    if (!hlDiff && !_userScrolledSinceLoad && typeof s.y === 'number') {
+      window.scrollTo(0, s.y);
+    }
+    if (typeof window.__appStateMarkRestored === 'function') { try { window.__appStateMarkRestored(); } catch (e) {} }
+    _navAppliedOnce = true;
+  } catch (e) {}
+}
+window.reapplyNavState = reapplyNavState;
   document.addEventListener('DOMContentLoaded',function(){
     var _st=window.switchTab;
     if(typeof _st==='function' && !_st.__stWrapped){
@@ -1351,58 +1416,29 @@
   [800, 2500, 6000].forEach(function (t) { setTimeout(wire, t); });
 })();
 ;
-/* ==== tkfix-ds724.js?v=734 ==== */
-/* 724: التيكر على الموبايل — عنوان واحد مختصر، مفيش سطر متقطع */
+/* ==== tkfix-ds724.js?v=734 (disabled 1228) ==== */
 (function () {
-  if (window.__tk724) return; window.__tk724 = 1;
-  var busy = false;
-  function fit() {
-    var el = document.getElementById('liveNewsTickerText');
-    if (!el) return;
-    if (busy) return;
-    busy = true;
+  if (window.__tk724Disabled) return;
+  window.__tk724Disabled = 1;
+  window.__tk724 = 1;
+  window.__dsTickerFeed = window.__dsTickerFeed || [];
+  var el = document.getElementById('liveNewsTickerText');
+  if (el) {
     try {
-      var __narrow = window.innerWidth <= 480;
-      el.style.setProperty('font-size', __narrow ? '15px' : '19px', 'important');
-      el.style.setProperty('line-height', '1.4', 'important');
-      el.style.setProperty('white-space', 'nowrap', 'important');
-      el.style.setProperty('max-height', 'none', 'important');
-      el.style.setProperty('overflow', 'visible', 'important');
-      el.style.setProperty('-webkit-line-clamp', 'unset', 'important');
-      el.style.setProperty('display', 'block', 'important');
-      var box = el.parentElement;
-      if (box) {
-        box.style.setProperty('min-height', '0', 'important');
-        box.style.setProperty('height', (__narrow ? 40 : 52) + 'px', 'important');
-        box.style.setProperty('max-height', (__narrow ? 40 : 52) + 'px', 'important');
-        box.style.setProperty('overflow', 'hidden', 'important');
-        box.style.setProperty('align-items', 'center', 'important');
-        var dist = Math.max(0, el.scrollWidth - box.clientWidth);
-        el.style.setProperty('--tkd', dist + 'px');
-        el.style.setProperty('animation', dist > 4 ? 'tkmarq ' + Math.max(8, Math.round(dist / 22)) + 's linear infinite alternate' : 'none', 'important');
+      el.style.removeProperty('animation');
+      el.style.removeProperty('--tkd');
+      var desc = Object.getOwnPropertyDescriptor(Element.prototype, 'textContent');
+      if (desc && desc.set) {
+        Object.defineProperty(el, 'textContent', {
+          configurable: true,
+          get: function () { return desc.get.call(this); },
+          set: function (val) {
+            window.__dsTickerFeed.push(String(val == null ? '' : val));
+          }
+        });
       }
-      var full = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!full) { busy = false; return; }
-      var head = full.split('عرض جديد')[0].trim() || full;
-      var words = head.split(' ');
-      var txt = head;
-      el.textContent = txt;
-          } catch (e) {}
-    busy = false;
-  }
-  function attach() {
-    var el = document.getElementById('liveNewsTickerText');
-    if (!el) { setTimeout(attach, 300); return; }
-    fit();
-    try {
-      new MutationObserver(function () { setTimeout(fit, 30); })
-        .observe(el, { childList: true, characterData: true, subtree: true });
     } catch (e) {}
   }
-  window.addEventListener('resize', function () { setTimeout(fit, 120); });
-  setInterval(fit, 1500);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
-  else attach();
 })();
 ;
 /* ==== clampfix-ds726.js?v=735 ==== */
@@ -2279,3 +2315,66 @@
   document.addEventListener('click', function(){ setTimeout(v3Ar, 350); }, true);
   setTimeout(v3Ar, 2500); setTimeout(v3Ar, 5000);
 })();
+
+/* ==== 1228: فرض opp-hot على زر «فرصة» ==== */
+(function () {
+  var TARGET_ID = 'tab-opportunity';
+  var OLD_CLASS = 'opp-blink';
+  var NEW_CLASS = 'opp-hot';
+  var syncing = false;
+
+  function applyOppHot(el) {
+    if (!el || syncing) return;
+    syncing = true;
+    try {
+      if (el.classList.contains(OLD_CLASS)) el.classList.remove(OLD_CLASS);
+      if (!el.classList.contains(NEW_CLASS)) el.classList.add(NEW_CLASS);
+      if (el.style.animation) el.style.removeProperty('animation');
+      if (el.style.animationName) el.style.removeProperty('animation-name');
+    } finally {
+      syncing = false;
+    }
+  }
+
+  function forceInlineShake() {
+    var b = document.getElementById(TARGET_ID);
+    if (!b) return;
+    b.style.setProperty('animation', 'oppShakeOnce 420ms cubic-bezier(.36,.07,.19,.97) 1 both', 'important');
+    b.style.setProperty('animation-iteration-count', '1', 'important');
+  }
+
+  function init() {
+    var el = document.getElementById(TARGET_ID);
+    if (!el) return;
+    applyOppHot(el);
+    forceInlineShake();
+    setTimeout(forceInlineShake, 500);
+    setTimeout(forceInlineShake, 1500);
+    var observer = new MutationObserver(function () {
+      applyOppHot(el);
+    });
+    observer.observe(el, {
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+
+/* ==== 1228: نفضة واحدة على «فرصة» ==== */
+function forceOppShake() {
+  var el = document.getElementById('tab-opportunity');
+  if (!el) return;
+  el.style.setProperty('animation-name', 'none', 'important');
+  void el.offsetWidth;
+  el.style.setProperty('animation-name', 'dsOppShakeOnce', 'important');
+  el.style.setProperty('animation-duration', '420ms', 'important');
+  el.style.setProperty('animation-iteration-count', '1', 'important');
+  el.style.setProperty('animation-timing-function', 'ease-in-out', 'important');
+}
+window.forceOppShake = forceOppShake;

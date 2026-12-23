@@ -235,21 +235,24 @@
   function go(fn) { try { if (typeof window[fn] === 'function') { window[fn](); return true; } } catch (e) {} return false; }
   function buildNav() {
     if (document.getElementById('dsBottomNav')) return;
-    var nav = el('div', ''); nav.id = 'dsBottomNav'; nav.setAttribute('data-test','bottom-nav');
+    var nav = el('div', '');
+    nav.id = 'dsBottomNav';
+    nav.setAttribute('data-test', 'bottom-nav');
     var items = [
       { ic: 'fa-house', t: 'الرئيسية', f: function () { try { switchTab('latest'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } },
       { ic: 'fa-location-dot', t: 'الخريطة', f: function () { try { switchTab('citymap'); } catch (e) {} } },
       { ic: 'fa-pen-to-square', t: 'أضف إعلان', mid: true, f: function () { go('openClientSubmitModal'); } },
       { ic: 'fa-bullhorn', t: 'الأخبار', f: function () { try { switchTab('news'); } catch (e) {} } },
-      /* ٦١٥: «تواصل معنا» انتقلت لأيقونة في الهيدر — التاب الخامس بقى «فيديوهات تهمك» */
-      { ic: 'fa-video', t: 'فيديوهات تهمك', f: function () {
-          try { switchTab('videos'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
-        } }
+      { ic: 'fa-video', t: 'فيديوهات تهمك', f: function () { try { switchTab('videos'); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } }
     ];
     items.forEach(function (it) {
-      var b = el('button', it.mid ? 'ds-mid' : ''); b.type = 'button';
-      b.innerHTML = '<i class="' + (it.brand ? 'fa-brands' : 'fa-solid') + ' ' + it.ic + '"></i><span>' + it.t + '</span>';
-      b.onclick = it.f; nav.appendChild(b);
+      var b = el('button', it.mid ? 'ds-mid' : '');
+      b.type = 'button';
+      b.innerHTML =
+        '<i class="' + (it.brand ? 'fa-brands' : 'fa-solid') + ' ' + it.ic + '" aria-hidden="true"></i>' +
+        '<span>' + it.t + '</span>';
+      b.onclick = it.f;
+      nav.appendChild(b);
     });
     document.body.appendChild(nav);
   }
