@@ -844,22 +844,49 @@
     return out;
   }
 
-  var pollTimer = null;
-  function startPolling() {
-    if (pollTimer) return;
-    pollTimer = setInterval(poll, 6000); poll();
-  }
-  function poll() {
-    if (!state.started && !state.msgs.length) return;
-    rpc('chat_poll', { p_session: sessionId, p_after: state.lastAgentId }).then(function (r) {
-      var rows = (r && r.data) || [];
-      rows.forEach(function (row) {
-        state.lastAgentId = Math.max(state.lastAgentId, row.id); lset('sohag_chat_last_agent', String(state.lastAgentId));
-        addMsg({ s: 'agent', b: row.body });
-        if (!el.panel.classList.contains('open')) { state.unread++; updateDot(); }
-      });
+/* bundle04-ds1204.js — replaces lines 849-861 */
+var pollTimer = null;
+var pollActive = false;
+function getPollDelay() {
+  return (el.panel && el.panel.classList.contains('open')) ? 6000 : 60000;
+}
+function schedulePoll() {
+  if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+  if (!pollActive || document.hidden) return;
+  pollTimer = setTimeout(function () {
+    pollTimer = null;
+    poll();
+    schedulePoll();
+  }, getPollDelay());
+}
+function startPolling() {
+  if (pollActive) return;
+  pollActive = true;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+    } else if (pollActive) {
+      poll();
+      schedulePoll();
+    }
+  });
+if (!document.hidden) {
+  poll();
+  schedulePoll();
+}
+}
+function poll() {
+  if (document.hidden) return;
+  if (!state.started && !state.msgs.length) return;
+  rpc('chat_poll', { p_session: sessionId, p_after: state.lastAgentId }).then(function (r) {
+    var rows = (r && r.data) || [];
+    rows.forEach(function (row) {
+      state.lastAgentId = Math.max(state.lastAgentId, row.id); lset('sohag_chat_last_agent', String(state.lastAgentId));
+      addMsg({ s: 'agent', b: row.body });
+      if (!el.panel.classList.contains('open')) { state.unread++; updateDot(); }
     });
-  }
+  });
+}
 
   function build() {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);

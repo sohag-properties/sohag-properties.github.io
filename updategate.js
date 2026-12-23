@@ -64,7 +64,8 @@
   window.__updTestBanner = banner;
   window.__updTestRemove = removeBar;
 
-  window.addEventListener('load', function () { setTimeout(check, 1500); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
-  setInterval(check, 10 * 60 * 1000);
+/* updategate.js — replaces line 69 */
+window.addEventListener('load', function () { setTimeout(check, 1500); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+setInterval(check, 30 * 60 * 1000);
 })();

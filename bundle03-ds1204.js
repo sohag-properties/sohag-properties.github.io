@@ -192,13 +192,14 @@
     } catch (e) { }
     setTimeout(apply, 3000);
     setTimeout(apply, 7000);
-    /* 831: المراجعة بتتسجل في صفحة تانية — التطبيق لازم يشوفها من غير ريلود */
-    function refresh() {
-      fetchReviews().then(function (m2) { if (m2) { DATA = m2; apply(); } }).catch(function () { });
-    }
-    setInterval(refresh, 60000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
-    window.addEventListener('focus', refresh);
+/* bundle03-ds1204.js — replaces lines 195-201 */
+function refresh() {
+  if (document.hidden) return;
+  fetchReviews().then(function (m2) { if (m2) { DATA = m2; apply(); } }).catch(function () { });
+}
+setInterval(refresh, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+window.addEventListener('focus', refresh);
   });
 
   var wasAdmin = isAdmin();
