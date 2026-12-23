@@ -10333,7 +10333,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     var card = (t && t.closest) ? t.closest('[data-adm="stats"]') : null;
     if (!card) return;
     ev.preventDefault();
-    ev.stopPropagation();
+    ev.stopImmediatePropagation();
     openStats();
   }, true);
 })();
@@ -10455,7 +10455,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     var c2 = (t && t.closest) ? t.closest('[data-adm="reports"]') : null;
     if (!c1 && !c2) return;
     ev.preventDefault();
-    ev.stopPropagation();
+    ev.stopImmediatePropagation();
     if (c1) openClients(); else openReports();
   }, true);
 })();
