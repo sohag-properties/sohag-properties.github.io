@@ -478,6 +478,302 @@ html.co-open #coWaFab{display:flex!important}
 #coWaFab .b{width:50px;height:50px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 6px 18px #0007;border:2px solid #ffffff33;flex:0 0 auto}
 #coWaFab .l{display:block;font:900 11px/1.25 Cairo,system-ui,sans-serif;color:#0b1626;background:#e6c36a;padding:4px 9px;border-radius:9px;white-space:nowrap;box-shadow:0 3px 10px #0006;max-width:none;overflow:visible;text-align:center}
 </style>
+<style id="sk-card-css">
+@keyframes sk-card-in {
+from {
+opacity: 0;
+transform: translateY(8px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+.sk-card-list {
+display: flex;
+flex-direction: column;
+gap: 10px;
+direction: rtl;
+}
+
+.sk-card {
+--am-radius: 12px;
+--am-radius-sm: 10px;
+--am-radius-pill: 999px;
+
+--am-ink: #12172b;
+--am-muted: #5f6676;
+
+--am-line: #d9dceb;
+--am-line-strong: #b9bed4;
+
+--am-surface: #ffffff;
+--am-surface-head: #f4f5f9;
+--am-head-bg: rgba(11, 21, 80, .03);
+
+--am-accent: #d79f14;
+--am-accent-ink: #241a00;
+
+--am-danger: #c0392b;
+--am-danger-bg: #fdeeed;
+--am-danger-ink: #7d1d13;
+--am-danger-line: #f3c3bf;
+
+--am-shadow: 0 1px 8px rgba(11, 21, 80, .10);
+color-scheme: light;
+
+position: relative;
+display: flex;
+flex-direction: column;
+background: var(--am-surface);
+border: 1px solid var(--am-line);
+border-radius: var(--am-radius);
+box-shadow: var(--am-shadow);
+color: var(--am-ink);
+direction: rtl;
+text-align: right;
+overflow: hidden;
+transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+animation: sk-card-in .22s ease both;
+animation-delay: calc(var(--sk-i, 0) * 30ms);
+}
+
+.sk-surface-dark .sk-card,
+.sk-card.sk-card--dark {
+--am-ink: #e9ecf7;
+--am-muted: #9aa3bd;
+
+--am-line: #2b3557;
+--am-line-strong: #3a4573;
+
+--am-surface: #1b2340;
+--am-surface-head: #232c4e;
+--am-head-bg: rgba(233, 236, 247, .04);
+
+--am-accent: #f0c14b;
+--am-accent-ink: #241a00;
+
+--am-danger: #e05a4c;
+--am-danger-bg: #331a1e;
+--am-danger-ink: #ffb4ab;
+--am-danger-line: #4d2429;
+
+--am-shadow: 0 1px 8px rgba(0, 0, 0, .35);
+color-scheme: dark;
+}
+
+.sk-card:active {
+transform: scale(.985);
+}
+
+.sk-card.is-selected {
+border-color: var(--am-accent);
+box-shadow: 0 0 0 1px var(--am-accent), var(--am-shadow);
+}
+
+.sk-card-head {
+display: flex;
+align-items: center;
+gap: 12px;
+min-height: 48px;
+padding: 10px 14px;
+border-bottom: 1px solid var(--am-line);
+background: var(--am-surface-head);
+}
+
+.sk-card-avatar {
+flex: 0 0 36px;
+width: 36px;
+height: 36px;
+border-radius: var(--am-radius-pill);
+background: #E8EBF7;
+color: #0B1550;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+font-weight: 800;
+line-height: 1;
+}
+
+.sk-card-meta {
+flex: 1 1 auto;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+
+.sk-card-title,
+.sk-card-heading {
+font-family: "Cairo", sans-serif;
+font-weight: 700;
+}
+
+.sk-card-title {
+font-size: 15px;
+line-height: 1.25;
+color: var(--am-ink);
+word-break: break-word;
+}
+
+.sk-card-sub {
+font-size: 12px;
+font-weight: 600;
+line-height: 1.3;
+color: var(--am-muted);
+}
+
+.sk-card-chevron {
+flex: 0 0 auto;
+margin-inline-start: auto;
+font-size: 18px;
+font-weight: 700;
+line-height: 1;
+color: var(--am-muted);
+}
+
+.sk-card-pill {
+flex: 0 0 auto;
+margin-inline-start: auto;
+padding: 4px 10px;
+border-radius: var(--am-radius-pill);
+border: 1px solid var(--am-line-strong);
+font-size: 11px;
+font-weight: 700;
+line-height: 1.2;
+color: var(--am-ink);
+background: transparent;
+}
+
+.sk-card-pill.is-hidden {
+color: var(--am-danger-ink);
+background: var(--am-danger-bg);
+border-color: var(--am-danger-line);
+}
+
+.sk-card-body {
+padding: 12px 14px;
+color: var(--am-ink);
+font-size: 13px;
+}
+
+.sk-card input,
+.sk-card select,
+.sk-card textarea {
+background: var(--am-surface);
+}
+
+.sk-card-input {
+width: 100%;
+min-height: 48px;
+padding: 10px 12px;
+border: 1px solid var(--am-line-strong);
+border-radius: var(--am-radius-sm);
+background: var(--am-surface);
+color: var(--am-ink);
+font-size: 14px;
+font-weight: 600;
+direction: rtl;
+outline: none;
+transition: border-color .15s ease;
+}
+
+.sk-card-input:focus {
+border-color: var(--am-accent);
+}
+
+.sk-card-actions {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
+padding: 10px 14px;
+border-top: 1px solid var(--am-line);
+}
+
+.sk-card-btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+min-height: 48px;
+padding: 0 12px;
+border: 1px solid var(--am-line-strong);
+border-radius: var(--am-radius-sm);
+background: var(--am-surface);
+color: var(--am-ink);
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+transition: transform .15s ease, border-color .15s ease, background-color .15s ease;
+}
+
+.sk-card-btn:active {
+transform: scale(.985);
+}
+
+.sk-card-btn:hover {
+border-color: var(--am-accent);
+}
+
+.sk-card-btn--danger {
+border-color: var(--am-danger-line);
+background: var(--am-danger-bg);
+color: var(--am-danger-ink);
+}
+
+.sk-card-btn--danger:hover {
+border-color: var(--am-danger);
+}
+
+.sk-card-btn--icon {
+min-width: 48px;
+padding: 0;
+}
+
+.sk-card--picker {
+cursor: pointer;
+width: 100%;
+padding: 0;
+}
+
+.sk-card--picker .sk-card-head {
+border-bottom: 0;
+background: transparent;
+}
+
+.sk-card-check {
+flex: 0 0 auto;
+margin-inline-start: auto;
+font-size: 16px;
+font-weight: 800;
+color: var(--am-accent);
+opacity: 0;
+transition: opacity .15s ease;
+}
+
+.sk-card--picker.is-selected .sk-card-check {
+opacity: 1;
+}
+
+.sk-picker-native {
+position: absolute;
+width: 1px;
+height: 1px;
+padding: 0;
+margin: -1px;
+overflow: hidden;
+clip: rect(0, 0, 0, 0);
+white-space: nowrap;
+border: 0;
+}
+
+.sk-card-list > .sk-card {
+flex-shrink: 0;
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col transition-colors duration-300">
 <div id="protectShield"></div><div id="protectMark"></div>
@@ -3615,23 +3911,14 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
     }
 
     function renderSectionsVisibilityList() {
+      /* 24c: الشيت ليه راسم واحد بس — __sec2.render. الدالة دي بقت مجرد تحويل عليه
+         عشان ما يحصلش رسم مزدوج: الكروت تترسم وبعدها الصفوف القديمة تمسحها. */
+      if (window.__sec2 && typeof window.__sec2.render == 'function') {
+        try { return window.__sec2.render(); } catch (e) { console.warn('sec2 render failed', e); }
+      }
       const box = document.getElementById('sectionsVisibilityList');
       if (!box) return;
-      box.innerHTML = MANAGED_SECTIONS_META.map(sec => {
-        const isHidden = !!hiddenSections[sec.key];
-        return `
-          <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border ${isHidden ? 'border-red-300 bg-red-50/50' : 'border-slate-200'}">
-            <div class="flex items-center gap-2 text-xs font-black ${isHidden ? 'text-red-800' : 'text-navy-900'}">
-              <i class="fa-solid ${sec.icon} ${isHidden ? 'text-red-500' : 'text-gold-600'}"></i>
-              <span>${sec.label}</span>
-              ${isHidden ? '<span class="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full">مخفي عن الجمهور</span>' : '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ظاهر</span>'}
-            </div>
-            <button type="button" onclick="toggleSectionVisibility('${sec.key}')" class="${isHidden ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-red-600 hover:bg-red-700 text-white'} text-[11px] font-black px-3 py-1.5 rounded-lg cursor-pointer transition">
-              ${isHidden ? 'إظهار القسم' : 'إخفاء القسم'}
-            </button>
-          </div>
-        `;
-      }).join('');
+      box.innerHTML = '';
     }
 
     function toggleSectionVisibility(key) {
@@ -7855,26 +8142,44 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
   function btn(cls,fn,txt,title){ return '<button type="button" onclick="'+fn+'" '+(title?'title="'+esc(title)+'" ':'')+'class="'+cls+' text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+txt+'</button>'; }
   if (typeof window.HOME_LATEST_ONLY === 'undefined') window.HOME_LATEST_ONLY = true;
+  function skBtn(kind, fn, txt, title, disabled) {
+    return '<button type="button" onclick="' + fn + '"' + (title ? ' title="' + esc(title) + '"' : '') + (disabled ? ' disabled' : '')
+      + ' class="sk-card-btn' + (kind == 'danger' ? ' sk-card-btn--danger' : (kind == 'icon' ? ' sk-card-btn--icon' : '')) + '">'
+      + esc(txt) + '</button>';
+  }
   function render(){
     var box=document.getElementById('sectionsVisibilityList'); if(!box) return;
     var keys=allKeys(), html='';
-    html+='<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1.5"><div class="text-[11px] font-black text-indigo-900"> قسم جديد</div><div class="flex gap-1.5 flex-wrap"><input id="sec2NewName" placeholder="اسم القسم" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold flex-1 min-w-[8rem]"><select id="sec2NewIcon" class="px-1 py-1 border border-slate-300 rounded-lg text-xs">'+ICONS.map(function(i){return '<option value="'+i+'">'+i.replace('fa-','')+'</option>';}).join('')+'</select>'+btn('bg-indigo-600','window.__sec2.add()','إضافة القسم')+'</div></div>';
+    box.classList.add('sk-card-list');
+    html+='<div class="sk-card" style="--sk-i:0"><div class="sk-card-head"><span class="sk-card-avatar" aria-hidden="true"><i class="fa-solid fa-plus"></i></span><div class="sk-card-meta"><span class="sk-card-title">قسم جديد</span><span class="sk-card-sub">إضافة قسم للواجهة</span></div></div>'
+      +'<div class="sk-card-body"><input id="sec2NewName" class="sk-card-input" placeholder="اسم القسم" aria-label="اسم القسم الجديد"><select id="sec2NewIcon" class="sk-card-input" aria-label="أيقونة القسم">'+ICONS.map(function(i){return '<option value="'+i+'">'+i.replace('fa-','')+'</option>';}).join('')+'</select></div>'
+      +'<div class="sk-card-actions">'+skBtn('','window.__sec2.add()','إضافة القسم')+'</div></div>';
     var delList=[];
     keys.forEach(function(k,idx){
       var m=meta(k), del=isDeleted(k);
       if(del){ delList.push(m); return; }
       var hid=!!H()[k], cat=(BUILTIN_SEL.indexOf(k)>-1||m.custom), n=cat?listingsIn(k):0;
-      html+='<div class="rounded-xl border '+(hid?'border-red-300 bg-red-50/50':'border-slate-200 bg-slate-50')+' p-2 space-y-1.5">';
-      html+='<div class="flex items-center gap-1.5 flex-wrap"><i class="fa-solid '+esc(m.icon)+' text-gold-600"></i><input id="sec2L-'+esc(k)+'" value="'+esc(m.label)+'" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold flex-1 min-w-[7rem]">'+btn('bg-sky-600',"window.__sec2.rename('"+jq(k)+"')",'حفظ الاسم')+'</div>';
-      html+='<div class="flex items-center gap-1.5 flex-wrap text-[10px] font-bold text-slate-600">'+(hid?'<span class="bg-red-600 text-white px-2 py-0.5 rounded-full">مخفي/مجمّد عن الجمهور</span>':'<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ظاهر</span>')+(cat?'<span>'+n+' إعلان</span>':'')
-        +btn(hid?'bg-emerald-600':'bg-red-600',"toggleSectionVisibility('"+jq(k)+"')",hid?'إظهار':'إخفاء/تجميد')
-        +btn('bg-slate-500',"window.__sec2.move('"+jq(k)+"',-1)",'▲')+btn('bg-slate-500',"window.__sec2.move('"+jq(k)+"',1)",'▼')
-        +(cat?btn('bg-purple-600',"window.__sec2.toggleOpen('"+jq(k)+"')",(EXPANDED[k]?'إخفاء':'التصنيفات الفرعية')):'')
-        +(cat?btn('bg-rose-700',"window.__sec2.del('"+jq(k)+"')",'حذف القسم'):'')+'</div>';
-      if(cat && EXPANDED[k]) html+=renderGroups(k);
-      html+='</div>';
+      html+='<div class="sk-card'+(hid?' is-hidden':'')+'" style="--sk-i:'+(idx+1)+'">'
+        +'<div class="sk-card-head"><span class="sk-card-avatar" aria-hidden="true"><i class="fa-solid '+esc(m.icon)+'"></i></span>'
+        +'<div class="sk-card-meta"><span class="sk-card-title">'+esc(m.label)+'</span><span class="sk-card-sub">'+esc(k)+' · '+n+' إعلان</span></div>'
+        +'<span class="sk-card-pill'+(hid?' is-hidden':'')+'">'+(hid?'مخفي':'ظاهر')+'</span></div>'
+        +'<div class="sk-card-body"><input id="sec2L-'+esc(k)+'" class="sk-card-input" value="'+esc(m.label)+'" placeholder="اسم القسم" aria-label="اسم القسم"></div>'
+        +'<div class="sk-card-actions">'
+        +skBtn('',"window.__sec2.rename('"+jq(k)+"')",'حفظ الاسم')
+        +skBtn(hid?'':'danger',"toggleSectionVisibility('"+jq(k)+"')",(hid?'إظهار':'إخفاء/تجميد'))
+        +skBtn('icon',"window.__sec2.move('"+jq(k)+"',-1)",'▲','تحريك لأعلى',idx==0)
+        +skBtn('icon',"window.__sec2.move('"+jq(k)+"',1)",'▼','تحريك لأسفل',idx==keys.length-1)
+        +(cat?skBtn('',"window.__sec2.toggleOpen('"+jq(k)+"')",(EXPANDED[k]?'إخفاء':'التصنيفات الفرعية')):'')
+        +(cat?skBtn('danger',"window.__sec2.del('"+jq(k)+"')",'حذف القسم'):'')
+        +'</div>'
+        +((cat && EXPANDED[k]) ? '<div class="sk-card-body">'+renderGroups(k)+'</div>' : '')
+        +'</div>';
     });
-    if(delList.length){ html+='<div class="rounded-xl border border-dashed border-slate-300 p-2 text-[11px] font-bold text-slate-600">أقسام محذوفة (إعلاناتها محفوظة، ينفع ترجعها):'+delList.map(function(m){return '<div class="flex items-center gap-2 mt-1"><span>'+esc(m.label)+' ('+listingsIn(m.key)+' إعلان)</span>'+btn('bg-emerald-600',"window.__sec2.restore('"+jq(m.key)+"')",'استرجاع')+'</div>';}).join('')+'</div>'; }
+    if(delList.length){
+      html+='<div class="sk-card"><div class="sk-card-head"><span class="sk-card-avatar" aria-hidden="true"><i class="fa-solid fa-trash-can"></i></span><div class="sk-card-meta"><span class="sk-card-title">أقسام محذوفة</span><span class="sk-card-sub">إعلاناتها محفوظة، ينفع ترجعها</span></div></div><div class="sk-card-actions">'
+        +delList.map(function(m){return '<div class="flex items-center gap-2 mt-1"><span class="text-xs font-bold">'+esc(m.label)+' ('+listingsIn(m.key)+' إعلان)</span>'+skBtn('',"window.__sec2.restore('"+jq(m.key)+"')",'استرجاع')+'</div>';}).join('')
+        +'</div></div>';
+    }
     box.innerHTML=html; box.classList.remove('max-h-80'); box.style.maxHeight='68vh';
   }
   function renderGroups(k){
@@ -9142,6 +9447,112 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     var wrapped=function(){ inflight++; startBusy(); var pr=orig.apply(this,arguments); try{ pr.then(function(){endBusy(false);}, function(){endBusy(true);}); }catch(e){} return pr; };
     wrapped.__stWrapped=1;
     window.fetch=wrapped;
+  }
+})();
+</script>
+<script>
+(function () {
+  function getMetaIcon(value, label) {
+    if (typeof MANAGED_SECTIONS_META !== 'undefined' && Array.isArray(MANAGED_SECTIONS_META)) {
+      const byKey = MANAGED_SECTIONS_META.find(s => s.key === value);
+      if (byKey && byKey.icon) return byKey.icon;
+      const byLabel = MANAGED_SECTIONS_META.find(s => s.label === label);
+      if (byLabel && byLabel.icon) return byLabel.icon;
+    }
+    return null;
+  }
+
+  function firstChar(text) {
+    const clean = String(text || '').trim();
+    return clean ? clean.charAt(0) : '؟';
+  }
+
+  function skAttachPicker(selectEl) {
+    if (!selectEl || selectEl.nodeName !== 'SELECT') return null;
+
+    selectEl.classList.add('sk-picker-native');
+
+    let list = selectEl.nextElementSibling;
+    if (!list || !list.classList.contains('sk-card-list') || list.dataset.skPickerFor !== (selectEl.id || '')) {
+      list = document.createElement('div');
+      list.className = 'sk-card-list';
+      list.setAttribute('role', 'listbox');
+      list.dataset.skPickerFor = selectEl.id || '';
+      selectEl.parentNode.insertBefore(list, selectEl.nextSibling);
+    }
+
+    const render = () => {
+      const seenOther = { done: false };
+      const options = Array.from(selectEl.options).filter(opt => {
+        const lbl = String(opt.textContent || '').trim();
+        if (lbl === 'أخرى') {
+          if (seenOther.done) return false;
+          seenOther.done = true;
+        }
+        return true;
+      });
+
+      list.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const label = String(opt.textContent || '').trim();
+        const val = opt.value;
+        const selected = selectEl.value === val;
+        const icon = getMetaIcon(val, label);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'sk-card sk-card--picker' + (selected ? ' is-selected' : '');
+        card.style.setProperty('--sk-i', idx);
+        card.setAttribute('role', 'option');
+        card.setAttribute('aria-selected', selected ? 'true' : 'false');
+        card.dataset.value = val;
+
+        card.innerHTML = `
+          <div class="sk-card-head">
+            <span class="sk-card-avatar" aria-hidden="true">
+              ${icon ? `<i class="fa-solid ${icon}"></i>` : firstChar(label)}
+            </span>
+            <div class="sk-card-meta">
+              <span class="sk-card-title">${label}</span>
+            </div>
+            <span class="sk-card-check" aria-hidden="true">✓</span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          selectEl.value = val;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          render();
+        });
+
+        list.appendChild(card);
+      });
+    };
+
+    if (!selectEl.dataset.skPickerBound) {
+      selectEl.dataset.skPickerBound = '1';
+      selectEl.addEventListener('change', render);
+      const mo = new MutationObserver(render);
+      mo.observe(selectEl, { childList: true });
+    }
+
+    render();
+    return list;
+  }
+
+  window.skAttachPicker = skAttachPicker;
+
+  function bootPickers() {
+    ['propCategory', 'clientCategory'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) skAttachPicker(el);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootPickers);
+  } else {
+    bootPickers();
   }
 })();
 </script>
