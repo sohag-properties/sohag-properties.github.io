@@ -4311,6 +4311,7 @@ function cdbCard(c,clickFn,extra,noEmpty){
   const tel=(typeof shTel==='function'?shTel(c.phone):('+'+String(c.phone||'').replace(/[^0-9]/g,''))).replace(/^\+/,''), wa=waph(c.whatsapp||c.phone||'');
   return '<div class="cdb-c" role="button" tabindex="0" onclick="'+(clickFn||'cdbOpenDetail')+'('+c.id+')">'
         +'<div class="cdb-c-h"><span class="cdb-av">'+e(typeof shInit==='function'?shInit(nm):cdbInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+cdbBadge(c)+'</div>'
+        +'<div style="font-size:11.5px;color:#64748b;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">مسجّل: '+e(regWhen(c.created_at)||'—')+'</div>'
         +'<div class="cdb-c-r">'+(req?e(req):(noEmpty?'':'<span class="cdb-mut">مفيش طلب مسجل</span>'))+'</div>'
         +(extra||'')
         +'<div class="cdb-c-ct">'+cdbContactBadge(c)+'</div>'
