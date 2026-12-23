@@ -9976,6 +9976,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 #adminPage#adminPage .icon-btn{width:32px!important;height:32px!important;min-width:32px!important}
 #adminPage#adminPage .avatar{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important}
 
+/* PATCH 32k — اللوحة تظهر بس لما تتفتح، مهما كان adm-on موجود على <html> (تسريب صف اللوحة في الصفحة العامة) */
+#adminPage#adminPage{display:none!important}
+#adminPage#adminPage.open{display:flex!important}
+
 </style>
 <section id="adminPage" dir="rtl" aria-hidden="true" aria-label="لوحة الإدارة" data-theme="dark" data-accent="gold">
   <div class="app-container">
