@@ -9980,6 +9980,10 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 #adminPage#adminPage{display:none!important}
 #adminPage#adminPage.open{display:flex!important}
 
+/* PATCH 32m — الصفحة العامة: صف الإدارة يعرض زرار واحد بس «لوحة الإدارة». أي زرار إدارة تاني مكانه جوه اللوحة. */
+#adminRow > *:not(.adm-entry){display:none!important}
+#adminRow{overflow:hidden!important}
+
 </style>
 <section id="adminPage" dir="rtl" aria-hidden="true" aria-label="لوحة الإدارة" data-theme="dark" data-accent="gold">
   <div class="app-container">
