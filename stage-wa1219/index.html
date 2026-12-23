@@ -465,7 +465,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=77">
+<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=78">
 <style id="coMobile1215">
 /* 1215: صفحة الشركة على الموبايل — المشروعات تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
 @media (max-width:640px){
@@ -5857,6 +5857,36 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
 
     let pendingDeletePropertyId = null;
 
+    /* ١٢٢٤: مفيش حذف من غير نسخة — بنأرشف الإعلان كامل قبل أي مسح (آخر ١٠٠) */
+    function archiveDeletedProperty(item) {
+      if (!item) return;
+      try {
+        const a = JSON.parse(localStorage.getItem('abuelhamd_deleted_archive') || '[]');
+        a.unshift({ at: Date.now(), item: item });
+        localStorage.setItem('abuelhamd_deleted_archive', JSON.stringify(a.slice(0, 100)));
+      } catch (_) {}
+    }
+    window.__deletedArchive = function () {
+      try { return JSON.parse(localStorage.getItem('abuelhamd_deleted_archive') || '[]') || []; } catch (_) { return []; }
+    };
+    window.restoreArchivedProperty = function (id) {
+      try {
+        const a = window.__deletedArchive();
+        const k = a.findIndex(r => r && r.item && String(r.item.id) === String(id));
+        if (k < 0) { showToast('مش لاقي العرض في الأرشيف'); return false; }
+        const item = a[k].item;
+        if (properties.some(p => String(p.id) === String(item.id))) { showToast('العرض موجود بالفعل'); return false; }
+        properties = [item].concat(properties);
+        try { localStorage.setItem('abuelhamd_properties', JSON.stringify(properties)); } catch (_) {}
+        a.splice(k, 1);
+        try { localStorage.setItem('abuelhamd_deleted_archive', JSON.stringify(a)); } catch (_) {}
+        try { render(); } catch (_) {}
+        try { logAdminAction('استرجاع عرض', item.title || item.id); } catch (_) {}
+        showToast('اتسترجع على الجهاز — احفظه عشان يوصل باقي الأجهزة');
+        return true;
+      } catch (e) { showToast('مش قادر أسترجع: ' + e.message); return false; }
+    };
+
     function deleteProperty(id) {
       const item = properties.find(p => p.id === id);
       if (!item) return;
@@ -5879,6 +5909,7 @@ window.__stageGateShow=function(force){var g=document.getElementById('stageGate'
       const id = pendingDeletePropertyId;
       if (!id) { closeDeleteConfirmModal(); return; }
       const item = properties.find(p => p.id === id);
+      archiveDeletedProperty(item);
       try {
         await adminRpc('admin_delete_listing', { p_id: id });
       } catch (e) {

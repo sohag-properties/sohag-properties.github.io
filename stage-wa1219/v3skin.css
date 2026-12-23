@@ -366,7 +366,6 @@ html[data-v3] #pvTotal{bottom:calc(72px + env(safe-area-inset-bottom,0px))!impor
 html[data-v3] #v3fabs{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #v3pop{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #sc-fab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
-html[data-v3] body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
 
 /* ١٢) ١٠:٣٢م — عرض الشريط السفلي: ١٠٠vw مع الاسكرول بار كان بيزحّه ١٥px لبره (قص أول ليبل).
    الحل: left/right = 0 وwidth:auto. وپيل الزوار فوق زرار الشات مش فوقه. */
@@ -395,7 +394,6 @@ html[data-v3] #dsBottomNav button span,html[data-v3] #dsBottomNav button div,
 html[data-v3] #bottomBar button span,html[data-v3] #bottomBar button div{
   font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;display:block!important;
 }
-html[data-v3] body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
 
 /* ١٤) ١٠:٤٢م — ليبلات البار السفلي على سطر واحد: الليبل مثبّت على قاعدة الزرار
    (زرار «أضف إعلان» أيقونته أطول فكان ليبلها ينزل ٣٢px). */
@@ -459,7 +457,6 @@ html[data-v3] #dsBottomNav > button > div:last-child{
   font-size:11px!important;font-weight:700!important;line-height:1.5!important;
   white-space:nowrap!important;overflow:visible!important;text-align:center!important;display:block!important;
 }
-html[data-v3] body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 
 /* 791 — التلات أزرار: تلاتة متساويين بالظبط (1fr 1fr 1fr)، نفس الارتفاع والحشو والخط.
    الليبل الطويل بيلف سطرين لكل التلاتة بنفس الحجم، مش واحد أصغر من التاني. */
