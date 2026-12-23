@@ -11498,6 +11498,38 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     setInterval(fixGalleryNums, 600);
   })();
 
+
+  /* PATCH 35 — كل العدّادات «س / ص» عربي في الصفحة كلها */
+  (function () {
+    'use strict';
+    var SKIP = { INPUT: 1, TEXTAREA: 1, SCRIPT: 1, STYLE: 1, SELECT: 1 };
+    function arNum(t) { return t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+    function convert(root) {
+      try {
+        var els = (root || document).querySelectorAll('span,div,b,strong,small,em,p,li');
+        for (var i = 0; i < els.length; i++) {
+          var e = els[i];
+          if (SKIP[e.tagName] || e.children.length) continue;
+          var t = (e.textContent || '').trim();
+          if (!t || t.length > 12) continue;
+          if (!/^[0-9]+\s*\/\s*[0-9]+$/.test(t)) continue;
+          e.textContent = arNum(t);
+        }
+      } catch (err) {}
+    }
+    window.__arCounters35 = convert;
+    convert();
+    setInterval(function () { convert(); }, 900);
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var n = muts[i].target;
+          if (n && n.nodeType === 1 && !SKIP[n.tagName]) convert(n.parentElement || document);
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  })();
+
   function boot() {
     var p = panel(); if (!p) return;
     restore();
