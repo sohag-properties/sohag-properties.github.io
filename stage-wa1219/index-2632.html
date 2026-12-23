@@ -9928,7 +9928,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 #adminPage#adminPage .swatch-label{
         display: none;
       }}
-/* PATCH 32c overrides */
+/* PATCH 32d overrides */
 #adminPage#adminPage .app-container{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
 #adminPage#adminPage .topbar{display:flex!important;flex-wrap:nowrap}
 #adminPage#adminPage .profile-group{display:flex!important;flex-direction:row!important;align-items:center!important;grid-template-columns:none!important;gap:10px!important;min-width:0}
@@ -10045,7 +10045,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
       <div class="list-card-left"><span class="chevron"><i class="fa-solid fa-chevron-left"></i></span></div>
     </button>
     <button type="button" class="list-card" data-adm="clients" style="margin-top:10px">
-      <div class="list-card-right"><div class="list-icon-box"><i class="fa-solid fa-user-group"></i></div><span class="list-title">العملاء</span></div>
+      <div class="list-card-right"><div class="list-icon-box"><i class="fa-solid fa-user-group"></i></div><span class="list-title">العملاء<span style="display:block;font:800 10px Cairo,sans-serif;color:#93a7c2;margin-top:2px">مش متاح — مفيش دالة إدارية</span></span></div>
       <div class="list-card-left"><span class="chevron"><i class="fa-solid fa-chevron-left"></i></span></div>
     </button>
 
@@ -11395,20 +11395,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     var kh = q('adm2KpiHidden'); if (kh) kh.onclick = function () { toast('العروض المعلّقة: ' + num('admStatHidden')); };
     var kq = q('adm2KpiPending'); if (kq) kq.onclick = function () { toast('طلبات جديدة: ' + num('admStatPending')); };
 
-    /* كل ضغطة كارت تعمل توست بالاسم — فوق وظيفتها الحقيقية */
-    var labels = {
-      pending: 'طلبات العملاء', addProp: 'إضافة عرض', chats: 'المحادثات', offers: 'فرصة',
-      sections: 'الأقسام والشركات', malls: 'إدارة المولات', admins: 'المشرفين والصلاحيات',
-      clients: 'العملاء', news: 'نشر خبر / إشعار', stats: 'الإحصائيات', reports: 'التقارير',
-      backup: 'نسخة احتياطية', editPub: 'تعديل إعلان منشور', dl: 'تنزيل index.html',
-      cloud: 'ربط السحابة', pub: 'لوحة النشر', logout: 'خروج الإدارة'
-    };
-    var cards = p.querySelectorAll('[data-adm]');
-    for (var c = 0; c < cards.length; c++) {
-      cards[c].addEventListener('click', (function (el) {
-        return function () { toast(labels[el.getAttribute('data-adm')] || 'تم'); };
-      })(cards[c]));
-    }
+    /* كروت [data-adm] مربوطة بدوال التطبيق الحقيقية عن طريق مستمع التطبيق نفسه — مفيش توست وهمي هنا */
 
     var mo = new MutationObserver(function () { syncModeUI(); });
     try { mo.observe(p, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-accent'] }); } catch (e) {}
