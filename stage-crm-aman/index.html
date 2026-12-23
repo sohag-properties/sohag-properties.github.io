@@ -2963,7 +2963,7 @@ function publicPage(){
 }
 function projectPhotoGallery(photos){
   if(!photos?.length) return `<div class="card"><b>صور المشروع</b><div class="muted" style="margin-top:6px">مفيش صور مرفوعة للمشروع لسه — الصور اللي بتترفع من لوحة المشاريع هي اللي بتظهر هنا.</div></div>`;
-  return `<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${photos.map((x,i)=>`<a href="${e(x.url)}" target="_blank" rel="noopener"><img src="${e(x.url)}" alt="صورة المشروع ${i+1}" loading="lazy" onerror="this.closest('a').classList.add('bad')"></a>`).join('')}</div></div>`;
+  return `<div class="card"><b>صور المشروع</b><div class="gal" style="margin-top:8px">${photos.map((x,i)=>`<a href="${e(x.url)}" target="_blank" rel="noopener"><img src="${e(imgFix(x.url))}" alt="صورة المشروع ${i+1}" loading="lazy" onerror="this.closest('a').classList.add('bad')"></a>`).join('')}</div></div>`;
 }
 let PHOTO_IDS=[], PHOTO_PROJ=null, PHOTO_LIST=[], PHOTO_ERR='', PHOTO_BUSY=false;
 async function projectPhotoOpen(id){
@@ -3078,7 +3078,7 @@ function pubProjPage(){
    </div>
    ${payTerms(d)}
    ${projectPhotoGallery(d.photos)}
-   ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(d.video)}"></video></div>`:''}
+   ${d.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(imgFix(d.video))}"></video></div>`:''}
    ${planImg?`<div class="card"><b>مخطط المشروع</b><div style="margin-top:8px"><img src="${e(imgFix(planImg))}" alt="مخطط ${e(d.name)}" loading="lazy" style="width:100%;border-radius:12px"></div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div></div>
    <div class="card"><b>الوحدات والمساحات</b><div class="ugrid" style="margin-top:8px">${(d.units||[]).map(x=>`<div class="unit">
@@ -3136,7 +3136,7 @@ function oppCard(o,canOrder){
     <b style="flex:1">${o.featured?'⭐ ':''}${e(o.title)}</b>
     <span class="tag">${e(secName(o.kind))}</span></div>
    <div class="muted">${o.project?e(o.project):''}${o.location?(o.project?' · ':'')+e(o.location):''}</div>
-   ${o.img?`<div style="margin:8px 0"><img src="${e(o.img)}" alt="${e(o.title)}" loading="lazy" style="width:100%;border-radius:12px"></div>`:''}
+   ${o.img?`<div style="margin:8px 0"><img src="${e(imgFix(o.img))}" alt="${e(o.title)}" loading="lazy" style="width:100%;border-radius:12px"></div>`:''}
    <div class="kpi" style="margin-top:8px">
      ${o.price?`<div><span class="muted">السعر</span><b>${cur(o.price)}</b></div>`:''}
      ${o.area?`<div><span class="muted">المساحة</span><b>${num(o.area)} م²</b></div>`:''}
@@ -4188,8 +4188,8 @@ function projExtras(pr,all,seeP){
   const addr=pr.location||'';
   const nav=addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((pr.name||'')+' '+addr):'';
   return `${hero?`<div class="card" style="padding:10px"><img class="hero-img" src="${e(imgFix(hero))}" alt="${e(pr.name||'')}" loading="lazy"><div class="muted" style="margin-top:8px">${e(pr.descr||'')}</div></div>`:''}
-   ${pr.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(pr.video)}"></video></div>`:''}
-   ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join('')}</div></div>`:''}
+   ${pr.video?`<div class="card"><b>فيديو المشروع</b><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000" src="${e(imgFix(pr.video))}"></video></div>`:''}
+   ${imgs.length?`<div class="card"><b>صور ومخططات المشروع</b><div class="gal" style="margin-top:8px">${imgs.map(s=>`<img src="${e(imgFix(s))}" alt="" loading="lazy">`).join('')}</div></div>`:''}
    <div class="card"><b>التقسيم</b><div class="split" style="margin-top:8px">${rows||'<div class="muted">لا توجد وحدات مسجلة</div>'}</div>
      <div class="muted" style="margin-top:8px">ده تقسيم الوحدات من الداتا (نوع ومساحة وعدد). رسمة المخطط من المطوّر لسه مش مرفوعة.</div></div>
    ${(D&&D.me&&D.me.role==='broker')?`<div class="card"><b>تحجز وحدة؟</b>
@@ -5772,7 +5772,7 @@ function body(){
      ${projExtras(pr,all,seeP)}
      ${!seeP?`<div class="note" style="margin-bottom:12px">الأسعار مش ظاهرة — السعر بيتم بالتواصل مع السيلز.</div>`:''}
      <div class="ugrid">${all.map(x=>`<div class="unit">
-        ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
+        ${x.img?`<img class="uimg" src="${e(imgFix(x.img))}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${(()=>{const cc=((D&&D.clients)||[]).filter(function(cc){return String(cc.unit_id)===String(x.id);})[0]; return cc?' · عميل: '+e(cc.name):'';})()}${x.floor?' · دور '+e(x.floor):''}${x.plot_no?'<br>قطعة '+e(x.plot_no):''}${x.jawar_no?' · مجاورة '+e(x.jawar_no):''}${x.pay_type?'<br>'+(x.pay_type==='install'?'تقسيط':'كاش')+(x.inst_count?' · '+num(x.inst_count)+' قسط × '+cur(x.inst_amount):''):''}${x.total?'<br>إجمالي '+cur(x.total):''}${x.down_amount!=null?' · مقدم '+cur(x.down_amount):''}${x.deposit_amount!=null?'<br>وديعة صيانة '+cur(x.deposit_amount)+' — تستحق بعد 12 شهر من بداية الأقساط':''}${x.first_due?'<br>أول قسط '+dtxt(x.first_due):''}${x.client?'<br>عميل: '+e(x.client):''}${x.broker?'<br>بروكر: '+e(x.broker):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         <div style="margin:2px 0">${pubBadge(x.pub_state,x.pub_reason)}</div>
@@ -5793,7 +5793,7 @@ function body(){
         <input id="rn" placeholder="ملاحظات"><button onclick="addResell()">إضافة</button></div>`:''}
      ${!seeP?`<div class="note" style="margin-bottom:12px">السعر بيتم بالتواصل مع السيلز.</div>`:''}
      <div class="ugrid">${all.map(x=>`<div class="unit">
-        ${x.img?`<img class="uimg" src="${e(x.img)}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
+        ${x.img?`<img class="uimg" src="${e(imgFix(x.img))}" alt="" loading="lazy">`:""}<div class="uh"><span class="no">${e(x.no)}</span><span class="stt ${x.status}">${STL[x.status]}</span></div>
         <div class="meta">${e(x.project||'')}<br>${e(x.type||'')}${x.area?' · '+num(x.area)+' م²':''}${x.note?'<br>'+e(x.note):''}</div>
         ${seeP&&x.price?`<div class="pr">${cur(x.price)}</div>`:''}
         ${canEdit?`<div class="row" style="margin-top:8px">${isMgr?'':`<select style="margin:0;padding:6px;font-size:12.5px" onchange="setUnitStatus(${x.id},this.value)">
@@ -7091,7 +7091,7 @@ async function adOpenFromUrl(){const q=new URL(location.href).searchParams.get('
  view='adpublic';PUB_DETAIL=null;render();try{PUB_DETAIL=await api('aman_publishing_public_item',{p_kind:m[1],p_id:Number(m[2]),p_unit:new URL(location.href).searchParams.get('unit')})||false;}catch(e){PUB_DETAIL=false;}if(view==='adpublic')render();return true;
 }
 function adPublicPage(){const x=PUB_DETAIL;if(x===null)return '<div class="card">بيتحمّل الإعلان…</div>';if(!x)return '<div class="card">الإعلان مش متاح.<br><a class="btn" href="./">رجوع لأمان</a></div>';
- return `<div class="card"><a class="btn alt" href="./">رجوع لأمان</a>${x.img?`<img alt="${e(x.title)}" class="hero-img" src="${e(x.img)}" style="margin:10px 0">`:''}<span class="tag">${e(x.category_name)}</span><h2>${e(x.title)}</h2><p>${e(x.feature||'')}${x.area?` · ${num(x.area)} م²`:''}</p>${adShare(x.kind,x.id,x.title)}</div>`;
+ return `<div class="card"><a class="btn alt" href="./">رجوع لأمان</a>${x.img?`<img alt="${e(x.title)}" class="hero-img" src="${e(imgFix(x.img))}" style="margin:10px 0">`:''}<span class="tag">${e(x.category_name)}</span><h2>${e(x.title)}</h2><p>${e(x.feature||'')}${x.area?` · ${num(x.area)} م²`:''}</p>${adShare(x.kind,x.id,x.title)}</div>`;
 }
 async function pubLoadAll(){
  if(!canOpenPublisher())return;
