@@ -577,3 +577,9 @@ html[data-v3] body #sc-fab{z-index:var(--z-fab)!important}
 #protectMark{z-index:var(--z-shield)!important}
 #protectShield{z-index:calc(var(--z-shield) + 10)!important}
 #pubPanelBox{z-index:calc(var(--z-shield) + 20)!important}
+
+/* ١٢٢٢: تنقّل كارت↔كارت + معرض الصور مايفيضش أفقيًا (× كان بيتقص عند -7) */
+article[data-pid].card-nav-hit{outline:3px solid #c9a24a!important;outline-offset:2px;box-shadow:0 0 0 7px #c9a24a33!important}
+#imageGalleryModal{overflow-x:hidden!important}
+#imageGalleryModal>div{max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
+#imageGalleryModal>div>div:first-child{min-width:0!important}
