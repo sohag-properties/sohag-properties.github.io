@@ -2518,26 +2518,31 @@ async function ownerToggle(key,hide){
 function ownerLogout(){ OWNER_TOK=''; try{ sessionStorage.removeItem('aman_owner_tok'); }catch(e){} amClose(); if(view==='owner') go('dash'); }
 /* ===== لوحة المالك — صفحة كاملة بتابات (قائمة منسدلة بأيقونات) ===== */
 let OWNER_TAB='ov';
+/* الكروت اللي طلبها المالك — كل كارت مكتوب جنبه مصدره الحقيقي (RPC/جدول).
+   src:'' معناها مفيش مصدر في الداتابيز → الكارت بيتقال عليه «مالوش مصدر» ومفيش زرار تنفيذ. */
 const OWNER_TABS=[
-  {k:'ov',   t:'نظرة عامة',     ic:'home',    v:'dash'},
-  {k:'proj', t:'المشاريع',      ic:'project', v:'projects'},
-  {k:'units',t:'الوحدات',       ic:'unit',    v:'units'},
-  {k:'cli',  t:'العملاء',       ic:'client',  v:'clienthub'},
-  {k:'brk',  t:'البروكرات',     ic:'team',    v:'brokers'},
-  {k:'staff',t:'الموظفون',      ic:'user',    v:'att'},
-  {k:'att',  t:'الحضور',        ic:'clock',   v:'attmon'},
-  {k:'fin',  t:'المالية',       ic:'cash',    v:'finhub'},
-  {k:'notif',t:'الإشعارات',     ic:'bell',    v:'notifsend'},
-  {k:'pub',  t:'لوحة النشر',    ic:'publish', v:'publisher'},
-  {k:'rep',  t:'التقارير',      ic:'report',  v:'daily'},
-  {k:'usr',  t:'المستخدمون',    ic:'user',    v:'users'},
-  {k:'sec',  t:'الأقسام',       ic:'grid',    v:null},
-  {k:'bak',  t:'النسخ الاحتياطي',ic:'lock',   v:null},
-  {k:'info', t:'معلومات التطبيق',ic:'info',   v:null}
+  {k:'ov',   t:'لوحة المالك',        ic:'owner',   v:null,       src:''},
+  {k:'sec',  t:'الأقسام',            ic:'grid',    v:null,       src:'aman_crm_sections · aman_crm_sections_list · aman_crm_section_hide'},
+  {k:'proj', t:'المشاريع والوحدات',   ic:'project', v:'projects', src:'aman_crm_projects · aman_crm_units · aman_crm_project_save · aman_crm_unit_save'},
+  {k:'cli',  t:'العملاء',            ic:'client',  v:'clienthub',src:'aman_crm_clients · aman_crm_clients_search_v3 · aman_crm_client_file'},
+  {k:'brk',  t:'البروكرز',           ic:'team',    v:'brokers',  src:'aman_crm_brokers · aman_crm_brokers · aman_crm_broker_update'},
+  {k:'usr',  t:'الموظفين والأدوار',   ic:'user',    v:'users',    src:'aman_crm_users · aman_crm_user_add · aman_crm_user_role_set · aman_crm_user_set_status'},
+  {k:'pub',  t:'لوحة النشر',          ic:'publish', v:'publisher',src:'aman_publishing_catalog · aman_publishing_public_item'},
+  {k:'notif',t:'الإشعارات',          ic:'bell',    v:'notifsend',src:'aman_crm_notifs · aman_crm_notif_send · aman_crm_general_notifs'},
+  {k:'bak',  t:'النسخ الاحتياطي والاسترجاع', ic:'lock', v:null,   src:''},
+  {k:'hide', t:'الحذف بيتحول لإخفاء', ic:'delete',  v:null,       src:'aman_crm_section_hide · aman_crm_project_archive'}
 ];
 function ownerTabInfo(k){ return OWNER_TABS.filter(function(x){return x.k===k;})[0]||OWNER_TABS[0]; }
 function ownerTab(k){ OWNER_TAB=k; render(); }
 function ownerMenuToggle(){ try{ var m=document.getElementById('ownermenu'); if(m) m.style.display=(m.style.display==='none'?'block':'none'); }catch(e){} }
+function ownerCard(x){
+  const hasSrc = !!x.src, hasScreen = !!x.v;
+  const status = hasSrc ? '' : '<div class="t" style="color:#8a1f1f;margin-top:4px">مالوش مصدر في الداتابيز</div>';
+  return '<div class="card" style="margin-top:10px;cursor:pointer" onclick="ownerTab(\''+x.k+'\')">'
+    +'<div style="display:flex;align-items:center;gap:8px">'+IC(x.ic,18)+'<b style="flex:1">'+e(x.t)+'</b>'
+    +(hasScreen?'<span class="muted" style="font-size:11px">شاشة</span>':'')+'</div>'
+    +status+'</div>';
+}
 function ownerPage(){
   const cur=ownerTabInfo(OWNER_TAB);
   const head='<div class="card"><div style="display:flex;align-items:center;gap:8px">'+IC('owner',18)
@@ -2546,24 +2551,33 @@ function ownerPage(){
   const picker='<div style="margin-top:10px"><button type="button" class="alt" style="width:100%;display:flex;align-items:center;justify-content:space-between" onclick="ownerMenuToggle()">'
     +'<span style="display:flex;align-items:center;gap:8px">'+IC(cur.ic,18)+'<b>'+e(cur.t)+'</b></span><span style="display:flex;align-items:center;gap:4px;transform:rotate(-90deg)" class="muted">'+IC('chevron-left',16)+'</span></button>'
     +'<div id="ownermenu" class="card" style="display:none;margin-top:8px;padding:4px">'
-    +OWNER_TABS.map(function(x){ return '<div class="nrow" style="cursor:pointer;align-items:center" onclick="ownerTab(\''+x.k+'\')">'
+    +OWNER_TABS.filter(function(x){return x.k!=='ov';}).map(function(x){ return '<div class="nrow" style="cursor:pointer;align-items:center" onclick="ownerTab(\''+x.k+'\')">'
         +'<span style="display:flex;align-items:center;gap:8px;flex:1">'+IC(x.ic,18)+e(x.t)+'</span>'
         +(x.k===OWNER_TAB?'<span class="muted" style="font-size:11px">الحالي</span>':'')+'</div>'; }).join('')
     +'</div></div>';
   let body='';
-  if(OWNER_TAB==='info'){ setTimeout(ownerLoadPub,0); body=appInfoCard(); }
-  else if(OWNER_TAB==='bak'){ body='<div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div class="t muted" style="margin-top:6px">المرحلة ٢ — لسه ما اتبناش. هيتضاف: نسخة محفوظة قبل أي حذف، واسترجاع بضغطة.</div></div>'; }
-  else if(OWNER_TAB==='sec'){
+  if(OWNER_TAB==='ov'){
+    body='<div style="margin-top:10px">'+OWNER_TABS.filter(function(x){return x.k!=='ov';}).map(ownerCard).join('')+'</div>';
+  } else if(OWNER_TAB==='sec'){
     const rows=ownerAllSections().map(function(x){
       const hid=HIDDEN.indexOf(x[1])>=0;
       return '<div class="nrow" style="align-items:center"><div style="flex:1"><b>'+e(x[0])+'</b><div class="t">'+(hid?'مخفي':'ظاهر')+'</div></div>'
         +'<button class="'+(hid?'ok':'alt')+' sm" onclick="ownerToggle(\''+x[1]+'\','+(hid?'false':'true')+')">'+(hid?'إظهار':'إخفاء')+'</button></div>';
     }).join('');
-    body='<div class="card"><b>الأقسام</b><div class="t muted" style="margin-top:6px">«إخفاء» بيشيل القسم من القائمة — مش بيمسحه.</div><div style="margin-top:8px">'+rows+'</div></div>';
-  }
-  else {
-    body='<div class="card"><b>'+e(cur.t)+'</b><div class="t muted" style="margin-top:6px">بيفتح الشاشة الموجودة في أمان زي ما هي — من غير أي تعديل عليها.</div>'
-      +'<div class="amrow" style="margin-top:10px"><button onclick="go(\''+cur.v+'\')">افتح '+e(cur.t)+'</button></div></div>';
+    body='<div class="card"><b>الأقسام</b><div class="t muted" style="margin-top:6px">المصدر: '+e(cur.src)+'</div>'
+      +'<div class="t muted" style="margin-top:4px">«إخفاء» بيشيل القسم من القائمة — مش بيمسحه.</div><div style="margin-top:8px">'+rows+'</div></div>';
+  } else if(OWNER_TAB==='hide'){
+    body='<div class="card"><b>الحذف بيتحول لإخفاء</b><div class="t muted" style="margin-top:6px">المصدر: '+e(cur.src)+'</div>'
+      +'<div class="t" style="margin-top:8px">· الأقسام: إخفاء حقيقي (aman_crm_section_hide).</div>'
+      +'<div class="t">· المشاريع: أرشفة (aman_crm_project_archive) — المشروع بيتشال من العرض.</div>'
+      +'<div class="t" style="margin-top:6px;color:#8a1f1f">· الوحدات والعملاء والبروكرز: مالهمش مصدر إخفاء في الداتابيز لحد دلوقتي — الحذف فيهم لسه حذف، ومش هنعمله من هنا.</div></div>';
+  } else if(!cur.src){
+    body='<div class="card"><b>'+e(cur.t)+'</b><div class="t" style="margin-top:6px;color:#8a1f1f">مالوش مصدر في الداتابيز.</div>'
+      +'<div class="t muted" style="margin-top:6px">يعني مفيش RPC أو جدول بيخدّم الكارت ده، فمفيش زرار تنفيذ. محتاج يتحدد قبل ما يتبني.</div></div>';
+  } else {
+    body='<div class="card"><b>'+e(cur.t)+'</b><div class="t muted" style="margin-top:6px">المصدر: '+e(cur.src)+'</div>'
+      +'<div class="amrow" style="margin-top:10px"><button onclick="go(\''+cur.v+'\')">افتح '+e(cur.t)+'</button></div>'
+      +'<div class="t muted" style="margin-top:6px">بيفتح الشاشة الموجودة في أمان زي ما هي — من غير أي تعديل عليها.</div></div>';
   }
   return head+picker+body;
 }
@@ -3474,12 +3488,27 @@ function ownerLoadPub(){
       .then(function(j){ if(j&&j.versionCode&&(!best||j.versionCode>best.versionCode)) best=j; done(); })
       .catch(done);
   });
+  ownerApkDate(urls);
+}
+function ownerApkDate(urls){
+  /* تاريخ ملف الـAPK نفسه من السيرفر (Last-Modified) — مش من الصفحة */
+  var files=urls.map(function(u){ return u.replace(/version\.json.*$/,'')+'aman-app.apk'; });
+  files.forEach(function(f){
+    fetch(f+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+      var lm=r.headers.get('last-modified');
+      if(lm && !window.PUBAPKDATE){ window.PUBAPKDATE=lm; if(view==='owner') render(); }
+    }).catch(function(){});
+  });
 }
 function appInfoCard(){
   var a=appVerInfo()||{}, wb=webBuild(), wd=webBuildDate(), pub=window.PUBV||{};
+  var apkd='';
+  try{ if(window.PUBAPKDATE){ var d2=new Date(window.PUBAPKDATE);
+    apkd=d2.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})+' · '+d2.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}); } }catch(e){}
   var rows=[
-    ['إصدار التطبيق', a.vc?((a.vn||'—')+' · رقم البناء '+a.vc):'متصفح — مش جوه التطبيق'],
-    ['آخر نسخة منشورة على اللايف', pub.versionName?((pub.versionName+' · بناء '+pub.versionCode)):(window.PUBDONE?'مش متاح':'بيتحمّل…')],
+    ['إصدار التطبيق (من الجهاز)', a.vc?((a.vn||'—')+' · رقم البناء '+a.vc):'متصفح — مش جوه التطبيق'],
+    ['آخر نسخة منشورة على اللايف', pub.versionName?((pub.versionName+' · رقم البناء '+pub.versionCode)):(window.PUBDONE?'مش متاح':'بيتحمّل…')],
+    ['تاريخ ملف الـAPK على السيرفر', apkd||(window.PUBDONE?'مش متاح':'بيتحمّل…')],
     ['بناء الصفحة', wb||'—'],
     ['تاريخ بناء الصفحة', wd||'—']
   ];
@@ -3487,7 +3516,7 @@ function appInfoCard(){
     return '<div class="nrow" style="align-items:flex-start;gap:8px">'
       +'<span style="flex:0 0 auto;font-size:13px">'+e(x[0])+'</span>'
       +'<b style="flex:1;min-width:0;text-align:left;font-size:12px;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word">'+e(x[1])+'</b></div>'; }).join('')
-    +'<div class="t muted" style="margin-top:8px">«بناء الصفحة» رقم النسخة اللي الصفحة نفسها اتحملت بيه من السيرفر — مش إصدار التطبيق. التاريخ بتوقيت القاهرة.</div></div>';
+    +'<div class="t muted" style="margin-top:8px">«إصدار التطبيق» من جسر التطبيق على الجهاز (versionName + versionCode) — وده اللي بيتقال عليه إصدار التطبيق. «بناء الصفحة» رقم بناء ملف الويب اللي الصفحة اتحملت بيه، مش إصدار التطبيق. تاريخ ملف الـAPK مقروء من هيدر السيرفر. كل التواريخ بتوقيت القاهرة.</div></div>';
 }
 function appVerInfo(){
   try{
