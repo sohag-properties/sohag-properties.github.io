@@ -366,7 +366,6 @@ html[data-v3] #pvTotal{bottom:calc(72px + env(safe-area-inset-bottom,0px))!impor
 html[data-v3] #v3fabs{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #v3pop{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #sc-fab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
-html[data-v3] body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
 
 /* ١٢) ١٠:٣٢م — عرض الشريط السفلي: ١٠٠vw مع الاسكرول بار كان بيزحّه ١٥px لبره (قص أول ليبل).
    الحل: left/right = 0 وwidth:auto. وپيل الزوار فوق زرار الشات مش فوقه. */
@@ -395,7 +394,6 @@ html[data-v3] #dsBottomNav button span,html[data-v3] #dsBottomNav button div,
 html[data-v3] #bottomBar button span,html[data-v3] #bottomBar button div{
   font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;display:block!important;
 }
-html[data-v3] body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
 
 /* ١٤) ١٠:٤٢م — ليبلات البار السفلي على سطر واحد: الليبل مثبّت على قاعدة الزرار
    (زرار «أضف إعلان» أيقونته أطول فكان ليبلها ينزل ٣٢px). */
@@ -459,7 +457,6 @@ html[data-v3] #dsBottomNav > button > div:last-child{
   font-size:11px!important;font-weight:700!important;line-height:1.5!important;
   white-space:nowrap!important;overflow:visible!important;text-align:center!important;display:block!important;
 }
-html[data-v3] body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 
 /* 791 — التلات أزرار: تلاتة متساويين بالظبط (1fr 1fr 1fr)، نفس الارتفاع والحشو والخط.
    الليبل الطويل بيلف سطرين لكل التلاتة بنفس الحجم، مش واحد أصغر من التاني. */
@@ -535,3 +532,54 @@ html[data-v3] #dsBottomNav > button > div:last-child{
 }
 html[data-v3] body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #coModal{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+
+/* ===================== ١٢٢٠ — سلّم الطبقات الواحد =====================
+   مفيش رقمين مختلفين لنفس المستوى، والترتيب: محتوى < هيدر < شريط سفلي < أزرار عائمة
+   < قائمة عائمة < مودال كارت < شاشة قسم (شركات/أقسام) < خريطة < شيت < جاليري
+   < بوابة المدينة < حماية. أي شاشة بتفتح بتبقى فوق اللي تحتها. */
+:root{
+  --z-sticky:40;
+  --z-nav:100;
+  --z-fab:120;
+  --z-pop:130;
+  --z-modal:200;
+  --z-section:240;
+  --z-map:260;
+  --z-sheet:280;
+  --z-gallery:300;
+  --z-gate:400;
+  --z-shield:500;
+}
+/* ١) الشريط السفلي */
+html[data-v3] #dsBottomNav,html[data-v3] #bottomBar{z-index:var(--z-nav)!important}
+/* ٢) الأزرار العائمة وقوائمها */
+#v3fabs,#adminRow,#nightDayFab{z-index:var(--z-fab)!important}
+html[data-v3] body #sc-fab{z-index:var(--z-fab)!important}
+#coWaFab{z-index:var(--z-fab)!important}
+#v3pop{z-index:var(--z-pop)!important}
+/* ٣) مودالات الكروت والنماذج — فوق الأزرار العائمة والشريط */
+#propertyModal,#clientSubmitModal,#newsModal,#mallsManagerModal,#sectionsManagerModal,
+#videoPlayerModal,#demandAlertModal,#deleteConfirmModal,#adminLoginModal,#adminsManagerModal,
+#cloudLoginModal,#mallSaleModal{z-index:var(--z-modal)!important}
+/* ٤) شاشات الأقسام الكبيرة */
+#sohagModal,#coModal{z-index:var(--z-section)!important}
+#coIntro{z-index:calc(var(--z-section) + 5)!important}
+/* ٥) الخريطة */
+#cityMapCanvasHost > div.absolute.bottom-3.left-3{z-index:calc(var(--z-map) + 1)!important}
+/* ٦) الجاليري */
+#imageGalleryModal{z-index:var(--z-gallery)!important}
+/* ٧) بوابة المدينة */
+#stageGate{z-index:var(--z-gate)!important}
+/* ٨) الحماية ولوحة النشر */
+#protectMark{z-index:var(--z-shield)!important}
+#protectShield{z-index:calc(var(--z-shield) + 10)!important}
+#pubPanelBox{z-index:calc(var(--z-shield) + 20)!important}
+
+/* ١٢٢٢: تنقّل كارت↔كارت + معرض الصور مايفيضش أفقيًا (× كان بيتقص عند -7) */
+article[data-pid].card-nav-hit{outline:3px solid #c9a24a!important;outline-offset:2px;box-shadow:0 0 0 7px #c9a24a33!important}
+#imageGalleryModal{overflow-x:hidden!important}
+#imageGalleryModal>div{max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
+#imageGalleryModal>div>div:first-child{min-width:0!important}
+
+/* ١٢٢٣: اسم التاب كان بيتقص ٢px (صندوق ١٤px ونص ١٦px) — ظبطنا ارتفاع السطر */
+html[data-v3] #dsBottomNav > button > div:last-child{line-height:1.2!important;padding-bottom:1px!important;overflow:visible!important}
