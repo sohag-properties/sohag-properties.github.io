@@ -583,3 +583,6 @@ article[data-pid].card-nav-hit{outline:3px solid #c9a24a!important;outline-offse
 #imageGalleryModal{overflow-x:hidden!important}
 #imageGalleryModal>div{max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
 #imageGalleryModal>div>div:first-child{min-width:0!important}
+
+/* ١٢٢٣: اسم التاب كان بيتقص ٢px (صندوق ١٤px ونص ١٦px) — ظبطنا ارتفاع السطر */
+html[data-v3] #dsBottomNav > button > div:last-child{line-height:1.2!important;padding-bottom:1px!important;overflow:visible!important}
