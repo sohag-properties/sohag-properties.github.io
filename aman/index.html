@@ -6721,9 +6721,67 @@ if(document.readyState!=='loading') setTimeout(splashMount,60); else document.ad
 setTimeout(function(){ try{ updCheck(); }catch(e){} }, 2500);
 
 /* ===== تحديث التطبيق: يسأل لوحده أول ما يفتح ===== */
+var UPD_MAX_ATTEMPTS = 1, UPD_LOG_KEY = 'aman_upd_log', UPD_STATE_KEY = 'aman_upd_state', UPD_BAR_ID = 'aman_upd_bar';
+function updNow(){ return new Date().toISOString(); }
+function updReadJson(k, fb){ try{ var raw=localStorage.getItem(k); if(!raw) return fb; var p=JSON.parse(raw); return p&&typeof p==='object'?p:fb; }catch(e){ return fb; } }
+function updWriteJson(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function updLog(ev, vc, extra){
+  try{
+    var list=updReadJson(UPD_LOG_KEY, []);
+    if(!Array.isArray(list)) list=[];
+    var entry={ev:String(ev||''), vc:(vc==null?null:Number(vc)||0), at:updNow()};
+    if(extra&&typeof extra==='object'){
+      if('installed' in extra) entry.installed=extra.installed;
+      if('live' in extra) entry.live=extra.live;
+      if('decision' in extra) entry.decision=extra.decision;
+    }
+    list.push(entry);
+    if(list.length>20) list=list.slice(list.length-20);
+    updWriteJson(UPD_LOG_KEY, list);
+  }catch(e){}
+}
+function updState(vc, inc){
+  try{
+    var st=updReadJson(UPD_STATE_KEY, {maxVc:0, counts:{}});
+    var n=Number(vc)||0;
+    if(!st.counts||typeof st.counts!=='object') st.counts={};
+    if(n>(Number(st.maxVc)||0)) st.maxVc=n;
+    var cur=Number(st.counts[String(n)]||0)||0;
+    if(inc && n>0){ cur+=1; st.counts[String(n)]=cur; updWriteJson(UPD_STATE_KEY, st); }
+    return {maxVc:Number(st.maxVc)||0, count:cur};
+  }catch(e){ return {maxVc:0, count:0}; }
+}
+function updHideBar(){
+  try{ var el=document.getElementById(UPD_BAR_ID); if(el&&el.parentNode) el.parentNode.removeChild(el); }catch(e){}
+}
+function updShowBar(v){
+  try{
+    if(!v||!Number(v.versionCode)) return;
+    var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._?=&-]/g,'');
+    var ver=updClean(v.versionName);
+    var el=document.getElementById(UPD_BAR_ID);
+    if(!el){
+      el=document.createElement('div');
+      el.id=UPD_BAR_ID;
+      el.setAttribute('dir','rtl');
+      el.style.cssText='position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:12px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;user-select:none;';
+      el.addEventListener('click', function(){ updLog('download', Number(v.versionCode)||0); updGo(apk); });
+      (document.body||document.documentElement).appendChild(el);
+    }
+    el.textContent='تحديث متاح'+(ver?' ('+ver+')':'');
+  }catch(e){}
+}
 function appVc(){
   /* نسخة التطبيق من الجسر (AndroidAman.appVersion = "vc|vn") — دي المصدر الحقيقي */
-  try{ var a=appVerInfo(); if(a&&a.vc) return Number(a.vc); }catch(e){}
+  try{
+    if(window.AndroidAman && typeof AndroidAman.appVersion==='function'){
+      var raw=String(AndroidAman.appVersion()||'').trim();
+      var parts=raw.split('|');
+      var head=String(parts[0]||'').trim();
+      var vc=/^\d+$/.test(head)?Number(head):0;
+      if(Number.isFinite(vc) && vc>0) return vc;
+    }
+  }catch(e){}
   try{ var m=String(location.search||'').match(/[?&]vc=(\d+)/); if(m) return Number(m[1]); }catch(e){}
   try{ var m2=String(navigator.userAgent||'').match(/aman\/(\d+)/i); if(m2) return Number(m2[1]); }catch(e){}
   return null;   /* مش عارف نسخته — ما نعتبرهوش صفر */
@@ -6742,17 +6800,28 @@ async function updCheck(){
   /* النسخة لو مش معروفة: مانعرضش مودال خالص — ما نفتكروش قديم ونزنّ عليه */
   var installed=appVc();
   try{ window.__updDbg={installed:(installed===null?'unknown':installed), live:Number(v.versionCode), at:Date.now()}; }catch(e){}
-  if(installed===null||installed===undefined||!Number(installed)) return;
-  if(Number(v.versionCode)>Number(installed)) updShow(v);
+  var reqVc=Number(v.versionCode)||0;
+  var instVc=Number(installed)||0;
+  if(!Number.isFinite(instVc) || instVc<=0 || reqVc<=instVc){ updHideBar(); updLog('check', reqVc, {installed:instVc, live:reqVc, decision:'none'}); return; }
+  var st=updState(reqVc, true);
+  var decision=(st.count>UPD_MAX_ATTEMPTS)?'bar':'show';
+  updLog('check', reqVc, {installed:instVc, live:reqVc, decision:decision});
+  if(decision==='bar'){ updLog('seen-again', reqVc); updShowBar(v); return; }
+  updShow(v);
 }
-function updSnooze(){ try{ localStorage.setItem('aman_upd_snooze',String(Date.now()+3600000)); }catch(e){} amClose(); }
+function updSnooze(){ try{ localStorage.setItem('aman_upd_snooze',String(Date.now()+3600000)); updLog('snooze', Number(window.__updDbg&&window.__updDbg.live)||0); }catch(e){} try{ amClose(); updLog('close', Number(window.__updDbg&&window.__updDbg.live)||0); }catch(e){} }
 function updShow(v){
   /* يظهر في كل فتحة — إلا لو المستخدم داس «لاحقًا» فيظهر بعد ساعة */
   try{ var _s=Number(localStorage.getItem('aman_upd_snooze')||0)||0; if(Date.now()<_s) return; }catch(e){}
   try{ var _k='aman_upd_at', _t=Number(localStorage.getItem(_k)||0)||0; if(Date.now()-_t<120000) return; localStorage.setItem(_k,String(Date.now())); }catch(e){}
   var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._?=&-]/g,'');
   var ver=updClean(v.versionName), notes=updClean(v.notes);
+  var reqVc=Number(v.versionCode)||0;
   var cur=Number(appVc())||0;
+  if(!cur || cur>=reqVc){ updHideBar(); return; }
+  var st=updState(reqVc, false);
+  if(st.count>UPD_MAX_ATTEMPTS){ updLog('seen-again', reqVc); updShowBar(v); return; }
+  updLog('show', reqVc);
   var curTxt=cur?('إصدارك الحالي: '+num(cur)):'إصدارك الحالي: مش معروف للتطبيق';
   var dbgTxt='تشخيص: التطبيق شايف نفسه '+(cur?('vc '+num(cur)):'مش عارف')+' · اللايف vc '+num(Number(v.versionCode)||0);
   var tries=0;
@@ -6775,7 +6844,7 @@ function updGo(apk){
   var url='https://sohag-properties.github.io/aman/'+(apk||'aman-app.apk');
   try{ if(window.AndroidAman&&AndroidAman.logJs) AndroidAman.logJs('UPDATE '+url); }catch(e){}
   /* التحميل جوه التطبيق نفسه (DownloadManager) — من غير متصفح */
-  try{ if(window.AndroidAman&&AndroidAman.downloadApk){ AndroidAman.downloadApk(url); amClose(); return; } }catch(e){}
+  try{ updLog('download', Number(window.__updDbg&&window.__updDbg.live)||0); if(window.AndroidAman&&AndroidAman.downloadApk){ AndroidAman.downloadApk(url); amClose(); return; } }catch(e){}
   try{ window.open(url,'_blank'); }catch(e){}
   setTimeout(function(){ try{ location.href=url; }catch(e){} },500);
   amClose();
