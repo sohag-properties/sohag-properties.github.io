@@ -2530,7 +2530,8 @@ const OWNER_TABS=[
   {k:'pub',  t:'لوحة النشر',          ic:'publish', v:'publisher',src:'aman_publishing_catalog · aman_publishing_public_item'},
   {k:'notif',t:'الإشعارات',          ic:'bell',    v:'notifsend',src:'aman_crm_notifs · aman_crm_notif_send · aman_crm_general_notifs'},
   {k:'bak',  t:'النسخ الاحتياطي والاسترجاع', ic:'lock', v:null,   src:''},
-  {k:'hide', t:'الحذف بيتحول لإخفاء', ic:'delete',  v:null,       src:'aman_crm_section_hide · aman_crm_project_archive'}
+  {k:'hide', t:'الحذف بيتحول لإخفاء', ic:'delete',  v:null,       src:'aman_crm_section_hide · aman_crm_project_archive'},
+  {k:'info', t:'معلومات التطبيق',     ic:'info',    v:null,       src:'نسخة الجهاز من جسر التطبيق · ملف الـAPK على السيرفر'}
 ];
 function ownerTabInfo(k){ return OWNER_TABS.filter(function(x){return x.k===k;})[0]||OWNER_TABS[0]; }
 function ownerTab(k){ OWNER_TAB=k; render(); }
@@ -2571,6 +2572,7 @@ function ownerPage(){
       +'<div class="t" style="margin-top:8px">· الأقسام: إخفاء حقيقي (aman_crm_section_hide).</div>'
       +'<div class="t">· المشاريع: أرشفة (aman_crm_project_archive) — المشروع بيتشال من العرض.</div>'
       +'<div class="t" style="margin-top:6px;color:#8a1f1f">· الوحدات والعملاء والبروكرز: مالهمش مصدر إخفاء في الداتابيز لحد دلوقتي — الحذف فيهم لسه حذف، ومش هنعمله من هنا.</div></div>';
+  } else if(OWNER_TAB==='info'){ setTimeout(ownerLoadPub,0); body=appInfoCard();
   } else if(!cur.src){
     body='<div class="card"><b>'+e(cur.t)+'</b><div class="t" style="margin-top:6px;color:#8a1f1f">مالوش مصدر في الداتابيز.</div>'
       +'<div class="t muted" style="margin-top:6px">يعني مفيش RPC أو جدول بيخدّم الكارت ده، فمفيش زرار تنفيذ. محتاج يتحدد قبل ما يتبني.</div></div>';
