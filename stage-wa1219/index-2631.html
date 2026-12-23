@@ -9213,8 +9213,13 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     </div>
 
     <div class="adm-group">
-      <h3>المستخدمون <span class="n">١</span></h3>
+      <h3>المستخدمون <span class="n">٢</span></h3>
       <div class="adm-grid">
+        <button type="button" class="sk-card adm-card" data-adm="clients">
+          <span class="ico"><i class="fa-solid fa-user-group"></i></span>
+          <span class="txt"><b>العملاء</b><span>المشتركين الذهبيين وحسابات التطبيق</span></span>
+          <span class="ch">‹</span>
+        </button>
         <button type="button" class="sk-card adm-card" data-adm="admins">
           <span class="ico"><i class="fa-solid fa-users-gear"></i></span>
           <span class="txt"><b>المشرفين والصلاحيات</b><span>حسابات المشرفين وأكواد الدخول (PIN)</span></span>
@@ -10330,6 +10335,128 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     ev.preventDefault();
     ev.stopPropagation();
     openStats();
+  }, true);
+})();
+</script>
+<script id="adm-clients-reports-2631">
+/* PATCH 31ب: كارت «العملاء» بالحقيقة (مفيش قايمة مشتركين ولا حسابات تطبيق) + كارت «التقارير» شغال جوه اللوحة */
+(function () {
+  'use strict';
+  if (window.__admClientsReports2631) return;
+  window.__admClientsReports2631 = 1;
+
+  function ar(n) { try { return Number(n || 0).toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+  function rpc(name, body) {
+    try {
+      if (typeof window.__sohagAdminRpc !== 'function') return Promise.resolve(null);
+      return window.__sohagAdminRpc(name, body || {}).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function close(id) {
+    var o = document.getElementById(id);
+    if (o && o.parentNode) o.parentNode.removeChild(o);
+  }
+
+  function shell(id, title, bodyHtml) {
+    close(id);
+    var ov = document.createElement('div');
+    ov.id = id;
+    ov.setAttribute('dir', 'rtl');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9850;background:rgba(10,14,22,.62);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto';
+    ov.innerHTML = '<div style="width:100%;max-width:430px;background:#0b1626;color:#f3f5f8;border:1px solid rgba(201,162,74,.45);border-radius:18px;padding:16px;font-family:Cairo,sans-serif;margin-top:10px;box-shadow:0 18px 44px rgba(0,0,0,.5)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">'
+      + '<strong style="font-size:16px;color:#f0cd6d">' + esc(title) + '</strong>'
+      + '<button type="button" data-close="1" style="background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:10px;padding:6px 12px;font:900 12px Cairo,sans-serif;cursor:pointer">إغلاق</button></div>'
+      + '<div id="' + id + 'Body">' + bodyHtml + '</div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || (e.target.getAttribute && e.target.getAttribute('data-close'))) close(id);
+    });
+    return ov;
+  }
+
+  function noteBox(txt, tone) {
+    var bg = tone === 'warn' ? '#2a1a1c' : '#0e1b2e';
+    var bd = tone === 'warn' ? '#5b2a2e' : '#22314a';
+    var cl = tone === 'warn' ? '#ffb4ab' : '#cbd5e1';
+    return '<div style="background:' + bg + ';border:1px solid ' + bd + ';color:' + cl + ';border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;line-height:1.8;margin-bottom:8px">' + txt + '</div>';
+  }
+
+  function openClients() {
+    shell('admClientsOv', 'العملاء',
+      noteBox('المشتركين في القسم الذهبي: <b style="color:#fff">مش متاح</b> — مفيش دالة إدارية على السيرفر ترجع قايمة المشتركين (كل الدوال الموجودة بترجع مشترك واحد بتوكنه).', 'warn')
+      + noteBox('حسابات التطبيق اللي بتسجل دخول عشان تشوف السعر: <b style="color:#fff">لسه مش مبنية</b> — مفيش جدول مستخدمين للتطبيق، واللي بيشوف السعر دلوقتي هو المشترك الذهبي بس.')
+      + '<div style="font-size:11px;color:#6b7f99;line-height:1.8;margin-top:6px">مفيش أرقام هنا لأن مفيش مصدر. الكارت ده هيتعبّى لما تتضاف دالة إدارية على السيرفر.</div>');
+  }
+
+  function readLogs() {
+    try {
+      var raw = localStorage.getItem('abuelhamd_logs');
+      var a = raw ? JSON.parse(raw) : [];
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+
+  function renderReports(body) {
+    var logs = readLogs().slice(0, 25);
+    var html = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px">'
+      + '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:9px 6px;text-align:center"><div style="font-size:10.5px;color:#93a7c2;font-weight:800">الزوار</div><b id="admRepV" style="display:block;font-size:17px;color:#fff;margin-top:3px">…</b></div>'
+      + '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:9px 6px;text-align:center"><div style="font-size:10.5px;color:#93a7c2;font-weight:800">تثبيت</div><b id="admRepI" style="display:block;font-size:17px;color:#fff;margin-top:3px">…</b></div>'
+      + '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:12px;padding:9px 6px;text-align:center"><div style="font-size:10.5px;color:#93a7c2;font-weight:800">فتحات</div><b id="admRepO" style="display:block;font-size:17px;color:#fff;margin-top:3px">…</b></div>'
+      + '</div>'
+      + '<div style="font-weight:900;color:#e8c658;font-size:12.5px;margin-bottom:8px">سجل نشاط الإدارة</div>';
+    if (!logs.length) {
+      html += noteBox('مفيش سجل نشاط على الجهاز ده لسه.');
+    } else {
+      html += '<div style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto">';
+      for (var i = 0; i < logs.length; i++) {
+        var l = logs[i] || {};
+        html += '<div style="background:#0e1b2e;border:1px solid #22314a;border-radius:10px;padding:8px 10px">'
+          + '<div style="font-size:12px;font-weight:900;color:#fff">' + esc(l.action || '') + '</div>'
+          + (l.details ? '<div style="font-size:11.5px;color:#93a7c2;margin-top:2px">' + esc(l.details) + '</div>' : '')
+          + '<div style="font-size:10.5px;color:#6b7f99;margin-top:3px">' + esc(l.admin || 'الإدارة') + ' • ' + esc(l.time || '') + '</div></div>';
+      }
+      html += '</div>';
+    }
+    html += '<button type="button" id="admRepOpenMgr" style="width:100%;margin-top:12px;background:#1b2b44;border:1px solid #2a3b55;color:#cbd5e1;border-radius:12px;padding:10px;font:900 12.5px Cairo,sans-serif;cursor:pointer">إدارة المشرفين والصلاحيات</button>';
+    body.innerHTML = html;
+
+    var btn = document.getElementById('admRepOpenMgr');
+    if (btn) btn.onclick = function () {
+      try { if (typeof openAdminsManager === 'function') openAdminsManager(); } catch (e) {}
+    };
+
+    rpc('app_stats', {}).then(function (d) {
+      var v = document.getElementById('admRepV'), i = document.getElementById('admRepI'), o = document.getElementById('admRepO');
+      if (!d || typeof d !== 'object') {
+        if (v) v.textContent = '—'; if (i) i.textContent = '—'; if (o) o.textContent = '—';
+        return;
+      }
+      if (v) v.textContent = ar(d.visitors);
+      if (i) i.textContent = ar(d.installs);
+      if (o) o.textContent = ar(d.page_opens);
+    });
+  }
+
+  function openReports() {
+    shell('admReportsOv', 'التقارير', '<div style="font-size:12px;color:#cbd5e1">بيتحمّل…</div>');
+    var body = document.getElementById('admReportsOvBody');
+    if (body) renderReports(body);
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var c1 = (t && t.closest) ? t.closest('[data-adm="clients"]') : null;
+    var c2 = (t && t.closest) ? t.closest('[data-adm="reports"]') : null;
+    if (!c1 && !c2) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (c1) openClients(); else openReports();
   }, true);
 })();
 </script>
