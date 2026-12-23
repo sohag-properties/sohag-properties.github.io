@@ -9952,6 +9952,14 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 #adminPage#adminPage .action-card .adm-badge{position:absolute;top:6px;left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger,#ef4444);color:#fff;font:800 10px Cairo,sans-serif;display:flex;align-items:center;justify-content:center;z-index:3}
 #adminPage#adminPage .action-card .adm-badge[hidden]{display:none!important}
 
+#adminPage#adminPage .action-card[data-adm="offers"]{grid-column:1 / -1;flex-direction:row;justify-content:center;min-height:64px;gap:10px}
+#adminPage#adminPage .action-card[data-adm="offers"] .action-title{font-size:13px!important}
+#adminPage#adminPage .action-card .action-title{line-height:1.6!important}
+#adminPage#adminPage .kpi-card .kpi-value{line-height:1.5!important}
+#adminPage#adminPage .hero-title{line-height:1.5!important}
+#adminPage#adminPage .topbar-actions{gap:5px!important}
+#adminPage#adminPage .icon-btn{width:32px!important;height:32px!important;min-width:32px!important}
+
 </style>
 <section id="adminPage" dir="rtl" aria-hidden="true" aria-label="لوحة الإدارة" data-theme="dark" data-accent="gold">
   <div class="app-container">
@@ -9961,6 +9969,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
         <span class="profile-name">أ / محمد علي أبو الحمد</span>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="adm2BackBtn" title="رجوع" aria-label="رجوع" onclick="if(typeof adminPageClose==='function')adminPageClose()"><i class="fa-solid fa-arrow-right"></i></button>
         <button type="button" class="icon-btn" id="adm2ModeBtn" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع"><i class="fa-solid fa-moon" id="adm2ModeIcon"></i></button>
         <button type="button" class="icon-btn" id="adm2NotifBtn" title="الإشعارات" aria-label="الإشعارات"><i class="fa-solid fa-bell"></i><span class="dot-badge" id="adm2NotifDot" hidden></span></button>
         <button type="button" class="icon-btn" id="adm2SearchBtn" title="بحث في العروض" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></button>
