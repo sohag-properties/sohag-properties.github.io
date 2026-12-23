@@ -30,7 +30,7 @@
     b = document.createElement('div');
     b.id = 'mgrFullBox';
     b.setAttribute('dir', 'rtl');
-    b.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#0b1626;display:none;flex-direction:column;direction:rtl;font-family:Cairo,sans-serif';
+    b.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b1626;display:none;flex-direction:column;direction:rtl;font-family:Cairo,sans-serif';
     b.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#0f1d33;border-bottom:1px solid #c9a24a55;flex:0 0 auto">' +
         '<button type="button" onclick="window.closeMgrFull()" style="background:#c9a24a;color:#0b1626;font-weight:800;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">رجوع للتطبيق</button>' +
@@ -202,7 +202,7 @@
   VIEWS.props = function () {
     var props = arr(P());
     if (!props.length) return card('🏠 الإعلانات', '<div style="color:#93a7c2;font-size:12px">مفيش إعلانات محمّلة — استنى التحميل أو اضغط تحديث.</div>',
-      '<button type="button" data-act="reload" style="margin-inline-start:auto;background:#1e293b;color:#fff;border:0;border-radius:9px;padding:6px 10px;font:800 11px Cairo;cursor:pointer">تحديث</button>');
+      '<button type="button" data-act="location.reload()" style="margin-inline-start:auto;background:#1e293b;color:#fff;border:0;border-radius:9px;padding:6px 10px;font:800 11px Cairo;cursor:pointer">تحديث</button>');
     var rows = props.map(function (p) {
       var lbl = p.category || ''; try { lbl = getCategoryLabel(p.category); } catch (e) {}
       return '<tr style="border-bottom:1px solid #1b2b42">' +
@@ -214,23 +214,7 @@
           '<button type="button" data-act="deleteProperty(\'' + safeId(p.id) + '\')" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:5px 9px;font:800 11px Cairo;cursor:pointer">حذف</button>' +
         '</td></tr>';
     }).join('');
-    var arch = [];
-    try { arch = (window.__deletedArchive ? window.__deletedArchive() : []); } catch (e) { arch = []; }
-    var archHtml = '';
-    if (arch.length) {
-      archHtml = card('🗑 المحذوفات (' + arch.length + ') — أرشيف قبل الحذف',
-        '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="color:#93a7c2;font-size:11px;text-align:start"><th style="text-align:start;padding:4px 6px">العرض</th><th style="text-align:start;padding:4px 6px">تاريخ الحذف</th><th style="text-align:start;padding:4px 6px">أمر</th></tr></thead><tbody>' +
-        arch.map(function (r) {
-          var it = (r && r.item) || {};
-          var dt = ''; try { dt = new Date(r.at).toLocaleString('ar-EG'); } catch (e) { dt = ''; }
-          return '<tr style="border-bottom:1px solid #1b2b42">' +
-            '<td style="padding:7px 6px;color:#dbe6f2;font-size:12px;font-weight:800">' + E(it.title || it.id || '—') + '</td>' +
-            '<td style="padding:7px 6px;color:#93a7c2;font-size:11px">' + E(dt) + '</td>' +
-            '<td style="padding:7px 6px;white-space:nowrap"><button type="button" data-act="restoreArchivedProperty(\'' + safeId(it.id) + '\')" style="background:#059669;color:#fff;border:0;border-radius:8px;padding:5px 9px;font:800 11px Cairo;cursor:pointer">استرجاع</button></td></tr>';
-        }).join('') + '</tbody></table></div>',
-        '<span style="font-size:10.5px;color:#93a7c2;margin-inline-start:auto">الاسترجاع بيرجّع الإعلان على الجهاز — احفظه تاني عشان يوصل باقي الأجهزة</span>');
-    }
-    return archHtml + card('🏠 الإعلانات (' + props.length + ')',
+    return card('🏠 الإعلانات (' + props.length + ')',
       '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="color:#93a7c2;font-size:11px;text-align:start"><th style="text-align:start;padding:4px 6px">العرض</th><th style="text-align:start;padding:4px 6px">القسم</th><th style="text-align:start;padding:4px 6px">أوامر</th></tr></thead><tbody>' + rows + '</tbody></table></div>',
       '<button type="button" data-act="openPropertyModal()" style="margin-inline-start:auto;background:#059669;color:#fff;border:0;border-radius:9px;padding:7px 11px;font:800 11px Cairo;cursor:pointer">➕ إضافة عرض</button>');
   };
@@ -288,8 +272,7 @@
     try { safeSaveStorage('abuelhamd_hidden_sections', h); } catch (e) { toast('مش قادر أحفظ على الجهاز', true); return false; }
     try { applySectionVisibilityUI(); } catch (e) {}
     try { logAdminAction('أقسام', 'حفظ الأقسام من لوحة التحكم'); } catch (e) {}
-    /* ١٢٢٤: بدل ما الصفحة ترجع لوحدها — نعيد رسم التاب في مكانه */
-    if (!window.__mgrNoReload) setTimeout(function () { try { paint(); } catch (e) {} }, 300);
+    if (!window.__mgrNoReload) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900);
     return true;
   }
   VIEWS.sections = function () {
@@ -328,8 +311,6 @@
 
   BIND.sections = function () {
     var body = $('mgrFullBody');
-    /* ١٢٢٤: المستمعين كانوا بيتضافوا من جديد مع كل رسم للتاب → الحفظ والإضافة بيتنفذوا مرتين وتلاتة */
-    if (body.__secBound) return; body.__secBound = 1;
     body.addEventListener('input', function (ev) {
       var t = ev.target; if (!t || !t.getAttribute) return;
       var kind = t.getAttribute("data-msec"); if (!kind) return;
@@ -369,16 +350,8 @@
     });
   };
 
-  /* ١٢٢٤: قايمة أفعال معروفة — مفيش eval ولا تنفيذ نص */
-  var ALLOWED = { exportBackup: 1, openAdminsManager: 1, openMallsManager: 1, openNewsModal: 1, openPubPanel: 1,
-    openPropertyModal: 1, editProperty: 1, togglePropertyHidden: 1, deleteProperty: 1, restoreArchivedProperty: 1,
-    openSectionsManager: 1, openChatsAdminEntry: 1, openMallSalePanel: 1, openOfferPanel: 1, openVideoPlayer: 1, openDemandAlertModal: 1 };
-  function callApp(fn, arg) {
-    if (!ALLOWED[fn]) { toast('الدالة مش متاحة: ' + fn); return false; }
-    try {
-      var f = window[fn];
-      if (typeof f === 'function') { closeMgr(); if (arg === undefined) f(); else f(arg); return true; }
-    } catch (e) { console.warn(e); }
+  function callApp(fn) {
+    try { var f = window[fn] || (typeof eval(fn) === 'function' ? eval(fn) : null); if (typeof f === 'function') { closeMgr(); f(); return true; } } catch (e) { console.warn(e); }
     toast('الدالة مش متاحة: ' + fn);
     return false;
   }
@@ -446,21 +419,17 @@
       paint(); return;
     }
   }
-  function runAct(expr) {
-    var s = String(expr == null ? '' : expr).trim();
-    var m = /^([A-Za-z_$][\w$]*)(?:\s*\(\s*(?:'([^']*)'|"([^"]*)")?\s*\))?$/.exec(s);
-    if (!m) { toast('أمر غير معروف'); return false; }
-    var fn = m[1], arg = (m[2] != null ? m[2] : (m[3] != null ? m[3] : null));
-    if (fn === 'reload') { try { location.reload(); } catch (e) {} return true; }
-    return callApp(fn, arg == null ? undefined : arg);
-  }
   function dispatch() {
     var body = $('mgrFullBody'); if (!body || body.__wired) return; body.__wired = 1;
     body.addEventListener('click', function (ev) {
       var d = ev.target.closest ? ev.target.closest('[data-do]') : null;
       if (d) { doIt(d.getAttribute('data-do'), d.getAttribute('data-id')); return; }
       var a = ev.target.closest ? ev.target.closest('[data-act]') : null;
-      if (a) { runAct(a.getAttribute('data-act')); }
+      if (a) {
+        var expr = a.getAttribute('data-act');
+        closeMgr();
+        try { (new Function(expr))(); } catch (e) { console.warn(e); toast('مش قادر أنفذ الأمر'); }
+      }
     });
   }
   window.openMgrFull = function () {
@@ -484,7 +453,7 @@
       var bar = document.createElement('div');
       bar.id = 'mgrAdminBar';
       bar.setAttribute('dir', 'rtl');
-      bar.style.cssText = 'position:fixed;top:0;right:0;z-index:8500;display:none;align-items:center;gap:8px;background:#0b1626ee;border:1px solid #c9a24a66;border-radius:0 0 0 14px;padding:6px 10px;font:900 12px Cairo,sans-serif;color:#e6c36a';
+      bar.style.cssText = 'position:fixed;top:0;right:0;z-index:2147482000;display:none;align-items:center;gap:8px;background:#0b1626ee;border:1px solid #c9a24a66;border-radius:0 0 0 14px;padding:6px 10px;font:900 12px Cairo,sans-serif;color:#e6c36a';
       bar.innerHTML = '<i class="fa-solid fa-shield-halved"></i> لوحة الإدارة' +
         '<button type="button" onclick="window.openMgrFull()" style="background:#c9a24a;color:#0b1626;border:0;border-radius:9px;padding:5px 9px;font:900 11px Cairo,sans-serif;cursor:pointer">فتح</button>' +
         '<button type="button" onclick="this.parentNode.style.display=\'none\'" style="background:transparent;color:#93a7c2;border:0;font:900 12px Cairo;cursor:pointer">✕</button>';
@@ -493,7 +462,7 @@
     if (!document.getElementById('mgrFab')) {
       var f = document.createElement('button');
       f.id = 'mgrFab'; f.type = 'button'; f.title = 'لوحة التحكم';
-      f.style.cssText = 'position:fixed;bottom:84px;left:14px;z-index:8500;display:none;width:52px;height:52px;border-radius:16px;border:1px solid #c9a24a88;background:#0b1626f2;color:#e6c36a;font-size:19px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)';
+      f.style.cssText = 'position:fixed;bottom:84px;left:14px;z-index:2147482000;display:none;width:52px;height:52px;border-radius:16px;border:1px solid #c9a24a88;background:#0b1626f2;color:#e6c36a;font-size:19px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)';
       f.innerHTML = '<i class="fa-solid fa-sliders"></i>';
       f.onclick = function () { window.openMgrFull(); };
       document.body.appendChild(f);
