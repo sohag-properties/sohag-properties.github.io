@@ -1503,17 +1503,19 @@
    لو الصورة (base64) مااتفكّتش أو ضربت، بنجيب نفس الصورة من النسخة المستضافة (data-wm-orig).
    ولو دي كمان فشلت، بنشيل الـimg ونخلي خلفية الهوية تبان. مفيش MutationObserver ولا إعادة ترتيب. */
 (function () {
-  var pending = {};           // img -> عدد المرات اللي شفناه فيها لسه مش متحمّل
-  var given = {};             // img -> استعملنا البديل خلاص
+  /* ١٢٢٧: كانوا {} عاديين وبيتفهرسوا بعنصر <img> نفسه → المفتاح "[object HTMLImageElement]"
+     لكل الصور، فأول صورة بس كانت بتتعالج والباقي بيتخطى (سبب المربعات الفاضية). */
+  var pending = new WeakMap();
+  var given = new WeakSet();
 
   function hosted(im) {
     return im.getAttribute('data-wm-orig') || '';
   }
 
   function fallback(im) {
-    if (!im || given[im]) return;
+    if (!im || given.has(im)) return;
     var h = hosted(im);
-    given[im] = 1;
+    given.add(im);
     if (h && im.getAttribute('src') !== h) {
       im.setAttribute('src', h);
       im.removeAttribute('loading');
@@ -1547,9 +1549,9 @@
     var list = document.querySelectorAll('img.hb-ph, .hb-ph img');
     for (var i = 0; i < list.length; i++) {
       var im = list[i];
-      if (given[im]) continue;
-      if (im.complete && im.naturalWidth > 0) { pending[im] = 0; continue; }
-      pending[im] = (pending[im] || 0) + 1;
+      if (given.has(im)) continue;
+      if (im.complete && im.naturalWidth > 0) { pending.set(im, 0); continue; }
+      pending.set(im, (pending.get(im) || 0) + 1);
       fallback(im);   // 1082: بديل فوري أول ما يبان في الشاشة ومش متحمّل
     }
   }
