@@ -2000,7 +2000,33 @@ function usrSub(x){
   if(isPhone) return rl+' · <bdi dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+e(fmtPhone(x.username)||x.username)+'</bdi>';
   return rl+' · '+e(x.username);
 }
+let USRQ='';
+function usrHit(x,q){
+  const words=cdbNorm(q).split(' ').filter(Boolean);
+  if(!words.length) return true;
+  const hay=cdbNorm([x.name,x.username,x.phone,roleLabel(x),usrSub(x)].filter(Boolean).join(' '));
+  return words.every(function(t){ return hay.indexOf(t)>=0; });
+}
+function usrFiltered(u){ const q=USRQ.trim(); return q?(u||[]).filter(function(x){ return usrHit(x,q); }):(u||[]); }
+function usrRedraw(){
+  try{
+    const all=(D.users||[]).filter(function(x){ return x.status!=='deleted'; });
+    const adm=((D.me&&D.me.role)||'')==='admin';
+    const box=document.getElementById('usrList'); if(box) box.innerHTML=userListHTML(all,adm);
+    const c=document.getElementById('usrCount'); if(c){ const n=usrFiltered(all).length, t=all.length; c.textContent=(USRQ.trim()&&t!==n)?(num(n)+' من '+num(t)):num(n); }
+  }catch(e){}
+}
 function userCards(u,adm){
+  const all=(u||[]);
+  const n=usrFiltered(all).length, t=all.length;
+  return '<div class="card"><b>حسابات الفريق ('+num(t)+')</b>'
+    +'<div style="display:flex;gap:6px;align-items:center;margin-top:10px">'
+    +'<input id="usrq" value="'+esc(USRQ)+'" placeholder="ابحث بالاسم أو اسم الدخول" style="flex:1;min-width:120px" oninput="USRQ=this.value;usrRedraw()">'
+    +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="usrCount">'+((USRQ.trim()&&t!==n)?(num(n)+' من '+num(t)):num(n))+'</b></span></div>'
+    +'<div id="usrList">'+userListHTML(all,adm)+'</div></div>';
+}
+function userListHTML(u,adm){
+  const all=(u||[]), q=USRQ.trim(), list=usrFiltered(all);
   const stt=function(x){
     const dot=function(col){ return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+col+';margin-inline-end:6px;vertical-align:middle"></span>'; };
     if(x.status==='approved') return '<span style="font-size:12px;font-weight:600;color:var(--am-ink);white-space:nowrap">'+dot('var(--am-ok)')+'مفعّل</span>';
@@ -2010,9 +2036,12 @@ function userCards(u,adm){
   const secBtn='display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:700;background:var(--am-surface);border:1px solid var(--am-line-strong);color:var(--am-primary);margin:0';
   const delBtn=secBtn+';color:var(--am-danger-ink);border-color:var(--am-danger-line)';
   const priBtn='display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:800;background:var(--am-primary);color:var(--am-primary-ink);border:1px solid var(--am-primary);margin:0';
-  return '<div class="card"><b>حسابات الفريق ('+num((u||[]).length)+')</b>'
-    +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
-    +(u||[]).map(function(x){
+  if(!list.length) return (q
+    ? '<div style="margin-top:10px"><div style="font-weight:800;margin:0 0 8px">مفيش نتائج لـ «'+esc(q)+'»</div>'
+      +'<button class="alt sm" style="min-height:44px" onclick="usrClear()">امسح البحث</button></div>'
+    : '<div class="muted" style="margin-top:10px">مفيش حسابات</div>');
+  return '<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
+    +list.map(function(x){
       const acts=(x.role==='admin')?'':('<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
         +(adm&&x.status!=='approved'?'<button style="'+priBtn+'" onclick="setStatus('+x.id+',\'approved\')">موافقة</button>':'')
         +(adm&&x.status==='approved'?'<button style="'+secBtn+'" onclick="setStatus('+x.id+',\'blocked\')">إيقاف</button>':'')
@@ -2028,7 +2057,13 @@ function userCards(u,adm){
         +acts
         +'</div>';
     }).join('')
-    +'</div></div>';
+    +'</div>';
+}
+function usrClear(){
+  USRQ='';
+  try{ const i=document.getElementById('usrq'); if(i) i.value=''; }catch(e){}
+  usrRedraw();
+  try{ const i2=document.getElementById('usrq'); if(i2) i2.focus(); }catch(e){}
 }
 /* ui63: كارت الشخص pcard2 من aman-cards.js — العقد النهائي للمصمم */
 function staffCard(u){
@@ -4152,7 +4187,7 @@ function cdbTerms(w){ const t=cdbNorm(w); if(!t) return [];
 function cdbMatch(c,q){
   const words=cdbNorm(q).split(' ').filter(Boolean);
   if(!words.length) return true;
-  const hay=cdbNorm([c.name,c.phone,c.whatsapp,c.profession,c.owns_note,c.request_note,c.interest_note].filter(Boolean).join(' '));
+  const hay=cdbNorm([c.name,c.owner,c.phone,c.whatsapp,c.profession,c.owns_note,c.request_note,c.interest_note].filter(Boolean).join(' '));
   return words.every(function(w){ return cdbTerms(w).some(function(t){ return hay.indexOf(t)>=0; }); });
 }
 const CSTLAB={new:'جديد',contacted:'تم التواصل',interested:'مهتم',reserved:'حجز',sold:'بيع',lost:'مش مهتم',follow:'متابعة'};
@@ -4201,6 +4236,27 @@ function cdbRows(){
   if(q) rows=rows.filter(c=>cdbMatch(c,q));
   rows.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
   return {rows,canAll};
+}
+/* إجمالي العملاء قبل فلتر البحث — عشان عدّاد «١٢ من ٣٨» */
+function cdbTotal(){
+  const r=(D&&D.me&&D.me.role)||'';
+  const canAll=(r==='admin'||r==='general_manager'||r==='sales_manager');
+  let rows=(D.clients||[]).slice();
+  if(canAll&&CDBSALES) rows=rows.filter(c=>String(c.owner_id)===String(CDBSALES));
+  if(CDBFILTER==='owns') rows=rows.filter(c=>String(c.owns_note||'').trim()!=='');
+  if(CDBFILTER==='needs') rows=rows.filter(c=>String(c.request_note||'').trim()!=='');
+  return rows.length;
+}
+function cdbSetCount(){
+  const el=document.getElementById('cdbCount'); if(!el) return;
+  const n=cdbRows().rows.length, t=cdbTotal();
+  el.textContent=(CDBQ.trim()&&t!==n)?(num(n)+' من '+num(t)):num(n);
+}
+function cdbClear(){
+  CDBQ='';
+  try{ const i=document.getElementById('cdbq'); if(i) i.value=''; }catch(e){}
+  cdbRedraw();
+  try{ const i2=document.getElementById('cdbq'); if(i2) i2.focus(); }catch(e){}
 }
 let CDB_EDIT_ID=null;
 const WAGLYPH=IC('whatsapp',16);
@@ -4383,7 +4439,10 @@ function cdbNearCheck(){
 try{ document.addEventListener('scroll',cdbNearCheck,{passive:true,capture:true}); window.addEventListener('scroll',cdbNearCheck,{passive:true}); }catch(e){}
 function clientsDbList(){
   const rr=cdbRows(), all=rr.rows, canAll=rr.canAll;
-  if(!all.length) return '<div class="card muted">مفيش عملاء مطابقين للبحث</div>';
+  if(!all.length) return (CDBQ.trim()
+    ? '<div class="card"><div style="font-weight:800;margin:0 0 8px">مفيش نتائج لـ «'+esc(CDBQ.trim())+'»</div>'
+      +'<button class="alt sm" style="min-height:44px" onclick="cdbClear()">امسح البحث</button></div>'
+    : '<div class="card muted">مفيش عملاء مطابقين للبحث</div>');
   const rows=all.slice(0,CDB_SHOWN);
   const body=rows.map(c=>{
     const pp=cdbParse(c.whatsapp||c.phone||''), n=pp.ok?pp.num:'', last=cdbLast(c);
@@ -4416,7 +4475,7 @@ function clientsDbList(){
       +'<div class="cdb-count">بيّن '+num(Math.min(CDB_SHOWN,all.length))+' من '+num(all.length)+'</div>'
     +'</div>';
 }
-function cdbRedraw(){ try{ if(!(CDB_SHOWN>=4)) CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); document.getElementById('cdbCount').textContent=cdbRows().rows.length; var _eb=document.getElementById('cdbExpBtn'); if(_eb){ _eb.textContent='تنزيل المعروض ('+num(cdbRows().rows.length)+')'; } }catch(e){} }
+function cdbRedraw(){ try{ if(!(CDB_SHOWN>=4)) CDB_SHOWN=4; document.getElementById('cdbList').innerHTML=clientsDbList(); cdbAfterRender(); cdbSetCount(); var _eb=document.getElementById('cdbExpBtn'); if(_eb){ _eb.textContent='تنزيل المعروض ('+num(cdbRows().rows.length)+')'; } }catch(e){} }
 function cdbUnitOpts(pid,sel){
   const us=((typeof U!=='undefined'&&U&&U.units)||[]).filter(u=>String(u.project_id)===String(pid));
   return '<option value="">— بدون —</option>'+us.map(u=>'<option value="'+u.id+'" '+(String(u.id)===String(sel)?'selected':'')+'>'+e(u.no||u.id)+(u.type?' · '+e(u.type):'')+'</option>').join('');
@@ -4646,9 +4705,14 @@ function chGo(t){
   if(t==='sheet'){ CDB_OK=CDB_OK; }
   view='clienthub'; render();
 }
+function chSearch(){
+  CHTAB='list'; CDBFILTER='all'; CDB_SHOWN=4; view='clienthub'; render();
+  setTimeout(function(){ const i=document.getElementById('cdbq'); if(i){ try{ i.scrollIntoView({block:'center'}); }catch(e){} try{ i.focus(); }catch(e){} } },60);
+}
 function chTabs(){
   return '<div class="chgrid">'
     +CH_TABS.map(function(t){ return '<button type="button" class="fchip chcell'+(CHTAB===t[0]?' on':'')+'" aria-pressed="'+(CHTAB===t[0]?'true':'false')+'" onclick="chGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')
+    +'<button type="button" class="fchip chcell" onclick="chSearch()" style="font-weight:800">بحث بالاسم</button>'
     +'</div>';
 }
 function clientExtPage(r){
@@ -5177,9 +5241,9 @@ function clientsDbPage(r){
   setTimeout(cdbFit,0);
   return CDB_STYLE
     +'<div id="cdbBar">'
-    +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون أو المهنة" style="flex:1;min-width:120px" oninput="CDBQ=this.value;cdbRedraw()">'
-    +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();document.getElementById(\'cdbCount\').textContent=cdbRows().rows.length"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
-    +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+n0+'</b></span>'
+    +'<input id="cdbq" placeholder="ابحث بالاسم أو التليفون أو اسم السيلز" style="flex:1;min-width:120px" oninput="CDBQ=this.value;cdbRedraw()">'
+    +(canAll?'<select style="width:120px;flex:none" onchange="CDBSALES=this.value;document.getElementById(\'cdbList\').innerHTML=clientsDbList();cdbSetCount()"><option value="">كل السيلز</option>'+sales.map(u=>'<option value="'+u.id+'">'+e(u.name)+'</option>').join('')+'</select>':'')
+    +'<span class="muted" style="font-size:12px;white-space:nowrap"><b id="cdbCount">'+(CDBQ.trim()?(num(n0)+' من '+num(cdbTotal())):num(n0))+'</b></span>'
     +'</div>'
     +(canAll?('<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 6px">'
       +'<button class="alt" style="min-height:44px;width:100%" onclick="document.getElementById(\'impadm\').click()">رفع شيت عملاء</button>'
@@ -5188,7 +5252,7 @@ function clientsDbPage(r){
       +'<div class="muted" style="font-size:12px;margin:0 0 8px">الشيت لازم فيه «الاسم» و«التليفون»، وأعمدة «عنده» و«محتاج» و«الحالة» و«المهنة» و«واتساب» بتتقري لو موجودة. العملاء بيتسجلوا باسمك — وتقدر توزّعهم من تاب «توزيع على السيلز».</div>'):'')
     +(canAll?'':('<div class="row" style="margin:0 0 8px"><button class="alt sm" style="min-height:44px;width:100%" onclick="clientsExportMine()">تنزيل شيتي ('+cdbEmpWord(n0)+')</button></div>'))
     +''  /* ui76: مفيش مبدّل شكل عرض — نموذج ٢ هو الوحيد */
-    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو المهنة، أو اختار: عارض للبيع · طلب العميل</div>'
+    +'<div class="muted" style="margin:0 0 6px;font-size:12px">'+(canAll?'كل عملاء الشركة.':'عملاءك انت بس.')+' · ابحث بالاسم أو التليفون أو اسم السيلز، أو اختار: عارض للبيع · طلب العميل</div>'
     +cdbEditCard()
     +(canAll?clientsSalesExportCard():'')
     +(CIMP?('<div class="card"><b>آخر رفع شيت</b><div class="muted" style="margin-top:6px">اتضاف '+num(CIMP.added||0)+' عميل · اترفض '+num(CIMP.rejected||0)+' من '+num(CIMP.total||0)+' صف</div>'+((CIMP.rejected_rows&&CIMP.rejected_rows.length)?('<div class="t">'+CIMP.rejected_rows.slice(0,5).map(function(x){return e(x.name||'')+' · '+e(x.phone||'')+' — '+e(x.reason||'');}).join('<br>')+'</div>'):'')+'</div>'):'')
