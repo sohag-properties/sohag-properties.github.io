@@ -5265,12 +5265,21 @@ async function followSave(id){
   await followOpen(id); render();
 }
 function regWhen(v){
-  /* تاريخ تسجيل العميل — جاي من السيرفر بصيغة "YYYY-MM-DD h:mm ص/م" */
+  /* تاريخ التسجيل — تنسيق في الصفحة نفسها من تاريخ خام بتوقيت القاهرة */
   var t=String(v||'').trim(); if(!t) return '';
-  var d=t.slice(0,10), today=d;
-  try{ today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){}
-  if(d===today) return 'النهاردة'+(t.length>11?(' '+t.slice(11)):'');
-  return t;
+  var m=t.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if(!m) return t;
+  var y=+m[1], mo=+m[2], d=+m[3], H=+m[4], M=+m[5];
+  var AR=['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
+  function an(n){ return String(n).replace(/[0-9]/g,function(x){ return AR[+x]; }); }
+  var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var ap=H>=12?'م':'ص', h12=H%12; if(h12===0) h12=12;
+  var time=an(h12)+':'+an(('0'+M).slice(-2))+' '+ap;
+  function cairoDay(off){ try{ var dt=new Date(Date.now()+off*86400000); return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt); }catch(e){ return ''; } }
+  var iso=m[1]+'-'+m[2]+'-'+m[3];
+  if(iso===cairoDay(0)) return 'النهاردة \u00b7 '+time;
+  if(iso===cairoDay(-1)) return 'أمس \u00b7 '+time;
+  return an(d)+' '+months[mo-1]+' '+an(y)+' \u00b7 '+time;
 }
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
