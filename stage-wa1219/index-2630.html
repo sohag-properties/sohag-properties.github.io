@@ -10164,16 +10164,21 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     else { b.hidden = true; b.textContent = ''; b.removeAttribute('title'); }
   }
 
-  function refresh() {
+  function refresh(attempt) {
+    attempt = attempt || 0;
     cache.pending = pendingCount();
     applyCard('pending', cache.pending, 'طلبات عملاء مستنية موافقة');
-    var left = 2;
+    var left = 2, fails = 0;
     function settle() {
       if (--left > 0) return;
+      /* لو الاستدعاء فشل بنحتفظ بآخر رقم معروف بدل ما نمسح الشارة */
+      applyCard('chats', cache.chats, 'محادثات وطلبات محتاجة رد');
+      applyCard('offers', cache.bookings, 'طلبات حجز النهاردة');
       applyEntry((cache.pending || 0) + (cache.chats || 0) + (cache.bookings || 0));
+      if (fails > 0 && attempt < 2) setTimeout(function () { refresh(attempt + 1); }, 3000);
     }
-    fetchChats().then(function (n) { cache.chats = n; applyCard('chats', n, 'محادثات وطلبات محتاجة رد'); settle(); });
-    fetchBookings().then(function (n) { cache.bookings = n; applyCard('offers', n, 'طلبات حجز النهاردة'); settle(); });
+    fetchChats().then(function (n) { if (n == null) fails++; else cache.chats = n; settle(); });
+    fetchBookings().then(function (n) { if (n == null) fails++; else cache.bookings = n; settle(); });
   }
   window.admBadgesRefresh2630 = refresh;
 
