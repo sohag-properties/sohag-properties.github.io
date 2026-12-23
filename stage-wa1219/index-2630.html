@@ -10070,6 +10070,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     'b1cb9c8c-96c1-4f83-bba6-ec2382291e49': 1
   };
   var cache = { pending: null, chats: null, bookings: null };
+  var lastOk = 0, lastTry = 0;
 
   function pos(v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? v : null; }
 
@@ -10175,6 +10176,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
       applyCard('chats', cache.chats, 'محادثات وطلبات محتاجة رد');
       applyCard('offers', cache.bookings, 'طلبات حجز النهاردة');
       applyEntry((cache.pending || 0) + (cache.chats || 0) + (cache.bookings || 0));
+      if (fails === 0) lastOk = Date.now();
       if (fails > 0 && attempt < 2) setTimeout(function () { refresh(attempt + 1); }, 3000);
     }
     fetchChats().then(function (n) { if (n == null) fails++; else cache.chats = n; settle(); });
@@ -10225,12 +10227,21 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   setTimeout(function () { clearTitleInline(); refresh(); }, 7000);
   setTimeout(function () { clearTitleInline(); }, 12000);
   window.addEventListener('resize', function () { setTimeout(clearTitleInline, 400); });
-  var ticks = 0;
+  /* كل ٥ ثواني: محاولة تانية لو لسه مفيش أرقام (الجلسة بتكون لسه بتفتح)، وبعد النجاح تحديث كل دقيقة وهي الصفحة مفتوحة */
   setInterval(function () {
-    hookStats(); watchOpen();
+    try { hookStats(); watchOpen(); } catch (e) {}
+    var hasTok = false;
+    try { hasTok = !!sessionStorage.getItem('abuelhamd_cloud_auth'); } catch (e) {}
+    if (!hasTok) return;
+    var now = Date.now();
     var p = document.getElementById('adminPage');
-    if (p && p.classList.contains('open')) refresh();
-  }, 60000);
+    var open = !!(p && p.classList.contains('open'));
+    if (cache.chats == null || cache.bookings == null) {
+      if (now - lastTry > 4000) { lastTry = now; refresh(); }
+      return;
+    }
+    if (open && now - lastOk > 60000) { lastTry = now; refresh(); }
+  }, 5000);
 })();
 </script>
 </body></html>
