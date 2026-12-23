@@ -2402,20 +2402,23 @@ function ownerIsLogo(t){ try{ return !!(t&&t.closest&&t.closest('.brand,.hlogo')
 function ownerPressStart(ev){
   try{
     if(!ownerIsLogo(ev.target)) return;
-    /* ٥ ضغطات سريعة (خلال ٢ ثانية) = مدخل تاني غير الضغط المطول */
-    const now=Date.now();
-    if(now-OWNER_TAP_LAST>2000) OWNER_TAPS=0;
-    OWNER_TAP_LAST=now; OWNER_TAPS++;
-    if(OWNER_TAPS>=5){ OWNER_TAPS=0; OWNER_TAP_LAST=0; clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0; ownerAsk(); return; }
-    clearTimeout(OWNER_PRESS); OWNER_AT=now;
+    clearTimeout(OWNER_PRESS); OWNER_AT=Date.now();
     OWNER_PRESS=setTimeout(function(){ OWNER_PRESS=null; OWNER_AT=0; OWNER_TAPS=0; ownerAsk(); },5000);
   }catch(e){}
 }
 function ownerPressEnd(ev){
   try{
+    if(!ownerIsLogo(ev.target)) return;
     const held=OWNER_AT?Date.now()-OWNER_AT:0;
     clearTimeout(OWNER_PRESS); OWNER_PRESS=null; OWNER_AT=0;
-    if(held>=4700){ OWNER_TAPS=0; ownerAsk(); }
+    if(held>=4700){ OWNER_TAPS=0; OWNER_TAP_LAST=0; setTimeout(ownerAsk,150); return; }
+    if(held<=800){
+      /* ٥ ضغطات سريعة خلال ثانيتين = مدخل تاني للوحة (مش محتاج ضغط مطوّل) */
+      const now=Date.now();
+      if(now-OWNER_TAP_LAST>2000) OWNER_TAPS=0;
+      if(now-OWNER_TAP_LAST>=120){ OWNER_TAPS++; OWNER_TAP_LAST=now; }
+      if(OWNER_TAPS>=5){ OWNER_TAPS=0; OWNER_TAP_LAST=0; setTimeout(ownerAsk,150); }
+    }
   }catch(e){}
 }
 /* منع قائمة المتصفح (فتح الصورة/نسخها/تنزيلها) على اللوجو — دي اللي كانت بتاكل الضغط المطول على أندرويد */
@@ -2438,6 +2441,10 @@ function ownerAsk(){
     '<input id="opw" type="password" autocomplete="current-password" aria-describedby="owner-login-status" placeholder="باسورد اللوحة">'+
     '<div id="owner-login-status" class="owner-login-status" role="status" aria-live="polite" aria-atomic="true"></div>'+
     '<div class="amrow"><button type="submit">دخول اللوحة</button><button class="alt" type="button" onclick="amClose()">إلغاء</button></div></form>');
+  /* على اللمس: بعد ما المودال يفتح من ضغط مطوّل، سيبان الإصبع بيرفع click على الخلفية فيقفل المودال — بنمنع ده أول نص ثانية */
+  try{ const ov=document.getElementById('ammodal');
+    if(ov){ ov.dataset.openedAt=String(Date.now());
+      ov.addEventListener('click',function(ev){ if(ev.target===ov && Date.now()-Number(ov.dataset.openedAt||0)<600){ ev.stopPropagation(); ev.preventDefault(); } },true); } }catch(e){}
   setTimeout(function(){ const i=document.getElementById('opw'); if(i) i.focus(); },150);
 }
 function ownerFeedback(form,message,tone){
