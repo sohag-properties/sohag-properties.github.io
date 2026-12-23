@@ -4776,6 +4776,7 @@ function cdbDetailHTML(c,opt){
       +cdbRow2('الجدية',c.seriousness?e(LEVEL[c.seriousness]||c.seriousness):'')
       +cdbRow2('المسؤول',e(c.owner||''))
       +cdbRow2('المشروع / الوحدة',(c.project?e(c.project):'')+(c.unit_no?(' · وحدة '+e(c.unit_no)):''))
+      +cdbRow2('تاريخ التسجيل',c.created_at?e(regWhen(c.created_at)):'—')
       +cdbRow2('آخر متابعة',last?(e(cdbShortDate(last.at))+(last.by?(' · '+e(last.by)):'')):'لسه ما اتواصلش')
     +'</div></div>'
     /* ٦) حالة التواصل */
@@ -5261,6 +5262,14 @@ async function followSave(id){
   catch(e){ flash(e.message||'مش قادر أسجل',true); return; }
   await followOpen(id); render();
 }
+function regWhen(v){
+  /* تاريخ تسجيل العميل — جاي من السيرفر بصيغة "YYYY-MM-DD h:mm ص/م" */
+  var t=String(v||'').trim(); if(!t) return '';
+  var d=t.slice(0,10), today=d;
+  try{ today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){}
+  if(d===today) return 'النهاردة'+(t.length>11?(' '+t.slice(11)):'');
+  return t;
+}
 function clientCard(c){
   const brokers=(D.users||[]).filter(u=>u.role==='broker'&&u.status==='approved');
   const canEdit=D.me.role==='sales'||D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager';
@@ -5270,7 +5279,7 @@ function clientCard(c){
    <div class="muted">${e(c.phone||'—')}${c.profession?' · '+e(c.profession):''}${c.whatsapp?' · واتساب '+e('+'+c.whatsapp):''} · مسؤول: ${e(c.owner||'-')}</div>
    ${c.request_note?`<div class="muted" style="margin-top:2px">عايز: ${e(c.request_note)}</div>`:''}
    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center">
-     <span class="tag n">تواصل: ${num(c.contacted_n||0)} مرة</span>
+     <span class="tag n">مسجّل: ${e(regWhen(c.created_at)||'—')}</span><span class="tag n">تواصل: ${num(c.contacted_n||0)} مرة</span>
      <button class="sm" onclick="followOpen(${c.id})">سجل المتابعة</button>
      <span class="muted">تذكير:</span><button class="alt sm" onclick="remAdd(${c.id},'2h')">بعد ساعتين</button><button class="alt sm" onclick="remAdd(${c.id},'tomorrow')">بكرة</button><button class="alt sm" onclick="remAdd(${c.id},'3d')">بعد 3 أيام</button><button class="alt sm" onclick="remAdd(${c.id},'custom')">وقت مخصص</button></div>
    ${(D.me.role==='admin'||D.me.role==='general_manager'||D.me.role==='sales_manager')?(()=>{const sl=(D.users||[]).filter(u=>u.role==='sales'&&u.status==='approved');
