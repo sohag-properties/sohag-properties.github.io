@@ -289,6 +289,8 @@ button[onclick="handleAppLogoAdminTrigger()"]{background:transparent!important;p
 </style>
 <style>
 #autoCadViewerContainer:fullscreen{display:flex;flex-direction:column;height:100vh!important;width:100vw!important;border-radius:0!important;border:0!important}
+#autoCadViewerContainer,#cityMapCanvasHost{position:relative;z-index:30}
+#clientSubmitModal{z-index:9995!important}
 #autoCadViewerContainer:fullscreen #cityMapCanvasHost{flex:1 1 auto;height:auto!important;min-height:0}
 #autoCadViewerContainer:fullscreen #cityMapCanvasHost canvas{width:100%!important;height:100%!important}
 </style>
@@ -8536,7 +8538,7 @@ header nav{display:block!important}
 <script src="bundle06-ds1204.js?v=1"></script>
 
 <script src="updategate.js?v=658"></script>
-<script src="bundle07-ds1204.js?v=1"></script>
+<script src="stage-wa1219/bundle07-fix.js?v=1"></script>
 <script>
 /* لوحة النشر داخل التطبيق (للأدمن فقط) */
 function openPubPanel(){
