@@ -6764,20 +6764,18 @@ function updHideBar(){
   try{ var el=document.getElementById(UPD_BAR_ID); if(el&&el.parentNode) el.parentNode.removeChild(el); }catch(e){}
 }
 function updShowBar(v){
+  /* سطر نصي غير معطّل — مفيش زرار ولا onclick ولا تحميل */
   try{
     if(!v||!Number(v.versionCode)) return;
-    var apk=String(v.apk||'aman-app.apk').replace(/[^A-Za-z0-9._?=&-]/g,'');
-    var ver=updClean(v.versionName);
     var el=document.getElementById(UPD_BAR_ID);
     if(!el){
       el=document.createElement('div');
       el.id=UPD_BAR_ID;
       el.setAttribute('dir','rtl');
-      el.style.cssText='position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:12px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;user-select:none;';
-      el.addEventListener('click', function(){ updLog('download', Number(v.versionCode)||0); updGo(apk); });
+      el.style.cssText='position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:12px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;user-select:none;';
       (document.body||document.documentElement).appendChild(el);
     }
-    el.textContent='تحديث متاح'+(ver?' ('+ver+')':'');
+    el.textContent='فيه تحديث جديد — اطلبه من الإدارة';
   }catch(e){}
 }
 function appVc(){
