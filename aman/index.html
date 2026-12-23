@@ -5007,6 +5007,7 @@ function shRowHTML(c){
     : '<button class="ok sm" onclick="shMove('+c.id+',\'contacted\')">تسجيل تواصل جديد</button>';
   const card='<div class="cdb-c" role="button" tabindex="0" onclick="shCardOpen('+c.id+')">'
     +'<div class="cdb-c-h"><span class="cdb-av">'+e(shInit(nm))+'</span><b class="cdb-c-n">'+(nm?e(nm):'بدون اسم')+'</b>'+evPill+'</div>'
+    +'<div style="font-size:11.5px;color:#64748b;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">مسجّل: '+e(regWhen(c.created_at)||'—')+'</div>'
     +'<div class="cdb-c-r">'+(reqTxt?e(reqTxt):'')+'</div>'
     +'<div class="cdb-c-ct">'+shStateLine(c)+'</div>'
     +'<div class="cdb-c-f"><span class="cdb-mini">'+CDB_ICONS.owner+e(c.owner||'بدون سيلز')+'</span>'
