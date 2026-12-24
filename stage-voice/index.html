@@ -8439,7 +8439,7 @@ async function clientsImport(salesId, inp){
     api('aman_crm_request_list',{p_token:tok}).then(function(r){
       var rows=(r&&r.rows)||[];
       box.innerHTML=rows.length?rows.map(function(x){
-        return '<div style="border-top:1px solid var(--am-line,#e5e7eb);padding:6px 0;font-size:12px;line-height:1.7"><b>#'+x.id+'</b> · '+esc(x.name||'')+' · '+esc(regWhen(x.at)||x.at)+'<div style="font-weight:700">'+esc(x.body||'')+'</div><div style="color:var(--am-muted,#6b7280)">'+esc(x.screen||'—')+' · '+({new:'جديد',read:'مقروء',done:'منفّذ',rejected:'مرفوض'}[x.status]||x.status)+'</div></div>';
+        return '<div style="border-top:1px solid var(--am-line,#e5e7eb);padding:6px 0;font-size:12px;line-height:1.7"><b>#'+x.id+'</b> · '+esc(x.name||'')+' · '+esc(regWhen(x.at)||x.at)+'<div style="font-weight:700">'+esc(x.body||'')+'</div><div style="color:var(--am-muted,#6b7280)">'+esc(x.screen||'—')+' · '+({new:'مستني التنفيذ',read:'مقروء',done:'اتنفّذ',rejected:'فشل'}[x.status]||x.status)+''+(x.note?' — '+esc(x.note):'')+'</div></div>';
       }).join(''):'<div style="font-size:12px;color:var(--am-muted,#6b7280)">مفيش طلبات لسه</div>';
     }).catch(function(e){ box.innerHTML='<div style="font-size:12px;color:var(--am-danger,#b3261e)">'+esc(String((e&&e.message)||e))+'</div>'; });
   }
@@ -8453,7 +8453,7 @@ async function clientsImport(salesId, inp){
       var l=document.getElementById('amvReqList'); if(l&&l.style.display!=='none') reqList();
     }).catch(function(e){ say(String((e&&e.message)||e)||'الطلب ما اتسجلش',false); });
   }
-  function run(raw){
+  function runNow(raw){
     var t=String(raw||'').trim(); if(!t){ say('اكتب أمر أو دوس الميك',false); return; }
     var n=norm(t);
     /* ٦) طلب تعديل — تسجيل بس، مفيش تنفيذ */
@@ -8494,6 +8494,48 @@ async function clientsImport(salesId, inp){
     }
     say('مش فاهم، قول: ضيف عميل · ضيف وحدة · ارفع الشيت · هات تقرير اليوم · دوّر على اسم · روح على المشاريع · طلب تعديل <النص>',false);
   }
+  function logOrder(body,kind,target,status,note){
+    return api('aman_crm_request_add',{p_token:tok,p_body:String(body||'').slice(0,1800),p_screen:String(view||''),p_kind:kind||'request',p_target:String(target||'').slice(0,100),p_status:status||'new',p_note:note||null});
+  }
+  var PENDING=null;
+  function confirmHide(){ var b=document.getElementById('amvConfirm'); if(b){ b.style.display='none'; b.innerHTML=''; } }
+  function askConfirm(cmd,label){
+    PENDING={cmd:cmd};
+    var box=document.getElementById('amvConfirm'); if(!box){ say('مش قادر أعرض التأكيد — جرّب تاني',false); return; }
+    box.style.display='block';
+    box.innerHTML='<div style="font-size:12.5px;font-weight:800;line-height:1.7">'+esc(label)+'</div>'
+      +'<div style="font-size:11.5px;color:var(--am-muted,#6b7280);margin-top:4px">هيتسجل أمر تنفيذ باسمك ووقته، ومش هيتغيّر أي بيانات غير بعد التنفيذ.</div>'
+      +'<div style="display:flex;gap:6px;margin-top:8px"><button type="button" id="amvYes" style="min-height:38px;flex:1">تأكيد</button>'
+      +'<button type="button" id="amvNo" class="alt" style="min-height:38px;flex:1">إلغاء</button></div>';
+    document.getElementById('amvYes').onclick=confirmYes;
+    document.getElementById('amvNo').onclick=confirmNo;
+    say('راجع الأمر ودوس تأكيد',true);
+  }
+  function confirmNo(){ PENDING=null; confirmHide(); say('اتلغى — مفيش حاجة اتسجلت',false); }
+  function confirmYes(){
+    var p=PENDING; PENDING=null; confirmHide();
+    if(!p) return;
+    say('بسجّل الأمر…',true);
+    logOrder(p.cmd,'write','','new',null).then(function(r){
+      say('اتسجل أمر رقم '+(r&&r.id?r.id:'')+' — مستني التنفيذ. هيجيلك إشعار أول ما يتنفّذ.',true);
+      var i=document.getElementById('amvIn'); if(i) i.value='';
+      var l=document.getElementById('amvReqList'); if(l&&l.style.display!=='none') reqList();
+    }).catch(function(e){ say('الأمر ما اتسجلش — '+String((e&&e.message)||e||''),false); });
+  }
+  function isWriteCmd(n){
+    if(/طلب\s*(تعديل|اضافه|إضافة|جديد)/.test(n)) return false;
+    return /(ضيف|اضف|أضف|اضافه|إضافة|جديد|جديدة|عدل|عدّل|غير|غيّر|احذف|امسح|سعر|رفع|ارفع|الشيت|شيت|اكسل|excel)/.test(n);
+  }
+  function run(raw){
+    var t=String(raw||'').trim(); if(!t){ say('اكتب أمر أو دوس الميك',false); return; }
+    var n=norm(t);
+    if(isWriteCmd(n)){ askConfirm(t,'هيتم تسجيل أمر تنفيذ: «'+t+'»'); return; }
+    var before=view; runNow(t); var after=view;
+    var kind=/تقرير/.test(n)?'report':(/دور|بحث|هاتلي/.test(n)?'open':'nav');
+    if(after!==before || /تقرير|دور|بحث|روح|افتح/.test(n)){
+      logOrder(t,kind,String(after||''),'done','اتنفّذ في التطبيق — فتح شاشة').catch(function(){});
+    }
+  }
   var REC=null;
   function mic(){
     /* جوه التطبيق: نستأذن المايك وقت الضغط (مش عند التثبيت) عن طريق الجسر requestMic */
@@ -8513,7 +8555,7 @@ async function clientsImport(salesId, inp){
   function micStart(){
     var R=window.SpeechRecognition||window.webkitSpeechRecognition;
     var R=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!R){ say('الأمر الصوتي مش متاح على الجهاز ده — اكتب الأمر',false); return; }
+    if(!R){ say('الصوت مش متاح جوه التطبيق ده — اكتب الأمر في الخانة',false); try{ var ii=document.getElementById('amvIn'); if(ii) ii.focus(); }catch(e){} return; }
     try{
       if(REC){ try{ REC.stop(); }catch(e){} REC=null; var b0=document.getElementById('amvMic'); if(b0) b0.classList.remove('on'); return; }
       REC=new R(); REC.lang='ar-EG'; REC.interimResults=false; REC.maxAlternatives=1;
@@ -8556,6 +8598,7 @@ async function clientsImport(salesId, inp){
       +'<button type="button" id="amvGo" style="min-height:44px;padding:0 12px">نفّذ</button></div>'
       +'<div id="amvMsg" style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.6"></div>'
       +'<div style="margin-top:6px;font-size:11.5px;color:var(--am-muted,#6b7280);line-height:1.7">أوامر v1: ضيف عميل · ضيف وحدة · ارفع الشيت · هات تقرير (اليوم/الشهر) · دوّر على [اسم] · روح على [قسم] · طلب تعديل [النص]</div>'
+      +'<div id="amvConfirm" style="display:none;margin-top:8px;border:1px solid var(--am-line,#e5e7eb);border-radius:10px;padding:8px;background:var(--am-bg,#f8fafc)"></div>'
       +'<button type="button" id="amvReqBtn" class="alt sm" style="margin-top:8px;min-height:34px;width:100%">الطلبات المعلّقة</button>'
       +'<div id="amvReqList" style="display:none;max-height:190px;overflow:auto;margin-top:6px"></div>';
     (document.body||document.documentElement).appendChild(b);
