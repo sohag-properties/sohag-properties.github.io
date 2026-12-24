@@ -12070,7 +12070,16 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   try {
     var _kickT = 0;
     var _kick = function () { if (_kickT) return; _kickT = setTimeout(function () { _kickT = 0; reconcile(); }, 80); };
-    var _mo = new MutationObserver(_kick);
+    var _mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var nd = added[j];
+          if (nd && nd.nodeType === 1 && (nd.id === 'mN' || (nd.querySelector && nd.querySelector('#mN')))) { reconcile(); return; }
+        }
+      }
+      _kick();
+    });
     _mo.observe(document.body, { childList: true, subtree: true });
   } catch (e) { }
 })();
