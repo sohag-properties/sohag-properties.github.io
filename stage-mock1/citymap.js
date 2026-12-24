@@ -1,6 +1,7 @@
 // عارض خريطة مدينة سوهاج الجديدة داخل التطبيق (Canvas) — بيانات متجهة محوّلة من ملف الـ DWG
 (function () {
   var BASE = 'citymap-gis/';
+  window.__CM = { base: BASE, reqs: [], init: (new Date()).toISOString() };
   var host, cv, ctx, meta, overview, chunks = {}, loading = {}, pal = [];
   var view = { x: 0, y: 0, s: 0.02 }; // x,y = مركز الشاشة بالمتر (نسبةً لنقطة الأصل)، s = بكسل لكل متر
   var minS = 0.01, maxS = 12, dpr = 1, raf = 0, ready = false, started = false, drag = null, pointers = {}, pinch = null;
@@ -16,7 +17,7 @@
     var t = (data.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10, h: r[3] / 10, r: r[4], c: pal[r[5]], al: r[6] }; });
     return { f: f, t: t };
   }
-  function getJSON(u) { return window.SPMapGet(u); }
+  function getJSON(u) { try{ window.__CM.reqs.push(u); }catch(e){} return window.SPMapGet(u); }
 
   function resize() {
     if (!cv) return;
