@@ -8523,6 +8523,22 @@ async function clientsImport(salesId, inp){
       REC.start(); var b=document.getElementById('amvMic'); if(b) b.classList.add('on'); say('بسمع…',true);
     }catch(e){ say('الميك مش شغال على الجهاز ده — اكتب الأمر',false); }
   }
+  function placeBubble(){
+    try{
+      var b=document.getElementById('amvBtn'); if(!b) return;
+      var base=84;
+      var f=document.getElementById('amnFooter');
+      if(f){
+        var r=f.getBoundingClientRect();
+        var vh=window.innerHeight||document.documentElement.clientHeight||0;
+        var vis=vh-r.top;
+        if(vis>0) base=Math.max(base, Math.round(vis)+12);
+      }
+      b.style.bottom='calc('+base+'px + env(safe-area-inset-bottom,0px))';
+      var p=document.getElementById('amvPanel');
+      if(p) p.style.bottom='calc('+(base+46)+'px + env(safe-area-inset-bottom,0px))';
+    }catch(e){}
+  }
   function build(){
     if(!adm()) return;
     if(document.getElementById('amvBtn')) return;
@@ -8549,11 +8565,13 @@ async function clientsImport(salesId, inp){
     document.getElementById('amvMic').onclick=mic;
     document.getElementById('amvReqBtn').onclick=function(){ var l=document.getElementById('amvReqList'); if(!l) return; if(l.style.display==='none'){ l.style.display='block'; reqList(); } else { l.style.display='none'; } };
     document.getElementById('amvIn').addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); run(this.value); } });
+    placeBubble();
+    if(!window.__amvPlaced){ window.__amvPlaced=1; window.addEventListener('scroll',placeBubble,{passive:true}); window.addEventListener('resize',placeBubble); setInterval(placeBubble,1500); }
   }
   window.amVoiceBuild=function(){ try{ build(); }catch(e){} };
   try{
     var r0=window.render;
-    window.render=function(){ var x=r0.apply(null,arguments); try{ build(); }catch(e){} return x; };
+    window.render=function(){ var x=r0.apply(null,arguments); try{ build(); placeBubble(); }catch(e){} return x; };
   }catch(e){}
   if(document.readyState!=='loading') setTimeout(build,1200); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(build,1200); });
 })();
