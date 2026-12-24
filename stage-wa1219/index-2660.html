@@ -11975,9 +11975,12 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   function ready() {
     var t = window.__pmZoneTarget;
     if (!t) return false;
+    if (window.__pmReadyFor === t) return true;   /* المنطقة اتجهزت قبل كده — مفيش رجوع للقفل */
     if (fxText() !== t) return false;
     if (document.getElementById('pmFullBn')) return false;
-    return hasGeom(t);
+    if (!hasGeom(t)) return false;
+    window.__pmReadyFor = t;
+    return true;
   }
 
   /* ١) المنطقة من الكارت اللي دخلت منه */
@@ -12045,6 +12048,13 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   }
   setInterval(reconcile, 250);
   window.addEventListener('load', reconcile);
+  /* أي تغيير في الشاشة (بناء البانل/إعادة بنائه) يعيد ضبط القفل فورًا مش بعد ٢٥٠ms */
+  try {
+    var _kickT = 0;
+    var _kick = function () { if (_kickT) return; _kickT = setTimeout(function () { _kickT = 0; reconcile(); }, 80); };
+    var _mo = new MutationObserver(_kick);
+    _mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
 })();
 </script>
 </body></html>
