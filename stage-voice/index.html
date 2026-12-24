@@ -8478,6 +8478,22 @@ async function clientsImport(salesId, inp){
   }
   var REC=null;
   function mic(){
+    /* جوه التطبيق: نستأذن المايك وقت الضغط (مش عند التثبيت) عن طريق الجسر requestMic */
+    var bridge=null;
+    try{ bridge=(window.AndroidAman&&typeof AndroidAman.requestMic==='function')?AndroidAman:null; }catch(e){}
+    if(bridge){
+      say('بستأذن على المايك…',true);
+      window.__amMic=function(ok){
+        try{ window.__amMic=null; }catch(e){}
+        if(ok){ micStart(); } else { say('من غير إذن المايك مش هقدر أسمع — اكتب الأمر',false); }
+      };
+      try{ bridge.requestMic(); }catch(e){ window.__amMic=null; micStart(); }
+      return;
+    }
+    micStart();
+  }
+  function micStart(){
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;
     var R=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!R){ say('الأمر الصوتي مش متاح على الجهاز ده — اكتب الأمر',false); return; }
     try{
