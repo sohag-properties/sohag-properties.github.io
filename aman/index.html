@@ -3385,13 +3385,13 @@ function geoPos(){ return new Promise((res,rej)=>{
     e=>rej(new Error('لازم تسمح للمتصفح يعرف مكانك عشان تقدر تسجّل')),
     {enableHighAccuracy:true,timeout:15000,maximumAge:20000}); }); }
 let pingTimer=null;
-function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping_v3',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){} },300000); }
+function startPings(){ if(pingTimer||!tok) return; pingTimer=setInterval(async()=>{ try{ if(!tok) return; const g=await geoPos(); await api('aman_crm_att_ping_v3',{p_token:tok,p_lat:g.lat,p_lon:g.lon,p_acc:g.acc}); /* eve_tick بتشتغل من cron — النداء من الصفحة مالوش grant فبيوسّخ الكونسول */ }catch(e){} },300000); }
 async function loadAttMe(){ const rl=(D&&D.me&&D.me.role)||''; if(['sales','sales_manager','admin','general_manager','accountant'].indexOf(rl)<0){ ATT={err:'تسجيل الحضور والانصراف للسيلز بس'}; return; }
   try{ let g=null; try{ g=await geoPos(); }catch(e){ g=null; }
     const args={p_token:tok}; if(g){ args.p_lat=g.lat; args.p_lon=g.lon; args.p_acc=g.acc; }
-    ATT=await api('aman_crm_att_me_v3',args); ATT.geo=!!g; startPings(); try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }catch(e){ ATT={err:e.message}; }
+    ATT=await api('aman_crm_att_me_v3',args); ATT.geo=!!g; startPings(); /* eve_tick بتشتغل من cron — النداء من الصفحة مالوش grant فبيوسّخ الكونسول */ }catch(e){ ATT={err:e.message}; }
   try{ MSM=await api('aman_crm_mission_mine',{p_token:tok}); }catch(e){ MSM={rows:[]}; } }
-async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v4',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } try{ await api('aman_crm_att_eve_tick',{}); }catch(e){} }
+async function loadAttBoard(){ try{ ATTB=await api('aman_crm_att_board_v4',{p_token:tok}); }catch(e){ ATTB={err:e.message}; } /* eve_tick بتشتغل من cron — النداء من الصفحة مالوش grant فبيوسّخ الكونسول */ }
 /* نتيجة أي ضغطة بصمة: رسالة واضحة الأول، والكارت ما يتغيّرش غير لما الموظف يقرا ويضغط «تمام» */
 function attResult(title,body){
   amModal('<h3 style="margin:0 0 10px">'+title+'</h3><div style="margin:0 0 14px;line-height:1.8">'+body+'</div>'
@@ -5737,11 +5737,17 @@ function body(){
     const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
     const f=(st)=>all.filter(x=>x.status===st).length;
     const sale=all.find(x=>SALE&&x.id===SALE.id);
-    return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
+    return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar" style="margin-top:12px;row-gap:8px"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
       <b style="font-size:17px;color:var(--navy)">${e(pr.name||'')}</b>
       <span class="muted">${e(pr.location||'')}</span>${pr.sales?`<span class="muted">· السيلز المسؤول: ${e(pr.sales)}</span>`:''}</div>
      <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
-
+<div class="card"><b>الوحدات (${num(all.length)})</b>
+  ${all.length?all.map(function(x){ return `<div class="urow" style="border:1px solid rgba(11,21,80,.12);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fff">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:var(--navy)">وحدة ${e(x.no||'—')}</b><span class="tag">${e(STL[x.status]||x.status||'')}</span></div>
+    <div class="muted" style="margin-top:4px">${[x.type||'',x.floor?('دور '+x.floor):'',x.area?(num(x.area)+' م²'):'',(seeP&&x.price)?(num(x.price)+' ج.م'):''].filter(Boolean).join(' · ')}</div>
+    ${(canEdit||isMgr)?`<div style="margin-top:8px"><button class="alt sm" onclick="unitEdit(${x.id})">تفاصيل / تعديل</button></div>`:''}
+  </div>`; }).join(''):'<div class="muted">مفيش وحدات مسجّلة في المشروع ده لحد دلوقتي.</div>'}
+</div>
      ${canEdit?`<div class="card" oninput="unitCalc()" onchange="unitCalc()"><b>إضافة وحدة جديدة</b>
        <div class="row"><div><label>رقم الوحدة</label><input id="u_no" placeholder="مثال: 12"></div>
          <div><label>نوع الوحدة</label><input id="u_type" placeholder="محل / مكتب / شقة"></div></div>
