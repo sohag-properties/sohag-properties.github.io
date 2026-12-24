@@ -5724,27 +5724,27 @@ function body(){
             <div class="go"><span class="btn">اعرض الوحدات</span>${(adm||(r==='sales'&&PHOTO_IDS.includes(x.id)))?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();projectPhotoOpen(${x.id})">صور المشروع</button>`:''}${canAdd?`<button class="alt sm" style="margin-inline-start:8px" onclick="event.stopPropagation();editProj(${x.id})">تعديل</button>`:''}</div></div></article>`;
       }).join('')||'<div class="card muted">مفيش مشاريع في القسم ده</div>'}</div>`;
   }
-  if(view==='units'){
+  if(view==='units'){ const aNu=function(v){ return arNum(num(v)).replace(/,/g,'\u066C'); };
     if(!PID){
       const prj=(D.projects||[]);
       return m+`<div class="card"><b>الوحدات</b><div class="muted" style="margin:6px 0">اختار المشروع عشان تشوف وحداته.</div>
         <div class="grid">${prj.map(x=>{const uu=((U&&U.units)||[]).filter(z=>z.project_id===x.id);
           return `<article class="pcard click" onclick="openProject(${x.id})"><div class="bd"><b>${e(x.name)}</b>
-            <div class="loc">${e(x.location||'')}</div><div class="stat-strip"><span>${num(uu.length)} وحدة</span><span>متاح ${num(uu.filter(z=>z.status==='available').length)}</span></div></div></article>`;}).join('')||'<div class="card muted">مفيش مشاريع لسه</div>'}</div></div>`;
+            <div class="loc">${e(x.location||'')}</div><div class="stat-strip"><span>${aNu(uu.length)} وحدة</span><span>متاح ${aNu(uu.filter(z=>z.status==='available').length)}</span></div></div></article>`;}).join('')||'<div class="card muted">مفيش مشاريع لسه</div>'}</div></div>`;
     }
     const pr=(D.projects||[]).find(x=>x.id===PID)||{};
     const all=((U&&U.units)||[]).filter(x=>x.project_id===PID);
     const canEdit=r!=='broker', seeP=(U&&U.see_price), isMgr=(r==='admin'||r==='general_manager');
-    const f=(st)=>all.filter(x=>x.status===st).length;
+    const f=(st)=>all.filter(x=>x.status===st).length; 
     const sale=all.find(x=>SALE&&x.id===SALE.id);
     return m+`<div class="ptitle"><span class="ubadge"><img src="aman-logo.jpg" alt="أمان">أمان للتطوير العقاري</span></div><div class="toolbar" style="margin-top:12px;row-gap:8px"><button class="alt" onclick="go('projects')">رجوع للمشاريع</button>
       <b style="font-size:17px;color:var(--navy)">${e(pr.name||'')}</b>
       <span class="muted">${e(pr.location||'')}</span>${pr.sales?`<span class="muted">· السيلز المسؤول: ${e(pr.sales)}</span>`:''}</div>
-     <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${num(all.length)}</span><span>متاح ${num(f('available'))}</span><span>حجز ${num(f('reserved'))}</span><span>تم البيع ${num(f('sold'))}</span><span>غير متاح ${num(f('unavailable'))}</span></div>
-<div class="card"><b>الوحدات (${num(all.length)})</b>
+     <div class="stat-strip" style="margin-bottom:12px"><span>الكل ${aNu(all.length)}</span><span>متاح ${aNu(f('available'))}</span><span>حجز ${aNu(f('reserved'))}</span><span>تم البيع ${aNu(f('sold'))}</span><span>غير متاح ${aNu(f('unavailable'))}</span></div>
+<div class="card"><b>الوحدات (${aNu(all.length)})</b>
   ${all.length?all.map(function(x){ return `<div class="urow" style="border:1px solid rgba(11,21,80,.12);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fff">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:var(--navy)">وحدة ${e(x.no||'—')}</b><span class="tag">${e(STL[x.status]||x.status||'')}</span></div>
-    <div class="muted" style="margin-top:4px">${[x.type||'',x.floor?('دور '+x.floor):'',x.area?(num(x.area)+' م²'):'',(seeP&&x.price)?(num(x.price)+' ج.م'):''].filter(Boolean).join(' · ')}</div>
+    <div class="muted" style="margin-top:4px">${[x.type||'',x.floor?('دور '+x.floor):'',x.area?(aNu(x.area)+' م²'):'',(seeP&&x.price)?(aNu(x.price)+' ج.م'):''].filter(Boolean).join(' · ')}</div>
     ${(canEdit||isMgr)?`<div style="margin-top:8px"><button class="alt sm" onclick="unitEdit(${x.id})">تفاصيل / تعديل</button></div>`:''}
   </div>`; }).join(''):'<div class="muted">مفيش وحدات مسجّلة في المشروع ده لحد دلوقتي.</div>'}
 </div>
