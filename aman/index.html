@@ -510,7 +510,7 @@ body.dark .sect-h b{color:#eef1fb}
 #dropmenu button .lb{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 #dropmenu button.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:9px;font-size:12.5px;padding:9px 12px;min-height:44px}
 #dropmenu button.wide .lb{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pvbar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2430;color:#fff;font-size:12px;border-bottom:2px solid #d4a437}
+.pvbar{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2430;color:#fff;font-size:12px;border-bottom:2px solid #d4a437}
 .pvtag{background:#d4a437;color:#1b2430;font-weight:700;border-radius:999px;padding:3px 10px}
 .pvrole{background:#2c3a4c;color:#dfe6ef;border:1px solid #3d4d63;border-radius:999px;padding:4px 12px;font-size:12px}
 .pvrole.on{background:#fff;color:#1b2430;font-weight:700}
@@ -1145,7 +1145,7 @@ const ICONS={
  public:IC('map',20)};
 const LEVEL={serious:'جاد',warm:'لسه في انتظار',cold:'غير جاد',review:'مراجعة'};
 async function api(fn,args){
-  if(typeof PV!=='undefined'&&PV&&PV.on&&fn!=='aman_crm_preview_data'&&fn!=='aman_crm_logout') throw new Error('وضع المعاينة — قراءة فقط');
+  if(typeof PV!=='undefined'&&PV&&PV.on&&fn!=='aman_crm_preview_data'&&fn!=='aman_crm_logout'){ if(fn!=='aman_crm_data') throw new Error('وضع المعاينة — قراءة فقط'); args=args||{}; if(!args.p_role&&PV.role) args.p_role=PV.role; }
   const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   const t=await r.text();
   if(!r.ok){let m=t;try{const j=JSON.parse(t);m=j.message||j.hint||t}catch(x){}throw new Error(m)}
@@ -1161,8 +1161,8 @@ async function refresh(){ D=await api('aman_crm_data',{p_token:tok});
   if(D&&D.me) window.AMNETERR=''; try{ if(typeof remWatch==='function') remWatch(); }catch(e){} MY=null; CP=null; CA=null;
   const R=(D&&D.me&&D.me.role)||'';
   const isAdm=(R==='admin'||R==='general_manager'), isMgr=(R==='admin'||R==='general_manager'||R==='sales_manager');
-  if(R==='client'){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
-  await loadSections();
+  if(R==='client'&&!(typeof PV!=='undefined'&&PV&&PV.on)){ MY=await api('aman_crm_client_me',{p_token:tok}); CP=await api('aman_crm_client_projects',{p_token:tok}); try{ MYF=await api('aman_crm_client_file',{p_token:tok}); }catch(e){ MYF=null; } }
+  try{ await loadSections(); }catch(e){}
   /* كل الطلبات المستقلة بتتبعت مع بعض — قبل كده كانت بتتنفذ واحدة ورا التانية فالشاشة كانت بتستنى وقت طويل */
   const j=[];
   j.push((async function(){ try{ ST=isMgr?await api('aman_crm_admin_stats',{p_token:tok}):null; }catch(e){ ST=null; } })());
@@ -1249,7 +1249,7 @@ async function boot(){
   try{ P=await api('aman_crm_public'); }catch(err){ P={company:'شركة أمان',projects:[]}; }
   await loadResell();
   if(!tok){ try{ if(window.AndroidAman&&AndroidAman.getToken) tok=AndroidAman.getToken()||''; }catch(e){} }
-  if(tok){ try{ await amLoadWithRetry(); view=startView(); try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; } startBadgePoll(); }
+  if(tok){ if(_st.get('aman_pv')==='1'){ try{ await enterPreview('manager'); return render(); }catch(e){} } try{ await amLoadWithRetry(); view=startView(); try{ if(!amRestoreScreen()) view=startView(); }catch(e){ SCREEN_RESTORED=true; } startBadgePoll(); }
     catch(err){
       var _m=String(err&&err.message||'');
       if(/معاينة/.test(_m)){ await enterPreview('manager'); return render(); }
@@ -2593,7 +2593,7 @@ async function loadStats(){ try{ STATS=await api('aman_crm_stats',{p_token:tok,p
 function statsPage(){
   const a=STATS;
   if(!a) return loadCard();
-  if(a.err) return `<div class="card"><b>تقرير الأرقام</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadStats().then(render)">حاول تاني</button></div>`;
+  if(a.err) return `<div class="card"><b>تقرير الأرقام</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadStats().then(render)" ${PVH()}>حاول تاني</button></div>`;
   const u=a.users||{}, c=a.clients||{}, v=a.visitors||{}, br=u.by_role||{};
   const days=v.days||[], mx=Math.max(1,...days.map(x=>x.v));
   const bars=days.length?days.map(x=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
@@ -2652,7 +2652,7 @@ function maybeWelcome(){ try{ if(!D||!D.me) return; const k='aman_welc_'+D.me.id
   document.body.appendChild(ov); }catch(x){} }
 async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:val('u'),p_password:val('p')}); if(r&&r.error) throw new Error(r.error);
   tok=r.token; BOTMS=[]; try{ localStorage.removeItem('aman_expired'); }catch(e){}
-  if(r.user&&r.user.preview_only){ _st.set('aman_tok',tok); await enterPreview('manager'); return; }
+  if(r.user&&r.user.preview_only){ _st.set('aman_tok',tok); try{ _st.set('aman_pv','1'); }catch(e){} await enterPreview('manager'); return; }
   const remEl=document.getElementById('rem'); const remember=remEl?!!remEl.checked:true;
   if(remember){ _st.set('aman_tok',tok); try{ if(window.AndroidAman&&AndroidAman.saveToken) AndroidAman.saveToken(tok); }catch(e){} }
   else{
@@ -3534,7 +3534,7 @@ function myAttPage(){
   const a=ATT;
   if(!a) return loadCard();
   if(a.err) return `<div class="card"><b>حضوري</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
-    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="alt sm" onclick="loadAttMe().then(render)">حاول تاني</button>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="alt sm" onclick="loadAttMe().then(render)" ${PVH()}>حاول تاني</button>
       <button class="alt sm" onclick="trackEnable()">محتاج تربط جهاز؟</button></div>${linkCodeBox()}</div>`;
   const t=a.today, ds=a.days||[], lvs=a.leaves||[], ss=a.sessions||[];
   const reg=!!(a.device&&a.device.registered);
@@ -3594,7 +3594,7 @@ function attBoardPage(filtered=false){
   const num=dnum;
   const b=ATTB;
   if(!b) return loadCard();
-  if(b.err){ const _perm=/صلاحية|permission|42501/i.test(String(b.err)); if(_perm) return `<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>`; return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`; }
+  if(b.err){ const _perm=/صلاحية|permission|42501/i.test(String(b.err)); if(_perm) return `<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>`; return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)" ${PVH()}>حاول تاني</button></div>`; }
   const rows=filtered?(b.rows||[]).filter(staffMatch):(b.rows||[]), lvs=filtered?[]:(b.leaves||[]), rp=filtered?[]:(b.report||[]);
   const rk=function(x){ return x.inside_no_punch?0:((x.pressed_in&&!x.pressed_out)?1:(x.pressed_in?2:3)); };
   const flt=function(x){ return ATTB_FILTER==='all'?true:(ATTB_FILTER==='in'?!!x.pressed_in:(ATTB_FILTER==='noout'?!!(x.pressed_in&&!x.pressed_out):(ATTB_FILTER==='inside'?!!x.inside_no_punch:true))); };
@@ -3640,7 +3640,7 @@ function attMonthPage(filtered=false){
   const num=dnum;
   const a=ATTM;
   if(!a) return loadCard();
-  if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)">حاول تاني</button></div>`;
+  if(a.err) return `<div class="card"><b>تقرير الحضور</b><div class="note" style="margin:8px 0">${e(a.err)}</div><button class="alt" onclick="loadAttMonth().then(render)" ${PVH()}>حاول تاني</button></div>`;
   const users=filtered?(a.users||[]).filter(staffMatch):(a.users||[]);
   const stTag=s=>s==='present'?'<span class="tag">حضر</span>':s==='pre'?'<span class="tag n">قبل تشغيل الحضور</span>':s==='leave'?'<span class="tag n">إذن</span>':s==='holiday'?'<span class="tag n">إجازة أسبوعية</span>':s==='review'?'<span class="tag w">محتاجة مراجعة</span>':'<span class="tag r">غياب</span>';
   return `<div class="card"><b>تقرير الحضور الشهري</b>
@@ -3675,7 +3675,7 @@ function lateDecPage(filtered=false){
   const a=LATD;
   if(!a) return loadCard();
   if(a.err) return `<div class="card"><b>تأخيرات اليوم</b><div class="note" style="margin:8px 0">${e(a.err)}</div>
-    <button class="alt" onclick="loadLateDay().then(render)">حاول تاني</button></div>`;
+    <button class="alt" onclick="loadLateDay().then(render)" ${PVH()}>حاول تاني</button></div>`;
   const rows=(a.rows||[]).filter(r=>r.late_min>0&&(!filtered||staffMatch(r)));
   const pend=filtered?[]:((MSP&&MSP.rows)||[]);
   const logs=filtered?[]:((LATL&&LATL.rows)||[]);
@@ -5593,6 +5593,7 @@ var PV_ROLES=[['manager','مدير'],['sales','سيلز'],['broker','بروكر'
 function pvName(r){ for(var i=0;i<PV_ROLES.length;i++){ if(PV_ROLES[i][0]===r) return PV_ROLES[i][1]; } return r; }
 function pvMoney(n){ return num(Number(n||0))+' ج.م'; }
 function pvKpi(list){ return '<div class="kpi">'+list.map(function(x){ return '<div><span class="muted">'+x[0]+'</span><b>'+x[1]+'</b></div>'; }).join('')+'</div>'; }
+function PVH(){ try{ return (typeof PV!=='undefined'&&PV&&PV.on)?'style="display:none"':''; }catch(e){ return ''; } }
 function pvBadge(){
   var b='<div class="pvbar"><span class="pvtag">وضع المعاينة · قراءة فقط</span>';
   PV_ROLES.forEach(function(x){ b+='<button class="pvrole'+(PV.role===x[0]?' on':'')+'" onclick="pvSwitch(\''+x[0]+'\')">'+x[1]+'</button>'; });
@@ -5659,9 +5660,14 @@ async function pvSwitch(role){ if(!PV.on||role===PV.role) return; await pvLoad(r
 async function pvLoad(role){
   PV.role=role;
   try{
-    var r=await api('aman_crm_preview_data',{p_token:PV.tok,p_role:role});
-    PV.acct=(r&&r.account)||null; PV.k=(r&&r.kpis)||{}; PV.projects=(r&&r.projects)||[]; PV.pub=(r&&r.public)||null; PV.leads=(r&&r.leads)||[]; PV.scards=(r&&r.sales_cards)||[];
-    view='dash'; msg=''; msgErr=false; render();
+    await refresh();
+    ST=null; VHIST=[]; msg=''; msgErr=false;
+    var pb=document.getElementById('pvbar');
+    if(!pb){ pb=document.createElement('div'); pb.id='pvbar'; document.body.insertBefore(pb,document.body.firstChild); }
+    pb.innerHTML=pvBadge();
+    view=startView();
+    render();
+    try{ document.body.style.paddingTop=(pb.offsetHeight||0)+'px'; }catch(e){}
   }catch(err){ flash(err.message,true); }
 }
 async function pvExit(){
@@ -5670,7 +5676,7 @@ async function pvExit(){
   PV={on:false,tok:'',role:'manager',acct:null,k:null,projects:null,pub:null};
   tok=''; _st.del('aman_tok'); D=null; ST=null; U=null; UT=null; AP=null; BR=null; OPP=null; TH=null; NB=null; ATT_TODAY=null; ACC=null;
   try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
-  VHIST=[]; view='login'; msg='اتقفلت جلسة المعاينة — سجّل دخول بحسابك العادي.'; msgErr=false; render();
+  try{ _st.del('aman_pv'); var _pb=document.getElementById('pvbar'); if(_pb) _pb.remove(); document.body.style.paddingTop=''; }catch(e){} VHIST=[]; view='login'; msg='اتقفلت جلسة المعاينة — سجّل دخول بحسابك العادي.'; msgErr=false; render();
 }
 function body(){
   const m=msgBox();
@@ -6715,7 +6721,7 @@ function remWatch(){
 }
 function markZeros(){ try{ document.querySelectorAll(".kf .kpi b,.kpi b,.scard-g b,.scard-r b,.scard-h b").forEach(function(el){ var t=(el.textContent||"").trim(); if(/^[0٠](\.[0٠]+)?$/.test(t)) el.classList.add("z"); else el.classList.remove("z"); }); }catch(e){} }
 function render(){ if(window.__picking&&Date.now()<(window.__pickingUntil||0)){ window.__renderPending=true; return; } try{ amSaveScreen(); }catch(e){} try{ screenBeacon(); }catch(e){} try{ if(typeof pubWatch==='function') setTimeout(pubWatch,0); }catch(e){} 
-  try{ if(PV&&PV.on){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
+  try{ if(PV&&PV.on&&!D){ const pvApp=$('#app'); if(pvApp){ const h=pvBadge()+pvPage(); if(pvApp.innerHTML!==h){ pvApp.innerHTML=h; } pvApp.removeAttribute('data-shell'); } enDigitsIn(document.body); return; } }catch(e){}
   const app=$('#app'); if(!app) return;
   /* ui152: توكن سليم وبيانات مش موجودة = فشل إقلاع، مش زائر */
   if(amBootFailed()){
