@@ -2664,6 +2664,16 @@ async function doLogin(){ try{ const r=await api('aman_crm_login',{p_username:va
   if(!amRestoreScreen()) view=startView();
   startBadgePoll(); startPresence(); render(); maybeWelcome(); }catch(err){ flash(err.message,true); } }
 let AM_SAVING='';
+function amErrAr(err){
+  const m=String((err&&err.message)||'');
+  if(/Could not find the function|schema cache|PGRST20[0-9]/i.test(m)) return 'الخدمة دي مش متاحة دلوقتي — جرّب تاني بعد شوية، ولو فضلت كلّم الإدارة';
+  if(/صلاحية|permission|42501|not authorized/i.test(m)) return 'مالكش صلاحية للعملية دي';
+  if(/الجلسة انتهت|سجّل الدخول|28000/i.test(m)) return 'الجلسة انتهت — سجّل الدخول تاني';
+  if(/duplicate|unique|23505/i.test(m)) return 'البيانات دي متسجّلة قبل كده';
+  if(/Failed to fetch|NetworkError|network/i.test(m)) return 'النت قطع — جرّب تاني';
+  if(/^[\x00-\x7F]*$/.test(m)&&m.trim()) return 'حصلت مشكلة مؤقتة — جرّب تاني';
+  return m||'سبب غير معروف';
+}
 async function call(fn,args,okMsg,busyMsg){
   const sig=String(fn)+'|'+JSON.stringify(args||{});
   if(AM_SAVING&&AM_SAVING===sig) return null;          /* دوس مرتين = طلب واحد */
@@ -2676,7 +2686,7 @@ async function call(fn,args,okMsg,busyMsg){
     setTimeout(()=>{msg='';render()},3500);
     return r;
   }catch(err){
-    msg='فشل — '+((err&&err.message)||'سبب غير معروف')+' · بياناتك لسه زي ما هي، جرّب تاني';
+    msg='فشل — '+amErrAr(err)+' · بياناتك لسه زي ما هي، جرّب تاني';
     msgErr=true; render(); amRestore(snap);
     setTimeout(()=>{ if(msgErr){ msg=''; render(); } },12000);
     return null;
@@ -7327,7 +7337,7 @@ async function saveUnit(){
   }
 }
 async function addResell(){ await call('aman_crm_unit_save',{p_id:null,p_project_id:Number(val('rp'))||null,p_no:val('rno'),
-   p_kind:'resell',p_type:val('rt'),p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')},'تمت إضافة وحدة الريسيل'); }
+   p_kind:'resell',p_type:val('rt')||null,p_area:Number(val('ra'))||null,p_price:Number(val('rr'))||null,p_status:'available',p_note:val('rn')||null,p_img:null},'تمت إضافة وحدة الريسيل'); }
 let REPORT_DATE='', REPORT_SEQ=0;
 function companyDailyPage(){
  const r=RPT;
