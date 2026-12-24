@@ -118,7 +118,7 @@
     var t = (data.t || []).map(function (r) { return { s: r[0], x: r[1] / 10, y: r[2] / 10, h: r[3] / 10, r: r[4], c: pal[r[5]], al: r[6] }; });
     return { f: f, t: t };
   }
-  function getJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).catch(function () { return window.SPMapGet(u); }); }
+  function getJSON(u) { function once() { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); } return once().catch(function () { return once(); }); }
 
   function resize() {
     if (!cv) return;
