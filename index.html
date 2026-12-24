@@ -11735,7 +11735,8 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   var st = document.createElement('style'); st.id = 'shp841-css'; st.textContent = CSS;
   (document.head || document.documentElement).appendChild(st);
 
-  function kill(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+  function blocked(el){ if(!el||el.nodeType!==1) return true; try{ if(el.id&&String(el.id).trim()) return true; if(el.closest&&el.closest('#premModal')) return true; if(el.querySelector&&el.querySelector('[id]')) return true; if(el.querySelector&&el.querySelector('#mA,#mN,#mAFixed')) return true; }catch(e){ return true; } return false; }
+  function kill(el) { if (!el || blocked(el)) return; if (el.parentNode) el.parentNode.removeChild(el); }
 
   function dress(el) {
     if (!el || el.__shp841) return;
@@ -11749,11 +11750,12 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 
   function granted() { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch (e) { return false; } }
 
+  function redCard(){ var c=document.querySelectorAll('div[style*="#fca5a5"]'); for(var i=0;i<c.length;i++){ if(!blocked(c[i])) return c[i]; } return null; }
   function sweep() {
-    if (granted()) { kill(document.getElementById('shPushAsk')); var rr = document.querySelector('div[style*="#fca5a5"]'); if (rr && rr.parentElement) kill(rr.parentElement); return; }
+    if (granted()) { kill(document.getElementById('shPushAsk')); var rr = redCard(); if (rr && rr.parentElement) kill(rr.parentElement); return; }
     var ask = document.getElementById('shPushAsk');
     if (ask) { if (once()) kill(ask); else dress(ask); }
-    var red = document.querySelector('div[style*="#fca5a5"]');
+    var red = redCard();
     var card = red ? red.parentElement : null;
     if (card) {
       if (once()) kill(card);
@@ -11769,7 +11771,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
       if (once()) kill(d); else dress(d);
     }
   }
-  var n = 0, t = setInterval(function () { sweep(); if (++n > 240) clearInterval(t); }, 400);
+  /* 2650: اللفة كل ٤٠٠ms اتشالت — كانت بتلف على كل div في الصفحة وتقرأ innerText (بيبني layout) ٢٤٠ مرة. بقى: مرة عند التحميل + مع الكليك. */
   document.addEventListener('click', function () { setTimeout(sweep, 300); }, true);
   window.addEventListener('load', function () { sweep(); });
 })();
@@ -11924,4 +11926,27 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   <span class="shp-f-line1">جميع الحقوق محفوظة لدى بوابة سوهاج العقارية</span>
   <span class="shp-f-line2">الإصدار <span class="shp-f-num" id="shpFooterNum"></span></span>
 </footer>
+
+<!-- إصلاح الرجوع في القسم الذهبي (2650) — bundle05 بيعالج popstate وبيعلّم __pmHandled ويرجع خطوة جوه القسم،
+     وbundle09 عنده معالج تاني بينادي back() اللي بيخفي premModal من غير ما يبص على __pmHandled، فالضغطة الواحدة
+     كانت ترجع خطوة وتقفل القسم في نفس الوقت. هنا بنرجّع ظهور premModal طالما القسم لسه مفتوح. -->
+<script>
+(function () {
+  'use strict';
+  if (window.__goldBack2650) return;
+  window.__goldBack2650 = 1;
+  var wantOpen = false;
+  try { var _m0 = document.getElementById('premModal'); wantOpen = !!(_m0 && !_m0.classList.contains('hidden')); } catch (e) {}
+  var _po = window.premOpen, _pc = window.premClose;
+  if (typeof _po === 'function') window.premOpen = function () { wantOpen = true; return _po.apply(this, arguments); };
+  if (typeof _pc === 'function') window.premClose = function () { wantOpen = false; return _pc.apply(this, arguments); };
+  window.addEventListener('popstate', function (ev) {
+    var m = document.getElementById('premModal'); if (!m) return;
+    if (!(ev && ev.__pmHandled)) return;
+    if (!wantOpen) return;
+    if (getComputedStyle(m).display === 'none') { m.style.display = 'block'; m.classList.remove('hidden'); }
+  });
+})();
+</script>
+</body></html>
 </body></html>
