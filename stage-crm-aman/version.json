@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "1.11",
-  "url": "aman-app-1.11-vc12.apk",
-  "notes": "نسخة ستيدج للتجربة: إشعارات النظام بقت توصل من برّه التطبيق (Firebase). مش للتوزيع على الموظفين."
+ "versionCode": 33,
+ "versionName": "1.33",
+ "url": "aman-app-1.33-vc33.apk",
+ "notes": "نسخة ستيدج ١.٣٣: إذن المايك + جسر AmanSpeech (SpeechRecognizer بتاع أندرويد) لأوامر المساعد الصوتي. مش للتوزيع على الموظفين."
 }

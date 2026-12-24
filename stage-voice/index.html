@@ -8553,6 +8553,22 @@ async function clientsImport(salesId, inp){
     micStart();
   }
   function micStart(){
+    /* جوه الـAPK: جسر أندرويد الأصلي AmanSpeech (SpeechRecognizer) — ببلاش وبدون مفتاح */
+    try{
+      var AS=(window.AmanSpeech&&typeof AmanSpeech.startSpeech==='function')?AmanSpeech:null;
+      if(AS){
+        window.__amSpeech=function(t){
+          var x=String(t||'');
+          if(x.indexOf('__ERR__')===0){ say('الصوت ما اتسمعش — جرّب تاني أو اكتب الأمر',false); var mb=document.getElementById('amvMic'); if(mb) mb.classList.remove('on'); return; }
+          var i=document.getElementById('amvIn'); if(i) i.value=x;
+          say('سمعت: '+x,true); run(x);
+        };
+        var b1=document.getElementById('amvMic'); if(b1) b1.classList.add('on');
+        say('بسمع…',true);
+        AS.startSpeech();
+        return;
+      }
+    }catch(e){}
     var R=window.SpeechRecognition||window.webkitSpeechRecognition;
     var R=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!R){ say('الصوت مش متاح جوه التطبيق ده — اكتب الأمر في الخانة',false); try{ var ii=document.getElementById('amvIn'); if(ii) ii.focus(); }catch(e){} return; }
