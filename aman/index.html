@@ -5665,7 +5665,7 @@ async function pvLoad(role){
     var pb=document.getElementById('pvbar');
     if(!pb){ pb=document.createElement('div'); pb.id='pvbar'; document.body.insertBefore(pb,document.body.firstChild); }
     pb.innerHTML=pvBadge();
-    view=startView();
+    view=(role==='client')?'my':((role==='broker')?'deals':'dash');
     render();
     try{ document.body.style.paddingTop=(pb.offsetHeight||0)+'px'; }catch(e){}
   }catch(err){ flash(err.message,true); }
