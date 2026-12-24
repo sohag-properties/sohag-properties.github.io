@@ -12050,6 +12050,19 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
       n.placeholder = dis ? 'بيتم تحميل المنطقة…' : 'رقم القطعة / العمارة';
     }
     if (btn && btn.disabled !== dis) { btn.disabled = dis; btn.style.opacity = dis ? '0.45' : ''; }
+    /* القائمة نفسها تتزامن مع المنطقة المفتوحة — مفيش أي قراءة منها في مسار البحث */
+    if (t) {
+      var sel = document.getElementById('mA');
+      if (sel && sel.options.length > 1) {
+        var cur = sel.options[sel.selectedIndex];
+        var curName = cur ? norm(String(cur.textContent || '').replace(/^؟ /, '').trim()) : '';
+        if (curName !== t) {
+          for (var i = 0; i < sel.options.length; i++) {
+            if (norm(String(sel.options[i].textContent || '').replace(/^؟ /, '').trim()) === t) { sel.value = sel.options[i].value; break; }
+          }
+        }
+      }
+    }
   }
   setInterval(reconcile, 250);
   window.addEventListener('load', reconcile);
