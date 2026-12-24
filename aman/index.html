@@ -510,7 +510,7 @@ body.dark .sect-h b{color:#eef1fb}
 #dropmenu button .lb{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 #dropmenu button.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:9px;font-size:12.5px;padding:9px 12px;min-height:44px}
 #dropmenu button.wide .lb{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pvbar{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2430;color:#fff;font-size:12px;border-bottom:2px solid #d4a437}
+body.pv-on{overflow-x:hidden} body.pv-on #app,body.pv-on main{width:100% !important;max-width:100% !important;margin-left:0 !important;margin-right:0 !important;left:0 !important} body.pv-on main .card{overflow-x:auto} .pvbar .pvwho{white-space:normal;overflow-wrap:anywhere;max-width:100%} .pvbar{overflow:hidden;max-width:100vw;position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2430;color:#fff;font-size:12px;border-bottom:2px solid #d4a437}
 .pvtag{background:#d4a437;color:#1b2430;font-weight:700;border-radius:999px;padding:3px 10px}
 .pvrole{background:#2c3a4c;color:#dfe6ef;border:1px solid #3d4d63;border-radius:999px;padding:4px 12px;font-size:12px}
 .pvrole.on{background:#fff;color:#1b2430;font-weight:700}
@@ -5441,6 +5441,7 @@ function financeScreen(){
    </table></div></div>`;
 }
 function adminFollowUp(){
+  if((typeof PV!=='undefined'&&PV&&PV.on)&&!ST) return '<div class="card"><b>متابعة السيلز والبروكرات</b><div class="note">الشاشة دي بتقرا من إحصائيات الإدارة، ولسه مش متاحة في المعاينة.</div></div>';
   const s=(ST&&ST.sales)||[], b=(ST&&ST.brokers)||[], mi=(ST&&ST.missing)||[];
   const gaps=mi.filter(x=>x.no_phone||x.no_project||x.no_contact||x.no_level);
   return `<div class="card"><b>متابعة السيلز</b><table>
@@ -5598,7 +5599,7 @@ function pvBadge(){
   var b='<div class="pvbar"><span class="pvtag">وضع المعاينة · قراءة فقط</span>';
   PV_ROLES.forEach(function(x){ b+='<button class="pvrole'+(PV.role===x[0]?' on':'')+'" onclick="pvSwitch(\''+x[0]+'\')">'+x[1]+'</button>'; });
   b+='<button class="pvx" onclick="pvExit()">خروج من المعاينة</button>';
-  b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' · أرقام حقيقية من قاعدة أمان · من غير أي حساب موظف ومن غير أي كتابة · أي محاولة كتابة مرفوضة من السيرفر</span></div>';
+  b+='<span class="pvwho">بتشوف شاشة '+pvName(PV.role)+' · بيانات الشركة من قاعدة أمان · قراءة فقط · من غير أي حساب موظف · بعض بطاقات الإحصائيات لسه مش متاحة في المعاينة</span></div>';
   return b;
 }
 function pvFilterLead(el){ PV.leadFilter=(el&&el.getAttribute('data-s'))||''; PV.leadSel=null; render(); }
@@ -5665,6 +5666,7 @@ async function pvLoad(role){
     var pb=document.getElementById('pvbar');
     if(!pb){ pb=document.createElement('div'); pb.id='pvbar'; document.body.insertBefore(pb,document.body.firstChild); }
     pb.innerHTML=pvBadge();
+    try{ document.body.classList.add('pv-on'); }catch(e){}
     view=(role==='client')?'my':((role==='broker')?'deals':'dash');
     render();
     try{ document.body.style.paddingTop=(pb.offsetHeight||0)+'px'; }catch(e){}
@@ -5676,7 +5678,7 @@ async function pvExit(){
   PV={on:false,tok:'',role:'manager',acct:null,k:null,projects:null,pub:null};
   tok=''; _st.del('aman_tok'); D=null; ST=null; U=null; UT=null; AP=null; BR=null; OPP=null; TH=null; NB=null; ATT_TODAY=null; ACC=null;
   try{ if(window.AndroidAman&&AndroidAman.logout) AndroidAman.logout(); }catch(e){}
-  try{ _st.del('aman_pv'); var _pb=document.getElementById('pvbar'); if(_pb) _pb.remove(); document.body.style.paddingTop=''; }catch(e){} VHIST=[]; view='login'; msg='اتقفلت جلسة المعاينة — سجّل دخول بحسابك العادي.'; msgErr=false; render();
+  try{ _st.del('aman_pv'); document.body.classList.remove('pv-on'); var _pb=document.getElementById('pvbar'); if(_pb) _pb.remove(); document.body.style.paddingTop=''; }catch(e){} VHIST=[]; view='login'; msg='اتقفلت جلسة المعاينة — سجّل دخول بحسابك العادي.'; msgErr=false; render();
 }
 function body(){
   const m=msgBox();
