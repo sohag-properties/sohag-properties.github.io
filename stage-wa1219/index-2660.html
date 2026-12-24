@@ -11998,12 +11998,13 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     if (!el || el.id !== 'mA') return;
     var o = el.options[el.selectedIndex];
     window.__pmZoneTarget = o ? norm(o.textContent.replace(/^؟ /, '').trim()) : null;
+    window.__pmUserPick = 1;   /* المستخدم اختار بنفسه من القائمة */
   }, true);
   /* فتح الخريطة من غير منطقة = مفيش منطقة مفتوحة */
   var _pm = window.premMap;
   if (typeof _pm === 'function') {
     window.premMap = function () {
-      if (!window.__pmZoneAuto) window.__pmZoneTarget = null;
+      if (!window.__pmZoneAuto) { window.__pmZoneTarget = null; window.__pmUserPick = 0; }
       window.__pmZoneAuto = 0;
       return _pm.apply(this, arguments);
     };
@@ -12027,6 +12028,10 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
       if (fxText() !== t) { try { window.premLockName(t); } catch (e) { } }
       return;
     }
+    /* مفيش منطقة مفتوحة: البحث مسموح بس لو المستخدم اختار منطقة بنفسه من القائمة.
+       غير كده مفيش بحث ومفيش تخمين (ده اللي كان بيسقط على أول خيار = مجاورة ٣). */
+    if (!window.__pmUserPick) return;
+    if (fxText() !== '') return;
     return _find.apply(this, arguments);
   };
 
