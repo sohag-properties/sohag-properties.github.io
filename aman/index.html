@@ -2551,10 +2551,15 @@ try{ window.addEventListener('popstate', function(){
     if(document.body.classList.contains('dropopen')||document.body.classList.contains('navopen')){ document.body.classList.remove('dropopen'); document.body.classList.remove('navopen'); return; }
     if(HSTEPS>0) HSTEPS--;
     const prev=VHIST.length?VHIST.pop():null;
-    view=prev||((typeof startView==='function'&&D&&D.me)?startView():'public');
+    try{ var _st=history.state; if(_st&&_st.tab&&prev==='clienthub') CHTAB=_st.tab; }catch(e){}
+    if(!prev){ try{ history.pushState({v:'public',guard:1},''); if(HSTEPS<25) HSTEPS++; }catch(e){} }
+    view=prev||'public';
     msg=''; render();
+    try{ var _mn=document.querySelector('#app main'); if(!_mn||((_mn.innerText||'').trim().length<3&&!_mn.querySelector('canvas,img,video,svg'))){ view=(typeof startView==='function'&&D&&D.me)?startView():'public'; render(); } }catch(e){}
   }catch(e){}
 }); }catch(e){}
+/* حارس جذر التاريخ: مدخل إضافي عشان الرجوع عند الجذر ما يطلّعش بره الصفحة */
+try{ if(!history.state||!history.state.guard){ history.pushState({guard:1},''); } }catch(e){}
 /* حارس الخروج: أي محاولة تطلع من الصفحة (قفل التاب/التطبيق) بتطلب تأكيد — إلا التحديثات الداخلية */
 var NAVINT=false;
 try{ window.addEventListener('beforeunload', function(ev){
@@ -3579,7 +3584,7 @@ function attBoardPage(filtered=false){
   const num=dnum;
   const b=ATTB;
   if(!b) return loadCard();
-  if(b.err) return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`;
+  if(b.err){ const _perm=/صلاحية|permission|42501/i.test(String(b.err)); if(_perm) return `<div class="card"><b>مش مسموح</b><div class="muted">الشاشة دي للإدارة بس.</div></div>`; return `<div class="card"><b>الحضور والانصراف</b><div class="note" style="margin:8px 0">${e(b.err)}</div><button class="alt" onclick="loadAttBoard().then(render)">حاول تاني</button></div>`; }
   const rows=filtered?(b.rows||[]).filter(staffMatch):(b.rows||[]), lvs=filtered?[]:(b.leaves||[]), rp=filtered?[]:(b.report||[]);
   const rk=function(x){ return x.inside_no_punch?0:((x.pressed_in&&!x.pressed_out)?1:(x.pressed_in?2:3)); };
   const flt=function(x){ return ATTB_FILTER==='all'?true:(ATTB_FILTER==='in'?!!x.pressed_in:(ATTB_FILTER==='noout'?!!(x.pressed_in&&!x.pressed_out):(ATTB_FILTER==='inside'?!!x.inside_no_punch:true))); };
@@ -4302,7 +4307,7 @@ function cdbCanEdit(c){
   if(r==='sales') return String(c.owner_id)===String(D.me.id);
   return false;
 }
-function cdbEditOpen(id){ CDB_EDIT_ID=String(id); render(); try{ document.getElementById('cdbEditCard').scrollIntoView({block:'start'}); }catch(e){} }
+function cdbEditOpen(id){ CDB_EDIT_ID=String(id); render(); try{ const _ec=document.getElementById('cdbEditCard'); if(_ec){ const _hh=((document.querySelector('header')||{}).offsetHeight)||96; const _y=_ec.getBoundingClientRect().top+window.pageYOffset-_hh-10; window.scrollTo(0,Math.max(0,_y)); } }catch(e){} }
 function cdbEditCancel(){ CDB_EDIT_ID=null; render(); }
 /* ===== ui22: ثلاث تخطيطات لعرض كروت العملاء (a: قايمة مدمجة · b: كروت مضغوطة · c: جدول) ===== */
 const CDB_ICONS={
@@ -4700,9 +4705,10 @@ let DISTLOG=[];
 try{ DISTLOG=JSON.parse(localStorage.getItem('aman_distlog')||'[]'); if(!Array.isArray(DISTLOG)) DISTLOG=[]; }catch(e){ DISTLOG=[]; }
 const CH_TABS=[['sheet','شيت العملاء'],['list','قائمة العملاء'],['add','إضافة عميل'],['link','ربط عميل بوحدة'],['dist','توزيع على السيلز'],['ext','عملاء من برّه'],['owns','عارض للبيع'],['needs','طلب العميل'],['appts','المواعيد'],['notes','التنبيهات']];
 function chGo(t){
-  CHTAB=t; CDB_SHOWN=4;
+  var _oldTab=CHTAB; CHTAB=t; CDB_SHOWN=4;
   if(t==='owns') CDBFILTER='owns'; else if(t==='needs') CDBFILTER='needs'; else if(t==='list') CDBFILTER='all';
   if(t==='sheet'){ CDB_OK=CDB_OK; }
+  try{ if(t!==_oldTab){ VHIST.push(view); if(VHIST.length>25) VHIST.shift(); history.pushState({v:'clienthub',tab:t},''); if(HSTEPS<25) HSTEPS++; } }catch(e){}
   view='clienthub'; render();
 }
 function chSearch(){
