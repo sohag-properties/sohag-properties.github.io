@@ -8364,5 +8364,43 @@ async function clientsImport(salesId, inp){
   document.head.appendChild(st);
 })();
 </script>
+
+<!-- فوتر الإصدار (رقم من version.json، الظاهر عربي-هندي والـdata-build لاتيني) -->
+<style id="amn-footer-css">
+#amnFooter{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;margin:0;padding:18px 16px calc(90px + env(safe-area-inset-bottom,0px));text-align:center;background:#0b1420;border-top:1px solid #1e3550;color:#93a7c2;font-family:Cairo,system-ui,sans-serif;font-weight:800;font-size:12px;line-height:2;direction:rtl}
+#amnFooter .amn-f-line1{display:block}
+#amnFooter .amn-f-line2{display:block;margin-top:4px;color:#e6c36a;font-weight:900;font-size:13px}
+#amnFooter .amn-f-num{display:inline-block;direction:ltr;unicode-bidi:bidi-override}
+@media (max-width:420px){#amnFooter{font-size:11.5px;padding:16px 12px calc(88px + env(safe-area-inset-bottom,0px))}}
+</style>
+<footer id="amnFooter" role="contentinfo">
+  <span class="amn-f-line1">جميع الحقوق محفوظة لشركة أمان للتطوير العقاري</span>
+  <span class="amn-f-line2">الإصدار <span class="amn-f-num" id="amnFooterNum"></span></span>
+</footer>
+<script>
+(function () {
+  'use strict';
+  function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
+  function load() {
+    var f = document.getElementById('amnFooter'), n = document.getElementById('amnFooterNum');
+    if (!f || !n) return;
+    try {
+      fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var v = (j && (j.versionName || j.version || j.build)) || '';
+          v = String(v).trim();
+          if (!v) return;
+          f.setAttribute('data-build', v);
+          f.setAttribute('title', 'version ' + v);
+          n.textContent = ar(v);
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+  window.addEventListener('load', load);
+})();
+</script>
 </body>
 </html>
