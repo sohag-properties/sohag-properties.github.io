@@ -12545,8 +12545,10 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
     html += '<div class="v2-feat">' + feat.map(function (p) {
       var cat = String(p.category || p.tab || '');
       var im = /mall/i.test(cat) ? '/img/mall_downtown.jpg' : '/img/merit_bldg.jpg';
-      var desc = (p.area ? p.area + ' م²' : '');
-      if (p.mujawara) desc += (desc ? ' · ' : '') + 'مجاورة ' + p.mujawara;
+      var titleTxt = String(p.title || '');
+      var desc = '';
+      if (!/م\s*²|م2|متر/.test(titleTxt) && p.area) desc = p.area + ' م²';
+      if (p.mujawara && desc.indexOf('مجاورة') < 0 && titleTxt.indexOf('مجاورة') < 0) desc += (desc ? ' · ' : '') + 'مجاورة ' + p.mujawara;
       if (!desc) desc = 'سوهاج الجديدة';
       return '<div class="v2-card" data-v2id="' + esc(p.id) + '">' +
         '<div class="im" style="background-image:url(\'' + im + '\')">' +
@@ -13172,6 +13174,8 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .auth-row > #v2AuthOne{width:auto!im
 html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:calc(100% - 108px)!important;overflow:hidden!important;}
 html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-text{min-width:0!important;overflow:hidden!important;}
 html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;}
+
+.v2-card .tag{top:8px!important;right:8px!important;left:auto!important;background:rgba(0,0,0,.7)!important;border:1px solid rgba(201,162,74,.35)!important;border-radius:999px!important;padding:5px 10px!important;font-size:11px!important;line-height:1!important;max-width:calc(100% - 16px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 </style>
 </body></html>
 
