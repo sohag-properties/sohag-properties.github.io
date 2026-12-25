@@ -13123,7 +13123,7 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
   try {
     var sel = document.getElementById('propCategory');
     if (sel && !document.getElementById('v2CatTiles')) {
-      var icons = { lands: 'fa-map', apartments: 'fa-building', compounds: 'fa-city', houses: 'fa-house', commercial: 'fa-store', malls: 'fa-bag-shopping', factories: 'fa-industry', wholesale: 'fa-warehouse' };
+      var icons = { lands: 'fa-map', apartments: 'fa-building', compounds: 'fa-city', houses: 'fa-house', commercial: 'fa-shop', malls: 'fa-store', factories: 'fa-industry', wholesale: 'fa-warehouse' };
       var wrap = document.createElement('div'); wrap.id = 'v2CatTiles';
       var html = '';
       for (var i = 0; i < sel.options.length; i++) {
@@ -13150,6 +13150,44 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
         h3.parentNode.insertBefore(st, h3);
       }
     }
+  } catch (e) {}
+
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+    }
+  } catch (e) {}
+  try {
+    function cardsFor(selId, hostId) {
+      var sel = document.getElementById(selId); if (!sel) return;
+      var host = document.getElementById(hostId);
+      if (!host) { host = document.createElement('div'); host.id = hostId; host.className = 'v2opts'; sel.parentNode.insertBefore(host, sel); }
+      var trig = sel.parentNode.querySelector('.pk874-trig'); if (trig) trig.style.setProperty('display', 'none', 'important');
+      sel.style.setProperty('display', 'none', 'important');
+      var paint = function () { for (var k = 0; k < host.children.length; k++) { host.children[k].classList.toggle('on', host.children[k].getAttribute('data-v') === sel.value); } };
+      var render = function () {
+        var html = '';
+        for (var i = 0; i < sel.options.length; i++) {
+          var o = sel.options[i];
+          html += '<button type="button" class="v2opt" data-v="' + o.value + '"><i class="fa-solid fa-check"></i><span>' + o.text + '</span></button>';
+        }
+        host.innerHTML = html; paint();
+      };
+      if (!host.__b) {
+        host.__b = 1;
+        host.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-v]'); if (!b) return;
+          sel.value = b.getAttribute('data-v');
+          try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {}
+          paint();
+        });
+        sel.addEventListener('change', paint);
+        try { new MutationObserver(render).observe(sel, { childList: true }); } catch (x) {}
+      }
+      render();
+    }
+    cardsFor('propSubcategory', 'v2SubCards');
+    cardsFor('propLocation', 'v2LocCards');
   } catch (e) {}
 </script>
 <style id="v2hdr">
@@ -13231,6 +13269,16 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:
 #propertyModal .bg-red-50,#propertyModal .bg-amber-50,#propertyModal .bg-sky-50,#propertyModal .bg-indigo-50,#propertyModal .bg-slate-100{background:#182339 !important;border-color:rgba(230,195,106,.28) !important;color:#c9d6e8 !important;}
 #propertyModal .bg-red-50 *, #propertyModal .bg-amber-50 *, #propertyModal .bg-sky-50 *, #propertyModal .bg-indigo-50 *{color:#c9d6e8 !important;}
 #propertyModal button:not([type=submit]):not(.v2cat){background:#16243a !important;color:#e8eef7 !important;border:1px solid rgba(201,162,74,.28) !important;border-radius:14px !important;}
+
+#v2CatTiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+.v2cat{min-width:0 !important;}
+.v2cat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.v2opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px;}
+.v2opt{display:flex;align-items:center;gap:6px;height:46px;padding:0 12px;border-radius:13px;background:#16243a;border:1px solid rgba(201,162,74,.22);color:#c9d6e8;font:900 11px Cairo,Tahoma,sans-serif;cursor:pointer;min-width:0;}
+.v2opt i{opacity:0;color:#e6c36a;font-size:11px;flex:0 0 auto;}
+.v2opt.on{border-color:#e6c36a !important;color:#f5d98a !important;}
+.v2opt.on i{opacity:1;}
+.v2opt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 </style>
 </body></html>
 
