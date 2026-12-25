@@ -12436,12 +12436,12 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 .pk874-trig .pk874-val{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;color:#ffffff !important;}
 .pk874-trig .pk874-ch{flex:0 0 auto !important;color:#c9a24a !important;font-size:11px !important;}
 .pk874-ov{position:fixed;inset:0;z-index:2147483550;background:rgba(6,15,30,.62);display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Cairo,Tahoma,sans-serif;}
-.pk874-sheet{width:100%;max-width:560px;max-height:80vh;background:#0b1626;border:1px solid rgba(201,162,74,.4);border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 34px rgba(0,0,0,.55);}
+.pk874-sheet{width:100%;max-width:560px;max-height:82vh;background:#0b1626;border:1px solid rgba(201,162,74,.4);border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 34px rgba(0,0,0,.55);}
 .pk874-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid rgba(201,162,74,.25);}
 .pk874-title{font:900 16px Cairo,Tahoma,sans-serif;color:#e6c36a;}
 .pk874-x{width:38px;height:38px;border-radius:12px;background:#16243a;border:1px solid rgba(201,162,74,.35);color:#e8eef7;font:900 15px Cairo,Tahoma,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.pk874-list{overflow:auto;padding:12px 12px 18px;display:flex;flex-direction:column;gap:8px;}
-.pk874-row{display:flex;align-items:center;gap:10px;background:#0f2744;border:1px solid rgba(201,162,74,.28);border-radius:14px;padding:12px 13px;cursor:pointer;text-align:right;color:#e8eef7;}
+.pk874-list{overflow:auto;padding:12px 12px 30px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch;}
+.pk874-row{display:flex;align-items:center;gap:10px;background:#0f2744;border:1px solid rgba(201,162,74,.28);border-radius:14px;padding:14px 13px;cursor:pointer;text-align:right;color:#e8eef7;margin:0;}
 .pk874-row .pk874-ic{width:32px;height:32px;border-radius:50%;background:rgba(201,162,74,.16);border:1px solid rgba(201,162,74,.45);color:#e6c36a;display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto;}
 .pk874-row .pk874-lbl{flex:1 1 auto;min-width:0;font:800 13.5px Cairo,Tahoma,sans-serif;color:#ffffff;}
 .pk874-row .pk874-check{flex:0 0 auto;color:#e6c36a;font-size:14px;opacity:0;}
@@ -12470,6 +12470,24 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     return t || 'اختار';
   }
   function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }); }
+  function cleanLabel(t) { return String(t || '').replace(/[*:：•]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+  function fieldName(sel) {
+    try {
+      if (sel.id) { var l = document.querySelector('label[for="' + sel.id + '"]'); if (l && cleanLabel(l.textContent)) return cleanLabel(l.textContent); }
+      var p = sel.parentElement, i = 0;
+      while (p && i < 4) {
+        var l2 = p.querySelector('label');
+        if (l2 && cleanLabel(l2.textContent)) return cleanLabel(l2.textContent);
+        var txt = '';
+        var kids = p.childNodes;
+        for (var k = 0; k < kids.length; k++) { if (kids[k].nodeType === 3) txt += kids[k].textContent; }
+        txt = cleanLabel(txt);
+        if (txt && txt.length < 40) return txt;
+        p = p.parentElement; i++;
+      }
+    } catch (e) {}
+    return '';
+  }
   function closeAll() { var o = document.querySelectorAll('.pk874-ov'); for (var i = 0; i < o.length; i++) o[i].parentNode.removeChild(o[i]); }
   function openSheet(sel) {
     closeAll();
@@ -12488,8 +12506,14 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
         + '<span class="pk874-lbl">' + esc(t) + '</span>'
         + '<span class="pk874-check"><i class="fa-solid fa-check"></i></span></div>';
     }
-    ov.innerHTML = '<div class="pk874-sheet"><div class="pk874-head"><div class="pk874-title">اختار</div><button type="button" class="pk874-x" aria-label="إغلاق">✕</button></div><div class="pk874-list">' + rows + '</div></div>';
+    var fname = fieldName(sel);
+    ov.innerHTML = '<div class="pk874-sheet"><div class="pk874-head"><div class="pk874-title">اختار' + (fname ? ' ' + esc(fname) : '') + '</div><button type="button" class="pk874-x" aria-label="إغلاق">✕</button></div><div class="pk874-list">' + rows + '</div></div>';
     document.body.appendChild(ov);
+    try {
+      var listEl = ov.querySelector('.pk874-list');
+      var selRow = listEl.querySelector('.pk874-row.sel');
+      if (listEl && selRow) listEl.scrollTop = Math.max(0, selRow.offsetTop - listEl.clientHeight / 2 + selRow.offsetHeight / 2);
+    } catch (e) {}
     ov.addEventListener('click', function (e) {
       if (e.target === ov) return closeAll();
       if (e.target.closest('.pk874-x')) return closeAll();
