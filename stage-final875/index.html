@@ -68,27 +68,61 @@
 </script>
 <style id="bar875">
 /* 875: الشريط السفلي — صفر تداخل بين الدايرة والنص + هامش 8px من آخر الشاشة */
-#dsBottomNav,html[data-v3] #dsBottomNav{height:auto!important;min-height:68px!important;padding-top:6px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;align-items:stretch!important;box-sizing:border-box!important;}
+#dsBottomNav,html[data-v3] #dsBottomNav{height:auto!important;min-height:64px!important;padding-top:6px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;align-items:stretch!important;box-sizing:border-box!important;}
 #dsBottomNav>button,html[data-v3] #dsBottomNav>button{height:auto!important;min-height:0!important;max-height:none!important;justify-content:center!important;gap:3px!important;overflow:visible!important;padding-bottom:2px!important;box-sizing:border-box!important;}
 #dsBottomNav>button.ds-mid,html[data-v3] #dsBottomNav>button.ds-mid{justify-content:flex-start!important;padding-top:2px!important;}
 #dsBottomNav>button.ds-mid>span,html[data-v3] #dsBottomNav>button.ds-mid>span{margin-top:4px!important;}
 #dsBottomNav>button.ds-mid>svg,html[data-v3] #dsBottomNav>button.ds-mid>svg{margin:0 auto!important;}
-/* الزراير العائمة تختفي مع التمرير عشان ما تغطيش عنوان ولا زرار */
-#v3fabs{transition:opacity .18s ease !important;}
+/* 875: الزراير العائمة تختفي وقت التمرير */
+#v3fabs{transition:opacity .15s ease !important;}
 body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
+/* 875: وأي زرار عائم فوق عنوان أو زرار = مخفي */
+#v3fabs.bar875-cover,#sc-fab.bar875-cover{opacity:0 !important;pointer-events:none !important;}
 </style>
 <script>
-/* 875: نخفي #v3fabs وقت التمرير ونرجّعه بعد 600ms سكون */
+/* 875: حارس التغطية — أي زرار عائم (الثيم/الشات) فوق عنوان أو زرار بيتخفي فورًا */
 (function () {
   'use strict';
   if (window.__bar875) return; window.__bar875 = 1;
+  var SEL = 'button,a,[role="button"],h1,h2,h3,h4,.tab-btn';
+  function covers(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > window.innerHeight) return false;
+    var pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
+    for (var i = 0; i < pts.length; i++) {
+      var x = pts[i][0], y = pts[i][1];
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
+      var stack = document.elementsFromPoint(x, y) || [];
+      for (var j = 0; j < stack.length; j++) {
+        var e = stack[j];
+        if (!e || e === el || el.contains(e) || e.contains(el)) continue;
+        if (e.closest && e.closest(SEL)) return true;
+      }
+    }
+    return false;
+  }
+  function sync() {
+    ['v3fabs', 'sc-fab'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var bad = covers(el);
+      if (bad !== el.classList.contains('bar875-cover')) el.classList.toggle('bar875-cover', bad);
+    });
+  }
+  var raf = null;
+  function soon() { if (raf) return; raf = requestAnimationFrame(function () { raf = null; sync(); }); }
   var t = null;
   function onScroll() {
     try { document.body.classList.add('bar875-scroll'); } catch (e) {}
     if (t) clearTimeout(t);
-    t = setTimeout(function () { try { document.body.classList.remove('bar875-scroll'); } catch (e) {} }, 600);
+    t = setTimeout(function () { try { document.body.classList.remove('bar875-scroll'); } catch (e) {} sync(); }, 600);
+    soon();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', soon);
+  setInterval(sync, 700);
+  setTimeout(sync, 800); setTimeout(sync, 2500);
 })();
 </script>
 <style id="form874">
