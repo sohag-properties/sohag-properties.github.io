@@ -78,6 +78,7 @@
 body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 /* 875: وأي زرار عائم فوق عنوان أو زرار = مخفي */
 #v3fabs.bar875-cover,#sc-fab.bar875-cover{opacity:0 !important;pointer-events:none !important;}
+#sc-fab{--ds-fab-b:228px !important;bottom:228px !important;}
 #v3fabs.bar875-lift{transform:translateY(-64px) !important;transition:transform .18s ease !important;}
 #sc-fab.bar875-lift{transform:translateY(-56px) !important;transition:transform .18s ease !important;}
 </style>
@@ -91,7 +92,9 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
     if (!el) return false;
     var r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > window.innerHeight) return false;
-    var pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
+    var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+    var pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [cx, cy],
+               [r.left + 2, cy], [r.right - 2, cy], [cx, r.top + 2], [cx, r.bottom - 2]];
     for (var i = 0; i < pts.length; i++) {
       var x = pts[i][0], y = pts[i][1];
       if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
