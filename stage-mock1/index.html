@@ -8239,8 +8239,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   getCatalog = function(){
     var base=_gc(), out={}; Object.keys(base).forEach(function(k){out[k]=base[k];});
     var c=CR();
-    Object.keys(c.sections||{}).forEach(function(k){ if(!out[k]) out[k]={}; });
-    Object.keys(c.cat||{}).forEach(function(k){ var o={}; (c.cat[k]||[]).forEach(function(g){o[g.n]=g.items||[];}); out[k]=o; });
+    /* 1226: قسم محذوف مايدخلش قايمة الفورم (بانل أو عميل) — الفلتر في المصدر الواحد getCatalog */
+    Object.keys(c.sections||{}).forEach(function(k){ if(isDeleted(k)) return; if(!out[k]) out[k]={}; });
+    Object.keys(c.cat||{}).forEach(function(k){ if(isDeleted(k)) return; var o={}; (c.cat[k]||[]).forEach(function(g){o[g.n]=g.items||[];}); out[k]=o; });
     (typeof properties!=='undefined'?properties:[]).forEach(function(p){
       if(!p.category) return;
       if(!out[p.category]) out[p.category]={};
