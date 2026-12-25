@@ -21,7 +21,7 @@
 var DUP_IMG={"data/props/prop-1797635304700_imgOk_0.jpg":1,"data/props/prop-1797110288229_imgOk_0.jpg":1,"https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1796248668074-imgOk-0-575bee71a3.jpg":1,"https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1796248601991-imgOk-0-5e1db761c5.jpg":1,"https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1796245970672-imgOk-0-c8d8c4b833.jpg":1,"https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1796244527638-imgOk-0-79b20e911c.jpg":1,"https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1795989858787-imgOk-0-84d49947d5.jpg":1,"https://ddjdejmzuucdbsprigbz.supabase.co/storage/v1/object/public/listing-photos/mig-prop-1796579993514-imgOk-0-37a14933bb.jpg":1,"data/props/prop-1797432855822_imgOk_0.jpg":1,"data/props/prop-1797432855822_imgOk_1.jpg":1};
 window.IMG_FIX={"prop-1797375092127": ["data/props/prop-1797375092127_images_0.jpg"], "prop-1797110288229": ["data/props/prop-1797110288229_images_0.jpg?v=2"], "prop-1795818871721": ["data/props/prop-1795818871721_images_0_bright.jpg"], "prop-1795698838751": ["data/props/prop-1795698838751_images_0_bright.jpg"], "prop-1795649512927": ["data/props/prop-1795649512927_images_0_bright.jpg"], "prop-1795648662350": ["data/props/prop-1795648662350_images_0_bright.jpg"]};function validImgs(it){try{if(it&&it.id&&window.IMG_FIX&&window.IMG_FIX[it.id]&&window.IMG_FIX[it.id].length)return window.IMG_FIX[it.id].slice();var out=[],seen={};[(it&&it.images)||[],(it&&it.imgOk)||[]].forEach(function(list){(list||[]).forEach(function(s){var u=normalizeExternalImageUrl(s);if(!u)return;var t=String(u).trim();if(!t||t==='null'||t==='undefined'||t==='#')return;if(seen[t]||DUP_IMG[t])return;seen[t]=1;out.push(t);});});return out}catch(e){return []}}
 function cardImgFallback(img){try{img.style.display='none';var host=img.closest('[data-slide-prop]');if(host&&!host.querySelector('.card-img-fallback')){var d=document.createElement('div');d.className='card-img-fallback absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950';d.innerHTML='<i class="fa-solid fa-building-columns text-3xl text-gold-400/80"></i>';host.appendChild(d)}}catch(e){}}
-</script><link rel="preconnect" href="https://ddjdejmzuucdbsprigbz.supabase.co" crossorigin><link rel="dns-prefetch" href="https://ddjdejmzuucdbsprigbz.supabase.co"><script src="vendor/supabase.js?v=42"></script><script src="bundle01-ds1204.js?v=1"></script><script src="bundle02-ds1204.js?v=1" defer></script><!-- v3skin: قاعدة السعر الحالية (قرار المالك ٩:٣١م) — الزائر غير المسجل ميشوفش سعر، والعميل المسجل (رقم+PIN) يشوفه، والذهبي يشوفه --><script src="bundle03-ds1204.js?v=1"></script><script defer src="/stage-verify866/sync-dualwrite-ds1095.js?v=1226g"></script>
+</script><link rel="preconnect" href="https://ddjdejmzuucdbsprigbz.supabase.co" crossorigin><link rel="dns-prefetch" href="https://ddjdejmzuucdbsprigbz.supabase.co"><script src="vendor/supabase.js?v=42"></script><script src="bundle01-ds1204.js?v=1"></script><script src="bundle02-ds1204.js?v=1" defer></script><!-- v3skin: قاعدة السعر الحالية (قرار المالك ٩:٣١م) — الزائر غير المسجل ميشوفش سعر، والعميل المسجل (رقم+PIN) يشوفه، والذهبي يشوفه --><script src="bundle03-ds1204.js?v=1"></script><script defer src="sync-dualwrite-ds1095.js?v=43"></script>
   
   
   <link rel="stylesheet" href="vendor/cairo.css?v=42">
@@ -5224,6 +5224,7 @@ try {
     window.clearAllFilters = function () {
       try {
         var s1 = document.getElementById('searchInput'); if (s1) s1.value = '';
+        var s0 = document.getElementById('v3Search'); if (s0) s0.value = '';
         var s2 = document.getElementById('filterSubcat'); if (s2) s2.value = '';
         var s3 = document.getElementById('filterStatus'); if (s3) s3.value = '';
         window.__compFilter = null;
@@ -5281,7 +5282,8 @@ try {
       if (window.__propsLoading && list.length === 0) { if (counter) counter.textContent = 'بيحمّل…'; const g0 = document.getElementById('propertiesGrid'); if (g0) g0.innerHTML = '<div data-loadmsg1204="loading" class="col-span-full bg-white p-10 rounded-3xl border border-slate-200 text-center text-sm font-black text-slate-500">جاري تحميل العروض...</div>'; return; }
       /* 1204: العلَم والحالة بيتحددوا بعد الجلب في settle() — هنا بس تأكيد إن فيه عروض */
       if (typeof properties !== 'undefined' && properties && properties.length) { window.__propsReady = 1; if (!window.__propsState || window.__propsState === 'loading') window.__propsState = 'ready'; }
-      if (counter) counter.textContent = list.length ? `${list.length} عرض` : (window.__propsState === 'error' ? 'تعذّر التحميل' : ((window.__propsState === 'empty' || window.__propsReady) ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...'));
+      window.__activeResultFilter = !!(q || subFilter || statusFilter || window.__compFilter);
+      if (counter) counter.textContent = list.length ? `${list.length} عرض` : (window.__propsState === 'error' ? 'تعذّر التحميل' : (window.__activeResultFilter ? 'مفيش نتايج للبحث ده — جرّب رقم أو كلمة تانية' : ((window.__propsState === 'empty' || window.__propsReady) ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...')));
 
       const grid = document.getElementById('propertiesGrid');
       if (!grid) return;
@@ -6697,9 +6699,8 @@ try {
       if (!Array.isArray(o.images) || o.images.length < 1) bad.push('أضف صورة واحدة على الأقل للعقار');
       if (isClient) {
         if (String(o.ownerName || '').trim().replace(/\s+/g, '').length < 3) bad.push('اكتب اسمك (٣ حروف على الأقل)');
-        const _phRaw = String(o.ownerPhone || '').split(' - ').pop();
-        const ph = sohagPhoneOk(_phRaw) ? sohagPhoneNorm(_phRaw) : normEgPhone(_phRaw);
-        if (!sohagPhoneOk(_phRaw)) bad.push('اكتب رقم مصري ١١ رقم يبدأ ٠١٠/٠١١/٠١٢/٠١٥، أو رقم دولي بكود الدولة زي +965…');
+        const ph = normEgPhone(String(o.ownerPhone || '').split(' - ').pop());
+        if (!/^01[0125]\d{8}$/.test(ph)) bad.push('اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ ٠١٠/٠١١/٠١٢/٠١٠/٠١٥)'.replace('٠١٠/٠١١/٠١٢/٠١٠','٠١٠/٠١١/٠١٢/٠١٥'));
         if (String(o.notes || '').trim().length < 10) bad.push('اكتب وصف واضح للعقار (تفاصيل الموقع والحالة والتشطيب)');
       }
       if (!isClient && String(o.ownerPhone || '').replace(/\D/g, '').length < 10) bad.push('اكتب رقم موبايل المالك (١٠ أرقام على الأقل)');
@@ -6720,19 +6721,6 @@ try {
       return true;
     }
 
-    /* 870: تحقق موحّد للأرقام — مصري محلي ١١ رقم زي ما هو، أو دولي +كود الدولة (٧..١٥ رقم).
-       والتطبيع: 00965… و +965… الاتنين يتحفظوا +965… */
-    function sohagPhoneNorm(v) {
-      var s = String(v == null ? '' : v).replace(/[\s\-()]/g, '');
-      if (/^00\d{7,}$/.test(s)) s = '+' + s.slice(2);
-      return s;
-    }
-    function sohagPhoneOk(v) {
-      var s = sohagPhoneNorm(v);
-      if (/^01[0125]\d{8}$/.test(s)) return true;
-      if (/^\+\d{7,15}$/.test(s)) return true;
-      return false;
-    }
     function normEgPhone(v) {
       let d = String(v || '').replace(/\D/g, '');
       if (d.startsWith('0020')) d = d.slice(4);
@@ -6762,10 +6750,9 @@ try {
       if (!name) { setFieldErr('clientOwnerName','clientOwnerNameErr','اكتب اسمك بالكامل'); ok = false; firstBad = firstBad || 'clientOwnerName'; }
       else if (name.replace(/\s+/g, '').length < 3) { setFieldErr('clientOwnerName','clientOwnerNameErr','الاسم لازم يكون ٣ حروف على الأقل'); ok = false; firstBad = firstBad || 'clientOwnerName'; }
       else setFieldErr('clientOwnerName','clientOwnerNameErr','');
-      const _phRaw = pEl && pEl.value;
-      const ph = sohagPhoneOk(_phRaw) ? sohagPhoneNorm(_phRaw) : normEgPhone(_phRaw);
+      const ph = normEgPhone(pEl && pEl.value);
       if (!ph) { setFieldErr('clientOwnerPhone','clientOwnerPhoneErr','اكتب رقم الموبايل'); ok = false; firstBad = firstBad || 'clientOwnerPhone'; }
-      else if (!sohagPhoneOk(_phRaw)) { setFieldErr('clientOwnerPhone','clientOwnerPhoneErr','اكتب رقم مصري ١١ رقم يبدأ ٠١٠/٠١١/٠١٢/٠١٥، أو رقم دولي بكود الدولة زي +965…'); ok = false; firstBad = firstBad || 'clientOwnerPhone'; }
+      else if (!/^01[0125]\d{8}$/.test(ph)) { setFieldErr('clientOwnerPhone','clientOwnerPhoneErr','رقم الموبايل لازم ١١ رقم ويبدأ ٠١٠ أو ٠١١ أو ٠١٢ أو ٠١٥'); ok = false; firstBad = firstBad || 'clientOwnerPhone'; }
       else { pEl.value = ph; setFieldErr('clientOwnerPhone','clientOwnerPhoneErr',''); }
       if (firstBad) { const el = document.getElementById(firstBad); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return ok;
@@ -7779,9 +7766,8 @@ try {
     });
   </script>
 
-<script src="bundle04-ds1204.js?v=9905"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script><script src="cacheguard-ds1201.js?v=42"></script>
-<script>
+<script src="bundle04-ds1204.js?v=1"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script><script>
 (function(){try{
 var ss=window.sessionStorage;
 if(location.search.indexOf('app=2')>-1) ss.setItem('sp_app2','1');
@@ -8017,9 +8003,6 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     }
     m.classList.remove('hidden');
   }
-  /* 869: تعريض الدالة عشان باتش الرجوع يقدر يعرض ديالوج الخروج */
-  try { window.showExitConfirmModal = showExitConfirmModal; } catch (e) {}
-
 })();
 </script>
 
@@ -8375,25 +8358,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     render(); showToast('جاري الحفظ في السحابة...');
     /* 1226: cloudSaveVerified مش موجودة في التطبيق (موجودة في لوحة الإدارة بس) — كانت بترمي استثناء
        وتمنع رفع الأقسام للسحابة. بنستخدم مسار الحفظ الرسمي cloudPush، ونفضل نستخدمها لو موجودة. */
-    /* 1226b: ممنوع «تم» كاذبة — بنرفع، وبعدين بنقرا الصف تاني ونتأكد إن updated_at اتغير.
-       PostgREST بيرجع 200 من غير ما يكتب لو الـRLS منع الصف، فالقراءة هي الدليل الوحيد. */
-    var _t0 = new Date().toISOString();
     Promise.resolve()
       .then(function(){ return (typeof cloudSaveVerified === 'function') ? cloudSaveVerified('abuelhamd_hidden_sections') : cloudPush('abuelhamd_hidden_sections').then(function(){ return {ok:true,msg:'اترفع'}; }); })
-      .then(function(v){
-        if (!v || v.ok !== true) return v;
-        return cloudToken().then(function(tok){
-          if (!tok) return {ok:false, msg:'مفيش جلسة سحابة'};
-          return fetch(SUPABASE_URL + '/rest/v1/app_kv?select=key,updated_at&key=eq.abuelhamd_hidden_sections', {headers: cloudHeaders({}, tok)})
-            .then(function(r){ return r.ok ? r.json() : null; })
-            .then(function(rows){
-              var row = rows && rows[0];
-              var ok = !!(row && String(row.updated_at || '') >= _t0);
-              return {ok: ok, msg: ok ? '' : 'السيرفر ما استلمش التغيير'};
-            });
-        });
-      })
-      .then(function(v){ showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+(v.msg||'')+' (التغيير لسه على الجهاز بس)'); })
+      .then(function(v){ showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)'); })
       .catch(function(e){ showSaveBanner(false, ' لم يُحفظ في السحابة — '+(e&&e.message?e.message:e)+' (التغيير لسه على الجهاز بس)'); });
   }
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
@@ -8501,7 +8468,48 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<!-- 871: بلوك watermark-v1 اتشال — الختم بقى وقت الرفع بس، مفيش أي شغل على الصور وقت العرض -->
+<script>
+/* watermark-v1: stamps every listing photo on display. Originals in storage/data are never changed. */
+(function(){
+  if (window.__wm) return; window.__wm = true;
+  var L1='بوابة سوهاج العقارية', L2='إدارة أ. محمد علي أبو الحمد', L3='01112303616';
+  var cache={}, busy={};
+  function enabled(){ try{ return !(hiddenSections && hiddenSections.__wm === false); }catch(_){ return true; } }
+  function isPhoto(u){ return typeof u==='string' && /\/storage\/v1\/object\/public\//.test(u) && !/\/(icons?|assets|brand)\//.test(u); }
+  function stamp(src){
+    return new Promise(function(res){
+      if(cache[src]) return res(cache[src]);
+      fetch(src,{mode:'cors',cache:'force-cache'}).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.blob(); })
+        .then(function(b){ return createImageBitmap(b); })
+        .then(function(im){ try{
+        var w=im.width, h=im.height; if(!w||!h) return res(null);
+        var max=1000, k=Math.min(1,max/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
+        var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d'); x.drawImage(im,0,0,w,h);
+        var fs=Math.max(10,Math.round(Math.min(w,h)/34));
+        // bottom band
+        var bh=Math.round(fs*3.2), by=Math.round(h*0.87-bh/2); x.fillStyle='rgba(8,18,40,.5)'; x.fillRect(0,by,w,bh);
+        x.textAlign='center'; x.textBaseline='middle'; x.direction='rtl'; x.shadowColor='rgba(0,0,0,.8)'; x.shadowBlur=4;
+        x.fillStyle='#f5c542'; x.font='900 '+fs+'px Tajawal,Cairo,Arial,sans-serif'; x.fillText(L1,w/2,by+fs*.8);
+        x.fillStyle='#ffffff'; x.font='800 '+Math.round(fs*.8)+'px Tajawal,Cairo,Arial,sans-serif'; x.fillText(L2,w/2,by+fs*1.85);
+        x.fillStyle='#ffffff'; x.direction='ltr'; x.font='900 '+Math.round(fs*.85)+'px Arial,sans-serif'; x.fillText(L3,w/2,by+fs*2.95);
+        c.toBlob(function(bb){ var u=bb?URL.createObjectURL(bb):null; cache[src]=u; res(u); },'image/jpeg',.72);
+      }catch(e){ window.__wmerr=String(e); res(null); } })
+        .catch(function(e){ window.__wmerr='load '+String(e); res(null); });
+    });
+  }
+  function handle(img){
+    if(!enabled()) return; var s=img.getAttribute('src'); if(!isPhoto(s) || img.dataset.wmDone===s) return;
+    img.dataset.wmOrig=s; if(img.__wmBusy===s) return; img.__wmBusy=s;
+    setTimeout(function(){ stamp(s).then(function(u){ img.__wmBusy=null; if(u && img.getAttribute('src')===s){ img.dataset.wmDone=u; img.setAttribute('src',u); } }); },350);
+  }
+  function scan(root){ (root.querySelectorAll?root.querySelectorAll('img'):[]).forEach(handle); if(root.tagName==='IMG') handle(root); }
+  var mo=new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='attributes'){ var t=m.target; if(t.tagName==='IMG'){ var s=t.getAttribute('src'); if(t.dataset.wmDone===s) return; handle(t);} } else m.addedNodes.forEach(function(n){ if(n.nodeType===1) scan(n); }); }); });
+  mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  scan(document);
+  window.__wm = { off:function(){ try{ hiddenSections.__wm=false; }catch(_){} }, on:function(){ try{ delete hiddenSections.__wm; }catch(_){} } };
+})();
+
+</script>
 <script>
 /* home-v1: collapsible swipeable category blocks on the public home screen */
 (function(){
@@ -8691,7 +8699,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="bundle05-ds1204.js?v=1"></script>
+<script src="bundle05-premfix-1225d.js?v=1"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
 #hdrTrio{box-sizing:border-box}
@@ -8746,8 +8754,7 @@ header nav{display:block!important}
 </style>
 <script src="bundle06-ds1204.js?v=1"></script>
 
-<script src="updategate.js?v=865"></script>
-<script src="lib/bundle07-fix.js?v=1"></script>
+<script src="lib/bundle07-fix.js?v=2"></script>
 <script>
 /* لوحة النشر داخل التطبيق (للأدمن فقط) */
 function openPubPanel(){
@@ -9114,12 +9121,12 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
     var pg = document.getElementById('propertiesGrid');
     if (!pg) return;
     var onMalls = (typeof currentTab !== 'undefined' && currentTab === 'malls');
-    /* 1204p: العدّاد بيتقاس من الكروت الحقيقية والعلامات، مش من مطابقة نص عربي (كان بيكسر مع أي تغيير نص) */
+    /* 1204p: العدّاد بيتقاس من الكروت الحقيقية والعلامات، مش من مطابقة نص عربي */
     var cards = pg.querySelectorAll('article[data-pid]').length;
     var emptyEl = pg.querySelector('[data-empty="1"],[data-loadmsg1204]');
     var total = cards + mallsSale.length;
     var counter = document.getElementById('resultsCounter');
-    if (counter && onMalls) counter.textContent = total ? (total + ' عرض') : (window.__propsReady ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...');
+    if (counter && onMalls) counter.textContent = total ? (total + ' عرض') : (window.__propsState === 'error' ? 'تعذّر التحميل' : (window.__activeResultFilter ? 'مفيش نتايج للبحث ده — جرّب رقم أو كلمة تانية' : (window.__propsReady ? 'لا توجد عروض في القسم حاليًا' : 'جاري تحميل العروض...')));
     if (emptyEl) emptyEl.style.display = (onMalls && total > 0) ? 'none' : '';
   }
 
@@ -10614,6 +10621,9 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
       <link rel="stylesheet" href="icons-ds499.css?v=68">
+<style id="p2670-css">#imageGalleryModal{z-index:9940!important}#videoPlayerModal{z-index:9950!important}#clientSubmitModal,#propertyModal,#demandAlertModal{z-index:9960!important}#deleteConfirmModal,#premSubModal{z-index:9970!important}#sohagExitModal{z-index:99999!important}#imageGalleryModal button[onclick*="closeImageGallery"],#videoPlayerModal button[onclick*="closeVideoPlayer"]{position:sticky!important;top:6px!important;z-index:40!important}.sohag-video-btn{position:static!important;display:flex!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0 0 10px!important;height:auto!important;transform:none!important}#exitConfirmModal>div,#sohagExitModal>div{background:#0b1626!important;border:1px solid rgba(201,162,74,.55)!important;box-shadow:0 20px 45px rgba(0,0,0,.5)!important}#exitConfirmModal>div>div:first-child,#sohagExitModal>div>div:first-child{color:#e6c36a!important;font-weight:900!important;font-size:16px!important;line-height:1.7!important}#exitConfirmYes,#sh2670Yes{background:#dc2626!important;color:#fff!important;font-weight:900!important}#exitConfirmNo,#sh2670No{background:#0f2744!important;color:#fff!important;border:2px solid #c9a24a!important;font-weight:900!important}</style>
+<script>!function(){"use strict";function e(){var e=!1;try{window.Android&&"function"==typeof window.Android.exitApp&&(window.Android.exitApp(),e=!0)}catch(e){}if(!e)try{window.close()}catch(e){}if(!e)try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App&&"function"==typeof window.Capacitor.Plugins.App.exitApp&&(window.Capacitor.Plugins.App.exitApp(),e=!0)}catch(e){}setTimeout(function(){try{location.replace("about:blank")}catch(e){try{location.href="about:blank"}catch(e){}}},500)}if(!window.__sh2670){window.__sh2670=1,w();try{var t=window.openImageGallery;if("function"==typeof t&&!t.__sh2670og){var n=function(){var e=t.apply(this,arguments);try{setTimeout(h,0),setTimeout(h,120),setTimeout(h,400)}catch(e){}return e};n.__sh2670og=1,window.openImageGallery=n}}catch(t){}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",h):h(),window.addEventListener("load",function(){w(),h()}),setTimeout(function(){w(),h()},1200),setTimeout(function(){w(),h()},3e3);var o=0;["closeImageGallery","closeVideoPlayer","closeClientSubmitModal","closePropertyModal","closeDeleteConfirmModal","closeDemandAlertModal","closeNewsModal","closeMallsManager","closeSectionsManager","closeAdminsManager","closeAdminLoginModal","closeCloudLogin"].forEach(function(e){var t=window[e];if("function"==typeof t&&!t.__sh2670){var n=function(){var e=t.apply(this,arguments);return o=Date.now(),e};n.__sh2670=1,window[e]=n}});var i=0;try{var r=window.__pmBack;if("function"==typeof r&&!r.__sh2670pm){var a=function(e){var t=!1;try{t=r.apply(this,arguments)}catch(e){}return t&&(i=Date.now()),t};a.__sh2670pm=1,window.__pmBack=a}}catch(t){}var d,l=["imageGalleryModal","videoPlayerModal","clientSubmitModal","propertyModal","demandAlertModal","deleteConfirmModal","premSubModal"],c=!1;var u="undefined"!=typeof currentTab?currentTab:null,p=0;document.addEventListener("click",function(){setTimeout(_,80)},!0);try{var f=window.switchTab;if("function"==typeof f&&!f.__sh2670sw){var y=function(){var e=f.apply(this,arguments);return setTimeout(_,60),e};y.__sh2670sw=1,window.switchTab=y}}catch(t){}window.addEventListener("load",_),setTimeout(_,900),document.addEventListener("click",function(t){var n=t.target;if(n&&n.closest&&n.closest("#exitConfirmYes")){try{t.preventDefault(),t.stopImmediatePropagation()}catch(t){}e()}},!0),b()&&g(!1),window.addEventListener("load",function(){b()&&g(!1)}),window.addEventListener("popstate",function(t){if(Date.now()-o<300||Date.now()-i<300){try{"function"==typeof t.stopImmediatePropagation&&t.stopImmediatePropagation()}catch(t){}b()&&g(!1)}else setTimeout(function(){var t="undefined"!=typeof currentTab?currentTab:null,n=x().length,r=Date.now()-o<450||Date.now()-i<450||t!==u||n<p;if(_(),b()){var a=document.getElementById("exitConfirmModal");if(c||v(a))g(!1);else if(r)g(!1);else{var d=x();if(d.length)return function(e){if(e.length){e.sort(function(e,t){return(parseInt(getComputedStyle(e).zIndex,10)||0)-(parseInt(getComputedStyle(t).zIndex,10)||0)});var t=e[e.length-1],n={imageGalleryModal:"closeImageGallery",videoPlayerModal:"closeVideoPlayer",clientSubmitModal:"closeClientSubmitModal",propertyModal:"closePropertyModal",demandAlertModal:"closeDemandAlertModal",deleteConfirmModal:"closeDeleteConfirmModal"}[t.id];try{if(n&&"function"==typeof window[n])return void window[n]()}catch(e){}t.classList.add("hidden"),t.style.display="none"}}(d),void g(!1);g(!1),function(){var t=function(){var t=document.getElementById("sohagExitModal");return t||((t=document.createElement("div")).id="sohagExitModal",t.setAttribute("role","dialog"),t.style.cssText="display:none;position:fixed;inset:0;background:rgba(11,22,38,.72);align-items:center;justify-content:center;padding:16px;",t.innerHTML='<div style="background:#fff;color:#0f172a;width:100%;max-width:330px;border-radius:18px;padding:20px;text-align:center;font-family:Cairo,sans-serif;box-shadow:0 20px 45px rgba(0,0,0,.35)"><div style="font-size:16px;font-weight:900;margin-bottom:14px">هل تريد الخروج من التطبيق؟</div><div style="display:flex;gap:10px"><button type="button" id="sh2670Yes" style="flex:1;padding:11px 12px;border-radius:12px;border:0;background:#dc2626;color:#fff;font:900 14px Cairo,sans-serif;cursor:pointer">نعم</button><button type="button" id="sh2670No" style="flex:1;padding:11px 12px;border-radius:12px;border:2px solid #c9a24a;background:#0f2744;color:#fff;font:900 14px Cairo,sans-serif;cursor:pointer">لا</button></div></div>',document.body.appendChild(t),t.querySelector("#sh2670No").addEventListener("click",function(){c=!1,t.style.display="none",g(!1)}),t.querySelector("#sh2670Yes").addEventListener("click",function(){c=!1,t.style.display="none",e()}),t)}();c=!0,t.style.display="flex"}()}}else if(c){c=!1;var l=document.getElementById("sohagExitModal");l&&(l.style.display="none")}},0)},!0)}function m(e){if(!e)return!1;var t=e.querySelector('button[onclick*="openVideoPlayer"]');if(!t)return!1;if(t.classList.add("sohag-video-btn"),t.parentNode!==e)return!1;for(var n=null,o=e.children,i=0;i<o.length;i++)if(o[i]!==t&&(o[i].textContent||"").indexOf("السعر المطلوب")>-1){n=o[i];break}return n?t.nextElementSibling!==n&&(e.insertBefore(t,n),!0):e.firstElementChild!==t&&(e.insertBefore(t,e.firstElementChild),!0)}function h(){try{for(var e=document.querySelectorAll(".p-4.space-y-2\\.5"),t=0;t<e.length;t++)m(e[t])}catch(e){}!function(e){try{for(var t=(e||document).querySelectorAll("small.text-xs"),n=0;n<t.length;n++){var o=t[n],i=(o.textContent||"").trim();if("ج.م"===i||"$"===i){var r=o.previousSibling;r&&3===r.nodeType&&(r.textContent||"").indexOf(i)>-1&&o.parentNode.removeChild(o)}}}catch(e){}}(document)}function w(){var e=window.createPropertyCardHTML;if("function"!=typeof e||e.__sh2670)return!1;var t=function(t){var n=e.apply(this,arguments);try{if("string"==typeof n&&(n=(n=n.replace(/ج\.م\s*<small class="text-xs">ج\.م<\/small>/g,"ج.م")).replace(/\$\s*<small class="text-xs">\$<\/small>/g,"$")),t&&t.videoUrl&&"string"==typeof n&&n.indexOf("openVideoPlayer")>-1){var o=document.createElement("div");o.innerHTML=n;var i=o.querySelector("article"),r=i&&i.querySelector(".p-4.space-y-2\\.5");r&&m(r)&&(n=o.innerHTML)}}catch(e){}return n};return t.__sh2670=1,t.__orig=e,window.createPropertyCardHTML=t,!0}function g(e){try{e?history.replaceState({__trap:1,__navGuard:1},"",location.href):(t=history.state||{}).__trap||t.__navGuard||t.dsNav||t.navRoot||history.pushState({__trap:1,__navGuard:1},"",location.href)}catch(e){}var t}function v(e){if(!e)return!1;if(e.classList&&e.classList.contains("hidden"))return!1;var t=getComputedStyle(e);return"none"!==t.display&&"hidden"!==t.visibility}function x(){for(var e=[],t=0;t<l.length;t++){var n=document.getElementById(l[t]);v(n)&&e.push(n)}return e}function b(){try{return/[?&]app=2(?:&|$)/.test(location.search)||0===(document.referrer||"").indexOf("android-app://")||!!window.Android||!(!window.Capacitor||!window.Capacitor.Plugins)}catch(e){return!1}}function _(){try{u="undefined"!=typeof currentTab?currentTab:null,p=x().length}catch(e){}}}();</script>
+<script>!function(){if(!window.__s80){window.__s80=1;var t=null,e=0,n=window.fetch;n&&(window.fetch=function(t,e){if(("string"==typeof t?t:t&&t.url||"").indexOf("/rest/v1/rpc/prem_")<0)return n.apply(this,arguments);var i=this;function o(){return Promise.race([n.call(i,t,e),new Promise(function(t,e){setTimeout(function(){var t=Error("t");t.code="TIMEOUT",e(t)},35e3)})])}return o().catch(function(){return new Promise(function(t){setTimeout(t,2e3)}).then(o)})}),window.__s80R=function(){try{window.__pmZL=null}catch(t){}try{sessionStorage.removeItem("pmZL_s")}catch(t){}try{window.pmZo=null}catch(t){}e=0;var n=t&&window[t[0]];if("function"==typeof n)try{return void n.apply(null,t[1])}catch(t){}try{premCats()}catch(t){}},i(),setTimeout(i,1500),setTimeout(i,4e3),setInterval(function(){var t=document.getElementById("premBody");if(t){for(var n=t.querySelectorAll("div,span,p"),i=0,o=0;o<n.length;o++){var r=n[o];if(!r.children.length){var c=(r.textContent||"").trim();if("..."===c||0===c.indexOf("جاري تحميل")){i=1;break}}}i?e?Date.now()-e<15e3||t.querySelector(".c80")||(t.innerHTML='<div class="c80" style="background:#0f2744;border:1px solid #c9a24a;border-radius:14px;padding:14px;text-align:center;font-family:Cairo,sans-serif"><b style="color:#e6c36a;font-size:14px">البيانات مأخدتش وقتها</b><div style="margin-top:6px;font-size:12.5px;line-height:1.8;color:#cbd5e1">النت عندك ممكن يكون ضعيف. اضغط حاول تاني.</div><button type="button" onclick="__s80R()" style="margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:#c9a24a;color:#0b1626;font-weight:900">حاول تاني</button></div>'):e=Date.now():e=0}else e=0},2e3)}function i(){for(var e in window){var n=window[e];"function"!=typeof n||n.__w||!/^pm[A-Z]/.test(e)||(""+n).indexOf("shell(")<0||function(e,n){var i=function(){return t=[e,[].slice.call(arguments)],n.apply(this,arguments)};i.__w=1,window[e]=i}(e,n)}}}();</script>
   <script src="lib/bundle09-ds1204.js?v=2"></script>
   <!-- v3skin: hdr-ds533.js معطّل على الستيدج -->
 <script>/* 1071ب: نوريه لما ارتفاعه يثبت ٣ فريمات (مش أول ما السكربتات تشتغل — كانت بتوريه وهو ٨٤٣px وبعدها ينط لـ٤٥٧px).
@@ -10990,6 +11000,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     setTimeout(attachAll, 800); setTimeout(attachAll, 2000);
     document.addEventListener('click', function () { setTimeout(attachAll, 300); }, true);
   }
+
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootPickers);
@@ -11790,7 +11801,8 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   var st = document.createElement('style'); st.id = 'shp841-css'; st.textContent = CSS;
   (document.head || document.documentElement).appendChild(st);
 
-  function kill(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+  function blocked(el){ if(!el||el.nodeType!==1) return true; try{ if(el.id&&String(el.id).trim()) return true; if(el.closest&&el.closest('#premModal')) return true; if(el.querySelector&&el.querySelector('[id]')) return true; if(el.querySelector&&el.querySelector('#mA,#mN,#mAFixed')) return true; }catch(e){ return true; } return false; }
+  function kill(el) { if (!el || blocked(el)) return; if (el.parentNode) el.parentNode.removeChild(el); }
 
   function dress(el) {
     if (!el || el.__shp841) return;
@@ -11804,11 +11816,12 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 
   function granted() { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch (e) { return false; } }
 
+  function redCard(){ var c=document.querySelectorAll('div[style*="#fca5a5"]'); for(var i=0;i<c.length;i++){ if(!blocked(c[i])) return c[i]; } return null; }
   function sweep() {
-    if (granted()) { kill(document.getElementById('shPushAsk')); var rr = document.querySelector('div[style*="#fca5a5"]'); if (rr && rr.parentElement) kill(rr.parentElement); return; }
+    if (granted()) { kill(document.getElementById('shPushAsk')); var rr = redCard(); if (rr && rr.parentElement) kill(rr.parentElement); return; }
     var ask = document.getElementById('shPushAsk');
     if (ask) { if (once()) kill(ask); else dress(ask); }
-    var red = document.querySelector('div[style*="#fca5a5"]');
+    var red = redCard();
     var card = red ? red.parentElement : null;
     if (card) {
       if (once()) kill(card);
@@ -11824,7 +11837,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
       if (once()) kill(d); else dress(d);
     }
   }
-  var n = 0, t = setInterval(function () { sweep(); if (++n > 240) clearInterval(t); }, 400);
+  /* 2650: اللفة كل ٤٠٠ms اتشالت — كانت بتلف على كل div في الصفحة وتقرأ innerText (بيبني layout) ٢٤٠ مرة. بقى: مرة عند التحميل + مع الكليك. */
   document.addEventListener('click', function () { setTimeout(sweep, 300); }, true);
   window.addEventListener('load', function () { sweep(); });
 })();
@@ -11979,6 +11992,28 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   <span class="shp-f-line1">جميع الحقوق محفوظة لدى بوابة سوهاج العقارية</span>
   <span class="shp-f-line2">الإصدار <span class="shp-f-num" id="shpFooterNum"></span></span>
 </footer>
+
+<!-- إصلاح الرجوع في القسم الذهبي (2650) — bundle05 بيعالج popstate وبيعلّم __pmHandled ويرجع خطوة جوه القسم،
+     وbundle09 عنده معالج تاني بينادي back() اللي بيخفي premModal من غير ما يبص على __pmHandled، فالضغطة الواحدة
+     كانت ترجع خطوة وتقفل القسم في نفس الوقت. هنا بنرجّع ظهور premModal طالما القسم لسه مفتوح. -->
+<script>
+(function () {
+  'use strict';
+  if (window.__goldBack2650) return;
+  window.__goldBack2650 = 1;
+  var wantOpen = false;
+  try { var _m0 = document.getElementById('premModal'); wantOpen = !!(_m0 && !_m0.classList.contains('hidden')); } catch (e) {}
+  var _po = window.premOpen, _pc = window.premClose;
+  if (typeof _po === 'function') window.premOpen = function () { wantOpen = true; return _po.apply(this, arguments); };
+  if (typeof _pc === 'function') window.premClose = function () { wantOpen = false; return _pc.apply(this, arguments); };
+  window.addEventListener('popstate', function (ev) {
+    var m = document.getElementById('premModal'); if (!m) return;
+    if (!(ev && ev.__pmHandled)) return;
+    if (!wantOpen) return;
+    if (getComputedStyle(m).display === 'none') { m.style.display = 'block'; m.classList.remove('hidden'); }
+  });
+})();
+</script>
 <style id="sk-cards-navy-871">
 /* 871: كروت الاختيار بهوية التطبيق — كحلي، مش أبيض */
 .sk-card{background:#0f1f35 !important;color:#e2e8f0 !important;border:1px solid #334155 !important;}
@@ -11989,7 +12024,31 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 .sk-card.is-selected .sk-card-check{opacity:1 !important;color:#e8c658 !important;}
 .sk-card-list{gap:8px;}
 </style>
-<script src="updfix.js?v=866"></script>
+<script>
+/* 871: البوابة بتفتح على scrollX = 0 — الكروت تبان كاملة على ٣٩٠ */
+(function () {
+  'use strict';
+  if (window.__gateScroll871) return; window.__gateScroll871 = 1;
+  var tries = 0;
+  var t = setInterval(function () {
+    var f = window.__stageGateShow;
+    if (typeof f === 'function' && !f.__scroll871) {
+      var w = function () {
+        var r;
+        try { r = f.apply(this, arguments); } catch (e) {}
+        try { window.scrollTo(0, window.scrollY); } catch (e) {}
+        try { if (document.documentElement) document.documentElement.scrollLeft = 0; } catch (e) {}
+        try { if (document.body) document.body.scrollLeft = 0; } catch (e) {}
+        var g = document.getElementById('stageGate');
+        if (g) { try { g.scrollLeft = 0; g.scrollTop = 0; } catch (e) {} }
+        return r;
+      };
+      w.__scroll871 = 1; window.__stageGateShow = w; clearInterval(t);
+    }
+    if (++tries > 80) clearInterval(t);
+  }, 60);
+})();
+</script>
 <script>
 /* 872 (ستيدج): صور tiktok المخففة + الرجوع على البوابة = ديالوج الخروج (مفيش صفحة بيضا) */
 (function () {
@@ -12053,33 +12112,459 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   });
 })();
 </script>
+<script src="updfix.js?v=872"></script>
+</body></html>
 
+<!-- إصلاح سباق البحث في القسم الذهبي (2660) — قبل كده لو بحثت بالرقم وانت لسه داخل مجاورة والبيانات بتتحمل،
+     premMapFind مكانش يلاقي #mAFixed ظاهر فيروح على select#mA اللي أول خيار فيه «مجاورة 3»، فيرجّع نتيجة
+     من مجاورة 3 ويحوّل الهيدر. هنا:
+     ١) المنطقة بتتحدد من الكارت اللي دخلت منه (__pmZoneTarget) مش من أول خيار في القائمة.
+     ٢) خانة البحث وزرار «بحث» مقفولين لحد ما بيانات المنطقة المفتوحة توصل.
+     ٣) البحث بيروح على premFindInZone بالمنطقة المفتوحة نفسها — مفيش أي مسار بيغيّر المنطقة.
+     ٤) لو الرقم مش في المنطقة: «مفيش قطعة رقم X في مجاورة Y» (رسالة premFindInZone نفسها) من غير تحويل هيدر. -->
 <script>
-/* 871: البوابة بتفتح على scrollX = 0 — الكروت تبان كاملة على ٣٩٠ */
 (function () {
   'use strict';
-  if (window.__gateScroll871) return; window.__gateScroll871 = 1;
-  var tries = 0;
-  var t = setInterval(function () {
-    var f = window.__stageGateShow;
-    if (typeof f === 'function' && !f.__scroll871) {
-      var w = function () {
-        var r;
-        try { r = f.apply(this, arguments); } catch (e) {}
-        try { window.scrollTo(0, window.scrollY); } catch (e) {}
-        try { if (document.documentElement) document.documentElement.scrollLeft = 0; } catch (e) {}
-        try { if (document.body) document.body.scrollLeft = 0; } catch (e) {}
-        var g = document.getElementById('stageGate');
-        if (g) { try { g.scrollLeft = 0; g.scrollTop = 0; } catch (e) {} }
-        return r;
-      };
-      w.__scroll871 = 1; window.__stageGateShow = w; clearInterval(t);
+  if (window.__goldSearch2660) return;
+  window.__goldSearch2660 = 1;
+
+  function norm(n) { try { return window.pmAreaName ? window.pmAreaName(n) : n; } catch (e) { return n; } }
+  function fxText() { var f = document.getElementById('mAFixed'); return (f && f.style.display !== 'none') ? String(f.textContent || '').trim() : ''; }
+  function hasGeom(t) {
+    try {
+      if ((window.__premZO || []).some(function (z) { return z && z.n === t && z.P && z.P.length > 2; })) return true;
+      if ((window.__premAreasAll || []).some(function (a) { return a && a.name === t && a.p && a.p.length; })) return true;
+    } catch (e) { }
+    return false;
+  }
+  function ready() {
+    var t = window.__pmZoneTarget;
+    if (!t) return false;
+    if (window.__pmReadyFor === t) return true;   /* المنطقة اتجهزت قبل كده — مفيش رجوع للقفل */
+    if (fxText() !== t) return false;
+    if (document.getElementById('pmFullBn')) return false;
+    if (!hasGeom(t)) return false;
+    window.__pmReadyFor = t;
+    return true;
+  }
+
+  /* ١) المنطقة من الكارت اللي دخلت منه */
+  var _gz = window.premGoZone;
+  if (typeof _gz === 'function') {
+    window.premGoZone = function (zi, nm) {
+      window.__pmZoneTarget = norm(nm);
+      window.__pmZoneAuto = 1;
+      return _gz.apply(this, arguments);
+    };
+  }
+  /* لو المستخدم اختار منطقة من القائمة بنفسه */
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || el.id !== 'mA') return;
+    var o = el.options[el.selectedIndex];
+    window.__pmZoneTarget = o ? norm(o.textContent.replace(/^؟ /, '').trim()) : null;
+    window.__pmUserPick = 1;   /* المستخدم اختار بنفسه من القائمة */
+  }, true);
+  /* فتح الخريطة من غير منطقة = مفيش منطقة مفتوحة */
+  var _pm = window.premMap;
+  if (typeof _pm === 'function') {
+    window.premMap = function () {
+      if (!window.__pmZoneAuto) { window.__pmZoneTarget = null; window.__pmUserPick = 0; }
+      window.__pmZoneAuto = 0;
+      return _pm.apply(this, arguments);
+    };
+  }
+  var _pc = window.premClose;
+  if (typeof _pc === 'function') {
+    window.premClose = function () { window.__pmZoneTarget = null; window.__pmZoneAuto = 0; return _pc.apply(this, arguments); };
+  }
+
+  /* ٢) البحث ما ينفعش يشتغل قبل ما البيانات توصل */
+  var _find = window.premMapFind;
+  window.premMapFind = function () {
+    var t = window.__pmZoneTarget;
+    if (t) {
+      if (!ready()) return;                     /* لسه بيحمّل — مفيش بحث ومفيش تحويل منطقة */
+      var n = document.getElementById('mN');
+      var v = n ? String(n.value || '').trim() : '';
+      if (!v) return;
+      try { window.__pmFizBusy = 1; window.premFindInZone(t, v); } finally { window.__pmFizBusy = 0; }
+      /* ٤) لو الهيدر اتحوّل لأي سبب، نرجّعه للمنطقة المفتوحة */
+      if (fxText() !== t) { try { window.premLockName(t); } catch (e) { } }
+      return;
     }
-    if (++tries > 80) clearInterval(t);
-  }, 60);
+    /* مفيش منطقة مفتوحة: البحث مسموح بس لو المستخدم اختار منطقة بنفسه من القائمة.
+       غير كده مفيش بحث ومفيش تخمين (ده اللي كان بيسقط على أول خيار = مجاورة ٣). */
+    if (!window.__pmUserPick) return;
+    if (fxText() !== '') return;
+    return _find.apply(this, arguments);
+  };
+
+  /* قفل/فتح الخانة والزرار */
+  function reconcile() {
+    var n = document.getElementById('mN');
+    if (!n) return;
+    var btn = document.querySelector('#mapWrap button[onclick="premMapFind()"]');
+    var t = window.__pmZoneTarget;
+    var ok = t ? ready() : true;
+    window.__pmSearchReady = ok;
+    var dis = !ok;
+    if (n.disabled !== dis) {
+      n.disabled = dis;
+      n.style.opacity = dis ? '0.45' : '';
+      n.placeholder = dis ? 'بيتم تحميل المنطقة…' : 'رقم القطعة / العمارة';
+    }
+    if (btn && btn.disabled !== dis) { btn.disabled = dis; btn.style.opacity = dis ? '0.45' : ''; }
+    /* القائمة نفسها تتزامن مع المنطقة المفتوحة — مفيش أي قراءة منها في مسار البحث */
+    if (t) {
+      var sel = document.getElementById('mA');
+      if (sel && sel.options.length > 1) {
+        var cur = sel.options[sel.selectedIndex];
+        var curName = cur ? norm(String(cur.textContent || '').replace(/^؟ /, '').trim()) : '';
+        if (curName !== t) {
+          for (var i = 0; i < sel.options.length; i++) {
+            if (norm(String(sel.options[i].textContent || '').replace(/^؟ /, '').trim()) === t) { sel.value = sel.options[i].value; break; }
+          }
+        }
+      }
+    }
+  }
+  setInterval(reconcile, 250);
+  window.addEventListener('load', reconcile);
+  /* أي تغيير في الشاشة (بناء البانل/إعادة بنائه) يعيد ضبط القفل فورًا مش بعد ٢٥٠ms */
+  try {
+    var _kickT = 0;
+    var _kick = function () { if (_kickT) return; _kickT = setTimeout(function () { _kickT = 0; reconcile(); }, 80); };
+    var _mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var nd = added[j];
+          if (nd && nd.nodeType === 1 && (nd.id === 'mN' || (nd.querySelector && nd.querySelector('#mN')))) { reconcile(); return; }
+        }
+      }
+      _kick();
+    });
+    _mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+</script>
+</body></html>
+
+<!-- 2670 (٢٥ ديسمبر ٢٠٢٦) — خانة «رقم القطعة / العمارة» في خريطة القسم الذهبي تظهر بس للمناطق اللي ليها
+     أرقام قطع/عمارات في البيانات. قاعدة المالك ١١ ديسمبر (كارت المول: تنقّل ومساحة بس، مفيش بحث بالرقم)
+     بتتطبّق هنا كقاعدة بيانات مش كاستثناء بالاسم، فبتشمل الكمبوندات والمناطق غير المرقّمة كلها.
+     البحث بيدوّر في نفس المصادر اللي premFindInZone بيدوّر فيها: __premAreasAll[].p / pmBldg / pmBldgPts / __pmCad.poly -->
+<script>
+(function () {
+  'use strict';
+  if (window.__pmStripRule) return;
+  window.__pmStripRule = 1;
+
+  function norm(t) {
+    t = String(t == null ? '' : t).replace(/[\u064b-\u0652\u0640]/g, '');
+    t = t.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+    t = t.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+    return t.replace(/\s+/g, '');
+  }
+  function aliases(n) { try { return (window.pmBldgAliasList ? window.pmBldgAliasList(n) : [n]); } catch (e) { return [n]; } }
+
+  /* هل للمنطقة أرقام قطع/عمارات في البيانات؟ (نفس مصادر فهرس البحث) */
+  function hasNums(nm) {
+    if (!nm) return true;
+    var N = norm(nm), i, j;
+    try {
+      var AA = window.__premAreasAll || [];
+      for (i = 0; i < AA.length; i++) {
+        if (AA[i] && AA[i].p && AA[i].p.length && (AA[i].name === nm || norm(AA[i].name) === N)) return true;
+      }
+      var al = aliases(nm);
+      for (j = 0; j < al.length; j++) {
+        if (((window.pmBldg || {})[al[j]] || 0) > 0) return true;
+        var bp = (window.pmBldgPts || {})[al[j]];
+        if (bp && bp.length) return true;
+      }
+      var key = (window.pmCadZoneKey ? window.pmCadZoneKey(nm) : nm);
+      var CD = window.__pmCad;
+      if (CD && CD.poly) { var P = CD.poly[key] || CD.poly[nm]; if (P && P.length) return true; }
+      if (CD && CD.poly) {
+        var ks = Object.keys(CD.poly);
+        for (i = 0; i < ks.length; i++) { if (norm(ks[i]) === N && CD.poly[ks[i]] && CD.poly[ks[i]].length) return true; }
+      }
+    } catch (e) { }
+    return false;
+  }
+  function zoneKnown(nm) {
+    var zo = window.__premZO || [], N = norm(nm), i;
+    for (i = 0; i < zo.length; i++) { if (zo[i] && (zo[i].n === nm || norm(zo[i].n) === N)) return true; }
+    return false;
+  }
+
+  var _gz = window.premGoZone;
+  if (typeof _gz === 'function') {
+    window.premGoZone = function () { window.__pmOpenAt = Date.now(); return _gz.apply(this, arguments); };
+  }
+  var _pc = window.premClose;
+  if (typeof _pc === 'function') {
+    window.premClose = function () { window.__pmOpenAt = 0; return _pc.apply(this, arguments); };
+  }
+
+  function apply() {
+    var n = document.getElementById('mN');
+    if (!n) return;
+    var t = window.__pmZoneTarget || '';
+    var hide = false;
+    if (t) {
+      var waited = window.__pmOpenAt ? (Date.now() - window.__pmOpenAt) : 99999;
+      if (waited > 1500 && zoneKnown(t) && !hasNums(t)) hide = true;
+    }
+    var disp = hide ? 'none' : '';
+    if (n.style.display !== disp) n.style.display = disp;
+    var btn = document.querySelector('#mapWrap button[onclick="premMapFind()"]');
+    if (btn && btn.style.display !== disp) btn.style.display = disp;
+  }
+  setInterval(apply, 250);
+  window.addEventListener('load', apply);
 })();
 </script>
 
+<script>
+/* ===== 1225 — جلسة المشترك في القسم الذهبي =====
+   طلب المالك ٢٥ ديسمبر: أي رد 401 أو جلسة منتهية → رسالة «انتهت الجلسة — سجّل دخول» مع زرار دخول،
+   بدل ما الشاشة تفضل «...» / «بيتم تحميل الخريطة…» / «النت ضعيف»،
+   ومفيش إعادة محاولة في الخلفية من غير علم المستخدم.
+   1225ج: (١) بعد الدخول بيرجع لنفس المكان اللي كان واقف عليه. (٢) نفس الكارت لو التوكن ناقص من الأول (زائر).
+   مفيش أي تغيير في منطق الاشتراك ولا في الصلاحيات — الواجهة والسلوك بس. */
+(function () {
+  if (window.__pmSess1225) return; window.__pmSess1225 = 1;
+  var DEAD = false, VIS = false, SAVE = null, CARD = 'pmSessCard', MSG = 'انتهت الجلسة — سجّل دخول';
+  var SESS = ['SUB_EXPIRED', 'SESSION_LOST', 'BAD_TOKEN', 'SUB_NOT_FOUND', 'JWT_EXPIRED', 'invalid_token', 'Invalid token'];
+  var LOGINURL = /\/rest\/v1\/rpc\/prem_(login_v2|login|me)$/;
 
+  function hasTok() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
+  function clearTok() {
+    try {
+      localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until');
+      sessionStorage.removeItem('prem_tok'); sessionStorage.removeItem('pmZL_s');
+    } catch (e) { }
+    try { window.__pmZL = null; window.__pmZLD = null; window.__pmZLCached = 0; } catch (e) { }
+  }
+  /* ١٢٢٥ج: بنسجّل المكان اللي المستخدم واقف عليه قبل ما نعرض الكارت */
+  function capture() {
+    var v = window.__pmView, a = null;
+    try { a = (v && v.a) ? v.a.slice() : null; } catch (e) { a = null; }
+    return { f: (v && v.f) || null, a: a, zone: window.__pmZoneTarget || null };
+  }
+  function resume() {
+    if (!SAVE) return;
+    var s = SAVE; SAVE = null;
+    try {
+      if (s.zone && typeof window.premGoZone === 'function') { window.__pmZoneTarget = s.zone; window.premGoZone(0, s.zone); return; }
+      if (s.f && typeof window[s.f] === 'function') { window[s.f].apply(null, s.a || []); }
+    } catch (e) { }
+  }
+  function cardHtml() {
+    var title = VIS ? 'القسم الذهبي للمشتركين' : 'انتهت الجلسة';
+    var body = VIS ? 'سجّل دخول بحساب المشترك عشان تكمّل في القسم الذهبي.'
+      : 'جلسة المشترك خلصت. سجّل دخول تاني عشان تكمّل في القسم الذهبي.';
+    return '<div id="' + CARD + '" style="background:#13233b;border:1px solid #c9a24a66;border-radius:16px;padding:18px 16px;margin:12px 0;text-align:center;font-family:Cairo,sans-serif;box-shadow:0 8px 24px -14px #000">'
+      + '<div style="width:48px;height:48px;border-radius:50%;margin:0 auto 10px;background:#0b1626;border:1.6px solid #c9a24a;display:flex;align-items:center;justify-content:center">'
+      + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6c36a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>'
+      + '<div style="font-weight:900;color:#f2e3ac;font-size:16.5px">' + title + '</div>'
+      + '<div style="color:#cbd5e1;font-size:13px;line-height:1.9;margin-top:6px">' + body + '</div>'
+      + '<button type="button" onclick="try{window.__pmSessLogin()}catch(e){}" style="margin-top:12px;width:100%;padding:11px;border:0;border-radius:12px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font:900 14px Cairo,sans-serif;cursor:pointer">تسجيل الدخول</button>'
+      + '</div>';
+  }
+  /* ١٢٢٥ج: رسايل premGoZone اللي بتترمي على body (تعذّر فتح الخريطة / بيتم تحميل بيانات المنطقة) بتتشال */
+  function cleanStrays() {
+    try {
+      var kids = document.body.children;
+      for (var i = kids.length - 1; i >= 0; i--) {
+        var k = kids[i];
+        if (k && (k.id === 'pmColdMsg' || k.id === 'mInfo') && k.getAttribute('data-pmx') !== '1') { k.remove(); }
+      }
+      if (!document.getElementById('pmColdMsg')) {
+        var d = document.createElement('div');
+        d.id = 'pmColdMsg'; d.setAttribute('data-pmx', '1'); d.style.display = 'none';
+        document.body.appendChild(d);
+      }
+    } catch (e) { }
+  }
+  function dropDummy() {
+    try { var d = document.getElementById('pmColdMsg'); if (d && d.getAttribute('data-pmx') === '1') d.remove(); } catch (e) { }
+  }
+  function paint() {
+    if (!DEAD) return;
+    cleanStrays();
+    var b = document.getElementById('premBody');
+    if (!b) return;
+    /* ١٢٢٥ج: كارت واحد بس — بنمسح أي كارت أو رسالة قديمة (pmMapFail / pmFail) قبل ما نرسم */
+    if (b.children.length === 1 && b.firstElementChild.id === CARD) return;
+    b.innerHTML = cardHtml();
+  }
+  window.__pmSessLogin = function () {
+    try {
+      var o = document.getElementById('pmLoginOv');
+      if (o) {   /* الفورم موجود بالفعل — بنعرضه بس، مش بنبعت دخول باللي فيه */
+        o.style.zIndex = '100000'; o.style.display = 'flex';
+        var u = document.getElementById('pu'); if (u) { try { u.focus(); } catch (e0) { } }
+        return;
+      }
+      if (typeof window.premLogin === 'function') window.premLogin();
+      o = document.getElementById('pmLoginOv');
+      if (o) { o.style.zIndex = '100000'; o.style.display = 'flex'; }
+    } catch (e) { }
+  };
+  function die(why) {
+    if (DEAD) { paint(); return; }
+    VIS = !hasTok();
+    DEAD = true;
+    SAVE = capture();
+    if (!VIS) clearTok();
+    paint();
+  }
+  /* هوك اختبار بس — بيستخدمه الفحص عشان يمثّل موت الجلسة وإحنا جوّه القسم */
+  window.__pmSessKill = function () { try { die('test'); } catch (e) { } };
 
-</body></html>
+  /* فورم الدخول كان بيتفتح تحت شاشة القسم (z-index أقل) — بنرفعه فوقها */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '#pmLoginOv{z-index:100000!important}';
+    document.head.appendChild(st);
+  } catch (e) { }
+
+  /* ١) كل نداءات prem_ بتمر من هنا: 401/403 أو كود جلسة = جلسة منتهية،
+     وبعد كده مفيش أي نداء بيتبعت للسيرفر غير الدخول نفسه. */
+  var of = window.fetch;
+  if (typeof of === 'function') {
+    window.fetch = function (u, o) {
+      var url = (typeof u === 'string') ? u : ((u && u.url) || '');
+      var prem = url.indexOf('/rest/v1/rpc/prem_') >= 0;
+      var isLogin = /\/rest\/v1\/rpc\/prem_login/.test(url);
+      if (isLogin) { DEAD = false; VIS = false; dropDummy(); }
+      if (prem && DEAD && !LOGINURL.test(url)) {
+        var er = new Error(MSG); er.code = 'SUB_EXPIRED';
+        return Promise.reject(er);
+      }
+      var pr = of.apply(this, arguments);
+      if (!prem) return pr;
+      return pr.then(function (r) {
+        try {
+          if (r && (r.status === 401 || r.status === 403)) { die('http' + r.status); return r; }
+          if (r && r.ok && isLogin) {
+            return r.clone().json().then(function (d) {
+              if (d && (d.token || (d.me && d.me.id))) setTimeout(resume, 1600);   /* ١٢٢٥ج: رجوع لمكانه بعد ما الشاشة تترسم */
+              return r;
+            }, function () { return r; });
+          }
+          if (r && !r.ok) {
+            return r.clone().json().then(function (d) {
+              var m = String((d && (d.message || d.error || d.msg)) || '');
+              for (var i = 0; i < SESS.length; i++) { if (m.indexOf(SESS[i]) >= 0) { die(m); break; } }
+              return r;
+            }, function () { return r; });
+          }
+        } catch (e) { }
+        return r;
+      });
+    };
+  }
+
+  /* ٢) أزرار «حاول تاني» القديمة (حارس «النت ضعيف» وحارس «البيانات اتأخرت»)
+     مالهاش لازمة وإحنا واقفين على جلسة منتهية — بتعيد رسم رسالة الجلسة. */
+  var o80 = window.__s80R;
+  window.__s80R = function () { if (DEAD) { paint(); return; } if (o80) return o80.apply(this, arguments); };
+  var ort = window.pmRetry;
+  window.pmRetry = function () { if (DEAD) { paint(); return; } if (ort) return ort.apply(this, arguments); };
+  var ocl = window.premClose;
+  window.premClose = function () { try { dropDummy(); } catch (e) { } return ocl ? ocl.apply(this, arguments) : undefined; };
+
+  /* ٣) حارس: أي شاشة سكيليتون أو رسالة فشل تتحل محلّها رسالة الجلسة فورًا */
+  var mo = null;
+  function attach() {
+    if (mo) return;
+    var m = document.getElementById('premModal');
+    if (!m) return;
+    try { mo = new MutationObserver(function () { if (DEAD) paint(); }); mo.observe(m, { childList: true, subtree: true }); } catch (e) { }
+  }
+  setInterval(function () { attach(); if (DEAD) paint(); }, 1000);
+  setInterval(function () { if (DEAD) cleanStrays(); }, 300);
+  try { attach(); } catch (e) { }
+  window.addEventListener('load', function () { try { attach(); } catch (e) { } });
+})();
+
+/* ===== 1225ب — «النت ضعيف» / «البيانات مأخدتش وقتها» والجلسة سليمة =====
+   حارسين قديمين كانوا بيحوّلوا أي تحميل بطيء لرسالة «النت ضعيف» أو «البيانات اتأخرت»،
+   وأولهم كان بيمسح محتوى القسم كله فالرد اللي يوصل بعدها بيروح على عناصر مقطوعة والشاشة تفضل ميتة.
+   هنا: السكيليتون بيتحول لنص محايد «بيتم التحديث…» بعد ٨ ثواني (فالحارسين ما بيتفعّلوش)،
+   وشريط صغير بيختفي لوحده أول ما البيانات توصل، ولو حصل مسح برضه بنرجّع المحتوى مكانه. */
+(function () {
+  if (window.__pmSoft1225) return; window.__pmSoft1225 = 1;
+  var seen = new WeakMap(), LIMIT = 8000, restoring = false, mo = null;
+  function isPh(t) { return t === '...' || t.indexOf('جاري تحميل') === 0 || t.indexOf('بيتم تحميل') === 0 || t.indexOf('بيتم التحديث') === 0; }
+  function softBar(on) {
+    var b = document.getElementById('premBody'), w = document.getElementById('pmSoftWait');
+    if (!on) { if (w && w.parentNode) w.parentNode.removeChild(w); return; }
+    if (!b || w) return;
+    var d = document.createElement('div');
+    d.id = 'pmSoftWait';
+    d.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:10px;background:#13233b;border:1px solid #c9a24a44;color:#cbd5e1;font:800 12px Cairo,sans-serif;text-align:center';
+    d.textContent = 'بيتم تحديث البيانات…';
+    b.insertBefore(d, b.firstChild);
+  }
+  function scan() {
+    if (restoring) return;
+    var b = document.getElementById('premBody');
+    if (!b) { softBar(false); return; }
+    var els = b.querySelectorAll('div,span,p,b,strong,em,small'), now = Date.now(), waiting = false, i, el, t;
+    for (i = 0; i < els.length; i++) {
+      el = els[i];
+      if (el.id === 'pmSoftWait' || el.children.length) continue;
+      t = (el.textContent || '').trim();
+      if (!isPh(t)) { try { seen.delete(el); } catch (e) { } continue; }
+      if (!seen.has(el)) { seen.set(el, now); waiting = true; continue; }
+      if (now - seen.get(el) >= LIMIT && t !== 'بيتم التحديث…') { el.textContent = 'بيتم التحديث…'; }
+      waiting = true;
+    }
+    /* 1225د: الشريط بيظهر كمان طول ما التحديث في الخلفية شغال (الشاشة عارضة الكاش) */
+    softBar(waiting || window.__pmZLBg === 1);
+  }
+  /* لو حارس «النت ضعيف» القديم مسح المحتوى قبل ما نلحق، بنرجّعه فورًا */
+  function restore(rec) {
+    if (restoring) return;
+    var b = rec.target;
+    if (!b || b.id !== 'premBody' || !b.querySelector('.c80')) return;
+    var f = document.createDocumentFragment(), i;
+    for (i = 0; i < rec.removedNodes.length; i++) { if (rec.removedNodes[i].nodeType === 1 || rec.removedNodes[i].nodeType === 3) f.appendChild(rec.removedNodes[i]); }
+    if (!f.childNodes.length) return;
+    restoring = true;
+    try { b.innerHTML = ''; b.appendChild(f); } catch (e) { }
+    restoring = false;
+  }
+  function attach() {
+    var b = document.getElementById('premBody');
+    if (!b) return;
+    if (mo && mo.__t === b) return;
+    try {
+      if (mo) mo.disconnect();
+      mo = new MutationObserver(function (rs) { for (var i = 0; i < rs.length; i++) restore(rs[i]); });
+      mo.__t = b;
+      mo.observe(b, { childList: true });
+    } catch (e) { }
+  }
+  /* 1225د: لما تحديث الخلفية يوصل — الشريط يختفي والقوايم تترسم بالجديد (الخريطة ما تتعادش ترسم عشان الزوم) */
+  window.__pmZLBgDone = function (D) {
+    try {
+      scan();
+      var b = document.getElementById('premBody');
+      if (!b) return;
+      if (document.querySelector('#mapWrap canvas')) return;
+      if (document.getElementById('pmZList') && window.__pmView && typeof window[window.__pmView.f] === 'function') {
+        window[window.__pmView.f].apply(null, window.__pmView.a || []);
+      }
+    } catch (e) { }
+  };
+  setInterval(function () { attach(); scan(); }, 1000);
+  try { attach(); scan(); } catch (e) { }
+})();
+</script>
