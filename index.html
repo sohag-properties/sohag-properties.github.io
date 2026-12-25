@@ -3875,7 +3875,7 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
         var list = keys.slice();
-        if (p[0] === 'clientCategory' && list.indexOf('wholesale') < 0) list.push('wholesale');
+        if (list.indexOf('wholesale') < 0) list.push('wholesale'); /* 1226: سوق الجملة في الفورمين */
         el.innerHTML = list.map(function (k) {
           var lbl = getCategoryLabel(k);
           return '<option value="' + k + '">' + lbl + '</option>';
@@ -5137,7 +5137,7 @@ try {
         let subOpts = `<option value="">كل التصنيفات الفرعية</option>`;
         /* 1226: فلتر البحث من نفس مصدر الأقسام النشطة */
         const _active = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys() : Object.keys(catalog);
-        if (tab !== 'latest' && catalog[tab]) {
+        if (tab !== 'latest' && catalog[tab] && _active.indexOf(tab) > -1) {
           subOpts += Object.keys(catalog[tab]).map(s => `<option value="${s}">${s}</option>`).join('');
         } else {
           _active.forEach(cKey => {
