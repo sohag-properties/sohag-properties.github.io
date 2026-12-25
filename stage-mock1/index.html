@@ -4562,6 +4562,21 @@ try {
         cloudLastError = msg;
         throw new Error(msg);
       }
+      /* 1226d: التحقق بإعادة القراءة — PostgREST بيرجع 2xx وبيكتب صفر صفوف لو RLS منع الصف.
+         مفيش «تم» غير لما الصف يتقرا تاني و updated_at يبقى >= وقت الكتابة. */
+      try {
+        const vres = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok) + '?select=key,updated_at&key=eq.' + encodeURIComponent(key), { headers: cloudHeaders({}, tok), cache: 'no-store' });
+        if (vres.ok) {
+          const vrows = await vres.json();
+          const vrow = vrows && vrows[0];
+          if (!vrow || String(vrow.updated_at || '') < ts) {
+            cloudLastError = 'السيرفر ما استلمش التغيير';
+            throw new Error(cloudLastError);
+          }
+        }
+      } catch (ve) {
+        if (String((ve && ve.message) || ve) === 'السيرفر ما استلمش التغيير') throw ve;
+      }
       syncMetaStamp(key, Date.parse(ts));
       if (key === 'abuelhamd_properties') { try { propsSnapSet(JSON.parse(raw)); } catch (e) { } }
       if (cloudOverride[key] === raw) delete cloudOverride[key];
