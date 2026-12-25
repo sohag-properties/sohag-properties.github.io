@@ -3869,16 +3869,18 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
     })();
     try { document.addEventListener('DOMContentLoaded', function () { try { fillCategorySelects(); } catch (e) {} }); } catch (e) {}
     function fillCategorySelects() {
-      var cat = getCatalog();
-      var keys = Object.keys(cat);
+      /* 1226: قايمة واحدة للأقسام — المصدر __activeSectionKeys (مش محذوفة ومش مخفية) */
+      var keys = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys().slice() : Object.keys(getCatalog());
       [['propCategory'], ['clientCategory']].forEach(function (p) {
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
-        el.innerHTML = keys.map(function (k) {
+        var list = keys.slice();
+        if (p[0] === 'clientCategory' && list.indexOf('wholesale') < 0) list.push('wholesale');
+        el.innerHTML = list.map(function (k) {
           var lbl = getCategoryLabel(k);
           return '<option value="' + k + '">' + lbl + '</option>';
         }).join('');
-        if (cur && keys.indexOf(cur) > -1) el.value = cur;
+        if (cur && list.indexOf(cur) > -1) el.value = cur;
       });
     }
     let editingPendingId = null;
@@ -5133,11 +5135,13 @@ try {
       const catalog = getCatalog();
       if (filterSub) {
         let subOpts = `<option value="">كل التصنيفات الفرعية</option>`;
+        /* 1226: فلتر البحث من نفس مصدر الأقسام النشطة */
+        const _active = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys() : Object.keys(catalog);
         if (tab !== 'latest' && catalog[tab]) {
           subOpts += Object.keys(catalog[tab]).map(s => `<option value="${s}">${s}</option>`).join('');
         } else {
-          Object.keys(catalog).forEach(cKey => {
-            Object.keys(catalog[cKey]).forEach(s => {
+          _active.forEach(cKey => {
+            Object.keys(catalog[cKey] || {}).forEach(s => {
               subOpts += `<option value="${s}">${s}</option>`;
             });
           });
@@ -8233,6 +8237,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   function listingsIn(cat, sub){ return (typeof properties!=='undefined'?properties:[]).filter(function(p){return stageCat(p)===cat && (sub==null || p.subcategory===sub);}).length; }
   function isDeleted(k){ return !!(CR().deleted||{})[k]; }
+  /* 1226: المصدر الواحد للأقسام النشطة = مش محذوفة ومش مخفية */
+  function activeKeys(){ return allKeys().filter(function(k){ return !isDeleted(k) && !H()[k]; }); }
+  window.__activeSectionKeys = activeKeys;
 
   // ---- catalog / labels wrappers
   var _gc = getCatalog;
@@ -8291,19 +8298,13 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var dr=drawers[k]; if(!dr && m.custom && drRef){ dr=mkDrawer(m); drRef.parentNode.insertBefore(dr, drRef.nextSibling); drawers[k]=dr; }
       if(m.custom){ var ic=tb&&tb.querySelector('i'); if(tb) tb.innerHTML=(ic?ic.outerHTML+' ':'')+esc(m.label); var ic2=dr&&dr.querySelector('i'); if(dr) dr.innerHTML=(ic2?ic2.outerHTML+' ':'')+esc(m.label); }
       var _prot = (window.__dsHiddenTabs || []);
-      if(tb){ tb.style.display = (del || _prot.indexOf('tab-'+k) > -1) ? 'none' : ''; }
-      if(dr){ dr.style.display = del ? 'none' : ''; }
+      if(tb){ tb.style.display = (del || !!H()[k] || _prot.indexOf('tab-'+k) > -1) ? 'none' : ''; }
+      if(dr){ dr.style.display = (del || !!H()[k]) ? 'none' : ''; }
       if(BUILTIN_SEL.indexOf(k)>-1 || m.custom){ if(tb){ tabRef.parentNode.insertBefore(tb, tabRef.nextSibling); tabRef=tb; } if(dr){ drRef.parentNode.insertBefore(dr, drRef.nextSibling); drRef=dr; } }
     });
     // category selects
-    ['propCategory','clientCategory'].forEach(function(id){
-      var s=document.getElementById(id); if(!s) return; var cur=s.value;
-      var act=keys.filter(function(k){ return !isDeleted(k) && (BUILTIN_SEL.indexOf(k)>-1 || meta(k).custom); });
-      if(cur && act.indexOf(cur)<0) act.push(cur);
-      if(id==='clientCategory' && act.indexOf('wholesale')<0) act.push('wholesale');
-      var html=act.map(function(k){ var lab=getCategoryLabel(k); return '<option value="'+esc(k)+'">'+esc(lab)+'</option>'; }).join('');
-      if(s.__sec2html!==html){ s.innerHTML=html; s.__sec2html=html; if(cur) s.value=cur; }
-    });
+    /* 1226: مفيش بانٍ تاني — نفس دالة الفورم بتبني القايمتين */
+    try{ fillCategorySelects(); }catch(_e1226){}
   }
   var _av = applySectionVisibilityUI;
   applySectionVisibilityUI = function(){ try{applySections();}catch(e){console.warn('sec2',e);} return _av.apply(this,arguments); };
