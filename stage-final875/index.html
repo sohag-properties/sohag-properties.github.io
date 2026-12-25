@@ -94,18 +94,16 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
     if (!el) return false;
     var r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > window.innerHeight) return false;
-    var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-    var pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [cx, cy],
-               [r.left + 2, cy], [r.right - 2, cy], [cx, r.top + 2], [cx, r.bottom - 2]];
-    for (var i = 0; i < pts.length; i++) {
-      var x = pts[i][0], y = pts[i][1];
-      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
-      var stack = document.elementsFromPoint(x, y) || [];
-      for (var j = 0; j < stack.length; j++) {
-        var e = stack[j];
-        if (!e || e === el || el.contains(e) || e.contains(el)) continue;
-        if (e.closest && e.closest(SEL)) return true;
-      }
+    var cands = document.querySelectorAll(SEL);
+    for (var i = 0; i < cands.length; i++) {
+      var e = cands[i];
+      if (e === el || el.contains(e) || e.contains(el)) continue;
+      if (e.id === 'sc-fab' || e.id === 'v3fabs') continue;
+      var b = e.getBoundingClientRect();
+      if (b.width < 8 || b.height < 8 || b.bottom < 0 || b.top > window.innerHeight) continue;
+      var ox = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+      var oy = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+      if (ox > 0 && oy > 0) return true;
     }
     return false;
   }
