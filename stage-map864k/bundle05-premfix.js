@@ -962,6 +962,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         if (!G || !G.zo || !G.zo.length) return;
         if (document.querySelector('#mapWrap canvas')) return;
         var _z = G.zo.filter(function (z) { return z && z.P && z.P.length > 2; });
+        try { var _zn = {}; _z.forEach(function (z) { _zn[z.n] = 1; }); (window.__pmLiveZones || []).forEach(function (nm) { if (!_zn[nm]) _z.push({ n: nm }); }); } catch (eHZ2) { }
         if (!_z.length) return;
         _fpDone = true;
         mapInit({ t: [{ n: 'المناطق', s: [{ n: 'عام', l: _z.map(function (z) { return { n: z.n, p: (window.__pmZR[z.n] || []) }; }) }] }], zo: G.zo, boundary: G.boundary || [], hid: G.hid || {}, cmp: G.cmp || [], xf: G.xf || null }, flt);
