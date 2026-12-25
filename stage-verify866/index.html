@@ -4540,6 +4540,22 @@ try {
         return ch;
       } catch (e) { return null; }
     }
+    /* 1226e: مقارنة قيمة محفوظة — الحقول اللي بعتها بس، الترتيب مش مهم، الأرقام/النصوص بتتطابق */
+    function __sameSaved(a, b) {
+      if (a === b) return true;
+      if (a == null || b == null) return a == null && b == null;
+      if (typeof a !== typeof b) {
+        if ((typeof a === 'number' && typeof b === 'string') || (typeof a === 'string' && typeof b === 'number')) return String(a) === String(b);
+        return false;
+      }
+      if (typeof a !== 'object') return a === b;
+      var aArr = Array.isArray(a), bArr = Array.isArray(b);
+      if (aArr !== bArr) return false;
+      if (aArr) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) { if (!__sameSaved(a[i], b[i])) return false; } return true; }
+      var keys = Object.keys(a);
+      for (var k = 0; k < keys.length; k++) { var key = keys[k]; if (!(key in b)) return false; if (!__sameSaved(a[key], b[key])) return false; }
+      return true;
+    }
     async function cloudFlushKey(key) {
       const raw = (key in cloudOverride) ? cloudOverride[key] : localStorage.getItem(key);
       if (raw === null) { cloudDirtyDel(key); return true; }
@@ -4562,17 +4578,24 @@ try {
         cloudLastError = msg;
         throw new Error(msg);
       }
-      /* 1226d: التحقق بإعادة القراءة — PostgREST بيرجع 2xx وبيكتب صفر صفوف لو RLS منع الصف.
-         مفيش «تم» غير لما الصف يتقرا تاني و updated_at يبقى >= وقت الكتابة. */
+      /* 1226e: التحقق بإعادة القراءة بالقيمة نفسها (مش updated_at — العمود مش بيتحدث على UPDATE).
+         بنقارن الحقول اللي إحنا بعتهاها بس، عشان السيرفر ممكن يزوّد حقول من عنده. */
       try {
-        const vres = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok) + '?select=key,updated_at&key=eq.' + encodeURIComponent(key), { headers: cloudHeaders({}, tok), cache: 'no-store' });
+        const vres = await fetch(SUPABASE_URL + '/rest/v1/' + cloudReadTable(tok) + '?select=key,value&key=eq.' + encodeURIComponent(key), { headers: cloudHeaders({}, tok), cache: 'no-store' });
         if (vres.ok) {
           const vrows = await vres.json();
           const vrow = vrows && vrows[0];
-          if (!vrow || String(vrow.updated_at || '') < ts) {
-            cloudLastError = 'السيرفر ما استلمش التغيير';
-            throw new Error(cloudLastError);
+          let sent = null;
+          try { sent = JSON.parse(bodyRaw); } catch (_) { sent = bodyRaw; }
+          const got = vrow ? vrow.value : null;
+          let same;
+          if (Array.isArray(sent) && Array.isArray(got) && sent.length < got.length) {
+            /* دلتا (properties): كل عنصر بعتناه لازم يكون موجود في المخزّن */
+            same = sent.every(function (it) { return got.some(function (g) { return __sameSaved(it, g); }); });
+          } else {
+            same = __sameSaved(sent, got);
           }
+          if (!same) { cloudLastError = 'السيرفر ما استلمش التغيير'; throw new Error(cloudLastError); }
         }
       } catch (ve) {
         if (String((ve && ve.message) || ve) === 'السيرفر ما استلمش التغيير') throw ve;
