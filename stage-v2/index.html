@@ -13133,6 +13133,8 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
       wrap.innerHTML = html;
       sel.parentNode.insertBefore(wrap, sel);
       sel.style.setProperty('display', 'none', 'important');
+      var trig = sel.parentNode.querySelector('.pk874-trig');
+      if (trig) trig.style.setProperty('display', 'none', 'important');
       var paint = function () { for (var k = 0; k < wrap.children.length; k++) { wrap.children[k].classList.toggle('on', wrap.children[k].getAttribute('data-v') === sel.value); } };
       wrap.addEventListener('click', function (e) {
         var b = e.target.closest('[data-v]'); if (!b) return;
