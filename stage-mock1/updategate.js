@@ -1,7 +1,8 @@
 /* Update gate: if the server's build.json differs from this page's build, block the app with an "update required" screen. */
 (function () {
   'use strict';
-  var BUILD = '1096', shown = false;
+  /* 1226c: الرقم من الصفحة نفسها مش مدفون */
+  var BUILD = String((window.SOHAG_BUILD != null ? window.SOHAG_BUILD : '')), shown = false;
   function show() {
     if (shown) return; shown = true;
     /* 800: على الستيدج مفيش أي navigation من هنا — stage-sync.js هو المصدر الوحيد للريلود.

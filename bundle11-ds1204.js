@@ -1971,6 +1971,26 @@
   window.v3AccountsSheet = accountsSheet;
 
   /* ===== قايمة الأقسام ===== */
+  /* 1226c: قايمة الأقسام في الواجهة من نفس المصدر (__activeSectionKeys) — مفيش ليستة مكتوبة بالكود */
+  function v3MenuItems() {
+    var meta = {};
+    SEC.forEach(function (s) { if (s.cat) meta[s.cat] = s; if (s.tab) meta[s.tab] = s; });
+    var items = [SEC[0]];
+    var keys = (typeof window.__activeSectionKeys === 'function')
+      ? window.__activeSectionKeys().slice()
+      : SEC.filter(function (s) { return s.cat || s.tab; }).map(function (s) { return s.cat || s.tab; });
+    keys.forEach(function (k) {
+      if (k === 'wholesale') return;
+      var m = meta[k];
+      if (m) { items.push(m); return; }
+      var lbl = k;
+      try { if (typeof getCategoryLabel === 'function') lbl = getCategoryLabel(k); } catch (e) {}
+      items.push({ id: k, label: lbl, cat: k, svg: '<path d="M4 6h16M4 12h16M4 18h16"/>' });
+    });
+    if (keys.indexOf('wholesale') > -1 || true) { items.push(meta['wholesale'] || { id: 'wholesale', label: 'سوق الجملة', cat: 'wholesale', svg: '<path d="M3 21h18M5 18h14M12 3l7 5H5l7-5z"/>' }); }
+    return items;
+  }
+
   function buildSections() {
     var hdr = document.querySelector('header.bg-navy-900');
     if (!hdr || document.getElementById('v3sec')) return;
@@ -1986,7 +2006,7 @@
     hdr.parentNode.insertBefore(w, hdr.nextSibling);
     document.getElementById('v3secMenu').innerHTML =
       '<div class="v3-search-row"><input type="text" id="v3Search" autocomplete="off" spellcheck="false" placeholder="ابحث بالمجاورة، الكمبوند، المول، المساحة أو الكود..."></div>' +
-      SEC.map(function (s, i) {
+      v3MenuItems().map(function (s, i) {
       return '<button type="button" class="sec-dd-item' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
         '<span class="glass-ic" style="width:30px;height:30px;border-radius:9px">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + s.svg + '</svg></span>' +
@@ -2007,7 +2027,7 @@
     document.getElementById('v3secMenu').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.sec-dd-item') : null;
       if (!b) return;
-      var s = SEC[+b.dataset.i];
+      var s = v3MenuItems()[+b.dataset.i];
       document.getElementById('v3secLbl').textContent = 'الأقسام — ' + s.label;
       document.getElementById('v3secIc').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + s.svg + '</svg>';
       [].slice.call(document.querySelectorAll('#v3secMenu .sec-dd-item')).forEach(function (el) {
