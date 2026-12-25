@@ -81,10 +81,10 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 /* 875: الزراير العائمة ٤٠px ملزوقة في الحرف (٨px) */
 #v3fabs{width:40px !important;right:8px !important;}
 #v3fabs>button,#v3fabs>a,#v3fabs>div{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;font-size:15px !important;}
-#sc-fab{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;left:8px !important;bottom:76px !important;font-size:16px !important;}
+#sc-fab,html[data-v3] #sc-fab{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;left:8px !important;bottom:76px !important;font-size:16px !important;}
 /* 875: آخر محتوى في أي صفحة مايقعدش تحت الزراير العائمة */
-body{padding-bottom:190px !important;}
-main,#latestGrid,#propertiesGrid{padding-bottom:190px !important;}
+body,html[data-v3] body{padding-bottom:190px !important;}
+main,#latestGrid,#propertiesGrid,html[data-v3] main,html[data-v3] #latestGrid,html[data-v3] #propertiesGrid{padding-bottom:190px !important;}
 #v3fabs.bar875-lift{transform:translateY(-64px) !important;transition:transform .18s ease !important;}
 #sc-fab.bar875-lift{transform:translateY(-56px) !important;transition:transform .18s ease !important;}
 #sc-fab.bar875-lift2{transform:translateY(-120px) !important;transition:transform .18s ease !important;}
