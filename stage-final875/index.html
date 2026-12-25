@@ -66,6 +66,11 @@
   try { new MutationObserver(hideLoc).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
 </script>
+<style id="gap875">
+/* 875: سلوت إشعارات فاضي كان بيسيب ٧٢px فراغ أسود بين الهيرو وأول قسم */
+#shPushAskSlot:empty{display:none !important;height:0 !important;margin:0 !important;padding:0 !important;}
+#shPushAskSlot:not(:empty){margin-bottom:8px !important;}
+</style>
 <style id="bar875">
 /* 875: الشريط السفلي — صفر تداخل بين الدايرة والنص + هامش 8px من آخر الشاشة */
 #dsBottomNav,html[data-v3] #dsBottomNav{height:auto!important;min-height:64px!important;padding-top:6px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;align-items:stretch!important;box-sizing:border-box!important;}
