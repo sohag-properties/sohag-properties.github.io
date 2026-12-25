@@ -8317,7 +8317,9 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 /* sections-v2: custom sections + sub-sections (stored inside abuelhamd_hidden_sections.__custom) */
 (function(){
   if (window.__sec2) return; window.__sec2 = true;
-  setTimeout(function(){ try{ purgeDeletedSections(); }catch(e){} }, 2500);
+  /* 875: التنظيف بيتكرر بعد السحب (السحب بياخد وقت) — أي رجوع للمحذوف بيتمسح تاني */
+  [1200, 2500, 4200, 7000, 11000, 16000].forEach(function (ms) { setTimeout(function(){ try{ purgeDeletedSections(); }catch(e){} }, ms); });
+  window.addEventListener('online', function(){ try{ purgeDeletedSections(); }catch(e){} });
   var BUILTIN_SEL = ['lands','apartments','compounds','houses','commercial','malls','factories'];
   var EXPANDED = {};
   function H(){ if (typeof hiddenSections !== 'object' || !hiddenSections) hiddenSections = {}; return hiddenSections; }
@@ -8333,7 +8335,20 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       if (c.cat && c.cat[k]) { delete c.cat[k]; changed = true; }
       if (Array.isArray(c.order) && c.order.indexOf(k) >= 0) { c.order = c.order.filter(function (x) { return x !== k; }); changed = true; }
     });
-    if (changed) { try { safeSaveStorage('abuelhamd_hidden_sections', H()); } catch (e) {} }
+    if (changed) {
+      try { safeSaveStorage('abuelhamd_hidden_sections', H()); } catch (e) {}
+      /* 875: الحذف يترفع للسحابة مرة واحدة — safeSaveStorage لوحدها بتخلي أول cloudPullAll يرجّع المحذوف */
+      try {
+        if (typeof cloudPush === 'function') {
+          Promise.resolve().then(function () { return cloudPush('abuelhamd_hidden_sections'); })
+            .then(function (r) {
+              var bytes = 0; try { bytes = new TextEncoder().encode(JSON.stringify(H())).length; } catch (e) {}
+              window.__purge875 = { pushed: !(r && r.ok === false), at: Date.now(), bytes: bytes, keys: Object.keys(CR().deleted || {}) };
+            })
+            .catch(function (e) { window.__purge875 = { pushed: false, err: String((e && e.message) || e), at: Date.now() }; });
+        } else { window.__purge875 = { pushed: false, err: 'cloudPush غير متاح', at: Date.now() }; }
+      } catch (e) {}
+    }
     return changed;
   }
   window.__purgeDeletedSections = purgeDeletedSections;
