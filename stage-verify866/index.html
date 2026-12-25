@@ -12019,7 +12019,12 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   window.addEventListener('popstate', function () {
     if (!gateVisible()) return;
     try { history.pushState({ __trap: 1, __navGuard: 1 }, '', location.href); } catch (e) {}
-    try { if (typeof window.showExitConfirmModal === 'function') window.showExitConfirmModal(); } catch (e) {}
+    /* 872ب: نرجّع البوابة زي ما كانت قبل أي حاجة — «لا» معناها يفضل على البوابة */
+    try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(1); } catch (e) {}
+    setTimeout(function () {
+      try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(1); } catch (e) {}
+      try { if (typeof window.showExitConfirmModal === 'function') window.showExitConfirmModal(); } catch (e) {}
+    }, 120);
   });
 })();
 </script>
