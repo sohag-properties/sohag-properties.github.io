@@ -3874,17 +3874,7 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
     try { document.addEventListener('DOMContentLoaded', function () { try { fillCategorySelects(); } catch (e) {} }); } catch (e) {}
     function fillCategorySelects() {
       /* 1226: قايمة واحدة للأقسام — المصدر __activeSectionKeys (مش محذوفة ومش مخفية) */
-      /* 874ب: خريطة المدينة وأخبار الجهاز أقسام عرض — مش مكان لإعلان، ومش في قايمة قسم الإعلان.
-         والترتيب المعتمد من المالك لثمانية أقسام بس. */
-      var NON_AD = { citymap: 1, news: 1 };
-      var AD_ORDER = ['lands', 'apartments', 'compounds', 'houses', 'commercial', 'malls', 'factories', 'wholesale'];
       var keys = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys().slice() : Object.keys(getCatalog());
-      keys = keys.filter(function (k) { return !NON_AD[k]; });
-      keys.sort(function (a, b) {
-        var ia = AD_ORDER.indexOf(a), ib = AD_ORDER.indexOf(b);
-        if (ia < 0) ia = 90; if (ib < 0) ib = 90;
-        return ia - ib;
-      });
       [['propCategory'], ['clientCategory']].forEach(function (p) {
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
