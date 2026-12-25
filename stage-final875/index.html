@@ -12536,7 +12536,21 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
       document.body.appendChild(gb); gb.classList.remove('gb-in');
     }
   }
-  setInterval(place, 500);
+  function guardCover() {
+    var gb = document.getElementById('gateBackBtn');
+    if (!gb) return;
+    gb.style.display = '';
+    var r = gb.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    var el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+    if (el && (el === gb || gb.contains(el))) return;
+    var soon = document.getElementById('v3Soon');
+    if (soon) { var cs = getComputedStyle(soon); if (cs.display !== 'none' && cs.visibility !== 'hidden' && soon.getBoundingClientRect().height > 100) { gb.style.display = 'none'; return; } }
+    var z = 0, p = el;
+    try { while (p && p !== document.body) { var cz = parseInt(getComputedStyle(p).zIndex, 10); if (!isNaN(cz) && cz > z) z = cz; p = p.parentElement; } } catch (e) {}
+    if (z > 9000) gb.style.display = 'none';
+  }
+  setInterval(function () { place(); guardCover(); }, 500);
   function syncPos() {
     var open = false;
     ['imageGalleryModal', 'propertyModal', 'clientSubmitModal'].forEach(function (id) {
