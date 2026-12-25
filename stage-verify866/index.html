@@ -4641,16 +4641,24 @@ try {
           failed.push({ key: '(flush)', reason: String((e && e.message) || e).slice(0, 80) });
         } finally {
           cloudFlushing = false;
-          cloudFlushPromise = null;
           try { updateCloudSyncBanner(); } catch (_) {}
         }
+        /* 1226f: أي مفتاح لسه في dirty بعد الدورة = ما اتبعتش فعلًا → فشل صريح (ممنوع ok كاذب) */
+        try {
+          const _left = cloudDirtyGet().filter(function (k) { return keys.indexOf(k) > -1; });
+          _left.forEach(function (k) { if (!failed.some(function (f) { return f.key === k; })) failed.push({ key: k, reason: 'ما اتبعتش للسيرفر' }); });
+        } catch (_eLeft) {}
         const ok = failed.length === 0 && skipped.length === 0;
         let msg = '';
         if (failed.length) msg = 'فشل رفع: ' + failed.map(function (f) { return f.key + ' (' + f.reason + ')'; }).join(' · ');
         else if (skipped.length) msg = (skipped[0].reason || 'ما اترفعش') + (skipped.length > 1 ? ' (' + skipped.length + ' مفاتيح)' : '');
         return { ok: ok, failed: failed, skipped: skipped, msg: msg };
       })();
-      return cloudFlushPromise;
+      /* 1226f: التنضيف بعد ما الـpromise تتسجّل — كان بينضّف قبل التسجيل فيفضل معلّق للأبد
+         وكل flush بعدها بيرجّع نفس الـpromise المحلولة بـok:true من غير أي كتابة. */
+      var _p = cloudFlushPromise;
+      _p.then(function () { if (cloudFlushPromise === _p) cloudFlushPromise = null; }, function () { if (cloudFlushPromise === _p) cloudFlushPromise = null; });
+      return _p;
     }
 
     function cloudPush(key, data) {
