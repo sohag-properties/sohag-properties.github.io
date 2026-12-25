@@ -2041,7 +2041,7 @@ function userListHTML(u,adm){
       +'<button class="alt sm" style="min-height:44px" onclick="usrClear()">امسح البحث</button></div>'
     : '<div class="muted" style="margin-top:10px">مفيش حسابات</div>');
   return '<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
-    +list.filter(function(x){ return !/^aman\s*\d+$/i.test(String(x.name||'').trim()); }).map(function(x){
+    +list.map(function(x){
        const acts=(x.role==='admin')?'':('<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
         +(adm&&x.status!=='approved'?'<button style="'+priBtn+'" onclick="setStatus('+x.id+',\'approved\')">موافقة</button>':'')
         +(adm&&x.status==='approved'?'<button style="'+secBtn+'" onclick="setStatus('+x.id+',\'blocked\')">إيقاف</button>':'')
