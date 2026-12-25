@@ -3874,7 +3874,11 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
     try { document.addEventListener('DOMContentLoaded', function () { try { fillCategorySelects(); } catch (e) {} }); } catch (e) {}
     function fillCategorySelects() {
       /* 1226: قايمة واحدة للأقسام — المصدر __activeSectionKeys (مش محذوفة ومش مخفية) */
+      /* 873: خريطة المدينة وأخبار الجهاز أقسام عرض ومحتوى — مش مكان لإعلان.
+         بتفضل في التنقل والأقسام العادية، وبس مش بتظهر في منتقي «قسم الإعلان». */
+      var NON_AD = { citymap: 1, news: 1 };
       var keys = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys().slice() : Object.keys(getCatalog());
+      keys = keys.filter(function (k) { return !NON_AD[k]; });
       [['propCategory'], ['clientCategory']].forEach(function (p) {
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
