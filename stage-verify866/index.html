@@ -8501,48 +8501,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script>
-/* watermark-v1: stamps every listing photo on display. Originals in storage/data are never changed. */
-(function(){
-  if (window.__wm) return; window.__wm = true;
-  var L1='بوابة سوهاج العقارية', L2='إدارة أ. محمد علي أبو الحمد', L3='01112303616';
-  var cache={}, busy={};
-  function enabled(){ try{ return !(hiddenSections && hiddenSections.__wm === false); }catch(_){ return true; } }
-  function isPhoto(u){ return typeof u==='string' && /\/storage\/v1\/object\/public\//.test(u) && !/\/(icons?|assets|brand)\//.test(u); }
-  function stamp(src){
-    return new Promise(function(res){
-      if(cache[src]) return res(cache[src]);
-      fetch(src,{mode:'cors',cache:'force-cache'}).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.blob(); })
-        .then(function(b){ return createImageBitmap(b); })
-        .then(function(im){ try{
-        var w=im.width, h=im.height; if(!w||!h) return res(null);
-        var max=1000, k=Math.min(1,max/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
-        var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d'); x.drawImage(im,0,0,w,h);
-        var fs=Math.max(10,Math.round(Math.min(w,h)/34));
-        // bottom band
-        var bh=Math.round(fs*3.2), by=Math.round(h*0.87-bh/2); x.fillStyle='rgba(8,18,40,.5)'; x.fillRect(0,by,w,bh);
-        x.textAlign='center'; x.textBaseline='middle'; x.direction='rtl'; x.shadowColor='rgba(0,0,0,.8)'; x.shadowBlur=4;
-        x.fillStyle='#f5c542'; x.font='900 '+fs+'px Tajawal,Cairo,Arial,sans-serif'; x.fillText(L1,w/2,by+fs*.8);
-        x.fillStyle='#ffffff'; x.font='800 '+Math.round(fs*.8)+'px Tajawal,Cairo,Arial,sans-serif'; x.fillText(L2,w/2,by+fs*1.85);
-        x.fillStyle='#ffffff'; x.direction='ltr'; x.font='900 '+Math.round(fs*.85)+'px Arial,sans-serif'; x.fillText(L3,w/2,by+fs*2.95);
-        c.toBlob(function(bb){ var u=bb?URL.createObjectURL(bb):null; cache[src]=u; res(u); },'image/jpeg',.72);
-      }catch(e){ window.__wmerr=String(e); res(null); } })
-        .catch(function(e){ window.__wmerr='load '+String(e); res(null); });
-    });
-  }
-  function handle(img){
-    if(!enabled()) return; var s=img.getAttribute('src'); if(!isPhoto(s) || img.dataset.wmDone===s) return;
-    img.dataset.wmOrig=s; if(img.__wmBusy===s) return; img.__wmBusy=s;
-    setTimeout(function(){ stamp(s).then(function(u){ img.__wmBusy=null; if(u && img.getAttribute('src')===s){ img.dataset.wmDone=u; img.setAttribute('src',u); } }); },350);
-  }
-  function scan(root){ (root.querySelectorAll?root.querySelectorAll('img'):[]).forEach(handle); if(root.tagName==='IMG') handle(root); }
-  var mo=new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='attributes'){ var t=m.target; if(t.tagName==='IMG'){ var s=t.getAttribute('src'); if(t.dataset.wmDone===s) return; handle(t);} } else m.addedNodes.forEach(function(n){ if(n.nodeType===1) scan(n); }); }); });
-  mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
-  scan(document);
-  window.__wm = { off:function(){ try{ hiddenSections.__wm=false; }catch(_){} }, on:function(){ try{ delete hiddenSections.__wm; }catch(_){} } };
-})();
-
-</script>
+<!-- 871: بلوك watermark-v1 اتشال — الختم بقى وقت الرفع بس، مفيش أي شغل على الصور وقت العرض -->
 <script>
 /* home-v1: collapsible swipeable category blocks on the public home screen */
 (function(){
