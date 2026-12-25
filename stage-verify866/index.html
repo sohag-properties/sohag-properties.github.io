@@ -8238,11 +8238,26 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 /* sections-v2: custom sections + sub-sections (stored inside abuelhamd_hidden_sections.__custom) */
 (function(){
   if (window.__sec2) return; window.__sec2 = true;
+  setTimeout(function(){ try{ purgeDeletedSections(); }catch(e){} }, 2500);
   var BUILTIN_SEL = ['lands','apartments','compounds','houses','commercial','malls','factories'];
   var EXPANDED = {};
   function H(){ if (typeof hiddenSections !== 'object' || !hiddenSections) hiddenSections = {}; return hiddenSections; }
   function C(){ var h=H(); if(!h.__custom) h.__custom={v:1,order:[],sections:{},cat:{},deleted:{}}; var c=h.__custom; c.order=c.order||[]; c.sections=c.sections||{}; c.cat=c.cat||{}; c.deleted=c.deleted||{}; return c; }
   function CR(){ var c=(H().__custom)||{}; return c; }
+  /* 871: أي مفتاح متعلّم deleted=true يتشال نهائيًا من sections/cat/order — الحذف يبقى في البلوب نفسه،
+     مش flag بس، عشان أي قارئ قديم مايعرضهوش تاني. */
+  function purgeDeletedSections() {
+    var c = C(); var changed = false;
+    Object.keys(c.deleted || {}).forEach(function (k) {
+      if (c.deleted[k] !== true) return;
+      if (c.sections && c.sections[k]) { delete c.sections[k]; changed = true; }
+      if (c.cat && c.cat[k]) { delete c.cat[k]; changed = true; }
+      if (Array.isArray(c.order) && c.order.indexOf(k) >= 0) { c.order = c.order.filter(function (x) { return x !== k; }); changed = true; }
+    });
+    if (changed) { try { safeSaveStorage('abuelhamd_hidden_sections', H()); } catch (e) {} }
+    return changed;
+  }
+  window.__purgeDeletedSections = purgeDeletedSections;
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   function jq(s){ return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
   function allKeys(){
@@ -8353,6 +8368,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 
   // ---- admin manager UI
   function commit(msg, logText){
+    try { purgeDeletedSections(); } catch (e) {}
     safeSaveStorage('abuelhamd_hidden_sections', H());
     try{ logAdminAction(logText||msg, ''); }catch(_){}
     applySections(); try{applySectionVisibilityUI();}catch(_){} try{handleSearchFilter();}catch(_){}
@@ -12015,6 +12031,32 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 .sk-card-list{gap:8px;}
 </style>
 <script src="updfix.js?v=866"></script>
+<script>
+/* 871: البوابة بتفتح على scrollX = 0 — الكروت تبان كاملة على ٣٩٠ */
+(function () {
+  'use strict';
+  if (window.__gateScroll871) return; window.__gateScroll871 = 1;
+  var tries = 0;
+  var t = setInterval(function () {
+    var f = window.__stageGateShow;
+    if (typeof f === 'function' && !f.__scroll871) {
+      var w = function () {
+        var r;
+        try { r = f.apply(this, arguments); } catch (e) {}
+        try { window.scrollTo(0, window.scrollY); } catch (e) {}
+        try { if (document.documentElement) document.documentElement.scrollLeft = 0; } catch (e) {}
+        try { if (document.body) document.body.scrollLeft = 0; } catch (e) {}
+        var g = document.getElementById('stageGate');
+        if (g) { try { g.scrollLeft = 0; g.scrollTop = 0; } catch (e) {} }
+        return r;
+      };
+      w.__scroll871 = 1; window.__stageGateShow = w; clearInterval(t);
+    }
+    if (++tries > 80) clearInterval(t);
+  }, 60);
+})();
+</script>
+
 
 
 </body></html>
