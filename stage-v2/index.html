@@ -13119,6 +13119,36 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
       if (ar) ar.style.setProperty('flex', '0 0 auto', 'important');
     }
   } catch (e) {}
+
+  try {
+    var sel = document.getElementById('propCategory');
+    if (sel && !document.getElementById('v2CatTiles')) {
+      var icons = { lands: 'fa-map', apartments: 'fa-building', compounds: 'fa-city', houses: 'fa-house', commercial: 'fa-store', malls: 'fa-bag-shopping', factories: 'fa-industry', wholesale: 'fa-warehouse' };
+      var wrap = document.createElement('div'); wrap.id = 'v2CatTiles';
+      var html = '';
+      for (var i = 0; i < sel.options.length; i++) {
+        var o = sel.options[i];
+        html += '<button type="button" class="v2cat" data-v="' + o.value + '"><span>' + o.text + '</span><i class="fa-solid ' + (icons[o.value] || 'fa-house') + '"></i></button>';
+      }
+      wrap.innerHTML = html;
+      sel.parentNode.insertBefore(wrap, sel);
+      sel.style.setProperty('display', 'none', 'important');
+      var paint = function () { for (var k = 0; k < wrap.children.length; k++) { wrap.children[k].classList.toggle('on', wrap.children[k].getAttribute('data-v') === sel.value); } };
+      wrap.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-v]'); if (!b) return;
+        sel.value = b.getAttribute('data-v');
+        try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {}
+        paint();
+      });
+      sel.addEventListener('change', paint);
+      paint();
+      var h3 = document.querySelector('#propertyModal h3');
+      if (h3 && !document.getElementById('v2Step')) {
+        var st = document.createElement('span'); st.id = 'v2Step'; st.textContent = 'الخطوة ١ من ٣';
+        h3.parentNode.insertBefore(st, h3);
+      }
+    }
+  } catch (e) {}
 </script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
@@ -13176,6 +13206,23 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-text{min-width:0!i
 html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;}
 
 .v2-card .tag{top:8px!important;right:8px!important;left:auto!important;background:rgba(0,0,0,.7)!important;border:1px solid rgba(201,162,74,.35)!important;border-radius:999px!important;padding:5px 10px!important;font-size:11px!important;line-height:1!important;max-width:calc(100% - 16px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+
+/* ===== v2: سكين فورم الإضافة ===== */
+#propertyModal > div{background:#0f1c30 !important;border:1px solid rgba(201,162,74,.3) !important;}
+#propertyModal h3{color:#f5d98a !important;}
+#propertyModal label,#propertyModal .text-slate-600,#propertyModal .text-slate-500,#propertyModal .text-slate-700{color:#9fb0c7 !important;}
+#propertyModal input:not([type=file]),#propertyModal select,#propertyModal textarea{background:#16243a !important;border:1px solid rgba(201,162,74,.28) !important;color:#e8eef7 !important;border-radius:14px !important;}
+#propertyModal input::placeholder,#propertyModal textarea::placeholder{color:#7d8ea6 !important;}
+#propertyModal .bg-slate-50,#propertyModal .bg-white{background:#16243a !important;}
+#propertyModal .border-slate-100,#propertyModal .border-slate-200{border-color:rgba(201,162,74,.22) !important;}
+#propertyModal button[type=submit]{background:linear-gradient(180deg,#f5d98a,#d9b45c) !important;color:#0b1626 !important;font-weight:900 !important;border-radius:16px !important;height:52px !important;width:100% !important;}
+#propertyModal input[type=file]{color:#9fb0c7 !important;}
+#v2CatTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px;}
+.v2cat{display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;padding:0 14px;border-radius:16px;background:#16243a;border:1px solid rgba(201,162,74,.22);color:#e8eef7;font:900 12px Cairo,Tahoma,sans-serif;cursor:pointer;}
+.v2cat i{color:#9fb0c7;font-size:15px;}
+.v2cat.on{border-color:#e6c36a !important;color:#f5d98a !important;box-shadow:0 0 0 1px rgba(230,195,106,.35) inset;}
+.v2cat.on i{color:#e6c36a;}
+#v2Step{font:800 11px Cairo,Tahoma,sans-serif;color:#9fb0c7;}
 </style>
 </body></html>
 
