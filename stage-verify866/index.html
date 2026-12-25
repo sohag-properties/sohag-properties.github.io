@@ -12172,6 +12172,36 @@ html[data-v3] #dsBottomNav > button.ds-mid > svg *,html[data-v3] #dsBottomNav > 
 html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid > span{position:absolute !important;left:0 !important;right:0 !important;bottom:6px !important;margin:0 !important;text-align:center !important;font-size:11px !important;line-height:13px !important;height:13px !important;max-height:13px !important;color:#e6c36a !important;}
 </style>
 <script src="updfix.js?v=873"></script>
+<script>
+/* 873: «الرئيسية» في الشريط السفلي تفتح البوابة (سوهاج / سوهاج الجديدة / المدن الجديدة) */
+(function () {
+  'use strict';
+  if (window.__home873) return; window.__home873 = 1;
+  function openGate() {
+    try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(1); } catch (e) {}
+    try { if (typeof window.switchTab === 'function') window.switchTab('latest'); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function bind() {
+    var nav = document.getElementById('dsBottomNav');
+    if (!nav) return false;
+    var kids = nav.querySelectorAll('button'), b = null;
+    for (var i = 0; i < kids.length; i++) {
+      if ((kids[i].textContent || '').indexOf('الرئيسية') > -1) { b = kids[i]; break; }
+    }
+    if (!b) return false;
+    if (b.__home873) return true;
+    b.__home873 = 1;
+    b.onclick = function (e) { try { e.preventDefault(); } catch (x) {} openGate(); };
+    return true;
+  }
+  document.addEventListener('DOMContentLoaded', bind);
+  window.addEventListener('load', bind);
+  setTimeout(bind, 400); setTimeout(bind, 1200); setTimeout(bind, 3000);
+  try { new MutationObserver(bind).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  window.__homeGate873 = openGate;
+})();
+</script>
 <style id="amPicker873">
 .am-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font:700 13px Cairo,sans-serif;color:#0f2744;cursor:pointer;text-align:right}
 .am-trigger .am-ch{color:#94a3b8;font-size:12px}
