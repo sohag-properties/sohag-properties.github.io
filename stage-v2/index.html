@@ -13078,6 +13078,19 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
   if(all && !all.__b){ all.__b=1; all.onclick=function(){ try{switchTab('latest');window.scrollTo({top:0});}catch(e){} }; }
 }catch(e){}}
 if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoaded',f);setTimeout(f,700);setTimeout(f,1600);setTimeout(f,3000);})();
+
+  /* عنوان واحد: اخفي زرار «أحدث العروض» المكرر وخلّي العنوان «أحدث العروض» */
+  try {
+    var dup = null;
+    var cand = document.querySelectorAll('section.hb button, section[class*="hb"] button');
+    for (var i = 0; i < cand.length; i++) {
+      var t = (cand[i].textContent || '').trim();
+      if (t === 'أحدث العروض' && cand[i].getBoundingClientRect().height > 0) { dup = cand[i]; break; }
+    }
+    if (dup) { var rowEl = dup.closest('div') || dup; rowEl.style.setProperty('display', 'none', 'important'); }
+    var sh = document.getElementById('sectionHeading');
+    if (sh) { var sp = sh.querySelector('span'); if (sp) sp.textContent = 'أحدث العروض'; }
+  } catch (e) {}
 </script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
@@ -13108,6 +13121,8 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
 #v2AuthSheet .p2{background:#16243a;color:#e8eef7;border:1px solid rgba(201,162,74,.35) !important;}
 #v2AuthSheet .p3{background:transparent;color:#9fb0c7;height:44px;}
 #v2AuthOne{background:linear-gradient(180deg,#f5d98a,#d9b45c) !important;color:#0b1626 !important;border:0 !important;height:40px !important;padding:0 14px !important;border-radius:12px !important;font:900 12px Cairo,Tahoma,sans-serif !important;cursor:pointer;white-space:nowrap;}
+
+#v3hdr{flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;}
 </style>
 </body></html>
 
