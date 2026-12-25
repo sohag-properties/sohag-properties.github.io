@@ -464,6 +464,21 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
     return esc(t);
   }
 
+
+  /* ٢٥ ديسمبر: اسم المقدّم وتليفونه مش للعامة — العنوان من النوع + المساحة + المنطقة، والتواصل على رقم المكتب */
+  var SOHAG_OFFICE_PHONE = '01112303616', SOHAG_OFFICE_WA = '201112303616';
+  var SOHAG_TYPE_ONE = { 'محلات': 'محل', 'شقق': 'شقة', 'أراضي': 'أرض', 'عيادات': 'عيادة', 'صيدليات': 'صيدلية', 'منازل': 'منزل' };
+  function sohagAdTitle(a) {
+    if (!a) return '';
+    if (a.title) return String(a.title);
+    var t = String(a.type == null ? '' : a.type).trim();
+    t = SOHAG_TYPE_ONE[t] || t;
+    var z = String(a.area_size == null ? '' : a.area_size).trim();
+    var head = (t + (z ? ' ' + z + ' م²' : '')).trim();
+    var area = String(a.area_name == null ? '' : a.area_name).trim();
+    if (head && area) return head + ' — ' + area;
+    return head || area;
+  }
   /* ================= الرئيسية — صفوف بالأحياء (Netflix rows) ================= */
   function rowCards(list) {
     return '<div style="display:flex;gap:10px;overflow-x:auto;padding:0 2px 4px;scrollbar-width:none">' + list.map(function (a) {
@@ -472,7 +487,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
         : '<div style="height:118px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
       return '<div style="width:208px;flex:none;cursor:pointer" onclick="sohagOpenAd(' + a.id + ')">'
         + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
-        + '<div style="font-weight:900;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.name) + '</div>'
+        + '<div style="font-weight:900;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sohagAdTitle(a)) + '</div>'
         + '<div style="color:#93a7c2;font-size:11px">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
         + '<div style="color:' + GOLD + ';font-weight:900;font-size:13.5px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
         + '</div>';
@@ -486,7 +501,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
         : '<div style="height:104px;background:#0f1d31;display:flex;align-items:center;justify-content:center;color:#5b708f;font-size:12px">بدون صور</div>';
       return '<div style="cursor:pointer;min-width:0" onclick="sohagOpenAd(' + a.id + ')">'
         + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
-        + '<div style="font-weight:900;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.name) + '</div>'
+        + '<div style="font-weight:900;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sohagAdTitle(a)) + '</div>'
         + '<div style="color:#93a7c2;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
         + '<div style="color:' + GOLD + ';font-weight:900;font-size:13px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
         + '</div>';
@@ -604,7 +619,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
     return '<div style="' + C + ';cursor:pointer" onclick="sohagOpenAd(' + a.id + ')">' + img +
       '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="background:#1f3a5c;color:#9fd0ff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:900">' + esc(a.type) + '</span>' +
       '<span style="color:#93a7c2;font-size:11.5px">' + esc(a.area_name) + '</span></div>' +
-      '<div style="font-weight:900;font-size:15px;margin-top:5px">' + esc(a.name) + '</div>' +
+      '<div style="font-weight:900;font-size:15px;margin-top:5px">' + esc(sohagAdTitle(a)) + '</div>' +
       '<div style="color:' + GOLD + ';font-weight:900;font-size:14px;margin-top:3px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:11px;font-weight:800">— تقسيط</span>' : '') + '</div>' +
       (a.area_size ? '<div style="color:#93a7c2;font-size:12px;margin-top:2px">' + esc(a.area_size) + ' ' + esc(a.area_unit || 'متر مربع') + '</div>' : '') +
       '</div>';
@@ -857,7 +872,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
     var a = (st.ads || []).filter(function (x) { return x.id === id; })[0];
     if (!a) return;
     var imgs = (a.images || []).map(function (u, i) { return '<img src="' + esc(u) + '" alt="صورة ' + (i + 1) + '" style="width:100%;height:150px;object-fit:cover;border-radius:12px">'; }).join('');
-    var wa = (a.whatsapp || a.phone || '').replace(/\D/g, '').replace(/^0/, '');
+    var wa = SOHAG_OFFICE_WA;
     var rows = [
       ['النوع', a.type], ['المنطقة', a.area_name], ['القطعة/الوحدة', a.unit_no], ['المساحة', a.area_size ? a.area_size + ' ' + (a.area_unit || 'متر مربع') : ''],
       ['طريقة الدفع', a.pay_mode === 'installment' ? 'تقسيط' : 'كاش'],
@@ -869,12 +884,12 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
       return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12"><span style="color:#93a7c2;font-size:12.5px">' + esc(r[0]) + '</span><span style="font-weight:800;font-size:13px;text-align:left">' + esc(r[1]) + '</span></div>';
     }).join('');
     show(
-      '<div style="' + C + '"><div style="font-weight:900;font-size:17px">' + esc(a.name) + '</div>' +
+      '<div style="' + C + '"><div style="font-weight:900;font-size:17px">' + esc(sohagAdTitle(a)) + '</div>' +
       '<div style="color:' + GOLD + ';font-weight:900;margin-top:4px">' + money(a.asking_price) + '</div></div>' +
       (imgs ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + imgs + '</div>' : '') +
       '<div style="' + C + '">' + rows + '</div>' +
-      '<a href="tel:' + esc(a.phone) + '" style="' + B1 + ';text-decoration:none;text-align:center">اتصل: ' + esc(a.phone) + '</a>' +
-      (wa ? '<a href="https://wa.me/20' + esc(wa) + '" target="_blank" rel="noopener" style="' + B2 + ';text-decoration:none;text-align:center">واتساب</a>' : '') +
+      '<a href="tel:' + SOHAG_OFFICE_PHONE + '" style="' + B1 + ';text-decoration:none;text-align:center">اتصل بالمكتب: ' + SOHAG_OFFICE_PHONE + '</a>' +
+      (wa ? '<a href="https://wa.me/20' + esc(wa) + '" target="_blank" rel="noopener" style="' + B2 + ';text-decoration:none;text-align:center">واتساب المكتب</a>' : '') +
       (a.video_url ? '<a href="' + esc(a.video_url) + '" target="_blank" rel="noopener" style="' + B2 + ';text-decoration:none;text-align:center">فيديو العقار</a>' : '') +
       '<button type="button" onclick="sohagBack()" style="' + B2 + '">رجوع</button>', a.type + ' — ' + a.area_name);
   };
