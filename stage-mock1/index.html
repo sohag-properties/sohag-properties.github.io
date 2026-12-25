@@ -8314,9 +8314,12 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     try{ logAdminAction(logText||msg, ''); }catch(_){}
     applySections(); try{applySectionVisibilityUI();}catch(_){} try{handleSearchFilter();}catch(_){}
     render(); showToast('جاري الحفظ في السحابة...');
-    cloudSaveVerified('abuelhamd_hidden_sections').then(function(v){
-      showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)');
-    });
+    /* 1226: cloudSaveVerified مش موجودة في التطبيق (موجودة في لوحة الإدارة بس) — كانت بترمي استثناء
+       وتمنع رفع الأقسام للسحابة. بنستخدم مسار الحفظ الرسمي cloudPush، ونفضل نستخدمها لو موجودة. */
+    Promise.resolve()
+      .then(function(){ return (typeof cloudSaveVerified === 'function') ? cloudSaveVerified('abuelhamd_hidden_sections') : cloudPush('abuelhamd_hidden_sections').then(function(){ return {ok:true,msg:'اترفع'}; }); })
+      .then(function(v){ showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)'); })
+      .catch(function(e){ showSaveBanner(false, ' لم يُحفظ في السحابة — '+(e&&e.message?e.message:e)+' (التغيير لسه على الجهاز بس)'); });
   }
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
   function btn(cls,fn,txt,title){ return '<button type="button" onclick="'+fn+'" '+(title?'title="'+esc(title)+'" ':'')+'class="'+cls+' text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+txt+'</button>'; }
