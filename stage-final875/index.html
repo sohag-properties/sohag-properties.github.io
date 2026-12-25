@@ -70,6 +70,9 @@
 /* 875: سلوت إشعارات فاضي كان بيسيب ٧٢px فراغ أسود بين الهيرو وأول قسم */
 #shPushAskSlot:empty{display:none !important;height:0 !important;margin:0 !important;padding:0 !important;}
 #shPushAskSlot:not(:empty){margin-bottom:8px !important;}
+/* 875: الكاروسيل — السلايد اللي مش نشط يختفي فورًا، مفيش نص بيتشاف تحت اللي بعده وقت التبديل */
+.hero-slide:not(.active){visibility:hidden !important;opacity:0 !important;}
+.hero-slide.active{visibility:visible !important;}
 /* 875: عنوان القسم مايقعدش تحت الزراير العائمة على اليمين */
 .hb > div:first-child{padding-right:52px !important;}
 </style>
