@@ -13091,6 +13091,21 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
     var sh = document.getElementById('sectionHeading');
     if (sh) { var sp = sh.querySelector('span'); if (sp) sp.textContent = 'أحدث العروض'; }
   } catch (e) {}
+
+  try {
+    var hd = document.getElementById('v3hdr');
+    if (hd) {
+      hd.style.setProperty('display', 'flex', 'important');
+      hd.style.setProperty('flex-direction', 'row', 'important');
+      hd.style.setProperty('flex-wrap', 'nowrap', 'important');
+      hd.style.setProperty('align-items', 'center', 'important');
+      hd.style.setProperty('gap', '8px', 'important');
+      var br = hd.querySelector('.brand-row');
+      var ar = hd.querySelector('.auth-row:not(.trio-row)');
+      if (br) br.style.setProperty('flex', '1 1 auto', 'important');
+      if (ar) ar.style.setProperty('flex', '0 0 auto', 'important');
+    }
+  } catch (e) {}
 </script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
