@@ -1,0 +1,324 @@
+/* ============================================================
+   بوابة سوهاج العقارية — سكين إعادة التصميم (اتجاه ١-ج)
+   طبقة عرض فقط: ألوان · تدوير · مسافات · أيقونات · ترتيب بصري.
+   مفيش أي تغيير في IDs أو الكلاسات أو الهاندلرز أو المسارات.
+   ملف التسليم: sohag-redesign-handoff-v2 (٢٥ ديسمبر ٢٠٢٦)
+   ============================================================ */
+
+/* ===== ١) الرموز (Design Tokens) ===== */
+html[data-skin1c]{
+  --hdr-bg-1:#071426; --hdr-bg-2:#0A1B33;
+  --accent:#D9A441; --accent-deep:#B8862D; --accent-glow:#F2C14E;
+  --accent-soft:rgba(217,164,65,.14); --accent-border:rgba(217,164,65,.25);
+  --ticker-bg:linear-gradient(90deg,#071426,#0F2440,#071426);
+  --page-bg:#071426; --card-bg:#0A1B33;
+  --card-border:rgba(217,164,65,.25);
+  --text-main:#FFFFFF; --text-muted:#9FB3C8;
+  --danger:#D7263D; --wa:#25D366;
+  --r-card:18px; --r-btn:12px;
+}
+/* نفس الرموز لأي ثيم مختار — الهوية واحدة */
+html[data-skin1c][data-theme]{
+  --hdr-bg-1:#071426; --hdr-bg-2:#0A1B33;
+  --accent:#D9A441; --accent-deep:#B8862D; --accent-glow:#F2C14E;
+  --accent-soft:rgba(217,164,65,.14); --accent-border:rgba(217,164,65,.25);
+  --page-bg:#071426; --card-bg:#0A1B33; --card-border:rgba(217,164,65,.25);
+  --text-main:#FFFFFF; --text-muted:#9FB3C8;
+}
+html[data-skin1c][data-mode="light"]{
+  --page-bg:#F5F3EE; --card-bg:#FFFFFF; --card-border:rgba(7,20,38,.10);
+  --text-main:#0F172A; --text-muted:#64748B;
+}
+html[data-skin1c] body{background:var(--page-bg)!important;color:var(--text-main)}
+
+/* ===== ٢) الهيدر ===== */
+html[data-skin1c] #v3hdr{
+  background:linear-gradient(180deg,var(--hdr-bg-1) 0%,var(--hdr-bg-2) 100%)!important;
+  padding:13px 14px 11px!important;
+  border-bottom:1px solid var(--accent-border)!important;
+}
+html[data-skin1c] #v3hdr .brand-row{gap:12px!important;margin-bottom:11px!important}
+html[data-skin1c] #v3hdr .logo-big{
+  width:54px!important;height:54px!important;border-radius:16px!important;
+  background:linear-gradient(140deg,#0F2440,#0A1B33)!important;
+  border:1px solid rgba(217,164,65,.45)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  overflow:hidden!important;padding:0!important;
+}
+html[data-skin1c] #v3hdr .logo-big img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}
+html[data-skin1c] #v3hdr .brand-title{color:var(--accent-glow)!important;font-size:17px!important;font-weight:900!important;letter-spacing:0!important}
+html[data-skin1c] #v3hdr .brand-sub{color:var(--text-muted)!important;font-size:11.5px!important;font-weight:700!important}
+
+html[data-skin1c] #v3hdr .auth-row{gap:8px!important;margin-bottom:8px!important}
+html[data-skin1c] #v3hdr .auth-btn{
+  min-height:44px!important;border-radius:var(--r-btn)!important;
+  font-size:12.5px!important;font-weight:900!important;
+  border:1px solid var(--accent-border)!important;background:rgba(255,255,255,.04)!important;
+  color:#E8EFF7!important;box-shadow:none!important;
+}
+html[data-skin1c] #v3hdr .auth-login{background:rgba(255,255,255,.05)!important;border-color:rgba(159,179,200,.28)!important;color:#E8EFF7!important}
+html[data-skin1c] #v3hdr .auth-reg{
+  background:linear-gradient(135deg,var(--accent-deep) 0%,var(--accent) 55%,var(--accent-glow) 100%)!important;
+  border-color:rgba(242,193,78,.55)!important;color:#071426!important;font-weight:900!important;
+}
+html[data-skin1c] #v3hdr .trio-row{gap:7px!important}
+html[data-skin1c] #v3hdr .trio-row .auth-btn{
+  min-height:40px!important;font-size:11.5px!important;font-weight:800!important;
+  background:rgba(217,164,65,.08)!important;border-color:rgba(217,164,65,.20)!important;
+  color:var(--accent-glow)!important;padding:6px 6px!important;
+}
+html[data-skin1c] #v3hdr .gold-bar{
+  min-height:46px!important;border-radius:14px!important;margin-top:2px!important;
+  background:linear-gradient(135deg,var(--accent-deep) 0%,var(--accent) 50%,var(--accent-glow) 100%)!important;
+  border:1px solid rgba(242,193,78,.65)!important;color:#071426!important;
+  font-size:13.5px!important;font-weight:900!important;
+  box-shadow:0 6px 18px rgba(217,164,65,.18)!important;
+}
+html[data-skin1c] #v3hdr .gold-crown{width:18px!important;height:18px!important;color:#071426!important}
+
+/* ===== ٣) شريط الأخبار ===== */
+html[data-skin1c] .ticker-sticky{
+  background:var(--ticker-bg)!important;background-image:var(--ticker-bg)!important;
+  border-bottom:1px solid var(--accent-border)!important;padding:7px 12px!important;
+}
+html[data-skin1c] #newsBadgeBig{
+  background:linear-gradient(135deg,var(--accent-deep),var(--accent))!important;
+  color:#071426!important;border-radius:8px!important;font-size:10.5px!important;
+}
+html[data-skin1c] #newsBadgeBig *{color:#071426!important}
+html[data-skin1c] #liveNewsTickerText{color:#D7E2EE!important;font-size:12.5px!important;font-weight:700!important}
+
+/* ===== ٤) شريط الأقسام (البحث/الاختيار) ===== */
+html[data-skin1c] #v3sec{padding:10px 12px 4px!important;background:var(--page-bg)!important}
+html[data-skin1c] #v3sec .sec-dd-trigger{
+  min-height:48px!important;border-radius:16px!important;
+  background:var(--card-bg)!important;border:1px solid var(--accent-border)!important;
+  color:#FFFFFF!important;font-size:13.5px!important;font-weight:800!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.20)!important;
+}
+html[data-skin1c] #v3sec .glass-ic{color:var(--accent-glow)!important}
+html[data-skin1c] #v3sec .glass-ic svg{width:20px!important;height:20px!important}
+html[data-skin1c] #v3secMenu .sec-dd-item{
+  min-height:44px!important;border-radius:12px!important;
+  background:var(--card-bg)!important;border:1px solid rgba(217,164,65,.16)!important;
+  color:#E8EFF7!important;font-size:12.5px!important;font-weight:800!important;
+}
+html[data-skin1c] #v3secMenu .sec-dd-item svg{color:var(--accent)!important}
+html[data-skin1c] #v3secMenu .sec-dd-item.active{border-color:var(--accent)!important;background:var(--accent-soft)!important}
+
+/* ===== ٥) صف الأقسام بالأيقونات (جديد — تنقّل فقط، بيستخدم نفس عناصر القايمة) ===== */
+html[data-skin1c] .skin-row{
+  display:flex!important;gap:10px!important;overflow-x:auto!important;
+  padding:10px 2px 6px!important;margin:0!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+}
+html[data-skin1c] .skin-row::-webkit-scrollbar{display:none!important}
+html[data-skin1c] .skin-row-item{
+  flex:0 0 auto!important;min-width:66px!important;max-width:78px!important;
+  min-height:74px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+  background:transparent!important;border:0!important;padding:2px 2px 0!important;
+  cursor:pointer!important;font-family:Cairo,sans-serif!important;
+}
+html[data-skin1c] .skin-row-item .ic{
+  width:46px!important;height:46px!important;border-radius:14px!important;
+  display:grid!important;place-items:center!important;
+  background:rgba(217,164,65,.10)!important;
+  border:1px solid rgba(217,164,65,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+html[data-skin1c] .skin-row-item .ic svg{
+  width:22px!important;height:22px!important;
+  stroke:var(--accent)!important;fill:none!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+html[data-skin1c] .skin-row-item .lb{
+  font-size:10.5px!important;font-weight:800!important;color:var(--text-muted)!important;
+  line-height:1.25!important;text-align:center!important;
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+}
+html[data-skin1c] .skin-row-item:active .ic{border-color:var(--accent)!important;background:var(--accent-soft)!important}
+
+/* ===== ٦) شريط «فرصة» (أحمر رفيع) ===== */
+html[data-skin1c] .skin-opp{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  margin:2px 2px 10px!important;padding:9px 12px!important;
+  border-radius:12px!important;cursor:pointer!important;width:calc(100% - 4px)!important;
+  background:rgba(215,38,61,.12)!important;border:1px solid rgba(215,38,61,.40)!important;
+  color:#FFFFFF!important;font-family:Cairo,sans-serif!important;text-align:right!important;
+}
+html[data-skin1c] .skin-opp .bolt{color:#FF5A6E!important;display:flex!important;flex:0 0 auto!important}
+html[data-skin1c] .skin-opp .bolt svg{width:18px!important;height:18px!important;stroke:#FF5A6E!important;fill:none!important;stroke-width:1.9!important}
+html[data-skin1c] .skin-opp .txt{flex:1!important;min-width:0!important;font-size:12px!important;font-weight:900!important;color:#FFE3E7!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html[data-skin1c] .skin-opp .tag{
+  flex:0 0 auto!important;font-size:10px!important;font-weight:900!important;
+  background:var(--danger)!important;color:#fff!important;border-radius:7px!important;padding:3px 7px!important;
+}
+
+/* ===== ٧) عناوين الأقسام ===== */
+html[data-skin1c] .section-head h3,
+html[data-skin1c] #v3hero .section-head h3{
+  color:var(--accent-glow)!important;font-size:15px!important;font-weight:900!important;
+  display:flex!important;align-items:center!important;gap:8px!important;
+}
+html[data-skin1c] .section-head h3::before{
+  content:""!important;display:inline-block!important;width:3px!important;height:16px!important;
+  border-radius:2px!important;background:linear-gradient(180deg,var(--accent-glow),var(--accent-deep))!important;
+}
+
+/* ===== ٨) سلايدر الإعلانات المميزة ===== */
+html[data-skin1c] .hero-slider{
+  border-radius:var(--r-card)!important;overflow:hidden!important;
+  border:1px solid var(--accent-border)!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.35)!important;
+}
+html[data-skin1c] .hero-slide{
+  border-radius:var(--r-card)!important;
+  background-image:linear-gradient(rgba(7,20,38,.35) 0%,rgba(7,20,38,.55) 45%,rgba(7,20,38,.92) 100%)!important;
+  background-blend-mode:multiply!important;
+}
+html[data-skin1c] .hs-badge{
+  background:rgba(7,20,38,.86)!important;border:1px solid rgba(217,164,65,.45)!important;
+  color:var(--accent-glow)!important;border-radius:999px!important;
+  font-size:10.5px!important;font-weight:900!important;padding:3px 10px!important;
+}
+html[data-skin1c] .hs-num{color:#C7D5E4!important;font-size:10.5px!important;font-weight:800!important}
+html[data-skin1c] .hs-title{
+  font-size:15.5px!important;font-weight:900!important;color:#FFFFFF!important;line-height:1.4!important;
+  text-shadow:0 2px 8px rgba(0,0,0,.55)!important;
+}
+html[data-skin1c] .hs-meta{font-size:11px!important;color:#C7D5E4!important;font-weight:700!important}
+html[data-skin1c] .hs-price{color:var(--accent-glow)!important;font-size:16px!important;font-weight:900!important}
+html[data-skin1c] .hs-cta{
+  background:linear-gradient(135deg,var(--accent-deep),var(--accent) 55%,var(--accent-glow))!important;
+  color:#071426!important;border-radius:10px!important;font-size:12px!important;font-weight:900!important;
+  min-height:34px!important;padding:6px 14px!important;border:0!important;
+}
+html[data-skin1c] .hero-dots{gap:7px!important;margin-top:10px!important}
+html[data-skin1c] .h-dot{
+  width:8px!important;height:8px!important;border-radius:999px!important;
+  background:rgba(255,255,255,.22)!important;border:0!important;padding:0!important;
+  transition:all .2s!important;
+}
+html[data-skin1c] .h-dot.active{
+  width:22px!important;background:linear-gradient(90deg,var(--accent),var(--accent-glow))!important;
+  box-shadow:0 0 10px rgba(217,164,65,.5)!important;
+}
+
+/* ===== ٩) كروت الإعلانات ===== */
+html[data-skin1c] #propertiesGrid > article{
+  background:var(--card-bg)!important;border:1px solid var(--card-border)!important;
+  border-radius:var(--r-card)!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important;
+  color:#E8EFF7!important;overflow:hidden!important;
+}
+html[data-skin1c] #propertiesGrid > article .p-4{gap:9px!important;padding:13px 13px 14px!important}
+/* العنوان */
+html[data-skin1c] #propertiesGrid > article h3{
+  color:#FFFFFF!important;font-size:14px!important;font-weight:900!important;line-height:1.5!important;
+}
+/* شارات المنطقة/المساحة */
+html[data-skin1c] #propertiesGrid > article .bg-amber-100{
+  background:var(--accent-soft)!important;color:var(--accent-glow)!important;
+  border:1px solid rgba(217,164,65,.35)!important;border-radius:999px!important;
+}
+html[data-skin1c] #propertiesGrid > article .bg-slate-100{
+  background:rgba(159,179,200,.12)!important;color:#D7E2EE!important;
+  border:1px solid rgba(159,179,200,.22)!important;border-radius:999px!important;
+}
+/* النصوص الثانوية */
+html[data-skin1c] #propertiesGrid > article .text-slate-500,
+html[data-skin1c] #propertiesGrid > article .text-slate-600,
+html[data-skin1c] #propertiesGrid > article .text-navy-800{color:var(--text-muted)!important}
+html[data-skin1c] #propertiesGrid > article p{color:#C7D5E4!important}
+/* صف السعر */
+html[data-skin1c] #propertiesGrid > article .bg-slate-50{
+  background:rgba(217,164,65,.08)!important;border:1px solid var(--accent-border)!important;
+  border-radius:12px!important;flex-wrap:nowrap!important;gap:10px!important;min-width:0!important;
+}
+html[data-skin1c] #propertiesGrid > article .bg-slate-50 > span:first-child{
+  color:var(--text-muted)!important;white-space:nowrap!important;flex:0 0 auto!important;
+}
+html[data-skin1c] #propertiesGrid > article .bg-slate-50 > span:last-child{
+  color:var(--accent-glow)!important;font-size:15px!important;font-weight:900!important;
+  white-space:nowrap!important;unicode-bidi:isolate!important;min-width:0!important;text-align:left!important;
+}
+/* «قابل للتفاوض» و«متاح للبيع» */
+html[data-skin1c] #propertiesGrid > article .bg-emerald-50{
+  background:rgba(37,211,102,.10)!important;border-color:rgba(37,211,102,.30)!important;
+  color:#7BE0A5!important;border-radius:12px!important;
+}
+html[data-skin1c] #propertiesGrid > article .text-emerald-800,
+html[data-skin1c] #propertiesGrid > article .text-emerald-700,
+html[data-skin1c] #propertiesGrid > article .text-emerald-600{color:#5FD08C!important}
+html[data-skin1c] #propertiesGrid > article .text-gold-600{color:var(--accent)!important}
+/* شارة النوع على الصورة */
+html[data-skin1c] #propertiesGrid > article .bg-navy-950\/90{
+  background:rgba(7,20,38,.88)!important;color:var(--accent-glow)!important;
+  border:1px solid rgba(217,164,65,.45)!important;
+}
+/* أزرار الكارت: واتساب أخضر · فيسبوك/شير كحلي بإطار ذهبي */
+html[data-skin1c] #propertiesGrid > article a[href*="wa.me"]{
+  background:var(--wa)!important;color:#062B14!important;border:0!important;
+  border-radius:var(--r-btn)!important;min-height:44px!important;font-weight:900!important;
+}
+html[data-skin1c] #propertiesGrid > article .bg-blue-600,
+html[data-skin1c] #propertiesGrid > article .bg-teal-700,
+html[data-skin1c] #propertiesGrid > article .bg-navy-900{
+  background:rgba(217,164,65,.08)!important;color:var(--accent-glow)!important;
+  border:1px solid rgba(217,164,65,.30)!important;border-radius:var(--r-btn)!important;
+  min-height:44px!important;
+}
+/* ===== ١٠) كروت بلوكات الرئيسية (hb) ===== */
+html[data-skin1c] .hb-card{
+  background:var(--card-bg)!important;border:1px solid var(--card-border)!important;
+  border-radius:var(--r-card)!important;box-shadow:0 8px 22px rgba(0,0,0,.20)!important;
+}
+html[data-skin1c] .hb-card .hb-t{color:#FFFFFF!important}
+html[data-skin1c] .hb-card .hb-m,
+html[data-skin1c] .hb-card .hb-meta,
+html[data-skin1c] .hb-card .hb-loc{color:var(--text-muted)!important}
+html[data-skin1c] .hb-card .hb-pr{
+  background:rgba(217,164,65,.08)!important;border:1px solid var(--accent-border)!important;border-radius:12px!important;
+}
+html[data-skin1c] .hb-card .hb-pr span:first-child{color:var(--text-muted)!important}
+html[data-skin1c] .hb-card .hb-pr span:last-child{color:var(--accent-glow)!important;font-weight:900!important}
+
+/* ===== ١١) عناوين وأزرار بلوكات الرئيسية ===== */
+html[data-skin1c] #homeBlocks > section > div button span,
+html[data-skin1c] #sectionHeading span{color:var(--accent-glow)!important}
+html[data-skin1c] #sectionHeading{color:var(--accent-glow)!important;font-size:15px!important}
+html[data-skin1c] #sectionHeading i{color:var(--accent)!important}
+
+/* ===== ١٢) تنبيه الإشعارات — شريط رفيع لا يغطي المحتوى ===== */
+html[data-skin1c] #shPushAsk{
+  background:var(--card-bg)!important;border:1px solid var(--accent-border)!important;
+  border-radius:12px!important;padding:6px 10px!important;
+}
+html[data-skin1c] #shPushAsk *{color:#C7D5E4!important}
+html[data-skin1c] #shPushAsk button{
+  background:linear-gradient(135deg,var(--accent-deep),var(--accent))!important;
+  color:#071426!important;border-radius:9px!important;min-height:34px!important;font-weight:900!important;
+}
+
+/* ===== ١٣) الفوتر ===== */
+html[data-skin1c] footer{
+  background:#050F1D!important;border-top:1px solid var(--accent-border)!important;color:var(--text-muted)!important;
+}
+html[data-skin1c] footer .text-gold-400{color:var(--accent-glow)!important}
+
+/* ===== ١٤) أزرار عائمة ===== */
+html[data-skin1c] #chatFab,
+html[data-skin1c] .float-btn{background:var(--card-bg)!important;border-color:var(--accent-border)!important;color:var(--accent-glow)!important}
+
+/* ===== ١٥) لمس آمن ===== */
+html[data-skin1c] #v3sec button,
+html[data-skin1c] #v3hdr button{min-height:40px}
+html[data-skin1c] #v3hdr .auth-btn{min-height:44px!important}
+
+@media (max-width:400px){
+  html[data-skin1c] #v3hdr .brand-title{font-size:16px!important}
+  html[data-skin1c] .hero-slider{height:205px!important}
+  html[data-skin1c] .hs-title{font-size:14.5px!important}
+  html[data-skin1c] .skin-row-item{min-width:62px!important;max-width:72px!important}
+  html[data-skin1c] .skin-row-item .ic{width:44px!important;height:44px!important}
+}
