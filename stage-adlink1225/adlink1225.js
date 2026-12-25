@@ -7,12 +7,27 @@
   var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var TARGET = 'stage';                       /* اللايف ما يتلمسش */
   var STAGE_KEY = 'abuelhamd_properties_stage';
-  var SECS = ['lands', 'apartments', 'houses', 'compounds', 'commercial', 'malls', 'factories'];
-  var SEC_LABEL = {
-    lands: 'قسم الأراضي', apartments: 'قسم الوحدات السكنية', houses: 'قسم المنازل والفيلات',
-    compounds: 'قسم وحدات الكمبوندات', commercial: 'قسم الوحدات التجارية والإدارية',
-    malls: 'قسم المولات التجارية', factories: 'قسم المصانع والمخازن'
-  };
+  /* R25-19: قايمة الأقسام بتتقرا من السيرفر (public_kv.sections + abuelhamd_hidden_sections).
+     مفيش قايمة مكتوبة في الكود. */
+  var secs = null, secsP = null;
+  function loadSections() {
+    if (secs) return Promise.resolve(secs);
+    if (secsP) return secsP;
+    secsP = Promise.all([getKV('sections'), getKV('abuelhamd_hidden_sections')]).then(function (r) {
+      var list = Array.isArray(r[0]) ? r[0] : [];
+      var hid = (r[1] && typeof r[1] === 'object') ? r[1] : {};
+      secs = list.filter(function (x) {
+        return x && x.k && !x.hidden && hid[x.k] !== true;
+      }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); })
+        .map(function (x) { return { k: x.k, label: x.label || x.k }; });
+      return secs;
+    }).catch(function () { secs = []; return secs; });
+    return secsP;
+  }
+  function secLabel(k) {
+    var hit = (secs || []).filter(function (x) { return x.k === k; })[0];
+    return hit ? hit.label : k;
+  }
   var TYPE_DEFAULT = { 'أراضي': 'lands', 'شقق': 'apartments', 'محلات': 'commercial', 'عيادات': 'commercial', 'صيدليات': 'commercial' };
   var ERR = {
     PRICE_TEXT: 'السعر مكتوب نص — لازم رقم بالجنيه',
@@ -72,6 +87,41 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function money(n) { try { return Number(n).toLocaleString('ar-EG') + ' ج.م'; } catch (e) { return n + ' ج.م'; } }
 
+
+  /* ---------- تحويل HEIC → JPEG (صور الطلب بس، قبل الكتابة) ---------- */
+  function isHeic(u) { return /\.(heic|heif)(\?|$)/i.test(String(u || '')); }
+  function uploadJpeg(blob) {
+    var name = 'adlink-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+    return fetch(URL_ + '/storage/v1/object/listing-photos/' + name, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' },
+      body: blob
+    }).then(function (r) { if (!r.ok) throw new Error('رفع ' + r.status); return URL_ + '/storage/v1/object/public/listing-photos/' + name; });
+  }
+  function heicToJpeg(url) {
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('تنزيل ' + r.status); return r.blob(); })
+      .then(function (b) { return createImageBitmap(b); })
+      .then(function (bmp) {
+        var max = 1400, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+        cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+        return new Promise(function (res, rej) { cv.toBlob(function (bl) { bl ? res(bl) : rej(new Error('canvas')); }, 'image/jpeg', 0.85); });
+      })
+      .then(uploadJpeg);
+  }
+  function convertHeics(imgs) {
+    var out = [], changed = 0, failed = [];
+    return imgs.reduce(function (chain, u) {
+      return chain.then(function () {
+        if (!isHeic(u)) { out.push(u); return; }
+        return heicToJpeg(u).then(function (nu) { out.push(nu); changed++; })
+          .catch(function () { out.push(u); failed.push(u); });
+      });
+    }, Promise.resolve()).then(function () { return { images: out, changed: changed, failed: failed }; });
+  }
+
   /* ---------- الشاشة ---------- */
   var box = null;
   function overlay() {
@@ -126,9 +176,7 @@
 
     document.getElementById('adLinkX').onclick = close;
     var catSel = document.getElementById('adLinkCat');
-    catSel.innerHTML = '<option value="">— اختار القسم —</option>' + SECS.map(function (k) {
-      return '<option value="' + k + '"' + (k === st.cat ? ' selected' : '') + '>' + SEC_LABEL[k] + '</option>';
-    }).join('');
+    catSel.innerHTML = '<option value="">جاري تحميل الأقسام…</option>';
     catSel.onchange = function () { st.cat = catSel.value; st.sub = ''; st.loc = ''; renderSub(); };
 
     function blockers() {
@@ -151,7 +199,7 @@
         el.innerHTML = '<div style="font-weight:900;color:#fca5a5;margin-bottom:6px">ناقص قبل النشر (' + b.length + '):</div>' +
           b.map(function (x) { return '<div style="color:#fecaca;font-size:12.5px;font-weight:800;line-height:1.9">• ' + esc(x) + '</div>'; }).join('');
       } else {
-        el.innerHTML = '<div style="color:#86efac;font-weight:900">✓ كل حاجة تمام — جاهز للنشر في ' + esc(SEC_LABEL[st.cat] || st.cat) + '</div>';
+        el.innerHTML = '<div style="color:#86efac;font-weight:900">✓ كل حاجة تمام — جاهز للنشر في ' + esc(secLabel(st.cat)) + '</div>';
       }
       var go = document.getElementById('adLinkGo');
       go.disabled = b.length > 0;
@@ -186,19 +234,35 @@
     }
     document.getElementById('adLinkPrice').oninput = refresh;
 
-    loadTaxo().then(function () { renderSub(); refresh(); });
+    loadSections().then(function (list) {
+      var def = TYPE_DEFAULT[ad.type] || '';
+      if (def && !list.some(function (x) { return x.k === def; })) def = '';
+      st.cat = (st.cat && list.some(function (x) { return x.k === st.cat; })) ? st.cat : def;
+      catSel.innerHTML = '<option value="">— اختار القسم —</option>' + list.map(function (x) {
+        return '<option value="' + esc(x.k) + '"' + (x.k === st.cat ? ' selected' : '') + '>' + esc(x.label) + '</option>';
+      }).join('');
+      return loadTaxo();
+    }).then(function () { renderSub(); refresh(); });
 
     document.getElementById('adLinkGo').onclick = function () {
       var go = this, msg = document.getElementById('adLinkMsg');
       var b = blockers();
       if (b.length) { msg.style.color = '#fca5a5'; msg.textContent = 'لسه ناقص: ' + b[0]; return; }
       go.disabled = true; go.textContent = 'جاري النشر…'; msg.textContent = '';
-      rpc('sohag_ad_publish', {
+      var imgs = ad.images || [];
+      var hasHeic = imgs.some(isHeic);
+      if (hasHeic) { msg.style.color = '#fde68a'; msg.textContent = 'بنحوّل صورة HEIC لـJPEG قبل النشر…'; }
+      (hasHeic ? convertHeics(imgs) : Promise.resolve({ images: imgs, changed: 0, failed: [] })).then(function (cv) {
+        if (cv.failed.length) { throw new Error('صورة HEIC مش اتحولت — التحويل وقف'); }
+        if (cv.changed) { msg.style.color = '#86efac'; msg.textContent = 'اتحوّلت ' + cv.changed + ' صورة HEIC → JPEG. جاري النشر…'; }
+        return rpc('sohag_ad_publish', {
         p_token: null, p_id: Number(ad.id),
         p_category: st.cat, p_subcategory: st.sub, p_location: st.loc,
         p_total_price: Number(numOrNull(document.getElementById('adLinkPrice').value)),
         p_title: document.getElementById('adLinkTitle').value,
-        p_target: TARGET
+        p_target: TARGET,
+        p_images: cv.images
+      });
       }).then(function (r) {
         go.textContent = 'اتنشر ✓';
         msg.style.color = '#86efac';
@@ -228,7 +292,7 @@
           (x.ownerPhone ? '<div style="color:#fca5a5;font-size:11px">بيانات مالك ظاهرة — غلط</div>' : '<div style="color:#86efac;font-size:11px">مفيش بيانات مالك في النسخة العامة ✓</div>') +
           '</div></div>';
       }).join('');
-      msg.innerHTML += '<div style="margin-top:10px;color:#93a7c2;font-weight:800">معاينة ' + esc(SEC_LABEL[res.item.category] || res.item.category) + ' من النسخة العامة (ستيدج) — ' + sameCat.length + ' إعلان:</div>' +
+      msg.innerHTML += '<div style="margin-top:10px;color:#93a7c2;font-weight:800">معاينة ' + esc(secLabel(res.item.category)) + ' من النسخة العامة (ستيدج) — ' + sameCat.length + ' إعلان:</div>' +
         '<div style="margin-top:8px">' + cards + '</div>' +
         (mine ? '' : '<div style="color:#fca5a5;font-weight:800">تحذير: الإعلان مش موجود في قراءة النسخة العامة</div>');
       try { if (typeof window.sohagAdmin === 'function') setTimeout(function () { window.sohagAdmin(); }, 4000); } catch (e) {}
