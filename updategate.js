@@ -3,7 +3,7 @@
    مفيش أي قفل للشاشة ومفيش body.overflow:hidden. */
 (function () {
   'use strict';
-  var BUILD = '859', barShown = false;
+  var BUILD = '861', barShown = false;
   var ATTEMPT_KEY = 'updAttempt', WINDOW_MS = 120000;
 
   function clearLock() { try { document.body.style.overflow = ''; } catch (e) {} }
@@ -30,10 +30,10 @@
     clearLock();
     var d = document.createElement('div');
     d.id = 'updBar';
-    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-family:Cairo,sans-serif;font-weight:800;font-size:13px;line-height:1.4;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.28)';
+    d.style.cssText = 'position:fixed;bottom:78px;left:8px;right:8px;z-index:9000;pointer-events:none;border-radius:12px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font-family:Cairo,sans-serif;font-weight:800;font-size:13px;line-height:1.4;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.28)';
     d.innerHTML = '<span>فيه نسخة جديدة من التطبيق</span>' +
-      '<button id="updBarGo" style="background:#0b1626;color:#f6d976;border:0;border-radius:10px;padding:6px 14px;font:900 12.5px Cairo,sans-serif;cursor:pointer">تحديث</button>' +
-      '<button id="updBarX" aria-label="إغلاق" title="إغلاق" style="background:rgba(11,22,38,.12);color:#0b1626;border:0;border-radius:10px;width:26px;height:26px;font:900 15px Cairo,sans-serif;cursor:pointer;line-height:1">×</button>';
+      '<button id="updBarGo" style="background:#0b1626;color:#f6d976;border:0;border-radius:10px;padding:6px 14px;font:900 12.5px Cairo,sans-serif;cursor:pointer;pointer-events:auto">تحديث</button>' +
+      '<button id="updBarX" aria-label="إغلاق" title="إغلاق" style="background:rgba(11,22,38,.12);color:#0b1626;border:0;border-radius:10px;width:26px;height:26px;font:900 15px Cairo,sans-serif;cursor:pointer;line-height:1;pointer-events:auto">×</button>';
     try { document.body.appendChild(d); } catch (e) { return; }
     var go = document.getElementById('updBarGo');
     if (go) go.onclick = function () { removeBar(); hardReload(); };

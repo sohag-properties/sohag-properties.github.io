@@ -8708,7 +8708,7 @@ header nav{display:block!important}
 </style>
 <script src="bundle06-ds1204.js?v=1"></script>
 
-<script src="updategate.js?v=858"></script>
+<script src="updategate.js?v=861"></script>
 <script src="stage-wa1219/bundle07-fix.js?v=2"></script>
 <script>
 /* لوحة النشر داخل التطبيق (للأدمن فقط) */
@@ -12165,5 +12165,180 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   }
   setInterval(apply, 250);
   window.addEventListener('load', apply);
+})();
+</script>
+
+<script>
+/* ===== 1225 — جلسة المشترك في القسم الذهبي =====
+   طلب المالك ٢٥ ديسمبر: أي رد 401 أو جلسة منتهية → رسالة «انتهت الجلسة — سجّل دخول» مع زرار دخول،
+   بدل ما الشاشة تفضل «...» / «بيتم تحميل الخريطة…» / «النت ضعيف»،
+   ومفيش إعادة محاولة في الخلفية من غير علم المستخدم.
+   مفيش أي تغيير في منطق الاشتراك ولا في الصلاحيات — الواجهة والسلوك بس. */
+(function () {
+  if (window.__pmSess1225) return; window.__pmSess1225 = 1;
+  var DEAD = false, CARD = 'pmSessCard', MSG = 'انتهت الجلسة — سجّل دخول';
+  var SESS = ['SUB_EXPIRED', 'SESSION_LOST', 'BAD_TOKEN', 'SUB_NOT_FOUND', 'JWT_EXPIRED', 'invalid_token', 'Invalid token'];
+  var LOGINURL = /\/rest\/v1\/rpc\/prem_(login_v2|login|me)$/;
+
+  function hasTok() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
+  function clearTok() {
+    try {
+      localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until');
+      sessionStorage.removeItem('prem_tok'); sessionStorage.removeItem('pmZL_s');
+    } catch (e) { }
+    try { window.__pmZL = null; window.__pmZLD = null; window.__pmZLCached = 0; } catch (e) { }
+  }
+  function cardHtml() {
+    return '<div id="' + CARD + '" style="background:#13233b;border:1px solid #c9a24a66;border-radius:16px;padding:18px 16px;margin:12px 0;text-align:center;font-family:Cairo,sans-serif;box-shadow:0 8px 24px -14px #000">'
+      + '<div style="width:48px;height:48px;border-radius:50%;margin:0 auto 10px;background:#0b1626;border:1.6px solid #c9a24a;display:flex;align-items:center;justify-content:center">'
+      + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6c36a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>'
+      + '<div style="font-weight:900;color:#f2e3ac;font-size:16.5px">انتهت الجلسة</div>'
+      + '<div style="color:#cbd5e1;font-size:13px;line-height:1.9;margin-top:6px">جلسة المشترك خلصت. سجّل دخول تاني عشان تكمّل في القسم الذهبي.</div>'
+      + '<button type="button" onclick="try{window.__pmSessLogin()}catch(e){}" style="margin-top:12px;width:100%;padding:11px;border:0;border-radius:12px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font:900 14px Cairo,sans-serif;cursor:pointer">تسجيل الدخول</button>'
+      + '</div>';
+  }
+  function paint() {
+    if (!DEAD) return;
+    var b = document.getElementById('premBody');
+    if (!b) return;
+    if (document.getElementById(CARD)) return;
+    b.innerHTML = cardHtml();
+  }
+  window.__pmSessLogin = function () {
+    try {
+      var o = document.getElementById('pmLoginOv');
+      if (o) { o.style.zIndex = '100000'; o.style.display = 'flex'; }
+      if (typeof window.premLogin === 'function') window.premLogin();
+      o = document.getElementById('pmLoginOv');
+      if (o) { o.style.zIndex = '100000'; o.style.display = 'flex'; }
+    } catch (e) { }
+  };
+  function die(why) {
+    if (DEAD) { paint(); return; }
+    if (!hasTok()) return;            /* زائر من غير حساب — رسالة الزائر بتاعته زي ما هي */
+    DEAD = true;
+    clearTok();
+    paint();
+  }
+
+  /* فورم الدخول كان بيتفتح تحت شاشة القسم (z-index أقل) — بنرفعه فوقها */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '#pmLoginOv{z-index:100000!important}';
+    document.head.appendChild(st);
+  } catch (e) { }
+
+  /* ١) كل نداءات prem_ بتمر من هنا: 401/403 أو كود جلسة = جلسة منتهية،
+     وبعد كده مفيش أي نداء بيتبعت للسيرفر غير الدخول نفسه. */
+  var of = window.fetch;
+  if (typeof of === 'function') {
+    window.fetch = function (u, o) {
+      var url = (typeof u === 'string') ? u : ((u && u.url) || '');
+      var prem = url.indexOf('/rest/v1/rpc/prem_') >= 0;
+      if (prem && DEAD && !LOGINURL.test(url)) {
+        var er = new Error(MSG); er.code = 'SUB_EXPIRED';
+        return Promise.reject(er);
+      }
+      var pr = of.apply(this, arguments);
+      if (!prem) return pr;
+      return pr.then(function (r) {
+        try {
+          if (r && (r.status === 401 || r.status === 403)) { die('http' + r.status); return r; }
+          if (r && r.ok && /prem_login/.test(url)) {
+            return r.clone().json().then(function (d) { if (d && (d.token || (d.me && d.me.id))) DEAD = false; return r; }, function () { return r; });
+          }
+          if (r && !r.ok) {
+            return r.clone().json().then(function (d) {
+              var m = String((d && (d.message || d.error || d.msg)) || '');
+              for (var i = 0; i < SESS.length; i++) { if (m.indexOf(SESS[i]) >= 0) { die(m); break; } }
+              return r;
+            }, function () { return r; });
+          }
+        } catch (e) { }
+        return r;
+      });
+    };
+  }
+
+  /* ٢) أزرار «حاول تاني» القديمة (حارس «النت ضعيف» وحارس «البيانات اتأخرت»)
+     مالهاش لازمة وإحنا واقفين على جلسة منتهية — بتعيد رسم رسالة الجلسة. */
+  var o80 = window.__s80R;
+  window.__s80R = function () { if (DEAD) { paint(); return; } if (o80) return o80.apply(this, arguments); };
+  var ort = window.pmRetry;
+  window.pmRetry = function () { if (DEAD) { paint(); return; } if (ort) return ort.apply(this, arguments); };
+
+  /* ٣) حارس: أي شاشة سكيليتون أو رسالة فشل تتحل محلّها رسالة الجلسة فورًا */
+  var mo = null;
+  function attach() {
+    if (mo) return;
+    var m = document.getElementById('premModal');
+    if (!m) return;
+    try { mo = new MutationObserver(function () { if (DEAD) paint(); }); mo.observe(m, { childList: true, subtree: true }); } catch (e) { }
+  }
+  setInterval(function () { attach(); if (DEAD) paint(); }, 1000);
+  try { attach(); } catch (e) { }
+  window.addEventListener('load', function () { try { attach(); } catch (e) { } });
+})();
+
+/* ===== 1225ب — «النت ضعيف» / «البيانات مأخدتش وقتها» والجلسة سليمة =====
+   حارسين قديمين كانوا بيحوّلوا أي تحميل بطيء لرسالة «النت ضعيف» أو «البيانات اتأخرت»،
+   وأولهم كان بيمسح محتوى القسم كله فالرد اللي يوصل بعدها بيروح على عناصر مقطوعة والشاشة تفضل ميتة.
+   هنا: السكيليتون بيتحول لنص محايد «بيتم التحديث…» بعد ٨ ثواني (فالحارسين ما بيتفعّلوش)،
+   وشريط صغير بيختفي لوحده أول ما البيانات توصل، ولو حصل مسح برضه بنرجّع المحتوى مكانه. */
+(function () {
+  if (window.__pmSoft1225) return; window.__pmSoft1225 = 1;
+  var seen = new WeakMap(), LIMIT = 8000, restoring = false, mo = null;
+  function isPh(t) { return t === '...' || t.indexOf('جاري تحميل') === 0 || t.indexOf('بيتم تحميل') === 0 || t.indexOf('بيتم التحديث') === 0; }
+  function softBar(on) {
+    var b = document.getElementById('premBody'), w = document.getElementById('pmSoftWait');
+    if (!on) { if (w && w.parentNode) w.parentNode.removeChild(w); return; }
+    if (!b || w) return;
+    var d = document.createElement('div');
+    d.id = 'pmSoftWait';
+    d.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:10px;background:#13233b;border:1px solid #c9a24a44;color:#cbd5e1;font:800 12px Cairo,sans-serif;text-align:center';
+    d.textContent = 'بيتم تحديث البيانات…';
+    b.insertBefore(d, b.firstChild);
+  }
+  function scan() {
+    if (restoring) return;
+    var b = document.getElementById('premBody');
+    if (!b) { softBar(false); return; }
+    var els = b.querySelectorAll('div,span,p,b,strong,em,small'), now = Date.now(), waiting = false, i, el, t;
+    for (i = 0; i < els.length; i++) {
+      el = els[i];
+      if (el.id === 'pmSoftWait' || el.children.length) continue;
+      t = (el.textContent || '').trim();
+      if (!isPh(t)) { try { seen.delete(el); } catch (e) { } continue; }
+      if (!seen.has(el)) { seen.set(el, now); waiting = true; continue; }
+      if (now - seen.get(el) >= LIMIT && t !== 'بيتم التحديث…') { el.textContent = 'بيتم التحديث…'; }
+      waiting = true;
+    }
+    softBar(waiting);
+  }
+  /* لو حارس «النت ضعيف» القديم مسح المحتوى قبل ما نلحق، بنرجّعه فورًا */
+  function restore(rec) {
+    if (restoring) return;
+    var b = rec.target;
+    if (!b || b.id !== 'premBody' || !b.querySelector('.c80')) return;
+    var f = document.createDocumentFragment(), i;
+    for (i = 0; i < rec.removedNodes.length; i++) { if (rec.removedNodes[i].nodeType === 1 || rec.removedNodes[i].nodeType === 3) f.appendChild(rec.removedNodes[i]); }
+    if (!f.childNodes.length) return;
+    restoring = true;
+    try { b.innerHTML = ''; b.appendChild(f); } catch (e) { }
+    restoring = false;
+  }
+  function attach() {
+    var b = document.getElementById('premBody');
+    if (!b) return;
+    if (mo && mo.__t === b) return;
+    try {
+      if (mo) mo.disconnect();
+      mo = new MutationObserver(function (rs) { for (var i = 0; i < rs.length; i++) restore(rs[i]); });
+      mo.__t = b;
+      mo.observe(b, { childList: true });
+    } catch (e) { }
+  }
+  setInterval(function () { attach(); scan(); }, 1000);
+  try { attach(); scan(); } catch (e) { }
 })();
 </script>
