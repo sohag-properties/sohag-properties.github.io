@@ -322,3 +322,23 @@ html[data-skin1c] #v3hdr .auth-btn{min-height:44px!important}
   html[data-skin1c] .skin-row-item{min-width:62px!important;max-width:72px!important}
   html[data-skin1c] .skin-row-item .ic{width:44px!important;height:44px!important}
 }
+
+/* ===== ١٦) إصلاحات السلايدر — السعر والميتا ما يتقصّوش ===== */
+html[data-skin1c] .hs-price{
+  white-space:nowrap!important;flex:0 0 auto!important;
+  overflow:visible!important;max-width:none!important;line-height:1.2!important;
+}
+html[data-skin1c] .hs-foot{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;flex-wrap:nowrap!important;
+}
+html[data-skin1c] .hs-meta{
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;
+}
+html[data-skin1c] .hs-title{
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+}
+/* شيپ «فرصة» في الهيدر — إطار أحمر بدل التعبئة */
+html[data-skin1c] #v3hdr #v3Opp{
+  background:rgba(215,38,61,.12)!important;border:1px solid rgba(215,38,61,.45)!important;color:#FF7A88!important;
+}
