@@ -1996,6 +1996,21 @@
           '<span>' + s.label + '</span></button>';
       }).join('');
       bindSearch();
+      fitMenu();
+    }
+    /* القايمة بقت أطول (كل الأقسام) — لازم تتقصّ على ارتفاع الشاشة وتسكرول،
+       وإلا آخر صف يقع تحت الأزرار العائمة وميبقاش بيتداس. */
+    function fitMenu() {
+      var m = document.getElementById('v3secMenu'); if (!m) return;
+      try {
+        m.style.maxHeight = ''; m.style.overflowY = '';
+        var top = m.getBoundingClientRect().top;
+        var avail = Math.max(180, Math.floor(window.innerHeight - top - 96));
+        m.style.maxHeight = avail + 'px';
+        m.style.overflowY = 'auto';
+        m.style.overscrollBehavior = 'contain';
+        m.style.webkitOverflowScrolling = 'touch';
+      } catch (e) {}
     }
     refreshSEC();
     renderItems();
@@ -2012,7 +2027,10 @@
       });
     }
     /* كل فتحة بتعيد قراءة الأقسام من السجل — قسم جديد يبان من غير ما الصفحة تتحدّث */
-    document.getElementById('v3secBtn').onclick = function () { refreshSEC(); renderItems(); w.classList.toggle('open'); };
+    document.getElementById('v3secBtn').onclick = function () {
+      refreshSEC(); renderItems(); w.classList.toggle('open');
+      if (w.classList.contains('open')) { fitMenu(); requestAnimationFrame(fitMenu); }
+    };
     document.getElementById('v3secMenu').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.sec-dd-item') : null;
       if (!b) return;
