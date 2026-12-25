@@ -880,7 +880,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     try { window.__pmKeepView = null; } catch (ePK) { }
     shell('<div id="mapWrap" style="margin-top:8px"><div class="pmSkel" style="' + C + '">بيتم تحميل الخريطة…</div></div>', 'الخريطة المتقدمة');
     pmZonesLight().then(function (L) { try { window.pmMapPreview((L && L.zo) || []); } catch (e) { } }).catch(function () { });
-    var _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; });
+    var _pmD = null; function _pmGetD() { if (!_pmD) _pmD = PM_STAGE_D ? Promise.resolve(PM_STAGE_D) : rpcR('prem_map_get', { p_token: tok }, 30000, 3).then(function (D) { PM_STAGE_D = D; return D; }); return _pmD; }
     /* v442: أول رسم من هندسة المناطق (~١٠٣ كيلو مضغوط) بدل ما نستنى البلوب الكامل (٦٥١ كيلو).
        الهندسة كاملة الدقة — مفيش تبسيط — والبلوب الكامل بيستبدلها مع الحفاظ على الزوم. */
     var _fpDone = false, _fpTries = 0;
@@ -922,7 +922,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
       });
     }
     function _loadFull() {
-      _pmD.then(function (D) {
+      _pmGetD().then(function (D) {
         if (!_fpDone) { mapInit(D, flt); _fpNote(false); return; }
         return _waitCam(Date.now()).then(function () { mapInit(D, flt); _fpNote(false); });
       }).catch(function (e) {
@@ -930,7 +930,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
         if (_fpDone && _fpTries < 4) {
           _fpTries++;
           _fpNote(true, 'البيانات الكاملة بتتأخر — بنحاول تاني… (' + _fpTries + ')');
-          setTimeout(function () { PM_STAGE_D = null; _pmD = rpcR('prem_map_get', { p_token: tok }, 30000, 2).then(function (D) { PM_STAGE_D = D; return D; }); _loadFull(); }, 15000);
+          setTimeout(function () { PM_STAGE_D = null; _pmD = null; window.__pmFullDone = false; window.__pmFullFallback(); }, 15000);
           return;
         }
         var host = document.getElementById('premBody');
