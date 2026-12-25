@@ -12206,6 +12206,19 @@ html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid >
   }, true);
 })();
 </script>
+<style id="form873">
+/* 873ج: تباين النصوص جوه فورم الإعلان — كحلي داكن ونص فاتح مقروء */
+#propertyModal > div,#clientSubmitModal > div{background:#0b1626 !important;color:#e8eef7 !important;border:1px solid rgba(201,162,74,.35) !important;box-shadow:0 24px 60px rgba(0,0,0,.55) !important;}
+#propertyModal h1,#propertyModal h2,#propertyModal h3,#propertyModal h4,#clientSubmitModal h1,#clientSubmitModal h2,#clientSubmitModal h3,#clientSubmitModal h4{color:#e6c36a !important;}
+#propertyModal label,#propertyModal .block,#propertyModal p,#propertyModal span:not(.sk-card-title):not(.sk-card-avatar):not(.am-ch),#clientSubmitModal label,#clientSubmitModal p,#clientSubmitModal span:not(.am-ch){color:#e8eef7 !important;}
+#propertyModal input,#propertyModal select,#propertyModal textarea,#clientSubmitModal input,#clientSubmitModal select,#clientSubmitModal textarea{background:#16243a !important;color:#ffffff !important;border:1px solid rgba(201,162,74,.38) !important;}
+#propertyModal input::placeholder,#propertyModal textarea::placeholder,#clientSubmitModal input::placeholder,#clientSubmitModal textarea::placeholder{color:#9FB3C8 !important;opacity:1 !important;}
+#propertyModal input:disabled,#propertyModal select:disabled,#clientSubmitModal input:disabled{color:#9FB3C8 !important;-webkit-text-fill-color:#9FB3C8 !important;}
+#propertyModal .am-trigger,#clientSubmitModal .am-trigger{background:#16243a !important;border:1px solid rgba(201,162,74,.38) !important;color:#ffffff !important;}
+#propertyModal .am-trigger .am-val,#clientSubmitModal .am-trigger .am-val{color:#ffffff !important;font-weight:900 !important;}
+#propertyModal .am-trigger .am-ch,#clientSubmitModal .am-trigger .am-ch{color:#9FB3C8 !important;}
+#propertyModal option,#clientSubmitModal option{background:#16243a !important;color:#ffffff !important;}
+</style>
 <style id="amPicker873">
 .am-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font:700 13px Cairo,sans-serif;color:#0f2744;cursor:pointer;text-align:right}
 .am-trigger .am-ch{color:#94a3b8;font-size:12px}
@@ -12278,9 +12291,20 @@ html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid >
     sel.parentNode.insertBefore(trg, sel);
     sel.style.setProperty('display', 'none', 'important');
   }
+  /* 873ب: الكروت البيضا القديمة (sk-card-list) تتشال — الحقل الواحد ليه منتقي واحد بس (الشيت) */
+  function dropLegacy() {
+    var ls = document.querySelectorAll('.sk-card-list');
+    for (var i = 0; i < ls.length; i++) {
+      var id = ls[i].getAttribute('data-sk-picker-for') || '';
+      var s = id ? document.getElementById(id) : null;
+      if (s && s.__am873 && ls[i].parentElement) ls[i].parentElement.removeChild(ls[i]);
+    }
+  }
+  window.__dropLegacy873 = dropLegacy;
   function scan() {
     var list = document.querySelectorAll('select');
     for (var i = 0; i < list.length; i++) { try { attach(list[i]); } catch (e) {} }
+    try { dropLegacy(); } catch (e) {}
   }
   document.addEventListener('DOMContentLoaded', scan);
   window.addEventListener('load', scan);
