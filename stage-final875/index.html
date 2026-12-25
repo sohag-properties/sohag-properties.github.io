@@ -12428,7 +12428,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 #gateBackBtn:active{transform:scale(.97);}
 #gateBackBtn i{font-size:12px;}
 body.gb-detail #gateBackBtn{top:62px;left:12px;}
-#gateBackBtn.gb-in{position:static !important;top:auto !important;left:auto !important;height:32px !important;padding:0 8px !important;font-size:11px !important;box-shadow:none !important;}
+#gateBackBtn.gb-in{position:static !important;top:auto !important;left:auto !important;height:44px !important;min-width:64px !important;padding:0 10px !important;font-size:12px !important;box-shadow:none !important;flex:0 0 auto !important;margin-left:8px !important;}
 </style>
 <button type="button" id="gateBackBtn" aria-label="رجوع لقايمة المدن" title="رجوع لقايمة المدن">
   <i class="fa-solid fa-arrow-right"></i><span>المدن</span>
@@ -12452,16 +12452,58 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     e.preventDefault(); e.stopPropagation();
     openGate();
   }, true);
+  var MODALS = ['imageGalleryModal','videoPlayerModal','clientSubmitModal','propertyModal','demandAlertModal','deleteConfirmModal','premSubModal','cloudLoginModal','adminLoginModal','newsModal','mallsManagerModal','sectionsManagerModal','adminsManagerModal','mallSaleModal','sync874Modal'];
+  function visible(el) {
+    if (!el) return false;
+    var cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return el.getBoundingClientRect().height > 100;
+  }
+  function topOverlay() {
+    var best = null, bz = -1;
+    for (var i = 0; i < MODALS.length; i++) {
+      var m = document.getElementById(MODALS[i]);
+      if (!visible(m)) continue;
+      var z = parseInt(getComputedStyle(m).zIndex, 10) || 0;
+      if (z >= bz) { bz = z; best = m; }
+    }
+    if (!best) {
+      var all = document.querySelectorAll('div.fixed.inset-0');
+      for (var k = 0; k < all.length; k++) {
+        if (!visible(all[k])) continue;
+        var z2 = parseInt(getComputedStyle(all[k]).zIndex, 10) || 0;
+        if (z2 >= bz) { bz = z2; best = all[k]; }
+      }
+    }
+    return best;
+  }
+  function headerOf(m) {
+    if (!m) return null;
+    var btns = m.querySelectorAll('button, [role="button"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var t = (b.textContent || '').trim();
+      var oc = b.getAttribute('onclick') || '';
+      var isClose = (t === '\u00d7' || t === '\u2715' || t === '\u2716' || t === '\u0625\u063a\u0644\u0627\u0642' || /close/i.test(oc) || /close/i.test(b.id || ''));
+      if (!isClose) continue;
+      var row = b.parentElement;
+      if (!row) continue;
+      if (row.getBoundingClientRect().height > 130) continue;
+      if (row === m) continue;
+      return row;
+    }
+    return null;
+  }
   function place() {
     var gb = document.getElementById('gateBackBtn');
     if (!gb) return;
-    var gal = document.getElementById('imageGalleryModal');
-    var open = gal && getComputedStyle(gal).display !== 'none' && gal.getBoundingClientRect().height > 100;
-    var hdr = null;
-    if (open) { try { hdr = gal.querySelector('div.flex.items-center.justify-between'); } catch (e) {} }
+    var ov = topOverlay();
+    var hdr = headerOf(ov);
     if (hdr) {
       if (gb.parentElement !== hdr) { hdr.appendChild(gb); gb.classList.add('gb-in'); }
-    } else if (gb.parentElement !== document.body) {
+      return;
+    }
+    if (gb.parentElement !== document.body) {
       document.body.appendChild(gb); gb.classList.remove('gb-in');
     }
   }
