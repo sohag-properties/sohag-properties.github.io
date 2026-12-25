@@ -12178,28 +12178,32 @@ html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid >
   'use strict';
   if (window.__home873) return; window.__home873 = 1;
   function openGate() {
+    var g = document.getElementById('stageGate');
+    if (!g) return false;
+    try {
+      g.classList.remove('out'); g.classList.remove('on');
+      g.style.setProperty('display', 'block', 'important');
+      g.style.setProperty('opacity', '1', 'important');
+      g.style.setProperty('pointer-events', 'auto', 'important');
+      g.scrollTop = 0; g.scrollLeft = 0;
+      document.documentElement.classList.add('ds-gate-back');
+    } catch (e) {}
     try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(1); } catch (e) {}
-    try { if (typeof window.switchTab === 'function') window.switchTab('latest'); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
-  }
-  function bind() {
-    var nav = document.getElementById('dsBottomNav');
-    if (!nav) return false;
-    var kids = nav.querySelectorAll('button'), b = null;
-    for (var i = 0; i < kids.length; i++) {
-      if ((kids[i].textContent || '').indexOf('الرئيسية') > -1) { b = kids[i]; break; }
-    }
-    if (!b) return false;
-    if (b.__home873) return true;
-    b.__home873 = 1;
-    b.onclick = function (e) { try { e.preventDefault(); } catch (x) {} openGate(); };
     return true;
   }
-  document.addEventListener('DOMContentLoaded', bind);
-  window.addEventListener('load', bind);
-  setTimeout(bind, 400); setTimeout(bind, 1200); setTimeout(bind, 3000);
-  try { new MutationObserver(bind).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   window.__homeGate873 = openGate;
+  /* كليك في مرحلة الالتقاط على مستند الصفحة: بيمنع أي هاندلر قديم على الزرار (home-ds536) من إخفاء البوابة */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var nav = document.getElementById('dsBottomNav');
+    if (!nav || !nav.contains(t)) return;
+    var b = t.closest('button');
+    if (!b || (b.textContent || '').indexOf('الرئيسية') < 0) return;
+    try { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } catch (x) {}
+    openGate();
+  }, true);
 })();
 </script>
 <style id="amPicker873">
