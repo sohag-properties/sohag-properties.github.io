@@ -2041,11 +2041,11 @@ function userListHTML(u,adm){
       +'<button class="alt sm" style="min-height:44px" onclick="usrClear()">امسح البحث</button></div>'
     : '<div class="muted" style="margin-top:10px">مفيش حسابات</div>');
   return '<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
-    +list.map(function(x){
-      const acts=(x.role==='admin')?'':('<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+    +list.filter(function(x){ return !/^aman\s*\d+$/i.test(String(x.name||'').trim()); }).map(function(x){
+       const acts=(x.role==='admin')?'':('<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
         +(adm&&x.status!=='approved'?'<button style="'+priBtn+'" onclick="setStatus('+x.id+',\'approved\')">موافقة</button>':'')
         +(adm&&x.status==='approved'?'<button style="'+secBtn+'" onclick="setStatus('+x.id+',\'blocked\')">إيقاف</button>':'')
-        +((x.role==='sales'||(adm&&x.role==='client'))?'<button style="'+secBtn+'" onclick="editUserFill('+x.id+')">تعديل</button>':'')
+        +(((adm&&x.role!=='admin')||x.role==='sales')?'<button style="'+secBtn+'" onclick="editUserFill('+x.id+')">تعديل</button>':'')
         +(adm?'<button style="'+delBtn+'" onclick="delUser('+x.id+')">حذف</button>':'')
         +'</div>');
       return '<div style="border:1px solid var(--am-line);border-radius:12px;padding:12px;background:var(--am-surface)">'
@@ -6961,12 +6961,15 @@ function editUserFill(id){ const x=(D.users||[]).find(z=>z.id===id); if(!x) retu
   const i=$('#uid'); if(i) i.value=x.id;
   if($('#un')) $('#un').value=x.name||''; if($('#uu')) $('#uu').value=x.username||'';
   if($('#up')) $('#up').value=''; if($('#uh')) $('#uh').value=x.phone||'';
-  const r=$('#ur'); if(r){ r.value=x.role==='broker'?'broker':'sales'; }
+  const r=$('#ur'); if(r){ r.value=(x.role==='general_manager'?'admin':x.role)||'sales'; }
   const f=$('#uf'); if(f) f.textContent='تعديل حساب: '+x.name;
   try{ window.scrollTo(0,0); }catch(e){} }
 async function saveUser(){ const id=Number(val('uid'))||0;
   if(!id){ return addUser(); }
-  call('aman_crm_user_update',{p_id:id,p_name:val('un'),p_phone:val('uh'),p_username:val('uu'),p_role:val('ur')==='admin'?'sales':val('ur'),p_password:val('up')||null},'تم حفظ التعديل'); }
+  const cur=((D.users||[]).find(z=>z.id===id)||{}).role||'sales';
+  const pick=val('ur');
+  const role=(pick==='admin'||pick==='general_manager')?cur:pick;
+  call('aman_crm_user_update',{p_id:id,p_name:val('un'),p_phone:val('uh'),p_username:val('uu'),p_role:role,p_password:val('up')||null},'تم حفظ التعديل'); }
 function delUser(id){ const x=(D.users||[]).find(z=>z.id===id);
   if(!confirm('حذف حساب '+(x?x.name:'')+'؟ الحساب بيتقفل ومش بيرجع للقائمة.'))return;
   call('aman_crm_user_delete',{p_id:id},'تم حذف الحساب'); }
@@ -8571,7 +8574,7 @@ async function clientsImport(salesId, inp){
       if(AS){
         window.__amSpeech=function(t){
           var x=String(t||'');
-          if(x.indexOf('__ERR__')===0){ say('الصوت ما اتسمعش — جرّب تاني أو اكتب الأمر',false); var mb=document.getElementById('amvMic'); if(mb) mb.classList.remove('on'); return; }
+          if(x==='__ERR__denied'){ say('الإذن مرفوض — فعّل الميكروفون من إعدادات التطبيق',false); var bx=document.getElementById('amvPermBox'); if(!bx){ bx=document.createElement('div'); bx.id='amvPermBox'; bx.style.cssText='margin-top:8px'; var pn=document.getElementById('amvPanel'); if(pn) pn.appendChild(bx); } bx.innerHTML='<button type="button" id="amvSettings" class="alt" style="min-height:38px;width:100%">افتح إعدادات التطبيق</button>'; var sb=document.getElementById('amvSettings'); if(sb) sb.onclick=function(){ try{ if(window.AmanSpeech&&AmanSpeech.openSettings) AmanSpeech.openSettings(); }catch(e){} }; var mb0=document.getElementById('amvMic'); if(mb0) mb0.classList.remove('on'); return; } if(x==='__ERR__unavailable'){ say('الجهاز ده مش بيدعم التعرف على الصوت — اكتب الأمر',false); return; } if(x.indexOf('__ERR__')===0){ say('الصوت ما اتسمعش — جرّب تاني أو اكتب الأمر',false); var mb=document.getElementById('amvMic'); if(mb) mb.classList.remove('on'); return; }
           var i=document.getElementById('amvIn'); if(i) i.value=x;
           say('سمعت: '+x,true); run(x);
         };
