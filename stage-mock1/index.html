@@ -8326,9 +8326,25 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     render(); showToast('جاري الحفظ في السحابة...');
     /* 1226: cloudSaveVerified مش موجودة في التطبيق (موجودة في لوحة الإدارة بس) — كانت بترمي استثناء
        وتمنع رفع الأقسام للسحابة. بنستخدم مسار الحفظ الرسمي cloudPush، ونفضل نستخدمها لو موجودة. */
+    /* 1226b: ممنوع «تم» كاذبة — بنرفع، وبعدين بنقرا الصف تاني ونتأكد إن updated_at اتغير.
+       PostgREST بيرجع 200 من غير ما يكتب لو الـRLS منع الصف، فالقراءة هي الدليل الوحيد. */
+    var _t0 = new Date().toISOString();
     Promise.resolve()
       .then(function(){ return (typeof cloudSaveVerified === 'function') ? cloudSaveVerified('abuelhamd_hidden_sections') : cloudPush('abuelhamd_hidden_sections').then(function(){ return {ok:true,msg:'اترفع'}; }); })
-      .then(function(v){ showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)'); })
+      .then(function(v){
+        if (!v || v.ok !== true) return v;
+        return cloudToken().then(function(tok){
+          if (!tok) return {ok:false, msg:'مفيش جلسة سحابة'};
+          return fetch(SUPABASE_URL + '/rest/v1/app_kv?select=key,updated_at&key=eq.abuelhamd_hidden_sections', {headers: cloudHeaders({}, tok)})
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(rows){
+              var row = rows && rows[0];
+              var ok = !!(row && String(row.updated_at || '') >= _t0);
+              return {ok: ok, msg: ok ? '' : 'السيرفر ما استلمش التغيير'};
+            });
+        });
+      })
+      .then(function(v){ showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+(v.msg||'')+' (التغيير لسه على الجهاز بس)'); })
       .catch(function(e){ showSaveBanner(false, ' لم يُحفظ في السحابة — '+(e&&e.message?e.message:e)+' (التغيير لسه على الجهاز بس)'); });
   }
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
