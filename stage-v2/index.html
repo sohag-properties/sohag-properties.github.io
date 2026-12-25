@@ -13022,6 +13022,14 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   document.addEventListener('click', function () { setTimeout(sync, 150); }, true);
 })();
 </script>
+<script id="v2hdrfix">
+(function(){function f(){try{
+ var t=document.querySelectorAll('#v3hdr .trio-row, #v3hdr .gold-bar');
+ for(var i=0;i<t.length;i++){t[i].style.setProperty('display','none','important');}
+ var b=document.querySelector('#v3hdr .brand-sub'); if(b) b.style.setProperty('display','none','important');
+}catch(e){}}
+if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoaded',f);setTimeout(f,600);setTimeout(f,1500);})();
+</script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
 #v3hdr{display:flex !important;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px !important}
