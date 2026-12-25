@@ -64,20 +64,33 @@
     }).catch(function (e) { return { ok: false, status: 0, body: String((e && e.message) || e).slice(0, 80) }; });
   }
 
-  /* بنستنى النسخة توصل public_kv (الtrigger) ونقارنها بالقيمة اللي كتبناها */
+  /* 1226h: مقارنة عميقة بعد تطبيع ترتيب المفاتيح — مش مقارنة نص.
+     وبنفرّق بين «الصف مش موجود» و«الصف موجود والقيمة لسه ما وصلتش» (تأخير mirror). */
+  function normVal(v) {
+    try {
+      return JSON.stringify(v, function (k, val) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          var o = {}; Object.keys(val).sort().forEach(function (kk) { o[kk] = val[kk]; }); return o;
+        }
+        return val;
+      });
+    } catch (e) { return null; }
+  }
+  function sameVal(a, b) { var na = normVal(a), nb = normVal(b); return na !== null && na === nb; }
+
   function waitMirror(key, raw, tok) {
     var want = null;
-    try { want = JSON.stringify(JSON.parse(raw)); } catch (e) { want = raw; }
-    var tries = 0;
+    try { want = JSON.parse(raw); } catch (e) { want = raw; }
+    var tries = 0, sawRow = false;
+    var MAX = 16, GAP = 600;   /* ~9.6 ثانية صبر — الـtrigger بياخد ثانية تقريبًا */
     return new Promise(function (resolve) {
       (function poll() {
         tries++;
         readValue('public_kv', key, tok).then(function (v) {
-          var got = null;
-          try { got = JSON.stringify(v); } catch (e) { got = null; }
-          if (got !== null && got === want) return resolve({ ok: true, tries: tries });
-          if (tries >= VERIFY_TRIES) return resolve({ ok: false, tries: tries, gotLen: Array.isArray(v) ? v.length : null });
-          setTimeout(poll, VERIFY_GAP);
+          if (v !== null) sawRow = true;
+          if (v !== null && sameVal(v, want)) return resolve({ ok: true, tries: tries });
+          if (tries >= MAX) return resolve({ ok: false, tries: tries, sawRow: sawRow });
+          setTimeout(poll, GAP);
         });
       })();
     });
@@ -109,9 +122,11 @@
             return { uploaded: false, reason: m1 };
           }
           return waitMirror(key, raw, tok).then(function (v) {
-            note({ key: key, result: v.ok ? 'ok' : 'mirror-missing', tries: v.tries, pubLen: v.gotLen });
+            note({ key: key, result: v.ok ? 'ok' : (v.sawRow ? 'mirror-delayed' : 'mirror-missing'), tries: v.tries });
             if (!v.ok) {
-              var m2 = 'الخبر اتحفظ بس ما وصلش للقراء (public_kv) — جرّب تاني';
+              var m2 = v.sawRow
+                ? 'الحفظ اتحفظ، والسحابة لسه بتحدّث نسخة القراء — استنى لحظة وجرّب تاني'
+                : 'الحفظ اتحفظ بس نسخة القراء ما وصلتش — جرّب تاني';
               toast(m2, false);
               return { uploaded: false, reason: m2 };
             }
