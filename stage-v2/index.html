@@ -12537,11 +12537,16 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
     var wrap = document.createElement('div'); wrap.id = 'v2HomeTop';
     var html = '<div class="v2-search"><i class="fa-solid fa-magnifying-glass"></i><span>ابحث عن عقار أو منطقة...</span></div>';
     html += '<div class="v2-feat">' + feat.map(function (p) {
-      var ph = photoOf(p);
-      var imHtml = ph ? '<div class="im" style="background-image:url(\'' + esc(ph) + '\')">' : '<div class="im v2-ph"><i class="fa-solid fa-image"></i>';
-      return '<div class="v2-card" data-v2id="' + esc(p.id) + '">' + imHtml +
+      var cat = String(p.category || p.tab || '');
+      var im = /mall/i.test(cat) ? '/img/mall_downtown.jpg' : '/img/merit_bldg.jpg';
+      var desc = (p.area ? p.area + ' م²' : '');
+      if (p.mujawara) desc += (desc ? ' · ' : '') + 'مجاورة ' + p.mujawara;
+      if (!desc) desc = 'سوهاج الجديدة';
+      return '<div class="v2-card" data-v2id="' + esc(p.id) + '">' +
+        '<div class="im" style="background-image:url(\'' + im + '\')">' +
         '<span class="tag">' + esc((p.categoryLabel || p.category || 'عقار')) + '</span></div>' +
         '<div class="bd"><div class="ti">' + esc((p.title || '').slice(0, 42)) + '</div>' +
+        '<div class="ds">' + esc(desc) + '</div>' +
         '<div class="pr">' + (gold() || custOk() ? money(p.price) : 'السعر للأعضاء') + '</div></div></div>';
     }).join('') + '</div>';
     var chips = [['lands', 'أراضي'], ['apartments', 'وحدات سكنية'], ['malls', 'مولات'], ['factories', 'مصانع'], ['houses', 'منازل وفيلات'], ['compounds', 'كمبوندات']];
@@ -13138,6 +13143,18 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
 #v2AuthOne{background:linear-gradient(180deg,#f5d98a,#d9b45c) !important;color:#0b1626 !important;border:0 !important;height:40px !important;padding:0 14px !important;border-radius:12px !important;font:900 12px Cairo,Tahoma,sans-serif !important;cursor:pointer;white-space:nowrap;}
 
 #v3hdr{flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;}
+
+html[data-v3] header.bg-navy-900 > #v3hdr{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;}
+html[data-v3] #v3hdr > .brand-row{flex:1 1 auto!important;width:auto!important;min-width:0!important;}
+html[data-v3] #v3hdr > .auth-row{flex:0 0 auto!important;width:auto!important;display:flex!important;justify-content:flex-end!important;}
+html[data-v3] #v3hdr .trio-row{display:none!important;}
+.v2-feat{align-items:stretch!important;}
+.v2-card{display:flex!important;flex-direction:column!important;height:100%!important;}
+.v2-card .im{height:112px!important;flex:0 0 112px!important;}
+.v2-card .bd{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;gap:4px!important;}
+.v2-card .ti{min-height:34px!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;}
+.v2-card .ds{font:700 11px Cairo,Tahoma,sans-serif;color:#9fb0c7;min-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v2-card .pr{margin-top:auto!important;}
 </style>
 </body></html>
 
