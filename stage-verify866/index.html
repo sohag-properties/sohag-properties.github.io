@@ -3877,8 +3877,15 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
       /* 873: خريطة المدينة وأخبار الجهاز أقسام عرض ومحتوى — مش مكان لإعلان.
          بتفضل في التنقل والأقسام العادية، وبس مش بتظهر في منتقي «قسم الإعلان». */
       var NON_AD = { citymap: 1, news: 1 };
+      /* 873د: ترتيب أقسام الإعلان المعتمد من المالك */
+      var AD_ORDER = ['lands', 'apartments', 'compounds', 'houses', 'commercial', 'malls', 'factories', 'wholesale'];
       var keys = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys().slice() : Object.keys(getCatalog());
       keys = keys.filter(function (k) { return !NON_AD[k]; });
+      keys.sort(function (a, b) {
+        var ia = AD_ORDER.indexOf(a), ib = AD_ORDER.indexOf(b);
+        if (ia < 0) ia = 90; if (ib < 0) ib = 90;
+        return ia - ib;
+      });
       [['propCategory'], ['clientCategory']].forEach(function (p) {
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
@@ -12235,6 +12242,11 @@ html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid >
 .am-title{font:900 15px Cairo,sans-serif;color:#0f2744}
 .am-x{width:34px;height:34px;border-radius:10px;background:#f1f5f9;border:0;color:#475569;font:900 16px Cairo,sans-serif;cursor:pointer}
 .am-list{overflow:auto;-webkit-overflow-scrolling:touch}
+.am-row{display:flex !important;align-items:center !important;gap:10px !important;}
+.am-row .am-ic{width:30px !important;height:30px !important;border-radius:9px !important;background:rgba(201,162,74,.16) !important;color:#c9a24a !important;display:flex !important;align-items:center !important;justify-content:center !important;font-size:12.5px !important;flex:0 0 auto !important;}
+.am-row.sel .am-ic{background:rgba(201,162,74,.28) !important;color:#e6c36a !important;}
+.am-row .am-lbl{flex:1 1 auto !important;min-width:0 !important;}
+.am-row .am-radio{flex:0 0 auto !important;}
 .am-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;font:700 14px Cairo,sans-serif;color:#0f2744}
 .am-row:last-child{border-bottom:0}
 .am-row.sel{background:#0f1f35;color:#f8fafc;border:1.5px solid #c9a24a;border-radius:12px;margin:6px 10px;padding:13px 14px}
@@ -12247,6 +12259,17 @@ html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid >
   'use strict';
   if (window.__amPick873) return; window.__amPick873 = 1;
   var SKIP = ['sortSelect', 'filterStatus', 'filterSubcat', 'chatsShowClosed', 'msZone', 'mA'];
+  /* 873د: أيقونة خطية لكل قسم في منتقي الإعلان — نفس أيقونات الكروت */
+  var SEC_ICON = {
+    lands: 'fa-map-location-dot',
+    apartments: 'fa-building',
+    compounds: 'fa-city',
+    houses: 'fa-house-chimney',
+    commercial: 'fa-store',
+    malls: 'fa-shop',
+    factories: 'fa-industry',
+    wholesale: 'fa-cubes'
+  };
   function eligible(sel) {
     if (!sel || sel.tagName !== 'SELECT') return false;
     if (sel.__am873) return false;
@@ -12268,7 +12291,11 @@ html[data-v3] #dsBottomNav > button.ds-mid > span,#dsBottomNav > button.ds-mid >
       var t = String(o.textContent || '').trim();
       if (!t) continue;
       var isSel = (i === sel.selectedIndex);
-      rows += '<div class="am-row' + (isSel ? ' sel' : '') + '" data-i="' + i + '"><span>' + t.replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }) + '</span><span class="am-radio"></span></div>';
+      var ic = SEC_ICON[o.value] || '';
+      rows += '<div class="am-row' + (isSel ? ' sel' : '') + '" data-i="' + i + '">'
+        + (ic ? '<span class="am-ic"><i class="fa-solid ' + ic + '"></i></span>' : '')
+        + '<span class="am-lbl">' + t.replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }) + '</span>'
+        + '<span class="am-radio"></span></div>';
     }
     ov.innerHTML = '<div class="am-sheet"><div class="am-head"><div class="am-title">اختار</div><button type="button" class="am-x" aria-label="إغلاق">✕</button></div><div class="am-list">' + rows + '</div></div>';
     document.body.appendChild(ov);
