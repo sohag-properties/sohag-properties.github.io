@@ -3,7 +3,8 @@
    مفيش أي قفل للشاشة ومفيش body.overflow:hidden. */
 (function () {
   'use strict';
-  var BUILD = '865', barShown = false;
+  /* 1226c: الرقم من الصفحة نفسها مش مدفون */
+  var BUILD = String((window.SOHAG_BUILD != null ? window.SOHAG_BUILD : '')), barShown = false;
   var ATTEMPT_KEY = 'updAttempt', WINDOW_MS = 120000;
 
   function clearLock() { try { document.body.style.overflow = ''; } catch (e) {} }
