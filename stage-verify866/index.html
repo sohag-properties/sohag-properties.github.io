@@ -12034,13 +12034,80 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 (function () {
   'use strict';
   if (window.__p872) return; window.__p872 = 1;
+  /* 873: منع تحميل الأصل الكبير من الأساس — بنكتب -960 + srcset + lazy قبل ما العنصر يدخل الصفحة */
+  var COVER = /^(.*\/)?(cover-new-\d+)(?:-\d+)?\.jpg(\?.*)?$/i;
+  function coverParts(u) {
+    var m = COVER.exec(u || '');
+    if (!m) return null;
+    return { stem: (m[1] || '') + m[2], q: m[3] || '' };
+  }
+  function smallUrl(u) { var p = coverParts(u); return p ? p.stem + '-960.jpg' + p.q : u; }
+  function srcsetFor(u) {
+    var p = coverParts(u); if (!p) return '';
+    return p.stem + '-480.jpg' + p.q + ' 480w, ' + p.stem + '-960.jpg' + p.q + ' 960w';
+  }
+  function fixImgTag(tag) {
+    if (tag.indexOf('cover-new-') < 0) return tag;
+    var m = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i);
+    if (!m) return tag;
+    var small = smallUrl(m[1]), ss = srcsetFor(m[1]);
+    if (!ss) return tag;
+    var out = tag.replace(/\ssrc\s*=\s*["'][^"']+["']/i, ' src="' + small + '"');
+    out = out.replace(/\ssrcset\s*=\s*["'][^"']*["']/i, '');
+    out = out.replace(/\sloading\s*=\s*["'][^"']*["']/i, '').replace(/\sdecoding\s*=\s*["'][^"']*["']/i, '');
+    out = out.replace(/^<img/i, '<img srcset="' + ss + '" loading="lazy" decoding="async"');
+    return out;
+  }
+  function fixHtml(h) {
+    if (typeof h !== 'string' || h.indexOf('cover-new-') < 0) return h;
+    return h.replace(/<img\b[^>]*>/gi, fixImgTag);
+  }
+  /* كل إدخال HTML بيعدي من هنا: innerHTML / outerHTML / insertAdjacentHTML */
+  try {
+    var IH = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (IH && IH.set) Object.defineProperty(Element.prototype, 'innerHTML', {
+      configurable: true, enumerable: IH.enumerable,
+      get: function () { return IH.get.call(this); },
+      set: function (v) { var o = v; try { o = fixHtml(v); } catch (e) { o = v; } return IH.set.call(this, o); }
+    });
+    var OH = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML');
+    if (OH && OH.set) Object.defineProperty(Element.prototype, 'outerHTML', {
+      configurable: true, enumerable: OH.enumerable,
+      get: function () { return OH.get.call(this); },
+      set: function (v) { var o = v; try { o = fixHtml(v); } catch (e) { o = v; } return OH.set.call(this, o); }
+    });
+    var IAH = Element.prototype.insertAdjacentHTML;
+    if (IAH) Element.prototype.insertAdjacentHTML = function (pos, v) {
+      var o = v; try { o = fixHtml(v); } catch (e) { o = v; } return IAH.call(this, pos, o);
+    };
+  } catch (e) {}
+  /* img.src / img.srcset برضه */
+  try {
+    var SD = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    if (SD && SD.set) Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      configurable: true, enumerable: SD.enumerable,
+      get: function () { return SD.get.call(this); },
+      set: function (v) {
+        var small = v; try { small = smallUrl(v); } catch (e) {}
+        SD.set.call(this, small);
+        try {
+          var ss = srcsetFor(v);
+          if (ss && !this.getAttribute('srcset')) this.setAttribute('srcset', ss);
+          if (!this.getAttribute('loading')) this.setAttribute('loading', 'lazy');
+        } catch (e) {}
+      }
+    });
+  } catch (e) {}
   function swapImgs() {
     try {
       document.querySelectorAll('img[src*="media/tiktok/cover-new-"]').forEach(function (im) {
         var u = im.getAttribute('src') || '';
-        if (/-960\.jpg/.test(u)) return;
-        var v = u.replace(/cover-new-(\d+)\.jpg/, 'cover-new-$1-960.jpg');
-        if (v !== u) { im.setAttribute('src', v); if (im.srcset) im.removeAttribute('srcset'); }
+        var small = smallUrl(u);
+        if (small !== u) im.setAttribute('src', small);
+        var ss = srcsetFor(u);
+        if (ss && im.getAttribute('srcset') !== ss) im.setAttribute('srcset', ss);
+        if (!im.getAttribute('loading')) im.setAttribute('loading', 'lazy');
+        if (!im.getAttribute('decoding')) im.setAttribute('decoding', 'async');
       });
     } catch (e) {}
   }
@@ -12093,11 +12160,12 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 })();
 </script>
 <style id="dsmid873">
-/* 873: زرار «أضف إعلان» — دايرة فوق الشريط ومسافة عن النص */
-#dsBottomNav{overflow:visible !important;padding-top:12px !important;}
-#dsBottomNav .ds-mid{position:relative !important;transform:translateY(-16px) !important;overflow:visible !important;z-index:2;}
-#dsBottomNav .ds-mid i{display:inline-flex !important;align-items:center !important;justify-content:center !important;width:54px !important;height:54px !important;border-radius:50% !important;background:linear-gradient(180deg,#e8c658,#c9a24a) !important;color:#0b1626 !important;box-shadow:0 8px 18px rgba(0,0,0,.38) !important;font-size:20px !important;}
-#dsBottomNav .ds-mid span{margin-top:8px !important;display:block !important;}
+/* 873: زرار «أضف إعلان» — الدايرة طالعة فوق الشريط، والنص تحتها في الشريط بمسافة واضحة */
+#dsBottomNav{overflow:visible !important;}
+#dsBottomNav .ds-mid{position:relative !important;transform:none !important;overflow:visible !important;z-index:3 !important;background:none !important;margin:0 4px !important;padding:0 !important;}
+#dsBottomNav .ds-mid > svg,#dsBottomNav .ds-mid > i{position:absolute !important;top:-26px !important;left:50% !important;transform:translateX(-50%) !important;width:46px !important;height:46px !important;min-width:46px !important;min-height:46px !important;flex:0 0 auto !important;box-sizing:border-box !important;padding:11px !important;border-radius:50% !important;background:linear-gradient(180deg,#f0cd6d,#d4af37) !important;color:#0b1626 !important;box-shadow:0 8px 18px rgba(0,0,0,.45) !important;display:block !important;overflow:visible !important;z-index:2 !important;}
+#dsBottomNav .ds-mid > svg *{stroke:#0b1626 !important;stroke-width:2.6 !important;}
+#dsBottomNav .ds-mid > span{position:absolute !important;left:0 !important;right:0 !important;bottom:6px !important;margin:0 !important;text-align:center !important;font-size:11px !important;line-height:13px !important;height:13px !important;max-height:13px !important;color:#e6c36a !important;}
 </style>
 <script src="updfix.js?v=873"></script>
 <style id="amPicker873">
