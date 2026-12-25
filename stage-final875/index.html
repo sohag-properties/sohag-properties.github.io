@@ -81,6 +81,8 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 #sc-fab{--ds-fab-b:228px !important;bottom:228px !important;}
 #v3fabs.bar875-lift{transform:translateY(-64px) !important;transition:transform .18s ease !important;}
 #sc-fab.bar875-lift{transform:translateY(-56px) !important;transition:transform .18s ease !important;}
+#sc-fab.bar875-lift2{transform:translateY(-120px) !important;transition:transform .18s ease !important;}
+#sc-fab.bar875-lift3{transform:translateY(-184px) !important;transition:transform .18s ease !important;}
 </style>
 <script>
 /* 875: حارس التغطية — أي زرار عائم (الثيم/الشات) فوق عنوان أو زرار بيتخفي فورًا */
@@ -112,15 +114,12 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
       var el = document.getElementById(id);
       if (!el) return;
       /* ١) مكانه الطبيعي؟ ٢) لو بيغطي حاجة نرفعه ٣) لو لسه بيغطي نخفيه */
-      el.classList.remove('bar875-cover');
-      var bad = covers(el);
-      if (bad) {
-        el.classList.add('bar875-lift');
-        bad = covers(el);
-        if (!bad) return;
-      } else {
-        el.classList.remove('bar875-lift');
-        return;
+      el.classList.remove('bar875-cover', 'bar875-lift', 'bar875-lift2', 'bar875-lift3');
+      if (!covers(el)) return;
+      var steps = (id === 'sc-fab') ? ['bar875-lift', 'bar875-lift2', 'bar875-lift3'] : ['bar875-lift'];
+      for (var i = 0; i < steps.length; i++) {
+        el.classList.add(steps[i]);
+        if (!covers(el)) return;
       }
       el.classList.toggle('bar875-cover', true);
     });
