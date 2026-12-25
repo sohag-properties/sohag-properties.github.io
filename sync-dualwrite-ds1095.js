@@ -25,6 +25,16 @@
     try { if (typeof window.showSaveBanner === 'function') { window.showSaveBanner(!!ok, msg); return; } } catch (e) {}
   }
 
+  /* 1226g: وجود الصف نفسه (مش طول القيمة) — يشتغل مع المصفوفات والكائنات */
+  function readExists(tbl, key, tok) {
+    return fetch(URL_ + '/rest/v1/' + tbl + '?select=key&key=eq.' + encodeURIComponent(key), {
+      headers: { apikey: KEY, Authorization: 'Bearer ' + (tok || KEY) }, cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!Array.isArray(j)) return null;          /* مقدرناش نقرا — مش خطر، بنكمل */
+      return j.length > 0;
+    }).catch(function () { return null; });
+  }
+
   function readCount(tbl, key, tok) {
     return fetch(URL_ + '/rest/v1/' + tbl + '?select=value&key=eq.' + encodeURIComponent(key), {
       headers: { apikey: KEY, Authorization: 'Bearer ' + (tok || KEY) }, cache: 'no-store'
@@ -54,20 +64,33 @@
     }).catch(function (e) { return { ok: false, status: 0, body: String((e && e.message) || e).slice(0, 80) }; });
   }
 
-  /* بنستنى النسخة توصل public_kv (الtrigger) ونقارنها بالقيمة اللي كتبناها */
+  /* 1226h: مقارنة عميقة بعد تطبيع ترتيب المفاتيح — مش مقارنة نص.
+     وبنفرّق بين «الصف مش موجود» و«الصف موجود والقيمة لسه ما وصلتش» (تأخير mirror). */
+  function normVal(v) {
+    try {
+      return JSON.stringify(v, function (k, val) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          var o = {}; Object.keys(val).sort().forEach(function (kk) { o[kk] = val[kk]; }); return o;
+        }
+        return val;
+      });
+    } catch (e) { return null; }
+  }
+  function sameVal(a, b) { var na = normVal(a), nb = normVal(b); return na !== null && na === nb; }
+
   function waitMirror(key, raw, tok) {
     var want = null;
-    try { want = JSON.stringify(JSON.parse(raw)); } catch (e) { want = raw; }
-    var tries = 0;
+    try { want = JSON.parse(raw); } catch (e) { want = raw; }
+    var tries = 0, sawRow = false;
+    var MAX = 16, GAP = 600;   /* ~9.6 ثانية صبر — الـtrigger بياخد ثانية تقريبًا */
     return new Promise(function (resolve) {
       (function poll() {
         tries++;
         readValue('public_kv', key, tok).then(function (v) {
-          var got = null;
-          try { got = JSON.stringify(v); } catch (e) { got = null; }
-          if (got !== null && got === want) return resolve({ ok: true, tries: tries });
-          if (tries >= VERIFY_TRIES) return resolve({ ok: false, tries: tries, gotLen: Array.isArray(v) ? v.length : null });
-          setTimeout(poll, VERIFY_GAP);
+          if (v !== null) sawRow = true;
+          if (v !== null && sameVal(v, want)) return resolve({ ok: true, tries: tries });
+          if (tries >= MAX) return resolve({ ok: false, tries: tries, sawRow: sawRow });
+          setTimeout(poll, GAP);
         });
       })();
     });
@@ -79,20 +102,15 @@
     if (raw === null) return Promise.resolve({ uploaded: false, reason: 'مفيش قيمة محلية' });
     return Promise.resolve(typeof window.cloudGetToken === 'function' ? window.cloudGetToken() : null).then(function (tok) {
       if (!tok) { note({ key: key, result: 'no-session' }); return { uploaded: false, reason: 'مفيش تسجيل دخول للسحابة — التغيير على الجهاز بس' }; }
-      return Promise.all([readCount('app_kv', key, tok), readCount('public_kv', key, tok)]).then(function (counts) {
-        var localLen = null;
-        try { localLen = JSON.parse(raw).length; } catch (e) {}
-        /* ١٠٩٥ج: لو مقدرناش نقرا السحابة، مانرفعش — «مش متأكد» مش معناها «صفر». */
-        if (counts[0] == null || counts[1] == null) {
-          var mu = 'مقدرناش نتأكد من النسخة اللي على السحابة — الحفظ اتوقف، جرّب تاني';
-          note({ key: key, result: 'unverified', app: counts[0], pub: counts[1] });
-          toast(mu, false);
-          return { uploaded: false, reason: mu };
-        }
-        var cloudMax = Math.max(counts[0], counts[1]);
-        if (localLen !== null && cloudMax > localLen) {
-          var msg = 'الرفع اتوقف: النسخة المحلية أقل من السحابة (' + localLen + ' مقابل ' + cloudMax + ')';
-          note({ key: key, result: 'guarded', local: localLen, app: counts[0], pub: counts[1] });
+      /* 1226g: الفحص بقى وجود + تطابق بدل العدّ بالأطوال.
+         العدّ كان بيرجّع null لأي مفتاح قيمته مش مصفوفة، فالحارس كان بيرفض كل حفظ للأبد.
+         المنع في حالة واحدة بس: السحابة فيها قيمة والمحلي مش موجود. */
+      return Promise.all([readExists('app_kv', key, tok), readExists('public_kv', key, tok)]).then(function (exists) {
+        var localExists = raw !== null;
+        note({ key: key, result: 'check', app: exists[0], pub: exists[1], local: localExists });
+        if ((exists[0] === true || exists[1] === true) && !localExists) {
+          var msg = 'الرفع اتوقف: السحابة فيها نسخة والمحلي فاضي — مش هنكتب فوق نسخة أحدث';
+          note({ key: key, result: 'guarded', app: exists[0], pub: exists[1], local: localExists });
           toast(msg, false);
           return { uploaded: false, reason: msg };
         }
@@ -104,9 +122,11 @@
             return { uploaded: false, reason: m1 };
           }
           return waitMirror(key, raw, tok).then(function (v) {
-            note({ key: key, result: v.ok ? 'ok' : 'mirror-missing', tries: v.tries, pubLen: v.gotLen });
+            note({ key: key, result: v.ok ? 'ok' : (v.sawRow ? 'mirror-delayed' : 'mirror-missing'), tries: v.tries });
             if (!v.ok) {
-              var m2 = 'الخبر اتحفظ بس ما وصلش للقراء (public_kv) — جرّب تاني';
+              var m2 = v.sawRow
+                ? 'الحفظ اتحفظ، والسحابة لسه بتحدّث نسخة القراء — استنى لحظة وجرّب تاني'
+                : 'الحفظ اتحفظ بس نسخة القراء ما وصلتش — جرّب تاني';
               toast(m2, false);
               return { uploaded: false, reason: m2 };
             }

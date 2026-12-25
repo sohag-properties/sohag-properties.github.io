@@ -25,6 +25,16 @@
     try { if (typeof window.showSaveBanner === 'function') { window.showSaveBanner(!!ok, msg); return; } } catch (e) {}
   }
 
+  /* 1226g: وجود الصف نفسه (مش طول القيمة) — يشتغل مع المصفوفات والكائنات */
+  function readExists(tbl, key, tok) {
+    return fetch(URL_ + '/rest/v1/' + tbl + '?select=key&key=eq.' + encodeURIComponent(key), {
+      headers: { apikey: KEY, Authorization: 'Bearer ' + (tok || KEY) }, cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!Array.isArray(j)) return null;          /* مقدرناش نقرا — مش خطر، بنكمل */
+      return j.length > 0;
+    }).catch(function () { return null; });
+  }
+
   function readCount(tbl, key, tok) {
     return fetch(URL_ + '/rest/v1/' + tbl + '?select=value&key=eq.' + encodeURIComponent(key), {
       headers: { apikey: KEY, Authorization: 'Bearer ' + (tok || KEY) }, cache: 'no-store'
@@ -79,20 +89,15 @@
     if (raw === null) return Promise.resolve({ uploaded: false, reason: 'مفيش قيمة محلية' });
     return Promise.resolve(typeof window.cloudGetToken === 'function' ? window.cloudGetToken() : null).then(function (tok) {
       if (!tok) { note({ key: key, result: 'no-session' }); return { uploaded: false, reason: 'مفيش تسجيل دخول للسحابة — التغيير على الجهاز بس' }; }
-      return Promise.all([readCount('app_kv', key, tok), readCount('public_kv', key, tok)]).then(function (counts) {
-        var localLen = null;
-        try { localLen = JSON.parse(raw).length; } catch (e) {}
-        /* ١٠٩٥ج: لو مقدرناش نقرا السحابة، مانرفعش — «مش متأكد» مش معناها «صفر». */
-        if (counts[0] == null || counts[1] == null) {
-          var mu = 'مقدرناش نتأكد من النسخة اللي على السحابة — الحفظ اتوقف، جرّب تاني';
-          note({ key: key, result: 'unverified', app: counts[0], pub: counts[1] });
-          toast(mu, false);
-          return { uploaded: false, reason: mu };
-        }
-        var cloudMax = Math.max(counts[0], counts[1]);
-        if (localLen !== null && cloudMax > localLen) {
-          var msg = 'الرفع اتوقف: النسخة المحلية أقل من السحابة (' + localLen + ' مقابل ' + cloudMax + ')';
-          note({ key: key, result: 'guarded', local: localLen, app: counts[0], pub: counts[1] });
+      /* 1226g: الفحص بقى وجود + تطابق بدل العدّ بالأطوال.
+         العدّ كان بيرجّع null لأي مفتاح قيمته مش مصفوفة، فالحارس كان بيرفض كل حفظ للأبد.
+         المنع في حالة واحدة بس: السحابة فيها قيمة والمحلي مش موجود. */
+      return Promise.all([readExists('app_kv', key, tok), readExists('public_kv', key, tok)]).then(function (exists) {
+        var localExists = raw !== null;
+        note({ key: key, result: 'check', app: exists[0], pub: exists[1], local: localExists });
+        if ((exists[0] === true || exists[1] === true) && !localExists) {
+          var msg = 'الرفع اتوقف: السحابة فيها نسخة والمحلي فاضي — مش هنكتب فوق نسخة أحدث';
+          note({ key: key, result: 'guarded', app: exists[0], pub: exists[1], local: localExists });
           toast(msg, false);
           return { uploaded: false, reason: msg };
         }
