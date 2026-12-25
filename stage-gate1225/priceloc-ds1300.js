@@ -187,13 +187,27 @@
   function patchSave() {
     if (window.__saveLink1300) return;
     try {
-      if (typeof window.saveProperty === 'function') {
+      if (typeof window.saveProperty === 'function' && !window.saveProperty.__link1300) {
         var os = window.saveProperty;
-        window.saveProperty = function () {
-          var r = os.apply(this, arguments);
-          setTimeout(attachLinks, 60);
-          return r;
+        var w = function () {
+          /* بنمسك السجل اللي التطبيق بيحطه في مصفوفته بنفس اللحظة (نفس المرجع)
+             وبنحط عليه اللينك قبل أي حفظ/رفع */
+          var op = Array.prototype.push, ou = Array.prototype.unshift;
+          function tag(o) {
+            try {
+              if (o && typeof o === 'object' && (o.location || o.title)) {
+                var l = window.sohagMapLink(o);
+                if (l) { o.mapLink = l; } else if (o.mapLink) { try { delete o.mapLink; } catch (e) { } }
+              }
+            } catch (e) { }
+          }
+          Array.prototype.push = function () { for (var i = 0; i < arguments.length; i++) tag(arguments[i]); return op.apply(this, arguments); };
+          Array.prototype.unshift = function () { for (var i = 0; i < arguments.length; i++) tag(arguments[i]); return ou.apply(this, arguments); };
+          try { return os.apply(this, arguments); }
+          finally { Array.prototype.push = op; Array.prototype.unshift = ou; setTimeout(attachLinks, 120); }
         };
+        w.__link1300 = 1;
+        window.saveProperty = w;
       }
       /* الحفظ الفعلي: بنحط اللينك على الإعلانات اللي بتتحفظ فعلاً (المصفوفة اللي بتتبعت للتخزين)
          قبل الكتابة — عشان الحقل يفضل موجود بعد إعادة تحميل الصفحة. */
@@ -226,6 +240,8 @@
   }
 
   function all() { patchRender(); patchButton(); patchSave(); attachLinks(); sweep(); }
+  /* الدوال دي بتتعمل بعد تحميل لوحة الإدارة — بنعيد الربط لحد ما تظهر */
+  setInterval(function () { try { if (typeof window.saveProperty === 'function' && !window.saveProperty.__link1300) { window.__saveLink1300 = 0; } patchSave(); } catch (e) { } }, 1500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { all(); deepLink(); }); else { all(); deepLink(); }
   [300, 900, 1800, 3000, 5000, 8000, 12000].forEach(function (t) { setTimeout(all, t); });
   try {
