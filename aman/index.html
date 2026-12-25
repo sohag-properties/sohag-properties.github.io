@@ -8432,5 +8432,220 @@ async function clientsImport(salesId, inp){
   window.addEventListener('load', load);
 })();
 </script>
+<script>
+/* ===== الأوامر الصوتية v1 — تظهر للمدير بس ===== */
+(function(){
+  var VW={dash:'لوحة التحكم',projects:'المشاريع',units:'الوحدات',clienthub:'العملاء',appts:'المواعيد',opps:'فرص استثمارية',resell:'الريسيل',reselladm:'طلبات الريسيل',brokers:'البروكرات',att:'الموظفون',finhub:'المالية',users:'المستخدمون',assist:'مساعد أمان',myatt:'حضوري',team:'السيلز',deals:'المبيعات'};
+  var ALIAS={'المشروع':'projects','مشاريع':'projects','وحدات':'units','وحدة':'units','عملاء':'clienthub','العميل':'clienthub','مواعيد':'appts','بروكر':'brokers','بروكرات':'brokers','موظفين':'att','الموظفين':'att','حضور':'myatt','مالية':'finhub','حسابات':'finhub','مستخدمين':'users','المستخدمين':'users','سيلز':'team','مبيعات':'deals','ريسيل':'resell','لوحة':'dash','الرئيسية':'dash'};
+  function adm(){ try{ var m=(D&&D.me)||{}; return m.role==='admin'||m.role==='general_manager'||m.is_gm===true; }catch(e){ return false; } }
+  function norm(t){ try{ return cdbNorm(t); }catch(e){ return String(t||'').toLowerCase(); } }
+  function say(t,ok){ var b=document.getElementById('amvMsg'); if(!b) return; b.textContent=t; b.style.color=ok===false?'var(--am-danger,#b3261e)':'var(--am-ink,#12172b)'; }
+  function close(){ var p=document.getElementById('amvPanel'); if(p) p.style.display='none'; }
+  function open(){
+    var p=document.getElementById('amvPanel'); if(!p) return;
+    p.style.display='block'; var i=document.getElementById('amvIn'); if(i){ try{ i.focus(); }catch(e){} }
+  }
+  function reqList(){
+    var box=document.getElementById('amvReqList'); if(!box) return;
+    box.innerHTML='<div style="font-size:12px;color:var(--am-muted,#6b7280)">بحمّل…</div>';
+    api('aman_crm_request_list',{p_token:tok}).then(function(r){
+      var rows=(r&&r.rows)||[];
+      box.innerHTML=rows.length?rows.map(function(x){
+        return '<div style="border-top:1px solid var(--am-line,#e5e7eb);padding:6px 0;font-size:12px;line-height:1.7"><b>#'+x.id+'</b> · '+esc(x.name||'')+' · '+esc(regWhen(x.at)||x.at)+'<div style="font-weight:700">'+esc(x.body||'')+'</div><div style="color:var(--am-muted,#6b7280)">'+esc(x.screen||'—')+' · '+({new:'مستني التنفيذ',read:'مقروء',done:'اتنفّذ',rejected:'فشل'}[x.status]||x.status)+''+(x.note?' — '+esc(x.note):'')+'</div></div>';
+      }).join(''):'<div style="font-size:12px;color:var(--am-muted,#6b7280)">مفيش طلبات لسه</div>';
+    }).catch(function(e){ box.innerHTML='<div style="font-size:12px;color:var(--am-danger,#b3261e)">'+esc(String((e&&e.message)||e))+'</div>'; });
+  }
+  function addReq(body){
+    var b=String(body||'').trim();
+    if(b.length<4){ say('اكتب الطلب بعد الكلمة، مثال: طلب تعديل ضيف زر طباعة في شيت العملاء',false); return; }
+    say('بسجّل الطلب…',true);
+    api('aman_crm_request_add',{p_token:tok,p_body:b,p_screen:String(view||'')}).then(function(r){
+      say('تم تسجيل طلبك رقم '+(r&&r.id?r.id:'')+'، هنراجعه. مش هيتنفّذ حاجة من غير موافقة.',true);
+      var i=document.getElementById('amvIn'); if(i) i.value='';
+      var l=document.getElementById('amvReqList'); if(l&&l.style.display!=='none') reqList();
+    }).catch(function(e){ say(String((e&&e.message)||e)||'الطلب ما اتسجلش',false); });
+  }
+  function runNow(raw){
+    var t=String(raw||'').trim(); if(!t){ say('اكتب أمر أو دوس الميك',false); return; }
+    var n=norm(t);
+    /* ٦) طلب تعديل — تسجيل بس، مفيش تنفيذ */
+    var rq=t.match(/(?:طلب\s*(?:تعديل|اضافه|إضافة|جديد)|عايز\s*(?:اضيف|أضيف|اعدل|أعدل)|محتاج\s*(?:اضيف|أضيف|اعدل|أعدل)|عدّل|عدل\s+لي|اقترح)\s*[:：-]?\s*(.*)$/);
+    if(rq){ addReq(rq[1]); return; }
+    /* ١) ضيف عميل / وحدة */
+    if(/(^|\s)(ضيف|اضف|أضف|اضافه|إضافة|جديد|جديدة)(\s|$)/.test(n) || n.indexOf('ضيف')===0 || n.indexOf('اضف')===0 || n.indexOf('أضف')===0){
+      if(n.indexOf('وحده')>=0||n.indexOf('وحدة')>=0||n.indexOf('units')>=0){ close(); go('units'); say('فتحت الوحدات — كارت «إضافة وحدة جديدة» فوق',true); return; }
+      if(n.indexOf('عميل')>=0||n.indexOf('client')>=0){ close(); chGo('add'); say('فتحت إضافة عميل',true); return; }
+      say('مش فاهم، قول: ضيف عميل · ضيف وحدة',false); return;
+    }
+    /* ٢) ارفع الشيت */
+    if(n.indexOf('شيت')>=0||n.indexOf('ارفع')>=0||n.indexOf('الشيت')>=0||n.indexOf('اكسل')>=0||n.indexOf('excel')>=0||n.indexOf('رفع')>=0){
+      close(); chGo('list');
+      setTimeout(function(){ var f=document.getElementById('impadm'); if(f){ f.click(); say('فتحت اختيار ملف الشيت',true); } else { say('زر رفع الشيت مش ظاهر في الشاشة دي',false); } },420);
+      return;
+    }
+    /* ٣) تقرير */
+    if(n.indexOf('تقرير')>=0||n.indexOf('report')>=0){
+      if(n.indexOf('اسبوع')>=0||n.indexOf('أسبوع')>=0){ say('مفيش تقرير أسبوعي جاهز — عندي اليوم والشهر',false); return; }
+      if(n.indexOf('شهر')>=0){ close(); go('attmon'); say('فتحت تقرير الشهر (متابعة الحضور)',true); return; }
+      close(); go('daily'); say('فتحت تقرير اليوم',true); return;
+    }
+    /* ٤) دوّر على */
+    var mm=t.match(/(?:دور|دوّر|دورلي|ابحث|بحث|هاتلي)\s*(?:على|عن|لي)?\s*(.+)$/);
+    if(mm&&String(mm[1]||'').trim()){
+      var q=String(mm[1]).trim();
+      close(); CDBQ=q; chGo('list');
+      say('بدوّر على «'+q+'»',true); return;
+    }
+    /* ٥) روح على قسم */
+    var mv=t.match(/(?:روح|افتح|اذهب|وديني|خدني)\s*(?:على|الى|إلى|ل)?\s*(.+)$/);
+    if(mv){
+      var w=norm(String(mv[1]||'').trim());
+      var k=Object.keys(ALIAS).filter(function(a){ return w.indexOf(norm(a))>=0; });
+      if(k.length){ close(); go(ALIAS[k[0]]); say('فتحت '+VW[ALIAS[k[0]]],true); return; }
+      say('مش فاهم القسم ده — الأقسام: '+Object.keys(VW).map(function(x){return VW[x];}).join(' · '),false); return;
+    }
+    say('مش فاهم، قول: ضيف عميل · ضيف وحدة · ارفع الشيت · هات تقرير اليوم · دوّر على اسم · روح على المشاريع · طلب تعديل <النص>',false);
+  }
+  function logOrder(body,kind,target,status,note){
+    return api('aman_crm_request_add',{p_token:tok,p_body:String(body||'').slice(0,1800),p_screen:String(view||''),p_kind:kind||'request',p_target:String(target||'').slice(0,100),p_status:status||'new',p_note:note||null});
+  }
+  var PENDING=null;
+  function confirmHide(){ var b=document.getElementById('amvConfirm'); if(b){ b.style.display='none'; b.innerHTML=''; } }
+  function askConfirm(cmd,label){
+    PENDING={cmd:cmd};
+    var box=document.getElementById('amvConfirm'); if(!box){ say('مش قادر أعرض التأكيد — جرّب تاني',false); return; }
+    box.style.display='block';
+    box.innerHTML='<div style="font-size:12.5px;font-weight:800;line-height:1.7">'+esc(label)+'</div>'
+      +'<div style="font-size:11.5px;color:var(--am-muted,#6b7280);margin-top:4px">هيتسجل أمر تنفيذ باسمك ووقته، ومش هيتغيّر أي بيانات غير بعد التنفيذ.</div>'
+      +'<div style="display:flex;gap:6px;margin-top:8px"><button type="button" id="amvYes" style="min-height:38px;flex:1">تأكيد</button>'
+      +'<button type="button" id="amvNo" class="alt" style="min-height:38px;flex:1">إلغاء</button></div>';
+    document.getElementById('amvYes').onclick=confirmYes;
+    document.getElementById('amvNo').onclick=confirmNo;
+    say('راجع الأمر ودوس تأكيد',true);
+  }
+  function confirmNo(){ PENDING=null; confirmHide(); say('اتلغى — مفيش حاجة اتسجلت',false); }
+  function confirmYes(){
+    var p=PENDING; PENDING=null; confirmHide();
+    if(!p) return;
+    say('بسجّل الأمر…',true);
+    logOrder(p.cmd,'write','','new',null).then(function(r){
+      say('اتسجل أمر رقم '+(r&&r.id?r.id:'')+' — مستني التنفيذ. هيجيلك إشعار أول ما يتنفّذ.',true);
+      var i=document.getElementById('amvIn'); if(i) i.value='';
+      var l=document.getElementById('amvReqList'); if(l&&l.style.display!=='none') reqList();
+    }).catch(function(e){ say('الأمر ما اتسجلش — '+String((e&&e.message)||e||''),false); });
+  }
+  function isWriteCmd(n){
+    if(/طلب\s*(تعديل|اضافه|إضافة|جديد)/.test(n)) return false;
+    return /(ضيف|اضف|أضف|اضافه|إضافة|جديد|جديدة|عدل|عدّل|غير|غيّر|احذف|امسح|سعر|رفع|ارفع|الشيت|شيت|اكسل|excel)/.test(n);
+  }
+  function run(raw){
+    var t=String(raw||'').trim(); if(!t){ say('اكتب أمر أو دوس الميك',false); return; }
+    var n=norm(t);
+    if(isWriteCmd(n)){ askConfirm(t,'هيتم تسجيل أمر تنفيذ: «'+t+'»'); return; }
+    var before=view; runNow(t); var after=view;
+    var kind=/تقرير/.test(n)?'report':(/دور|بحث|هاتلي/.test(n)?'open':'nav');
+    if(after!==before || /تقرير|دور|بحث|روح|افتح/.test(n)){
+      logOrder(t,kind,String(after||''),'done','اتنفّذ في التطبيق — فتح شاشة').catch(function(){});
+    }
+  }
+  var REC=null;
+  function mic(){
+    /* جوه التطبيق: نستأذن المايك وقت الضغط (مش عند التثبيت) عن طريق الجسر requestMic */
+    var bridge=null;
+    try{ bridge=(window.AndroidAman&&typeof AndroidAman.requestMic==='function')?AndroidAman:null; }catch(e){}
+    if(bridge){
+      say('بستأذن على المايك…',true);
+      window.__amMic=function(ok){
+        try{ window.__amMic=null; }catch(e){}
+        if(ok){ micStart(); } else { say('من غير إذن المايك مش هقدر أسمع — اكتب الأمر',false); }
+      };
+      try{ bridge.requestMic(); }catch(e){ window.__amMic=null; micStart(); }
+      return;
+    }
+    micStart();
+  }
+  function micStart(){
+    /* جوه الـAPK: جسر أندرويد الأصلي AmanSpeech (SpeechRecognizer) — ببلاش وبدون مفتاح */
+    try{
+      var AS=(window.AmanSpeech&&typeof AmanSpeech.startSpeech==='function')?AmanSpeech:null;
+      if(AS){
+        window.__amSpeech=function(t){
+          var x=String(t||'');
+          if(x.indexOf('__ERR__')===0){ say('الصوت ما اتسمعش — جرّب تاني أو اكتب الأمر',false); var mb=document.getElementById('amvMic'); if(mb) mb.classList.remove('on'); return; }
+          var i=document.getElementById('amvIn'); if(i) i.value=x;
+          say('سمعت: '+x,true); run(x);
+        };
+        var b1=document.getElementById('amvMic'); if(b1) b1.classList.add('on');
+        say('بسمع…',true);
+        AS.startSpeech();
+        return;
+      }
+    }catch(e){}
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!R){ say('الصوت مش متاح جوه التطبيق ده — اكتب الأمر في الخانة',false); try{ var ii=document.getElementById('amvIn'); if(ii) ii.focus(); }catch(e){} return; }
+    try{
+      if(REC){ try{ REC.stop(); }catch(e){} REC=null; var b0=document.getElementById('amvMic'); if(b0) b0.classList.remove('on'); return; }
+      REC=new R(); REC.lang='ar-EG'; REC.interimResults=false; REC.maxAlternatives=1;
+      REC.onresult=function(ev){ var s=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript)||''; var i=document.getElementById('amvIn'); if(i) i.value=s; say('سمعت: '+s,true); run(s); };
+      REC.onerror=function(ev){ var m=(ev&&ev.error)||''; say(m==='not-allowed'?'الميك مرفوض من المتصفح/التطبيق — اسمح بالمايك أو اكتب الأمر':'الصوت ما اتسمعش — جرّب تاني أو اكتب الأمر',false); var b=document.getElementById('amvMic'); if(b) b.classList.remove('on'); REC=null; };
+      REC.onend=function(){ var b=document.getElementById('amvMic'); if(b) b.classList.remove('on'); REC=null; };
+      REC.start(); var b=document.getElementById('amvMic'); if(b) b.classList.add('on'); say('بسمع…',true);
+    }catch(e){ say('الميك مش شغال على الجهاز ده — اكتب الأمر',false); }
+  }
+  function placeBubble(){
+    try{
+      var b=document.getElementById('amvBtn'); if(!b) return;
+      var base=84;
+      var f=document.getElementById('amnFooter');
+      if(f){
+        var r=f.getBoundingClientRect();
+        var vh=window.innerHeight||document.documentElement.clientHeight||0;
+        var vis=vh-r.top;
+        if(vis>0) base=Math.max(base, Math.round(vis)+12);
+      }
+      b.style.bottom='calc('+base+'px + env(safe-area-inset-bottom,0px))';
+      var p=document.getElementById('amvPanel');
+      if(p) p.style.bottom='calc('+(base+46)+'px + env(safe-area-inset-bottom,0px))';
+    }catch(e){}
+  }
+  function build(){
+    if(!adm()) return;
+    if(document.getElementById('amvBtn')) return;
+    var b=document.createElement('button');
+    b.id='amvBtn'; b.type='button'; b.setAttribute('aria-label','الأوامر الصوتية');
+    b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span>الأوامر الصوتية</span>';
+    b.style.cssText='position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:61;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--am-primary,#0b1650);background:var(--am-primary,#0b1650);color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 6px 18px rgba(11,22,80,.28)';
+    b.onclick=function(){ var p=document.getElementById('amvPanel'); if(p&&p.style.display!=='none'){ close(); return; } open(); };
+    var p=document.createElement('div');
+    p.id='amvPanel'; p.setAttribute('dir','rtl');
+    p.style.cssText='display:none;position:fixed;left:8px;right:8px;bottom:calc(130px + env(safe-area-inset-bottom,0px));z-index:62;background:var(--am-surface,#fff);border:1px solid var(--am-line,#dfe3ee);border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(11,22,80,.22)';
+    p.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:13px">الأوامر الصوتية</b><button type="button" id="amvX" class="alt sm" style="min-height:32px;padding:0 10px">×</button></div>'
+      +'<div style="display:flex;gap:6px;align-items:center"><input id="amvIn" placeholder="قول أو اكتب: ضيف عميل · ارفع الشيت · دوّر على أحمد · روح على المشاريع" style="flex:1;min-width:0">'
+      +'<button type="button" id="amvMic" class="alt" style="min-height:44px;padding:0 12px">🎤</button>'
+      +'<button type="button" id="amvGo" style="min-height:44px;padding:0 12px">نفّذ</button></div>'
+      +'<div id="amvMsg" style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.6"></div>'
+      +'<div style="margin-top:6px;font-size:11.5px;color:var(--am-muted,#6b7280);line-height:1.7">أوامر v1: ضيف عميل · ضيف وحدة · ارفع الشيت · هات تقرير (اليوم/الشهر) · دوّر على [اسم] · روح على [قسم] · طلب تعديل [النص]</div>'
+      +'<div id="amvConfirm" style="display:none;margin-top:8px;border:1px solid var(--am-line,#e5e7eb);border-radius:10px;padding:8px;background:var(--am-bg,#f8fafc)"></div>'
+      +'<button type="button" id="amvReqBtn" class="alt sm" style="margin-top:8px;min-height:34px;width:100%">الطلبات المعلّقة</button>'
+      +'<div id="amvReqList" style="display:none;max-height:190px;overflow:auto;margin-top:6px"></div>';
+    (document.body||document.documentElement).appendChild(b);
+    (document.body||document.documentElement).appendChild(p);
+    document.getElementById('amvX').onclick=close;
+    document.getElementById('amvGo').onclick=function(){ var i=document.getElementById('amvIn'); run(i?i.value:''); };
+    document.getElementById('amvMic').onclick=mic;
+    document.getElementById('amvReqBtn').onclick=function(){ var l=document.getElementById('amvReqList'); if(!l) return; if(l.style.display==='none'){ l.style.display='block'; reqList(); } else { l.style.display='none'; } };
+    document.getElementById('amvIn').addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); run(this.value); } });
+    placeBubble();
+    if(!window.__amvPlaced){ window.__amvPlaced=1; window.addEventListener('scroll',placeBubble,{passive:true}); window.addEventListener('resize',placeBubble); setInterval(placeBubble,1500); }
+  }
+  window.amVoiceBuild=function(){ try{ build(); }catch(e){} };
+  try{
+    var r0=window.render;
+    window.render=function(){ var x=r0.apply(null,arguments); try{ build(); placeBubble(); }catch(e){} return x; };
+  }catch(e){}
+  if(document.readyState!=='loading') setTimeout(build,1200); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(build,1200); });
+})();
+</script>
 </body>
 </html>
