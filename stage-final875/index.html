@@ -77,8 +77,9 @@
 #v3fabs{transition:opacity .15s ease !important;}
 body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 /* 875: وأي زرار عائم فوق عنوان أو زرار = مخفي */
-#v3fabs.bar875-cover,#sc-fab.bar875-cover{opacity:0 !important;pointer-events:none !important;}
+#v3fabs.bar875-cover{opacity:0 !important;pointer-events:none !important;}
 #sc-fab{--ds-fab-b:110px !important;bottom:110px !important;}
+#v3fabs{--v3-fab-b:150px !important;bottom:150px !important;}
 #v3fabs.bar875-lift{transform:translateY(-64px) !important;transition:transform .18s ease !important;}
 #sc-fab.bar875-lift{transform:translateY(-56px) !important;transition:transform .18s ease !important;}
 #sc-fab.bar875-lift2{transform:translateY(-120px) !important;transition:transform .18s ease !important;}
@@ -107,20 +108,21 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
     }
     return false;
   }
+  function coversHead(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return false;
+    var hs = document.querySelectorAll('h1,h2,h3,h4,.sec-title,.section-title');
+    for (var i = 0; i < hs.length; i++) {
+      var b = hs[i].getBoundingClientRect();
+      if (b.width < 8 || b.height < 8 || b.bottom < 0 || b.top > window.innerHeight) continue;
+      if (Math.min(r.right, b.right) - Math.max(r.left, b.left) > 0 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 0) return true;
+    }
+    return false;
+  }
   function sync() {
-    ['v3fabs', 'sc-fab'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      /* ١) مكانه الطبيعي؟ ٢) لو بيغطي حاجة نرفعه ٣) لو لسه بيغطي نخفيه */
-      el.classList.remove('bar875-cover', 'bar875-lift', 'bar875-lift2', 'bar875-lift3');
-      if (!covers(el)) return;
-      var steps = (id === 'sc-fab') ? ['bar875-lift', 'bar875-lift2', 'bar875-lift3'] : ['bar875-lift'];
-      for (var i = 0; i < steps.length; i++) {
-        el.classList.add(steps[i]);
-        if (!covers(el)) return;
-      }
-      el.classList.toggle('bar875-cover', true);
-    });
+    var v3 = document.getElementById('v3fabs');
+    if (v3) v3.classList.toggle('bar875-cover', coversHead(v3));
   }
   var raf = null;
   function soon() { if (raf) return; raf = requestAnimationFrame(function () { raf = null; sync(); }); }
