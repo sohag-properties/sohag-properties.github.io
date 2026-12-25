@@ -13189,6 +13189,20 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
     cardsFor('propSubcategory', 'v2SubCards');
     cardsFor('propLocation', 'v2LocCards');
   } catch (e) {}
+
+  try {
+    var sweep = function () {
+      ['propCategory', 'propSubcategory', 'propLocation'].forEach(function (id) {
+        var el = document.getElementById(id); if (!el || !el.parentNode) return;
+        var t = el.parentNode.querySelectorAll('.pk874-trig');
+        for (var i = 0; i < t.length; i++) t[i].style.setProperty('display', 'none', 'important');
+        el.style.setProperty('display', 'none', 'important');
+      });
+    };
+    sweep();
+    [300, 800, 1500, 2500, 4000].forEach(function (ms) { setTimeout(sweep, ms); });
+    document.addEventListener('click', function () { setTimeout(sweep, 60); }, true);
+  } catch (e) {}
 </script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
@@ -13279,6 +13293,9 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:
 .v2opt.on{border-color:#e6c36a !important;color:#f5d98a !important;}
 .v2opt.on i{opacity:1;}
 .v2opt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+
+.v2cat{height:auto !important;min-height:58px !important;align-items:center !important;}
+.v2cat span{white-space:normal !important;line-height:1.25 !important;font-size:11px !important;overflow:visible !important;text-overflow:clip !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden !important;}
 </style>
 </body></html>
 
