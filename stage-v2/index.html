@@ -12426,6 +12426,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 /* ===== stage-v2: الهوية الجديدة ===== */
 :root{--v2-bg:#0b1626;--v2-surf:#132238;--v2-surf2:#16243a;--v2-gold:#f5c95c;--v2-gold2:#e6c36a;--v2-line:rgba(201,162,74,.35);--v2-txt:#e8eef7;--v2-mut:#9fb3c8;}
 body{background:var(--v2-bg) !important;color:var(--v2-txt) !important;}
+#v3hero{display:none !important;}
 header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px solid rgba(201,162,74,.18) !important;}
 .v2-search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:0 14px;height:52px;border-radius:16px;background:var(--v2-surf);border:1px solid var(--v2-line);color:var(--v2-mut);font:700 13px Cairo,Tahoma,sans-serif;}
 .v2-search i{color:var(--v2-gold2);}
@@ -12490,7 +12491,7 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
 .v2-mi:last-child{border-bottom:0;}
 .v2-mi i:first-child{color:var(--v2-gold2);width:18px;text-align:center;}
 .v2-mi .sp{margin-inline-start:auto;color:var(--v2-mut);}
-#v2GoldDemo{position:fixed;left:8px;bottom:190px;z-index:9000;height:36px;padding:0 10px;border-radius:12px;background:linear-gradient(#ffe08a,#e2b64a);color:#0b1626;border:0;font:900 11px Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);}
+#v2GoldDemo{position:fixed;left:8px;bottom:76px;z-index:9000;height:36px;padding:0 10px;border-radius:12px;background:linear-gradient(#ffe08a,#e2b64a);color:#0b1626;border:0;font:900 11px Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);}
 #v2GoldDemo.on{background:#16243a;color:var(--v2-gold2);border:1px solid var(--v2-line);}
 </style>
 <div class="v2-screen" id="v2Membership"></div>
@@ -12526,7 +12527,8 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
     html += '<div class="v2-chips">' + chips.map(function (c, i) { return '<div class="v2-chip' + (i === 0 ? ' on' : '') + '" data-v2tab="' + c[0] + '">' + c[1] + '</div>'; }).join('') + '</div>';
     html += '<div class="v2-sechead"><b>أحدث العروض</b><span id="v2All">عرض الكل</span></div>';
     wrap.innerHTML = html;
-    sec.parentNode.insertBefore(wrap, sec);
+    var mainEl = document.querySelector('main') || sec.parentNode;
+    mainEl.insertBefore(wrap, mainEl.firstChild);
     wrap.addEventListener('click', function (e) {
       var card = e.target.closest('[data-v2id]');
       if (card) { openGallery(card.getAttribute('data-v2id')); return; }
