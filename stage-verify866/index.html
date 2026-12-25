@@ -12026,7 +12026,15 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
       /* 872ج: نثبّت البوابة ظاهرة طول ما الديالوج مفتوح، وبعد «لا» كمان */
       var n = 0;
       var iv = setInterval(function () {
-        try { if (typeof window.__stageGateShow === 'function') window.__stageGateShow(1); } catch (e) {}
+        try {
+          if (typeof window.__stageGateShow === 'function') window.__stageGateShow(1);
+          var g2 = document.getElementById('stageGate');
+          if (g2) {
+            /* hideGate بيحط display:none !important — لازم نكسبه بنفس الأولوية */
+            g2.style.setProperty('display', 'block', 'important');
+            g2.classList.remove('hidden'); g2.classList.remove('out');
+          }
+        } catch (e) {}
         if (++n > 14) clearInterval(iv);
       }, 100);
     }, 120);
