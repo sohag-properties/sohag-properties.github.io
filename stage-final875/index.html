@@ -66,45 +66,6 @@
   try { new MutationObserver(hideLoc).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
 </script>
-<script>
-/* 875: رقم المجاورة بيتطبع بأرقام لاتينية (مجاورة 5) — «٥» العربية شكلها زي الصفر وبتتقري غلط */
-(function () {
-  'use strict';
-  if (window.__maj875) return; window.__maj875 = 1;
-  var RE = /مجاور[ةه]\s*([٠-٩]+)/g;
-  function latin(d) { return d.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }); }
-  function fix(t) { return t.indexOf('مجاور') < 0 ? t : t.replace(RE, function (m, d) { return m.replace(d, latin(d)); }); }
-  function walk(root) {
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
-    while ((n = w.nextNode())) {
-      var v = n.nodeValue;
-      if (v && v.indexOf('مجاور') > -1) { var nv = fix(v); if (nv !== v) n.nodeValue = nv; }
-    }
-  }
-  function start() {
-    try { walk(document.body); } catch (e) {}
-  }
-  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  setTimeout(start, 1200); setTimeout(start, 3500);
-  try {
-    new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        var m = muts[i];
-        if (m.type === 'characterData') {
-          var t = m.target;
-          if (t.nodeValue && t.nodeValue.indexOf('مجاور') > -1) { var nv = fix(t.nodeValue); if (nv !== t.nodeValue) t.nodeValue = nv; }
-        } else {
-          for (var j = 0; j < m.addedNodes.length; j++) {
-            var a = m.addedNodes[j];
-            if (a.nodeType === 3) { if (a.nodeValue && a.nodeValue.indexOf('مجاور') > -1) { var nv2 = fix(a.nodeValue); if (nv2 !== a.nodeValue) a.nodeValue = nv2; } }
-            else if (a.nodeType === 1) walk(a);
-          }
-        }
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  } catch (e) {}
-})();
-</script>
 <style id="gap875">
 /* 875: سلوت إشعارات فاضي كان بيسيب ٧٢px فراغ أسود بين الهيرو وأول قسم */
 #shPushAskSlot:empty{display:none !important;height:0 !important;margin:0 !important;padding:0 !important;}
