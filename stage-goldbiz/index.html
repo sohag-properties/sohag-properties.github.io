@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>القسم الذهبي — شركات (ستيدج)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;900&family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070f;--card:#0b1020;--card2:#0e1424;--line:#1e2536;--line2:#2a3145;--gold:#d79f14;--gold2:#f2c95c;--txt:#e6ebf5;--mut:#a8b0c4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans Arabic',system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#0c1224 0%,#05070f 60%)}
+.app{max-width:480px;margin:0 auto;padding:12px 14px 90px;min-height:100vh}
+h1,h2,h3,.kufi{font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.hdr .ttl{flex:1;text-align:center}
+.hdr .ttl b{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:17px;font-weight:900;line-height:1.3}
+.hdr .ttl span{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.ico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;flex:0 0 auto}
+.ico.ghost{background:transparent;border:1px solid var(--line2);color:var(--txt);cursor:pointer}
+.card{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card.gold{border-color:#6b5220;box-shadow:0 0 0 1px #d79f1422 inset}
+.gate{display:grid;gap:12px;grid-auto-rows:1fr}
+.gcard{background:linear-gradient(170deg,#0e1424,#0a0f1c);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;display:flex;flex-direction:column;min-height:150px}
+.gcard.hot{border:1px solid #c9a24a88}
+.gcard:active{transform:scale(.995)}
+.gtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.gname{font-family:'Noto Kufi Arabic',sans-serif;font-size:20px;font-weight:900;display:flex;align-items:center;gap:7px}
+.gdesc{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:6px;max-width:76%}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:10px;padding:9px 13px;min-height:36px;display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:#cdd5e4;background:#0b1020}
+.chip.hot{border-color:#7a5f22;color:var(--gold2)}
+.genter{margin-top:auto;padding-top:12px;font-size:12px;font-weight:900;color:var(--gold2);display:flex;align-items:center;gap:6px}
+.vip{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;border-radius:8px;padding:2px 8px;font-size:10px;font-weight:900;font-family:'Noto Kufi Arabic',sans-serif}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;font-weight:900;font-size:20px;flex:0 0 auto}
+.logo.sm{width:40px;height:40px;border-radius:12px;font-size:15px}
+.coname{font-family:'Noto Kufi Arabic',sans-serif;font-weight:900;font-size:15.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+.mut{font-size:11px;color:var(--mut)}
+.st{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.st.on{background:#0f2a1c;border:1px solid #1f5c3a;color:#6ee7a8}
+.st.new{background:#2a2410;border:1px solid #6b5220;color:#f0c46a}
+.sts{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.sts div{text-align:center;border-left:1px solid var(--line)}
+.sts div:last-child{border-left:0}
+.sts span{display:block;font-size:10.5px;color:var(--mut);margin-bottom:4px}
+.sts b{display:block;font-size:14px;font-weight:900}
+.btn{width:100%;border:0;border-radius:13px;padding:12px;font:900 13.5px 'Noto Kufi Arabic',sans-serif;cursor:pointer}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;box-shadow:0 6px 18px #d79f1433}
+.btn.ghost{background:#0e1424;border:1px solid var(--line2);color:var(--txt)}
+.btn.tiny{padding:8px;font-size:11.5px;border-radius:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.off{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;margin-top:8px;align-items:flex-start}
+.off .ph{width:74px;height:64px;border-radius:11px;flex:0 0 auto;background:linear-gradient(150deg,#22314a,#101828);display:flex;align-items:center;justify-content:center;color:#5d6d85;font-size:10px}
+.off .bd{flex:1;min-width:0}
+.off .t{font-weight:900;font-size:12.5px;line-height:1.5}
+.off .s{font-size:10.5px;color:var(--mut);margin-top:3px}
+.off .p{font-size:12.5px;font-weight:900;color:var(--gold2);margin-top:5px}
+.hidden{display:none!important}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#070b14ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:9px 14px 12px}
+.bar .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:9px}
+.bar .fld{flex:1;background:#0e1424;border:1px solid var(--line2);border-radius:14px;padding:11px 13px;color:var(--txt);font:400 12.5px 'Noto Sans Arabic',sans-serif;outline:none}
+.bar .snd{width:44px;height:44px;border-radius:14px;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;font-size:16px;cursor:pointer}
+.bub{max-width:84%;padding:9px 12px;border-radius:15px;font-size:12.5px;line-height:1.75;margin-top:9px}
+.bub .tm{display:block;font-size:9.5px;color:#7b869c;margin-top:5px}
+.b-in{background:#121a2b;border:1px solid var(--line2);border-top-right-radius:5px;margin-right:auto}
+.b-out{background:linear-gradient(165deg,#3a2c0e,#241c09);border:1px solid #6b5220;border-top-left-radius:5px;margin-left:auto}
+.sysline{display:flex;align-items:center;gap:8px;margin:14px 0;color:var(--gold2);font-size:10.5px;font-weight:900}
+.sysline:before,.sysline:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d79f1400,#d79f14,#d79f1400)}
+.ocard{background:#0d1425;border:1px solid #a67c1c;border-radius:14px;overflow:hidden;margin-top:7px}
+.ocard .im{height:104px;background:linear-gradient(150deg,#22314a,#0e1424);display:flex;align-items:center;justify-content:center;color:#5d6d85;font-size:11px;position:relative}
+.ocard .im .tg{position:absolute;top:7px;right:7px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1204;border-radius:7px;padding:2px 7px;font-size:9.5px;font-weight:900}
+.ocard .bd{padding:9px}
+.ocard .t{font-weight:900;font-size:12.5px}
+.ocard .s{font-size:10.5px;color:var(--mut);margin-top:3px}
+.ocard .p{font-size:13px;font-weight:900;color:var(--gold2);margin-top:5px}
+.ocard .act{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{color:var(--mut);font-weight:900;text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-size:10px;white-space:nowrap}
+.tbl td{padding:9px 4px;border-bottom:1px solid #141b2b;vertical-align:top}
+.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:8px 14px;min-height:34px;min-width:48px;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer;line-height:1}
+.p-new{background:#101c33;border:1px solid #2b4a80;color:#7ea8f5}
+.p-talk{background:#1b1433;border:1px solid #4a3a80;color:#b79bf5}
+.p-see{background:#0d2530;border:1px solid #1f5c66;color:#6ed9e0}
+.p-neg{background:#2a2410;border:1px solid #6b5220;color:#f0c46a}
+.p-won{background:#0f2a1c;border:1px solid #1f5c3a;color:#6ee7a8}
+.p-lost{background:#2c1216;border:1px solid #6b2530;color:#f28b93}
+textarea.inp{font-family:'Noto Sans Arabic',sans-serif;resize:vertical;min-height:64px;line-height:1.7}
+.inp{width:100%;background:#0b1020;border:1px solid var(--line2);border-radius:11px;padding:10px;color:var(--txt);font:400 12px 'Noto Sans Arabic',sans-serif;outline:none;margin-top:7px}
+.lbl{font-size:10.5px;color:var(--mut);margin-top:9px;display:block}
+.ftr{text-align:center;font-size:10px;color:#6b7689;line-height:1.8;margin:18px 0 6px}
+.pick{position:fixed;inset:0;background:#03060cee;z-index:60;padding:16px;overflow:auto}
+.pick .in{max-width:480px;margin:0 auto}
+.srch{width:100%;background:#0e1424;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--txt);font:400 12px 'Noto Sans Arabic',sans-serif;outline:none}
+
+.pc{background:#0d1425;border:1px solid #1e2536;border-radius:14px;overflow:hidden;margin-bottom:9px;cursor:pointer;box-shadow:0 2px 10px #00000055}
+.pc:active{background:#101a2e}
+.pc-hd{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:52px;background:#101a2e;border-bottom:1px solid #1e2536}
+.pc-av{flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#f2c95c,#d79f14);color:#1a1204;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+.pc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pc-n{font-size:15px;line-height:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-r{font-size:11.5px;line-height:15px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-go{flex:none;color:#5d6d85;font-size:18px;line-height:1}
+.pc-bd{padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.pc-row{display:flex;align-items:center;gap:8px;min-width:0}
+.pc-btn{flex:none;width:40px;height:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+.pc-btn.call{background:linear-gradient(180deg,#f2c95c,#d79f14);color:#1a1204}
+.pc-btn.wa{background:#0f2a1c;border:1px solid #1f5c3a;color:#6ee7a8}
+.pc-v{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-tel{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;text-align:left;unicode-bidi:isolate}
+.pc-st{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:700}
+.pc-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pc-k{margin-inline-start:auto;flex:none}
+.addbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#05070f 70%,#05070fdd);padding:6px 0 10px}
+.empty{text-align:center;padding:26px 16px;border:1px dashed #2a3145;border-radius:16px;background:#0a1020}
+.empty .ic2{font-size:34px;margin-bottom:8px}
+.fldrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #141b2b;font-size:12px}
+.fldrow .k{color:var(--mut);font-size:11px;font-weight:700}
+.fldrow .v{font-weight:900;text-align:left}
+</style></head><body>
+<div class="app">
+  <div class="hdr">
+    <button class="ico ghost" id="hBack" onclick="back()" style="visibility:hidden">‹</button>
+    <div class="ttl"><b id="hT">القسم الذهبي</b><span id="hS">خدمات حصرية لأصحاب الاستثمار</span></div>
+    <div class="ico">👑</div>
+  </div>
+
+  <div id="v-gate">
+    <div class="gate">
+      <div class="gcard" onclick="alert('قسم الأفراد متبني بالفعل وموجود لايف')">
+        <div class="gtop"><div><div class="gname">أفراد</div><div class="gdesc">مشتركين ومستثمرين — عروضك ومحادثاتك</div></div><div class="ico">👤</div></div>
+        <div class="chips"><span class="chip">العروض</span><span class="chip">المحادثات</span><span class="chip">حسابي</span></div>
+        <div class="genter">‹ دخول</div>
+      </div>
+      <div class="gcard hot" onclick="go('list')">
+        <div class="gtop"><div><div class="gname">شركات <span class="vip">مميّز</span></div><div class="gdesc">شيت عملاء · شات بين الشركات · مشاركة عروض</div></div><div class="ico">🏢</div></div>
+        <div class="chips"><span class="chip hot">العملاء</span><span class="chip hot">المحادثات</span><span class="chip hot">العروض</span></div>
+        <div class="genter">‹ دخول</div>
+      </div>
+    </div>
+    <div class="mut" style="text-align:center;margin:16px 4px">الشركات بتشوف عروض بعض، تشاركها، وتتابع عملاءها من مكان واحد</div>
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px"><div class="row" style="gap:8px"><span style="color:var(--gold2)">🛡️</span><b style="font-family:'Noto Kufi Arabic',sans-serif;font-size:12.5px;color:var(--gold2)">الخدمات الذهبية</b></div><span class="mut">مشتركين بس</span></div>
+    <div class="ftr">بوابة سوهاج العقارية — إدارة أ / محمد علي أبو الحمد<br><span dir="ltr">01112303616</span></div>
+  </div>
+
+  <div id="v-list" class="hidden"></div>
+  <div id="v-co" class="hidden"></div>
+  <div id="v-sheet" class="hidden"></div>
+  <div id="v-client" class="hidden"></div>
+  <div id="v-chat" class="hidden"></div>
+  <div id="v-admin" class="hidden"></div>
+</div>
+<div id="bar" class="bar hidden"><div class="in"><button class="snd" onclick="sendMsg()">➤</button><input id="msgIn" class="fld" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMsg()"></div></div>
+<div id="pick" class="pick hidden"></div>
+<script src="app.js?v=8"></script>
+</body></html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخدمات — سوهاج الجديدة</title>
+<style>
+  :root{--navy:#0b1626;--navy2:#12233b;--gold:#e8c658;--gold2:#c9a24a;--txt:#e6edf7;--mut:#93a7c2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;padding:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  h1{font-size:19px;margin:0;color:#f2e3ac}
+  .sub{font-size:12px;color:var(--mut);margin-top:4px}
+  .back{background:var(--navy2);border:1px solid #22344f;color:var(--txt);border-radius:10px;padding:7px 12px;font-weight:800;cursor:pointer;font-size:12.5px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .card{background:linear-gradient(165deg,#14243c,#0e1b2d);border:1px solid #22344f;border-radius:16px;padding:13px;cursor:pointer;transition:.15s}
+  .card:hover{border-color:var(--gold)}
+  .card .t{font-weight:900;font-size:14.5px;color:#f2e3ac;line-height:1.6}
+  .card .c{font-size:11.5px;color:var(--mut);margin-top:4px}
+  .item{background:#101f33;border:1px solid #1d3354;border-radius:12px;padding:9px 11px;margin-top:8px}
+  .item .n{font-weight:800;font-size:13px}
+  .item .co{font-size:10.5px;color:var(--mut);direction:ltr;text-align:left;margin-top:3px}
+  .nav{display:inline-block;margin-top:6px;background:linear-gradient(160deg,var(--gold),var(--gold2));color:#0b1626;font-weight:900;border:0;border-radius:9px;padding:5px 10px;font-size:11.5px;cursor:pointer}
+  .empty{color:var(--mut);font-size:12.5px;padding:10px}
+  .crumb{font-size:11.5px;color:var(--mut);margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="ttl">الخدمات — سوهاج الجديدة</h1>
+    <div class="sub" id="sub">من طبقات المرجع (الأوتوكاد) — إحداثيات حقيقية</div>
+  </div>
+  <button class="back" id="back" style="display:none" onclick="goUp()">رجوع</button>
+</header>
+<div id="view"><div class="empty">جاري التحميل…</div></div>
+<script>
+var D=null, cur={cat:null, zone:null};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function nav(lat,lon){
+  var K0=111320, cc=Math.cos(lat*Math.PI/180);
+  var la=(lat-2.37/K0).toFixed(6), lo=(lon+8.25/(K0*cc)).toFixed(6);
+  return 'https://www.google.com/maps/dir/?api=1&destination='+la+','+lo;
+}
+function renderCats(){
+  document.getElementById('ttl').textContent='الخدمات — سوهاج الجديدة';
+  document.getElementById('sub').textContent='اختر التصنيف — العدد من المرجع';
+  document.getElementById('back').style.display='none';
+  var h='<div class="grid">';
+  D.categories.forEach(function(c){
+    h+='<div class="card" onclick="openCat(\''+esc(c.key)+'\')"><div class="t">'+esc(c.key)+'</div><div class="c">'+c.count+' عنصر في '+c.zones.length+' منطقة</div><div class="c" style="color:#4ade80;font-weight:800">◀ اضغط للدخول</div></div>';
+  });
+  h+='</div>';
+  document.getElementById('view').innerHTML=h;
+}
+function openCat(k){
+  cur={cat:k,zone:null};
+  var c=D.categories.filter(function(x){return x.key===k;})[0];
+  document.getElementById('ttl').textContent=k;
+  document.getElementById('sub').textContent=c.count+' عنصر في '+c.zones.length+' منطقة';
+  document.getElementById('back').style.display='inline-block';
+  var h='';
+  c.zones.forEach(function(z,i){
+    h+='<div class="card" style="margin-top:9px" onclick="openZone('+i+')"><div class="t">'+esc(z.n)+'</div><div class="c">'+z.count+' عنصر</div></div>';
+  });
+  document.getElementById('view').innerHTML=h||'<div class="empty">مفيش عناصر</div>';
+}
+function openZone(i){
+  var c=D.categories.filter(function(x){return x.key===cur.cat;})[0];
+  var z=c.zones[i];
+  document.getElementById('ttl').textContent=z.n;
+  document.getElementById('sub').textContent=cur.cat+' — '+z.count+' عنصر';
+  var h='<div class="crumb">'+esc(cur.cat)+' ← '+esc(z.n)+'</div>';
+  z.items.forEach(function(it){
+    h+='<div class="item"><div class="n">'+esc(it.label)+'</div><div class="co">'+it.lat+' , '+it.lon+'</div><button class="nav" onclick="window.open(\''+nav(it.lat,it.lon)+'\',\'_blank\')">الملاحة 📍</button></div>';
+  });
+  document.getElementById('view').innerHTML=h;
+}
+function goUp(){
+  if(cur.zone!==null){cur.zone=null; openCat(cur.cat); return;}
+  renderCats();
+}
+fetch('services-hub.json?v=1').then(function(r){return r.json();}).then(function(d){D=d;renderCats();})
+ .catch(function(e){document.getElementById('view').innerHTML='<div class="empty">تعذر تحميل البيانات</div>';});
+</script>
+</body>
+</html>

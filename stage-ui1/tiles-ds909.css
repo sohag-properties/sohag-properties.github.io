@@ -1,0 +1,12 @@
+/* 909 — بلاطة الذهبي بنفس مقاس بلاطات الأقسام، واللافتة ما تطلعش بره */
+#hdrTrio{display:flex;flex-wrap:nowrap;gap:6px;width:100%;box-sizing:border-box}
+#hdrTrio>*{flex:1 1 0 !important;min-width:0 !important;box-sizing:border-box}
+#dsGoldRow{display:flex !important;flex:1 1 0 !important;min-width:0 !important}
+#premBtn{width:100% !important;justify-content:center !important;padding:4px 4px !important}
+#premBtn .gold-new-dot{left:auto !important;right:2px !important}
+#premBtn>span:not(.gold-new-dot){font-size:10.5px !important;line-height:1.15 !important;white-space:normal !important;text-align:center !important}
+#premBtn>i{font-size:13px !important}
+@media (max-width:340px){
+  #hdrTrio{gap:4px}
+  #premBtn>span:not(.gold-new-dot){font-size:9.5px !important}
+}

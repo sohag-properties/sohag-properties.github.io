@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هيدر — صفحة معمل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b1626;font-family:Cairo,sans-serif;color:#fff}
+  #hdrGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:start;padding:10px 12px;direction:ltr}
+  #hdrLeft{grid-column:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;direction:ltr}
+  #hdrRight{grid-column:2;display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0;direction:rtl}
+  #hdrDlBtn{background:#EAB308;color:#0b1626;border-radius:12px;padding:9px 14px;font:900 13px Cairo,sans-serif;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  #dsIconRow{display:flex;gap:8px}
+  #dsIconRow button{width:44px;height:44px;border-radius:50%;background:#0b1626;border:1px solid rgba(234,179,8,.55);color:#e6c36a;font-size:16px;cursor:pointer}
+  .brand{display:flex;align-items:center;gap:8px;direction:rtl;max-width:100%}
+  .brand .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#f0cd6d,#d8ab3f);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#0b1626;font-size:18px}
+  .brand h1{margin:0;font-size:20px;color:#e6c36a;line-height:1.15;white-space:nowrap}
+  .brand p{margin:2px 0 0;font-size:11px;color:#d6e4ee;font-weight:700;line-height:1.25}
+  #dsAuthStrip{display:flex;gap:8px;flex-wrap:nowrap}
+  #dsAuthStrip button{height:36px;padding:0 14px;border-radius:12px;font:900 12.5px Cairo,sans-serif;border:1px solid rgba(234,179,8,.6);background:#0b1626;color:#e6c36a;cursor:pointer;white-space:nowrap}
+  #dsPhoneRow{display:flex;align-items:center;gap:8px;direction:rtl}
+  #dsPhoneRow a{color:#e6c36a;text-decoration:none;font:900 12.5px Cairo,sans-serif;direction:ltr}
+  #dsPhoneRow .wa{width:34px;height:34px;border-radius:12px;border:1px solid rgba(234,179,8,.55);background:#0b1626;color:#25D366;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+  @media (max-width:480px){
+    #hdrGrid{grid-template-columns:112px minmax(0,1fr);column-gap:8px;padding:8px 10px}
+    #hdrDlBtn{padding:7px 8px;font-size:11px;gap:4px;max-width:112px}
+    #dsIconRow{gap:6px}
+    #dsIconRow button{width:34px;height:34px;font-size:14px}
+    .brand .logo{width:34px;height:34px;border-radius:11px}
+    .brand h1{font-size:15px}
+    .brand p{display:none}
+    #dsAuthStrip{gap:6px}
+    #dsAuthStrip button{height:30px;padding:0 8px;font-size:11.5px}
+  }
+
+  /* 963: صف البلاطات — أربعة بنفس المقاس، والذهبي واحد منهم */
+  #hdrTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 6px;direction:rtl}
+  #hdrTiles .tile{position:relative;min-height:54px;border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;font:900 11px Cairo,sans-serif;border:1px solid rgba(234,179,8,.45);
+    background:#0f2036;color:#e6f0f8;text-align:center;padding:2px}
+  #hdrTiles .tile i{font-size:13px;color:#e6c36a}
+  #hdrTiles .gold{background:linear-gradient(135deg,#f0cd6d,#d8ab3f);color:#0b1626;border-color:#d8ab3f}
+  #hdrTiles .gold i{color:#0b1626}
+  #hdrTiles .gold .crown{position:absolute;top:2px;inset-inline-end:4px;font-size:9px;color:#b91c1c}
+  #hdrTiles .gold span{white-space:nowrap;font-size:11px;letter-spacing:-.3px}
+  #hdrTicker{background:#B21119;color:#fff;display:flex;align-items:center;gap:8px;padding:6px 10px;overflow:hidden}
+  #hdrTicker .badge{background:#fff;color:#B21119;border-radius:4px;font:900 12px Cairo,sans-serif;padding:2px 8px;flex:0 0 auto}
+  #hdrTicker .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12px Cairo,sans-serif}
+  #hdrSections{margin:8px 12px;background:#EAB308;color:#0b1626;border-radius:12px;height:44px;display:flex;
+    align-items:center;justify-content:center;gap:8px;font:900 14px Cairo,sans-serif}
+</style>
+</head>
+<body>
+<header>
+  <div id="hdrGrid">
+    <div id="hdrLeft">
+      <a href="#" id="hdrDlBtn"><i class="fa-solid fa-mobile-screen-button"></i><span>حمل التطبيق</span></a>
+      <div id="dsIconRow">
+        <button type="button" aria-label="التلوين"><i class="fa-solid fa-palette"></i></button>
+        <button type="button" aria-label="التنبيهات"><i class="fa-solid fa-bell"></i></button>
+        <button type="button" aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
+      </div>
+    </div>
+    <div id="hdrRight">
+      <div class="brand">
+        <span class="logo"><i class="fa-solid fa-archway"></i></span>
+        <div>
+          <h1>سوهاج الجديدة</h1>
+          <p>إدارة أ / محمد علي أبوالحمد — للتسويق والاستثمار العقاري</p>
+        </div>
+      </div>
+      <div id="dsAuthStrip">
+        <button type="button">تسجيل الدخول</button>
+        <button type="button">سجل الآن</button>
+      </div>
+      <div id="dsPhoneRow">
+        <span class="wa"><i class="fa-brands fa-whatsapp"></i></span>
+        <a href="tel:01112303616">01112303616</a>
+        <i class="fa-solid fa-arrow-left" style="color:#e6c36a;font-size:12px"></i>
+      </div>
+    </div>
+  </div>
+</header>
+<div id="hdrTiles">
+  <div class="tile"><i class="fa-solid fa-building"></i><span>الشركات</span></div>
+  <div class="tile"><i class="fa-solid fa-bolt"></i><span>فرصة</span></div>
+  <div class="tile"><i class="fa-solid fa-layer-group"></i><span>وحدات سكنية بالتقسيط</span></div>
+  <div class="tile gold"><i class="fa-solid fa-crown crown"></i><span>القسم الذهبي</span></div>
+</div>
+<div id="hdrTicker">
+  <span class="badge">آخر الأخبار</span>
+  <span class="txt">مرافق المنطقة الصناعية الجديدة: ٩٠٪ من المشروع • رشاد يتابع محطة محولات غرب سوهاج</span>
+</div>
+<div id="hdrSections"><i class="fa-solid fa-bars"></i><span>الأقسام والبحث</span></div>
+
+</body>
+</html>

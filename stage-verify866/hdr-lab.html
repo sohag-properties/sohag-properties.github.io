@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هيدر — لاب</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0b1626;color:#e8eef7;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+  header{display:block;width:100%;background:#0f1f35;border-bottom:2px solid #c9a24a}
+  .row{display:flex;width:100%;max-width:100%;padding:0 12px;margin:0;box-sizing:border-box}
+  #hdrL1{display:flex;width:100%;padding:0;margin:0;background:#c9a24a;color:#0b1626;min-height:52px;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;font-weight:800;font-size:14px}
+  #hdrL1 .dlgrp{display:flex;align-items:center;gap:10px;min-width:0}
+  #hdrL1 .dlgrp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hdrL1 a{color:#0b1626;text-decoration:none;font-weight:900;background:#0b1626;color:#e6c36a;padding:8px 14px;border-radius:10px;min-height:36px;display:inline-flex;align-items:center}
+  #hdrL1 button{background:none;border:0;font-size:20px;line-height:1;color:#0b1626;cursor:pointer;min-width:44px;min-height:44px}
+  #hdrL2{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:12px;padding:8px 12px}
+  #hdrL2 .logo{flex:0 0 56px;width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#e6c36a,#b8860b);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0b1626;font-size:18px}
+  #hdrL2 .name{flex:0 1 auto;min-width:0;margin:0;font-size:20px;font-weight:900;color:#e6c36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+  #hdrL3{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 12px 8px}
+  #hdrL3 .auth{display:flex;flex-direction:row;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+  #hdrL3 .auth button{flex:1 1 0;min-width:0;min-height:44px;border-radius:12px;font-weight:900;font-size:13px;font-family:inherit;cursor:pointer;border:1px solid #c9a24a}
+  #hdrL3 .auth .login{background:transparent;color:#e6c36a}
+  #hdrL3 .auth .signup{background:#c9a24a;color:#0b1626}
+  #hdrL3 .ic{flex:0 0 44px;width:44px;height:44px;min-width:44px;border-radius:50%;background:#16273f;border:1px solid #c9a24a66;color:#e6c36a;display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer}
+  #hdrL4{display:flex;padding:0 12px 8px}
+  #hdrL4 .gold{width:100%;min-height:48px;border-radius:14px;background:linear-gradient(90deg,#e6c36a,#b8860b);color:#0b1626;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;border:0;cursor:pointer}
+  #hdrL5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 8px}
+  #hdrL5 button{min-height:48px;border-radius:12px;background:#16273f;border:1px solid #c9a24a66;color:#e6c36a;font-weight:900;font-size:13px;font-family:inherit;cursor:pointer}
+  #hdrL6{display:flex;align-items:center;gap:8px;padding:0 12px;background:#0b1626;border-top:1px solid #1e3554;border-bottom:1px solid #1e3554;min-height:44px;overflow:hidden}
+  #hdrL6 .badge{flex:0 0 auto;background:#fff;color:#B21119;font-weight:900;font-size:12px;padding:4px 8px}
+  #hdrL6 .tickerwrap{flex:1 1 auto;min-width:0;overflow:hidden;direction:ltr}
+  #hdrL6 .track{display:flex;direction:ltr;width:max-content;gap:0;animation:mv 30s linear infinite}
+  #hdrL6 .txt{flex:0 0 auto;direction:rtl;unicode-bidi:isolate;font-size:19px;font-weight:800;white-space:nowrap;overflow:visible;text-overflow:clip;color:#e8eef7}
+  @keyframes mv{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  #hdrL7{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+  #hdrL7 button{min-height:44px;border-radius:12px;background:#16273f;border:1px solid #c9a24a44;color:#cbd5e1;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;padding:0 14px}
+  #hdrL7 input{flex:1 1 160px;min-width:0;max-width:720px;min-height:44px;border-radius:12px;background:#0b1626;border:1px solid #c9a24a44;color:#e8eef7;font-family:inherit;font-size:14px;padding:0 12px}
+  #moon{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:#0f1f35;color:#facc15;border:2px solid #eab308;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:50;cursor:pointer}
+  main{padding:16px 12px 140px}
+  main p{color:#93a7c2;font-size:13px;line-height:1.7}
+  @media (min-width:1024px){ #hdrL3{justify-content:flex-start} #hdrL3 .auth{flex:0 0 auto} #hdrL3 .auth button{flex:0 0 auto;min-width:150px;max-width:200px} #hdrL7{flex-wrap:nowrap;justify-content:flex-start} #hdrL7 input{flex:1 1 auto;max-width:720px} #hdrL6 .txt{font-size:21px} #hdrL2 .logo{flex:0 0 64px;width:64px;height:64px;font-size:22px} }
+</style>
+</head>
+<body>
+<header>
+  <div id="hdrL1">
+    <div class="dlgrp"><span>حمل التطبيق الآن</span><a href="#dl">تحميل</a></div>
+    <button type="button" aria-label="إغلاق">×</button>
+  </div>
+
+  <div id="hdrL2">
+    <div class="logo">س</div>
+    <div class="name">سوهاج الجديدة</div>
+  </div>
+
+  <div id="hdrL3">
+    <div class="auth">
+      <button type="button" class="login">تسجيل الدخول</button>
+      <button type="button" class="signup">سجل الآن</button>
+    </div>
+    <button type="button" class="ic" aria-label="التنبيهات">🔔</button>
+    <button type="button" class="ic" aria-label="التلوين">🎨</button>
+  </div>
+
+  <div id="hdrL4"><button type="button" class="gold">القسم الذهبي</button></div>
+
+  <div id="hdrL5">
+    <button type="button">الشركات</button>
+    <button type="button">فرصة</button>
+    <button type="button">وحدات بالتقسيط</button>
+  </div>
+
+  <div id="hdrL6">
+    <span class="badge">آخر الأخبار</span>
+    <div class="tickerwrap"><div class="track"><span class="txt">متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة • </span><span class="txt">متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة • </span><span class="txt">متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة • </span><span class="txt">متابعة مستمرة لأعمال الترفيق والطرق بالمجاورات الجديدة بمدينة سوهاج الجديدة • </span></div></div>
+  </div>
+
+  <div id="hdrL7">
+    <button type="button">الأقسام</button>
+    <input type="search" placeholder="ابحث عن وحدة أو شركة">
+  </div>
+</header>
+
+<button type="button" id="moon" aria-label="الوضع الليلي">🌙</button>
+
+<main><p>صفحة لاب معزولة — مفيش سكربتات قديمة. الهيدر فوق هو الوحيد اللي بيتقاس.</p></main>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>دور على بيتك — سوهاج الجديدة (نسخة ستيدج)</title>
+<style>
+  :root{
+    --navy:#0b1424; --navy2:#0e1a2b; --line:#2b3d59; --gold:#e8c47a; --gold2:#f0d79b;
+    --txt:#e6edf7; --dim:#8fa3bd; --ok:#4ade80; --warn:#f0b429;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#081020,#0b1424 40%,#0a1220);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+    min-height:100vh;padding-bottom:28px}
+  .stagebar{background:#7a2d12;color:#ffe9d6;font-size:11.5px;font-weight:700;text-align:center;padding:7px 10px}
+  header{padding:16px 16px 6px;text-align:center}
+  header h1{margin:0;font-size:20px;font-weight:900;color:var(--gold2)}
+  header p{margin:6px 0 0;font-size:12.5px;color:var(--dim);line-height:1.7}
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+  .dots{display:flex;gap:6px;justify-content:center;margin:14px 0 10px}
+  .dot{width:26px;height:4px;border-radius:3px;background:#22314a}
+  .dot.on{background:var(--gold)}
+  .step{display:none}
+  .step.on{display:block}
+  .q{font-size:15px;font-weight:900;margin:6px 0 3px}
+  .hint{font-size:11.5px;color:var(--dim);margin:0 0 12px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;font-weight:700}
+  .nav{display:flex;gap:8px;margin-top:14px}
+  .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:14px;font-weight:900;font-family:inherit;cursor:pointer}
+  .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206}
+  .btn.ghost{background:#101d31;color:var(--txt);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45}
+  .res{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+  .res h2{margin:0;font-size:15px}
+  .res span{font-size:12px;color:var(--dim)}
+  .card{background:linear-gradient(180deg,#101d31,#0c1728);border:1px solid var(--line);border-radius:16px;
+    padding:12px;margin-bottom:12px;position:relative;overflow:hidden}
+  .card .badgeRow{display:flex;margin-bottom:8px}
+  .card .top{display:flex;gap:10px}
+  .thumb{width:86px;height:70px;border-radius:12px;object-fit:cover;background:#16233a;flex:0 0 auto}
+  .meta{flex:1;min-width:0}
+  .meta .ttl{font-size:13px;font-weight:800;line-height:1.6;margin:0 0 4px;white-space:normal;overflow:visible;word-break:break-word}
+  .meta .sub{font-size:11px;color:var(--dim)}
+  .price{color:var(--gold2);font-weight:900;font-size:14px;margin-top:4px}
+  .score{position:static;background:#0a3a22;border:1px solid #1e6b45;color:#7ff0b0;
+    font-size:12px;font-weight:900;border-radius:999px;padding:4px 9px}
+  .score.mid{background:#3a2c0a;border-color:#7a5c12;color:#f6cf72}
+  .score.low{background:#3a1414;border-color:#7a2626;color:#f7a0a0}
+  .why{margin:10px 0 0;padding:0;list-style:none}
+  .why li{font-size:11.5px;color:#c9d6e8;margin:4px 0;padding-right:16px;position:relative;line-height:1.6}
+  .why li:before{content:"✓";position:absolute;right:0;color:var(--ok);font-weight:900}
+  .why li.no:before{content:"×";color:#e06a6a}
+  .empty{background:#101d31;border:1px dashed var(--line);border-radius:16px;padding:16px;margin:10px 0}
+  .empty h3{margin:0 0 8px;font-size:14px;color:var(--gold2)}
+  .empty p{margin:0 0 8px;font-size:12.5px;color:#c9d6e8;line-height:1.8}
+  .empty b{color:#fff}
+  .sum{background:#0d1a2c;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:10px 0;font-size:12px;color:#c9d6e8;line-height:1.8}
+  .sum b{color:var(--gold2)}
+  .load{text-align:center;color:var(--dim);font-size:12.5px;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="stagebar">نسخة ستيدج — للعرض والتجربة بس. مفيش حفظ ولا إشعارات.</div>
+<header>
+  <h1>دور على بيتك</h1>
+  <p>قول نوع العقار والمنطقة والميزانية — والباقي علينا</p>
+</header>
+<div class="wrap">
+  <div class="dots" id="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+
+  <!-- 1 -->
+  <section class="step on" id="s1">
+    <div class="q">١) نوع العقار اللي بتدور عليه؟</div>
+    <p class="hint">اختار نوع واحد</p>
+    <div class="field">
+      <label>نوع العقار</label>
+      <select id="fType" data-pks-title="نوع العقار">
+        <option value="" disabled selected>اختار النوع</option>
+        <option value="apartments">شقة</option>
+        <option value="houses">منزل / فيلا</option>
+        <option value="lands">أرض</option>
+        <option value="malls">محل / مول</option>
+        <option value="factories">مصنع</option>
+        <option value="compounds">كمبوند</option>
+      </select>
+    </div>
+    <div class="nav"><button class="btn gold" id="n1" disabled>التالي</button></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="step" id="s2">
+    <div class="q">٢) المنطقة أو المجاورة؟</div>
+    <p class="hint">اختار المنطقة اللي تهمك، أو «أي منطقة»</p>
+    <div class="field">
+      <label>المنطقة</label>
+      <select id="fZone" data-pks-title="المنطقة"><option value="" disabled selected>اختار المنطقة</option></select>
+    </div>
+    <div class="nav">
+      <button class="btn ghost" id="b2">السابق</button>
+      <button class="btn gold" id="n2" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="step" id="s3">
+    <div class="q">٣) ميزانيتك كام؟</div>
+    <p class="hint">اختار أقرب نطاق لميزانيتك</p>
+    <div class="field">
+      <label>الميزانية</label>
+      <select id="fBud" data-pks-title="الميزانية">
+        <option value="" disabled selected>اختار الميزانية</option>
+        <option value="500000">تحت ٥٠٠ ألف</option>
+        <option value="800000">من ٥٠٠ لـ ٨٠٠ ألف</option>
+        <option value="1200000">من ٨٠٠ ألف لـ ١.٢ مليون</option>
+        <option value="2000000">من ١.٢ لـ ٢ مليون</option>
+        <option value="3000000">من ٢ لـ ٣ مليون</option>
+        <option value="99999999">أكتر من ٣ مليون</option>
+      </select>
+    </div>
+    <div class="nav">
+      <button class="btn ghost" id="b3">السابق</button>
+      <button class="btn gold" id="n3" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="step" id="s4">
+    <div class="q">٤) كاش ولا تقسيط؟</div>
+    <p class="hint">اختار طريقة الدفع المناسبة</p>
+    <div class="field">
+      <label>طريقة الدفع</label>
+      <select id="fPay" data-pks-title="طريقة الدفع">
+        <option value="" disabled selected>اختار طريقة الدفع</option>
+        <option value="cash">كاش</option>
+        <option value="inst">تقسيط</option>
+      </select>
+    </div>
+    <div class="nav">
+      <button class="btn ghost" id="b4">السابق</button>
+      <button class="btn gold" id="n4" disabled>شوف النتيجة</button>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section class="step" id="s5">
+    <div class="sum" id="sum"></div>
+    <div id="hints"></div>
+    <div class="res"><h2>الوحدات المرشحة</h2><span id="cnt"></span></div>
+    <div id="list"><div class="load">بنجهّز النتيجة…</div></div>
+    <div class="nav"><button class="btn ghost" id="again">ابدأ من جديد</button></div>
+  </section>
+</div>
+<script src="../pickersheet.js?v=7" defer></script>
+<script>
+(function(){
+  var SB='https://ddjdejmzuucdbsprigbz.supabase.co', KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var TYPICAL={apartments:140,houses:170,lands:300,malls:200,factories:1000,compounds:200};
+  var TYPE_LABEL={apartments:'شقة',houses:'منزل / فيلا',lands:'أرض',malls:'محل / مول',factories:'مصنع',compounds:'كمبوند'};
+  var CAT_LABEL={apartments:'وحدات سكنية',houses:'منازل وفيلات',lands:'أراضي',malls:'محلات ومولات',factories:'مصانع',compounds:'كمبوند'};
+  var ZONES=["مجاورة 3", "مجاورة 6", "مجاورة 7", "مجاورة 8", "مجاورة 9", "مجاورة 10", "مجاورة 11", "مجاورة 12", "مجاورة 13", "مجاورة 14", "مجاورة 15", "مجاورة 16", "مجاورة 17", "مجاورة 18", "مجاورة 19", "مجاورة 20", "مجاورة 21", "مجاورة 22", "مجاورة 23", "مجاورة 24", "مجاورة 25", "مجاورة 26", "مجاورة 27", "مجاورة 28", "مجاورة 29", "مجاورة 30", "مجاورة 31", "مجاورة 32", "مجاورة 33", "مجاورة 34", "مجاورة 35", "مجاورة 36", "مجاورة 37", "مجاورة 38", "مجاورة 39", "مجاورة 40", "مجاورة 41", "مجاورة 42", "مجاورة 43", "مجاورة 44", "مجاورة 45", "مجاورة 46", "مجاورة 47", "مجاورة 48", "مجاورة 49", "شريط المطار", "إسكان عمارات", "منطقة النخيل", "منطقة 41 عمارة", "عمارات الشرطة", "منطقة 138 عمارة", "منطقة المخازن", "منطقة المصانع", "214 فدان - الوسطى", "فيلات الحي الأول", "منطقة الـ 127 فدان", "214 فدان - الجنوبية", "214 فدان - الشمالية", "منطقة الـ 50 عمارة", "الاقتصادي المتميز", "فيلات منطقة 55 فدان", "فيلات منطقة 127 فدان", "ابني بيتك - مرحلة ثانية", "المستثمر الصغير القديم", "عمارات عثمان - الحي الأول", "عماير عثمان (إسكان اجتماعي)", "المنازل العائلية - عائلي أول", "بيت الوطن الحي الثامن - بلوك A", "بيت الوطن الحي الثامن - بلوك B", "بيت الوطن الحي الثامن - بلوك C", "بيت الوطن الحي الثامن - بلوك D", "المنازل العائلية - عائلي ثاني", "ابني بيتك - مرحلة أولى", "زين مول", "شريط المطار - طرح بيت الوطن 2024", "فيلات 127 فدان", "فيلات مجاورة 7", "فيلات مجاورة 8", "مجاورة 5 - كمبوند كنان (شركة ابني)"];
+  var ALL=[], ready=false;
+  function n(x){ return (x||0).toLocaleString('en-US'); }
+  function fmtMoney(x){ return n(x)+' ج.م'; }
+  function hasInst(p){
+    if (p.installments4Info) return true;
+    var s=(p.subcategory||'')+' '+(p.notes||'')+' '+(p.apartmentPaymentDelivery||'');
+    return /تقسيط|اقساط|أقساط|اقساط/.test(s);
+  }
+  function isCorner(p){ return /ناصي[ةه]/.test(p.notes||''); }
+  function isMainStreet(p){ return /رئيسي/.test(p.notes||''); }
+  function thumb(p){
+    var lists=[p.imgOk,p.images,p.imgOrig];
+    for (var k=0;k<lists.length;k++){
+      var a=lists[k]; if(!Array.isArray(a)) continue;
+      for (var i=0;i<a.length;i++){ var u=a[i]; if(typeof u==='string' && (u.indexOf('data:')===0||u.indexOf('https://')===0)) return u; }
+    }
+    return '';
+  }
+  function score(p,q){
+    var s=0, why=[], no=[];
+    // ١) النوع — ٣٠
+    if (p.category===q.type){ s+=30; why.push('نوع العقار زي ما طلبت: '+TYPE_LABEL[q.type]); }
+    else if ((p.category==='houses'&&q.type==='apartments')||(p.category==='apartments'&&q.type==='houses')){ s+=18; why.push('نوع قريب من طلبك ('+CAT_LABEL[p.category]+')'); }
+    else { no.push('النوع مختلف ('+CAT_LABEL[p.category]+')'); }
+    // ٢) المنطقة — ٢٥
+    if (!q.zone || q.zone==='__any'){ s+=25; why.push('في أي منطقة تختارها'); }
+    else if (p.location===q.zone){ s+=25; why.push('في المنطقة اللي اخترتها: '+q.zone); }
+    else { no.push('في منطقة تانية: '+p.location); }
+    // ٣) الميزانية — ٢٥
+    var price=p.totalPrice||0;
+    if (price && price<=q.bud){ s+=25; why.push(price===q.bud?'السعر في حدود ميزانيتك بالظبط':'السعر أقل من ميزانيتك بـ '+fmtMoney(q.bud-price)); }
+    else if (price && price<=q.bud*1.15){ s+=12; why.push('السعر أعلى من ميزانيتك بـ '+fmtMoney(price-q.bud)); }
+    else if (price){ no.push('السعر أعلى من ميزانيتك بـ '+fmtMoney(price-q.bud)); }
+    // ٤) المساحة — ١٠
+    var t=TYPICAL[p.category]||150, d=Math.abs((p.area||0)-t)/t;
+    if (d<=0.15){ s+=10; why.push('المساحة '+(p.area||0)+' م² قريبة من المعتاد لل'+CAT_LABEL[p.category]); }
+    else if (d<=0.4){ s+=6; why.push('المساحة '+(p.area||0)+' م² مقبولة'); }
+    else { s+=2; }
+    // ٥) الدفع — ١٠
+    if (q.pay==='inst'){ if (hasInst(p)){ s+=10; why.push('قابل للتقسيط'); } else { no.push('مش قابل للتقسيط'); } }
+    else { s+=10; why.push('متاح كاش'); }
+    // لمسات
+    if (isCorner(p)) why.push('ناصية');
+    if (isMainStreet(p)) why.push('على شارع رئيسي');
+    return {p:p, s:Math.max(0,Math.min(100,Math.round(s))), why:why, no:no};
+  }
+  function okBud(x,q){ return !x.p.totalPrice || x.p.totalPrice<=q.bud*1.15; }
+  function match(q){
+    return ALL.map(function(p){ return score(p,q); }).sort(function(a,b){ return b.s-a.s; });
+  }
+  function load(){
+    fetch(SB+'/rest/v1/public_kv?key=eq.abuelhamd_properties&select=value',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var v=(rows&&rows[0]&&rows[0].value)||[];
+        ALL=v.filter(function(p){ return !p.hidden && !p.sold && (p.totalPrice||0)>0; });
+        ready=true;
+        var zs={}; ALL.forEach(function(p){ if(p.location) zs[p.location]=1; });
+        var list=[]; ZONES.forEach(function(z){ if(z&&list.indexOf(z)<0) list.push(z); });
+        Object.keys(zs).forEach(function(z){ if(list.indexOf(z)<0) list.push(z); });
+        var sel=document.getElementById('fZone');
+        sel.innerHTML='<option value="" disabled selected>اختار المنطقة</option><option value="__any">أي منطقة</option>'+
+          list.map(function(z){ return '<option value="'+z+'">'+z+'</option>'; }).join('');
+        if (window.pmPickerScan) window.pmPickerScan(document);
+      }).catch(function(e){
+        document.getElementById('list').innerHTML='<div class="empty"><h3>مش قادرين نجيب البيانات</h3><p>جرّب تحديث الصفحة.</p></div>';
+      });
+  }
+  // steps
+  var st=1;
+  function show(k){
+    st=k;
+    ['s1','s2','s3','s4','s5'].forEach(function(id,i){ document.getElementById(id).classList.toggle('on', i+1===k); });
+    var ds=document.querySelectorAll('.dot');
+    for (var i=0;i<ds.length;i++) ds[i].classList.toggle('on', i< Math.min(k,4));
+    window.scrollTo(0,0);
+  }
+  function q(){ return {
+    type:document.getElementById('fType').value,
+    zone:document.getElementById('fZone').value,
+    bud:parseInt(document.getElementById('fBud').value||'0',10),
+    pay:document.getElementById('fPay').value
+  };}
+  function render(){
+    var qq=q(); var all=match(qq);
+    var good=all.filter(function(x){ return x.s>=70 && okBud(x,qq); });
+    document.getElementById('sum').innerHTML=
+      'بتدور على <b>'+TYPE_LABEL[qq.type]+'</b> في <b>'+(qq.zone==='__any'?'أي منطقة':qq.zone)+'</b> '+
+      'بميزانية <b>'+fmtMoney(qq.bud)+'</b> '+(qq.pay==='inst'?'<b>بالتقسيط</b>':'<b>كاش</b>');
+    document.getElementById('cnt').textContent=good.length+' وحدة فوق ٧٠٪ من '+all.length;
+    // hints
+    var h=[];
+    if (good.length<3){
+      // ١) المنطقة: هل أصلًا فيه وحدات من النوع ده في المنطقة المختارة؟
+      var inZone = (qq.zone && qq.zone!=='__any') ?
+        ALL.filter(function(p){ return p.location===qq.zone && p.category===qq.type; }).length : -1;
+      if (inZone===0){
+        h.push('مفيش <b>'+TYPE_LABEL[qq.type]+'</b> مسجّلة عندنا في <b>'+qq.zone+'</b> دلوقتي — مش مشكلة ميزانية.');
+        var anyZone = ALL.filter(function(p){ return p.category===qq.type; }).length;
+        if (anyZone) h.push('فيه <b>'+anyZone+' '+TYPE_LABEL[qq.type]+'</b> في مناطق تانية — جرّب «أي منطقة».');
+      }
+      // ٢) الميزانية: بس لو فيه وحدات من نفس النوع في نفس المنطقة وبسعر أعلى
+      if (inZone!==0){
+        var above = ALL.filter(function(p){ return p.category===qq.type && (qq.zone==='__any'||!qq.zone||p.location===qq.zone) && p.totalPrice>qq.bud; });
+        if (above.length){
+          var cheapest=Math.min.apply(null, above.map(function(p){return p.totalPrice;}));
+          var t2=match({type:qq.type,zone:qq.zone,bud:cheapest,pay:qq.pay}).filter(function(x){return x.s>=70&&okBud(x,{bud:cheapest});});
+          h.push('لو زوّدت الميزانية <b>'+fmtMoney(cheapest-qq.bud)+'</b> (لحد '+fmtMoney(cheapest)+') هتلاقي <b>'+t2.length+' وحدة</b> فوق ٧٠٪.');
+        }
+      }
+      // ٣) توسيع المنطقة
+      if (qq.zone && qq.zone!=='__any'){
+        var t3=match({type:qq.type,zone:'__any',bud:qq.bud,pay:qq.pay}).filter(function(x){return x.s>=70&&okBud(x,qq);});
+        if (t3.length>good.length) h.push('لو وسّعت لـ<b>أي منطقة</b> فيه <b>'+t3.length+' وحدة</b> فوق ٧٠٪ بدل '+good.length+'.');
+      }
+      // ٤) نوع تاني
+      var others={};
+      all.forEach(function(x){ if(x.s>=55 && x.p.category!==qq.type) others[x.p.category]=(others[x.p.category]||0)+1; });
+      var best=Object.keys(others).sort(function(a,b){return others[b]-others[a];})[0];
+      if (best) h.push('ولو قبلت <b>'+CAT_LABEL[best]+'</b> فيه <b>'+others[best]+' وحدة</b> قريبة من طلبك.');
+    }
+    document.getElementById('hints').innerHTML = h.length ?
+      '<div class="empty"><h3>توسّع إزاي؟</h3>'+h.map(function(x){return '<p>• '+x+'</p>';}).join('')+'</div>' : '';
+    var top=all.slice(0,12);
+    if (!top.length || all[0].s<40){
+      document.getElementById('list').innerHTML='<div class="empty"><h3>مفيش نتيجة قريبة</h3><p>جرّب توسّع الميزانية أو المنطقة زي ما فوق.</p></div>';
+      return;
+    }
+    document.getElementById('list').innerHTML=top.map(function(x){
+      var p=x.p, cls=x.s>=70?'':(x.s>=50?'mid':'low'), th=thumb(p);
+      return '<div class="card">'+
+        '<div class="badgeRow"><div class="score '+cls+'">'+x.s+'٪ تطابق</div></div>'+
+        '<div class="top">'+(th?'<img class="thumb" src="'+th+'" alt="">':'<div class="thumb"></div>')+
+        '<div class="meta"><p class="ttl">'+(p.title||'')+'</p>'+
+        '<div class="sub">'+(p.location||'')+' • '+(p.area||0)+' م²</div>'+
+        '<div class="price">'+fmtMoney(p.totalPrice)+'</div></div></div>'+
+        '<ul class="why">'+x.why.slice(0,4).map(function(w){return '<li>'+w+'</li>';}).join('')+
+        x.no.slice(0,2).map(function(w){return '<li class="no">'+w+'</li>';}).join('')+'</ul>'+
+      '</div>';
+    }).join('');
+  }
+  function bind(sel,nxt){
+    var el=document.getElementById(sel), b=document.getElementById(nxt);
+    el.addEventListener('change',function(){ b.disabled=!el.value; });
+  }
+  bind('fType','n1'); bind('fZone','n2'); bind('fBud','n3'); bind('fPay','n4');
+  document.getElementById('n1').onclick=function(){ show(2); };
+  document.getElementById('n2').onclick=function(){ show(3); };
+  document.getElementById('n3').onclick=function(){ show(4); };
+  document.getElementById('b2').onclick=function(){ show(1); };
+  document.getElementById('b3').onclick=function(){ show(2); };
+  document.getElementById('b4').onclick=function(){ show(3); };
+  document.getElementById('n4').onclick=function(){ show(5); render(); };
+  document.getElementById('again').onclick=function(){ show(1); };
+  load();
+})();
+</script>
+</body>
+</html>

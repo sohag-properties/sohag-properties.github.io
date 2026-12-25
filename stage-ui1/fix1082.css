@@ -1,0 +1,26 @@
+/* 1082 — حزمة الإصلاحات على أساس اللايف ٧٥١: صور الكروت + السعر + مساحة بانر الإشعارات.
+   مفيش أي قاعدة على الهيدر هنا. */
+
+/* ١) خلفية بهوية التطبيق بدل المربع الفاضي */
+.hb-ph { background: linear-gradient(135deg, #0b1626 0%, #16283f 55%, #0b1626 100%) !important; }
+.hb-ph::before { content: ""; position: absolute; inset: 0; background: url("icon-192.png") center / 34% no-repeat; opacity: .5; pointer-events: none; z-index: 0; }
+.hb-ph.hb-ph-empty::before { opacity: .92; }
+.hb-ph > img { position: relative; z-index: 1; }
+.hb-ph > .hb-cat, .hb-ph > .ds-loc { z-index: 2; }
+
+/* ٢) السعر جوه الكارت بترتيب وتباين واضح (٧.٦٨:١) */
+.hb-bd .hb-pr { background: #fff !important; border: 1px solid #cbd5e1 !important; border-radius: 12px !important; padding: 7px 10px !important; margin-top: 4px !important; gap: 8px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; box-shadow: 0 1px 2px rgba(11,22,38,.05) !important; }
+.hb-bd .hb-pr span:first-child { font-size: 11px !important; font-weight: 800 !important; color: #475569 !important; white-space: nowrap; }
+.hb-bd .hb-pr span:last-child { font-size: 16px !important; font-weight: 900 !important; color: #065f46 !important; line-height: 1.2 !important; white-space: nowrap; }
+.hb-sm .hb-bd .hb-pr span:last-child { font-size: 14px !important; }
+
+/* ٣) مساحة بانر الإشعارات محجوزة + مبيزقّش main */
+#shPushAskSlot { min-height: 72px; }
+#shPushAskSlot { width: 100%; }
+#shPushAsk { position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 5 !important; }
+#shPushAskSlot > #shPushAsk { position: relative !important; top: auto !important; left: auto !important; right: auto !important; z-index: auto !important; }
+
+/* ١٠٨٥: سكيلتون الشبكة — يحجز نفس مساحة الكروت قبل الداتا */
+.sk1085 { min-height: 443px; border-radius: 16px; background: linear-gradient(135deg, #0b1626 0%, #16283f 55%, #0b1626 100%); opacity: .35; }
+@media (min-width: 640px) { .sk1085 { min-height: 458px; } }
+@media (min-width: 1024px) { .sk1085 { min-height: 491px; } }

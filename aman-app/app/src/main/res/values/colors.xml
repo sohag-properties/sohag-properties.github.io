@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="aman_navy">#0B1550</color>
+  <color name="aman_navy_deep">#070E38</color>
+  <color name="aman_gold">#D7A014</color>
+  <color name="aman_gold_light">#F0C75E</color>
+  <color name="ic_launcher_background">#0A1350</color>
+
+  <style name="AmanTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:statusBarColor">@color/aman_navy_deep</item>
+    <item name="android:navigationBarColor">@color/aman_navy_deep</item>
+    <item name="android:windowBackground">@color/aman_navy</item>
+  </style>
+</resources>

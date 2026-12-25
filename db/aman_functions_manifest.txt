@@ -1,0 +1,82 @@
+# بصمات دوال aman_live (النسخة المرجعية) — قارن بها المشروع الجديد
+# لكل دالة: الاسم ثم md5 لتعريفها الكامل من pg_get_functiondef
+# أمر المقارنة على المشروع الجديد:
+#   select p.proname, md5(pg_get_functiondef(p.oid)) from pg_proc p
+#   where p.pronamespace='public'::regnamespace and p.proname like 'aman_crm%' order by 1;
+
+aman_crm_admin_stats                       64c645fcc985341f2e8c21352a9c638e
+aman_crm_appt_save                         990ed487e7e9bf34b84e1f1bd6f2f3e4
+aman_crm_appt_set                          9225b9cb6bf3a9f198b98e11e4f36e1f
+aman_crm_appts                             58fd3baf666eb81ed82694651919abf6
+aman_crm_att_board                         b4603a364770b59e421325a41fc119d6
+aman_crm_att_me                            3442515db415e7c8fda2d47837ad45bf
+aman_crm_att_ping                          d31647e413f1e3cba2d20e4984515d8f
+aman_crm_att_punch                         34ee193d9adfe0ac7512343e2c017c87
+aman_crm_auth                              0801379bddc3e8952c38328cf6d708db
+aman_crm_bot_ask                           d3279ae25101d0c6d50ae8f5a44af16b
+aman_crm_broker_add                        457edb141fb95e1eedffaede37ab5bb2
+aman_crm_broker_update                     6abd9b66fc689cbdd3442571e3070893
+aman_crm_brokers                           be5895e7e7c4fee26a56e89dd01980c3
+aman_crm_chat_targets                      7d9574297c4a978f4e1476998a9ccdd8
+aman_crm_client_accounts                   e0abb2f8df3133b23084e713e99614e9
+aman_crm_client_add                        d1c6f657ec22bfe83b20978621e14950
+aman_crm_client_link                       b7d387749f1ed4a7ebc26d169cf9a26c
+aman_crm_client_log_add                    8e84fc55fa0caadeb3da3d42853e47ed
+aman_crm_client_me                         5bbcfec873abdb871785ffb12bee8cb2
+aman_crm_client_projects                   ecfcd01a99cd5393de8f4fee4b0c2fc8
+aman_crm_client_register                   fefcaf2e10098cb4acd4c2491b64371b
+aman_crm_client_set_seriousness            bc30028dbf25c3ff3fe2bd087174ba1e
+aman_crm_config_set                        eb412225678b52530b70c931f4e8560f
+aman_crm_daily_report                      c94f21c831c6bf71d9c349125f241204
+aman_crm_data                              72f82129a92af218f41b6c06894bf5d2
+aman_crm_deal_save                         b299650e464d3eabccfaa39a0193c3f5
+aman_crm_dist                              ac1ccf7ba7992adf62ec65e7b694e9c8
+aman_crm_heartbeat                         691ef15a8276f25a29b3af2e702c2bc0
+aman_crm_installment_scan                  08afe1f77edcfba81c91e6eb92bbf748
+aman_crm_leave_req                         43cf189b7b451ee42795093916a2900a
+aman_crm_leave_set                         c553e4fff60707c13c81e5ca9047e123
+aman_crm_login                             bda39d0dbc4602ff76f1994e0ba5b076
+aman_crm_logout                            46f4dcddfc11c0b0572afcea296543f2
+aman_crm_msg_send                          233365b25dfcd650297b44aab212bb15
+aman_crm_msgs                              9abab342565c8f70eb7923907ae5ec64
+aman_crm_name_check                        8d4b37d5f2eb3469ffc62b1bf2b28f70
+aman_crm_note_seen                         74e12eb00dbbbfc0a330e2d8b18b1833
+aman_crm_note_send                         e8072a076297c08205a4591380747957
+aman_crm_notif_read                        716c0f4752fbb37b016321a6873b912d
+aman_crm_notif_send                        fa87962637be9b5366824669c69df354
+aman_crm_notifs                            eac78d19b729ee153e2e0e5635eda822
+aman_crm_opp_del                           b8901583e450c8d7242a087019c519a7
+aman_crm_opp_save                          b3f65412f4f7eba0b214efad3a4377c3
+aman_crm_opps                              7209d3df79584c8f8080d7752801c1ad
+aman_crm_platform_data                     57ecaafe3c31e01c012735eaa7be6545
+aman_crm_platform_login                    595b62ef8761ce360263e3f9ee275ed2
+aman_crm_platform_project_section          62a3cb0788640fb473cc958bb57bad37
+aman_crm_platform_section_delete           700a4fa5b0b6325537386ae55e046bb4
+aman_crm_platform_section_save             ceab82b8872a0738e483b63b6caa0d6f
+aman_crm_platform_user_add                 2f08db2c49c7f77809fe29d399669d77
+aman_crm_proj_notify                       e3104d8bc9e8ff125a59426eb2b57173
+aman_crm_project_archive                   abf3f92cc3a8831a7aa7aac726ef9c68
+aman_crm_project_sales                     f96557e395a4da2010947f61d8ddd628
+aman_crm_project_save                      4465c0b50efb86c13ee25a7eda4242ea
+aman_crm_project_video                     de13c005f8547d49591da86b70292970
+aman_crm_public                            302cf53cc610bd4eddd8dd7e5f184e27
+aman_crm_public_project                    59c8ffee527f3dda5dae6b2e4cf6edec
+aman_crm_register                          d26ddf952cf8fcb1d0bfd0ba13204786
+aman_crm_resell_list                       34f131a268cad9e462c009f0cb4b4748
+aman_crm_resell_set                        bfdd91f5bc850a7153cbd08f7f3d8926
+aman_crm_resell_submit                     69850b0f671793b10229efcc1d6b8f7f
+aman_crm_set_password                      635ac734e6de1c533f44ae0d99398b9b
+aman_crm_threads                           ab92c07363bcbac256e9e287f2998469
+aman_crm_track_day                         6db7a11906b706479d792e97230d52a2
+aman_crm_unit_notify                       a73bbc6939691f00dd46f9d5ab9a8cf1
+aman_crm_unit_save                         669b1a025052fc1f1cdf0e411e010072
+aman_crm_unit_sell                         77a71b4a9577f24b52b1c1d3cb5773e0
+aman_crm_unit_set_status                   8c6f9fb0ea6f7dd5fc05ef33aaa62c6c
+aman_crm_units                             a877aced739952035eb7bfca250806ee
+aman_crm_usage_report                      cb33f5057a8b95afa791a469b6cd14e6
+aman_crm_user_add                          2098ce6bd76e50d291818f9e1e9efa90
+aman_crm_user_delete                       5398ea8fe3c7c516a478d5dfca3e2c06
+aman_crm_user_set_status                   e5643a064b37e515fcc88c3abfd71d86
+aman_crm_user_update                       b6747b24aac3fa91f13b4ced852c7323
+
+# دالة موجودة في النسخة القديمة ولازم تكون مش موجودة: aman_crm_demo_login

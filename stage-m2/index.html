@@ -1,0 +1,85 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>م٢ — الألوان والأقسام والسجل (ستيدج)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1626;--card:#13233b;--line:#c9a24a33;--gold:#e6c36a;--txt:#e9eef7;--mut:#9fb0c7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Cairo,sans-serif;padding-bottom:70px}
+header{position:sticky;top:0;background:#0b1626f2;border-bottom:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center}
+header h1{font-size:15px;margin:0;flex:1}
+.tabs{display:flex;gap:6px;padding:10px 12px;overflow:auto}
+.tab{background:#1a2c47;border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:9px 13px;font:700 13px Cairo;white-space:nowrap;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626}
+main{padding:0 12px 20px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-weight:900;font-size:13px}
+.btn{background:#1a2c47;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 12px;font:700 13px Cairo;cursor:pointer}
+.btn.gold{background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0}
+input[type=color]{width:40px;height:28px;border:1px solid var(--line);border-radius:8px;background:#0b1626;padding:0}
+.mut{color:var(--mut);font-size:11.5px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{padding:7px 5px;border-bottom:1px solid #22314a;text-align:right}th{color:var(--mut)}
+</style></head><body>
+<header><h1>م٢ — لوحة المالك (ستيدج)</h1><span class="mut" id="who">…</span></header>
+<div class="tabs">
+  <button class="tab on" data-t="colors">🎨 الألوان</button>
+  <button class="tab" data-t="sections">🧩 الأقسام</button>
+  <button class="tab" data-t="log">📋 السجل</button>
+</div>
+<main><div id="view"></div></main>
+<script>
+var API='https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
+var KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+function auth(){try{return JSON.parse(sessionStorage.getItem('abuelhamd_cloud_auth')||'null')}catch(e){return null}}
+function tok(){var a=auth();return a&&a.access_token?a.access_token:null}
+function rpc(fn,body,anon){var t=anon?KEY:tok();if(!t)return Promise.reject(new Error('مفيش جلسة أدمن — سجّل دخول الأدمن من التطبيق الأول'));
+ return fetch(API+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+ .then(function(r){return r.text().then(function(x){if(!r.ok){var m='';try{m=(JSON.parse(x)||{}).message||''}catch(e){}throw new Error(m||('HTTP '+r.status))}return x?JSON.parse(x):null})})}
+var T=[{k:'hero',n:'هيدر البروفايل',f:['bg','bd']},{k:'profcard',n:'كارت البروفايل',f:['bg','bd']},{k:'bigcard',n:'كارت أسهمي / عروضي',f:['bg','bd','fg']},{k:'chatbtn',n:'زرار الدردشة',f:['bg','fg']},{k:'heroname',n:'اسم الترحيب',f:['fg']}];
+var LAB={bg:'الخلفية',bd:'الحدود',fg:'النص'};
+var cur={},undoStack=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function msg(t,bad){var e=document.getElementById('m2msg');if(e){e.style.color=bad?'#f87171':'#6ee7a8';e.textContent=t||''}}
+function viewColors(){
+  var h='<div class="card"><div class="mut">التغيير بيظهر في المعاينة على طول. «حفظ» بينزّل لكل الأجهزة ويسجّل مين عمله وامتى.</div><div id="m2msg" class="mut" style="margin-top:6px;min-height:16px"></div></div>';
+  T.forEach(function(t){var r=cur[t.k]||{};
+    h+='<div class="card"><div class="row"><div class="name">'+t.n+'</div><button class="btn" data-reset="'+t.k+'" style="padding:5px 10px;font-size:11.5px">افتراضي</button></div><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap;gap:10px">'
+    +t.f.map(function(f){return '<label class="mut" style="display:flex;align-items:center;gap:6px">'+LAB[f]+'<input type="color" data-k="'+t.k+'" data-f="'+f+'" value="'+(r[f]||'#0b1626')+'"></label>'}).join('')+'</div></div>'});
+  h+='<div class="row" style="gap:8px"><button class="btn gold" id="save" style="flex:1">حفظ</button><button class="btn" id="undo">تراجع</button></div>';
+  document.getElementById('view').innerHTML=h;
+  document.querySelectorAll('#view input[type=color]').forEach(function(i){i.oninput=function(){var k=i.dataset.k,f=i.dataset.f;cur[k]=cur[k]||{};cur[k][f]=i.value;msg('معاينة — لسه محتاج حفظ')}});
+  document.querySelectorAll('#view [data-reset]').forEach(function(b){b.onclick=function(){delete cur[b.dataset.reset];viewColors();msg('اتشال — محتاج حفظ')}});
+  document.getElementById('save').onclick=function(){
+    msg('بيتحفظ…');var before=JSON.stringify(cur);
+    rpc('admin_ui_styles_save',{p_payload:cur,p_actor:'الإدارة'}).then(function(){undoStack.push(before);msg('اتحفظ واتسجل ✓')}).catch(function(e){msg(e.message,true)});
+  };
+  document.getElementById('undo').onclick=function(){
+    if(!undoStack.length){msg('مفيش حاجة أتراجع عنها',true);return}
+    cur=JSON.parse(undoStack.pop());viewColors();
+    rpc('admin_ui_styles_save',{p_payload:cur,p_actor:'الإدارة'}).then(function(){msg('تراجعت ✓')}).catch(function(e){msg(e.message,true)});
+  };
+}
+function viewSections(){
+  rpc('ui_styles',{},true).catch(function(){return null});
+  document.getElementById('view').innerHTML='<div class="card"><div class="name">🧩 محرر الأقسام</div>'
+   +'<div class="mut" style="margin-top:6px;line-height:1.9">المحرر الحالي في التطبيق بيعرض <b>إظهار/إخفاء</b> بس. الإضافة/التعديل/الحذف/الترتيب لسه هتتبني هنا — الشاشة دي أول نسخة للمراجعة.</div>'
+   +'<div class="mut" id="secList" style="margin-top:10px">بيتحمّل…</div></div>';
+  rpc('ui_styles',{},true).then(function(){document.getElementById('secList').textContent='التحميل شغال — قائمة الأقسام هتظهر هنا.'}).catch(function(){document.getElementById('secList').textContent='مش قادر أحمّل الأقسام.'});
+}
+function viewLog(){
+  document.getElementById('view').innerHTML='<div class="card"><div class="name">📋 سجل التعديلات</div><div id="logBox" class="mut" style="margin-top:8px">بيتحمّل…</div></div>';
+  rpc('admin_audit_list',{}).then(function(rows){
+    rows=rows||[];
+    if(!rows.length){document.getElementById('logBox').textContent='مفيش عمليات مسجلة لسه.';return}
+    document.getElementById('logBox').innerHTML='<table><tr><th>إمتى</th><th>مين</th><th>إيه</th><th>على إيه</th></tr>'
+     +rows.slice(0,50).map(function(r){return '<tr><td>'+esc((r.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(r.actor)+'</td><td>'+esc(r.action)+'</td><td>'+esc(r.target||'')+'</td></tr>'}).join('')+'</table>';
+  }).catch(function(e){document.getElementById('logBox').textContent=e.message});
+}
+function go(t){document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+ if(t==='colors'){rpc('ui_styles',{},true).then(function(s){cur=s||{};viewColors()}).catch(function(){viewColors()})}
+ else if(t==='sections')viewSections();else viewLog();}
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+document.getElementById('who').textContent=tok()?'أدمن ✓':'مفيش جلسة أدمن';
+go('colors');
+</script></body></html>
