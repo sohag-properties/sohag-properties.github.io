@@ -11997,32 +11997,26 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   }
   function atFirstScreen() { return (window.scrollY || 0) < 40; }
 
-  function addCitiesBtn() {
+  /* 869ب: الزرار السادس مش بيدخل في الشريط (٥ خانات بس) — فـ«الرئيسية» هي اللي بتفتح البوابة */
+  function markHome() {
     var nav = document.getElementById('dsBottomNav');
-    if (!nav || document.getElementById('dsCitiesBtn')) return !!nav;
-    var b = document.createElement('button');
-    b.type = 'button'; b.id = 'dsCitiesBtn';
-    b.setAttribute('data-test', 'cities-btn');
-    b.innerHTML = '<i class="fa-solid fa-city"></i><span>المدن</span>';
-    var first = nav.querySelector('button');
-    if (first) {
-      b.className = first.className;
-      var st = getComputedStyle(first);
-      b.style.cssText = 'font-size:' + st.fontSize + ';padding:' + st.padding + ';min-width:0;flex:1 1 0;';
+    if (!nav) return false;
+    var btns = nav.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      if (/الرئيسية/.test(btns[i].textContent || '')) { btns[i].setAttribute('data-portal869', '1'); return true; }
     }
-    b.onclick = function (e) { try { e.preventDefault(); } catch (x) {} portal(); };
-    nav.appendChild(b);
-    try { nav.style.setProperty('gap', '2px', 'important'); } catch (e) {}
     return true;
   }
   var tries = 0;
-  var t = setInterval(function () { if (addCitiesBtn() || ++tries > 60) clearInterval(t); }, 250);
-  document.addEventListener('DOMContentLoaded', addCitiesBtn);
-  window.addEventListener('load', function () { addCitiesBtn(); setTimeout(addCitiesBtn, 600); });
+  var t = setInterval(function () { if (markHome() || ++tries > 60) clearInterval(t); }, 250);
+  document.addEventListener('DOMContentLoaded', markHome);
+  window.addEventListener('load', function () { markHome(); setTimeout(markHome, 600); });
 
   document.addEventListener('click', function (e) {
     var t2 = e.target;
     if (!t2 || !t2.closest) return;
+    var hb = t2.closest('#dsBottomNav button');
+    if (hb && /الرئيسية/.test(hb.textContent || '')) { if (portal()) { e.preventDefault(); e.stopPropagation(); } return; }
     if (!t2.closest('#dsBack')) return;
     if (modalOpen()) return;
     if (gateVisible()) {
