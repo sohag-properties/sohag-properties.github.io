@@ -6697,8 +6697,9 @@ try {
       if (!Array.isArray(o.images) || o.images.length < 1) bad.push('أضف صورة واحدة على الأقل للعقار');
       if (isClient) {
         if (String(o.ownerName || '').trim().replace(/\s+/g, '').length < 3) bad.push('اكتب اسمك (٣ حروف على الأقل)');
-        const ph = normEgPhone(String(o.ownerPhone || '').split(' - ').pop());
-        if (!/^01[0125]\d{8}$/.test(ph)) bad.push('اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ ٠١٠/٠١١/٠١٢/٠١٠/٠١٥)'.replace('٠١٠/٠١١/٠١٢/٠١٠','٠١٠/٠١١/٠١٢/٠١٥'));
+        const _phRaw = String(o.ownerPhone || '').split(' - ').pop();
+        const ph = sohagPhoneOk(_phRaw) ? sohagPhoneNorm(_phRaw) : normEgPhone(_phRaw);
+        if (!sohagPhoneOk(_phRaw)) bad.push('اكتب رقم مصري ١١ رقم يبدأ ٠١٠/٠١١/٠١٢/٠١٥، أو رقم دولي بكود الدولة زي +965…');
         if (String(o.notes || '').trim().length < 10) bad.push('اكتب وصف واضح للعقار (تفاصيل الموقع والحالة والتشطيب)');
       }
       if (!isClient && String(o.ownerPhone || '').replace(/\D/g, '').length < 10) bad.push('اكتب رقم موبايل المالك (١٠ أرقام على الأقل)');
@@ -6719,6 +6720,19 @@ try {
       return true;
     }
 
+    /* 870: تحقق موحّد للأرقام — مصري محلي ١١ رقم زي ما هو، أو دولي +كود الدولة (٧..١٥ رقم).
+       والتطبيع: 00965… و +965… الاتنين يتحفظوا +965… */
+    function sohagPhoneNorm(v) {
+      var s = String(v == null ? '' : v).replace(/[\s\-()]/g, '');
+      if (/^00\d{7,}$/.test(s)) s = '+' + s.slice(2);
+      return s;
+    }
+    function sohagPhoneOk(v) {
+      var s = sohagPhoneNorm(v);
+      if (/^01[0125]\d{8}$/.test(s)) return true;
+      if (/^\+\d{7,15}$/.test(s)) return true;
+      return false;
+    }
     function normEgPhone(v) {
       let d = String(v || '').replace(/\D/g, '');
       if (d.startsWith('0020')) d = d.slice(4);
@@ -6748,9 +6762,10 @@ try {
       if (!name) { setFieldErr('clientOwnerName','clientOwnerNameErr','اكتب اسمك بالكامل'); ok = false; firstBad = firstBad || 'clientOwnerName'; }
       else if (name.replace(/\s+/g, '').length < 3) { setFieldErr('clientOwnerName','clientOwnerNameErr','الاسم لازم يكون ٣ حروف على الأقل'); ok = false; firstBad = firstBad || 'clientOwnerName'; }
       else setFieldErr('clientOwnerName','clientOwnerNameErr','');
-      const ph = normEgPhone(pEl && pEl.value);
+      const _phRaw = pEl && pEl.value;
+      const ph = sohagPhoneOk(_phRaw) ? sohagPhoneNorm(_phRaw) : normEgPhone(_phRaw);
       if (!ph) { setFieldErr('clientOwnerPhone','clientOwnerPhoneErr','اكتب رقم الموبايل'); ok = false; firstBad = firstBad || 'clientOwnerPhone'; }
-      else if (!/^01[0125]\d{8}$/.test(ph)) { setFieldErr('clientOwnerPhone','clientOwnerPhoneErr','رقم الموبايل لازم ١١ رقم ويبدأ ٠١٠ أو ٠١١ أو ٠١٢ أو ٠١٥'); ok = false; firstBad = firstBad || 'clientOwnerPhone'; }
+      else if (!sohagPhoneOk(_phRaw)) { setFieldErr('clientOwnerPhone','clientOwnerPhoneErr','اكتب رقم مصري ١١ رقم يبدأ ٠١٠/٠١١/٠١٢/٠١٥، أو رقم دولي بكود الدولة زي +965…'); ok = false; firstBad = firstBad || 'clientOwnerPhone'; }
       else { pEl.value = ph; setFieldErr('clientOwnerPhone','clientOwnerPhoneErr',''); }
       if (firstBad) { const el = document.getElementById(firstBad); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return ok;
