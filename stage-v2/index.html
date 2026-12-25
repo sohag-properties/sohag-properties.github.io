@@ -13203,6 +13203,33 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
     [300, 800, 1500, 2500, 4000].forEach(function (ms) { setTimeout(sweep, ms); });
     document.addEventListener('click', function () { setTimeout(sweep, 60); }, true);
   } catch (e) {}
+
+  try {
+    var ar2 = document.querySelector('#v3hdr .auth-row:not(.trio-row)');
+    var one2 = document.getElementById('v2AuthOne');
+    if (one2) one2.style.setProperty('display', 'none', 'important');
+    if (ar2 && !document.getElementById('v2ProfileEntry')) {
+      var pe = document.createElement('button');
+      pe.type = 'button'; pe.id = 'v2ProfileEntry'; pe.setAttribute('aria-label', 'حسابي');
+      pe.innerHTML = '<i class="fa-solid fa-user"></i>';
+      ar2.appendChild(pe);
+    }
+    var wrapG = document.querySelector('#stageGate .wrap');
+    if (wrapG && !document.getElementById('sgAuth')) {
+      var d = document.createElement('div');
+      d.id = 'sgAuth'; d.className = 'sgAuth';
+      d.innerHTML = '<b>حسابك في البوابة</b>' +
+        '<button type="button" class="lg" id="sgAuthLogin">تسجيل الدخول</button>' +
+        '<button type="button" class="rg" id="sgAuthReg">حساب جديد</button>' +
+        '<small>حساب واحد يشتغل في كل الأقسام</small>';
+      wrapG.appendChild(d);
+      var lb = document.querySelector('#v3hdr .auth-row:not(.trio-row) button');
+      var bs = ar2 ? [].slice.call(ar2.querySelectorAll('button')) : [];
+      var loginB = bs[0], regB = bs[1];
+      d.querySelector('#sgAuthLogin').onclick = function () { try { loginB && loginB.click(); } catch (e) {} };
+      d.querySelector('#sgAuthReg').onclick = function () { try { regB && regB.click(); } catch (e) {} };
+    }
+  } catch (e) {}
 </script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
@@ -13296,6 +13323,15 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:
 
 .v2cat{height:auto !important;min-height:58px !important;align-items:center !important;}
 .v2cat span{white-space:normal !important;line-height:1.25 !important;font-size:11px !important;overflow:visible !important;text-overflow:clip !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden !important;}
+
+#v2AuthOne{display:none !important;}
+#v2ProfileEntry{display:none;width:36px;height:36px;border-radius:12px;background:#16243a;border:1px solid rgba(201,162,74,.35);color:#e6c36a;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex:0 0 auto;}
+.sgAuth{margin-top:14px;padding:14px;border-radius:18px;background:rgba(22,36,58,.85);border:1px solid rgba(201,162,74,.3);display:flex;flex-direction:column;gap:10px;}
+.sgAuth b{color:#fff;font:900 13px Cairo,Tahoma,sans-serif;text-align:center;}
+.sgAuth button{height:46px;border-radius:14px;border:0;font:900 13px Cairo,Tahoma,sans-serif;cursor:pointer;}
+.sgAuth .lg{background:linear-gradient(180deg,#f5d98a,#d9b45c);color:#0b1626;}
+.sgAuth .rg{background:#0f1c30;color:#e8eef7;border:1px solid rgba(201,162,74,.4) !important;}
+.sgAuth small{color:#9fb0c7;font:700 11px Cairo,Tahoma,sans-serif;text-align:center;}
 </style>
 </body></html>
 
