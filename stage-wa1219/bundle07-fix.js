@@ -1174,8 +1174,11 @@ window.STAGE_CO=[{"id":"diyar-stage","name":"ديار سوهاج (DIYAR SOHAG)",
     function inject() {
       var g = document.getElementById('propertiesGrid'); if (!g || !items) return;
       var show = typeof currentTab !== 'undefined' && currentTab === 'latest';
+      var filtered = !!window.__activeResultFilter;
       var have = g.querySelectorAll('[data-wshome]');
       if (!show) { have.forEach(function (e) { e.remove(); }); return; }
+      if (filtered) { have.forEach(function (e) { e.style.display = 'none'; }); return; }
+      have.forEach(function (e) { e.style.display = ''; });
       if (have.length === items.length) return;
       have.forEach(function (e) { e.remove(); });
       placeWs(g, items, cardHtml);
