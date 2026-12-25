@@ -118,8 +118,7 @@
         });
         return;
       }
-      var link = window.sohagMapLink(p);
-      if (!link) { modal('لوكيشن القطعة', 'لوكيشن القطعة لسه مش متحدد على خريطة القسم الذهبي — هيتم إضافته قريبًا.', 'تمام'); return; }
+      /* لو مفيش رقم قطعة/منطقة بنسيب الأصلي يتصرف (هو بيقول «لسه مش متحدد») */
       return orig.apply(this, arguments);
     };
     window.__locBtn1300 = 1;
@@ -168,6 +167,7 @@
   /* ===== (٣) اللينك بيتحط في الإعلان نفسه (وقت الحفظ/النشر) ===== */
   function propsList() {
     try { if (typeof properties !== 'undefined' && properties && properties.length) return properties; } catch (e) { }
+    try { if (window.__sohagPropsList) { var _a = window.__sohagPropsList(); if (_a && _a.length) return _a; } } catch (e) { }
     try { if (window.properties && window.properties.length) return window.properties; } catch (e) { }
     try { return JSON.parse(localStorage.getItem('abuelhamd_properties') || '[]'); } catch (e) { return []; }
   }
@@ -195,7 +195,26 @@
           return r;
         };
       }
-      ['cloudPush', 'cloudFlushAll', 'cloudFlushKey', 'safeSaveStorage'].forEach(function (fn) {
+      /* الحفظ الفعلي: بنحط اللينك على الإعلانات اللي بتتحفظ فعلاً (المصفوفة اللي بتتبعت للتخزين)
+         قبل الكتابة — عشان الحقل يفضل موجود بعد إعادة تحميل الصفحة. */
+      if (typeof window.safeSaveStorage === 'function' && !window.safeSaveStorage.__link1300) {
+        var _sss = window.safeSaveStorage;
+        var _w = function (k, v) {
+          try {
+            if (k === 'abuelhamd_properties' && v && v.length) {
+              for (var i = 0; i < v.length; i++) {
+                var p = v[i]; if (!p) continue;
+                var l = window.sohagMapLink(p);
+                if (l) p.mapLink = l; else if (p.mapLink) { try { delete p.mapLink; } catch (e) { } }
+              }
+            }
+          } catch (e) { }
+          return _sss.apply(this, arguments);
+        };
+        _w.__link1300 = 1;
+        try { window.safeSaveStorage = _w; } catch (e) { }
+      }
+      ['cloudPush', 'cloudFlushAll', 'cloudFlushKey'].forEach(function (fn) {
         if (typeof window[fn] !== 'function' || window[fn].__link1300) return;
         var o = window[fn];
         var w = function () { try { attachLinks(); } catch (e) { } return o.apply(this, arguments); };
