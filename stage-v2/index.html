@@ -12516,6 +12516,14 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
   function openGallery(id) { try { if (typeof window.openImageGallery === 'function') { window.openImageGallery(id, 0); return; } } catch (e) {} try { var a = document.querySelector('[data-pid="' + id + '"]'); if (a) a.click(); } catch (e) {} }
   function props() { try { return (typeof properties !== 'undefined' && Array.isArray(properties)) ? properties : []; } catch (e) { return []; } }
   function imgOf(p) { try { if (typeof validImgs === 'function') { var a = validImgs(p); if (a && a.length) return a[0]; } } catch (e) {} return (p.images && p.images[0]) || ''; }
+  function photoOf(p) {
+    var a = [];
+    try { if (typeof validImgs === 'function') a = validImgs(p) || []; } catch (e) {}
+    if (!a.length && p.images) a = p.images;
+    var bad = /(map|zone|plot|crop|snip|plan|gis|خريطة)/i;
+    for (var i = 0; i < a.length; i++) { if (a[i] && !bad.test(String(a[i]))) return a[i]; }
+    return '';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
   /* ===== الرئيسية ===== */
@@ -12523,21 +12531,34 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
     var sec = document.getElementById('propertiesSection');
     if (!sec || document.getElementById('v2HomeTop')) return;
     var P = props(); if (!P.length) return;
-    var feat = P.filter(function (p) { return imgOf(p); }).slice(0, 2);
+    var feat = P.filter(function (p) { return photoOf(p); });
+    if (feat.length < 2) { P.forEach(function (p) { if (feat.length < 2 && feat.indexOf(p) < 0) feat.push(p); }); }
+    feat = feat.slice(0, 2);
     var wrap = document.createElement('div'); wrap.id = 'v2HomeTop';
     var html = '<div class="v2-search"><i class="fa-solid fa-magnifying-glass"></i><span>ابحث عن عقار أو منطقة...</span></div>';
     html += '<div class="v2-feat">' + feat.map(function (p) {
-      return '<div class="v2-card" data-v2id="' + esc(p.id) + '"><div class="im" style="background-image:url(\'' + esc(imgOf(p)) + '\')">' +
+      var ph = photoOf(p);
+      var imHtml = ph ? '<div class="im" style="background-image:url(\'' + esc(ph) + '\')">' : '<div class="im v2-ph"><i class="fa-solid fa-image"></i>';
+      return '<div class="v2-card" data-v2id="' + esc(p.id) + '">' + imHtml +
         '<span class="tag">' + esc((p.categoryLabel || p.category || 'عقار')) + '</span></div>' +
         '<div class="bd"><div class="ti">' + esc((p.title || '').slice(0, 42)) + '</div>' +
         '<div class="pr">' + (gold() || custOk() ? money(p.price) : 'السعر للأعضاء') + '</div></div></div>';
     }).join('') + '</div>';
     var chips = [['lands', 'أراضي'], ['apartments', 'وحدات سكنية'], ['malls', 'مولات'], ['factories', 'مصانع'], ['houses', 'منازل وفيلات'], ['compounds', 'كمبوندات']];
     html += '<div class="v2-chips">' + chips.map(function (c, i) { return '<div class="v2-chip' + (i === 0 ? ' on' : '') + '" data-v2tab="' + c[0] + '">' + c[1] + '</div>'; }).join('') + '</div>';
-    html += '<div class="v2-sechead"><b>أحدث العروض</b><span id="v2All">عرض الكل</span></div>';
     wrap.innerHTML = html;
     var mainEl = document.querySelector('main') || sec.parentNode;
     mainEl.insertBefore(wrap, mainEl.firstChild);
+    try {
+      var row = document.getElementById('sectionHeading');
+      row = row ? row.parentElement : null;
+      if (row && !row.querySelector('#v2All')) {
+        row.classList.add('v2-rowhead');
+        var all = document.createElement('span');
+        all.id = 'v2All'; all.textContent = 'عرض الكل';
+        row.appendChild(all);
+      }
+    } catch (e) {}
     wrap.addEventListener('click', function (e) {
       var card = e.target.closest('[data-v2id]');
       if (card) { openGallery(card.getAttribute('data-v2id')); return; }
@@ -13029,6 +13050,34 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
  var b=document.querySelector('#v3hdr .brand-sub'); if(b) b.style.setProperty('display','none','important');
 }catch(e){}}
 if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoaded',f);setTimeout(f,600);setTimeout(f,1500);})();
+
+(function(){function f(){try{
+  var ar=document.querySelector('#v3hdr .auth-row:not(.trio-row)');
+  if(ar && !document.getElementById('v2AuthOne')){
+    var bs=[].slice.call(ar.querySelectorAll('button,a')).filter(function(b){return b.getBoundingClientRect().height>0;});
+    if(bs.length>=2){
+      var loginBtn=bs[0], regBtn=bs[1];
+      for(var i=1;i<bs.length;i++) bs[i].style.setProperty('display','none','important');
+      loginBtn.style.setProperty('display','none','important');
+      var one=document.createElement('button'); one.type='button'; one.id='v2AuthOne'; one.textContent='دخول / تسجيل';
+      ar.appendChild(one);
+      var sh=document.createElement('div'); sh.id='v2AuthSheet';
+      sh.innerHTML='<div class="box"><b>دخول / تسجيل</b><button class="p1" data-a="1">تسجيل الدخول</button><button class="p2" data-a="2">حساب جديد</button><button class="p3" data-a="0">إلغاء</button></div>';
+      document.body.appendChild(sh);
+      one.onclick=function(){sh.classList.add('on');};
+      sh.addEventListener('click',function(e){
+        var b=e.target.closest('[data-a]');
+        if(!b){ if(e.target===sh) sh.classList.remove('on'); return; }
+        var a=b.getAttribute('data-a'); sh.classList.remove('on');
+        if(a==='1'){ try{loginBtn.click();}catch(x){} }
+        if(a==='2'){ try{regBtn.click();}catch(x){} }
+      });
+    }
+  }
+  var all=document.getElementById('v2All');
+  if(all && !all.__b){ all.__b=1; all.onclick=function(){ try{switchTab('latest');window.scrollTo({top:0});}catch(e){} }; }
+}catch(e){}}
+if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoaded',f);setTimeout(f,700);setTimeout(f,1600);setTimeout(f,3000);})();
 </script>
 <style id="v2hdr">
 /* v2: هيدر مضغوط — صف واحد: اللوجو + الاسم + تسجيل الدخول. صفوف الأقسام والذهبي اتشالوا لأن البديل بتاعهم في الهوم الجديد */
@@ -13040,6 +13089,25 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
 #v3hdr .auth-row.trio-row{display:none !important}
 #v3hdr .gold-bar{display:none !important}
 #v3sec{display:none !important}
+
+.v2-card .im.v2-ph{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b2b44,#0f1f35);color:#e6c36a;font-size:24px;}
+.v2-chips{padding-top:12px !important;}
+.v2-feat{padding-bottom:0 !important;}
+.v2-rowhead{display:flex !important;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 8px !important;}
+.v2-rowhead #sectionHeading{color:#fff !important;font-size:15px !important;margin:0 !important;}
+.v2-rowhead #sectionHeading i{color:#e6c36a !important;}
+.v2-rowhead #resultsCounter{background:rgba(201,162,74,.12) !important;border:1px solid rgba(201,162,74,.35) !important;color:#e6c36a !important;}
+.v2-rowhead #v2All{color:#e6c36a;font:900 12px Cairo,Tahoma,sans-serif;cursor:pointer;white-space:nowrap;}
+#v3hdr{flex-wrap:nowrap !important;}
+#v2AuthSheet{position:fixed;inset:0;background:rgba(6,14,26,.8);z-index:9800;display:none;align-items:flex-end;justify-content:center;padding:16px;}
+#v2AuthSheet.on{display:flex;}
+#v2AuthSheet .box{width:100%;max-width:390px;background:#0f1c30;border:1px solid rgba(201,162,74,.35);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;}
+#v2AuthSheet .box b{color:#fff;font:900 15px Cairo,Tahoma,sans-serif;text-align:center;margin-bottom:4px;}
+#v2AuthSheet button{height:52px;border-radius:16px;border:0;font:900 14px Cairo,Tahoma,sans-serif;cursor:pointer;}
+#v2AuthSheet .p1{background:linear-gradient(180deg,#f5d98a,#d9b45c);color:#0b1626;}
+#v2AuthSheet .p2{background:#16243a;color:#e8eef7;border:1px solid rgba(201,162,74,.35) !important;}
+#v2AuthSheet .p3{background:transparent;color:#9fb0c7;height:44px;}
+#v2AuthOne{background:linear-gradient(180deg,#f5d98a,#d9b45c) !important;color:#0b1626 !important;border:0 !important;height:40px !important;padding:0 14px !important;border-radius:12px !important;font:900 12px Cairo,Tahoma,sans-serif !important;cursor:pointer;white-space:nowrap;}
 </style>
 </body></html>
 
