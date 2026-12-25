@@ -12113,6 +12113,52 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 })();
 </script>
 <script src="updfix.js?v=872"></script>
+<script>
+/* 872ي: «نعم» في ديالوج الخروج — لو المتصفح مش قادر يقفل، تظهر شاشة «تقدر تقفل التطبيق دلوقتي» */
+(function () {
+  'use strict';
+  if (window.__exitYes872) return; window.__exitYes872 = 1;
+  function showExitScreen() {
+    var old = document.getElementById('sohagExit872');
+    if (old) return;
+    var d = document.createElement('div');
+    d.id = 'sohagExit872';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;direction:rtl;text-align:center;font-family:Cairo,sans-serif';
+    d.innerHTML = '<img src="/icon-192.png?v=3" alt="" style="width:72px;height:72px;border-radius:18px">'
+      + '<div style="font:900 18px Cairo,sans-serif;color:#e8c658">تم الخروج من التطبيق</div>'
+      + '<div style="font:600 12.5px Cairo,sans-serif;color:#9fb0c7;line-height:1.9">تقدر تقفل التطبيق دلوقتي — بياناتك ومكانك محفوظين.</div>'
+      + '<button type="button" id="sohagExitBack872" style="margin-top:6px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0;border-radius:14px;padding:13px 22px;font:900 14px Cairo,sans-serif;cursor:pointer">رجوع للتطبيق</button>';
+    document.body.appendChild(d);
+    var b = document.getElementById('sohagExitBack872');
+    if (b) b.onclick = function () { try { d.remove(); } catch (e) {} };
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#exitConfirmYes')) return;
+    setTimeout(function () {
+      var m = document.getElementById('exitConfirmModal');
+      if (m && !m.classList.contains('hidden')) {
+        m.classList.add('hidden');
+        try { m.style.display = 'none'; } catch (x) {}
+        showExitScreen();
+      }
+    }, 700);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#exitConfirmYes')) return;
+    setTimeout(function () {
+      var m = document.getElementById('exitConfirmModal');
+      if (m && !m.classList.contains('hidden')) {
+        m.classList.add('hidden');
+        try { m.style.display = 'none'; } catch (x) {}
+        showExitScreen();
+      }
+    }, 700);
+  }, true);
+})();
+</script>
+
 </body></html>
 
 <!-- إصلاح سباق البحث في القسم الذهبي (2660) — قبل كده لو بحثت بالرقم وانت لسه داخل مجاورة والبيانات بتتحمل،
