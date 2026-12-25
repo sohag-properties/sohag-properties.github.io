@@ -10978,29 +10978,11 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   window.skAttachPicker = skAttachPicker;
 
   function bootPickers() {
-    /* 871: كل قائمة اختيار بقت كروت — مفيش select منسدل. المستثنى بس قوايم الترتيب/الفلتر السريعة
-       وأي قايمة أقل من ٣ اختيارات (مش منطقي تبقى كروت). */
-    const SKIP_IDS = ['sortSelect', 'filterStatus', 'filterSubcat', 'chatsShowClosed', 'msZone', 'mA'];
-    function attachAll() {
-      const sels = Array.from(document.querySelectorAll('select'));
-      sels.forEach(sel => {
-        if (!sel || sel.__skAttached) return;
-        if (SKIP_IDS.indexOf(sel.id) >= 0) return;
-        if (sel.options && sel.options.length < 3) return;
-        if (sel.closest('#stageGate')) return;
-        sel.__skAttached = 1;
-        try { skAttachPicker(sel); } catch (e) {}
-      });
-    }
-    attachAll();
     ['propCategory', 'clientCategory'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) { try { skAttachPicker(el); } catch (e) {} }
+      if (el) skAttachPicker(el);
     });
-    setTimeout(attachAll, 800); setTimeout(attachAll, 2000);
-    document.addEventListener('click', function () { setTimeout(attachAll, 300); }, true);
   }
-
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootPickers);
@@ -12014,16 +11996,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   });
 })();
 </script>
-<style id="sk-cards-navy-871">
-/* 871: كروت الاختيار بهوية التطبيق — كحلي، مش أبيض */
-.sk-card{background:#0f1f35 !important;color:#e2e8f0 !important;border:1px solid #334155 !important;}
-.sk-card .sk-card-title,.sk-card .sk-card-heading{color:#e8c658 !important;}
-.sk-card .sk-card-sub,.sk-card .sk-card-meta,.sk-card .sk-card-chevron{color:#9fb0c7 !important;}
-.sk-card:active{background:#16283f !important;}
-.sk-card.is-selected{background:#0b1626 !important;border-color:#c9a24a !important;box-shadow:inset 0 0 0 1px #c9a24a !important;}
-.sk-card.is-selected .sk-card-check{opacity:1 !important;color:#e8c658 !important;}
-.sk-card-list{gap:8px;}
-</style>
+
 <script>
 /* 871: البوابة بتفتح على scrollX = 0 — الكروت تبان كاملة على ٣٩٠ */
 (function () {
