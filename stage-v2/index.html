@@ -12516,6 +12516,12 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
   function openGallery(id) { try { if (typeof window.openImageGallery === 'function') { window.openImageGallery(id, 0); return; } } catch (e) {} try { var a = document.querySelector('[data-pid="' + id + '"]'); if (a) a.click(); } catch (e) {} }
   function props() { try { return (typeof properties !== 'undefined' && Array.isArray(properties)) ? properties : []; } catch (e) { return []; } }
   function imgOf(p) { try { if (typeof validImgs === 'function') { var a = validImgs(p); if (a && a.length) return a[0]; } } catch (e) {} return (p.images && p.images[0]) || ''; }
+  function catAr(p) {
+    try { if (typeof getCategoryLabel === 'function') { var l = getCategoryLabel(p.category); if (l && !/[a-z]/i.test(l)) return l; } } catch (e) {}
+    var m = { lands: 'أراضي', apartments: 'وحدات سكنية', houses: 'منازل وفيلات', malls: 'مولات', factories: 'مصانع ومخازن', compounds: 'كمبوندات', commercial: 'تجاري وإداري' };
+    var k = String(p.category || '');
+    return m[k] || 'عقار';
+  }
   function photoOf(p) {
     var a = [];
     try { if (typeof validImgs === 'function') a = validImgs(p) || []; } catch (e) {}
@@ -12544,7 +12550,7 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
       if (!desc) desc = 'سوهاج الجديدة';
       return '<div class="v2-card" data-v2id="' + esc(p.id) + '">' +
         '<div class="im" style="background-image:url(\'' + im + '\')">' +
-        '<span class="tag">' + esc((p.categoryLabel || p.category || 'عقار')) + '</span></div>' +
+        '<span class="tag">' + esc(catAr(p)) + '</span></div>' +
         '<div class="bd"><div class="ti">' + esc((p.title || '').slice(0, 42)) + '</div>' +
         '<div class="ds">' + esc(desc) + '</div>' +
         '<div class="pr">' + (gold() || custOk() ? money(p.price) : 'السعر للأعضاء') + '</div></div></div>';
