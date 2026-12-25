@@ -12544,7 +12544,7 @@ header.bg-navy-900,#v3hdr{background:var(--v2-bg) !important;border-bottom:1px s
     var html = '<div class="v2-search"><i class="fa-solid fa-magnifying-glass"></i><span>ابحث عن عقار أو منطقة...</span></div>';
     html += '<div class="v2-feat">' + feat.map(function (p) {
       var cat = String(p.category || p.tab || '');
-      var im = /mall/i.test(cat) ? '/img/mall_downtown.jpg' : '/img/merit_bldg.jpg';
+      var im = /mall/i.test(cat) ? '/img/v2/mall.jpg' : (/house|villa/i.test(cat) ? '/img/v2/houses.jpg' : '/img/v2/apartments.jpg');
       var titleTxt = String(p.title || '');
       var desc = '';
       if (!/م\s*²|م2|متر/.test(titleTxt) && p.area) desc = p.area + ' م²';
