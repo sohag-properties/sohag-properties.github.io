@@ -12500,10 +12500,27 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     var ov = topOverlay();
     var hdr = headerOf(ov);
     if (hdr) {
-      if (gb.parentElement !== hdr) { hdr.appendChild(gb); gb.classList.add('gb-in'); }
+      if (gb.parentElement !== hdr) {
+        hdr.appendChild(gb); gb.classList.add('gb-in');
+        try {
+          var bg = '#ffffff';
+          var pn = hdr.parentElement;
+          if (pn) { var c = getComputedStyle(pn).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') bg = c; }
+          hdr.setAttribute('data-gbsticky', '1');
+          hdr.style.position = 'sticky';
+          hdr.style.top = '0';
+          hdr.style.zIndex = '20';
+          hdr.style.background = bg;
+        } catch (e) {}
+      }
       return;
     }
     if (gb.parentElement !== document.body) {
+      var old = gb.parentElement;
+      if (old && old.getAttribute && old.getAttribute('data-gbsticky')) {
+        old.removeAttribute('data-gbsticky');
+        old.style.position = ''; old.style.top = ''; old.style.zIndex = ''; old.style.background = '';
+      }
       document.body.appendChild(gb); gb.classList.remove('gb-in');
     }
   }
