@@ -12016,6 +12016,18 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
     var cs = getComputedStyle(g);
     return cs.display !== 'none' && cs.visibility !== 'hidden';
   }
+  /* 872هـ: «لا» في ديالوج الخروج = يفضل على البوابة — بنرجّع البوابة ظاهرة بعد الضغط */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#exitConfirmNo')) return;
+    function show() {
+      var g = document.getElementById('stageGate');
+      if (!g) return;
+      g.style.setProperty('display', 'block', 'important');
+      g.classList.remove('hidden'); g.classList.remove('out');
+    }
+    setTimeout(show, 30); setTimeout(show, 250); setTimeout(show, 700);
+  }, true);
   window.addEventListener('popstate', function () {
     if (!gateVisible()) return;
     try { history.pushState({ __trap: 1, __navGuard: 1 }, '', location.href); } catch (e) {}
