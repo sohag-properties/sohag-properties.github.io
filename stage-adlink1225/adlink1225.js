@@ -251,6 +251,20 @@
     window.__adLinkHooked = 1;
     return true;
   }
+
+  /* زر عائم لفتح لوحة المراجعة على نسخة الستيدج (بدل الضغط الطويل) */
+  function fab() {
+    if (document.getElementById('adLinkFab')) return;
+    var b = document.createElement('button');
+    b.id = 'adLinkFab';
+    b.type = 'button';
+    b.textContent = 'لوحة المراجعة (ستيدج)';
+    b.style.cssText = 'position:fixed;left:12px;bottom:86px;z-index:999998;background:#EAB308;color:#0b1729;border:0;border-radius:999px;padding:11px 15px;font-weight:900;font-size:13px;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer';
+    b.onclick = function () { try { if (typeof window.sohagAdmin === 'function') window.sohagAdmin(); } catch (e) {} };
+    document.body.appendChild(b);
+  }
+  window.addEventListener('load', function () { setTimeout(fab, 2500); });
+
   var tries = 0;
   var t = setInterval(function () { if (hook() || ++tries > 200) clearInterval(t); }, 250);
   window.addEventListener('load', hook);
