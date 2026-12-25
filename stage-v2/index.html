@@ -13222,7 +13222,10 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
         '<button type="button" class="lg" id="sgAuthLogin">تسجيل الدخول</button>' +
         '<button type="button" class="rg" id="sgAuthReg">حساب جديد</button>' +
         '<small>حساب واحد يشتغل في كل الأقسام</small>';
-      wrapG.appendChild(d);
+      var __anchor = wrapG.firstElementChild;
+      if (__anchor && __anchor.nextSibling) wrapG.insertBefore(d, __anchor.nextSibling);
+      else if (__anchor) wrapG.appendChild(d);
+      else wrapG.insertBefore(d, wrapG.firstChild);
       var lb = document.querySelector('#v3hdr .auth-row:not(.trio-row) button');
       var bs = ar2 ? [].slice.call(ar2.querySelectorAll('button')) : [];
       var loginB = bs[0], regB = bs[1];
