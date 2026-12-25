@@ -6961,7 +6961,7 @@ function editUserFill(id){ const x=(D.users||[]).find(z=>z.id===id); if(!x) retu
   const i=$('#uid'); if(i) i.value=x.id;
   if($('#un')) $('#un').value=x.name||''; if($('#uu')) $('#uu').value=x.username||'';
   if($('#up')) $('#up').value=''; if($('#uh')) $('#uh').value=x.phone||'';
-  const r=$('#ur'); if(r){ r.value=(x.role==='general_manager'?'admin':x.role)||'sales'; }
+  const r=$('#ur'); if(r){ r.value=(x.role==='general_manager'?'admin':x.role)||'sales'; try{ if(r.__sync) r.__sync(); }catch(e){} }
   const f=$('#uf'); if(f) f.textContent='تعديل حساب: '+x.name;
   try{ window.scrollTo(0,0); }catch(e){} }
 async function saveUser(){ const id=Number(val('uid'))||0;
