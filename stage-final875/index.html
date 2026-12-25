@@ -12428,6 +12428,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 #gateBackBtn:active{transform:scale(.97);}
 #gateBackBtn i{font-size:12px;}
 body.gb-detail #gateBackBtn{top:62px;left:12px;}
+#gateBackBtn.gb-in{position:static !important;top:auto !important;left:auto !important;height:32px !important;padding:0 8px !important;font-size:11px !important;box-shadow:none !important;}
 </style>
 <button type="button" id="gateBackBtn" aria-label="رجوع لقايمة المدن" title="رجوع لقايمة المدن">
   <i class="fa-solid fa-arrow-right"></i><span>المدن</span>
@@ -12451,6 +12452,20 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     e.preventDefault(); e.stopPropagation();
     openGate();
   }, true);
+  function place() {
+    var gb = document.getElementById('gateBackBtn');
+    if (!gb) return;
+    var gal = document.getElementById('imageGalleryModal');
+    var open = gal && getComputedStyle(gal).display !== 'none' && gal.getBoundingClientRect().height > 100;
+    var hdr = null;
+    if (open) { try { hdr = gal.querySelector('div.flex.items-center.justify-between'); } catch (e) {} }
+    if (hdr) {
+      if (gb.parentElement !== hdr) { hdr.appendChild(gb); gb.classList.add('gb-in'); }
+    } else if (gb.parentElement !== document.body) {
+      document.body.appendChild(gb); gb.classList.remove('gb-in');
+    }
+  }
+  setInterval(place, 500);
   function syncPos() {
     var open = false;
     ['imageGalleryModal', 'propertyModal', 'clientSubmitModal'].forEach(function (id) {
