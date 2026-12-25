@@ -66,7 +66,9 @@
   /* ===== (٢) ديالوج الخروج على الرجوع التاني ===== */
   var lastPop = 0, modalAtBack = false, armed = false;
 
-  document.addEventListener('popstate', function () {
+  window.__nav876pops = 0;
+  window.addEventListener('popstate', function () {
+    window.__nav876pops++;
     modalAtBack = anyModal();
     var now = Date.now();
     var fast = (now - lastPop) < 900;
