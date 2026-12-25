@@ -3065,6 +3065,10 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
 
     /* مراجعة 4 ديسمبر: تصحيح «شانص»→«تشانس» ودمج «العوامي مول/مول العوامي» في واحد (عرض فقط) */
     function mallClean(arr) {
+      /* 866m: القيمة ممكن توصل من السحابة كنص JSON (زي abuelhamd_malls) — بنفكّها الأول،
+         ولو مش مصفوفة بنرجّع فاضية بدل ما نرمي TypeError ونفقد التطبيق كله. */
+      if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch (_) { arr = []; } }
+      if (!Array.isArray(arr)) arr = [];
       const seen = new Set(); const out = [];
       (arr || []).forEach(function (m) {
         m = String(m).replace(/شانص/g, 'تشانس');
