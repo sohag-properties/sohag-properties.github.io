@@ -471,7 +471,7 @@ header > div{padding-top:4px!important;padding-bottom:4px!important;row-gap:2px!
 #dsIconRow #dsBack span{display:none!important}
 @media(max-width:420px){#dsIconRow > *{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}}
 </style>
-<link rel="stylesheet" href="stage-wa1219/v3skin.css?v=93">
+<link rel="stylesheet" href="lib/v3skin.css?v=93">
 <style id="coMobile1215">
 /* 1215: صفحة الشركة على الموبايل — المشروعات تبان من غير سكرول، والشريط السفلي ما يغطّيش المحتوى */
 @media (max-width:640px){
@@ -4256,8 +4256,23 @@ try {
 
         let cloudConnected = false;
 
+    /* 868: حارس نوع واحد لكل مفتاح جاي من السحابة.
+       المتوقع بيتحدد من القيمة المحلية نفسها (مصفوفة/كائن) — مفيش قايمة مفاتيح مكتوبة هنا.
+       لو جه نص: JSON.parse جوه try. لو فشل أو النوع مش مطابق: نستخدم الافتراضي ونسجّل تحذير باسم المفتاح. */
+    function cloudCoerce(key, value, fallback) {
+      var exp = Array.isArray(fallback) ? 'array' : (fallback && typeof fallback === 'object' ? 'object' : null);
+      if (typeof value === 'string') {
+        try { value = JSON.parse(value); }
+        catch (e) { console.warn('cloud value parse failed', key); return fallback; }
+      }
+      if (exp === 'array' && !Array.isArray(value)) { console.warn('cloud value type mismatch', key, 'expected array got ' + (value === null ? 'null' : typeof value)); return fallback; }
+      if (exp === 'object' && (value === null || Array.isArray(value) || typeof value !== 'object')) { console.warn('cloud value type mismatch', key, 'expected object got ' + (value === null ? 'null' : typeof value)); return fallback; }
+      return value;
+    }
     function cloudAssignLocal(key, value) {
       try {
+        var __fb = key === 'abuelhamd_properties' ? properties : key === 'abuelhamd_pending' ? pendingSubmissions : key === 'abuelhamd_news' ? newsItems : key === 'abuelhamd_hidden_sections' ? hiddenSections : key === 'abuelhamd_malls' ? mallsList : null;
+        value = cloudCoerce(key, value, __fb);
         if (key === 'abuelhamd_properties') {
           /* PATCH 26: النسخة العامة (public_kv) ناقصة الحقول السرية — ندمجها على النسخة المحلية
              عشان ما نمسحش ownerPhone / secretNumber من على جهاز الإدارة. */
@@ -5203,7 +5218,8 @@ try {
     }
 
     /* staging v15: عمارات الإسكان تظهر تحت المنازل والفيلات بطلب المالك ٠٣-١٢ (عرض فقط — بيانات app_kv المشتركة لا تتغير) */
-    function stageCat(p){ /* 2026-12-06 طلب المالك: فصل «الوحدات التجارية والإدارية» عن «المولات التجارية» */ if(!p) return p; if(p.category==='malls' && ['محلات تجارية','مكاتب إدارية','عيادات طبية'].indexOf(String(p.subcategory||'').trim())>=0) return 'commercial'; if(p.category==='commercial') return 'commercial'; return p.category; }
+    /* 868: قسم الإعلان هو اللي محفوظ في الإعلان نفسه — مفيش أي إعادة تصنيف ولا قايمة مكتوبة في الكود */
+    function stageCat(p){ if(!p) return p; return p.category; }
     /* ٦١٥: الفلتر المخفي — قيمة بحث محفوظة من المتصفح كانت بتفلتر كل الأقسام من غير ما تبان */
     window.clearAllFilters = function () {
       try {
@@ -8738,7 +8754,7 @@ header nav{display:block!important}
 <script src="bundle06-ds1204.js?v=1"></script>
 
 <script src="updategate.js?v=865"></script>
-<script src="stage-wa1219/bundle07-fix.js?v=1"></script>
+<script src="lib/bundle07-fix.js?v=1"></script>
 <script>
 /* لوحة النشر داخل التطبيق (للأدمن فقط) */
 function openPubPanel(){
@@ -10605,7 +10621,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 <script>try{document.body.classList.add("has-bottom-bar")}catch(e){}</script>
 
       <link rel="stylesheet" href="icons-ds499.css?v=68">
-  <script src="stage-wa1219/bundle09-ds1204.js?v=2"></script>
+  <script src="lib/bundle09-ds1204.js?v=2"></script>
   <!-- v3skin: hdr-ds533.js معطّل على الستيدج -->
 <script>/* 1071ب: نوريه لما ارتفاعه يثبت ٣ فريمات (مش أول ما السكربتات تشتغل — كانت بتوريه وهو ٨٤٣px وبعدها ينط لـ٤٥٧px).
    محدود: أقصى حاجة ١٥٠٠ms، وبعدها يوري بأي حال. مفيش حلقة مفتوحة. */
@@ -10628,8 +10644,8 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 })();</script>
   <script src="bundle10-ds1204.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
-  <script src="stage-wa1219/bundle11-ds1204.js?v=4"></script>
-  <script src="stage-wa1219/v3ui1223.js?v=1"></script>
+  <script src="lib/bundle11-ds1204.js?v=4"></script>
+  <script src="lib/v3ui1223.js?v=1"></script>
 <style id="resilience1212">
 /* 1212: لو خط الأيقونات ما وصلش، الأيقونة تختفي بدل ما تبقى مربع فاضي — والنص يفضل مقروء */
 html.no-fa i[class*="fa-"],html.no-fa .fa-solid,html.no-fa .fa-brands,html.no-fa .fa-regular,html.no-fa .fa-light{display:none!important}
