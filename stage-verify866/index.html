@@ -4523,7 +4523,14 @@ try {
        فالبانر كان بيفضل ظاهر للأبد ويقوله «فيه تعديلات محفوظة عندك» وده مش صحيح. */
     /* 586: علامة إدارة دائمة في localStorage — adm-on مش دليل وقت initCloudSync (وضع الإدارة مش بيرجع بعد التحميل) */
     function cloudAdminDevice() { try { return localStorage.getItem('abuelhamd_admin_device') === '1'; } catch (e) { return false; } }
-    function cloudBannerAllowed() { try { return document.documentElement.classList.contains('adm-on') || cloudAdminDevice(); } catch (e) { return false; } }
+    /* 873: البانر التشخيصي للأدمن المسجّل بس — مش لأي زائر ومش لأي جهاز فيه علامة أدمن قديمة */
+    function cloudBannerAllowed() {
+      try {
+        if (!document.documentElement.classList.contains('adm-on')) return false;
+        if (typeof cloudHasSession === 'function' && !cloudHasSession()) return false;
+        return true;
+      } catch (e) { return false; }
+    }
     function updateCloudSyncBanner() {
       let b = document.getElementById('cloudSyncBanner');
       const dirty = cloudDirtyGet();
@@ -12097,7 +12104,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 .am-list{overflow:auto;-webkit-overflow-scrolling:touch}
 .am-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;font:700 14px Cairo,sans-serif;color:#0f2744}
 .am-row:last-child{border-bottom:0}
-.am-row.sel{background:#fdf8ec;border:1.5px solid #c9a24a;border-radius:12px;margin:6px 10px;padding:13px 14px}
+.am-row.sel{background:#0f1f35;color:#f8fafc;border:1.5px solid #c9a24a;border-radius:12px;margin:6px 10px;padding:13px 14px}
 .am-radio{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;position:relative}
 .am-row.sel .am-radio{border-color:#c9a24a;background:#c9a24a;box-shadow:inset 0 0 0 3px #fff}
 </style>
