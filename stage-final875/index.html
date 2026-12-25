@@ -78,6 +78,8 @@
 body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 /* 875: وأي زرار عائم فوق عنوان أو زرار = مخفي */
 #v3fabs.bar875-cover,#sc-fab.bar875-cover{opacity:0 !important;pointer-events:none !important;}
+#v3fabs.bar875-lift{transform:translateY(-64px) !important;transition:transform .18s ease !important;}
+#sc-fab.bar875-lift{transform:translateY(-56px) !important;transition:transform .18s ease !important;}
 </style>
 <script>
 /* 875: حارس التغطية — أي زرار عائم (الثيم/الشات) فوق عنوان أو زرار بيتخفي فورًا */
@@ -106,8 +108,18 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
     ['v3fabs', 'sc-fab'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
+      /* ١) مكانه الطبيعي؟ ٢) لو بيغطي حاجة نرفعه ٣) لو لسه بيغطي نخفيه */
+      el.classList.remove('bar875-cover');
       var bad = covers(el);
-      if (bad !== el.classList.contains('bar875-cover')) el.classList.toggle('bar875-cover', bad);
+      if (bad) {
+        el.classList.add('bar875-lift');
+        bad = covers(el);
+        if (!bad) return;
+      } else {
+        el.classList.remove('bar875-lift');
+        return;
+      }
+      el.classList.toggle('bar875-cover', true);
     });
   }
   var raf = null;
