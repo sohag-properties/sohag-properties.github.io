@@ -8354,6 +8354,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
         +((cat && EXPANDED[k]) ? '<div class="sk-card-body">'+renderGroups(k)+'</div>' : '')
         +'</div>';
     });
+    /* 1226: allKeys بيستبعد المحذوف، فقايمة «أقسام محذوفة» بتتبني من __custom.sections مباشرة */
+    Object.keys(CR().sections||{}).forEach(function(k){ if(isDeleted(k) && !delList.some(function(m){return m.key===k;})) delList.push(meta(k)); });
     if(delList.length){
       html+='<div class="sk-card"><div class="sk-card-head"><span class="sk-card-avatar" aria-hidden="true"><i class="fa-solid fa-trash-can"></i></span><div class="sk-card-meta"><span class="sk-card-title">أقسام محذوفة</span><span class="sk-card-sub">إعلاناتها محفوظة، ينفع ترجعها</span></div></div><div class="sk-card-actions">'
         +delList.map(function(m){return '<div class="flex items-center gap-2 mt-1"><span class="text-xs font-bold">'+esc(m.label)+' ('+listingsIn(m.key)+' إعلان)</span>'+skBtn('',"window.__sec2.restore('"+jq(m.key)+"')",'استرجاع')+'</div>';}).join('')
