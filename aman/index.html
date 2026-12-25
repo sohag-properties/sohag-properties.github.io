@@ -8497,15 +8497,17 @@ async function clientsImport(salesId, inp){
 
 <!-- فوتر الإصدار (رقم من version.json، الظاهر عربي-هندي والـdata-build لاتيني) -->
 <style id="amn-footer-css">
-#amnFooter{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;margin:0;padding:18px 16px calc(90px + env(safe-area-inset-bottom,0px));text-align:center;background:#0b1420;border-top:1px solid #1e3550;color:#93a7c2;font-family:Cairo,system-ui,sans-serif;font-weight:800;font-size:12px;line-height:2;direction:rtl}
+#amnFooter{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;margin:0;padding:18px 16px calc(154px + env(safe-area-inset-bottom,0px));text-align:center;background:#0b1420;border-top:1px solid #1e3550;color:#93a7c2;font-family:Cairo,system-ui,sans-serif;font-weight:800;font-size:12px;line-height:2;direction:rtl}
 #amnFooter .amn-f-line1{display:block}
 #amnFooter .amn-f-line2{display:block;margin-top:4px;color:#e6c36a;font-weight:900;font-size:13px}
 #amnFooter .amn-f-num{display:inline-block;direction:ltr;unicode-bidi:bidi-override}
-@media (max-width:420px){#amnFooter{font-size:11.5px;padding:16px 12px calc(88px + env(safe-area-inset-bottom,0px))}}
+#amnFooter .amn-f-dl{display:none;margin-top:10px;padding:9px 16px;border-radius:10px;background:#d79f14;color:#12172b;font-weight:900;font-size:12.5px;text-decoration:none;border:0}
+@media (max-width:420px){#amnFooter{font-size:11.5px;padding:16px 12px calc(152px + env(safe-area-inset-bottom,0px))}}
 </style>
 <footer id="amnFooter" role="contentinfo">
   <span class="amn-f-line1">جميع الحقوق محفوظة لشركة أمان للتطوير العقاري</span>
   <span class="amn-f-line2">الإصدار <span class="amn-f-num" id="amnFooterNum"></span></span>
+  <a class="amn-f-dl" id="amnFooterDl" href="aman-app.apk" rel="noopener">نزّل النسخة <span class="amn-f-num" id="amnFooterDlV"></span></a>
 </footer>
 <script>
 (function () {
@@ -8524,6 +8526,13 @@ async function clientsImport(salesId, inp){
           f.setAttribute('data-build', v);
           f.setAttribute('title', 'version ' + v);
           n.textContent = ar(v);
+          var a = document.getElementById('amnFooterDl'), av = document.getElementById('amnFooterDlV');
+          if (a && j && j.apk) {
+            a.setAttribute('href', String(j.apk));
+            if (av) av.textContent = ar(v);
+            a.style.display = 'inline-block';
+            a.setAttribute('aria-label', 'نزّل نسخة أمان ' + v);
+          }
         })
         .catch(function () {});
     } catch (e) {}
