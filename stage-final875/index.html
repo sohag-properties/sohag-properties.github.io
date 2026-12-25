@@ -125,7 +125,25 @@ main,#latestGrid,#propertiesGrid,html[data-v3] main,html[data-v3] #latestGrid,ht
     }
     return false;
   }
+  function styleFabs() {
+    var sc = document.getElementById('sc-fab');
+    if (sc) {
+      sc.style.setProperty('width', '40px', 'important');
+      sc.style.setProperty('height', '40px', 'important');
+      sc.style.setProperty('min-width', '40px', 'important');
+      sc.style.setProperty('min-height', '40px', 'important');
+      sc.style.setProperty('left', '8px', 'important');
+      sc.style.setProperty('bottom', '76px', 'important');
+    }
+    var v3 = document.getElementById('v3fabs');
+    if (v3) {
+      v3.style.setProperty('width', '40px', 'important');
+      v3.style.setProperty('right', '8px', 'important');
+    }
+    try { document.body.style.setProperty('padding-bottom', '190px', 'important'); } catch (e) {}
+  }
   function sync() {
+    styleFabs();
     var v3 = document.getElementById('v3fabs');
     if (v3) v3.classList.toggle('bar875-cover', coversHead(v3));
   }
