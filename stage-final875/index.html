@@ -8343,7 +8343,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
           Promise.resolve().then(function () { return cloudPush('abuelhamd_hidden_sections'); })
             .then(function (r) {
               var bytes = 0; try { bytes = new TextEncoder().encode(JSON.stringify(H())).length; } catch (e) {}
-              window.__purge875 = { pushed: !(r && r.ok === false), at: Date.now(), bytes: bytes, keys: Object.keys(CR().deleted || {}) };
+              var sess = false; try { sess = !!(window.cloudHasSession && window.cloudHasSession()); } catch (e) {}
+              window.__purge875 = { pushed: !!(sess && !(r && r.ok === false)), session: sess, at: Date.now(), bytes: bytes, keys: Object.keys(CR().deleted || {}), msg: (r && r.msg) || '' };
             })
             .catch(function (e) { window.__purge875 = { pushed: false, err: String((e && e.message) || e), at: Date.now() }; });
         } else { window.__purge875 = { pushed: false, err: 'cloudPush غير متاح', at: Date.now() }; }
