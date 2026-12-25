@@ -12576,6 +12576,33 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   try { new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
 </script>
+<style id="overlap874">
+/* 874ط: مفيش أي حقل أو كارت تحت الشريط السفلي أو تحت زرار «أضف إعلان» الطالع */
+#propertyModal > div,#clientSubmitModal > div{padding-bottom:122px !important;}
+body{padding-bottom:84px !important;}
+main,#latestGrid,#propertiesGrid{padding-bottom:26px !important;}
+/* الزراير العائمة (الثيم وغيره) تختفي وقت أي فورم مفتوح */
+body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
+</style>
+<script>
+/* 874ط: نتابع فتح/قفل الفورم ونخفي الزراير العائمة وقت الفتح */
+(function () {
+  'use strict';
+  if (window.__ov874) return; window.__ov874 = 1;
+  function sync() {
+    var open = false;
+    ['propertyModal', 'clientSubmitModal'].forEach(function (id) {
+      var m = document.getElementById(id);
+      if (!m) return;
+      var c = getComputedStyle(m);
+      if (c.display !== 'none' && !m.classList.contains('hidden')) open = true;
+    });
+    document.body.classList.toggle('pk-form-open', open);
+  }
+  setInterval(sync, 400);
+  document.addEventListener('click', function () { setTimeout(sync, 150); }, true);
+})();
+</script>
 </body></html>
 
 <!-- 2670 (٢٥ ديسمبر ٢٠٢٦) — خانة «رقم القطعة / العمارة» في خريطة القسم الذهبي تظهر بس للمناطق اللي ليها
