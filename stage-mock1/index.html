@@ -8305,6 +8305,15 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     // category selects
     /* 1226: مفيش بانٍ تاني — نفس دالة الفورم بتبني القايمتين */
     try{ fillCategorySelects(); }catch(_e1226){}
+    /* 1226: فلتر البحث كمان بيتحدث فورًا من نفس المصدر */
+    try{
+      var _fs=document.getElementById('filterSubcat');
+      if(_fs){
+        var _cat=getCatalog(), _cur=_fs.value, _html='<option value="">كل التصنيفات الفرعية</option>';
+        activeKeys().forEach(function(k){ Object.keys(_cat[k]||{}).forEach(function(s){ _html+='<option value="'+esc(s)+'">'+esc(s)+'</option>'; }); });
+        _fs.innerHTML=_html; if(_cur)_fs.value=_cur;
+      }
+    }catch(_e1226b){}
   }
   var _av = applySectionVisibilityUI;
   applySectionVisibilityUI = function(){ try{applySections();}catch(e){console.warn('sec2',e);} return _av.apply(this,arguments); };

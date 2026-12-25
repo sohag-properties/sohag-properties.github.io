@@ -3869,16 +3869,18 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
     })();
     try { document.addEventListener('DOMContentLoaded', function () { try { fillCategorySelects(); } catch (e) {} }); } catch (e) {}
     function fillCategorySelects() {
-      var cat = getCatalog();
-      var keys = Object.keys(cat);
+      /* 1226: قايمة واحدة للأقسام — المصدر __activeSectionKeys (مش محذوفة ومش مخفية) */
+      var keys = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys().slice() : Object.keys(getCatalog());
       [['propCategory'], ['clientCategory']].forEach(function (p) {
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
-        el.innerHTML = keys.map(function (k) {
+        var list = keys.slice();
+        if (p[0] === 'clientCategory' && list.indexOf('wholesale') < 0) list.push('wholesale');
+        el.innerHTML = list.map(function (k) {
           var lbl = getCategoryLabel(k);
           return '<option value="' + k + '">' + lbl + '</option>';
         }).join('');
-        if (cur && keys.indexOf(cur) > -1) el.value = cur;
+        if (cur && list.indexOf(cur) > -1) el.value = cur;
       });
     }
     let editingPendingId = null;
@@ -5133,11 +5135,13 @@ try {
       const catalog = getCatalog();
       if (filterSub) {
         let subOpts = `<option value="">كل التصنيفات الفرعية</option>`;
+        /* 1226: فلتر البحث من نفس مصدر الأقسام النشطة */
+        const _active = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys() : Object.keys(catalog);
         if (tab !== 'latest' && catalog[tab]) {
           subOpts += Object.keys(catalog[tab]).map(s => `<option value="${s}">${s}</option>`).join('');
         } else {
-          Object.keys(catalog).forEach(cKey => {
-            Object.keys(catalog[cKey]).forEach(s => {
+          _active.forEach(cKey => {
+            Object.keys(catalog[cKey] || {}).forEach(s => {
               subOpts += `<option value="${s}">${s}</option>`;
             });
           });
@@ -8235,14 +8239,18 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   function listingsIn(cat, sub){ return (typeof properties!=='undefined'?properties:[]).filter(function(p){return stageCat(p)===cat && (sub==null || p.subcategory===sub);}).length; }
   function isDeleted(k){ return !!(CR().deleted||{})[k]; }
+  /* 1226: المصدر الواحد للأقسام النشطة = مش محذوفة ومش مخفية */
+  function activeKeys(){ return allKeys().filter(function(k){ return !isDeleted(k) && !H()[k]; }); }
+  window.__activeSectionKeys = activeKeys;
 
   // ---- catalog / labels wrappers
   var _gc = getCatalog;
   getCatalog = function(){
     var base=_gc(), out={}; Object.keys(base).forEach(function(k){out[k]=base[k];});
     var c=CR();
-    Object.keys(c.sections||{}).forEach(function(k){ if(!out[k]) out[k]={}; });
-    Object.keys(c.cat||{}).forEach(function(k){ var o={}; (c.cat[k]||[]).forEach(function(g){o[g.n]=g.items||[];}); out[k]=o; });
+    /* 1226: قسم محذوف مايدخلش قايمة الفورم (بانل أو عميل) — الفلتر في المصدر الواحد getCatalog */
+    Object.keys(c.sections||{}).forEach(function(k){ if(isDeleted(k)) return; if(!out[k]) out[k]={}; });
+    Object.keys(c.cat||{}).forEach(function(k){ if(isDeleted(k)) return; var o={}; (c.cat[k]||[]).forEach(function(g){o[g.n]=g.items||[];}); out[k]=o; });
     (typeof properties!=='undefined'?properties:[]).forEach(function(p){
       if(!p.category) return;
       if(!out[p.category]) out[p.category]={};
@@ -8292,19 +8300,22 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
       var dr=drawers[k]; if(!dr && m.custom && drRef){ dr=mkDrawer(m); drRef.parentNode.insertBefore(dr, drRef.nextSibling); drawers[k]=dr; }
       if(m.custom){ var ic=tb&&tb.querySelector('i'); if(tb) tb.innerHTML=(ic?ic.outerHTML+' ':'')+esc(m.label); var ic2=dr&&dr.querySelector('i'); if(dr) dr.innerHTML=(ic2?ic2.outerHTML+' ':'')+esc(m.label); }
       var _prot = (window.__dsHiddenTabs || []);
-      if(tb){ tb.style.display = (del || _prot.indexOf('tab-'+k) > -1) ? 'none' : ''; }
-      if(dr){ dr.style.display = del ? 'none' : ''; }
+      if(tb){ tb.style.display = (del || !!H()[k] || _prot.indexOf('tab-'+k) > -1) ? 'none' : ''; }
+      if(dr){ dr.style.display = (del || !!H()[k]) ? 'none' : ''; }
       if(BUILTIN_SEL.indexOf(k)>-1 || m.custom){ if(tb){ tabRef.parentNode.insertBefore(tb, tabRef.nextSibling); tabRef=tb; } if(dr){ drRef.parentNode.insertBefore(dr, drRef.nextSibling); drRef=dr; } }
     });
     // category selects
-    ['propCategory','clientCategory'].forEach(function(id){
-      var s=document.getElementById(id); if(!s) return; var cur=s.value;
-      var act=keys.filter(function(k){ return !isDeleted(k) && (BUILTIN_SEL.indexOf(k)>-1 || meta(k).custom); });
-      if(cur && act.indexOf(cur)<0) act.push(cur);
-      if(id==='clientCategory' && act.indexOf('wholesale')<0) act.push('wholesale');
-      var html=act.map(function(k){ var lab=getCategoryLabel(k); return '<option value="'+esc(k)+'">'+esc(lab)+'</option>'; }).join('');
-      if(s.__sec2html!==html){ s.innerHTML=html; s.__sec2html=html; if(cur) s.value=cur; }
-    });
+    /* 1226: مفيش بانٍ تاني — نفس دالة الفورم بتبني القايمتين */
+    try{ fillCategorySelects(); }catch(_e1226){}
+    /* 1226: فلتر البحث كمان بيتحدث فورًا من نفس المصدر */
+    try{
+      var _fs=document.getElementById('filterSubcat');
+      if(_fs){
+        var _cat=getCatalog(), _cur=_fs.value, _html='<option value="">كل التصنيفات الفرعية</option>';
+        activeKeys().forEach(function(k){ Object.keys(_cat[k]||{}).forEach(function(s){ _html+='<option value="'+esc(s)+'">'+esc(s)+'</option>'; }); });
+        _fs.innerHTML=_html; if(_cur)_fs.value=_cur;
+      }
+    }catch(_e1226b){}
   }
   var _av = applySectionVisibilityUI;
   applySectionVisibilityUI = function(){ try{applySections();}catch(e){console.warn('sec2',e);} return _av.apply(this,arguments); };
@@ -8315,9 +8326,12 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     try{ logAdminAction(logText||msg, ''); }catch(_){}
     applySections(); try{applySectionVisibilityUI();}catch(_){} try{handleSearchFilter();}catch(_){}
     render(); showToast('جاري الحفظ في السحابة...');
-    cloudSaveVerified('abuelhamd_hidden_sections').then(function(v){
-      showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)');
-    });
+    /* 1226: cloudSaveVerified مش موجودة في التطبيق (موجودة في لوحة الإدارة بس) — كانت بترمي استثناء
+       وتمنع رفع الأقسام للسحابة. بنستخدم مسار الحفظ الرسمي cloudPush، ونفضل نستخدمها لو موجودة. */
+    Promise.resolve()
+      .then(function(){ return (typeof cloudSaveVerified === 'function') ? cloudSaveVerified('abuelhamd_hidden_sections') : cloudPush('abuelhamd_hidden_sections').then(function(){ return {ok:true,msg:'اترفع'}; }); })
+      .then(function(v){ showSaveBanner(v.ok, v.ok ? 'تم الحفظ في السحابة  — '+msg : ' لم يُحفظ في السحابة — '+v.msg+' (التغيير لسه على الجهاز بس)'); })
+      .catch(function(e){ showSaveBanner(false, ' لم يُحفظ في السحابة — '+(e&&e.message?e.message:e)+' (التغيير لسه على الجهاز بس)'); });
   }
   var ICONS=['fa-folder','fa-building','fa-city','fa-house','fa-map-location-dot','fa-shop','fa-industry','fa-briefcase','fa-store','fa-hotel','fa-warehouse','fa-tree','fa-star','fa-handshake'];
   function btn(cls,fn,txt,title){ return '<button type="button" onclick="'+fn+'" '+(title?'title="'+esc(title)+'" ':'')+'class="'+cls+' text-white text-[11px] font-black px-2 py-1 rounded-lg cursor-pointer">'+txt+'</button>'; }
@@ -8355,6 +8369,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
         +((cat && EXPANDED[k]) ? '<div class="sk-card-body">'+renderGroups(k)+'</div>' : '')
         +'</div>';
     });
+    /* 1226: allKeys بيستبعد المحذوف، فقايمة «أقسام محذوفة» بتتبني من __custom.sections مباشرة */
+    Object.keys(CR().sections||{}).forEach(function(k){ if(isDeleted(k) && !delList.some(function(m){return m.key===k;})) delList.push(meta(k)); });
     if(delList.length){
       html+='<div class="sk-card"><div class="sk-card-head"><span class="sk-card-avatar" aria-hidden="true"><i class="fa-solid fa-trash-can"></i></span><div class="sk-card-meta"><span class="sk-card-title">أقسام محذوفة</span><span class="sk-card-sub">إعلاناتها محفوظة، ينفع ترجعها</span></div></div><div class="sk-card-actions">'
         +delList.map(function(m){return '<div class="flex items-center gap-2 mt-1"><span class="text-xs font-bold">'+esc(m.label)+' ('+listingsIn(m.key)+' إعلان)</span>'+skBtn('',"window.__sec2.restore('"+jq(m.key)+"')",'استرجاع')+'</div>';}).join('')
