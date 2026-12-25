@@ -66,6 +66,31 @@
   try { new MutationObserver(hideLoc).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
 </script>
+<style id="bar875">
+/* 875: الشريط السفلي — صفر تداخل بين الدايرة والنص + هامش 8px من آخر الشاشة */
+#dsBottomNav,html[data-v3] #dsBottomNav{height:auto!important;min-height:68px!important;padding-top:6px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;align-items:stretch!important;box-sizing:border-box!important;}
+#dsBottomNav>button,html[data-v3] #dsBottomNav>button{height:auto!important;min-height:0!important;max-height:none!important;justify-content:center!important;gap:3px!important;overflow:visible!important;padding-bottom:2px!important;box-sizing:border-box!important;}
+#dsBottomNav>button.ds-mid,html[data-v3] #dsBottomNav>button.ds-mid{justify-content:flex-start!important;padding-top:2px!important;}
+#dsBottomNav>button.ds-mid>span,html[data-v3] #dsBottomNav>button.ds-mid>span{margin-top:4px!important;}
+#dsBottomNav>button.ds-mid>svg,html[data-v3] #dsBottomNav>button.ds-mid>svg{margin:0 auto!important;}
+/* الزراير العائمة تختفي مع التمرير عشان ما تغطيش عنوان ولا زرار */
+#v3fabs{transition:opacity .18s ease !important;}
+body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
+</style>
+<script>
+/* 875: نخفي #v3fabs وقت التمرير ونرجّعه بعد 600ms سكون */
+(function () {
+  'use strict';
+  if (window.__bar875) return; window.__bar875 = 1;
+  var t = null;
+  function onScroll() {
+    try { document.body.classList.add('bar875-scroll'); } catch (e) {}
+    if (t) clearTimeout(t);
+    t = setTimeout(function () { try { document.body.classList.remove('bar875-scroll'); } catch (e) {} }, 600);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();
+</script>
 <style id="form874">
 /* 874ج: تباين النصوص جوه فورم الإعلان — الشيت كحلي، الحقول داكنة بنص فاتح، والبلوكات الفاتحة بنص غامق */
 #propertyModal > div,#clientSubmitModal > div{background:#0b1626 !important;color:#e8eef7 !important;border:1px solid rgba(201,162,74,.35) !important;box-shadow:0 24px 60px rgba(0,0,0,.55) !important;}
