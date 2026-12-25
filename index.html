@@ -3874,7 +3874,17 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
     try { document.addEventListener('DOMContentLoaded', function () { try { fillCategorySelects(); } catch (e) {} }); } catch (e) {}
     function fillCategorySelects() {
       /* 1226: قايمة واحدة للأقسام — المصدر __activeSectionKeys (مش محذوفة ومش مخفية) */
+      /* 874ب: خريطة المدينة وأخبار الجهاز أقسام عرض — مش مكان لإعلان، ومش في قايمة قسم الإعلان.
+         والترتيب المعتمد من المالك لثمانية أقسام بس. */
+      var NON_AD = { citymap: 1, news: 1 };
+      var AD_ORDER = ['lands', 'apartments', 'compounds', 'houses', 'commercial', 'malls', 'factories', 'wholesale'];
       var keys = (typeof window.__activeSectionKeys === 'function') ? window.__activeSectionKeys().slice() : Object.keys(getCatalog());
+      keys = keys.filter(function (k) { return !NON_AD[k]; });
+      keys.sort(function (a, b) {
+        var ia = AD_ORDER.indexOf(a), ib = AD_ORDER.indexOf(b);
+        if (ia < 0) ia = 90; if (ib < 0) ib = 90;
+        return ia - ib;
+      });
       [['propCategory'], ['clientCategory']].forEach(function (p) {
         var el = document.getElementById(p[0]); if (!el) return;
         var cur = el.value;
@@ -12054,13 +12064,58 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
 (function () {
   'use strict';
   if (window.__p872) return; window.__p872 = 1;
+  /* 874ب: منع تحميل الأصل الكبير من الأساس — -480/-960 بس + srcset + lazy */
+  var COVER = /^(.*\/)?(cover-new-\d+)(?:-\d+)?\.jpg(\?.*)?$/i;
+  function coverParts(u) { var m = COVER.exec(u || ''); return m ? { stem: (m[1] || '') + m[2], q: m[3] || '' } : null; }
+  function smallUrl(u) { var p = coverParts(u); return p ? p.stem + '-960.jpg' + p.q : u; }
+  function srcsetFor(u) { var p = coverParts(u); return p ? p.stem + '-480.jpg' + p.q + ' 480w, ' + p.stem + '-960.jpg' + p.q + ' 960w' : ''; }
+  function fixImgTag(tag) {
+    if (tag.indexOf('cover-new-') < 0) return tag;
+    var m = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i);
+    if (!m) return tag;
+    var small = smallUrl(m[1]), ss = srcsetFor(m[1]);
+    if (!ss) return tag;
+    var out = tag.replace(/\ssrc\s*=\s*["'][^"']+["']/i, ' src="' + small + '"');
+    out = out.replace(/\ssrcset\s*=\s*["'][^"']*["']/i, '');
+    out = out.replace(/\sloading\s*=\s*["'][^"']*["']/i, '').replace(/\sdecoding\s*=\s*["'][^"']*["']/i, '');
+    return out.replace(/^<img/i, '<img srcset="' + ss + '" loading="lazy" decoding="async"');
+  }
+  function fixHtml(h) {
+    if (typeof h !== 'string' || h.indexOf('cover-new-') < 0) return h;
+    return h.replace(/<img\b[^>]*>/gi, fixImgTag);
+  }
+  try {
+    var IH = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (IH && IH.set) Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: IH.enumerable,
+      get: function () { return IH.get.call(this); },
+      set: function (v) { var o = v; try { o = fixHtml(v); } catch (e) { o = v; } return IH.set.call(this, o); } });
+    var OH = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML');
+    if (OH && OH.set) Object.defineProperty(Element.prototype, 'outerHTML', { configurable: true, enumerable: OH.enumerable,
+      get: function () { return OH.get.call(this); },
+      set: function (v) { var o = v; try { o = fixHtml(v); } catch (e) { o = v; } return OH.set.call(this, o); } });
+    var IAH = Element.prototype.insertAdjacentHTML;
+    if (IAH) Element.prototype.insertAdjacentHTML = function (pos, v) { var o = v; try { o = fixHtml(v); } catch (e) { o = v; } return IAH.call(this, pos, o); };
+  } catch (e) {}
+  try {
+    var SD = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    if (SD && SD.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: SD.enumerable,
+      get: function () { return SD.get.call(this); },
+      set: function (v) {
+        var small = v; try { small = smallUrl(v); } catch (e) {}
+        SD.set.call(this, small);
+        try { var ss = srcsetFor(v); if (ss && !this.getAttribute('srcset')) this.setAttribute('srcset', ss); if (!this.getAttribute('loading')) this.setAttribute('loading', 'lazy'); } catch (e) {}
+      } });
+  } catch (e) {}
   function swapImgs() {
     try {
       document.querySelectorAll('img[src*="media/tiktok/cover-new-"]').forEach(function (im) {
         var u = im.getAttribute('src') || '';
-        if (/-960\.jpg/.test(u)) return;
-        var v = u.replace(/cover-new-(\d+)\.jpg/, 'cover-new-$1-960.jpg');
-        if (v !== u) { im.setAttribute('src', v); if (im.srcset) im.removeAttribute('srcset'); }
+        var small = smallUrl(u);
+        if (small !== u) im.setAttribute('src', small);
+        var ss = srcsetFor(u);
+        if (ss && im.getAttribute('srcset') !== ss) im.setAttribute('srcset', ss);
+        if (!im.getAttribute('loading')) im.setAttribute('loading', 'lazy');
+        if (!im.getAttribute('decoding')) im.setAttribute('decoding', 'async');
       });
     } catch (e) {}
   }
