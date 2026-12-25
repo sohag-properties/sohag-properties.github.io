@@ -12494,8 +12494,20 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     }
     return null;
   }
+  function ensureBtn() {
+    var b = document.getElementById('gateBackBtn');
+    if (b) return b;
+    b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'gateBackBtn';
+    b.setAttribute('aria-label', 'رجوع لقايمة المدن');
+    b.setAttribute('title', 'رجوع لقايمة المدن');
+    b.innerHTML = '<i class="fa-solid fa-arrow-right"></i><span>المدن</span>';
+    document.body.appendChild(b);
+    return b;
+  }
   function place() {
-    var gb = document.getElementById('gateBackBtn');
+    var gb = ensureBtn();
     if (!gb) return;
     var ov = topOverlay();
     var hdr = headerOf(ov);
