@@ -15,17 +15,21 @@
   var PILL_ARTICLE = /<span class="bg-amber-100 text-amber-900 px-2\.5 py-0\.5 rounded-full">[^<]*<\/span>/g;
 
   /* ===== (٣) لينك اللوكيشن من خريطة القسم الذهبي ===== */
+  function det(p) {
+    if (!p) return {};
+    return p.distinguishedVillaAptDetails || p.apartmentUnitDetails || p.smallInvestorDetails || p.mallDetails || {};
+  }
   function plotOf(p) {
     if (!p) return '';
-    var c = [p.plotNo, p.plot, p.secretNumber, p.unitNo, p.plotNumber,
-      p.apartmentUnitDetails && p.apartmentUnitDetails.buildingOrPlot,
-      p.smallInvestorDetails && p.smallInvestorDetails.buildingOrPlot];
-    for (var i = 0; i < c.length; i++) { var v = String(c[i] == null ? '' : c[i]).trim(); if (v) return v; }
+    var d = det(p);
+    var c = [p.plotNo, p.plot, p.plotNumber, p.secretNumber, d.plotNo, d.buildingOrPlot, p.unitNo, d.unitNo];
+    for (var i = 0; i < c.length; i++) { var v = String(c[i] == null ? '' : c[i]).trim(); if (v && v !== '0') return v; }
     return '';
   }
   function zoneOf(p) {
     if (!p) return '';
-    var z = String(p.zone || p.area || p.location || '').trim();
+    var d = det(p);
+    var z = String(d.mujawara || p.zone || p.location || '').trim();
     var m = z.match(/مجاور[ةه]\s*[0-9\u0660-\u0669]+/);
     return m ? m[0].replace('مجاوره', 'مجاورة') : z;
   }
@@ -148,7 +152,7 @@
     try {
       var A = window.__premAreasAll || [];
       out.areas = A.map(function (a) { return a && a.name; });
-      var props = window.properties || [];
+      var props = propsList();
       out.total = props.length;
       props.forEach(function (p) {
         var n = plotOf(p), z = zoneOf(p);
@@ -161,7 +165,47 @@
     return out;
   };
 
-  function all() { patchRender(); patchButton(); sweep(); }
+  /* ===== (٣) اللينك بيتحط في الإعلان نفسه (وقت الحفظ/النشر) ===== */
+  function propsList() {
+    try { if (window.properties && window.properties.length) return window.properties; } catch (e) { }
+    try { return JSON.parse(localStorage.getItem('abuelhamd_properties') || '[]'); } catch (e) { return []; }
+  }
+  function attachLinks() {
+    var n = 0;
+    try {
+      propsList().forEach(function (p) {
+        if (!p) return;
+        var link = window.sohagMapLink(p);
+        if (link) { if (p.mapLink !== link) { p.mapLink = link; n++; } }
+        else if (p.mapLink) { delete p.mapLink; n++; }
+      });
+    } catch (e) { }
+    return n;
+  }
+  window.sohagAttachLinks = attachLinks;
+  function patchSave() {
+    if (window.__saveLink1300) return;
+    try {
+      if (typeof window.saveProperty === 'function') {
+        var os = window.saveProperty;
+        window.saveProperty = function () {
+          var r = os.apply(this, arguments);
+          setTimeout(attachLinks, 60);
+          return r;
+        };
+      }
+      ['cloudPush', 'cloudFlushAll', 'cloudFlushKey', 'safeSaveStorage'].forEach(function (fn) {
+        if (typeof window[fn] !== 'function' || window[fn].__link1300) return;
+        var o = window[fn];
+        var w = function () { try { attachLinks(); } catch (e) { } return o.apply(this, arguments); };
+        w.__link1300 = 1;
+        try { window[fn] = w; } catch (e) { }
+      });
+      window.__saveLink1300 = 1;
+    } catch (e) { }
+  }
+
+  function all() { patchRender(); patchButton(); patchSave(); attachLinks(); sweep(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { all(); deepLink(); }); else { all(); deepLink(); }
   [300, 900, 1800, 3000, 5000, 8000, 12000].forEach(function (t) { setTimeout(all, t); });
   try {
