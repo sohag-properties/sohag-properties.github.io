@@ -81,7 +81,11 @@
       if (v && v.indexOf('مجاور') > -1) { var nv = fix(v); if (nv !== v) n.nodeValue = nv; }
     }
   }
-  walk(document.body);
+  function start() {
+    try { walk(document.body); } catch (e) {}
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  setTimeout(start, 1200); setTimeout(start, 3500);
   try {
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
@@ -97,7 +101,7 @@
           }
         }
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
 })();
 </script>
