@@ -111,7 +111,7 @@
     var orig = window.showPlotLocation;
     window.showPlotLocation = function (id) {
       var p = null;
-      try { p = (window.properties || []).filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) { }
+      try { var _pp = propsList(); p = _pp.filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) { }
       if (!gold()) {
         modal('لوكيشن القطعة', 'لوكيشن القطعة لمشتركي القسم الذهبي فقط. اشترك في الخدمات الذهبية وشوف مكان القطعة على خريطة المدينة.', 'اشترك في القسم الذهبي', function () {
           try { if (window.premOpen) window.premOpen(); } catch (e) { }
@@ -167,6 +167,7 @@
 
   /* ===== (٣) اللينك بيتحط في الإعلان نفسه (وقت الحفظ/النشر) ===== */
   function propsList() {
+    try { if (typeof properties !== 'undefined' && properties && properties.length) return properties; } catch (e) { }
     try { if (window.properties && window.properties.length) return window.properties; } catch (e) { }
     try { return JSON.parse(localStorage.getItem('abuelhamd_properties') || '[]'); } catch (e) { return []; }
   }
