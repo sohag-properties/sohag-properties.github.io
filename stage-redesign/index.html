@@ -13291,6 +13291,15 @@ html[data-rd] #propertiesGrid article,html[data-rd] .hb,html[data-rd] .card{
   box-shadow:var(--rd-shadow) !important;color:var(--rd-text) !important;
 }
 html[data-rd] .bg-white{background:var(--rd-card) !important;color:var(--rd-text) !important;}
+html[data-rd] .bg-slate-100,html[data-rd] .bg-slate-50{background:var(--rd-bg) !important;}
+html[data-rd] .bg-slate-200,html[data-rd] .bg-slate-300{background:var(--rd-card2) !important;}
+html[data-rd] #propertiesSection{background:var(--rd-bg) !important;}
+html[data-rd] #propertiesGrid article .bg-white,html[data-rd] #propertiesGrid article{background:var(--rd-card) !important;}
+html[data-rd] #propertiesGrid article h3,html[data-rd] #propertiesGrid article .text-slate-900{color:var(--rd-text) !important;}
+html[data-rd] #sectionHeading{color:var(--rd-gold2) !important;}
+html[data-rd] .rounded-2xl{border-radius:18px !important;}
+html[data-rd] .rounded-3xl{border-radius:22px !important;}
+html[data-rd] #rdSync{margin:0 0 2px !important;}
 html[data-rd] .text-slate-900,html[data-rd] .text-navy-950,html[data-rd] .text-slate-700{color:var(--rd-text) !important;}
 html[data-rd] .text-slate-500,html[data-rd] .text-slate-600{color:var(--rd-muted) !important;}
 html[data-rd] .border-slate-200,html[data-rd] .border-slate-300,html[data-rd] .border-slate-700{border-color:var(--rd-line2) !important;}
@@ -13321,10 +13330,12 @@ html[data-rd] #dsBottomNav button.ds-mid i{color:#0b1220 !important;}
   document.documentElement.setAttribute('data-rd','1');
   function strip(){
     if(document.getElementById('rdSync')) return;
-    var h=document.querySelector('header'); if(!h||!h.parentNode) return;
+    var host=document.getElementById('propertiesSection')||document.querySelector('main')||document.querySelector('header');
+    if(!host) return;
     var d=document.createElement('div'); d.id='rdSync';
     d.innerHTML='<span class="dot"></span><span>متصل · <b>آخر تحديث الآن</b></span><span style="margin-inline-start:auto">بوابة سوهاج العقارية</span>';
-    h.parentNode.insertBefore(d, h.nextSibling);
+    if(host.id==='propertiesSection'){ host.insertBefore(d, host.firstChild); }
+    else if(host.parentNode){ host.parentNode.insertBefore(d, host.nextSibling); }
   }
   strip(); setTimeout(strip,800); setTimeout(strip,2500);
   window.addEventListener('load',function(){ setTimeout(strip,300); });
