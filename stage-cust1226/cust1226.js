@@ -136,6 +136,9 @@
     var host = hdrHost(); if (!host) return;
     var box = document.getElementById('c126Hdr');
     if (!box) { box = el('div'); box.id = 'c126Hdr'; box.style.cssText = 'display:inline-flex;align-items:center;gap:6px'; host.insertBefore(box, host.firstChild); }
+    var sig = isIn() ? ('in|' + (S.prof.name || '') + '|' + (S.prof.avatar_url || '') + '|' + (isGold() ? 1 : 0)) : 'out';
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
     if (isIn()) {
       var av = S.prof.avatar_url ? '<img src="' + esc(S.prof.avatar_url) + '" alt="">' : esc(String(S.prof.name || '؟').trim().charAt(0) || '؟');
       box.innerHTML = '<button type="button" class="c126-hdrbtn solid" id="c126MyBtn"><span class="mini-av">' + av + '</span><span>' + esc(String(S.prof.name || 'حسابي').split(' ')[0]) + '</span>' + (isGold() ? '<span title="مشترك القسم الذهبي">👑</span>' : '') + '</button>';
@@ -576,15 +579,13 @@
     var tries = 0;
     var t = setInterval(function () {
       tries++;
-      paintHeader(); bindClientsCard(); hookApprove();
-      if ((hookSubmit() && tries > 2) || tries > 60) clearInterval(t);
-    }, 400);
-    setTimeout(function () { hideLocation(); guardSubmitData(); }, 1500);
-    try {
-      var mo = new MutationObserver(function () { paintHeader(); bindClientsCard(); hideLocation(); });
-      mo.observe(document.body, { childList: true, subtree: true });
-      setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 120000);
-    } catch (e) { }
+      try { paintHeader(); } catch (e) { }
+      try { bindClientsCard(); } catch (e) { }
+      try { hookApprove(); } catch (e) { }
+      try { hookSubmit(); } catch (e) { }
+      if (tries > 150) clearInterval(t);
+    }, 1200);
+    setTimeout(function () { try { hideLocation(); guardSubmitData(); } catch (e) { } }, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
