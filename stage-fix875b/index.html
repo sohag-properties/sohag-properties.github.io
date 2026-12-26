@@ -13326,7 +13326,11 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
       for(var i=0;i<tgs.length;i++){
         var t=tgs[i], r=rect(t);
         var hit = f && r && r.x < f.x+f.width && f.x < r.x+r.width && r.y < f.y+f.height && f.y < r.y+r.height;
-        t.style.setProperty('visibility', hit ? 'hidden' : 'visible', 'important');
+        var ic=t.querySelector('i,svg,span');
+        var v = hit ? 'hidden' : 'visible';
+        t.style.setProperty('visibility', v, 'important');
+        t.style.setProperty('opacity', hit ? '0' : '1', 'important');
+        if(ic){ ic.style.setProperty('visibility', v, 'important'); ic.style.setProperty('opacity', hit ? '0' : '1', 'important'); }
       }
     }catch(e){}
   }
