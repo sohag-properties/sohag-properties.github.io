@@ -90,7 +90,7 @@
   }
   function loadZones() {
     if (zLoad) return; zLoad = 1;
-    getJSON(BASE + 'nidx.json').then(function (d) {
+    fetch(BASE + 'nidx.json').then(function (r) { return r.json(); }).then(function (d) {
       var z = (d && d.z) || {}, out = [], k, i;
       for (k in z) {
         var arr = z[k] || [], sx = 0, sy = 0, n = 0, pts = [];
@@ -99,7 +99,9 @@
         out.push({ n: k, count: arr.length, cx: sx / n, cy: sy / n, h: zHull(pts) });
       }
       out.sort(function (a, b) { return b.count - a.count; });
-      zones = out; zReady = true; request();
+      zones = out; zReady = true;
+      try { var _l = document.querySelectorAll('#autoCadViewerContainer *, #rdMapHost *'); for (var _i = 0; _i < _l.length; _i++) { var _t = (_l[_i].textContent || '').trim(); if (_t === 'جاري التح...' || _t === 'جاري تحميل الخريطة...') _l[_i].style.display = 'none'; } } catch (e) { }
+      request();
     }).catch(function () { zLoad = 0; });
   }
   function zBoxHit(b, list) {
