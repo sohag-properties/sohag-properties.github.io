@@ -13405,7 +13405,7 @@ html[data-rd][data-rd] #premModal{scrollbar-width:none !important;}
 html[data-rd][data-rd] #premModal::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important;}
 
 /* 14) صناديق التحذير: كحلي + حد ذهبي رفيع (مش بنّي/زيتي) */
-html[data-rd][data-rd] [style*="#2a1f0a"],html[data-rd][data-rd] [style*="#0b2a1b"]{background:#0f1d31 !important;border-color:rgba(212,175,55,.55) !important;color:#f6efdc !important;}
+html[data-rd][data-rd] [style*="#2a1f0a"],html[data-rd][data-rd] [style*="#0b2a1b"]{background:#0f1d31 !important;border-color:#c9a24a !important;color:#f6efdc !important;}
 html[data-rd][data-rd] #pushBanner{background:linear-gradient(135deg,#0f1d31,#13233b) !important;border-bottom:1px solid rgba(212,175,55,.5) !important;}
 html[data-rd][data-rd] #pushBanner *{color:#f6efdc !important;}
 html[data-rd][data-rd] #clientsDrawerBtn{background:#0f1d31 !important;border:1px solid rgba(212,175,55,.5) !important;color:#f2d67c !important;}
@@ -13484,14 +13484,14 @@ html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"] span{white-space:
     try{
       if(!(window.priceVisible && !window.priceVisible())) return;
       var T=window.PRICE_GATE_TEXT||'السعر للعملاء المسجلين';
-      var nodes=document.querySelectorAll('div[style*="font-size:13.5px"],div[style*="font-size:14px"]');
+      var nodes=document.querySelectorAll('div[style*="font-weight:900"],div[style*="font-weight: 900"]');
       for(var i=0;i<nodes.length;i++){
         var el=nodes[i];
         if(el.getAttribute('data-rdp')) continue;
         var st=el.getAttribute('style')||'';
-        if(st.indexOf('font-weight:900')<0) continue;
-        if(!/e8c658|c9a24a/i.test(st)) continue;
+        if(!/e8c658|c9a24a|242, 214, 124/i.test(st)) continue;
         var t=(el.textContent||'').trim();
+        if(t.length>26) continue;
         if(!/مليون|ألف|^[\d,\.]+\s*ج/.test(t)) continue;
         el.setAttribute('data-rdp','1');
         el.textContent=T;
@@ -13514,7 +13514,7 @@ html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"] span{white-space:
       var el=ds[i], t=el.textContent||'';
       if(t.indexOf('الإشعارات مطلوبة')<0 && t.indexOf('خطوات فتح الإشعارات')<0) continue;
       el.style.setProperty('background','#0f1d31','important');
-      el.style.setProperty('border-color','rgba(212,175,55,.55)','important');
+      el.style.setProperty('border-color','#c9a24a','important');
     }
   }
   function rdGreen(){
