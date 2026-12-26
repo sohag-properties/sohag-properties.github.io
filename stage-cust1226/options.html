@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شكل فورم الإعلان — ٣ اختيارات (للمراجعة)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0b1626;--navy3:#16243a;--line:rgba(201,162,74,.35);--gold:#c9a24a;--gold2:#e6c36a;--gold3:#f2e3ac;--txt:#e8eef7;--mut:#93a7c2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--txt);font-family:Cairo,system-ui,sans-serif;direction:rtl}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px}
+  .hd{text-align:center;margin:6px 0 14px}
+  .hd b{display:block;font-size:17px;color:var(--gold2)}
+  .hd span{display:block;font:800 11px Cairo;color:var(--mut);margin-top:4px;line-height:1.7}
+  .card{background:linear-gradient(160deg,#101f33,#0d1a2b);border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:14px}
+  .tag{display:inline-block;background:rgba(201,162,74,.18);color:var(--gold2);border-radius:999px;padding:3px 10px;font:900 11px Cairo;margin-bottom:8px}
+  .ttl{font:900 14px Cairo;color:var(--gold3);margin-bottom:3px}
+  .sub{font:800 10.5px Cairo;color:var(--mut);line-height:1.8;margin-bottom:10px}
+  .lbl{display:block;font:900 11px Cairo;color:#cbd5e1;margin:9px 0 4px}
+  .in{width:100%;padding:11px 12px;border-radius:11px;border:1px solid rgba(201,162,74,.35);background:var(--navy3);color:#fff;font:800 13px Cairo}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .res{margin-top:10px;border-radius:11px;padding:9px 11px;font:900 11.5px Cairo;line-height:1.7}
+  .res.ok{background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.4);color:#6ee7b7}
+  .res.amb{background:rgba(251,191,36,.12);border:1px dashed rgba(251,191,36,.5);color:#fcd34d}
+  .res.miss{background:rgba(148,163,184,.1);border:1px dashed rgba(148,163,184,.4);color:#9fb3c8}
+  .note{font:800 10.5px Cairo;color:#7f93ab;line-height:1.8;margin-top:8px}
+  .pick{width:100%;margin-top:10px;padding:10px;border:0;border-radius:11px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font:900 12.5px Cairo}
+  .stat{background:rgba(201,162,74,.1);border:1px solid var(--line);border-radius:14px;padding:11px;font:800 11px Cairo;color:#e8d9a8;line-height:1.9;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <b>شكل «أضف عقارك» — ٣ اختيارات</b>
+    <span>مفيش أي منطق متوصّل — دي أشكال للمراجعة بس. اختار واحد وأنا أبني عليه.</span>
+  </div>
+
+  <div class="stat">
+    من بيانات الأوتوكاد: رقم القطعة لوحده بيحدد المجاورة في <b>١١٦</b> من <b>٩٥٨</b> رقم (١٢٪).<br>
+    ومع اختيار التصنيف: <b>١,٥٩٩</b> من <b>٥,٦٢٥</b> حالة (٢٨٪).<br>
+    السبب: كل مجاورة بتبدأ ترقيمها من ١ — رقم «1» موجود في ٧٠ منطقة.
+  </div>
+
+  <!-- أ -->
+  <div class="card">
+    <span class="tag">الاختيار أ</span>
+    <div class="ttl">رقم القطعة + رقم المجاورة</div>
+    <div class="sub">العميل بيكتب رقمين من الورق اللي قدامه. مفيش اختيار لوكيشن ولا خريطة.</div>
+    <div class="row">
+      <div>
+        <label class="lbl">رقم القطعة / العمارة</label>
+        <input class="in" value="45" readonly>
+      </div>
+      <div>
+        <label class="lbl">رقم المجاورة</label>
+        <input class="in" value="32" readonly>
+      </div>
+    </div>
+    <div class="res ok">المجاورة اتحددت: مجاورة ٣٢ — قطعة ٤٥</div>
+    <div class="note">دقة ١٠٠٪ تقريبًا: المجاورة + القطعة مفتاح فريد.</div>
+  </div>
+
+  <!-- ب -->
+  <div class="card">
+    <span class="tag">الاختيار ب</span>
+    <div class="ttl">رقم القطعة بس (الوضع الحالي)</div>
+    <div class="sub">زي ما المالك قال: «إحنا اللي بنحط اللوكيشن». العميل مش بيدخل أي حاجة عن المكان.</div>
+    <label class="lbl">رقم القطعة / العمارة</label>
+    <input class="in" value="45" readonly>
+    <div class="res amb">المجاورة: «تُحدد من الإدارة» — الرقم ده موجود في ٣٠ منطقة</div>
+    <div class="note">الإدارة بتحدد المجاورة عند الاعتماد. الاعتماد مقفول لحد ما تتحدد.</div>
+  </div>
+
+  <!-- ج -->
+  <div class="card">
+    <span class="tag">الاختيار ج</span>
+    <div class="ttl">رقم القطعة + المجاورة (اختيارية)</div>
+    <div class="sub">اللي معاه رقم المجاورة بيكتبه، واللي مش معاه بيسيبها فاضية والإدارة تحددها.</div>
+    <div class="row">
+      <div>
+        <label class="lbl">رقم القطعة / العمارة</label>
+        <input class="in" value="45" readonly>
+      </div>
+      <div>
+        <label class="lbl">رقم المجاورة (لو معاك)</label>
+        <input class="in" placeholder="اختياري" readonly>
+      </div>
+    </div>
+    <div class="res amb">المجاورة: «تُحدد من الإدارة» — تقدر تكتب رقم المجاورة لو موجود في الورق</div>
+    <div class="note">أعلى دقة من غير ما نجبر العميل على حاجة.</div>
+  </div>
+
+  <div class="note" style="text-align:center">لو عايز شكل تاني (مثلاً قايمة مجاورات منسدلة بعد الرقم) قوللي وأعمله.</div>
+</div>
+</body>
+</html>
