@@ -125,6 +125,38 @@
     }
     ctx.restore();
   }
+
+  function zInside(pt, hull) {
+    var x = pt[0], y = pt[1], inside = false;
+    for (var i = 0, j = hull.length - 1; i < hull.length; j = i++) {
+      var xi = hull[i][0], yi = hull[i][1], xj = hull[j][0], yj = hull[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  /* 1226: على الزوم التفصيلي اسم المنطقة اللي انت جواها يفضل ظاهر فوق */
+  function drawPinnedZone() {
+    if (!zReady || !zones.length || view.s < 1.2) return;
+    var W = host.clientWidth, pick = null, q;
+    for (q = 0; q < zones.length; q++) { if (zones[q].h && zones[q].h.length > 2 && zInside([view.x, view.y], zones[q].h)) { pick = zones[q]; break; } }
+    if (!pick) { var bd = 1e12; for (q = 0; q < zones.length; q++) { var d = Math.hypot(zones[q].cx - view.x, zones[q].cy - view.y); if (d < bd) { bd = d; pick = zones[q]; } } }
+    if (!pick) return;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 12px Cairo, Tahoma, sans-serif';
+    var tw = ctx.measureText(pick.n).width + 18, th = 22, bx = (W - tw) / 2, by = 8, k;
+    for (k = 0; k < 4; k++) { if (!zBoxHit([bx, by, tw, th], numBoxes)) break; by += 24; }
+    var rr = 8, x0 = bx, y0 = by, x1 = bx + tw, y1 = by + th;
+    ctx.beginPath();
+    ctx.moveTo(x0 + rr, y0); ctx.lineTo(x1 - rr, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + rr);
+    ctx.lineTo(x1, y1 - rr); ctx.quadraticCurveTo(x1, y1, x1 - rr, y1);
+    ctx.lineTo(x0 + rr, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - rr);
+    ctx.lineTo(x0, y0 + rr); ctx.quadraticCurveTo(x0, y0, x0 + rr, y0); ctx.closePath();
+    ctx.fillStyle = 'rgba(11,22,38,.92)'; ctx.fill();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(230,195,106,.85)'; ctx.stroke();
+    ctx.fillStyle = '#f2d67c'; ctx.fillText(pick.n, bx + tw / 2, by + th / 2 + 0.5);
+    window.__rdPinned = pick.n;
+  }
+
   function drawZoneLabels() {
     if (!zReady || !zones.length) return;
     var W = host.clientWidth, H = host.clientHeight;
@@ -159,6 +191,7 @@
       drawnLabels++;
     }
     window.__rdLabelBoxes = boxes; window.__rdLabelsDrawn = drawnLabels;
+    drawPinnedZone();
   }
   window.__rdZoneStats = function () { return { zones: zones.length, numbers: numBoxes.length }; };
 
