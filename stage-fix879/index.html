@@ -13383,8 +13383,13 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
       var inner=false;
       for(var i=0;i<VIEWS.length;i++){ if(vis(document.getElementById(VIEWS[i]))){ inner=true; break; } }
       var home = (tab==='latest') && vis(document.getElementById('propertiesSection')) && !inner;
-      var v = (gateOpen || home) ? 'flex' : 'none';
-      if(b.__v879!==v){ b.__v879=v; b.style.setProperty('display',v,'important'); }
+      var show = (gateOpen || home);
+      if(b.__v879!==show){
+        b.__v879=show;
+        b.style.setProperty('visibility', show?'visible':'hidden','important');
+        b.style.setProperty('opacity', show?'1':'0','important');
+        b.style.setProperty('pointer-events', show?'auto':'none','important');
+      }
       /* لو البوابة اتقفلت نشيل الـz اللي حطناه */
       if(gate && !vis(gate) && gate.style.getPropertyValue('z-index')) gate.style.removeProperty('z-index');
     }catch(e){}
