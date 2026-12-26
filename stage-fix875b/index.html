@@ -13313,3 +13313,28 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   },false);
 })();
 </script>
+
+<script id="fix875b-collide">
+(function(){
+  if(window.__fix875bCollide) return; window.__fix875bCollide=1;
+  function rect(e){return e?e.getBoundingClientRect():null;}
+  function fix(){
+    try{
+      var fab=document.getElementById('sc-fab'); if(!fab) return;
+      var f=rect(fab);
+      var tgs=document.querySelectorAll('.hb-tg');
+      for(var i=0;i<tgs.length;i++){
+        var t=tgs[i], r=rect(t);
+        var hit = f && r && r.x < f.x+f.width && f.x < r.x+r.width && r.y < f.y+f.height && f.y < r.y+r.height;
+        t.style.setProperty('visibility', hit ? 'hidden' : 'visible', 'important');
+      }
+    }catch(e){}
+  }
+  var raf=null;
+  function tick(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=null; fix(); }); }
+  window.addEventListener('scroll', tick, {passive:true});
+  window.addEventListener('resize', tick);
+  [600,1500,3000].forEach(function(ms){ setTimeout(fix,ms); });
+  document.addEventListener('click', function(){ setTimeout(fix,80); }, true);
+})();
+</script>
