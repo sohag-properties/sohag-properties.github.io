@@ -13368,6 +13368,16 @@ html[data-rd][data-rd] #galleryStage{background:var(--rd-bg2) !important;}
 html[data-rd][data-rd] #imageGalleryModal{background:rgba(3,8,18,.96) !important;}
 html[data-rd][data-rd] #propertyModal .bg-black,html[data-rd][data-rd] #imageGalleryModal .bg-black{background:var(--rd-bg2) !important;}
 html[data-rd][data-rd] #propertyModal,html[data-rd][data-rd] #clientSubmitModal{background:var(--rd-bg) !important;color:var(--rd-text) !important;}
+
+/* 10) مودال المعرض: عنوان سطرين، أخضر→ذهبي، سكرولبار غامق، خلفية معتمة */
+html[data-rd][data-rd] #imageGalleryModal{background:#030812 !important;}
+html[data-rd][data-rd] #galleryTitle{white-space:normal !important;overflow:hidden !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;text-overflow:clip !important;font-size:11.5px !important;line-height:1.4 !important;max-height:34px !important;}
+html[data-rd][data-rd] #imageGalleryModal .text-emerald-700{color:var(--rd-gold2) !important;}
+html[data-rd][data-rd] #imageGalleryModal .text-emerald-600{color:var(--rd-gold) !important;}
+html[data-rd][data-rd] ::-webkit-scrollbar{width:8px;height:8px;}
+html[data-rd][data-rd] ::-webkit-scrollbar-track{background:rgba(255,255,255,.05);}
+html[data-rd][data-rd] ::-webkit-scrollbar-thumb{background:rgba(212,175,55,.5);border-radius:8px;}
+html[data-rd][data-rd]{scrollbar-color:rgba(212,175,55,.5) rgba(255,255,255,.05);}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13404,7 +13414,15 @@ html[data-rd][data-rd] #propertyModal,html[data-rd][data-rd] #clientSubmitModal{
     var v=open?'hidden':'visible';
     if(g.style.getPropertyValue('visibility')!==v) g.style.setProperty('visibility',v,'important');
   }
-  function tick(){ strip(); fixFab(); gateBtn(); }
+  function arrows(){
+    var b=document.querySelectorAll('#imageGalleryModal button');
+    for(var i=0;i<b.length;i++){
+      var t=b[i].textContent||'';
+      if(t.indexOf('السابق')>-1 && t.indexOf('\u25B6')<0){ b[i].textContent=t.replace('\u25C0','\u25B6'); }
+      else if(t.indexOf('التالي')>-1 && t.indexOf('\u25C0')<0){ b[i].textContent=t.replace('\u25B6','\u25C0'); }
+    }
+  }
+  function tick(){ strip(); fixFab(); gateBtn(); arrows(); }
   tick(); setTimeout(tick,800); setTimeout(tick,2500);
   setInterval(tick,1200);
   window.addEventListener('load',function(){ setTimeout(tick,300); });
