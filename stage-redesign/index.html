@@ -13563,8 +13563,11 @@ html[data-rd][data-rd] div[style*="c9a24a55"]{border-color:#e6c36a !important;}
     var g=document.getElementById('gateBackBtn'); if(!g) return;
     var sg=document.getElementById('stageGate');
     if(sg && getComputedStyle(sg).display!=='none' && sg.getBoundingClientRect().height>200){
-      if(g.style.getPropertyValue('display')!=='none'){ g.style.setProperty('display','none','important'); g.style.setProperty('visibility','hidden','important'); }
+      if(g.style.getPropertyValue('display')!=='none'){ g.style.setProperty('display','none','important'); g.style.setProperty('visibility','hidden','important'); g.setAttribute('data-rdgatehide','1'); }
       return;
+    }
+    if(g.getAttribute('data-rdgatehide')==='1'){
+      g.style.removeProperty('display'); g.style.removeProperty('visibility'); g.removeAttribute('data-rdgatehide');
     }
     var open=false;
     var nodes=document.querySelectorAll('body > div, body > section');
