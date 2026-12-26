@@ -13436,6 +13436,13 @@ html[data-rd][data-rd] #imageGalleryModal .text-sky-300,html[data-rd][data-rd] #
     if(!m) return;
     if(getComputedStyle(m).display==='none' || m.classList.contains('hidden')){ var x0=document.getElementById('rdPremX'); if(x0) x0.remove(); return; }
     if(document.getElementById('rdPremX')) return;
+    /* لو فيه زر إغلاق ظاهر في الركن الشمال-فوق، مانحطش واحد تاني */
+    var mr=m.getBoundingClientRect(), nodes=m.querySelectorAll('button,[role=button],a');
+    for(var i=0;i<nodes.length;i++){
+      var e=nodes[i], r=e.getBoundingClientRect();
+      if(r.width<6||r.height<6) continue;
+      if(r.left-mr.left<96 && r.top-mr.top<56){ return; }
+    }
     if(getComputedStyle(m).position==='static') m.style.position='relative';
     var b=document.createElement('button');
     b.id='rdPremX'; b.type='button'; b.setAttribute('aria-label','إغلاق'); b.textContent='✕';
