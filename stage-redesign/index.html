@@ -10849,6 +10849,26 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 (function(){
   var t0=performance.now(),last=-1,same=0,done=false;
   function rev(){ if(done) return; done=true; try{var hs=document.querySelectorAll('header');for(var i=0;i<hs.length;i++)hs[i].style.visibility='visible';}catch(e){} }
+
+  /* «لا» في تأكيد الخروج = إلغاء: نقفل الرسالة ونفضل في نفس الشاشة */
+  document.addEventListener('click', function(ev){
+    var t=ev.target;
+    if(!t || !t.closest) return;
+    var btn=t.closest('#exitConfirmNo,#sh2670No');
+    if(!btn) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var box=btn.closest('#exitConfirmModal')||btn.closest('#sohagExitModal');
+    if(box){ try{ box.style.display='none'; box.classList.add('hidden'); }catch(e){} }
+    setTimeout(function(){
+      try{
+        var sg=document.getElementById('stageGate');
+        if(sg && getComputedStyle(sg).display!=='none'){
+          sg.style.display='none';
+          document.body.classList.add('on-city-home');
+        }
+      }catch(e){}
+    }, 80);
+  }, true);
   function tick(){
     if(done) return;
     var hd=document.querySelector('header');
