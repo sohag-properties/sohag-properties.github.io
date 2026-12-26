@@ -13196,6 +13196,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     scr.style.bottom = navH() + 'px';
     scr.classList.add('on');
     document.body.classList.add('rdMapOn');
+    try { var fb = document.getElementById('v3fabs'); if (fb) { fb.__rdPrev = fb.style.display || ''; fb.style.setProperty('display', 'none', 'important'); } } catch (e) { }
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     opened = 1;
@@ -13212,6 +13213,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     if (!scr) return;
     scr.classList.remove('on'); opened = 0;
     document.body.classList.remove('rdMapOn');
+    try { var fb2 = document.getElementById('v3fabs'); if (fb2) { fb2.style.removeProperty('display'); if (fb2.__rdPrev) fb2.style.display = fb2.__rdPrev; } } catch (e) { }
     document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
   }
