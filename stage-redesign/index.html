@@ -13323,6 +13323,30 @@ html[data-rd] #dsBottomNav button.ds-mid i{color:#0b1220 !important;}
 #rdSync{display:flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(7,17,34,.72);border-bottom:1px solid var(--rd-line);color:var(--rd-muted);font:800 11px Cairo,Tahoma,sans-serif;}
 #rdSync .dot{width:7px;height:7px;border-radius:50%;background:#25d366;box-shadow:0 0 0 3px rgba(37,211,102,.18);}
 #rdSync b{color:var(--rd-gold2);font-weight:900;}
+
+/* ===== جولة 2: إصلاحات القياس ===== */
+/* 1) الشريط السفلي ثابت في الأرضي دايماً */
+html[data-rd] #dsBottomNav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;top:auto !important;width:100% !important;margin:0 !important;}
+html[data-rd] body{padding-bottom:84px !important;}
+/* 2) الأزرار العائمة: مكان واحد، فوق الشريط، ومفيش تراكب */
+html[data-rd] #sc-fab{position:fixed !important;left:12px !important;right:auto !important;bottom:74px !important;}
+html[data-rd] #v3fabs{position:fixed !important;right:12px !important;bottom:74px !important;display:flex !important;flex-direction:column !important;gap:10px !important;}
+/* 3) صف الشرائح: مفيش نص مقصوص */
+html[data-rd] .ticker-sticky{background:var(--rd-bg2) !important;border-bottom:1px solid var(--rd-line) !important;}
+html[data-rd] .ticker-sticky > div{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:8px !important;overflow:hidden !important;padding-inline:10px !important;}
+html[data-rd] .ticker-sticky #newsBadgeBig,html[data-rd] .ticker-sticky #headerDlBtn{flex:0 0 auto !important;max-width:46% !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;border-radius:10px !important;}
+html[data-rd] .ticker-sticky .v3tk-wrap,html[data-rd] .ticker-sticky .news-ticker-wrap{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;}
+html[data-rd] .ticker-sticky .v3tk-track,html[data-rd] .ticker-sticky #liveNewsTickerText{max-width:100% !important;}
+/* 4) كارت السلايدر: بلوك محتوى حقيقي تحت الصورة + نقاط متنسّقة */
+html[data-rd] .hs-meta{background:var(--rd-card) !important;border-top:1px solid var(--rd-line) !important;border-radius:0 0 18px 18px !important;padding:10px 14px !important;color:var(--rd-text) !important;box-shadow:0 -10px 24px rgba(0,0,0,.35) !important;}
+html[data-rd] .hero-dots{display:flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;height:auto !important;margin-top:10px !important;}
+html[data-rd] .h-dot{width:8px !important;height:8px !important;min-width:8px !important;min-height:0 !important;padding:0 !important;border:0 !important;border-radius:99px !important;background:rgba(255,255,255,.22) !important;box-shadow:none !important;transition:width .2s,background .2s !important;}
+html[data-rd] .h-dot.active,html[data-rd] .h-dot.on{width:24px !important;background:var(--rd-gold) !important;}
+/* 5) الهيدر: تنفّس للزراير */
+html[data-rd] #v3hdr .brand-row{padding:8px 10px !important;gap:10px !important;align-items:center !important;}
+html[data-rd] #v3hdr .logo-big{width:44px !important;height:44px !important;min-width:44px !important;margin-inline-start:2px !important;}
+html[data-rd] #v3hdr .logo-big img{width:40px !important;height:40px !important;object-fit:contain !important;}
+html[data-rd] #gateBackBtn{height:34px !important;min-height:34px !important;padding:0 12px !important;font-size:11px !important;top:10px !important;left:10px !important;border-radius:12px !important;box-shadow:0 6px 18px rgba(0,0,0,.35) !important;}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13330,12 +13354,13 @@ html[data-rd] #dsBottomNav button.ds-mid i{color:#0b1220 !important;}
   document.documentElement.setAttribute('data-rd','1');
   function strip(){
     if(document.getElementById('rdSync')) return;
-    var host=document.getElementById('propertiesSection')||document.querySelector('main')||document.querySelector('header');
-    if(!host) return;
+    var hdr=document.querySelector('header');
     var d=document.createElement('div'); d.id='rdSync';
     d.innerHTML='<span class="dot"></span><span>متصل · <b>آخر تحديث الآن</b></span><span style="margin-inline-start:auto">بوابة سوهاج العقارية</span>';
-    if(host.id==='propertiesSection'){ host.insertBefore(d, host.firstChild); }
-    else if(host.parentNode){ host.parentNode.insertBefore(d, host.nextSibling); }
+    if(hdr&&hdr.parentNode){ hdr.parentNode.insertBefore(d, hdr.nextSibling); return; }
+    var host=document.getElementById('propertiesSection')||document.querySelector('main');
+    if(!host) return;
+    host.insertBefore(d, host.firstChild);
   }
   strip(); setTimeout(strip,800); setTimeout(strip,2500);
   window.addEventListener('load',function(){ setTimeout(strip,300); });
