@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>اختبار حسابات العملاء — ستيدج</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1626;overflow:hidden}
+  iframe{border:0;width:100%;height:100%;display:block;background:#0b1626}
+  #bar{position:fixed;bottom:0;left:0;right:0;z-index:9;background:rgba(11,22,38,.92);border-top:1px solid #c9a24a55;display:flex;gap:6px;padding:6px;font:900 11px Cairo,sans-serif;flex-wrap:wrap}
+  #bar button{flex:1;min-width:70px;background:#16243a;color:#e6c36a;border:1px solid #c9a24a66;border-radius:8px;padding:6px 4px;font:900 11px Cairo,sans-serif}
+</style>
+</head>
+<body>
+<iframe id="f" src="/stage-redesign/index.html"></iframe>
+<div id="bar">
+  <button data-go="signup">تسجيل</button>
+  <button data-go="login">دخول</button>
+  <button data-go="profile">بروفايل</button>
+  <button data-go="add">أضف عقارك</button>
+  <button data-go="customers">كارت العملاء</button>
+  <button data-go="reload">ريلود</button>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var pending = new URLSearchParams(location.search).get('s') || '';
+
+  function inject() {
+    var d = f.contentDocument, w = f.contentWindow;
+    if (!d || d.getElementById('c126js')) return;
+    var s = d.createElement('script');
+    s.id = 'c126js';
+    s.src = '/stage-cust1226/cust1226.js?v=' + Date.now();
+    s.onload = function () { setTimeout(run, 900); };
+    d.body.appendChild(s);
+  }
+  function run() {
+    var w = f.contentWindow;
+    if (!pending || !w.__c126) return;
+    try {
+      if (pending === 'signup') w.__c126.openAuth('signup');
+      else if (pending === 'login') w.__c126.openAuth('login');
+      else if (pending === 'profile') w.__c126.openProfile();
+      else if (pending === 'customers') w.__c126.openCustomers();
+      else if (pending === 'add') {
+        var b = f.contentDocument.querySelector('header button[onclick="openClientSubmitModal()"]');
+        if (b) b.click();
+      }
+    } catch (e) { }
+  }
+  f.addEventListener('load', function () { setTimeout(inject, 700); });
+  Array.prototype.forEach.call(document.querySelectorAll('#bar button'), function (b) {
+    b.onclick = function () {
+      var g = b.getAttribute('data-go');
+      if (g === 'reload') { location.search = '?s=' + pending; return; }
+      pending = g; run();
+    };
+  });
+  setTimeout(inject, 1800);
+})();
+</script>
+</body>
+</html>
