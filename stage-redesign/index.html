@@ -12989,6 +12989,242 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   document.addEventListener('click', function () { setTimeout(sync, 150); }, true);
 })();
 </script>
+<script id="rd-map-js">
+/* 24) شاشة الخريطة الجديدة — خريطة المدينة الحقيقية فوق + كارت المجاورة تحت */
+(function () {
+  if (window.__rdMapScreen) return; window.__rdMapScreen = 1;
+  var areas = [], avg = {}, ranges = [], sel = null, built = 0, opened = 0, mapInited = 0, lastView = null;
+  var scr, hostEl, ovEl, ovCtx, cardEl, nameEl, statsEl, dpr = 1, tp = null;
+
+  function ce(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
+  function fmt(n) { try { return Number(n).toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+
+  function build() {
+    if (built) return; built = 1;
+    scr = ce('div'); scr.id = 'rdMapScreen';
+    var top = ce('div'); top.id = 'rdMapTop';
+    var back = ce('button'); back.id = 'rdMapBack'; back.type = 'button'; back.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+    back.addEventListener('click', close);
+    var tt = ce('div'); tt.id = 'rdMapTitle'; tt.innerHTML = '<i class="fa-solid fa-map-location-dot"></i> خريطة المدينة';
+    top.appendChild(back); top.appendChild(tt);
+    hostEl = ce('div'); hostEl.id = 'rdMapHost';
+    var ch = ce('div'); ch.id = 'rdMapCanvasHost';
+    var st = ce('div'); st.id = 'rdMapStatus'; st.textContent = 'جاري تحميل الخريطة...';
+    ch.appendChild(st);
+    ovEl = ce('canvas'); ovEl.id = 'rdMapOv';
+    hostEl.appendChild(ch); hostEl.appendChild(ovEl);
+    var zm = ce('div'); zm.id = 'rdMapZoom';
+    zm.innerHTML = '<button type="button" data-z="1">+</button><button type="button" data-z="-1">-</button><button type="button" data-z="0"><i class="fa-solid fa-expand"></i></button>';
+    zm.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-z]'); if (!b) return;
+      var k = b.getAttribute('data-z');
+      if (k === '0') { if (window.rdCityMapReset) window.rdCityMapReset(); }
+      else if (window.rdCityMapZoom) window.rdCityMapZoom(k === '1' ? 1.6 : 0.62);
+    });
+    hostEl.appendChild(zm);
+    cardEl = ce('div'); cardEl.id = 'rdAreaCard';
+    nameEl = ce('div'); nameEl.id = 'rdAreaName';
+    statsEl = ce('div'); statsEl.id = 'rdAreaStats';
+    var btns = ce('div'); btns.id = 'rdAreaBtns';
+    var go = ce('button'); go.id = 'rdAreaGo'; go.type = 'button'; go.textContent = 'عرض العقارات';
+    var xx = ce('button'); xx.id = 'rdAreaX'; xx.type = 'button'; xx.textContent = 'إغلاق';
+    btns.appendChild(go); btns.appendChild(xx);
+    cardEl.appendChild(nameEl); cardEl.appendChild(statsEl); cardEl.appendChild(btns);
+    hostEl.appendChild(cardEl);
+    scr.appendChild(top); scr.appendChild(hostEl);
+    document.body.appendChild(scr);
+    xx.addEventListener('click', function () { sel = null; cardEl.classList.remove('on'); drawOv(); });
+    go.addEventListener('click', function () {
+      var n = sel ? sel.n : ''; close();
+      try {
+        var si = document.getElementById('searchInput');
+        if (si && n) { si.value = n; si.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      } catch (e) { }
+    });
+    hostEl.addEventListener('pointerdown', function (e) { tp = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+    hostEl.addEventListener('pointerup', function (e) {
+      if (!tp) return; var d = Math.hypot(e.clientX - tp.x, e.clientY - tp.y), dt = Date.now() - tp.t; tp = null;
+      if (d > 10 || dt > 600) return;
+      var r = hostEl.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top);
+    }, true);
+    window.addEventListener('resize', function () { if (opened) layout(); });
+    ovCtx = ovEl.getContext('2d');
+  }
+
+  function buildAreas(d) {
+    var out = [], z = (d && d.z) || {};
+    for (var k in z) {
+      var arr = z[k]; if (!arr || !arr.length) continue;
+      var sx = 0, sy = 0, n = 0;
+      for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && p.length >= 3 && isFinite(p[1]) && isFinite(p[2])) { sx += +p[1]; sy += +p[2]; n++; } }
+      if (!n) continue;
+      out.push({ n: k, count: arr.length, cx: sx / n, cy: sy / n });
+    }
+    return out;
+  }
+  function parseRanges(d) {
+    var nc = (d && d.neighborhood_classification) || {}, out = [];
+    for (var k in nc) {
+      if (k === 'note' || k === 'median_standard_plot_m2') continue;
+      var v = nc[k]; if (!v || typeof v !== 'object') continue;
+      var nums = [];
+      k.split(',').forEach(function (part) {
+        part = String(part).trim(); var m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) { for (var i = +m[1]; i <= +m[2]; i++) nums.push(i); }
+        else if (/^\d+$/.test(part)) nums.push(+part);
+      });
+      if (nums.length) out.push({ nums: nums, type: v.type || '' });
+    }
+    return out;
+  }
+  function utilOf(name) {
+    var m = String(name).match(/مجاورة\s*(\d+)/); if (!m) return null;
+    var num = +m[1];
+    for (var i = 0; i < ranges.length; i++) {
+      if (ranges[i].nums.indexOf(num) > -1) {
+        var t = ranges[i].type;
+        if (/غير مرفق|تحت الترفيق/.test(t)) return 'المرفق: غير مرفق';
+        if (/مرفق/.test(t)) return 'المرفق: مرفق';
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function loadData() {
+    if (loadData.done) return Promise.resolve();
+    loadData.done = 1;
+    var p1 = fetch('citymap/nidx.json').then(function (r) { return r.json(); }).then(function (d) { areas = buildAreas(d); }).catch(function () { });
+    var p2 = fetch('data/zone-avg.json').then(function (r) { return r.json(); }).then(function (d) { avg = (d && d.z) || {}; }).catch(function () { });
+    var p3 = fetch('data/map-zones.json').then(function (r) { return r.json(); }).then(function (d) { ranges = parseRanges(d); }).catch(function () { });
+    return Promise.all([p1, p2, p3]);
+  }
+
+  function layout() {
+    if (!hostEl || !ovEl) return;
+    var w = hostEl.clientWidth, h = hostEl.clientHeight;
+    if (!w || !h) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    ovEl.width = Math.round(w * dpr); ovEl.height = Math.round(h * dpr);
+    ovEl.style.width = w + 'px'; ovEl.style.height = h + 'px';
+    try { if (window.rdCityMapResize) window.rdCityMapResize(); } catch (e) { }
+    drawOv();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+
+  function drawOv() {
+    if (!ovCtx || !lastView || !ovEl) return;
+    var v = lastView, W = ovEl.width / dpr, H = ovEl.height / dpr;
+    ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ovCtx.clearRect(0, 0, W, H);
+    var showLabels = v.s >= 0.10;
+    for (var i = 0; i < areas.length; i++) {
+      var a = areas[i];
+      var sx = (a.cx - v.x) * v.s + v.w / 2, sy = (v.y - a.cy) * v.s + H / 2;
+      if (sx < -70 || sx > W + 70 || sy < -50 || sy > H + 50) continue;
+      var on = sel && sel.n === a.n;
+      ovCtx.beginPath(); ovCtx.arc(sx, sy, on ? 6 : 3.5, 0, 6.2832);
+      ovCtx.fillStyle = on ? '#e6c36a' : 'rgba(230,195,106,.9)'; ovCtx.fill();
+      ovCtx.lineWidth = 1; ovCtx.strokeStyle = '#0b1626'; ovCtx.stroke();
+      if (showLabels || on) {
+        var t = a.n;
+        ovCtx.font = '700 10px Cairo,Tahoma,sans-serif';
+        var tw = ovCtx.measureText(t).width + 10;
+        ovCtx.fillStyle = on ? 'rgba(11,22,38,.96)' : 'rgba(11,22,38,.78)';
+        roundRect(ovCtx, sx - tw / 2, sy - 21, tw, 14, 7); ovCtx.fill();
+        ovCtx.strokeStyle = on ? '#e6c36a' : 'rgba(201,162,74,.45)'; ovCtx.stroke();
+        ovCtx.fillStyle = on ? '#f2d67c' : '#d8c48f';
+        ovCtx.textAlign = 'center'; ovCtx.textBaseline = 'middle';
+        ovCtx.fillText(t, sx, sy - 14);
+      }
+    }
+  }
+
+  function pick(x, y) {
+    if (!lastView || !areas.length) return;
+    var v = lastView, H = ovEl.height / dpr, best = null, bd = 28;
+    for (var i = 0; i < areas.length; i++) {
+      var a = areas[i];
+      var sx = (a.cx - v.x) * v.s + v.w / 2, sy = (v.y - a.cy) * v.s + H / 2;
+      var d = Math.hypot(sx - x, sy - y);
+      if (d < bd) { bd = d; best = a; }
+    }
+    if (best) select(best);
+  }
+
+  function select(a) {
+    sel = a;
+    nameEl.textContent = a.n;
+    var html = '<span><i class="fa-solid fa-vector-square"></i> ' + fmt(a.count) + ' قطعة</span>';
+    if (avg[a.n]) html += '<span><i class="fa-solid fa-ruler-combined"></i> متوسط ' + fmt(avg[a.n]) + ' م²</span>';
+    var u = utilOf(a.n); if (u) html += '<span><i class="fa-solid fa-plug"></i> ' + u + '</span>';
+    statsEl.innerHTML = html;
+    cardEl.classList.add('on');
+    drawOv();
+  }
+
+  function navH() {
+    var n = document.getElementById('dsBottomNav');
+    var h = n ? Math.round(n.getBoundingClientRect().height) : 0;
+    return h > 30 ? h : 64;
+  }
+
+  function open() {
+    build();
+    scr.style.bottom = navH() + 'px';
+    scr.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    opened = 1;
+    loadData().then(function () { drawOv(); });
+    setTimeout(layout, 40); setTimeout(layout, 300);
+    if (!mapInited) {
+      mapInited = 1;
+      var s = document.createElement('script');
+      s.src = 'stage-redesign/citymap-rd.js?v=1';
+      s.onload = function () { try { window.rdCityMapInit(); } catch (e) { } setTimeout(layout, 500); setTimeout(layout, 1200); };
+      document.body.appendChild(s);
+    } else { try { window.rdCityMapResize(); } catch (e) { } }
+  }
+  function close() {
+    if (!scr) return;
+    scr.classList.remove('on'); opened = 0;
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
+
+  window.__rdMapDraw = function (v) { lastView = v; drawOv(); };
+  window.rdMapOpen = open;
+  window.rdMapClose = close;
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
+    if (!t) return;
+    var oc = t.getAttribute('onclick') || '';
+    if (oc.indexOf('citymap') > -1) { e.preventDefault(); e.stopPropagation(); open(); }
+  }, true);
+
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (typeof window.switchTab === 'function' && !window.switchTab.__rdMap) {
+      var orig = window.switchTab;
+      var wrapped = function (t) { if (t === 'citymap') { open(); return; } return orig.apply(this, arguments); };
+      wrapped.__rdMap = 1;
+      window.switchTab = wrapped;
+      clearInterval(iv);
+    }
+    if (tries > 240) clearInterval(iv);
+  }, 500);
+})();
+</script>
+
 </body></html>
 
 <!-- 2670 (٢٥ ديسمبر ٢٠٢٦) — خانة «رقم القطعة / العمارة» في خريطة القسم الذهبي تظهر بس للمناطق اللي ليها
@@ -13558,6 +13794,27 @@ html[data-rd][data-rd] #filterSection .section-managed-el{border-color:rgba(201,
 /* 22) عمود الأزرار العايم: مساحة يمين في الشبكة عشان مايغطيش الكروت وأزرارها */
 html[data-rd][data-rd] .hb-grid{padding-right:48px !important;}
 html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
+
+/* 23) شاشة الخريطة الجديدة: خريطة فوق + كارت المجاورة تحت */
+#rdMapScreen{position:fixed;left:0;right:0;top:0;bottom:64px;background:#05080f;z-index:70;display:none;flex-direction:column;}
+#rdMapScreen.on{display:flex;}
+#rdMapTop{height:50px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0b1626;border-bottom:1px solid rgba(201,162,74,.45);}
+#rdMapBack{width:34px;height:34px;border-radius:10px;background:#13233b;border:1px solid rgba(201,162,74,.55);color:#f2d67c;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#rdMapTitle{font:900 14px Cairo,Tahoma,sans-serif;color:#f2d67c;display:flex;align-items:center;gap:6px;}
+#rdMapHost{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#05080f;}
+#rdMapCanvasHost{position:absolute;inset:0;}
+#rdMapStatus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font:700 13px Cairo,Tahoma,sans-serif;pointer-events:none;}
+#rdMapOv{position:absolute;inset:0;pointer-events:none;}
+#rdMapZoom{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3;}
+#rdMapZoom button{width:34px;height:34px;border-radius:10px;background:rgba(11,22,38,.92);border:1px solid rgba(201,162,74,.55);color:#f2d67c;font:900 16px Cairo,Tahoma,sans-serif;cursor:pointer;}
+#rdAreaCard{position:absolute;left:8px;right:8px;bottom:8px;background:linear-gradient(135deg,#13233b,#0f1d31);border:1px solid #c9a24a;border-radius:16px;padding:10px 12px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.5);transform:translateY(150%);transition:transform .22s ease;z-index:4;}
+#rdAreaCard.on{transform:translateY(0);}
+#rdAreaName{font:900 15px Cairo,Tahoma,sans-serif;color:#f2d67c;margin-bottom:6px;}
+#rdAreaStats{display:flex;flex-wrap:wrap;gap:6px;}
+#rdAreaStats span{font:700 11px Cairo,Tahoma,sans-serif;color:#f6efdc;background:#0b1626;border:1px solid rgba(201,162,74,.45);border-radius:999px;padding:3px 9px;}
+#rdAreaBtns{display:flex;gap:6px;margin-top:9px;}
+#rdAreaGo{flex:1;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font:900 12.5px Cairo,Tahoma,sans-serif;border:0;border-radius:11px;padding:8px 0;cursor:pointer;}
+#rdAreaX{width:74px;background:#0b1626;color:#f2d67c;font:900 12.5px Cairo,Tahoma,sans-serif;border:1px solid rgba(201,162,74,.55);border-radius:11px;padding:8px 0;cursor:pointer;}
 </style>
 <script id="rd-skin-js">
 (function(){
