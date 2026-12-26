@@ -13362,6 +13362,12 @@ html[data-rd][data-rd] #v3fabs{position:fixed !important;right:12px !important;l
 html[data-rd][data-rd] .hero-slide .hs-foot{padding-inline-start:58px !important;padding-inline-end:14px !important;}
 /* 8) تلاشي طرفي للتيكر بدل القص الحاد */
 html[data-rd][data-rd] .ticker-sticky .v3tk-wrap{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);}
+
+/* 9) معرض الصور والمودالات: أسطح بلون التصميم بدل الأسود */
+html[data-rd][data-rd] #galleryStage{background:var(--rd-bg2) !important;}
+html[data-rd][data-rd] #imageGalleryModal{background:rgba(3,8,18,.96) !important;}
+html[data-rd][data-rd] #propertyModal .bg-black,html[data-rd][data-rd] #imageGalleryModal .bg-black{background:var(--rd-bg2) !important;}
+html[data-rd][data-rd] #propertyModal,html[data-rd][data-rd] #clientSubmitModal{background:var(--rd-bg) !important;color:var(--rd-text) !important;}
 </style>
 <script id="rd-skin-js">
 (function(){
