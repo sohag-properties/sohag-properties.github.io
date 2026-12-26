@@ -13655,3 +13655,55 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:
   try { attach(); scan(); } catch (e) { }
 })();
 </script>
+
+<style id="v2map-css">
+#citymapSection{background:transparent !important;}
+#citymapSection > div:first-child.v2maphead{background:linear-gradient(180deg,#0f1f35 0%,#0b1626 100%) !important;border:1px solid rgba(201,162,74,.35) !important;border-radius:18px !important;padding:12px 14px !important;gap:10px !important;}
+#citymapSection .v2maphead h2{color:#e6c36a !important;font-size:15px !important;font-weight:900 !important;line-height:1.5 !important;}
+#citymapSection .v2maphead h2 i{color:#e6c36a !important;}
+#citymapSection .v2maphead p{color:#9fb0c7 !important;font-size:11px !important;line-height:1.75 !important;margin-top:4px !important;}
+#citymapSection .v2mapbtn{background:#16243a !important;border:1px solid rgba(201,162,74,.45) !important;color:#f0d79a !important;border-radius:12px !important;font-size:11px !important;font-weight:900 !important;padding:9px 12px !important;display:inline-flex !important;align-items:center !important;gap:6px !important;box-shadow:none !important;}
+#citymapSection .v2mapbtn i{color:#e6c36a !important;}
+#autoCadViewerContainer.v2mapview{border:1px solid rgba(201,162,74,.35) !important;border-radius:20px !important;overflow:hidden !important;box-shadow:0 10px 30px rgba(0,0,0,.35) !important;background:#05080f !important;}
+#v2MapArea{margin-top:10px;background:linear-gradient(180deg,#12233a,#0d1a2c);border:1px solid rgba(201,162,74,.35);border-radius:18px;padding:12px 14px;direction:rtl;}
+#v2MapArea .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#v2MapArea .mh b{color:#e6c36a;font:900 13px Cairo,Tahoma,sans-serif;}
+#v2MapArea .mh .sc{background:rgba(201,162,74,.12);border:1px solid rgba(201,162,74,.35);color:#f0d79a;font:900 11px Cairo,Tahoma,sans-serif;border-radius:999px;padding:4px 10px;}
+#v2MapArea .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+#v2MapArea .pills span{background:#16243a;border:1px solid rgba(201,162,74,.22);color:#c9d6e8;font:900 10.5px Cairo,Tahoma,sans-serif;border-radius:999px;padding:5px 10px;}
+#v2MapArea .nt{margin-top:9px;color:#9fb0c7;font:700 10.5px Cairo,Tahoma,sans-serif;line-height:1.8;display:flex;align-items:center;gap:6px;}
+#v2MapArea .nt i{color:#e6c36a;}
+</style>
+<script id="v2map-js">
+(function(){
+  if(window.__v2map) return; window.__v2map=1;
+  function skin(){
+    try{
+      var sec=document.getElementById('citymapSection'); if(!sec) return;
+      var head=sec.children[0];
+      if(head && head.className.indexOf('v2maphead')<0) head.classList.add('v2maphead');
+      var btns=head?head.querySelectorAll('button'):[];
+      for(var i=0;i<btns.length;i++) btns[i].classList.add('v2mapbtn');
+      var view=document.getElementById('autoCadViewerContainer');
+      if(view && view.className.indexOf('v2mapview')<0) view.classList.add('v2mapview');
+      var area=document.getElementById('v2MapArea');
+      if(!area && view && view.parentNode){
+        area=document.createElement('div');
+        area.id='v2MapArea';
+        area.innerHTML='<div class="mh"><b>المنطقة المكبّرة</b><span class="sc" id="v2MapScale">المقياس: عام</span></div><div class="pills"><span>سوهاج الجديدة</span><span>المخطط الهندسي</span><span>عرض فقط</span></div><div class="nt"><i class="fa-solid fa-lock"></i> بحث القطعة برقمها متاح في القسم الذهبي</div>';
+        view.parentNode.insertBefore(area, view.nextSibling);
+      }
+      var zi=document.getElementById('cityMapZoomInfo'), sc=document.getElementById('v2MapScale');
+      if(zi && sc){ var t=(zi.innerText||'').trim(); if(t && sc.textContent!==t) sc.textContent=t; }
+    }catch(e){}
+  }
+  function boot(){
+    skin();
+    [400,1200,2500,4000].forEach(function(ms){ setTimeout(skin,ms); });
+    try{ var sec=document.getElementById('citymapSection'); if(sec && !sec.__v2mob){ sec.__v2mob=1; new MutationObserver(skin).observe(sec,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); } }catch(e){}
+    try{ var z=document.getElementById('cityMapZoomInfo'); if(z && !z.__v2mob){ z.__v2mob=1; new MutationObserver(skin).observe(z,{childList:true,subtree:true,characterData:true}); } }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  window.addEventListener('load',function(){ setTimeout(boot,300); });
+})();
+</script>
