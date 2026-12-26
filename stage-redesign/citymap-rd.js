@@ -214,7 +214,8 @@
     }
   }
   function draw() {
-    if (!ctx || !host.clientWidth) return;
+    /* 1226: لو الهوست لسه ملهوش مقاس وقت الفتح، نعيد المحاولة بدل ما الشاشة تفضل فاضية */
+    if (!ctx || !host || !host.clientWidth) { setTimeout(function () { if (host && host.clientWidth) resize(); else draw(); }, 250); return; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#0b1626'; ctx.fillRect(0, 0, host.clientWidth, host.clientHeight);
     if (!ready) return;

@@ -12989,7 +12989,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   document.addEventListener('click', function () { setTimeout(sync, 150); }, true);
 })();
 </script>
-<script src="stage-redesign/citymap-rd.js?v=6"></script>
+<script src="stage-redesign/citymap-rd.js?v=7"></script>
 <script src="stage-redesign/citymap-gold.js?v=5"></script>
 <script id="rd-map-js">
 /* 24) شاشة الخريطة الجديدة — خريطة المدينة الحقيقية فوق + كارت المجاورة تحت */
@@ -13234,7 +13234,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     document.body.style.overflow = 'hidden';
     opened = 1;
     loadData().then(function () { drawOv(); });
-    setTimeout(layout, 40); setTimeout(layout, 300);
+    setTimeout(layout, 40); setTimeout(layout, 300); setTimeout(layout, 1200); setTimeout(layout, 2400);
     if (!mapInited) {
       mapInited = 1;
       try { if (window.rdCityMapInit) window.rdCityMapInit(); } catch (e) { }
