@@ -78,6 +78,86 @@
       ctx.stroke();
     }
   }
+
+  /* 1226: أسماء المناطق على الخريطة نفسها — لافتات ذهبية بدون أي نقاط وبدون أي تفاعل */
+  var zones = [], zReady = false, numBoxes = [], zLoad = 0;
+  function zHull(pts) {
+    if (!pts || pts.length < 3) return pts || [];
+    var p = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < p.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); }
+    for (i = p.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); }
+    lo.pop(); up.pop(); return lo.concat(up);
+  }
+  function loadZones() {
+    if (zLoad) return; zLoad = 1;
+    getJSON(BASE + 'nidx.json').then(function (d) {
+      var z = (d && d.z) || {}, out = [], k, i;
+      for (k in z) {
+        var arr = z[k] || [], sx = 0, sy = 0, n = 0, pts = [];
+        for (i = 0; i < arr.length; i++) { var p = arr[i]; if (p && p.length >= 3 && isFinite(p[1]) && isFinite(p[2])) { sx += +p[1]; sy += +p[2]; n++; pts.push([+p[1], +p[2]]); } }
+        if (!n) continue;
+        out.push({ n: k, count: arr.length, cx: sx / n, cy: sy / n, h: zHull(pts) });
+      }
+      out.sort(function (a, b) { return b.count - a.count; });
+      zones = out; zReady = true; request();
+    }).catch(function () { zLoad = 0; });
+  }
+  function zBoxHit(b, list) {
+    for (var i = 0; i < list.length; i++) { var o = list[i]; if (b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]) return true; }
+    return false;
+  }
+  function drawZoneHulls(r) {
+    if (!zReady) return;
+    ctx.save();
+    ctx.lineWidth = 1.1; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(230,195,106,.42)';
+    ctx.fillStyle = 'rgba(201,162,74,.05)';
+    for (var i = 0; i < zones.length; i++) {
+      var h = zones[i].h; if (!h || h.length < 3) continue;
+      var minx = 1e12, miny = 1e12, maxx = -1e12, maxy = -1e12;
+      for (var k = 0; k < h.length; k++) { if (h[k][0] < minx) minx = h[k][0]; if (h[k][0] > maxx) maxx = h[k][0]; if (h[k][1] < miny) miny = h[k][1]; if (h[k][1] > maxy) maxy = h[k][1]; }
+      if (maxx < r[0] || minx > r[2] || maxy < r[1] || miny > r[3]) continue;
+      ctx.beginPath();
+      for (var m = 0; m < h.length; m++) { var X = w2sx(h[m][0]), Y = w2sy(h[m][1]); if (m === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawZoneLabels() {
+    if (!zReady || !zones.length) return;
+    var W = host.clientWidth, H = host.clientHeight;
+    var boxes = [];
+    var OFF = [[0, 0], [0, -16], [0, 16], [-24, 0], [24, 0], [-22, -16], [22, -16], [-22, 16], [22, 16], [0, -32], [0, 32], [-40, 0], [40, 0], [0, -48], [0, 48], [-40, -30], [40, -30], [-40, 30], [40, 30]];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 11px Cairo, Tahoma, sans-serif';
+    for (var i = 0; i < zones.length; i++) {
+      var a = zones[i], sx = w2sx(a.cx), sy = w2sy(a.cy);
+      if (sx < -140 || sx > W + 140 || sy < -60 || sy > H + 60) continue;
+      var tw = ctx.measureText(a.n).width + 12, th = 16, ok = false, bx = 0, by = 0;
+      for (var k = 0; k < OFF.length; k++) {
+        var cxb = sx + OFF[k][0] - tw / 2, cyb = sy + OFF[k][1] - th / 2;
+        if (cxb < 3 || cyb < 3 || cxb + tw > W - 3 || cyb + th > H - 3) continue;
+        var b = [cxb, cyb, tw, th];
+        if (zBoxHit(b, boxes) || zBoxHit(b, numBoxes)) continue;
+        bx = cxb; by = cyb; ok = true; break;
+      }
+      if (!ok) continue;
+      boxes.push([bx, by, tw, th]);
+      var rr = 7, x0 = bx, y0 = by, x1 = bx + tw, y1 = by + th;
+      ctx.beginPath();
+      ctx.moveTo(x0 + rr, y0); ctx.lineTo(x1 - rr, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + rr);
+      ctx.lineTo(x1, y1 - rr); ctx.quadraticCurveTo(x1, y1, x1 - rr, y1);
+      ctx.lineTo(x0 + rr, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - rr);
+      ctx.lineTo(x0, y0 + rr); ctx.quadraticCurveTo(x0, y0, x0 + rr, y0); ctx.closePath();
+      ctx.fillStyle = 'rgba(11,22,38,.82)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(230,195,106,.65)'; ctx.stroke();
+      ctx.fillStyle = '#f0d488'; ctx.fillText(a.n, bx + tw / 2, by + th / 2 + 0.5);
+    }
+  }
+  window.__rdZoneStats = function () { return { zones: zones.length, numbers: numBoxes.length }; };
+
   function drawTexts(list, r) {
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     for (var i = 0; i < list.length; i++) {
@@ -90,6 +170,7 @@
       if (px > 26) px = 26;
       ctx.save(); ctx.globalAlpha = fade; ctx.translate(w2sx(t.x), w2sy(t.y)); if (t.r) ctx.rotate(-t.r * Math.PI / 180);
       ctx.font = '600 ' + px + 'px Cairo, Tahoma, sans-serif'; ctx.fillStyle = fixColor(t.c);
+      if (t.s && /^[0-9\u0660-\u0669]/.test(String(t.s))) { var _tw = ctx.measureText(String(t.s)).width; numBoxes.push([w2sx(t.x) - _tw / 2 - 1, w2sy(t.y) - px * 0.8, _tw + 2, px * 1.6]); }
       if (!t.al) ctx.textAlign = 'left'; else ctx.textAlign = 'center';
       ctx.fillText(t.s, 0, -px * 0.4 * (t.al ? 0 : -1));
       ctx.restore();
@@ -101,6 +182,8 @@
     ctx.fillStyle = '#0b1626'; ctx.fillRect(0, 0, host.clientWidth, host.clientHeight);
     if (!ready) return;
     var r = visibleRect();
+    numBoxes = [];
+    drawZoneHulls(r);
     drawFeatures(overview.f, r, view.s > 1.5 ? 1.2 : 1);
     var keys = needChunks(r);
     var lw = view.s > 3 ? 1.1 : 0.8;
@@ -110,6 +193,7 @@
       drawFeatures(ch.f, r, lw);
       if (view.s >= 1.2) drawTexts(ch.t, r);
     }
+    drawZoneLabels();
     var z = document.getElementById('rdMapZoomInfo'); if (z) z.textContent = 'المقياس: ' + (view.s < 0.45 ? 'عام' : view.s < 1.2 ? 'متوسط (قطع الأراضي)' : 'تفصيلي (أرقام القطع)');
     if (window.__rdMapDraw) { try { window.__rdMapDraw({ x: view.x, y: view.y, s: view.s, w: host.clientWidth, h: host.clientHeight }); } catch (e) { } }
   }
@@ -173,6 +257,7 @@
     cv = document.createElement('canvas'); cv.style.display = 'block'; host.appendChild(cv); ctx = cv.getContext('2d');
     bind(); resize();
     var st = document.getElementById('rdMapStatus'); if (st) st.textContent = 'جاري تحميل الخريطة...';
+    loadZones();
     Promise.all([getJSON(BASE + 'meta.json'), getJSON(BASE + 'overview.json')]).then(function (res) {
       meta = res[0]; pal = meta.pal; overview = prep(res[1]); ready = true;
       if (st) st.style.display = 'none';

@@ -12990,6 +12990,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
 })();
 </script>
 <script src="stage-redesign/citymap-rd.js?v=1"></script>
+<script src="stage-redesign/citymap-gold.js?v=1"></script>
 <script id="rd-map-js">
 /* 24) شاشة الخريطة الجديدة — خريطة المدينة الحقيقية فوق + كارت المجاورة تحت */
 (function () {
@@ -13130,6 +13131,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   }
 
   function drawOv() {
+    return; /* 1226: التسميات بقت جوه ريندرر الخريطة نفسه، والأوفرلاي اتقفل (لا نقاط ولا تفاعل) */
     if (!ovCtx || !lastView || !ovEl) return;
     var v = lastView, W = ovEl.width / dpr, H = ovEl.height / dpr;
     ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -13193,6 +13195,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   }
 
   function pick(x, y) {
+    return; /* 1226: صاحب التطبيق — مفيش نقاط ولا تفاعل، لافتات أسماء بس */
     if (!lastView || !areas.length) return;
     var v = lastView, H = ovEl.height / dpr, best = null, bd = 28;
     for (var i = 0; i < areas.length; i++) {
