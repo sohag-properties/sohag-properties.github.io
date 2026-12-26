@@ -13218,6 +13218,47 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     document.body.style.overflow = '';
   }
 
+  function normz(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); })
+      .replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); })
+      .replace(/[\u061f?]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function selectByName(nm) {
+    var t = normz(nm); if (!t || !areas.length) return false;
+    var i;
+    for (i = 0; i < areas.length; i++) { if (normz(areas[i].n) === t) { select(areas[i]); return true; } }
+    for (i = 0; i < areas.length; i++) { if (normz(areas[i].n).indexOf(t) > -1) { select(areas[i]); return true; } }
+    return false;
+  }
+  function openZone(nm) {
+    open();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      if (selectByName(nm)) { clearInterval(iv); return; }
+      if (n > 48) clearInterval(iv);
+    }, 250);
+  }
+  window.rdMapOpenZone = openZone;
+
+  (function hookPrem() {
+    if (window.__rdPremHooked) return; window.__rdPremHooked = 1;
+    var tries = 0;
+    var iv2 = setInterval(function () {
+      tries++;
+      var g = window.premGoZone;
+      if (typeof g === 'function' && !g.__rdMap) {
+        var w = function (zi, nm) { try { openZone(nm); } catch (e) { } };
+        w.__rdMap = 1;
+        window.premGoZone = w;
+        clearInterval(iv2);
+      }
+      if (tries > 240) clearInterval(iv2);
+    }, 300);
+  })();
+
   window.__rdMapDraw = function (v) { lastView = v; drawOv(); };
   window.rdMapOpen = open;
   window.rdMapClose = close;
@@ -13828,7 +13869,7 @@ body.rdMapOn #v3fabs,body.rdMapOn #sc-fab,body.rdMapOn #sc-panel,body.rdMapOn #s
 #rdMapOv{position:absolute;inset:0;pointer-events:none;}
 #rdMapZoom{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3;}
 #rdMapZoom button{width:34px;height:34px;border-radius:10px;background:rgba(11,22,38,.92);border:1px solid rgba(201,162,74,.55);color:#f2d67c;font:900 16px Cairo,Tahoma,sans-serif;cursor:pointer;}
-#rdAreaCard{position:absolute;left:8px;right:8px;bottom:8px;background:linear-gradient(135deg,#13233b,#0f1d31);border:1px solid #c9a24a;border-radius:16px;padding:10px 12px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.5);transform:translateY(150%);transition:transform .22s ease;z-index:4;}
+#rdAreaCard{position:absolute;left:8px;right:8px;bottom:14px;background:linear-gradient(135deg,#13233b,#0f1d31);border:1px solid #c9a24a;border-radius:16px;padding:10px 12px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.5);transform:translateY(150%);transition:transform .22s ease;z-index:4;}
 #rdAreaCard.on{transform:translateY(0);}
 #rdAreaName{font:900 15px Cairo,Tahoma,sans-serif;color:#f2d67c;margin-bottom:6px;}
 #rdAreaStats{display:flex;flex-wrap:wrap;gap:6px;}
