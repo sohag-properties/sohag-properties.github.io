@@ -13387,6 +13387,11 @@ html[data-rd][data-rd] #imageGalleryModal .text-emerald-800,html[data-rd][data-r
 html[data-rd][data-rd] #imageGalleryModal .text-sky-300,html[data-rd][data-rd] #imageGalleryModal .text-sky-400,html[data-rd][data-rd] #imageGalleryModal .text-blue-300,html[data-rd][data-rd] #imageGalleryModal .text-blue-400,html[data-rd][data-rd] #imageGalleryModal .text-cyan-300{color:var(--rd-muted) !important;}
 #rdPremX{position:absolute;top:10px;left:10px;z-index:9;width:36px;height:36px;border-radius:12px;border:1px solid rgba(212,175,55,.4);background:rgba(11,26,51,.92);color:#f2d67c;font:900 15px/1 Cairo,Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 #rdPremX:hover{background:rgba(212,175,55,.18);}
+
+/* 12) الأخضر النصّي كله ذهبي (واتساب كزر بيفضل بلونه) + زر المدن يختفي مع أي مودال */
+html[data-rd][data-rd] .text-emerald-500,html[data-rd][data-rd] .text-emerald-600,html[data-rd][data-rd] .text-emerald-700,html[data-rd][data-rd] .text-emerald-800{color:var(--rd-gold2) !important;}
+html[data-rd][data-rd] .bg-emerald-50{background:var(--rd-card2) !important;}
+html[data-rd][data-rd] .bg-emerald-100{background:rgba(212,175,55,.14) !important;color:var(--rd-gold2) !important;}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13417,9 +13422,14 @@ html[data-rd][data-rd] #imageGalleryModal .text-sky-300,html[data-rd][data-rd] #
   }
   function gateBtn(){
     var g=document.getElementById('gateBackBtn'); if(!g) return;
-    var ids=['clientSubmitModal','propertyModal','cloudLoginModal','adminLoginModal','deleteConfirmModal','imageGalleryModal','premModal'];
     var open=false;
-    for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]); if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>50){open=true;break;}}
+    var nodes=document.querySelectorAll('body > div, body > section');
+    for(var i=0;i<nodes.length;i++){
+      var e=nodes[i], s2=getComputedStyle(e);
+      if(!/modal/i.test(e.id)) continue;
+      if(s2.display==='none'||s2.visibility==='hidden') continue;
+      if(e.getBoundingClientRect().height>120){ open=true; break; }
+    }
     var v=open?'hidden':'visible';
     if(g.style.getPropertyValue('visibility')!==v) g.style.setProperty('visibility',v,'important');
   }
