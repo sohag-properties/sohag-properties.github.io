@@ -300,6 +300,13 @@
       } else toast('مش قادر أحفظ الاسم', true);
     }).catch(function (e) { toast('مش قادر أحفظ: ' + (e.message || '').slice(0, 50), true); });
   }
+  /* ⚠️ سبب إن الصورة بتتخزن جوه البروفايل (data URL) مش على bucket `photos`:
+     الـbucket بيرفض الرفع بـRLS — `POST /storage/v1/object/photos/...` بيرجع
+     400 {"statusCode":"403","message":"new row violates row-level security policy"}.
+     رفع الصور على الـbucket شغال بس بجلسة الأدمن (زي رفع صور الإعلانات)، وده مش
+     متاح للعميل. القرار (٢٦ ديسمبر): منفتحش رفع عام على bucket عام؛ بنصغّر
+     الصورة لـ160px JPEG ونخزنها في عمود البروفايل (~٢-٤ كيلو). متغيّرهاش من
+     غير موافقة المالك — راجع ملاحظة RLS دي. */
   function onAvatarPick(e) {
     var f = e.target.files && e.target.files[0]; if (!f) return;
     toast('بنرفع الصورة…');
