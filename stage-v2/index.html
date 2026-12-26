@@ -13123,7 +13123,7 @@ if(document.readyState!=='loading')f();document.addEventListener('DOMContentLoad
   try {
     var sel = document.getElementById('propCategory');
     if (sel && !document.getElementById('v2CatTiles')) {
-      var icons = { lands: 'fa-map', apartments: 'fa-building', compounds: 'fa-city', houses: 'fa-house', commercial: 'fa-shop', malls: 'fa-store', factories: 'fa-industry', wholesale: 'fa-warehouse' };
+      var icons = { lands: 'fa-map', apartments: 'fa-building', compounds: 'fa-city', houses: 'fa-house', commercial: 'fa-briefcase', malls: 'fa-cart-shopping', factories: 'fa-industry', wholesale: 'fa-warehouse' };
       var wrap = document.createElement('div'); wrap.id = 'v2CatTiles';
       var html = '';
       for (var i = 0; i < sel.options.length; i++) {
@@ -13318,11 +13318,11 @@ html[data-v3] header.bg-navy-900 > #v3hdr > .brand-row .brand-title{white-space:
 .v2cat{min-width:0 !important;}
 .v2cat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 .v2opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px;}
-.v2opt{display:flex;align-items:center;gap:6px;height:46px;padding:0 12px;border-radius:13px;background:#16243a;border:1px solid rgba(201,162,74,.22);color:#c9d6e8;font:900 11px Cairo,Tahoma,sans-serif;cursor:pointer;min-width:0;}
+.v2opt{display:flex;align-items:center;gap:6px;height:auto;min-height:46px;padding:8px 12px;border-radius:13px;background:#16243a;border:1px solid rgba(201,162,74,.22);color:#c9d6e8;font:900 11px Cairo,Tahoma,sans-serif;cursor:pointer;min-width:0;}
 .v2opt i{opacity:0;color:#e6c36a;font-size:11px;flex:0 0 auto;}
 .v2opt.on{border-color:#e6c36a !important;color:#f5d98a !important;}
 .v2opt.on i{opacity:1;}
-.v2opt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.v2opt span{overflow:visible;text-overflow:clip;white-space:normal;min-width:0;line-height:1.3;word-break:break-word;}
 
 .v2cat{height:auto !important;min-height:58px !important;align-items:center !important;}
 .v2cat span{white-space:normal !important;line-height:1.25 !important;font-size:11px !important;overflow:visible !important;text-overflow:clip !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden !important;}
