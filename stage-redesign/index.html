@@ -13890,6 +13890,12 @@ html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
 #rdMapScreen.on{display:flex;}
 body.rdMapOn #gateBackBtn{display:none !important;}
 body.rdMapOn #v3fabs,body.rdMapOn #sc-fab,body.rdMapOn #sc-panel,body.rdMapOn #sc-tease,body.rdMapOn #statusPill{display:none !important;}
+/* 1226: أزرار خريطة المدينة القديمة (عرض المدينة كاملة / ملء الشاشة) من الأخضر لهوية الذهبي/الكحلي */
+#citymapSection [onclick="cityMapReset()"]{background:linear-gradient(135deg,#e6c36a,#c9a24a)!important;color:#0b1626!important;border:1px solid #f2d67c!important;text-shadow:none!important;}
+#citymapSection [onclick="toggleAutoCadFullscreen()"]{background:#0f1d31!important;color:#f2d67c!important;border:1px solid rgba(201,162,74,.55)!important;}
+#citymapSection [onclick="toggleAutoCadFullscreen()"]:hover{background:#16263d!important;}
+#autoCadViewerContainer{border-color:rgba(201,162,74,.5)!important;background:#0b1626!important;}
+#citymapSection .text-emerald-400,#citymapSection .text-emerald-300,#citymapSection .text-emerald-500{color:#e6c36a!important;}
 #rdMapTop{height:50px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0b1626;border-bottom:1px solid rgba(201,162,74,.45);}
 #rdMapBack{width:34px;height:34px;border-radius:10px;background:#13233b;border:1px solid rgba(201,162,74,.55);color:#f2d67c;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 #rdMapTitle{font:900 14px Cairo,Tahoma,sans-serif;color:#f2d67c;display:flex;align-items:center;gap:6px;}
