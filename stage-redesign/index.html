@@ -13380,6 +13380,13 @@ html[data-rd][data-rd] #imageGalleryModal,html[data-rd][data-rd] #imageGalleryMo
 html[data-rd][data-rd] ::-webkit-scrollbar-track{background:rgba(255,255,255,.05);}
 html[data-rd][data-rd] ::-webkit-scrollbar-thumb{background:rgba(212,175,55,.5);border-radius:8px;}
 html[data-rd][data-rd]{scrollbar-color:rgba(212,175,55,.5) rgba(255,255,255,.05);}
+
+/* 11) شرائح ملوّنة قديمة جوه مودال المعرض + زر × للقسم الذهبي */
+html[data-rd][data-rd] #imageGalleryModal .bg-emerald-50{background:var(--rd-card2) !important;}
+html[data-rd][data-rd] #imageGalleryModal .text-emerald-800,html[data-rd][data-rd] #imageGalleryModal .text-emerald-700{color:var(--rd-gold2) !important;}
+html[data-rd][data-rd] #imageGalleryModal .text-sky-300,html[data-rd][data-rd] #imageGalleryModal .text-sky-400,html[data-rd][data-rd] #imageGalleryModal .text-blue-300,html[data-rd][data-rd] #imageGalleryModal .text-blue-400,html[data-rd][data-rd] #imageGalleryModal .text-cyan-300{color:var(--rd-muted) !important;}
+#rdPremX{position:absolute;top:10px;left:10px;z-index:9;width:36px;height:36px;border-radius:12px;border:1px solid rgba(212,175,55,.4);background:rgba(11,26,51,.92);color:#f2d67c;font:900 15px/1 Cairo,Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#rdPremX:hover{background:rgba(212,175,55,.18);}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13424,7 +13431,18 @@ html[data-rd][data-rd]{scrollbar-color:rgba(212,175,55,.5) rgba(255,255,255,.05)
       else if(t.indexOf('التالي')>-1 && t.indexOf('\u25C0')<0){ b[i].textContent=t.replace('\u25B6','\u25C0'); }
     }
   }
-  function tick(){ strip(); fixFab(); gateBtn(); arrows(); }
+  function premX(){
+    var m=document.getElementById('premModal');
+    if(!m) return;
+    if(getComputedStyle(m).display==='none' || m.classList.contains('hidden')){ var x0=document.getElementById('rdPremX'); if(x0) x0.remove(); return; }
+    if(document.getElementById('rdPremX')) return;
+    if(getComputedStyle(m).position==='static') m.style.position='relative';
+    var b=document.createElement('button');
+    b.id='rdPremX'; b.type='button'; b.setAttribute('aria-label','إغلاق'); b.textContent='✕';
+    b.onclick=function(ev){ ev.preventDefault(); ev.stopPropagation(); try{ if(typeof window.premClose==='function') window.premClose(); else m.classList.add('hidden'); }catch(e){ m.classList.add('hidden'); } };
+    m.appendChild(b);
+  }
+  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); }
   tick(); setTimeout(tick,800); setTimeout(tick,2500);
   setInterval(tick,1200);
   window.addEventListener('load',function(){ setTimeout(tick,300); });
