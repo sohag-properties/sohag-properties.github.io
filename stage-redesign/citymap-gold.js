@@ -136,7 +136,7 @@
   }
   /* 1226: على الزوم التفصيلي اسم المنطقة اللي انت جواها يفضل ظاهر فوق */
   function drawPinnedZone() {
-    if (!zReady || !zones.length || view.s < 1.2) return;
+    if (!zReady || !zones.length || view.s < 0.45) return;
     var W = host.clientWidth, pick = null, q;
     for (q = 0; q < zones.length; q++) { if (zones[q].h && zones[q].h.length > 2 && zInside([view.x, view.y], zones[q].h)) { pick = zones[q]; break; } }
     if (!pick) { var bd = 1e12; for (q = 0; q < zones.length; q++) { var d = Math.hypot(zones[q].cx - view.x, zones[q].cy - view.y); if (d < bd) { bd = d; pick = zones[q]; } } }
@@ -162,7 +162,7 @@
     var W = host.clientWidth, H = host.clientHeight;
     var boxes = [], drawnLabels = 0;
     var OFF = [[0, 0], [0, -16], [0, 16], [-26, 0], [26, 0], [-22, -16], [22, -16], [-22, 16], [22, 16], [0, -30], [0, 30], [-34, -26], [34, -26], [-34, 26], [34, 26]];
-    var minCount = view.s < 1.2 ? 50 : (view.s < 3 ? 12 : 0);
+    var minCount = view.s < 0.45 ? 50 : (view.s < 1.2 ? 18 : 0);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '700 11px Cairo, Tahoma, sans-serif';
     for (var i = 0; i < zones.length; i++) {
