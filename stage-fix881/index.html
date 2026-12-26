@@ -13282,7 +13282,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   if(window.__fix880) return; window.__fix880=1;
   var MODS=['imageGalleryModal','videoPlayerModal','clientSubmitModal','propertyModal','demandAlertModal','deleteConfirmModal','premSubModal'];
   var FNS=['closeImageGallery','closeVideoPlayer','closeClientSubmitModal','closePropertyModal','closeDemandAlertModal','closeDeleteConfirmModal','closePremSubModal'];
-  var VIEWS=['coModal','newsSection','citymapSection','landmarksSection','pendingSection','chatsSection','calculatorSection','videosSection','filterSection','premModal','cloudLoginModal'];
+  var VIEWS=['coModal','newsSection','citymapSection','landmarksSection','pendingSection','chatsSection','calculatorSection','videosSection','premModal','cloudLoginModal'];
   function vis(el){ if(!el) return false; var s=getComputedStyle(el); return s.display!=='none' && s.visibility!=='hidden' && s.opacity!=='0'; }
   function cleanModals(){
     for(var i=0;i<MODS.length;i++){ var m=document.getElementById(MODS[i]); if(m && m.style.getPropertyValue('display')) m.style.removeProperty('display'); }
@@ -13345,7 +13345,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
       if(gateOpen()) return false;
       var tab=(typeof currentTab!=='undefined')?currentTab:'latest';
       if(tab!=='latest') return false;
-      var VIEWS=['coModal','newsSection','citymapSection','landmarksSection','pendingSection','chatsSection','calculatorSection','videosSection','filterSection','premModal','cloudLoginModal'];
+      var VIEWS=['coModal','newsSection','citymapSection','landmarksSection','pendingSection','chatsSection','calculatorSection','videosSection','premModal','cloudLoginModal'];
       for(var i=0;i<VIEWS.length;i++){ var e=document.getElementById(VIEWS[i]); if(e){ var s=getComputedStyle(e); if(s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0') return false; } }
       return true;
     }catch(e){ return false; }
