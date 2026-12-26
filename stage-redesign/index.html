@@ -13403,6 +13403,15 @@ html[data-rd][data-rd] #premModal [style*="255, 255, 255"]{background-color:var(
 
 html[data-rd][data-rd] #premModal{scrollbar-width:none !important;}
 html[data-rd][data-rd] #premModal::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important;}
+
+/* 14) صناديق التحذير: كحلي + حد ذهبي رفيع (مش بنّي/زيتي) */
+html[data-rd][data-rd] [style*="#2a1f0a"],html[data-rd][data-rd] [style*="#0b2a1b"]{background:#0f1d31 !important;border-color:rgba(212,175,55,.55) !important;color:#f6efdc !important;}
+html[data-rd][data-rd] #pushBanner{background:linear-gradient(135deg,#0f1d31,#13233b) !important;border-bottom:1px solid rgba(212,175,55,.5) !important;}
+html[data-rd][data-rd] #pushBanner *{color:#f6efdc !important;}
+html[data-rd][data-rd] #clientsDrawerBtn{background:#0f1d31 !important;border:1px solid rgba(212,175,55,.5) !important;color:#f2d67c !important;}
+/* 15) شريط إحصائيات العروض: يلتف بدل ما يتقص من اليمين */
+html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"]{flex-wrap:wrap !important;row-gap:3px !important;font-size:12px !important;line-height:1.55 !important;padding:8px 12px !important;}
+html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"] span{white-space:normal !important;min-width:0 !important;}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13470,7 +13479,58 @@ html[data-rd][data-rd] #premModal::-webkit-scrollbar{width:0 !important;height:0
     b.onclick=function(ev){ ev.preventDefault(); ev.stopPropagation(); try{ if(typeof window.premClose==='function') window.premClose(); else m.classList.add('hidden'); }catch(e){ m.classList.add('hidden'); } };
     m.appendChild(b);
   }
-  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); }
+
+  function rdPriceMask(){
+    try{
+      if(!(window.priceVisible && !window.priceVisible())) return;
+      var T=window.PRICE_GATE_TEXT||'السعر للعملاء المسجلين';
+      var nodes=document.querySelectorAll('div[style*="font-size:13.5px"],div[style*="font-size:14px"]');
+      for(var i=0;i<nodes.length;i++){
+        var el=nodes[i];
+        if(el.getAttribute('data-rdp')) continue;
+        var st=el.getAttribute('style')||'';
+        if(st.indexOf('font-weight:900')<0) continue;
+        if(!/e8c658|c9a24a/i.test(st)) continue;
+        var t=(el.textContent||'').trim();
+        if(!/مليون|ألف|^[\d,\.]+\s*ج/.test(t)) continue;
+        el.setAttribute('data-rdp','1');
+        el.textContent=T;
+        el.style.setProperty('font-size','11.5px','important');
+        el.style.setProperty('color','#f2d67c','important');
+      }
+    }catch(e){}
+  }
+  function rdIap(){
+    var a=document.querySelectorAll('.iap');
+    for(var i=0;i<a.length;i++){
+      var el=a[i];
+      if(el.childNodes.length) continue;
+      el.innerHTML='<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#0b1626" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.4 12 3l9 7.4"/><path d="M5.2 9.4V21h13.6V9.4"/><path d="M9.6 21v-5.8h4.8V21"/></svg>';
+    }
+  }
+  function rdWarn(){
+    var ds=document.querySelectorAll('div[style*="#13233b"]');
+    for(var i=0;i<ds.length;i++){
+      var el=ds[i], t=el.textContent||'';
+      if(t.indexOf('الإشعارات مطلوبة')<0 && t.indexOf('خطوات فتح الإشعارات')<0) continue;
+      el.style.setProperty('background','#0f1d31','important');
+      el.style.setProperty('border-color','rgba(212,175,55,.55)','important');
+    }
+  }
+  function rdGreen(){
+    var nodes=document.querySelectorAll('[style*="4ade80"],[style*="34d399"],[style*="22c55e"],[style*="10b981"],[style*="16a34a"],[style*="86efac"],[style*="6ee7b7"]');
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(el.id==='sc-fab'||(el.closest&&el.closest('#sc-fab'))) continue;
+      var c=getComputedStyle(el).color, m=c.match(/rgb\((\d+), (\d+), (\d+)/);
+      if(m && +m[2]>+m[1]+30 && +m[2]>+m[3]+20) el.style.setProperty('color','#f2d67c','important');
+      if(el.tagName==='DIV'||el.tagName==='SPAN'){
+        var b=getComputedStyle(el).backgroundColor, mb=b.match(/rgb\((\d+), (\d+), (\d+)/);
+        if(mb && +mb[2]>+mb[1]+30 && +mb[2]>+mb[3]+20) el.style.setProperty('background','#0f1d31','important');
+      }
+    }
+  }
+  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); rdPriceMask(); rdIap(); rdWarn(); rdGreen(); }
   tick(); setTimeout(tick,800); setTimeout(tick,2500);
   setInterval(tick,1200);
   window.addEventListener('load',function(){ setTimeout(tick,300); });
