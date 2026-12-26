@@ -13555,8 +13555,8 @@ html[data-rd][data-rd] #filterSection{border-color:rgba(201,162,74,.8) !importan
 html[data-rd][data-rd] #filterSection input::placeholder{color:#cbb383 !important;opacity:1 !important;}
 html[data-rd][data-rd] #filterSection .section-managed-el{border-color:rgba(201,162,74,.55) !important;}
 
-/* 22) عمود الأزرار العايم: مايغطيش أي زر في الكارت */
-html[data-rd][data-rd] .hb-sh{padding-right:44px !important;}
+/* 22) عمود الأزرار العايم: مساحة يمين في الشبكة عشان مايغطيش الكروت وأزرارها */
+html[data-rd][data-rd] .hb-grid{padding-right:48px !important;}
 html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
 </style>
 <script id="rd-skin-js">
@@ -13706,6 +13706,14 @@ html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
       d.style.setProperty('overflow','visible','important');
       d.style.setProperty('line-height','1.35','important');
       d.style.setProperty('word-break','break-word','important');
+      var t=d.textContent.trim();
+      var par=t.indexOf('(');
+      if(par>0&&!d.querySelector('br')){
+        d.textContent='';
+        d.appendChild(document.createTextNode(t.slice(0,par).trim()));
+        d.appendChild(document.createElement('br'));
+        d.appendChild(document.createTextNode(t.slice(par)));
+      }
     }
   }
   function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); rdPriceMask(); rdIap(); rdWarn(); rdGreen(); rdGridGold(); rdCompanyNames(); }
