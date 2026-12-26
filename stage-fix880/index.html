@@ -13316,7 +13316,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
       for(var i=0;i<VIEWS.length;i++){ if(vis(document.getElementById(VIEWS[i]))){ inner=true; break; } }
       var cityHome = !inner && !!document.querySelector('#cityHomeView, .city-home, #sohagCityHome');
       var home=(tab==='latest')&&!inner&&(vis(document.getElementById('propertiesSection'))||cityHome);
-      var show=(gateOpen||home);
+      var show=(home && !gateOpen);
       if(b.__v880!==show){
         b.__v880=show;
         b.style.setProperty('visibility',show?'visible':'hidden','important');
