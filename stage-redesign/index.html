@@ -12550,7 +12550,7 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     try { while (p && p !== document.body) { var cz = parseInt(getComputedStyle(p).zIndex, 10); if (!isNaN(cz) && cz > z) z = cz; p = p.parentElement; } } catch (e) {}
     if (z > 9000) gb.style.display = 'none';
   }
-  setInterval(function () { place(); guardCover(); }, 500);
+  setInterval(function () { place(); }, 500);
   function syncPos() {
     var open = false;
     ['imageGalleryModal', 'propertyModal', 'clientSubmitModal'].forEach(function (id) {
@@ -13273,6 +13273,83 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
 })();
 </script>
 
+<style id="fix882-css">
+/* 882: حالة واحدة — الزر موجود على شاشة المدينة بس، وكل الظهور من CSS مربوط بكلاس على body */
+#gateBackBtn{display:none !important;visibility:hidden !important;opacity:0 !important;pointer-events:none !important;}
+body.on-city-home #gateBackBtn{
+  display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;
+  position:fixed !important;top:8px !important;left:12px !important;right:auto !important;width:auto !important;max-width:130px !important;
+  z-index:2147483000 !important;
+}
+</style>
+<script id="fix882-js">
+(function(){
+  if(window.__fix882) return; window.__fix882=1;
+  var HOMES=['sohagModal'];
+  var BLOCKS=['stageGate','imageGalleryModal','videoPlayerModal','clientSubmitModal','propertyModal','demandAlertModal','deleteConfirmModal','premSubModal','premModal','v3Soon','cloudLoginModal','coModal','newsSection','citymapSection','landmarksSection','pendingSection','chatsSection','calculatorSection','videosSection','adminLoginModal','newsModal','mallsManagerModal','sectionsManagerModal','adminsManagerModal','mallSaleModal','sync874Modal'];
+  function vis(id){ var e=document.getElementById(id); if(!e) return false; var s=getComputedStyle(e); if(s.display==='none'||s.visibility==='hidden'||s.opacity==='0') return false; return e.getBoundingClientRect().height>50; }
+  function state(){
+    try{
+      var blocked=false;
+      for(var i=0;i<BLOCKS.length;i++){ if(vis(BLOCKS[i])){ blocked=true; break; } }
+      if(blocked) return false;
+      for(var j=0;j<HOMES.length;j++){ if(vis(HOMES[j])) return true; }
+      var tab=(typeof currentTab!=='undefined')?currentTab:'latest';
+      return tab==='latest' && vis('propertiesSection');
+    }catch(e){ return false; }
+  }
+  var last=null;
+  function apply(){
+    var s=state();
+    if(s===last) return;
+    last=s;
+    document.body.classList.toggle('on-city-home', s);
+  }
+  window.__fix882apply=apply;
+  document.addEventListener('click',function(){ setTimeout(apply,60); setTimeout(apply,350); },true);
+  window.addEventListener('scroll',apply,{passive:true});
+  window.addEventListener('popstate',function(){ setTimeout(apply,60); setTimeout(apply,400); });
+  try{ new MutationObserver(apply).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']}); }catch(e){}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply); else apply();
+  window.addEventListener('load',apply);
+})();
+</script>
+
+<style id="fix883-css">
+/* 883: زرار الطي الدائري كان بيتقاطع مع زر الدعم العائم — يتخفي وقت التقاطع بس */
+.hb-tg{position:relative !important;z-index:70 !important;}
+</style>
+<script id="fix883-js">
+(function(){
+  if(window.__fix883) return; window.__fix883=1;
+  function run(){
+    try{
+      var fab=document.getElementById('sc-fab');
+      var tgs=document.querySelectorAll('.hb-tg');
+      for(var i=0;i<tgs.length;i++){
+        var t=tgs[i], r=t.getBoundingClientRect(), f=fab?fab.getBoundingClientRect():null;
+        var hit = f && r.width>0 && r.x < f.x+f.width && f.x < r.x+r.width && r.y < f.y+f.height && f.y < r.y+r.height;
+        var ic=t.querySelector('i,svg,span');
+        var v = hit?'hidden':'visible', o = hit?'0':'1';
+        if(t.__v883!==v){
+          t.__v883=v;
+          t.style.setProperty('visibility',v,'important');
+          t.style.setProperty('opacity',o,'important');
+          if(ic){ ic.style.setProperty('visibility',v,'important'); ic.style.setProperty('opacity',o,'important'); }
+        }
+      }
+    }catch(e){}
+  }
+  window.__fix883run=run;
+  var n=0, iv=setInterval(function(){ run(); if(++n>30) clearInterval(iv); }, 1200);
+  var raf=null;
+  function tick(){ if(raf)return; raf=requestAnimationFrame(function(){raf=null;run();}); }
+  window.addEventListener('scroll',tick,{passive:true});
+  window.addEventListener('resize',tick);
+  document.addEventListener('click',function(){ setTimeout(run,150); },true);
+  setTimeout(run,400); setTimeout(run,2000);
+})();
+</script>
 <style id="rd-skin">
 /* ===== ستايل التصميم الجديد (من بروتوتايب المطوّر) — طبقة عرض بس، مفيش أي تغيير في المنطق ===== */
 :root{
@@ -13398,7 +13475,7 @@ html[data-rd][data-rd] [style*="#4ade80"],html[data-rd][data-rd] [style*="74,222
 html[data-rd][data-rd] [style*="#34d399"],html[data-rd][data-rd] [style*="52,211,153"]{color:var(--rd-gold2) !important;}
 
 /* 13) هيدر مودال الذهبي: الشريط اللاصق أبيض inline — نخليه كحلي */
-html[data-rd][data-rd] #premModal [data-gbsticky="1"]{background:var(--rd-card) !important;border-bottom:1px solid rgba(212,175,55,.28) !important;}
+html[data-rd][data-rd] #premModal [data-gbsticky="1"]{background:var(--rd-card) !important;border-top:1px solid rgba(201,162,74,.55) !important;border-bottom:1px solid rgba(201,162,74,.55) !important;}
 html[data-rd][data-rd] #premModal [style*="255, 255, 255"]{background-color:var(--rd-card) !important;}
 
 html[data-rd][data-rd] #premModal{scrollbar-width:none !important;}
@@ -13412,6 +13489,9 @@ html[data-rd][data-rd] #clientsDrawerBtn{background:#0f1d31 !important;border:1p
 /* 15) شريط إحصائيات العروض: يلتف بدل ما يتقص من اليمين */
 html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"]{flex-wrap:wrap !important;row-gap:3px !important;font-size:12px !important;line-height:1.55 !important;padding:8px 12px !important;}
 html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"] span{white-space:normal !important;min-width:0 !important;}
+
+/* 16) أخضر السعر داخل شبكة الوحدات (#propertiesGrid) ذهبي */
+html[data-rd][data-rd] #propertiesGrid [style*="#047857"],html[data-rd][data-rd] #propertiesGrid [style*="4, 120, 87"]{color:#f2d67c !important;}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13450,8 +13530,11 @@ html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"] span{white-space:
       if(s2.display==='none'||s2.visibility==='hidden') continue;
       if(e.getBoundingClientRect().height>120){ open=true; break; }
     }
-    var v=open?'hidden':'visible';
-    if(g.style.getPropertyValue('visibility')!==v) g.style.setProperty('visibility',v,'important');
+    if(open){
+      if(g.style.getPropertyValue('visibility')!=='hidden'){ g.style.setProperty('visibility','hidden','important'); g.setAttribute('data-rdhid','1'); }
+    } else if(g.getAttribute('data-rdhid')==='1'){
+      g.style.removeProperty('visibility'); g.removeAttribute('data-rdhid');
+    }
   }
   function arrows(){
     var b=document.querySelectorAll('#imageGalleryModal button');
@@ -13530,7 +13613,16 @@ html[data-rd][data-rd] button[onclick="toggleStatsDropdown()"] span{white-space:
       }
     }
   }
-  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); rdPriceMask(); rdIap(); rdWarn(); rdGreen(); }
+
+  function rdGridGold(){
+    var g=document.getElementById('propertiesGrid'); if(!g) return;
+    var n=g.querySelectorAll('div,span,p,a,button');
+    for(var i=0;i<n.length;i++){
+      var c=getComputedStyle(n[i]).color;
+      if(c==='rgb(4, 120, 87)'||c==='rgb(5, 150, 105)'||c==='rgb(16, 185, 129)'||c==='rgb(6, 95, 70)') n[i].style.setProperty('color','#f2d67c','important');
+    }
+  }
+  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); rdPriceMask(); rdIap(); rdWarn(); rdGreen(); rdGridGold(); }
   tick(); setTimeout(tick,800); setTimeout(tick,2500);
   setInterval(tick,1200);
   window.addEventListener('load',function(){ setTimeout(tick,300); });
