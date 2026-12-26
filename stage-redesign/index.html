@@ -13124,26 +13124,39 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     var v = lastView, W = ovEl.width / dpr, H = ovEl.height / dpr;
     ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ovCtx.clearRect(0, 0, W, H);
-    var showLabels = v.s >= 0.10;
-    for (var i = 0; i < areas.length; i++) {
-      var a = areas[i];
+    var order = areas.slice().sort(function (a, b) {
+      var sa = (sel && sel.n === a.n) ? 1 : 0, sb = (sel && sel.n === b.n) ? 1 : 0;
+      if (sa !== sb) return sb - sa;
+      return b.count - a.count;
+    });
+    var boxes = [];
+    function hits(bx, by, bw, bh) {
+      for (var k = 0; k < boxes.length; k++) {
+        var o = boxes[k];
+        if (bx < o[0] + o[2] && bx + bw > o[0] && by < o[1] + o[3] && by + bh > o[1]) return true;
+      }
+      return false;
+    }
+    for (var i = 0; i < order.length; i++) {
+      var a = order[i];
       var sx = (a.cx - v.x) * v.s + v.w / 2, sy = (v.y - a.cy) * v.s + H / 2;
       if (sx < -70 || sx > W + 70 || sy < -50 || sy > H + 50) continue;
       var on = sel && sel.n === a.n;
-      ovCtx.beginPath(); ovCtx.arc(sx, sy, on ? 6 : 3.5, 0, 6.2832);
-      ovCtx.fillStyle = on ? '#e6c36a' : 'rgba(230,195,106,.9)'; ovCtx.fill();
+      ovCtx.beginPath(); ovCtx.arc(sx, sy, on ? 6 : 4.5, 0, 6.2832);
+      ovCtx.fillStyle = on ? '#e6c36a' : 'rgba(230,195,106,.95)'; ovCtx.fill();
       ovCtx.lineWidth = 1; ovCtx.strokeStyle = '#0b1626'; ovCtx.stroke();
-      if (showLabels || on) {
-        var t = a.n;
-        ovCtx.font = '700 10px Cairo,Tahoma,sans-serif';
-        var tw = ovCtx.measureText(t).width + 10;
-        ovCtx.fillStyle = on ? 'rgba(11,22,38,.96)' : 'rgba(11,22,38,.78)';
-        roundRect(ovCtx, sx - tw / 2, sy - 21, tw, 14, 7); ovCtx.fill();
-        ovCtx.strokeStyle = on ? '#e6c36a' : 'rgba(201,162,74,.45)'; ovCtx.stroke();
-        ovCtx.fillStyle = on ? '#f2d67c' : '#d8c48f';
-        ovCtx.textAlign = 'center'; ovCtx.textBaseline = 'middle';
-        ovCtx.fillText(t, sx, sy - 14);
-      }
+      var t = a.n;
+      ovCtx.font = '700 10px Cairo,Tahoma,sans-serif';
+      var tw = ovCtx.measureText(t).width + 10;
+      var bx = sx - tw / 2, by = sy - 22, bh = 14;
+      if (!on && hits(bx, by, tw, bh)) continue;
+      boxes.push([bx, by, tw, bh]);
+      ovCtx.fillStyle = on ? 'rgba(11,22,38,.96)' : 'rgba(11,22,38,.8)';
+      roundRect(ovCtx, bx, by, tw, bh, 7); ovCtx.fill();
+      ovCtx.strokeStyle = on ? '#e6c36a' : 'rgba(201,162,74,.5)'; ovCtx.stroke();
+      ovCtx.fillStyle = on ? '#f2d67c' : '#d8c48f';
+      ovCtx.textAlign = 'center'; ovCtx.textBaseline = 'middle';
+      ovCtx.fillText(t, sx, by + bh / 2 + 0.5);
     }
   }
 
@@ -13180,6 +13193,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     build();
     scr.style.bottom = navH() + 'px';
     scr.classList.add('on');
+    document.body.classList.add('rdMapOn');
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     opened = 1;
@@ -13188,12 +13202,14 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     if (!mapInited) {
       mapInited = 1;
       try { if (window.rdCityMapInit) window.rdCityMapInit(); } catch (e) { }
+      setTimeout(function () { try { if (window.rdCityMapZoom) window.rdCityMapZoom(1.35); } catch (e) { } }, 900);
       setTimeout(layout, 500); setTimeout(layout, 1200);
     } else { try { window.rdCityMapResize(); } catch (e) { } }
   }
   function close() {
     if (!scr) return;
     scr.classList.remove('on'); opened = 0;
+    document.body.classList.remove('rdMapOn');
     document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
   }
@@ -13797,6 +13813,7 @@ html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
 /* 23) شاشة الخريطة الجديدة: خريطة فوق + كارت المجاورة تحت */
 #rdMapScreen{position:fixed;left:0;right:0;top:0;bottom:64px;background:#05080f;z-index:95;display:none;flex-direction:column;}
 #rdMapScreen.on{display:flex;}
+body.rdMapOn #gateBackBtn{display:none !important;}
 #rdMapTop{height:50px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0b1626;border-bottom:1px solid rgba(201,162,74,.45);}
 #rdMapBack{width:34px;height:34px;border-radius:10px;background:#13233b;border:1px solid rgba(201,162,74,.55);color:#f2d67c;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 #rdMapTitle{font:900 14px Cairo,Tahoma,sans-serif;color:#f2d67c;display:flex;align-items:center;gap:6px;}
