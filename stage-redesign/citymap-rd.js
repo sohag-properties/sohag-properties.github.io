@@ -5,7 +5,17 @@
   var view = { x: 0, y: 0, s: 0.02 }; // x,y = مركز الشاشة بالمتر (نسبةً لنقطة الأصل)، s = بكسل لكل متر
   var minS = 0.01, maxS = 12, dpr = 1, raf = 0, ready = false, started = false, drag = null, pointers = {}, pinch = null;
 
-  function fixColor(c) { var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r + g + b < 120) ? '#d0d0d0' : c; }
+  /* 1226: ستايل مذهب — كل ألوان الخريطة بتتحول لتدرج ذهبي على كحلي، مع الحفاظ على تباين السماكة والأهمية */
+  function fixColor(c) {
+    var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    var l = 30 + lum * 46;            /* ٣٠٪ لـ٧٦٪ إضاءة */
+    var s2 = 62 - lum * 18;           /* الأغمق أشد تشبع */
+    var a = s2 / 100, k = (1 - Math.abs(2 * l / 100 - 1)) * a;
+    var x = k * (1 - Math.abs(((43 / 60) % 2) - 1)), m = l / 100 - k / 2;
+    var rr = Math.round((k + m) * 255), gg = Math.round((x + m) * 255), bb = Math.round(m * 255);
+    return 'rgb(' + rr + ',' + gg + ',' + bb + ')';
+  }
   function decode(rec, start) { // [ci, dx,dy,...] بوحدة 0.1 متر
     var pts = [], x = 0, y = 0, minx = 1e12, miny = 1e12, maxx = -1e12, maxy = -1e12;
     for (var i = start; i < rec.length; i += 2) { x += rec[i]; y += rec[i + 1]; var mx = x / 10, my = y / 10; pts.push(mx, my); if (mx < minx) minx = mx; if (mx > maxx) maxx = mx; if (my < miny) miny = my; if (my > maxy) maxy = my; }
@@ -88,7 +98,7 @@
   function draw() {
     if (!ctx || !host.clientWidth) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, host.clientWidth, host.clientHeight);
+    ctx.fillStyle = '#0b1626'; ctx.fillRect(0, 0, host.clientWidth, host.clientHeight);
     if (!ready) return;
     var r = visibleRect();
     drawFeatures(overview.f, r, view.s > 1.5 ? 1.2 : 1);

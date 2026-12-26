@@ -13052,14 +13052,24 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
     ovCtx = ovEl.getContext('2d');
   }
 
+  function hullOf(pts) {
+    if (!pts || pts.length < 3) return pts || [];
+    var p = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < p.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); }
+    for (i = p.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
   function buildAreas(d) {
     var out = [], z = (d && d.z) || {};
     for (var k in z) {
       var arr = z[k]; if (!arr || !arr.length) continue;
-      var sx = 0, sy = 0, n = 0;
-      for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && p.length >= 3 && isFinite(p[1]) && isFinite(p[2])) { sx += +p[1]; sy += +p[2]; n++; } }
+      var sx = 0, sy = 0, n = 0, pts = [];
+      for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && p.length >= 3 && isFinite(p[1]) && isFinite(p[2])) { sx += +p[1]; sy += +p[2]; n++; pts.push([+p[1], +p[2]]); } }
       if (!n) continue;
-      out.push({ n: k, count: arr.length, cx: sx / n, cy: sy / n });
+      out.push({ n: k, count: arr.length, cx: sx / n, cy: sy / n, h: hullOf(pts) });
     }
     return out;
   }
@@ -13129,6 +13139,26 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
       if (sa !== sb) return sb - sa;
       return b.count - a.count;
     });
+    /* 1226: حدود المناطق — مضلع ذهبي حوالين كل منطقة عشان تبان محددة وواضحة */
+    ovCtx.save();
+    for (var q = 0; q < areas.length; q++) {
+      var ha = areas[q], hh = ha.h;
+      if (!hh || hh.length < 3) continue;
+      var onq = !!(sel && sel.n === ha.n);
+      ovCtx.beginPath();
+      for (var k2 = 0; k2 < hh.length; k2++) {
+        var px2 = (hh[k2][0] - v.x) * v.s + v.w / 2, py2 = (v.y - hh[k2][1]) * v.s + H / 2;
+        if (k2 === 0) ovCtx.moveTo(px2, py2); else ovCtx.lineTo(px2, py2);
+      }
+      ovCtx.closePath();
+      ovCtx.fillStyle = onq ? 'rgba(230,195,106,.20)' : 'rgba(201,162,74,.06)';
+      ovCtx.fill();
+      ovCtx.lineWidth = onq ? 2 : 1.1;
+      ovCtx.strokeStyle = onq ? 'rgba(245,219,133,.95)' : 'rgba(230,195,106,.5)';
+      if (onq) { ovCtx.shadowColor = 'rgba(230,195,106,.6)'; ovCtx.shadowBlur = 10; } else { ovCtx.shadowBlur = 0; }
+      ovCtx.stroke();
+    }
+    ovCtx.restore();
     var boxes = [];
     var labelled = 0;
     function hits(bx, by, bw, bh) {
