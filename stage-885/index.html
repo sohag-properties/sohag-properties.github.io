@@ -12,7 +12,16 @@
     if (o === null || typeof o !== 'object') return o;
     if (Array.isArray(o)) return o.map(strip);
     var r = {};
-    for (var k in o) { if (PRICE_KEYS.indexOf(k) > -1) continue; r[k] = strip(o[k]); }
+    for (var k in o) {
+      /* 887: عدّاد الأقساط (مدفوع/متبقي) مش سعر — يفضل في الكاش والنت */
+      if (k === 'installments4Info' && o[k] && typeof o[k] === 'object') {
+        var c = {};
+        if (o[k].paid != null) c.paid = o[k].paid;
+        if (o[k].remaining != null) c.remaining = o[k].remaining;
+        r[k] = c; continue;
+      }
+      if (PRICE_KEYS.indexOf(k) > -1) continue; r[k] = strip(o[k]);
+    }
     return r;
   }
   /* ١) الزائر: مفيش أي سعر على الجهاز — ننضف الكاش ونمنع وصول الأسعار من الشبكة */
@@ -5545,6 +5554,9 @@ try {
       } catch (e) { return u; }
     }
 
+    /* 887: خط تاني للسلامة — أي installments4Info مفيهوش paid/remaining = زي null */
+    function __inst4ok(x) { return !!x && typeof x === 'object' && x.paid != null && x.remaining != null; }
+    window.__inst4ok = __inst4ok;
     function createPropertyCardHTML(item) {
       item = pubItem(item);
       const priceStr = (window.priceText ? window.priceText(item.totalPrice) : Number(item.totalPrice || 0).toLocaleString('ar-EG'));
@@ -5559,7 +5571,7 @@ try {
           <span>فرصة — متبقي: <span data-opp-exp="${item.oppExpiresAt}">${oppRemainingText(item.oppExpiresAt)}</span></span>
         </div>`;
       }
-      if (item.installments4Info) {
+      if (window.__inst4ok && window.__inst4ok(item.installments4Info)) {
         extraSpecsHTML += `<div class="bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1.5 rounded-xl text-[11px] font-black">
           نظام 4 أقساط سنوية: مدفوع ${item.installments4Info.paid} • متبقي ${item.installments4Info.remaining} أقساط
         </div>`;
@@ -5888,7 +5900,7 @@ try {
           document.getElementById('adminFactoryBuiltArea').value = item.factoryDetails.builtArea || '';
           document.getElementById('adminFactoryHeight').value = item.factoryDetails.height || '';
         }
-        if (item.installments4Info) {
+        if (window.__inst4ok && window.__inst4ok(item.installments4Info)) {
           document.getElementById('adminPaidInstallmentsCount').value = String(item.installments4Info.paid || 1);
           updateAdmin4InstallmentsCalc();
         }
@@ -8219,7 +8231,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
           if (Number(m.cashNow) > 0) return Number(m.cashNow);
           if (Number(m.downPayment) > 0) return Number(m.downPayment);
         }
-        if (p.installments4Info && Number(p.totalPrice) > 0) return Math.ceil(Number(p.totalPrice) / 4);
+        if (window.__inst4ok && window.__inst4ok(p.installments4Info) && Number(p.totalPrice) > 0) return Math.ceil(Number(p.totalPrice) / 4);
         if (Number(p.totalPrice) > 0) return Number(p.totalPrice);
       } catch (_) {}
       return null;
@@ -8235,7 +8247,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
           const rs = computeResaleSchedule(Number(p.totalPrice), Number(ap.downPayment) || 0, Number(ap.years) || 0, ap.freq || 'سنوي', 0);
           if (rs.singleVal > 0) return 'قسط ' + rs.singleVal.toLocaleString('ar-EG') + ' ج.م' + (ap.freq ? ' ' + ap.freq : '');
         }
-        if (p.installments4Info && Number(p.totalPrice) > 0) {
+        if (window.__inst4ok && window.__inst4ok(p.installments4Info) && Number(p.totalPrice) > 0) {
           return 'قسط ' + Math.ceil(Number(p.totalPrice) / 4).toLocaleString('ar-EG') + ' ج.م سنوي';
         }
       } catch (_) {}
