@@ -13322,7 +13322,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   var FNS=['closeImageGallery','closeVideoPlayer','closeClientSubmitModal','closePropertyModal','closeDemandAlertModal','closeDeleteConfirmModal','closePremSubModal'];
   var VIEWS=['coModal','newsSection','citymapSection','landmarksSection','pendingSection','chatsSection','calculatorSection','videosSection','filterSection','premModal','cloudLoginModal'];
 
-  function vis(el){ if(!el) return false; if(el.classList&&el.classList.contains('hidden')) return false; var s=getComputedStyle(el); return s.display!=='none' && s.visibility!=='hidden'; }
+  function vis(el){ if(!el) return false; var s=getComputedStyle(el); return s.display!=='none' && s.visibility!=='hidden' && s.opacity!=='0'; }
 
   /* تنظيف أي inline display قديم على المودالات — ده اللي كان بيمنع فورم الإضافة من الظهور */
   function cleanModals(){
