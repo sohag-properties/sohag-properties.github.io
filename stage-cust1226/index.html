@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>حسابات العملاء — بوابة سوهاج العقارية (صفحة مراجعة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1626; --navy2:#0e1b2e; --navy3:#16243a; --line:rgba(201,162,74,.35);
+    --gold:#c9a24a; --gold2:#e6c36a; --gold3:#f2e3ac; --txt:#e8eef7; --mut:#93a7c2; --ok:#34d399; --bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--navy);color:var(--txt);font-family:Cairo,system-ui,sans-serif}
+  body{min-height:100vh}
+  a{color:var(--gold2)}
+  .wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#0b1626,#0a1420 60%,#0b1626)}
+  /* ===== الهيدر ===== */
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1a2b,#0b1626);position:sticky;top:0;z-index:20}
+  .logo{width:42px;height:42px;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#c9a24a,#8a6b1f);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0b1626;font-size:18px}
+  .logo img{width:100%;height:100%;object-fit:cover}
+  .ttl{flex:1;min-width:0}
+  .ttl b{display:block;font-size:16px;color:var(--gold2);line-height:1.2}
+  .ttl span{display:block;font-size:10.5px;color:#cbd5e1;margin-top:2px}
+  .hbtn{border:1px solid var(--line);background:transparent;color:var(--gold2);border-radius:11px;padding:7px 10px;font:900 11.5px Cairo,sans-serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+  .hbtn.solid{background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border-color:transparent}
+  .avat{width:22px;height:22px;border-radius:50%;overflow:hidden;background:#16243a;display:inline-flex;align-items:center;justify-content:center;font:900 11px Cairo;color:var(--gold2)}
+  .avat img{width:100%;height:100%;object-fit:cover}
+  .revbar{background:rgba(201,162,74,.12);border-bottom:1px solid var(--line);color:#f0d488;font:800 10.5px Cairo;padding:5px 12px;text-align:center}
+  /* ===== الجسم ===== */
+  main{flex:1;padding:12px 12px 88px}
+  .view{display:none;animation:fade .25s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:linear-gradient(160deg,#101f33,#0d1a2b);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px}
+  .card h3{margin:0 0 8px;font-size:14px;color:var(--gold3)}
+  .lbl{display:block;font:900 11px Cairo;color:#cbd5e1;margin:9px 0 4px}
+  .in{width:100%;padding:11px 12px;border-radius:11px;border:1px solid rgba(201,162,74,.35);background:var(--navy3);color:#fff;font:800 13px Cairo;outline:none}
+  .in:focus{border-color:var(--gold2)}
+  select.in{appearance:none}
+  .btn{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;font:900 14px Cairo;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:transparent;border:1px solid rgba(201,162,74,.6);color:var(--gold2)}
+  .btn.mini{width:auto;padding:7px 11px;font-size:11.5px;margin:0}
+  .row{display:flex;gap:7px;flex-wrap:wrap}
+  .pill{background:rgba(201,162,74,.16);color:var(--gold2);border-radius:999px;padding:3px 9px;font:900 10.5px Cairo;white-space:nowrap}
+  .pill.grn{background:rgba(52,211,153,.16);color:#6ee7b7}
+  .pill.red{background:rgba(248,113,113,.16);color:#fca5a5}
+  .mut{color:var(--mut);font:800 11px Cairo;line-height:1.8}
+  .err{display:none;background:#7f1d1d;color:#fff;border-radius:10px;padding:8px 10px;font:800 11.5px Cairo;margin-top:9px;line-height:1.6}
+  .ok{display:none;background:#065f46;color:#fff;border-radius:10px;padding:8px 10px;font:800 11.5px Cairo;margin-top:9px;line-height:1.6}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tab{flex:1;padding:9px;border-radius:11px;font:900 12px Cairo;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cbd5e1;cursor:pointer}
+  .tab.on{background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border-color:transparent}
+  /* ===== كارت الإعلان ===== */
+  .ad{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0f1e31}
+  .ad .ph{height:118px;background:linear-gradient(135deg,#1d3354,#0e1b2e);display:flex;align-items:center;justify-content:center;color:#3f5a80;font:900 30px Cairo}
+  .ad .bd{padding:11px}
+  .ad .t{font:900 13.5px Cairo;color:#f2e3ac;line-height:1.6}
+  .ad .m{font:800 11px Cairo;color:var(--mut);margin-top:4px}
+  .ad .price{margin-top:9px;border-radius:11px;padding:9px 11px;font:900 13px Cairo;text-align:center}
+  .ad .price.locked{background:rgba(201,162,74,.12);border:1px dashed rgba(201,162,74,.5);color:#f0d488;font-size:11.5px}
+  .ad .price.open{background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#6ee7b7}
+  .ad .loc{margin-top:8px;border-radius:11px;padding:9px 11px;font:900 11.5px Cairo;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ad .loc.hidden{background:rgba(148,163,184,.1);border:1px dashed rgba(148,163,184,.4);color:#9fb3c8}
+  .ad .loc.shown{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#6ee7b7}
+  /* ===== قوايم ===== */
+  .item{display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;background:#0f1e31;border:1px solid #1c2f47;margin-bottom:7px;flex-wrap:wrap}
+  .item .nm{font:900 12.5px Cairo;color:var(--txt)}
+  .item .sub{font:800 10.5px Cairo;color:var(--mut);direction:ltr;text-align:right}
+  .mini{border:1px solid rgba(201,162,74,.5);background:transparent;color:var(--gold2);border-radius:9px;padding:6px 9px;font:900 10.5px Cairo;cursor:pointer;white-space:nowrap}
+  .mini.red{border-color:rgba(248,113,113,.55);color:#fca5a5}
+  .mini.grn{border-color:rgba(52,211,153,.55);color:#6ee7b7}
+  .bigcard{display:flex;align-items:center;gap:11px;padding:13px;border-radius:16px;background:linear-gradient(150deg,#122540,#0d1a2b);border:1px solid var(--line);cursor:pointer;margin-bottom:10px}
+  .bigcard .ic{width:42px;height:42px;border-radius:13px;background:rgba(201,162,74,.16);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .bigcard .t{font:900 13.5px Cairo;color:var(--gold3)}
+  .bigcard .s{font:800 10.5px Cairo;color:var(--mut);margin-top:2px}
+  .crown{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#c9a24a,#f0d488);color:#0b1626;border-radius:999px;padding:3px 9px;font:900 10px Cairo}
+  /* ===== الشريط السفلي ===== */
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;background:linear-gradient(180deg,#0d1a2b,#0a1420);border-top:1px solid var(--line);display:flex;padding:6px 4px 8px;max-width:520px;margin:0 auto}
+  .bottom button{flex:1;background:transparent;border:0;color:#8fa3bd;font:900 9.5px Cairo;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+  .bottom button.on{color:var(--gold2)}
+  .bottom .ico{font-size:16px;line-height:1}
+  .switch{display:flex;gap:6px;margin-bottom:10px}
+  .switch button{flex:1;padding:8px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cbd5e1;font:900 11px Cairo;cursor:pointer}
+  .switch button.on{background:rgba(201,162,74,.18);border-color:var(--gold2);color:var(--gold3)}
+  .toast{position:fixed;left:12px;right:12px;bottom:88px;z-index:50;background:#065f46;color:#fff;border-radius:12px;padding:10px 12px;font:800 12px Cairo;text-align:center;display:none;max-width:480px;margin:0 auto}
+  .toast.bad{background:#7f1d1d}
+  @media(max-width:400px){ .ttl b{font-size:14.5px} .hbtn{padding:6px 8px;font-size:10.5px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo"><img src="/icon-header-gold.png" alt="" onerror="this.style.display='none';this.parentNode.textContent='س'"></div>
+    <div class="ttl"><b>سوهاج الجديدة</b><span>إدارة أ / محمد علي أبو الحمد</span></div>
+    <div id="hdrSlot" style="display:flex;gap:6px"></div>
+  </header>
+  <div class="revbar">صفحة مراجعة — حسابات العملاء · البيانات حقيقية على السيرفر</div>
+
+  <main>
+    <!-- ===== الرئيسية: الإعلان قبل/بعد التسجيل ===== -->
+    <section class="view on" id="v-home">
+      <div class="card">
+        <h3>الإعلان قبل التسجيل وبعده</h3>
+        <div class="mut">بدّل الحالة وشوف الفرق في نفس الكارت: الزائر يشوف السعر مقنّع، العميل العادي يشوف السعر، والذهبي يشوف السعر + لوكيشن القطعة.</div>
+        <div class="switch" style="margin-top:10px">
+          <button data-role="guest" class="on">زائر</button>
+          <button data-role="cust">عميل عادي</button>
+          <button data-role="gold">ذهبي</button>
+        </div>
+        <div id="adCard"></div>
+      </div>
+      <div class="card">
+        <h3>إعلان تاني (وحدة سكنية)</h3>
+        <div id="adCard2"></div>
+      </div>
+    </section>
+
+    <!-- ===== تسجيل / دخول ===== -->
+    <section class="view" id="v-auth">
+      <div class="card">
+        <h3>حساب العميل</h3>
+        <div class="tabs"><button class="tab on" data-m="signup">حساب جديد</button><button class="tab" data-m="login">دخول</button></div>
+        <div id="nameWrap"><label class="lbl">الاسم بالكامل</label><input id="fName" class="in" placeholder="الاسم زي ما تحب يظهر"></div>
+        <label class="lbl">رقم الموبايل</label><input id="fPhone" class="in" inputmode="numeric" placeholder="01xxxxxxxxx">
+        <label class="lbl">رقم سري (٤ أرقام)</label><input id="fPin" class="in" inputmode="numeric" maxlength="4" placeholder="••••">
+        <button class="btn" id="goAuth">إنشاء الحساب</button>
+        <div class="err" id="authErr"></div>
+        <div class="mut" style="margin-top:9px">التسجيل برقم الموبايل. بعد التسجيل السعر بيظهر تلقائي، ولوكيشن القطعة بيفضل لمشتركي القسم الذهبي.</div>
+      </div>
+    </section>
+
+    <!-- ===== حسابي ===== -->
+    <section class="view" id="v-me">
+      <div class="card" id="meCard"></div>
+      <div class="card">
+        <h3>بروفايل عميل ذهبي (قراءة فقط)</h3>
+        <div class="mut">بيانات مشترك حقيقي من القسم الذهبي — للعرض بس، مفيش أي تعديل عليه.</div>
+        <button class="btn ghost" id="btnGoldDemo">اعرض البروفايل الذهبي</button>
+        <div id="goldDemo"></div>
+      </div>
+    </section>
+
+    <!-- ===== أضف عقارك ===== -->
+    <section class="view" id="v-add">
+      <div class="card">
+        <h3>أضف عقارك للبيع</h3>
+        <div class="mut">مفيش حقل لوكيشن ولا اختيار مجاورة — العميل بيدخل رقم القطعة، وإحنا بنحدد المجاورة واللوكيشن من بياناتنا.</div>
+        <label class="lbl">القسم</label>
+        <select id="aCat" class="in"><option value="lands">أراضي</option><option value="apartments">وحدات سكنية</option></select>
+        <label class="lbl">التصنيف</label>
+        <select id="aSub" class="in"></select>
+        <label class="lbl">رقم القطعة / العمارة</label>
+        <input id="aPlot" class="in" inputmode="numeric" placeholder="مثال: 45">
+        <div class="mut" style="color:#fcd34d">رقم القطعة زي ما هو في الورق — المجاورة بتتحدد من عندنا.</div>
+        <label class="lbl">المساحة (م²)</label><input id="aArea" class="in" inputmode="decimal" placeholder="300">
+        <label class="lbl">السعر المطلوب (ج.م)</label><input id="aPrice" class="in" inputmode="numeric" placeholder="4200000">
+        <label class="lbl">وصف الإعلان</label><textarea id="aDesc" class="in" rows="2" placeholder="تفاصيل القطعة والحالة"></textarea>
+        <button class="btn" id="goAdd">إرسال للمراجعة</button>
+        <div class="err" id="addErr"></div>
+        <div class="ok" id="addOk"></div>
+        <div id="addPreview"></div>
+      </div>
+    </section>
+
+    <!-- ===== كارت العملاء ===== -->
+    <section class="view" id="v-admin">
+      <div class="card">
+        <h3>كارت العملاء</h3>
+        <div id="admLogin">
+          <div class="mut">محمي بجلسة الإدارة (نفس بريد الأدمن بتاع التطبيق).</div>
+          <label class="lbl">كلمة سر الإدارة</label>
+          <input id="admPass" class="in" type="password" placeholder="••••••">
+          <button class="btn" id="goAdm">دخول الإدارة</button>
+          <div class="err" id="admErr"></div>
+        </div>
+        <div id="admCards" style="display:none">
+          <button type="button" class="bigcard" data-card="reg" style="width:100%;text-align:right;color:inherit;font-family:inherit"><div class="ic">👥</div><div style="flex:1"><div class="t">العملاء العاديون</div><div class="s">بياناتهم وإعلاناتهم</div></div><span class="pill" id="cntReg">…</span></button>
+          <button type="button" class="bigcard" data-card="gold" style="width:100%;text-align:right;color:inherit;font-family:inherit;border-color:rgba(230,195,106,.7)"><div class="ic">👑</div><div style="flex:1"><div class="t">عملاء القسم الذهبي</div><div class="s">الاشتراكات والمدفوعات</div></div><span class="pill" id="cntGold">…</span></button>
+          <div id="admBody"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button data-v="home" class="on"><span class="ico">🏠</span>الرئيسية</button>
+    <button data-v="auth"><span class="ico">🔐</span>تسجيل</button>
+    <button data-v="me"><span class="ico">👤</span>حسابي</button>
+    <button data-v="add"><span class="ico">➕</span>أضف عقارك</button>
+    <button data-v="admin"><span class="ico">🗂️</span>كارت العملاء</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SB = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var ADMIN_EMAIL = 'admin@sohag-new.app';
+  var GOLD_DEMO_PHONE = '01112303616';   // مشترك ذهبي حقيقي — قراءة فقط
+  var TOK = 'sohag_cust_tok', PROF = 'sohag_cust_prof', ATOK = 'c126_adm_tok';
+
+  var S = { prof: null, token: '', role: 'guest', adm: '', gold: null };
+
+  function rpc(fn, body) {
+    return fetch(SB + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { }
+        if (!r.ok) { var e = new Error((d && (d.message || d.hint)) || ('HTTP ' + r.status)); e.code = d && d.code; throw e; }
+        return d;
+      });
+    });
+  }
+  function admRpc(fn, body) {
+    return fetch(SB + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + S.adm, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { }
+        if (!r.ok) { var e = new Error((d && (d.message || d.hint)) || ('HTTP ' + r.status)); throw e; }
+        return d;
+      });
+    });
+  }
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function ar(n) { try { return Number(n || 0).toLocaleString('ar-EG'); } catch (e) { return String(n || 0); } }
+  function ds(v) { if (!v) return '—'; try { return new Date(v).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(v).slice(0, 10); } }
+  function norm(p) { var d = String(p || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }).replace(/\D/g, ''); if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2); return d; }
+  function toast(t, bad) { var b = document.getElementById('toast'); b.textContent = t; b.className = 'toast' + (bad ? ' bad' : ''); b.style.display = 'block'; clearTimeout(b.__t); b.__t = setTimeout(function () { b.style.display = 'none'; }, 3600); }
+  function show(el, on) { if (el) el.style.display = on ? 'block' : 'none'; }
+
+  /* ================= التنقل ================= */
+  function go(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) { s.classList.remove('on'); });
+    var el = document.getElementById('v-' + v); if (el) el.classList.add('on');
+    Array.prototype.forEach.call(document.querySelectorAll('.bottom button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+    if (v === 'me') renderMe();
+    if (v === 'admin') renderAdmin();
+    if (v === 'home') renderAds();
+    if (v === 'add') fillSubs();
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.bottom button'), function (b) {
+    b.onclick = function () { go(b.getAttribute('data-v')); };
+  });
+
+  /* ================= الهيدر ================= */
+  function paintHeader() {
+    var s = document.getElementById('hdrSlot');
+    if (S.prof) {
+      var g = S.prof.golden && S.prof.golden.active;
+      s.innerHTML = '<button class="hbtn solid" id="hMe"><span class="avat">' + (S.prof.avatar_url ? '<img src="' + esc(S.prof.avatar_url) + '">' : esc(String(S.prof.name || '؟').charAt(0))) + '</span>' + (g ? '👑' : '') + esc(String(S.prof.name || 'حسابي').split(' ')[0]) + '</button>'
+        + '<button class="hbtn" id="hOut">خروج</button>';
+      document.getElementById('hMe').onclick = function () { go('me'); };
+      document.getElementById('hOut').onclick = logout;
+    } else {
+      s.innerHTML = '<button class="hbtn" id="hLogin">دخول</button><button class="hbtn solid" id="hSignup">سجل الآن</button>';
+      document.getElementById('hLogin').onclick = function () { setAuthMode('login'); go('auth'); };
+      document.getElementById('hSignup').onclick = function () { setAuthMode('signup'); go('auth'); };
+    }
+  }
+
+  /* ================= الإعلان: قبل/بعد ================= */
+  var ADS = [
+    { t: 'أرض للبيع — مجاورة ٣٢', m: '٢٧٦ م² • أراضي مميزة • مجاورة ٣٢', price: 4200000, plot: '45', loc: 'مجاورة ٣٢ — قطعة ٤٥', map: 'https://maps.google.com/?q=26.556,31.694' },
+    { t: 'شقة ١٥٠ م² — العائلي الأول', m: '١٥٠ م² • ٣ غرف • الدور الثالث', price: 2650000, plot: '517', loc: 'العائلي الأول — عمارة ٥١٧', map: 'https://maps.google.com/?q=26.551,31.701' }
+  ];
+  function isGoldenView() { return S.role === 'gold' || (S.role === 'cust' && S.prof && S.prof.golden && S.prof.golden.active); }
+  function isCustView() { return S.role === 'cust' || S.role === 'gold'; }
+  function adHtml(a) {
+    var priceOk = isCustView();
+    var locOk = isGoldenView();
+    return '<div class="ad">'
+      + '<div class="ph">🏗️</div>'
+      + '<div class="bd">'
+      + '<div class="t">' + esc(a.t) + '</div>'
+      + '<div class="m">' + esc(a.m) + '</div>'
+      + '<div class="price ' + (priceOk ? 'open' : 'locked') + '">' + (priceOk ? ar(a.price) + ' ج.م' : 'السعر للعملاء المسجلين — سجّل برقم تليفونك') + '</div>'
+      + '<div class="loc ' + (locOk ? 'shown' : 'hidden') + '"><span>' + (locOk ? '📍 ' + esc(a.loc) : 'لوكيشن القطعة لمشتركي القسم الذهبي فقط') + '</span>' + (locOk ? '<a href="' + esc(a.map) + '" target="_blank" rel="noopener" style="font-size:11px">افتح الخريطة</a>' : '') + '</div>'
+      + '</div></div>';
+  }
+  function renderAds() {
+    document.getElementById('adCard').innerHTML = adHtml(ADS[0]);
+    document.getElementById('adCard2').innerHTML = adHtml(ADS[1]);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (b) {
+    b.onclick = function () {
+      S.role = b.getAttribute('data-role');
+      Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (x) { x.classList.toggle('on', x === b); });
+      renderAds();
+      if (S.role === 'cust' && !S.prof) toast('الحالة «عميل عادي» للعرض بس — سجّل دخول عشان تبقى حقيقية');
+      if (S.role === 'gold' && !(S.prof && S.prof.golden && S.prof.golden.active)) toast('الحالة «ذهبي» للعرض بس — بتوضح شكل الشاشة لمشترك القسم الذهبي');
+    };
+  });
+
+  /* ================= التسجيل / الدخول ================= */
+  var authMode = 'signup';
+  function setAuthMode(m) {
+    authMode = m;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('on', t.getAttribute('data-m') === m); });
+    show(document.getElementById('nameWrap'), m === 'signup');
+    document.getElementById('goAuth').textContent = m === 'signup' ? 'إنشاء الحساب' : 'دخول';
+    show(document.getElementById('authErr'), false);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.onclick = function () { setAuthMode(t.getAttribute('data-m')); }; });
+
+  var MSG = { NO_ACCOUNT: 'الرقم ده مش مسجل — اعمل حساب جديد.', PIN_WRONG: 'الرقم السري غلط.', BLOCKED: 'الحساب موقوف — كلم الإدارة.', PHONE_INVALID: 'رقم الموبايل مش صحيح (١١ رقم يبدأ ٠١).', PIN_INVALID: 'الرقم السري لازم ٤ أرقام.', DUPLICATE: 'الرقم متسجل قبل كده — جرّب تدخل.' };
+  document.getElementById('goAuth').onclick = function () {
+    var name = document.getElementById('fName').value.trim();
+    var phone = norm(document.getElementById('fPhone').value);
+    var pin = String(document.getElementById('fPin').value || '').replace(/\D/g, '');
+    var e = document.getElementById('authErr'); show(e, false);
+    if (!/^01[0125]\d{8}$/.test(phone)) { e.textContent = MSG.PHONE_INVALID; show(e, true); return; }
+    if (!/^\d{4}$/.test(pin)) { e.textContent = MSG.PIN_INVALID; show(e, true); return; }
+    if (authMode === 'signup' && name.replace(/\s+/g, '').length < 3) { e.textContent = 'اكتب اسمك (٣ حروف على الأقل).'; show(e, true); return; }
+    var go = document.getElementById('goAuth'); go.disabled = true; go.textContent = 'لحظة…';
+    var p = authMode === 'signup'
+      ? rpc('cust_register', { p_phone: phone, p_name: name, p_pin: pin, p_migrated: false }).then(function (d) {
+        if (d && d.created === false) { var x = new Error('dup'); x.code = 'DUPLICATE'; throw x; }
+        return rpc('cust_login2', { p_phone: phone, p_pin: pin });
+      })
+      : rpc('cust_login2', { p_phone: phone, p_pin: pin });
+    p.then(function (d) {
+      if (!d || !d.ok) { var x = new Error('login'); x.code = (d && d.error) || 'login'; throw x; }
+      S.token = d.token; S.prof = d;
+      try { localStorage.setItem(TOK, d.token); localStorage.setItem(PROF, JSON.stringify(d)); } catch (er) { }
+      go.disabled = false; go.textContent = authMode === 'signup' ? 'إنشاء الحساب' : 'دخول';
+      paintHeader(); renderAds(); renderMe();
+      toast('أهلاً ' + (d.name || '') + ' — الحساب شغال ✓');
+      go2('me');
+    }).catch(function (er) {
+      go.disabled = false; go.textContent = authMode === 'signup' ? 'إنشاء الحساب' : 'دخول';
+      e.textContent = MSG[er.code] || ('مشكلة: ' + (er.message || '').slice(0, 60)); show(e, true);
+    });
+  };
+  function go2(v) { go(v); }
+  function logout() {
+    var t = S.token; S.token = ''; S.prof = null; S.role = 'guest';
+    try { localStorage.removeItem(TOK); localStorage.removeItem(PROF); } catch (e) { }
+    paintHeader(); renderAds(); renderMe();
+    toast('خرجت من الحساب');
+    if (t) rpc('cust_logout', { p_token: t }).catch(function () { });
+  }
+
+  /* ================= حسابي ================= */
+  function renderMe() {
+    var box = document.getElementById('meCard');
+    if (!S.prof) {
+      box.innerHTML = '<h3>حسابي</h3><div class="mut">لسه مش مسجل. سجّل برقم الموبايل والرقم السري عشان السعر يظهر لك.</div><button class="btn" id="meGoAuth">تسجيل / دخول</button>';
+      document.getElementById('meGoAuth').onclick = function () { setAuthMode('signup'); go('auth'); };
+      return;
+    }
+    var p = S.prof, g = p.golden && p.golden.active ? p.golden : null;
+    box.innerHTML = '<h3>حسابي</h3>'
+      + '<div style="display:flex;align-items:center;gap:12px">'
+      + '<div class="avat" id="bigAv" style="width:70px;height:70px;font-size:24px;border:2px solid rgba(201,162,74,.6)">' + (p.avatar_url ? '<img src="' + esc(p.avatar_url) + '">' : esc(String(p.name || '؟').charAt(0))) + '</div>'
+      + '<div style="flex:1;min-width:0"><div style="font:900 15px Cairo;color:#f2e3ac">' + esc(p.name || '') + '</div>'
+      + '<div class="mut" style="direction:ltr;text-align:right">' + esc(p.phone || '') + '</div>'
+      + '<div style="margin-top:5px">' + (g ? '<span class="crown">👑 مشترك القسم الذهبي</span>' : '<span class="pill">عميل عادي</span>') + '</div></div></div>'
+      + '<input type="file" id="avFile" accept="image/*" style="display:none">'
+      + '<button class="btn ghost" id="avBtn">تغيير الصورة الشخصية</button>'
+      + (g ? '<div style="margin-top:10px" class="item"><div style="flex:1"><div class="nm">' + esc(g.plan || 'باقة') + '</div><div class="sub" style="color:#93a7c2">من ' + ds(g.start_at) + ' إلى ' + ds(g.end_at) + '</div></div><span class="pill grn">نشط</span></div>' : '')
+      + '<label class="lbl">الاسم على البروفايل</label><input id="meName" class="in" value="' + esc(p.name || '') + '" maxlength="40">'
+      + '<button class="btn" id="meSave">حفظ الاسم</button>'
+      + '<div class="ok" id="meOk"></div><div class="err" id="meErr"></div>'
+      + '<div class="mut" style="margin-top:9px">تاريخ التسجيل: ' + ds(p.created_at) + (p.last_login ? ' · آخر دخول: ' + ds(p.last_login) : '') + '</div>';
+    document.getElementById('meSave').onclick = function () {
+      var v = document.getElementById('meName').value.trim();
+      var e = document.getElementById('meErr'), o = document.getElementById('meOk'); show(e, false); show(o, false);
+      if (v.replace(/\s+/g, '').length < 3) { e.textContent = 'اكتب ٣ حروف على الأقل'; show(e, true); return; }
+      rpc('cust_profile_save', { p_token: S.token, p_name: v, p_avatar: null }).then(function (d) {
+        if (!d || !d.ok) throw new Error('save');
+        S.prof.name = v; try { localStorage.setItem(PROF, JSON.stringify(S.prof)); } catch (er) { }
+        paintHeader(); o.textContent = 'الاسم اتحفظ على السيرفر ✓'; show(o, true);
+      }).catch(function (er) { e.textContent = 'مش قادر أحفظ: ' + (er.message || '').slice(0, 50); show(e, true); });
+    };
+    document.getElementById('avBtn').onclick = function () { document.getElementById('avFile').click(); };
+    document.getElementById('avFile').onchange = function (ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      toast('بنرفع الصورة…');
+      // bucket photos بيرفض رفع الزوار (RLS) — بنجرب الرفع بس لو فيه جلسة إدارة، وإلا بنخزّن الصورة مصغّرة في البروفايل
+      var viaBucket = S.adm
+        ? shrink(f, 320).then(function (blob) {
+            var nm = 'av-' + norm(S.prof.phone) + '-' + Date.now() + '.jpg';
+            return fetch(SB + '/storage/v1/object/photos/' + nm, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + S.adm, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob })
+              .then(function (r) { if (!r.ok) throw new Error('up ' + r.status); return SB + '/storage/v1/object/public/photos/' + nm; });
+          })
+        : Promise.reject(new Error('no-admin'));
+      viaBucket.catch(function () { return shrink(f, 160).then(function (b) { return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b); }); }); })
+        .then(function (url) { return rpc('cust_profile_save', { p_token: S.token, p_name: null, p_avatar: url }).then(function () { return url; }); })
+        .then(function (url) {
+          S.prof.avatar_url = url; try { localStorage.setItem(PROF, JSON.stringify(S.prof)); } catch (er) { }
+          paintHeader(); renderMe(); toast('الصورة اتحدثت ✓');
+        }).catch(function (er) { toast('مش قادر أرفع الصورة: ' + (er.message || '').slice(0, 40), true); });
+    };
+  }
+  function shrink(file, max) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var sc = Math.min(1, max / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? ok(b) : no(new Error('canvas')); }, 'image/jpeg', .86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); no(new Error('img')); };
+      img.src = u;
+    });
+  }
+  document.getElementById('btnGoldDemo').onclick = function () {
+    var box = document.getElementById('goldDemo');
+    box.innerHTML = '<div class="mut">بنحمل…</div>';
+    rpc('cust_golden_for', { p_phone: GOLD_DEMO_PHONE }).then(function (g) {
+      if (!g || !g.active) { box.innerHTML = '<div class="mut">مفيش اشتراك نشط على الرقم التجريبي.</div>'; return; }
+      box.innerHTML = '<div class="item" style="margin-top:10px"><div class="avat" style="width:56px;height:56px;font-size:20px;border:2px solid rgba(201,162,74,.6)">م</div>'
+        + '<div style="flex:1;min-width:0"><div class="nm">محمد علي أبو الحمد <span class="crown">👑 ذهبي</span></div>'
+        + '<div class="sub" style="color:#93a7c2">' + esc(GOLD_DEMO_PHONE) + '</div>'
+        + '<div class="sub" style="color:#93a7c2">الباقة: ' + esc(g.plan || '—') + ' · ' + ar(g.days) + ' يوم</div>'
+        + '<div class="sub" style="color:#93a7c2">من ' + ds(g.start_at) + ' إلى ' + ds(g.end_at) + '</div></div></div>'
+        + '<div class="mut" style="margin-top:6px">في التطبيق البروفايل الذهبي عليه تاج، وبيشوف لوكيشن القطعة على كل إعلان.</div>';
+    }).catch(function () { box.innerHTML = '<div class="mut">مش قادر أقرا بيانات المشترك.</div>'; });
+  };
+
+  /* ================= أضف عقارك ================= */
+  var SUBS = { lands: ['مجاورات مميزة', 'مجاورات متوسطة', 'إسكان اجتماعي', 'أراضي مرفقة'], apartments: ['إسكان متميز', 'إسكان متوسط', 'إسكان اجتماعي', 'وحدات بالتقسيط'] };
+  function fillSubs() {
+    var c = document.getElementById('aCat').value;
+    document.getElementById('aSub').innerHTML = (SUBS[c] || []).map(function (s) { return '<option>' + s + '</option>'; }).join('');
+  }
+  document.getElementById('aCat').onchange = fillSubs;
+  document.getElementById('goAdd').onclick = function () {
+    var e = document.getElementById('addErr'), o = document.getElementById('addOk'), pv = document.getElementById('addPreview');
+    show(e, false); show(o, false); pv.innerHTML = '';
+    if (!S.prof) { e.textContent = 'أضف عقارك محتاج حساب — سجّل الأول (زر «تسجيل» تحت).'; show(e, true); return; }
+    var plot = document.getElementById('aPlot').value.trim();
+    var area = parseFloat(document.getElementById('aArea').value) || 0;
+    var price = parseFloat(document.getElementById('aPrice').value) || 0;
+    var desc = document.getElementById('aDesc').value.trim();
+    if (!plot) { e.textContent = 'اكتب رقم القطعة.'; show(e, true); return; }
+    if (!(area > 0)) { e.textContent = 'اكتب المساحة.'; show(e, true); return; }
+    if (!(price > 0)) { e.textContent = 'اكتب السعر.'; show(e, true); return; }
+    if (desc.length < 10) { e.textContent = 'اكتب وصف واضح (١٠ حروف على الأقل).'; show(e, true); return; }
+    var cat = document.getElementById('aCat').value, sub = document.getElementById('aSub').value;
+    o.textContent = 'اتسجل في المراجعة ✓ — المجاورة هتتحدد من عندنا قبل النشر';
+    show(o, true);
+    pv.innerHTML = '<div class="card" style="margin-top:11px"><h3>اللي هيظهر للإدارة</h3>'
+      + '<div class="item"><div style="flex:1"><div class="nm">' + esc(cat === 'lands' ? 'أراضي' : 'وحدات سكنية') + ' — ' + esc(sub) + '</div>'
+      + '<div class="sub" style="color:#93a7c2">رقم القطعة: ' + esc(plot) + '</div>'
+      + '<div class="sub" style="color:#93a7c2">المساحة: ' + ar(area) + ' م² · السعر: ' + ar(price) + ' ج.م</div>'
+      + '<div class="sub" style="color:#fcd34d">المجاورة: «تُحدد من الإدارة» (من بياناتنا برقم القطعة)</div>'
+      + '<div class="sub" style="color:#93a7c2">مقدم الطلب: ' + esc(S.prof.name) + ' · ' + esc(S.prof.phone) + '</div></div></div>'
+      + '<div class="mut">الصفحة دي للمراجعة — الإرسال هنا مش بيروح لطابور الإدارة الحقيقي.</div></div>';
+  };
+
+  /* ================= كارت العملاء ================= */
+  function adminLogin() {
+    var pw = document.getElementById('admPass').value;
+    var e = document.getElementById('admErr'); show(e, false);
+    if (!pw) return;
+    fetch(SB + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: ADMIN_EMAIL, password: pw })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error_description || j.msg || 'login'); return j; }); })
+      .then(function (j) {
+        S.adm = j.access_token;
+        try { localStorage.setItem(ATOK, j.access_token); } catch (er) { }
+        show(document.getElementById('admLogin'), false);
+        show(document.getElementById('admCards'), true);
+        loadCounts();
+        toast('دخلت اللوحة ✓');
+      }).catch(function (er) { e.textContent = 'كلمة السر غلط أو مش قادر أدخل: ' + (er.message || '').slice(0, 40); show(e, true); });
+  }
+  document.getElementById('goAdm').onclick = adminLogin;
+  Array.prototype.forEach.call(document.querySelectorAll('.bigcard[data-card]'), function (b) {
+    b.onclick = function () { b.getAttribute('data-card') === 'reg' ? viewReg() : viewGold(); };
+  });
+  function renderAdmin() {
+    if (S.adm) { show(document.getElementById('admLogin'), false); show(document.getElementById('admCards'), true); loadCounts(); }
+    else {
+      var saved = ''; try { saved = localStorage.getItem(ATOK) || ''; } catch (e) { }
+      if (saved) { S.adm = saved; show(document.getElementById('admLogin'), false); show(document.getElementById('admCards'), true); loadCounts(); }
+    }
+  }
+  function loadCounts() {
+    admRpc('cust_admin_list2', {}).then(function (rows) {
+      var l = Array.isArray(rows) ? rows : [];
+      document.getElementById('cntReg').textContent = ar(l.length);
+    }).catch(function () { document.getElementById('cntReg').textContent = '—'; });
+    admRpc('admin_prem_statement', {}).then(function (rows) {
+      var l = Array.isArray(rows) ? rows : [];
+      document.getElementById('cntGold').textContent = ar(l.length);
+    }).catch(function () { document.getElementById('cntGold').textContent = '—'; });
+  }
+  function admBody(h) { document.getElementById('admBody').innerHTML = h; }
+  function viewReg() {
+    admBody('<div class="mut">بنحمل…</div>');
+    admRpc('cust_admin_list2', {}).then(function (rows) {
+      var l = Array.isArray(rows) ? rows : [];
+      if (!l.length) { admBody('<div class="mut">مفيش عملاء مسجلين.</div>'); return; }
+      var h = '<div class="mut" style="margin:10px 0 6px">العملاء (' + ar(l.length) + ')</div>';
+      l.forEach(function (c) {
+        var blk = c.status && c.status !== 'active';
+        h += '<div class="item"><div class="avat" style="width:36px;height:36px">' + (c.avatar_url ? '<img src="' + esc(c.avatar_url) + '">' : esc(String(c.name || '؟').charAt(0))) + '</div>'
+          + '<div style="flex:1;min-width:110px"><div class="nm">' + esc(c.name || 'بدون اسم') + (blk ? ' <span class="pill red">موقوف</span>' : '') + (c.golden && c.golden.active ? ' <span class="crown">👑</span>' : '') + '</div>'
+          + '<div class="sub" style="color:#93a7c2">' + esc(c.phone || '') + '</div>'
+          + '<div class="sub" style="color:#7f93ab">تسجيل ' + ds(c.created_at) + (c.last_login ? ' · آخر دخول ' + ds(c.last_login) : '') + '</div></div>'
+          + '<button class="mini ' + (blk ? 'grn' : 'red') + '" data-id="' + esc(c.id) + '" data-st="' + (blk ? 'active' : 'blocked') + '">' + (blk ? 'تشغيل' : 'إيقاف') + '</button></div>';
+      });
+      admBody(h);
+      Array.prototype.forEach.call(document.querySelectorAll('#admBody .mini[data-id]'), function (b) {
+        b.onclick = function () {
+          b.disabled = true;
+          admRpc('cust_admin_set', { p_id: b.getAttribute('data-id'), p_status: b.getAttribute('data-st') })
+            .then(function () { toast('اتحدث ✓'); viewReg(); loadCounts(); })
+            .catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
+        };
+      });
+    }).catch(function (e) { admBody('<div class="mut" style="color:#fca5a5">مش قادر أقرا القايمة (' + esc((e.message || '').slice(0, 60)) + ')</div>'); });
+  }
+  function viewGold() {
+    admBody('<div class="mut">بنحمل…</div>');
+    admRpc('admin_prem_statement', {}).then(function (rows) {
+      var l = Array.isArray(rows) ? rows : [];
+      if (!l.length) { admBody('<div class="mut">مفيش مشتركين.</div>'); return; }
+      var paid = l.reduce(function (a, x) { return a + (+x.paid_egp || 0); }, 0);
+      var act = l.filter(function (x) { return !x.expired && x.status !== 'suspended'; }).length;
+      var h = '<div class="mut" style="margin:10px 0 6px">' + ar(l.length) + ' مشترك · نشط ' + ar(act) + ' · مدفوع ' + ar(paid) + ' ج.م</div>';
+      l.forEach(function (s) {
+        var st = s.expired ? '<span class="pill red">منتهي</span>' : (s.status === 'suspended' ? '<span class="pill red">موقوف</span>' : '<span class="pill grn">نشط</span>');
+        h += '<div class="item"><div style="flex:1;min-width:130px"><div class="nm">' + esc(s.display_name || s.username || '') + ' ' + st + '</div>'
+          + '<div class="sub" style="color:#93a7c2">' + esc(s.username || '') + '</div>'
+          + '<div class="sub" style="color:#7f93ab">الباقة: ' + esc(s.plan || '—') + ' · مدفوع: ' + (s.paid_egp == null ? '—' : ar(s.paid_egp)) + ' ج.م</div>'
+          + '<div class="sub" style="color:#7f93ab">من ' + ds(s.start_at) + ' إلى ' + ds(s.end_at) + '</div></div>'
+          + '<div class="row"><button class="mini ' + (s.status === 'suspended' ? 'grn' : 'red') + '" data-act="susp" data-id="' + esc(s.id) + '" data-st="' + (s.status === 'suspended' ? 'active' : 'suspended') + '">' + (s.status === 'suspended' ? 'تشغيل' : 'إيقاف') + '</button>'
+          + '<button class="mini" data-act="ext" data-id="' + esc(s.id) + '">تجديد</button>'
+          + '<button class="mini" data-act="edit" data-id="' + esc(s.id) + '" data-nm="' + esc(s.display_name || '') + '">تعديل</button>'
+          + '<button class="mini red" data-act="del" data-id="' + esc(s.id) + '">حذف</button></div></div>';
+      });
+      admBody(h);
+      Array.prototype.forEach.call(document.querySelectorAll('#admBody .mini[data-act]'), function (b) {
+        b.onclick = function () {
+          var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+          if (act === 'susp') {
+            b.disabled = true;
+            admRpc('admin_prem_sub_set', { p_id: id, p_end_at: null, p_status: b.getAttribute('data-st') })
+              .then(function () { toast('اتحدث ✓'); viewGold(); }).catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
+          } else if (act === 'ext') {
+            var n = parseInt(prompt('تجديد بكام يوم؟', '30') || '', 10); if (!n) return;
+            b.disabled = true;
+            admRpc('admin_prem_sub_extend', { p_id: id, p_days: n })
+              .then(function () { toast('اتجدد ✓'); viewGold(); }).catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
+          } else if (act === 'edit') {
+            var nm = prompt('الاسم الظاهر', b.getAttribute('data-nm') || ''); if (nm == null) return;
+            admRpc('admin_prem_sub_edit', { p_id: id, p_display: String(nm).trim() })
+              .then(function () { toast('اتعدل ✓'); viewGold(); }).catch(function (e) { toast('مش قادر: ' + (e.message || '').slice(0, 60), true); });
+          } else if (act === 'del') {
+            if (!confirm('حذف ناعم: هيوقف الاشتراك ويقفل نهايته (الصف بيفضل). تكمل؟')) return;
+            admRpc('admin_prem_sub_delete', { p_id: id })
+              .then(function () { toast('اتوقف وحُذف ناعم ✓'); viewGold(); }).catch(function (e) { toast('مش قادر: ' + (e.message || '').slice(0, 60), true); });
+          }
+        };
+      });
+    }).catch(function (e) { admBody('<div class="mut" style="color:#fca5a5">مش قادر أقرا الاشتراكات (' + esc((e.message || '').slice(0, 60)) + ')</div>'); });
+  }
+
+  /* ================= تشغيل ================= */
+  function boot() {
+    try {
+      S.token = localStorage.getItem(TOK) || '';
+      S.prof = JSON.parse(localStorage.getItem(PROF) || 'null');
+    } catch (e) { }
+    paintHeader(); renderAds(); renderMe(); fillSubs(); setAuthMode('signup');
+    if (S.token) {
+      rpc('cust_me', { p_token: S.token }).then(function (d) {
+        if (d && d.ok) { S.prof = d; localStorage.setItem(PROF, JSON.stringify(d)); }
+        else { S.prof = null; S.token = ''; localStorage.removeItem(TOK); localStorage.removeItem(PROF); }
+        paintHeader(); renderAds(); renderMe();
+      }).catch(function () { });
+    }
+    var h = (location.hash || '').replace('#', '');
+    if (h) go(h);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
