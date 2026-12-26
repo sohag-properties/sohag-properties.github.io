@@ -64,6 +64,16 @@
   }
 
   /* ===== (٢) ديالوج الخروج على الرجوع التاني ===== */
+  /* 876ب: نعلّم أي رجوع بيجي من كود التطبيق (إقفال مودال) عشان يتفرّق عن رجوع المستخدم */
+  if (!window.__nav876ProgWrapped) {
+    window.__nav876ProgWrapped = 1;
+    try {
+      var _b = history.back.bind(history), _g = history.go.bind(history);
+      history.back = function () { window.__nav876Prog = Date.now(); return _b(); };
+      history.go = function () { window.__nav876Prog = Date.now(); return _g.apply(null, arguments); };
+    } catch (e) {}
+  }
+
   var lastPop = 0, modalAtBack = false, armed = false;
 
   window.__nav876pops = 0;
