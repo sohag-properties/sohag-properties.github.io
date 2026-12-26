@@ -13594,19 +13594,13 @@ html[data-rd][data-rd] #propertiesGrid [style*="#047857"],html[data-rd][data-rd]
   function rdWarn(){
     var all=document.querySelectorAll('div');
     for(var i=0;i<all.length;i++){
-      var el=all[i], txt=el.textContent||'';
-      if(txt.indexOf('الإشعارات مطلوبة للتطبيق')<0) continue;
-      var node=el, hops=0;
-      while(node && hops<4){
-        var bg=getComputedStyle(node).backgroundColor;
-        if(bg==='rgb(19, 35, 59)'||bg==='rgb(11, 42, 27)'||bg==='rgb(42, 31, 10)'||bg==='rgb(15, 29, 49)'){
-          node.style.setProperty('background','#0f1d31','important');
-          node.style.setProperty('border','1px solid #e6c36a','important');
-          break;
-        }
-        node=node.parentElement; hops++;
+      var el=all[i];
+      if((el.textContent||'').indexOf('الإشعارات مطلوبة للتطبيق')<0) continue;
+      var cs=getComputedStyle(el);
+      if(parseFloat(cs.borderTopWidth)>=1 && /201, 162, 74/.test(cs.borderTopColor||'')){
+        el.style.setProperty('border-color','#e6c36a','important');
+        el.style.setProperty('background','#0f1d31','important');
       }
-      break;
     }
   }
   function rdGreen(){
