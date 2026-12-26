@@ -13549,6 +13549,15 @@ html[data-rd][data-rd] #mobileNotifyBtn,html[data-rd][data-rd] #mobileNotifyBtn 
 /* 20) تنبيه إشعارات المتصفح: نصه كان أحمر فاتح داخل الصفحة → ذهبي */
 html[data-rd][data-rd] #shPushAsk span{color:#f2d67c !important;}
 html[data-rd][data-rd] #shPushAsk{background:#0b1626 !important;border:1px solid rgba(201,162,74,.45) !important;}
+
+/* 21) بانل الأقسام المفتوح: الحد الخارجي والـplaceholder كانوا باهتين */
+html[data-rd][data-rd] #filterSection{border-color:rgba(201,162,74,.8) !important;}
+html[data-rd][data-rd] #filterSection input::placeholder{color:#cbb383 !important;opacity:1 !important;}
+html[data-rd][data-rd] #filterSection .section-managed-el{border-color:rgba(201,162,74,.55) !important;}
+
+/* 22) عمود الأزرار العايم: مايغطيش أي زر في الكارت */
+html[data-rd][data-rd] .hb-sh{padding-right:44px !important;}
+html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
 </style>
 <script id="rd-skin-js">
 (function(){
@@ -13687,7 +13696,19 @@ html[data-rd][data-rd] #shPushAsk{background:#0b1626 !important;border:1px solid
       if(c==='rgb(4, 120, 87)'||c==='rgb(5, 150, 105)'||c==='rgb(16, 185, 129)'||c==='rgb(6, 95, 70)') n[i].style.setProperty('color','#f2d67c','important');
     }
   }
-  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); rdPriceMask(); rdIap(); rdWarn(); rdGreen(); rdGridGold(); }
+  function rdCompanyNames(){
+    var bs=document.querySelectorAll('button[style*="padding:32px 10px 10px"]');
+    for(var i=0;i<bs.length;i++){
+      var d=bs[i].querySelector('div[style*="nowrap"]');
+      if(!d) continue;
+      d.style.setProperty('white-space','normal','important');
+      d.style.setProperty('text-overflow','clip','important');
+      d.style.setProperty('overflow','visible','important');
+      d.style.setProperty('line-height','1.35','important');
+      d.style.setProperty('word-break','break-word','important');
+    }
+  }
+  function tick(){ strip(); fixFab(); gateBtn(); arrows(); premX(); rdPriceMask(); rdIap(); rdWarn(); rdGreen(); rdGridGold(); rdCompanyNames(); }
   tick(); setTimeout(tick,800); setTimeout(tick,2500);
   setInterval(tick,1200);
   window.addEventListener('load',function(){ setTimeout(tick,300); });
