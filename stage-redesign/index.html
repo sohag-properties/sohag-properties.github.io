@@ -13150,7 +13150,7 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
       ovCtx.font = '700 10px Cairo,Tahoma,sans-serif';
       var tw = ovCtx.measureText(t).width + 10;
       var bx = sx - tw / 2, by = sy - 22, bh = 14;
-      if (!on && (labelled >= 14 || hits(bx, by, tw, bh))) continue;
+      if (!on && (labelled >= 10 || hits(bx, by, tw, bh))) continue;
       labelled++;
       boxes.push([bx, by, tw, bh]);
       ovCtx.fillStyle = on ? 'rgba(11,22,38,.96)' : 'rgba(11,22,38,.8)';
@@ -13818,7 +13818,7 @@ html[data-rd][data-rd] .ds-news-detail-btn{margin-right:34px !important;}
 #rdMapScreen{position:fixed;left:0;right:0;top:0;bottom:64px;background:#05080f;z-index:95;display:none;flex-direction:column;}
 #rdMapScreen.on{display:flex;}
 body.rdMapOn #gateBackBtn{display:none !important;}
-body.rdMapOn #v3fabs{display:none !important;}
+body.rdMapOn #v3fabs,body.rdMapOn #sc-fab,body.rdMapOn #sc-panel,body.rdMapOn #sc-tease,body.rdMapOn #statusPill{display:none !important;}
 #rdMapTop{height:50px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0b1626;border-bottom:1px solid rgba(201,162,74,.45);}
 #rdMapBack{width:34px;height:34px;border-radius:10px;background:#13233b;border:1px solid rgba(201,162,74,.55);color:#f2d67c;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 #rdMapTitle{font:900 14px Cairo,Tahoma,sans-serif;color:#f2d67c;display:flex;align-items:center;gap:6px;}
