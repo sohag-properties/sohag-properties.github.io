@@ -13296,19 +13296,14 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   window.rdMapOpen = open;
   window.rdMapClose = close;
 
-  document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
-    if (!t) return;
-    var oc = t.getAttribute('onclick') || '';
-    if (oc.indexOf('citymap') > -1) { e.preventDefault(); e.stopPropagation(); open(); }
-  }, true);
+  /* 1226: التاب «الخريطة» بيرجع لسلوك اللايف — يفتح قسم عارض الكاد زي ما هو، مش شاشة جديدة */
 
   var tries = 0;
   var iv = setInterval(function () {
     tries++;
     if (typeof window.switchTab === 'function' && !window.switchTab.__rdMap) {
       var orig = window.switchTab;
-      var wrapped = function (t) { if (t === 'citymap') { open(); return; } return orig.apply(this, arguments); };
+      var wrapped = function (t) { return orig.apply(this, arguments); };
       wrapped.__rdMap = 1;
       window.switchTab = wrapped;
       clearInterval(iv);
