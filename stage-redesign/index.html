@@ -13482,7 +13482,7 @@ html[data-rd][data-rd] #premModal{scrollbar-width:none !important;}
 html[data-rd][data-rd] #premModal::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important;}
 
 /* 14) صناديق التحذير: كحلي + حد ذهبي رفيع (مش بنّي/زيتي) */
-html[data-rd][data-rd] [style*="#2a1f0a"],html[data-rd][data-rd] [style*="#0b2a1b"]{background:#0f1d31 !important;border-color:#c9a24a !important;color:#f6efdc !important;}
+html[data-rd][data-rd] [style*="#2a1f0a"],html[data-rd][data-rd] [style*="#0b2a1b"]{background:#0f1d31 !important;border:1px solid #e6c36a !important;color:#f6efdc !important;}
 html[data-rd][data-rd] #pushBanner{background:linear-gradient(135deg,#0f1d31,#13233b) !important;border-bottom:1px solid rgba(212,175,55,.5) !important;}
 html[data-rd][data-rd] #pushBanner *{color:#f6efdc !important;}
 html[data-rd][data-rd] #clientsDrawerBtn{background:#0f1d31 !important;border:1px solid rgba(212,175,55,.5) !important;color:#f2d67c !important;}
@@ -13592,12 +13592,21 @@ html[data-rd][data-rd] #propertiesGrid [style*="#047857"],html[data-rd][data-rd]
     }
   }
   function rdWarn(){
-    var ds=document.querySelectorAll('div[style*="#13233b"]');
-    for(var i=0;i<ds.length;i++){
-      var el=ds[i], t=el.textContent||'';
-      if(t.indexOf('الإشعارات مطلوبة')<0 && t.indexOf('خطوات فتح الإشعارات')<0) continue;
-      el.style.setProperty('background','#0f1d31','important');
-      el.style.setProperty('border-color','#c9a24a','important');
+    var all=document.querySelectorAll('div');
+    for(var i=0;i<all.length;i++){
+      var el=all[i], txt=el.textContent||'';
+      if(txt.indexOf('الإشعارات مطلوبة للتطبيق')<0) continue;
+      var node=el, hops=0;
+      while(node && hops<4){
+        var bg=getComputedStyle(node).backgroundColor;
+        if(bg==='rgb(19, 35, 59)'||bg==='rgb(11, 42, 27)'||bg==='rgb(42, 31, 10)'||bg==='rgb(15, 29, 49)'){
+          node.style.setProperty('background','#0f1d31','important');
+          node.style.setProperty('border','1px solid #e6c36a','important');
+          break;
+        }
+        node=node.parentElement; hops++;
+      }
+      break;
     }
   }
   function rdGreen(){
