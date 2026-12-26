@@ -104,7 +104,7 @@
       zones = out; zReady = true;
       try { var _l = document.querySelectorAll('#autoCadViewerContainer *, #rdMapHost *'); for (var _i = 0; _i < _l.length; _i++) { var _t = (_l[_i].textContent || '').trim(); if (_t === 'جاري التح...' || _t === 'جاري تحميل الخريطة...') _l[_i].style.display = 'none'; } } catch (e) { }
       request();
-    }).catch(function () { zLoad = 0; });
+    }).catch(function (e) { zLoad = 0; window.__rdZoneErr = String(e && e.message || e); });
   }
   function zBoxHit(b, list) {
     for (var i = 0; i < list.length; i++) { var o = list[i]; if (b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]) return true; }
