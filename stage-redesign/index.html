@@ -13417,7 +13417,7 @@ html[data-rd][data-rd] #imageGalleryModal .text-sky-300,html[data-rd][data-rd] #
   }
   function gateBtn(){
     var g=document.getElementById('gateBackBtn'); if(!g) return;
-    var ids=['clientSubmitModal','propertyModal','cloudLoginModal','adminLoginModal','deleteConfirmModal','imageGalleryModal'];
+    var ids=['clientSubmitModal','propertyModal','cloudLoginModal','adminLoginModal','deleteConfirmModal','imageGalleryModal','premModal'];
     var open=false;
     for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]); if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>50){open=true;break;}}
     var v=open?'hidden':'visible';
