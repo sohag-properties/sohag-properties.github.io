@@ -13592,15 +13592,12 @@ html[data-rd][data-rd] #propertiesGrid [style*="#047857"],html[data-rd][data-rd]
     }
   }
   function rdWarn(){
-    var all=document.querySelectorAll('div');
+    var all=document.querySelectorAll('div[style*="c9a24a55"]');
     for(var i=0;i<all.length;i++){
       var el=all[i];
       if((el.textContent||'').indexOf('الإشعارات مطلوبة للتطبيق')<0) continue;
-      var cs=getComputedStyle(el);
-      if(parseFloat(cs.borderTopWidth)>=1 && /201, 162, 74/.test(cs.borderTopColor||'')){
-        el.style.setProperty('border-color','#e6c36a','important');
-        el.style.setProperty('background','#0f1d31','important');
-      }
+      el.style.setProperty('border-color','#e6c36a','important');
+      el.style.setProperty('background','#0f1d31','important');
     }
   }
   function rdGreen(){
