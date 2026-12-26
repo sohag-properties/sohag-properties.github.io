@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Ø­Ø³Ø§Ø¨Ø§Øª Ø§ÙØ¹ÙÙØ§Ø¡ â Ø¨ÙØ§Ø¨Ø© Ø³ÙÙØ§Ø¬ Ø§ÙØ¹ÙØ§Ø±ÙØ© (ØµÙØ­Ø© ÙØ±Ø§Ø¬Ø¹Ø©)</title>
+<title>حسابات العملاء — بوابة سوهاج العقارية (صفحة مراجعة)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,7 @@
   body{min-height:100vh}
   a{color:var(--gold2)}
   .wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#0b1626,#0a1420 60%,#0b1626)}
-  /* ===== Ø§ÙÙÙØ¯Ø± ===== */
+  /* ===== الهيدر ===== */
   .topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1a2b,#0b1626);position:sticky;top:0;z-index:20}
   .logo{width:42px;height:42px;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#c9a24a,#8a6b1f);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0b1626;font-size:18px}
   .logo img{width:100%;height:100%;object-fit:cover}
@@ -28,7 +28,7 @@
   .avat{width:22px;height:22px;border-radius:50%;overflow:hidden;background:#16243a;display:inline-flex;align-items:center;justify-content:center;font:900 11px Cairo;color:var(--gold2)}
   .avat img{width:100%;height:100%;object-fit:cover}
   .revbar{background:rgba(201,162,74,.12);border-bottom:1px solid var(--line);color:#f0d488;font:800 10.5px Cairo;padding:5px 12px;text-align:center}
-  /* ===== Ø§ÙØ¬Ø³Ù ===== */
+  /* ===== الجسم ===== */
   main{flex:1;padding:12px 12px 88px}
   .view{display:none;animation:fade .25s ease}
   .view.on{display:block}
@@ -52,7 +52,7 @@
   .tabs{display:flex;gap:6px;margin-bottom:10px}
   .tab{flex:1;padding:9px;border-radius:11px;font:900 12px Cairo;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cbd5e1;cursor:pointer}
   .tab.on{background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border-color:transparent}
-  /* ===== ÙØ§Ø±Øª Ø§ÙØ¥Ø¹ÙØ§Ù ===== */
+  /* ===== كارت الإعلان ===== */
   .ad{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0f1e31}
   .ad .ph{height:118px;background:linear-gradient(135deg,#1d3354,#0e1b2e);display:flex;align-items:center;justify-content:center;color:#3f5a80;font:900 30px Cairo}
   .ad .bd{padding:11px}
@@ -73,7 +73,7 @@
   .favrow .t{flex:1;min-width:0;font:900 12px Cairo;color:#f2e3ac;line-height:1.6}
   .favrow .m{font:800 10.5px Cairo;color:#93a7c2;margin-top:3px}
   .xbtn{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.12);color:#fca5a5;font:900 13px Cairo;cursor:pointer}
-  /* ===== ÙÙØ§ÙÙ ===== */
+  /* ===== قوايم ===== */
   .item{display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;background:#0f1e31;border:1px solid #1c2f47;margin-bottom:7px;flex-wrap:wrap}
   .item .nm{font:900 12.5px Cairo;color:var(--txt)}
   .item .sub{font:800 10.5px Cairo;color:var(--mut);direction:ltr;text-align:right}
@@ -85,7 +85,7 @@
   .bigcard .t{font:900 13.5px Cairo;color:var(--gold3)}
   .bigcard .s{font:800 10.5px Cairo;color:var(--mut);margin-top:2px}
   .crown{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#c9a24a,#f0d488);color:#0b1626;border-radius:999px;padding:3px 9px;font:900 10px Cairo}
-  /* ===== Ø§ÙØ´Ø±ÙØ· Ø§ÙØ³ÙÙÙ ===== */
+  /* ===== الشريط السفلي ===== */
   .bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;background:linear-gradient(180deg,#0d1a2b,#0a1420);border-top:1px solid var(--line);display:flex;padding:6px 4px 8px;max-width:520px;margin:0 auto}
   .bottom button{flex:1;background:transparent;border:0;color:#8fa3bd;font:900 9.5px Cairo;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
   .bottom button.on{color:var(--gold2)}
@@ -101,96 +101,96 @@
 <body>
 <div class="wrap">
   <header class="topbar">
-    <div class="logo"><img src="/icon-header-gold.png" alt="" onerror="this.style.display='none';this.parentNode.textContent='Ø³'"></div>
-    <div class="ttl"><b>Ø³ÙÙØ§Ø¬ Ø§ÙØ¬Ø¯ÙØ¯Ø©</b><span>Ø¥Ø¯Ø§Ø±Ø© Ø£ / ÙØ­ÙØ¯ Ø¹ÙÙ Ø£Ø¨Ù Ø§ÙØ­ÙØ¯</span></div>
+    <div class="logo"><img src="/icon-header-gold.png" alt="" onerror="this.style.display='none';this.parentNode.textContent='س'"></div>
+    <div class="ttl"><b>سوهاج الجديدة</b><span>إدارة أ / محمد علي أبو الحمد</span></div>
     <div id="hdrSlot" style="display:flex;gap:6px"></div>
   </header>
-  <div class="revbar">ØµÙØ­Ø© ÙØ±Ø§Ø¬Ø¹Ø© â Ø­Ø³Ø§Ø¨Ø§Øª Ø§ÙØ¹ÙÙØ§Ø¡ Â· Ø§ÙØ¨ÙØ§ÙØ§Øª Ø­ÙÙÙÙØ© Ø¹ÙÙ Ø§ÙØ³ÙØ±ÙØ±</div>
+  <div class="revbar">صفحة مراجعة — حسابات العملاء · البيانات حقيقية على السيرفر</div>
 
   <main>
-    <!-- ===== Ø§ÙØ±Ø¦ÙØ³ÙØ©: Ø§ÙØ¥Ø¹ÙØ§Ù ÙØ¨Ù/Ø¨Ø¹Ø¯ Ø§ÙØªØ³Ø¬ÙÙ ===== -->
+    <!-- ===== الرئيسية: الإعلان قبل/بعد التسجيل ===== -->
     <section class="view on" id="v-home">
       <div class="card">
-        <h3>Ø§ÙØ¥Ø¹ÙØ§Ù ÙØ¨Ù Ø§ÙØªØ³Ø¬ÙÙ ÙØ¨Ø¹Ø¯Ù</h3>
-        <div class="mut">Ø¨Ø¯ÙÙ Ø§ÙØ­Ø§ÙØ© ÙØ´ÙÙ Ø§ÙÙØ±Ù ÙÙ ÙÙØ³ Ø§ÙÙØ§Ø±Øª: Ø§ÙØ²Ø§Ø¦Ø± ÙØ´ÙÙ Ø§ÙØ³Ø¹Ø± ÙÙÙÙØ¹Ø Ø§ÙØ¹ÙÙÙ Ø§ÙØ¹Ø§Ø¯Ù ÙØ´ÙÙ Ø§ÙØ³Ø¹Ø±Ø ÙØ§ÙØ°ÙØ¨Ù ÙØ´ÙÙ Ø§ÙØ³Ø¹Ø± + ÙÙÙÙØ´Ù Ø§ÙÙØ·Ø¹Ø©.</div>
+        <h3>الإعلان قبل التسجيل وبعده</h3>
+        <div class="mut">بدّل الحالة وشوف الفرق في نفس الكارت: الزائر يشوف السعر مقنّع، العميل العادي يشوف السعر، والذهبي يشوف السعر + لوكيشن القطعة.</div>
         <div class="switch" style="margin-top:10px">
-          <button data-role="guest" class="on">Ø²Ø§Ø¦Ø±</button>
-          <button data-role="cust">Ø¹ÙÙÙ Ø¹Ø§Ø¯Ù</button>
-          <button data-role="gold">Ø°ÙØ¨Ù</button>
+          <button data-role="guest" class="on">زائر</button>
+          <button data-role="cust">عميل عادي</button>
+          <button data-role="gold">ذهبي</button>
         </div>
         <div id="adCard"></div>
       </div>
       <div class="card">
-        <h3>Ø¥Ø¹ÙØ§Ù ØªØ§ÙÙ (ÙØ­Ø¯Ø© Ø³ÙÙÙØ©)</h3>
+        <h3>إعلان تاني (وحدة سكنية)</h3>
         <div id="adCard2"></div>
       </div>
     </section>
 
-    <!-- ===== ØªØ³Ø¬ÙÙ / Ø¯Ø®ÙÙ ===== -->
+    <!-- ===== تسجيل / دخول ===== -->
     <section class="view" id="v-auth">
       <div class="card">
-        <h3>Ø­Ø³Ø§Ø¨ Ø§ÙØ¹ÙÙÙ</h3>
-        <div class="tabs"><button class="tab on" data-m="signup">Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙØ¯</button><button class="tab" data-m="login">Ø¯Ø®ÙÙ</button></div>
-        <div id="nameWrap"><label class="lbl">Ø§ÙØ§Ø³Ù Ø¨Ø§ÙÙØ§ÙÙ</label><input id="fName" class="in" placeholder="Ø§ÙØ§Ø³Ù Ø²Ù ÙØ§ ØªØ­Ø¨ ÙØ¸ÙØ±"></div>
-        <label class="lbl">Ø±ÙÙ Ø§ÙÙÙØ¨Ø§ÙÙ</label><input id="fPhone" class="in" inputmode="numeric" placeholder="01xxxxxxxxx">
-        <label class="lbl">Ø±ÙÙ Ø³Ø±Ù (Ù¤ Ø£Ø±ÙØ§Ù)</label><input id="fPin" class="in" inputmode="numeric" maxlength="4" placeholder="â¢â¢â¢â¢">
-        <button class="btn" id="goAuth">Ø¥ÙØ´Ø§Ø¡ Ø§ÙØ­Ø³Ø§Ø¨</button>
+        <h3>حساب العميل</h3>
+        <div class="tabs"><button class="tab on" data-m="signup">حساب جديد</button><button class="tab" data-m="login">دخول</button></div>
+        <div id="nameWrap"><label class="lbl">الاسم بالكامل</label><input id="fName" class="in" placeholder="الاسم زي ما تحب يظهر"></div>
+        <label class="lbl">رقم الموبايل</label><input id="fPhone" class="in" inputmode="numeric" placeholder="01xxxxxxxxx">
+        <label class="lbl">رقم سري (٤ أرقام)</label><input id="fPin" class="in" inputmode="numeric" maxlength="4" placeholder="••••">
+        <button class="btn" id="goAuth">إنشاء الحساب</button>
         <div class="err" id="authErr"></div>
-        <div class="mut" style="margin-top:9px">Ø§ÙØªØ³Ø¬ÙÙ Ø¨Ø±ÙÙ Ø§ÙÙÙØ¨Ø§ÙÙ. Ø¨Ø¹Ø¯ Ø§ÙØªØ³Ø¬ÙÙ Ø§ÙØ³Ø¹Ø± Ø¨ÙØ¸ÙØ± ØªÙÙØ§Ø¦ÙØ ÙÙÙÙÙØ´Ù Ø§ÙÙØ·Ø¹Ø© Ø¨ÙÙØ¶Ù ÙÙØ´ØªØ±ÙÙ Ø§ÙÙØ³Ù Ø§ÙØ°ÙØ¨Ù.</div>
+        <div class="mut" style="margin-top:9px">التسجيل برقم الموبايل. بعد التسجيل السعر بيظهر تلقائي، ولوكيشن القطعة بيفضل لمشتركي القسم الذهبي.</div>
       </div>
     </section>
 
-    <!-- ===== Ø­Ø³Ø§Ø¨Ù ===== -->
+    <!-- ===== حسابي ===== -->
     <section class="view" id="v-me">
       <div class="card" id="meCard"></div>
       <div class="card">
-        <h3>Ø¨Ø±ÙÙØ§ÙÙ Ø¹ÙÙÙ Ø°ÙØ¨Ù (ÙØ±Ø§Ø¡Ø© ÙÙØ·)</h3>
-        <div class="mut">Ø¨ÙØ§ÙØ§Øª ÙØ´ØªØ±Ù Ø­ÙÙÙÙ ÙÙ Ø§ÙÙØ³Ù Ø§ÙØ°ÙØ¨Ù â ÙÙØ¹Ø±Ø¶ Ø¨Ø³Ø ÙÙÙØ´ Ø£Ù ØªØ¹Ø¯ÙÙ Ø¹ÙÙÙ.</div>
-        <button class="btn ghost" id="btnGoldDemo">Ø§Ø¹Ø±Ø¶ Ø§ÙØ¨Ø±ÙÙØ§ÙÙ Ø§ÙØ°ÙØ¨Ù</button>
+        <h3>بروفايل عميل ذهبي (قراءة فقط)</h3>
+        <div class="mut">بيانات مشترك حقيقي من القسم الذهبي — للعرض بس، مفيش أي تعديل عليه.</div>
+        <button class="btn ghost" id="btnGoldDemo">اعرض البروفايل الذهبي</button>
         <div id="goldDemo"></div>
       </div>
     </section>
 
-    <!-- ===== Ø£Ø¶Ù Ø¹ÙØ§Ø±Ù ===== -->
+    <!-- ===== أضف عقارك ===== -->
     <section class="view" id="v-add">
       <div class="card">
-        <h3>Ø£Ø¶Ù Ø¹ÙØ§Ø±Ù ÙÙØ¨ÙØ¹</h3>
-        <div class="mut">ÙÙÙØ´ Ø­ÙÙ ÙÙÙÙØ´Ù ÙÙØ§ Ø®Ø±ÙØ·Ø©. Ø§ÙØ¹ÙÙÙ Ø¨ÙÙØªØ¨ <b>Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø©</b> Ù<b>Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø©</b>Ø ÙØ§ÙÙÙÙÙØ´Ù Ø¨ÙØ­Ø·Ù Ø¥Ø­ÙØ§ ÙÙ Ø¨ÙØ§ÙØ§ØªÙØ§ Ø¹ÙÙ Ø§ÙØ³ÙØ±ÙØ±.</div>
-        <label class="lbl">Ø§ÙÙØ³Ù</label>
-        <select id="aCat" class="in"><option value="lands">Ø£Ø±Ø§Ø¶Ù</option><option value="apartments">ÙØ­Ø¯Ø§Øª Ø³ÙÙÙØ©</option></select>
-        <label class="lbl">Ø§ÙØªØµÙÙÙ</label>
+        <h3>أضف عقارك للبيع</h3>
+        <div class="mut">مفيش حقل لوكيشن ولا خريطة. العميل بيكتب <b>رقم المجاورة</b> و<b>رقم القطعة</b>، واللوكيشن بنحطه إحنا من بياناتنا على السيرفر.</div>
+        <label class="lbl">القسم</label>
+        <select id="aCat" class="in"><option value="lands">أراضي</option><option value="apartments">وحدات سكنية</option></select>
+        <label class="lbl">التصنيف</label>
         <select id="aSub" class="in"></select>
-        <label class="lbl">Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© *</label>
-        <input id="aZone" class="in" inputmode="numeric" placeholder="ÙØ«Ø§Ù: 11">
-        <div class="sub" id="aZoneInfo" style="color:#93a7c2;margin-top:5px;font:800 11px Cairo">Ø§ÙØªØ¨ Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© Ø§ÙÙÙ ÙÙ Ø§ÙÙØ±Ù</div>
-        <label class="lbl">Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø© / Ø§ÙØ¹ÙØ§Ø±Ø© *</label>
-        <input id="aPlot" class="in" inputmode="numeric" placeholder="ÙØ«Ø§Ù: 45">
+        <label class="lbl">رقم المجاورة *</label>
+        <input id="aZone" class="in" inputmode="numeric" placeholder="مثال: 11">
+        <div class="sub" id="aZoneInfo" style="color:#93a7c2;margin-top:5px;font:800 11px Cairo">اكتب رقم المجاورة اللي في الورق</div>
+        <label class="lbl">رقم القطعة / العمارة *</label>
+        <input id="aPlot" class="in" inputmode="numeric" placeholder="مثال: 45">
         <div class="sub" id="aPlotInfo" style="color:#93a7c2;margin-top:5px;font:800 11px Cairo"></div>
-        <div class="mut" style="color:#fcd34d">Ø§ÙØ±ÙÙÙÙ Ø²Ù ÙØ§ ÙÙØ§ ÙÙ Ø§ÙÙØ±Ù. Ø§ÙÙÙÙÙØ´Ù ÙØ´ Ø¨ÙØ¯Ø®ÙÙ Ø§ÙØ¹ÙÙÙ Ø¨Ø£Ù Ø´ÙÙ.</div>
-        <label class="lbl">Ø§ÙÙØ³Ø§Ø­Ø© (ÙÂ²)</label><input id="aArea" class="in" inputmode="decimal" placeholder="300">
-        <label class="lbl">Ø§ÙØ³Ø¹Ø± Ø§ÙÙØ·ÙÙØ¨ (Ø¬.Ù)</label><input id="aPrice" class="in" inputmode="numeric" placeholder="4200000">
-        <label class="lbl">ÙØµÙ Ø§ÙØ¥Ø¹ÙØ§Ù</label><textarea id="aDesc" class="in" rows="2" placeholder="ØªÙØ§ØµÙÙ Ø§ÙÙØ·Ø¹Ø© ÙØ§ÙØ­Ø§ÙØ©"></textarea>
-        <button class="btn" id="goAdd">Ø¥Ø±Ø³Ø§Ù ÙÙÙØ±Ø§Ø¬Ø¹Ø©</button>
+        <div class="mut" style="color:#fcd34d">الرقمين زي ما هما في الورق. اللوكيشن مش بيدخله العميل بأي شكل.</div>
+        <label class="lbl">المساحة (م²)</label><input id="aArea" class="in" inputmode="decimal" placeholder="300">
+        <label class="lbl">السعر المطلوب (ج.م)</label><input id="aPrice" class="in" inputmode="numeric" placeholder="4200000">
+        <label class="lbl">وصف الإعلان</label><textarea id="aDesc" class="in" rows="2" placeholder="تفاصيل القطعة والحالة"></textarea>
+        <button class="btn" id="goAdd">إرسال للمراجعة</button>
         <div class="err" id="addErr"></div>
         <div class="ok" id="addOk"></div>
         <div id="addPreview"></div>
       </div>
     </section>
 
-    <!-- ===== ÙØ§Ø±Øª Ø§ÙØ¹ÙÙØ§Ø¡ ===== -->
+    <!-- ===== كارت العملاء ===== -->
     <section class="view" id="v-admin">
       <div class="card">
-        <h3>ÙØ§Ø±Øª Ø§ÙØ¹ÙÙØ§Ø¡</h3>
+        <h3>كارت العملاء</h3>
         <div id="admLogin">
-          <div class="mut">ÙØ­ÙÙ Ø¨Ø¬ÙØ³Ø© Ø§ÙØ¥Ø¯Ø§Ø±Ø© (ÙÙØ³ Ø¨Ø±ÙØ¯ Ø§ÙØ£Ø¯ÙÙ Ø¨ØªØ§Ø¹ Ø§ÙØªØ·Ø¨ÙÙ).</div>
-          <label class="lbl">ÙÙÙØ© Ø³Ø± Ø§ÙØ¥Ø¯Ø§Ø±Ø©</label>
-          <input id="admPass" class="in" type="password" placeholder="â¢â¢â¢â¢â¢â¢">
-          <button class="btn" id="goAdm">Ø¯Ø®ÙÙ Ø§ÙØ¥Ø¯Ø§Ø±Ø©</button>
+          <div class="mut">محمي بجلسة الإدارة (نفس بريد الأدمن بتاع التطبيق).</div>
+          <label class="lbl">كلمة سر الإدارة</label>
+          <input id="admPass" class="in" type="password" placeholder="••••••">
+          <button class="btn" id="goAdm">دخول الإدارة</button>
           <div class="err" id="admErr"></div>
         </div>
         <div id="admCards" style="display:none">
-          <button type="button" class="bigcard" data-card="reg" style="width:100%;text-align:right;color:inherit;font-family:inherit"><div class="ic">ð¥</div><div style="flex:1"><div class="t">Ø§ÙØ¹ÙÙØ§Ø¡ Ø§ÙØ¹Ø§Ø¯ÙÙÙ</div><div class="s">Ø¨ÙØ§ÙØ§ØªÙÙ ÙØ¥Ø¹ÙØ§ÙØ§ØªÙÙ</div></div><span class="pill" id="cntReg">â¦</span></button>
-          <button type="button" class="bigcard" data-card="gold" style="width:100%;text-align:right;color:inherit;font-family:inherit;border-color:rgba(230,195,106,.7)"><div class="ic">ð</div><div style="flex:1"><div class="t">Ø¹ÙÙØ§Ø¡ Ø§ÙÙØ³Ù Ø§ÙØ°ÙØ¨Ù</div><div class="s">Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª ÙØ§ÙÙØ¯ÙÙØ¹Ø§Øª</div></div><span class="pill" id="cntGold">â¦</span></button>
+          <button type="button" class="bigcard" data-card="reg" style="width:100%;text-align:right;color:inherit;font-family:inherit"><div class="ic">👥</div><div style="flex:1"><div class="t">العملاء العاديون</div><div class="s">بياناتهم وإعلاناتهم</div></div><span class="pill" id="cntReg">…</span></button>
+          <button type="button" class="bigcard" data-card="gold" style="width:100%;text-align:right;color:inherit;font-family:inherit;border-color:rgba(230,195,106,.7)"><div class="ic">👑</div><div style="flex:1"><div class="t">عملاء القسم الذهبي</div><div class="s">الاشتراكات والمدفوعات</div></div><span class="pill" id="cntGold">…</span></button>
           <div id="admBody"></div>
         </div>
       </div>
@@ -198,11 +198,11 @@
   </main>
 
   <nav class="bottom">
-    <button data-v="home" class="on"><span class="ico">ð </span>Ø§ÙØ±Ø¦ÙØ³ÙØ©</button>
-    <button data-v="auth"><span class="ico">ð</span>ØªØ³Ø¬ÙÙ</button>
-    <button data-v="me"><span class="ico">ð¤</span>Ø­Ø³Ø§Ø¨Ù</button>
-    <button data-v="add"><span class="ico">â</span>Ø£Ø¶Ù Ø¹ÙØ§Ø±Ù</button>
-    <button data-v="admin"><span class="ico">ðï¸</span>ÙØ§Ø±Øª Ø§ÙØ¹ÙÙØ§Ø¡</button>
+    <button data-v="home" class="on"><span class="ico">🏠</span>الرئيسية</button>
+    <button data-v="auth"><span class="ico">🔐</span>تسجيل</button>
+    <button data-v="me"><span class="ico">👤</span>حسابي</button>
+    <button data-v="add"><span class="ico">➕</span>أضف عقارك</button>
+    <button data-v="admin"><span class="ico">🗂️</span>كارت العملاء</button>
   </nav>
 </div>
 <div class="toast" id="toast"></div>
@@ -215,7 +215,7 @@
   var SB = 'https://ddjdejmzuucdbsprigbz.supabase.co';
   var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var ADMIN_EMAIL = 'admin@sohag-new.app';
-  var GOLD_DEMO_PHONE = '01112303616';   // ÙØ´ØªØ±Ù Ø°ÙØ¨Ù Ø­ÙÙÙÙ â ÙØ±Ø§Ø¡Ø© ÙÙØ·
+  var GOLD_DEMO_PHONE = '01112303616';   // مشترك ذهبي حقيقي — قراءة فقط
   var TOK = 'sohag_cust_tok', PROF = 'sohag_cust_prof', ATOK = 'c126_adm_tok';
 
   var S = { prof: null, token: '', role: 'guest', adm: '', gold: null, favs: [] };
@@ -248,12 +248,12 @@
   }
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ar(n) { try { return Number(n || 0).toLocaleString('ar-EG'); } catch (e) { return String(n || 0); } }
-  function ds(v) { if (!v) return 'â'; try { return new Date(v).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(v).slice(0, 10); } }
-  function norm(p) { var d = String(p || '').replace(/[Ù -Ù©]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }).replace(/\D/g, ''); if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2); return d; }
+  function ds(v) { if (!v) return '—'; try { return new Date(v).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(v).slice(0, 10); } }
+  function norm(p) { var d = String(p || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }).replace(/\D/g, ''); if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2); return d; }
   function toast(t, bad) { var b = document.getElementById('toast'); b.textContent = t; b.className = 'toast' + (bad ? ' bad' : ''); b.style.display = 'block'; clearTimeout(b.__t); b.__t = setTimeout(function () { b.style.display = 'none'; }, 3600); }
   function show(el, on) { if (el) el.style.display = on ? 'block' : 'none'; }
 
-  /* ================= Ø§ÙØªÙÙÙ ================= */
+  /* ================= التنقل ================= */
   function go(v) {
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) { s.classList.remove('on'); });
     var el = document.getElementById('v-' + v); if (el) el.classList.add('on');
@@ -268,26 +268,26 @@
     b.onclick = function () { go(b.getAttribute('data-v')); };
   });
 
-  /* ================= Ø§ÙÙÙØ¯Ø± ================= */
+  /* ================= الهيدر ================= */
   function paintHeader() {
     var s = document.getElementById('hdrSlot');
     if (S.prof) {
       var g = S.prof.golden && S.prof.golden.active;
-      s.innerHTML = '<button class="hbtn solid" id="hMe"><span class="avat">' + (S.prof.avatar_url ? '<img src="' + esc(S.prof.avatar_url) + '">' : esc(String(S.prof.name || 'Ø').charAt(0))) + '</span>' + (g ? 'ð' : '') + esc(String(S.prof.name || 'Ø­Ø³Ø§Ø¨Ù').split(' ')[0]) + '</button>'
-        + '<button class="hbtn" id="hOut">Ø®Ø±ÙØ¬</button>';
+      s.innerHTML = '<button class="hbtn solid" id="hMe"><span class="avat">' + (S.prof.avatar_url ? '<img src="' + esc(S.prof.avatar_url) + '">' : esc(String(S.prof.name || '؟').charAt(0))) + '</span>' + (g ? '👑' : '') + esc(String(S.prof.name || 'حسابي').split(' ')[0]) + '</button>'
+        + '<button class="hbtn" id="hOut">خروج</button>';
       document.getElementById('hMe').onclick = function () { go('me'); };
       document.getElementById('hOut').onclick = logout;
     } else {
-      s.innerHTML = '<button class="hbtn" id="hLogin">Ø¯Ø®ÙÙ</button><button class="hbtn solid" id="hSignup">Ø³Ø¬Ù Ø§ÙØ¢Ù</button>';
+      s.innerHTML = '<button class="hbtn" id="hLogin">دخول</button><button class="hbtn solid" id="hSignup">سجل الآن</button>';
       document.getElementById('hLogin').onclick = function () { setAuthMode('login'); go('auth'); };
       document.getElementById('hSignup').onclick = function () { setAuthMode('signup'); go('auth'); };
     }
   }
 
-  /* ================= Ø§ÙØ¥Ø¹ÙØ§Ù: ÙØ¨Ù/Ø¨Ø¹Ø¯ ================= */
+  /* ================= الإعلان: قبل/بعد ================= */
   var ADS = [
-    { id: 'ad-32-45', t: 'Ø£Ø±Ø¶ ÙÙØ¨ÙØ¹ â ÙØ¬Ø§ÙØ±Ø© Ù£Ù¢', m: 'Ù¢Ù§Ù¦ ÙÂ² â¢ Ø£Ø±Ø§Ø¶Ù ÙÙÙØ²Ø© â¢ ÙØ¬Ø§ÙØ±Ø© Ù£Ù¢', price: 4200000, plot: '45', loc: 'ÙØ¬Ø§ÙØ±Ø© Ù£Ù¢ â ÙØ·Ø¹Ø© Ù¤Ù¥', map: 'https://maps.google.com/?q=26.556,31.694' },
-    { id: 'ad-101-517', t: 'Ø´ÙØ© Ù¡Ù¥Ù  ÙÂ² â Ø§ÙØ¹Ø§Ø¦ÙÙ Ø§ÙØ£ÙÙ', m: 'Ù¡Ù¥Ù  ÙÂ² â¢ Ù£ ØºØ±Ù â¢ Ø§ÙØ¯ÙØ± Ø§ÙØ«Ø§ÙØ«', price: 2650000, plot: '517', loc: 'Ø§ÙØ¹Ø§Ø¦ÙÙ Ø§ÙØ£ÙÙ â Ø¹ÙØ§Ø±Ø© Ù¥Ù¡Ù§', map: 'https://maps.google.com/?q=26.551,31.701' }
+    { id: 'ad-32-45', t: 'أرض للبيع — مجاورة ٣٢', m: '٢٧٦ م² • أراضي مميزة • مجاورة ٣٢', price: 4200000, plot: '45', loc: 'مجاورة ٣٢ — قطعة ٤٥', map: 'https://maps.google.com/?q=26.556,31.694' },
+    { id: 'ad-101-517', t: 'شقة ١٥٠ م² — العائلي الأول', m: '١٥٠ م² • ٣ غرف • الدور الثالث', price: 2650000, plot: '517', loc: 'العائلي الأول — عمارة ٥١٧', map: 'https://maps.google.com/?q=26.551,31.701' }
   ];
   function isGoldenView() { return S.role === 'gold' || (S.role === 'cust' && S.prof && S.prof.golden && S.prof.golden.active); }
   function isCustView() { return S.role === 'cust' || S.role === 'gold'; }
@@ -296,20 +296,20 @@
     var locOk = isGoldenView();
     var on = S.favs.indexOf(a.id) > -1;
     return '<div class="ad" id="' + esc(a.id) + '">'
-      + '<button type="button" class="fav' + (on ? ' on' : '') + '" data-fav="' + esc(a.id) + '" aria-label="Ø­ÙØ¸ ÙÙ Ø§ÙÙÙØ¶ÙØ©" title="Ø­ÙØ¸ ÙÙ Ø§ÙÙÙØ¶ÙØ©">' + (on ? 'â¥' : 'â¡') + '</button>'
-      + '<div class="ph">ðï¸</div>'
+      + '<button type="button" class="fav' + (on ? ' on' : '') + '" data-fav="' + esc(a.id) + '" aria-label="حفظ في المفضلة" title="حفظ في المفضلة">' + (on ? '♥' : '♡') + '</button>'
+      + '<div class="ph">🏗️</div>'
       + '<div class="bd">'
       + '<div class="t">' + esc(a.t) + '</div>'
       + '<div class="m">' + esc(a.m) + '</div>'
-      + '<div class="price ' + (priceOk ? 'open' : 'locked') + '">' + (priceOk ? ar(a.price) + ' Ø¬.Ù' : 'Ø§ÙØ³Ø¹Ø± ÙÙØ¹ÙÙØ§Ø¡ Ø§ÙÙØ³Ø¬ÙÙÙ â Ø³Ø¬ÙÙ Ø¨Ø±ÙÙ ØªÙÙÙÙÙÙ') + '</div>'
-      + '<div class="loc ' + (locOk ? 'shown' : 'hidden') + '"><span>' + (locOk ? 'ð ' + esc(a.loc) : 'ÙÙÙÙØ´Ù Ø§ÙÙØ·Ø¹Ø© ÙÙØ´ØªØ±ÙÙ Ø§ÙÙØ³Ù Ø§ÙØ°ÙØ¨Ù ÙÙØ·') + '</span>' + (locOk ? '<a href="' + esc(a.map) + '" target="_blank" rel="noopener" style="font-size:11px">Ø§ÙØªØ­ Ø§ÙØ®Ø±ÙØ·Ø©</a>' : '') + '</div>'
+      + '<div class="price ' + (priceOk ? 'open' : 'locked') + '">' + (priceOk ? ar(a.price) + ' ج.م' : 'السعر للعملاء المسجلين — سجّل برقم تليفونك') + '</div>'
+      + '<div class="loc ' + (locOk ? 'shown' : 'hidden') + '"><span>' + (locOk ? '📍 ' + esc(a.loc) : 'لوكيشن القطعة لمشتركي القسم الذهبي فقط') + '</span>' + (locOk ? '<a href="' + esc(a.map) + '" target="_blank" rel="noopener" style="font-size:11px">افتح الخريطة</a>' : '') + '</div>'
       + '</div></div>';
   }
   function renderAds() {
     document.getElementById('adCard').innerHTML = adHtml(ADS[0]);
     document.getElementById('adCard2').innerHTML = adHtml(ADS[1]);
   }
-  /* ================= Ø§ÙÙÙØ¶ÙØ© ================= */
+  /* ================= المفضلة ================= */
   function loadFavs() {
     if (!S.token) { S.favs = []; renderAds(); renderMe(); return Promise.resolve([]); }
     return rpc('cust_favs2', { p_token: S.token }).then(function (d) {
@@ -318,15 +318,15 @@
     }).catch(function () { S.favs = []; renderAds(); renderMe(); return []; });
   }
   function favToggle(id) {
-    if (!S.prof) { toast('Ø§ÙÙÙØ¶ÙØ© ÙÙÙØ³Ø¬ÙÙÙ â Ø³Ø¬ÙÙ Ø¨Ø±ÙÙ ØªÙÙÙÙÙÙ', true); setAuthMode('login'); go('auth'); return; }
+    if (!S.prof) { toast('المفضلة للمسجلين — سجّل برقم تليفونك', true); setAuthMode('login'); go('auth'); return; }
     rpc('cust_fav_toggle2', { p_token: S.token, p_listing: id }).then(function (d) {
       if (!d || !d.ok) throw new Error('fav');
       var i = S.favs.indexOf(id);
       if (d.saved && i < 0) S.favs.unshift(id);
       if (!d.saved && i > -1) S.favs.splice(i, 1);
       renderAds(); renderMe();
-      toast(d.saved ? 'Ø§ØªØ­ÙØ¸Øª ÙÙ Ø§ÙÙÙØ¶ÙØ© â¥' : 'Ø§ØªØ´Ø§ÙØª ÙÙ Ø§ÙÙÙØ¶ÙØ©');
-    }).catch(function (e) { toast('ÙØ´ ÙØ§Ø¯Ø±: ' + (e.message || '').slice(0, 40), true); });
+      toast(d.saved ? 'اتحفظت في المفضلة ♥' : 'اتشالت من المفضلة');
+    }).catch(function (e) { toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
   }
   function openAd(id) {
     go('home');
@@ -340,14 +340,14 @@
   }
   function favRows() {
     var m = {}; ADS.forEach(function (a) { m[a.id] = a; });
-    if (!S.favs.length) return '<div class="mut">ÙÙÙØ´ Ø¥Ø¹ÙØ§ÙØ§Øª ÙØ­ÙÙØ¸Ø© ÙØ³Ù â Ø¯ÙØ³ â¡ Ø¹ÙÙ Ø£Ù Ø¥Ø¹ÙØ§Ù ÙÙ Ø§ÙØ±Ø¦ÙØ³ÙØ©.</div>';
+    if (!S.favs.length) return '<div class="mut">مفيش إعلانات محفوظة لسه — دوس ♡ على أي إعلان في الرئيسية.</div>';
     return S.favs.map(function (id) {
       var a = m[id];
       return '<div class="favrow">'
         + '<div style="flex:1;min-width:0;cursor:pointer" data-open="' + esc(id) + '">'
         + '<div class="t">' + esc(a ? a.t : id) + '</div>'
-        + '<div class="m">' + esc(a ? a.m : 'Ø¥Ø¹ÙØ§Ù ÙØ­ÙÙØ¸') + '</div></div>'
-        + '<button type="button" class="xbtn" data-unfav="' + esc(id) + '" aria-label="Ø´ÙÙ ÙÙ Ø§ÙÙÙØ¶ÙØ©" title="Ø´ÙÙ ÙÙ Ø§ÙÙÙØ¶ÙØ©">â</button>'
+        + '<div class="m">' + esc(a ? a.m : 'إعلان محفوظ') + '</div></div>'
+        + '<button type="button" class="xbtn" data-unfav="' + esc(id) + '" aria-label="شيل من المفضلة" title="شيل من المفضلة">✕</button>'
         + '</div>';
     }).join('');
   }
@@ -366,23 +366,23 @@
       S.role = b.getAttribute('data-role');
       Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (x) { x.classList.toggle('on', x === b); });
       renderAds();
-      if (S.role === 'cust' && !S.prof) toast('Ø§ÙØ­Ø§ÙØ© Â«Ø¹ÙÙÙ Ø¹Ø§Ø¯ÙÂ» ÙÙØ¹Ø±Ø¶ Ø¨Ø³ â Ø³Ø¬ÙÙ Ø¯Ø®ÙÙ Ø¹Ø´Ø§Ù ØªØ¨ÙÙ Ø­ÙÙÙÙØ©');
-      if (S.role === 'gold' && !(S.prof && S.prof.golden && S.prof.golden.active)) toast('Ø§ÙØ­Ø§ÙØ© Â«Ø°ÙØ¨ÙÂ» ÙÙØ¹Ø±Ø¶ Ø¨Ø³ â Ø¨ØªÙØ¶Ø­ Ø´ÙÙ Ø§ÙØ´Ø§Ø´Ø© ÙÙØ´ØªØ±Ù Ø§ÙÙØ³Ù Ø§ÙØ°ÙØ¨Ù');
+      if (S.role === 'cust' && !S.prof) toast('الحالة «عميل عادي» للعرض بس — سجّل دخول عشان تبقى حقيقية');
+      if (S.role === 'gold' && !(S.prof && S.prof.golden && S.prof.golden.active)) toast('الحالة «ذهبي» للعرض بس — بتوضح شكل الشاشة لمشترك القسم الذهبي');
     };
   });
 
-  /* ================= Ø§ÙØªØ³Ø¬ÙÙ / Ø§ÙØ¯Ø®ÙÙ ================= */
+  /* ================= التسجيل / الدخول ================= */
   var authMode = 'signup';
   function setAuthMode(m) {
     authMode = m;
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('on', t.getAttribute('data-m') === m); });
     show(document.getElementById('nameWrap'), m === 'signup');
-    document.getElementById('goAuth').textContent = m === 'signup' ? 'Ø¥ÙØ´Ø§Ø¡ Ø§ÙØ­Ø³Ø§Ø¨' : 'Ø¯Ø®ÙÙ';
+    document.getElementById('goAuth').textContent = m === 'signup' ? 'إنشاء الحساب' : 'دخول';
     show(document.getElementById('authErr'), false);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.onclick = function () { setAuthMode(t.getAttribute('data-m')); }; });
 
-  var MSG = { NO_ACCOUNT: 'Ø§ÙØ±ÙÙ Ø¯Ù ÙØ´ ÙØ³Ø¬Ù â Ø§Ø¹ÙÙ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙØ¯.', PIN_WRONG: 'Ø§ÙØ±ÙÙ Ø§ÙØ³Ø±Ù ØºÙØ·.', BLOCKED: 'Ø§ÙØ­Ø³Ø§Ø¨ ÙÙÙÙÙ â ÙÙÙ Ø§ÙØ¥Ø¯Ø§Ø±Ø©.', PHONE_INVALID: 'Ø±ÙÙ Ø§ÙÙÙØ¨Ø§ÙÙ ÙØ´ ØµØ­ÙØ­ (Ù¡Ù¡ Ø±ÙÙ ÙØ¨Ø¯Ø£ Ù Ù¡).', PIN_INVALID: 'Ø§ÙØ±ÙÙ Ø§ÙØ³Ø±Ù ÙØ§Ø²Ù Ù¤ Ø£Ø±ÙØ§Ù.', DUPLICATE: 'Ø§ÙØ±ÙÙ ÙØªØ³Ø¬Ù ÙØ¨Ù ÙØ¯Ù â Ø¬Ø±ÙØ¨ ØªØ¯Ø®Ù.' };
+  var MSG = { NO_ACCOUNT: 'الرقم ده مش مسجل — اعمل حساب جديد.', PIN_WRONG: 'الرقم السري غلط.', BLOCKED: 'الحساب موقوف — كلم الإدارة.', PHONE_INVALID: 'رقم الموبايل مش صحيح (١١ رقم يبدأ ٠١).', PIN_INVALID: 'الرقم السري لازم ٤ أرقام.', DUPLICATE: 'الرقم متسجل قبل كده — جرّب تدخل.' };
   document.getElementById('goAuth').onclick = function () {
     var name = document.getElementById('fName').value.trim();
     var phone = norm(document.getElementById('fPhone').value);
@@ -390,8 +390,8 @@
     var e = document.getElementById('authErr'); show(e, false);
     if (!/^01[0125]\d{8}$/.test(phone)) { e.textContent = MSG.PHONE_INVALID; show(e, true); return; }
     if (!/^\d{4}$/.test(pin)) { e.textContent = MSG.PIN_INVALID; show(e, true); return; }
-    if (authMode === 'signup' && name.replace(/\s+/g, '').length < 3) { e.textContent = 'Ø§ÙØªØ¨ Ø§Ø³ÙÙ (Ù£ Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ).'; show(e, true); return; }
-    var go = document.getElementById('goAuth'); go.disabled = true; go.textContent = 'ÙØ­Ø¸Ø©â¦';
+    if (authMode === 'signup' && name.replace(/\s+/g, '').length < 3) { e.textContent = 'اكتب اسمك (٣ حروف على الأقل).'; show(e, true); return; }
+    var go = document.getElementById('goAuth'); go.disabled = true; go.textContent = 'لحظة…';
     var p = authMode === 'signup'
       ? rpc('cust_register', { p_phone: phone, p_name: name, p_pin: pin, p_migrated: false }).then(function (d) {
         if (d && d.created === false) { var x = new Error('dup'); x.code = 'DUPLICATE'; throw x; }
@@ -402,13 +402,13 @@
       if (!d || !d.ok) { var x = new Error('login'); x.code = (d && d.error) || 'login'; throw x; }
       S.token = d.token; S.prof = d;
       try { localStorage.setItem(TOK, d.token); localStorage.setItem(PROF, JSON.stringify(d)); } catch (er) { }
-      go.disabled = false; go.textContent = authMode === 'signup' ? 'Ø¥ÙØ´Ø§Ø¡ Ø§ÙØ­Ø³Ø§Ø¨' : 'Ø¯Ø®ÙÙ';
+      go.disabled = false; go.textContent = authMode === 'signup' ? 'إنشاء الحساب' : 'دخول';
       paintHeader(); renderAds(); renderMe(); loadFavs();
-      toast('Ø£ÙÙØ§Ù ' + (d.name || '') + ' â Ø§ÙØ­Ø³Ø§Ø¨ Ø´ØºØ§Ù â');
+      toast('أهلاً ' + (d.name || '') + ' — الحساب شغال ✓');
       go2('me');
     }).catch(function (er) {
-      go.disabled = false; go.textContent = authMode === 'signup' ? 'Ø¥ÙØ´Ø§Ø¡ Ø§ÙØ­Ø³Ø§Ø¨' : 'Ø¯Ø®ÙÙ';
-      e.textContent = MSG[er.code] || ('ÙØ´ÙÙØ©: ' + (er.message || '').slice(0, 60)); show(e, true);
+      go.disabled = false; go.textContent = authMode === 'signup' ? 'إنشاء الحساب' : 'دخول';
+      e.textContent = MSG[er.code] || ('مشكلة: ' + (er.message || '').slice(0, 60)); show(e, true);
     });
   };
   function go2(v) { go(v); }
@@ -416,50 +416,50 @@
     var t = S.token; S.token = ''; S.prof = null; S.role = 'guest'; S.favs = [];
     try { localStorage.removeItem(TOK); localStorage.removeItem(PROF); } catch (e) { }
     paintHeader(); renderAds(); renderMe();
-    toast('Ø®Ø±Ø¬Øª ÙÙ Ø§ÙØ­Ø³Ø§Ø¨');
+    toast('خرجت من الحساب');
     if (t) rpc('cust_logout', { p_token: t }).catch(function () { });
   }
 
-  /* ================= Ø­Ø³Ø§Ø¨Ù ================= */
+  /* ================= حسابي ================= */
   function renderMe() {
     var box = document.getElementById('meCard');
     if (!S.prof) {
-      box.innerHTML = '<h3>Ø­Ø³Ø§Ø¨Ù</h3><div class="mut">ÙØ³Ù ÙØ´ ÙØ³Ø¬Ù. Ø³Ø¬ÙÙ Ø¨Ø±ÙÙ Ø§ÙÙÙØ¨Ø§ÙÙ ÙØ§ÙØ±ÙÙ Ø§ÙØ³Ø±Ù Ø¹Ø´Ø§Ù Ø§ÙØ³Ø¹Ø± ÙØ¸ÙØ± ÙÙ.</div><button class="btn" id="meGoAuth">ØªØ³Ø¬ÙÙ / Ø¯Ø®ÙÙ</button>';
+      box.innerHTML = '<h3>حسابي</h3><div class="mut">لسه مش مسجل. سجّل برقم الموبايل والرقم السري عشان السعر يظهر لك.</div><button class="btn" id="meGoAuth">تسجيل / دخول</button>';
       document.getElementById('meGoAuth').onclick = function () { setAuthMode('signup'); go('auth'); };
       return;
     }
     var p = S.prof, g = p.golden && p.golden.active ? p.golden : null;
-    box.innerHTML = '<h3>Ø­Ø³Ø§Ø¨Ù</h3>'
+    box.innerHTML = '<h3>حسابي</h3>'
       + '<div style="display:flex;align-items:center;gap:12px">'
-      + '<div class="avat" id="bigAv" style="width:70px;height:70px;font-size:24px;border:2px solid rgba(201,162,74,.6)">' + (p.avatar_url ? '<img src="' + esc(p.avatar_url) + '">' : esc(String(p.name || 'Ø').charAt(0))) + '</div>'
+      + '<div class="avat" id="bigAv" style="width:70px;height:70px;font-size:24px;border:2px solid rgba(201,162,74,.6)">' + (p.avatar_url ? '<img src="' + esc(p.avatar_url) + '">' : esc(String(p.name || '؟').charAt(0))) + '</div>'
       + '<div style="flex:1;min-width:0"><div style="font:900 15px Cairo;color:#f2e3ac">' + esc(p.name || '') + '</div>'
       + '<div class="mut" style="direction:ltr;text-align:right">' + esc(p.phone || '') + '</div>'
-      + '<div style="margin-top:5px">' + (g ? '<span class="crown">ð ÙØ´ØªØ±Ù Ø§ÙÙØ³Ù Ø§ÙØ°ÙØ¨Ù</span>' : '<span class="pill">Ø¹ÙÙÙ Ø¹Ø§Ø¯Ù</span>') + '</div></div></div>'
+      + '<div style="margin-top:5px">' + (g ? '<span class="crown">👑 مشترك القسم الذهبي</span>' : '<span class="pill">عميل عادي</span>') + '</div></div></div>'
       + '<input type="file" id="avFile" accept="image/*" style="display:none">'
-      + '<button class="btn ghost" id="avBtn">ØªØºÙÙØ± Ø§ÙØµÙØ±Ø© Ø§ÙØ´Ø®ØµÙØ©</button>'
-      + (g ? '<div style="margin-top:10px" class="item"><div style="flex:1"><div class="nm">' + esc(g.plan || 'Ø¨Ø§ÙØ©') + '</div><div class="sub" style="color:#93a7c2">ÙÙ ' + ds(g.start_at) + ' Ø¥ÙÙ ' + ds(g.end_at) + '</div></div><span class="pill grn">ÙØ´Ø·</span></div>' : '')
+      + '<button class="btn ghost" id="avBtn">تغيير الصورة الشخصية</button>'
+      + (g ? '<div style="margin-top:10px" class="item"><div style="flex:1"><div class="nm">' + esc(g.plan || 'باقة') + '</div><div class="sub" style="color:#93a7c2">من ' + ds(g.start_at) + ' إلى ' + ds(g.end_at) + '</div></div><span class="pill grn">نشط</span></div>' : '')
       + '<div class="card" style="margin:12px 0 0;background:#0d1a2b;border:1px solid #1c2f47">'
-      + '<div style="display:flex;align-items:center;justify-content:space-between"><h3 style="margin:0">Ø§ÙÙÙØ¶ÙØ©</h3><span class="pill">' + ar(S.favs.length) + '</span></div>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between"><h3 style="margin:0">المفضلة</h3><span class="pill">' + ar(S.favs.length) + '</span></div>'
       + '<div style="margin-top:9px">' + favRows() + '</div></div>'
-      + '<label class="lbl">Ø§ÙØ§Ø³Ù Ø¹ÙÙ Ø§ÙØ¨Ø±ÙÙØ§ÙÙ</label><input id="meName" class="in" value="' + esc(p.name || '') + '" maxlength="40">'
-      + '<button class="btn" id="meSave">Ø­ÙØ¸ Ø§ÙØ§Ø³Ù</button>'
+      + '<label class="lbl">الاسم على البروفايل</label><input id="meName" class="in" value="' + esc(p.name || '') + '" maxlength="40">'
+      + '<button class="btn" id="meSave">حفظ الاسم</button>'
       + '<div class="ok" id="meOk"></div><div class="err" id="meErr"></div>'
-      + '<div class="mut" style="margin-top:9px">ØªØ§Ø±ÙØ® Ø§ÙØªØ³Ø¬ÙÙ: ' + ds(p.created_at) + (p.last_login ? ' Â· Ø¢Ø®Ø± Ø¯Ø®ÙÙ: ' + ds(p.last_login) : '') + '</div>';
+      + '<div class="mut" style="margin-top:9px">تاريخ التسجيل: ' + ds(p.created_at) + (p.last_login ? ' · آخر دخول: ' + ds(p.last_login) : '') + '</div>';
     document.getElementById('meSave').onclick = function () {
       var v = document.getElementById('meName').value.trim();
       var e = document.getElementById('meErr'), o = document.getElementById('meOk'); show(e, false); show(o, false);
-      if (v.replace(/\s+/g, '').length < 3) { e.textContent = 'Ø§ÙØªØ¨ Ù£ Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ'; show(e, true); return; }
+      if (v.replace(/\s+/g, '').length < 3) { e.textContent = 'اكتب ٣ حروف على الأقل'; show(e, true); return; }
       rpc('cust_profile_save', { p_token: S.token, p_name: v, p_avatar: null }).then(function (d) {
         if (!d || !d.ok) throw new Error('save');
         S.prof.name = v; try { localStorage.setItem(PROF, JSON.stringify(S.prof)); } catch (er) { }
-        paintHeader(); o.textContent = 'Ø§ÙØ§Ø³Ù Ø§ØªØ­ÙØ¸ Ø¹ÙÙ Ø§ÙØ³ÙØ±ÙØ± â'; show(o, true);
-      }).catch(function (er) { e.textContent = 'ÙØ´ ÙØ§Ø¯Ø± Ø£Ø­ÙØ¸: ' + (er.message || '').slice(0, 50); show(e, true); });
+        paintHeader(); o.textContent = 'الاسم اتحفظ على السيرفر ✓'; show(o, true);
+      }).catch(function (er) { e.textContent = 'مش قادر أحفظ: ' + (er.message || '').slice(0, 50); show(e, true); });
     };
     document.getElementById('avBtn').onclick = function () { document.getElementById('avFile').click(); };
     document.getElementById('avFile').onchange = function (ev) {
       var f = ev.target.files && ev.target.files[0]; if (!f) return;
-      toast('Ø¨ÙØ±ÙØ¹ Ø§ÙØµÙØ±Ø©â¦');
-      // bucket photos Ø¨ÙØ±ÙØ¶ Ø±ÙØ¹ Ø§ÙØ²ÙØ§Ø± (RLS) â Ø¨ÙØ¬Ø±Ø¨ Ø§ÙØ±ÙØ¹ Ø¨Ø³ ÙÙ ÙÙÙ Ø¬ÙØ³Ø© Ø¥Ø¯Ø§Ø±Ø©Ø ÙØ¥ÙØ§ Ø¨ÙØ®Ø²ÙÙ Ø§ÙØµÙØ±Ø© ÙØµØºÙØ±Ø© ÙÙ Ø§ÙØ¨Ø±ÙÙØ§ÙÙ
+      toast('بنرفع الصورة…');
+      // bucket photos بيرفض رفع الزوار (RLS) — بنجرب الرفع بس لو فيه جلسة إدارة، وإلا بنخزّن الصورة مصغّرة في البروفايل
       var viaBucket = S.adm
         ? shrink(f, 320).then(function (blob) {
             var nm = 'av-' + norm(S.prof.phone) + '-' + Date.now() + '.jpg';
@@ -471,8 +471,8 @@
         .then(function (url) { return rpc('cust_profile_save', { p_token: S.token, p_name: null, p_avatar: url }).then(function () { return url; }); })
         .then(function (url) {
           S.prof.avatar_url = url; try { localStorage.setItem(PROF, JSON.stringify(S.prof)); } catch (er) { }
-          paintHeader(); renderMe(); toast('Ø§ÙØµÙØ±Ø© Ø§ØªØ­Ø¯Ø«Øª â');
-        }).catch(function (er) { toast('ÙØ´ ÙØ§Ø¯Ø± Ø£Ø±ÙØ¹ Ø§ÙØµÙØ±Ø©: ' + (er.message || '').slice(0, 40), true); });
+          paintHeader(); renderMe(); toast('الصورة اتحدثت ✓');
+        }).catch(function (er) { toast('مش قادر أرفع الصورة: ' + (er.message || '').slice(0, 40), true); });
     };
   }
   function shrink(file, max) {
@@ -491,20 +491,20 @@
   }
   document.getElementById('btnGoldDemo').onclick = function () {
     var box = document.getElementById('goldDemo');
-    box.innerHTML = '<div class="mut">Ø¨ÙØ­ÙÙâ¦</div>';
+    box.innerHTML = '<div class="mut">بنحمل…</div>';
     rpc('cust_golden_for', { p_phone: GOLD_DEMO_PHONE }).then(function (g) {
-      if (!g || !g.active) { box.innerHTML = '<div class="mut">ÙÙÙØ´ Ø§Ø´ØªØ±Ø§Ù ÙØ´Ø· Ø¹ÙÙ Ø§ÙØ±ÙÙ Ø§ÙØªØ¬Ø±ÙØ¨Ù.</div>'; return; }
-      box.innerHTML = '<div class="item" style="margin-top:10px"><div class="avat" style="width:56px;height:56px;font-size:20px;border:2px solid rgba(201,162,74,.6)">Ù</div>'
-        + '<div style="flex:1;min-width:0"><div class="nm">ÙØ­ÙØ¯ Ø¹ÙÙ Ø£Ø¨Ù Ø§ÙØ­ÙØ¯ <span class="crown">ð Ø°ÙØ¨Ù</span></div>'
+      if (!g || !g.active) { box.innerHTML = '<div class="mut">مفيش اشتراك نشط على الرقم التجريبي.</div>'; return; }
+      box.innerHTML = '<div class="item" style="margin-top:10px"><div class="avat" style="width:56px;height:56px;font-size:20px;border:2px solid rgba(201,162,74,.6)">م</div>'
+        + '<div style="flex:1;min-width:0"><div class="nm">محمد علي أبو الحمد <span class="crown">👑 ذهبي</span></div>'
         + '<div class="sub" style="color:#93a7c2">' + esc(GOLD_DEMO_PHONE) + '</div>'
-        + '<div class="sub" style="color:#93a7c2">Ø§ÙØ¨Ø§ÙØ©: ' + esc(g.plan || 'â') + ' Â· ' + ar(g.days) + ' ÙÙÙ</div>'
-        + '<div class="sub" style="color:#93a7c2">ÙÙ ' + ds(g.start_at) + ' Ø¥ÙÙ ' + ds(g.end_at) + '</div></div></div>'
-        + '<div class="mut" style="margin-top:6px">ÙÙ Ø§ÙØªØ·Ø¨ÙÙ Ø§ÙØ¨Ø±ÙÙØ§ÙÙ Ø§ÙØ°ÙØ¨Ù Ø¹ÙÙÙ ØªØ§Ø¬Ø ÙØ¨ÙØ´ÙÙ ÙÙÙÙØ´Ù Ø§ÙÙØ·Ø¹Ø© Ø¹ÙÙ ÙÙ Ø¥Ø¹ÙØ§Ù.</div>';
-    }).catch(function () { box.innerHTML = '<div class="mut">ÙØ´ ÙØ§Ø¯Ø± Ø£ÙØ±Ø§ Ø¨ÙØ§ÙØ§Øª Ø§ÙÙØ´ØªØ±Ù.</div>'; });
+        + '<div class="sub" style="color:#93a7c2">الباقة: ' + esc(g.plan || '—') + ' · ' + ar(g.days) + ' يوم</div>'
+        + '<div class="sub" style="color:#93a7c2">من ' + ds(g.start_at) + ' إلى ' + ds(g.end_at) + '</div></div></div>'
+        + '<div class="mut" style="margin-top:6px">في التطبيق البروفايل الذهبي عليه تاج، وبيشوف لوكيشن القطعة على كل إعلان.</div>';
+    }).catch(function () { box.innerHTML = '<div class="mut">مش قادر أقرا بيانات المشترك.</div>'; });
   };
 
-  /* ================= Ø£Ø¶Ù Ø¹ÙØ§Ø±Ù ================= */
-  var SUBS = { lands: ['ÙØ¬Ø§ÙØ±Ø§Øª ÙÙÙØ²Ø©', 'ÙØ¬Ø§ÙØ±Ø§Øª ÙØªÙØ³Ø·Ø©', 'Ø¥Ø³ÙØ§Ù Ø§Ø¬ØªÙØ§Ø¹Ù', 'Ø£Ø±Ø§Ø¶Ù ÙØ±ÙÙØ©'], apartments: ['Ø¥Ø³ÙØ§Ù ÙØªÙÙØ²', 'Ø¥Ø³ÙØ§Ù ÙØªÙØ³Ø·', 'Ø¥Ø³ÙØ§Ù Ø§Ø¬ØªÙØ§Ø¹Ù', 'ÙØ­Ø¯Ø§Øª Ø¨Ø§ÙØªÙØ³ÙØ·'] };
+  /* ================= أضف عقارك ================= */
+  var SUBS = { lands: ['مجاورات مميزة', 'مجاورات متوسطة', 'إسكان اجتماعي', 'أراضي مرفقة'], apartments: ['إسكان متميز', 'إسكان متوسط', 'إسكان اجتماعي', 'وحدات بالتقسيط'] };
   function fillSubs() {
     var c = document.getElementById('aCat').value;
     document.getElementById('aSub').innerHTML = (SUBS[c] || []).map(function (s) { return '<option>' + s + '</option>'; }).join('');
@@ -517,29 +517,29 @@
     var no = parseInt(norm(document.getElementById('aZone').value), 10);
     AREA = { no: 0, name: '', has_geo: false };
     plotInfo('');
-    if (!no) { zoneInfo('Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© ÙØ·ÙÙØ¨', '#fca5a5'); return Promise.resolve(null); }
-    zoneInfo('Ø¨ÙØ·Ø§Ø¨Ù Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø©â¦');
+    if (!no) { zoneInfo('رقم المجاورة مطلوب', '#fca5a5'); return Promise.resolve(null); }
+    zoneInfo('بنطابق رقم المجاورة…');
     return rpc('cust_area_by_no', { p_no: no }).then(function (d) {
       if (d && d.ok) {
         AREA = { no: no, name: d.name, has_geo: !!d.has_geo };
-        zoneInfo('Ø§ÙÙØ¬Ø§ÙØ±Ø©: ' + d.name + (d.has_geo ? ' Â· Ø§ÙÙÙÙÙØ´Ù Ø¨ÙØªØ­Ø¯Ø¯ ÙÙ Ø¹ÙØ¯ÙØ§' : ' Â· Ø§ÙÙÙÙÙØ´Ù ÙÙØªØ±Ø§Ø¬Ø¹ ÙÙ Ø§ÙØ¥Ø¯Ø§Ø±Ø©'), '#6ee7b7');
+        zoneInfo('المجاورة: ' + d.name + (d.has_geo ? ' · اللوكيشن بيتحدد من عندنا' : ' · اللوكيشن هيتراجع من الإدارة'), '#6ee7b7');
       } else {
-        zoneInfo('Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© Ø¯Ù ÙØ´ ÙÙØ¬ÙØ¯ ÙÙ Ø¨ÙØ§ÙØ§ØªÙØ§ â Ø±Ø§Ø¬Ø¹ Ø§ÙÙØ±Ù', '#fca5a5');
+        zoneInfo('رقم المجاورة ده مش موجود في بياناتنا — راجع الورق', '#fca5a5');
       }
       plotCheck();
       return d;
-    }).catch(function () { zoneInfo('ÙØ´ ÙØ§Ø¯Ø± Ø£Ø·Ø§Ø¨Ù Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© Ø¯ÙÙÙØªÙ', '#fca5a5'); return null; });
+    }).catch(function () { zoneInfo('مش قادر أطابق رقم المجاورة دلوقتي', '#fca5a5'); return null; });
   }
   function plotCheck() {
     var v = document.getElementById('aPlot').value;
     if (!v || !AREA.name) { plotInfo(''); return; }
     var I = window.PLOT_INDEX;
-    if (!I || !I.plots) { plotInfo('ÙÙØ±Ø³ Ø§ÙÙØ·Ø¹ ÙØ³Ù Ø¨ÙØ­ÙÙÙâ¦'); return; }
+    if (!I || !I.plots) { plotInfo('فهرس القطع لسه بيحمّل…'); return; }
     var n = norm(v);
     var hits = (I.plots[n] || []).map(function (i) { return I.areas[i].n; });
-    if (!hits.length) { plotInfo('Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø© ÙØ´ ÙÙØ¬ÙØ¯ ÙÙ Ø¨ÙØ§ÙØ§ØªÙØ§ â Ø§ÙØ¥Ø¯Ø§Ø±Ø© ÙØªØ±Ø§Ø¬Ø¹Ù', '#fcd34d'); return; }
-    if (hits.indexOf(AREA.name) > -1) { plotInfo('â Ø§ÙÙØ·Ø¹Ø© ' + n + ' ÙÙØ¬ÙØ¯Ø© ÙÙ ' + AREA.name, '#6ee7b7'); return; }
-    plotInfo('Ø§ÙÙØ·Ø¹Ø© ' + n + ' ÙØ´ ÙÙ ' + AREA.name + ' â Ø±Ø§Ø¬Ø¹ Ø§ÙØ±ÙÙÙÙ', '#fca5a5');
+    if (!hits.length) { plotInfo('رقم القطعة مش موجود في بياناتنا — الإدارة هتراجعه', '#fcd34d'); return; }
+    if (hits.indexOf(AREA.name) > -1) { plotInfo('✓ القطعة ' + n + ' موجودة في ' + AREA.name, '#6ee7b7'); return; }
+    plotInfo('القطعة ' + n + ' مش في ' + AREA.name + ' — راجع الرقمين', '#fca5a5');
   }
   document.getElementById('aZone').oninput = function () { clearTimeout(window.__zt); window.__zt = setTimeout(zoneCheck, 350); };
   document.getElementById('aPlot').oninput = function () { clearTimeout(window.__pt); window.__pt = setTimeout(plotCheck, 250); };
@@ -547,42 +547,42 @@
   document.getElementById('goAdd').onclick = function () {
     var e = document.getElementById('addErr'), o = document.getElementById('addOk'), pv = document.getElementById('addPreview');
     show(e, false); show(o, false); pv.innerHTML = '';
-    if (!S.prof) { e.textContent = 'Ø£Ø¶Ù Ø¹ÙØ§Ø±Ù ÙØ­ØªØ§Ø¬ Ø­Ø³Ø§Ø¨ â Ø³Ø¬ÙÙ Ø§ÙØ£ÙÙ (Ø²Ø± Â«ØªØ³Ø¬ÙÙÂ» ØªØ­Øª).'; show(e, true); return; }
+    if (!S.prof) { e.textContent = 'أضف عقارك محتاج حساب — سجّل الأول (زر «تسجيل» تحت).'; show(e, true); return; }
     var zoneRaw = document.getElementById('aZone').value.trim();
     var plot = document.getElementById('aPlot').value.trim();
     var area = parseFloat(document.getElementById('aArea').value) || 0;
     var price = parseFloat(document.getElementById('aPrice').value) || 0;
     var desc = document.getElementById('aDesc').value.trim();
-    if (!zoneRaw || !parseInt(norm(zoneRaw), 10)) { e.textContent = 'Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© ÙØ·ÙÙØ¨'; show(e, true); return; }
-    if (!plot || !norm(plot)) { e.textContent = 'Ø§ÙØªØ¨ Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø©.'; show(e, true); return; }
-    if (!(area > 0)) { e.textContent = 'Ø§ÙØªØ¨ Ø§ÙÙØ³Ø§Ø­Ø©.'; show(e, true); return; }
-    if (!(price > 0)) { e.textContent = 'Ø§ÙØªØ¨ Ø§ÙØ³Ø¹Ø±.'; show(e, true); return; }
-    if (desc.length < 10) { e.textContent = 'Ø§ÙØªØ¨ ÙØµÙ ÙØ§Ø¶Ø­ (Ù¡Ù  Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ).'; show(e, true); return; }
+    if (!zoneRaw || !parseInt(norm(zoneRaw), 10)) { e.textContent = 'رقم المجاورة مطلوب'; show(e, true); return; }
+    if (!plot || !norm(plot)) { e.textContent = 'اكتب رقم القطعة.'; show(e, true); return; }
+    if (!(area > 0)) { e.textContent = 'اكتب المساحة.'; show(e, true); return; }
+    if (!(price > 0)) { e.textContent = 'اكتب السعر.'; show(e, true); return; }
+    if (desc.length < 10) { e.textContent = 'اكتب وصف واضح (١٠ حروف على الأقل).'; show(e, true); return; }
     var cat = document.getElementById('aCat').value, sub = document.getElementById('aSub').value;
     var no = parseInt(norm(zoneRaw), 10), n = norm(plot);
     rpc('cust_area_by_no', { p_no: no }).then(function (d) {
-      if (!d || !d.ok) { e.textContent = 'Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© Ø¯Ù ÙØ´ ÙÙØ¬ÙØ¯ ÙÙ Ø¨ÙØ§ÙØ§ØªÙØ§ â Ø±Ø§Ø¬Ø¹ Ø§ÙÙØ±Ù'; show(e, true); return; }
+      if (!d || !d.ok) { e.textContent = 'رقم المجاورة ده مش موجود في بياناتنا — راجع الورق'; show(e, true); return; }
       var I = window.PLOT_INDEX, note;
       var hits = (I && I.plots ? (I.plots[n] || []) : []).map(function (i) { return I.areas[i].n; });
-      if (!I || !I.plots) note = 'ÙÙØ±Ø³ Ø§ÙÙØ·Ø¹ ÙØ³Ù ÙØ§ Ø§ØªØ­ÙÙÙØ´ â Ø§ÙØ¥Ø¯Ø§Ø±Ø© ÙØªØ±Ø§Ø¬Ø¹ Ø§ÙÙØ·Ø¹Ø©';
-      else if (!hits.length) note = 'Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø© ÙØ´ ÙÙØ¬ÙØ¯ ÙÙ Ø¨ÙØ§ÙØ§ØªÙØ§ â Ø§ÙØ¥Ø¯Ø§Ø±Ø© ÙØªØ±Ø§Ø¬Ø¹';
-      else if (hits.indexOf(d.name) > -1) note = 'â Ø§ÙÙØ·Ø¹Ø© ÙÙØ¬ÙØ¯Ø© ÙÙ ' + d.name;
-      else note = 'Ø§ÙÙØ·Ø¹Ø© ÙØ´ ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© Ø¯Ù â Ø§ÙØ¥Ø¯Ø§Ø±Ø© ÙØªØ±Ø§Ø¬Ø¹';
-      o.textContent = 'Ø§ØªØ³Ø¬Ù ÙÙ Ø§ÙÙØ±Ø§Ø¬Ø¹Ø© â â Ø§ÙÙÙÙÙØ´Ù Ø¨ÙØªØ­Ø¯Ø¯ ÙÙ Ø¹ÙØ¯ÙØ§';
+      if (!I || !I.plots) note = 'فهرس القطع لسه ما اتحمّلش — الإدارة هتراجع القطعة';
+      else if (!hits.length) note = 'رقم القطعة مش موجود في بياناتنا — الإدارة هتراجع';
+      else if (hits.indexOf(d.name) > -1) note = '✓ القطعة موجودة في ' + d.name;
+      else note = 'القطعة مش في المجاورة دي — الإدارة هتراجع';
+      o.textContent = 'اتسجل في المراجعة ✓ — اللوكيشن بيتحدد من عندنا';
       show(o, true);
-      pv.innerHTML = '<div class="card" style="margin-top:11px"><h3>Ø§ÙÙÙ ÙÙØ¸ÙØ± ÙÙØ¥Ø¯Ø§Ø±Ø©</h3>'
-        + '<div class="item"><div style="flex:1"><div class="nm">' + esc(cat === 'lands' ? 'Ø£Ø±Ø§Ø¶Ù' : 'ÙØ­Ø¯Ø§Øª Ø³ÙÙÙØ©') + ' â ' + esc(sub) + '</div>'
-        + '<div class="sub" style="color:#93a7c2">Ø§ÙÙØ¬Ø§ÙØ±Ø©: <b style="color:#f2e3ac">' + esc(d.name) + '</b> (Ø±ÙÙ ' + ar(no) + ')</div>'
-        + '<div class="sub" style="color:#93a7c2">Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø©: ' + esc(n) + '</div>'
-        + '<div class="sub" style="color:#93a7c2">Ø­Ø§ÙØ© Ø§ÙÙØ·Ø¹Ø©: ' + esc(note) + '</div>'
-        + '<div class="sub" style="color:#93a7c2">Ø§ÙÙØ³Ø§Ø­Ø©: ' + ar(area) + ' ÙÂ² Â· Ø§ÙØ³Ø¹Ø±: ' + ar(price) + ' Ø¬.Ù</div>'
-        + '<div class="sub" style="color:#6ee7b7">Ø§ÙÙÙÙÙØ´Ù: Ø¨ÙØªØ­Ø¯Ø¯ Ø¹ÙÙ Ø§ÙØ³ÙØ±ÙØ± ÙÙ (Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø© + Ø±ÙÙ Ø§ÙÙØ·Ø¹Ø©) â ÙÙÙØ´ Ø¥Ø­Ø¯Ø§Ø«ÙØ§Øª Ø¨ØªØªØ¨Ø¹Øª ÙÙ Ø§ÙÙØªØµÙØ­</div>'
-        + '<div class="sub" style="color:#93a7c2">ÙÙØ¯Ù Ø§ÙØ·ÙØ¨: ' + esc(S.prof.name) + ' Â· ' + esc(S.prof.phone) + '</div></div></div>'
-        + '<div class="mut">Ø§ÙØµÙØ­Ø© Ø¯Ù ÙÙÙØ±Ø§Ø¬Ø¹Ø© â Ø§ÙØ¥Ø±Ø³Ø§Ù ÙÙØ§ ÙØ´ Ø¨ÙØ±ÙØ­ ÙØ·Ø§Ø¨ÙØ± Ø§ÙØ¥Ø¯Ø§Ø±Ø© Ø§ÙØ­ÙÙÙÙ ÙØ³Ù.</div></div>';
-    }).catch(function (er) { e.textContent = 'ÙØ´ ÙØ§Ø¯Ø± Ø£ØªØ­ÙÙ ÙÙ Ø±ÙÙ Ø§ÙÙØ¬Ø§ÙØ±Ø©: ' + (er.message || '').slice(0, 50); show(e, true); });
+      pv.innerHTML = '<div class="card" style="margin-top:11px"><h3>اللي هيظهر للإدارة</h3>'
+        + '<div class="item"><div style="flex:1"><div class="nm">' + esc(cat === 'lands' ? 'أراضي' : 'وحدات سكنية') + ' — ' + esc(sub) + '</div>'
+        + '<div class="sub" style="color:#93a7c2">المجاورة: <b style="color:#f2e3ac">' + esc(d.name) + '</b> (رقم ' + ar(no) + ')</div>'
+        + '<div class="sub" style="color:#93a7c2">رقم القطعة: ' + esc(n) + '</div>'
+        + '<div class="sub" style="color:#93a7c2">حالة القطعة: ' + esc(note) + '</div>'
+        + '<div class="sub" style="color:#93a7c2">المساحة: ' + ar(area) + ' م² · السعر: ' + ar(price) + ' ج.م</div>'
+        + '<div class="sub" style="color:#6ee7b7">اللوكيشن: بيتحدد على السيرفر من (رقم المجاورة + رقم القطعة) — مفيش إحداثيات بتتبعت من المتصفح</div>'
+        + '<div class="sub" style="color:#93a7c2">مقدم الطلب: ' + esc(S.prof.name) + ' · ' + esc(S.prof.phone) + '</div></div></div>'
+        + '<div class="mut">الصفحة دي للمراجعة — الإرسال هنا مش بيروح لطابور الإدارة الحقيقي لسه.</div></div>';
+    }).catch(function (er) { e.textContent = 'مش قادر أتحقق من رقم المجاورة: ' + (er.message || '').slice(0, 50); show(e, true); });
   };
 
-  /* ================= ÙØ§Ø±Øª Ø§ÙØ¹ÙÙØ§Ø¡ ================= */
+  /* ================= كارت العملاء ================= */
   function adminLogin() {
     var pw = document.getElementById('admPass').value;
     var e = document.getElementById('admErr'); show(e, false);
@@ -598,8 +598,8 @@
         show(document.getElementById('admLogin'), false);
         show(document.getElementById('admCards'), true);
         loadCounts();
-        toast('Ø¯Ø®ÙØª Ø§ÙÙÙØ­Ø© â');
-      }).catch(function (er) { e.textContent = 'ÙÙÙØ© Ø§ÙØ³Ø± ØºÙØ· Ø£Ù ÙØ´ ÙØ§Ø¯Ø± Ø£Ø¯Ø®Ù: ' + (er.message || '').slice(0, 40); show(e, true); });
+        toast('دخلت اللوحة ✓');
+      }).catch(function (er) { e.textContent = 'كلمة السر غلط أو مش قادر أدخل: ' + (er.message || '').slice(0, 40); show(e, true); });
   }
   document.getElementById('goAdm').onclick = adminLogin;
   Array.prototype.forEach.call(document.querySelectorAll('.bigcard[data-card]'), function (b) {
@@ -616,56 +616,56 @@
     admRpc('cust_admin_list2', {}).then(function (rows) {
       var l = Array.isArray(rows) ? rows : [];
       document.getElementById('cntReg').textContent = ar(l.length);
-    }).catch(function () { document.getElementById('cntReg').textContent = 'â'; });
+    }).catch(function () { document.getElementById('cntReg').textContent = '—'; });
     admRpc('admin_prem_statement', {}).then(function (rows) {
       var l = Array.isArray(rows) ? rows : [];
       document.getElementById('cntGold').textContent = ar(l.length);
-    }).catch(function () { document.getElementById('cntGold').textContent = 'â'; });
+    }).catch(function () { document.getElementById('cntGold').textContent = '—'; });
   }
   function admBody(h) { document.getElementById('admBody').innerHTML = h; }
   function viewReg() {
-    admBody('<div class="mut">Ø¨ÙØ­ÙÙâ¦</div>');
+    admBody('<div class="mut">بنحمل…</div>');
     admRpc('cust_admin_list2', {}).then(function (rows) {
       var l = Array.isArray(rows) ? rows : [];
-      if (!l.length) { admBody('<div class="mut">ÙÙÙØ´ Ø¹ÙÙØ§Ø¡ ÙØ³Ø¬ÙÙÙ.</div>'); return; }
-      var h = '<div class="mut" style="margin:10px 0 6px">Ø§ÙØ¹ÙÙØ§Ø¡ (' + ar(l.length) + ')</div>';
+      if (!l.length) { admBody('<div class="mut">مفيش عملاء مسجلين.</div>'); return; }
+      var h = '<div class="mut" style="margin:10px 0 6px">العملاء (' + ar(l.length) + ')</div>';
       l.forEach(function (c) {
         var blk = c.status && c.status !== 'active';
-        h += '<div class="item"><div class="avat" style="width:36px;height:36px">' + (c.avatar_url ? '<img src="' + esc(c.avatar_url) + '">' : esc(String(c.name || 'Ø').charAt(0))) + '</div>'
-          + '<div style="flex:1;min-width:110px"><div class="nm">' + esc(c.name || 'Ø¨Ø¯ÙÙ Ø§Ø³Ù') + (blk ? ' <span class="pill red">ÙÙÙÙÙ</span>' : '') + (c.golden && c.golden.active ? ' <span class="crown">ð</span>' : '') + '</div>'
+        h += '<div class="item"><div class="avat" style="width:36px;height:36px">' + (c.avatar_url ? '<img src="' + esc(c.avatar_url) + '">' : esc(String(c.name || '؟').charAt(0))) + '</div>'
+          + '<div style="flex:1;min-width:110px"><div class="nm">' + esc(c.name || 'بدون اسم') + (blk ? ' <span class="pill red">موقوف</span>' : '') + (c.golden && c.golden.active ? ' <span class="crown">👑</span>' : '') + '</div>'
           + '<div class="sub" style="color:#93a7c2">' + esc(c.phone || '') + '</div>'
-          + '<div class="sub" style="color:#7f93ab">ØªØ³Ø¬ÙÙ ' + ds(c.created_at) + (c.last_login ? ' Â· Ø¢Ø®Ø± Ø¯Ø®ÙÙ ' + ds(c.last_login) : '') + '</div></div>'
-          + '<button class="mini ' + (blk ? 'grn' : 'red') + '" data-id="' + esc(c.id) + '" data-st="' + (blk ? 'active' : 'blocked') + '">' + (blk ? 'ØªØ´ØºÙÙ' : 'Ø¥ÙÙØ§Ù') + '</button></div>';
+          + '<div class="sub" style="color:#7f93ab">تسجيل ' + ds(c.created_at) + (c.last_login ? ' · آخر دخول ' + ds(c.last_login) : '') + '</div></div>'
+          + '<button class="mini ' + (blk ? 'grn' : 'red') + '" data-id="' + esc(c.id) + '" data-st="' + (blk ? 'active' : 'blocked') + '">' + (blk ? 'تشغيل' : 'إيقاف') + '</button></div>';
       });
       admBody(h);
       Array.prototype.forEach.call(document.querySelectorAll('#admBody .mini[data-id]'), function (b) {
         b.onclick = function () {
           b.disabled = true;
           admRpc('cust_admin_set', { p_id: b.getAttribute('data-id'), p_status: b.getAttribute('data-st') })
-            .then(function () { toast('Ø§ØªØ­Ø¯Ø« â'); viewReg(); loadCounts(); })
-            .catch(function (e) { b.disabled = false; toast('ÙØ´ ÙØ§Ø¯Ø±: ' + (e.message || '').slice(0, 40), true); });
+            .then(function () { toast('اتحدث ✓'); viewReg(); loadCounts(); })
+            .catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
         };
       });
-    }).catch(function (e) { admBody('<div class="mut" style="color:#fca5a5">ÙØ´ ÙØ§Ø¯Ø± Ø£ÙØ±Ø§ Ø§ÙÙØ§ÙÙØ© (' + esc((e.message || '').slice(0, 60)) + ')</div>'); });
+    }).catch(function (e) { admBody('<div class="mut" style="color:#fca5a5">مش قادر أقرا القايمة (' + esc((e.message || '').slice(0, 60)) + ')</div>'); });
   }
   function viewGold() {
-    admBody('<div class="mut">Ø¨ÙØ­ÙÙâ¦</div>');
+    admBody('<div class="mut">بنحمل…</div>');
     admRpc('admin_prem_statement', {}).then(function (rows) {
       var l = Array.isArray(rows) ? rows : [];
-      if (!l.length) { admBody('<div class="mut">ÙÙÙØ´ ÙØ´ØªØ±ÙÙÙ.</div>'); return; }
+      if (!l.length) { admBody('<div class="mut">مفيش مشتركين.</div>'); return; }
       var paid = l.reduce(function (a, x) { return a + (+x.paid_egp || 0); }, 0);
       var act = l.filter(function (x) { return !x.expired && x.status !== 'suspended'; }).length;
-      var h = '<div class="mut" style="margin:10px 0 6px">' + ar(l.length) + ' ÙØ´ØªØ±Ù Â· ÙØ´Ø· ' + ar(act) + ' Â· ÙØ¯ÙÙØ¹ ' + ar(paid) + ' Ø¬.Ù</div>';
+      var h = '<div class="mut" style="margin:10px 0 6px">' + ar(l.length) + ' مشترك · نشط ' + ar(act) + ' · مدفوع ' + ar(paid) + ' ج.م</div>';
       l.forEach(function (s) {
-        var st = s.expired ? '<span class="pill red">ÙÙØªÙÙ</span>' : (s.status === 'suspended' ? '<span class="pill red">ÙÙÙÙÙ</span>' : '<span class="pill grn">ÙØ´Ø·</span>');
+        var st = s.expired ? '<span class="pill red">منتهي</span>' : (s.status === 'suspended' ? '<span class="pill red">موقوف</span>' : '<span class="pill grn">نشط</span>');
         h += '<div class="item"><div style="flex:1;min-width:130px"><div class="nm">' + esc(s.display_name || s.username || '') + ' ' + st + '</div>'
           + '<div class="sub" style="color:#93a7c2">' + esc(s.username || '') + '</div>'
-          + '<div class="sub" style="color:#7f93ab">Ø§ÙØ¨Ø§ÙØ©: ' + esc(s.plan || 'â') + ' Â· ÙØ¯ÙÙØ¹: ' + (s.paid_egp == null ? 'â' : ar(s.paid_egp)) + ' Ø¬.Ù</div>'
-          + '<div class="sub" style="color:#7f93ab">ÙÙ ' + ds(s.start_at) + ' Ø¥ÙÙ ' + ds(s.end_at) + '</div></div>'
-          + '<div class="row"><button class="mini ' + (s.status === 'suspended' ? 'grn' : 'red') + '" data-act="susp" data-id="' + esc(s.id) + '" data-st="' + (s.status === 'suspended' ? 'active' : 'suspended') + '">' + (s.status === 'suspended' ? 'ØªØ´ØºÙÙ' : 'Ø¥ÙÙØ§Ù') + '</button>'
-          + '<button class="mini" data-act="ext" data-id="' + esc(s.id) + '">ØªØ¬Ø¯ÙØ¯</button>'
-          + '<button class="mini" data-act="edit" data-id="' + esc(s.id) + '" data-nm="' + esc(s.display_name || '') + '">ØªØ¹Ø¯ÙÙ</button>'
-          + '<button class="mini red" data-act="del" data-id="' + esc(s.id) + '">Ø­Ø°Ù</button></div></div>';
+          + '<div class="sub" style="color:#7f93ab">الباقة: ' + esc(s.plan || '—') + ' · مدفوع: ' + (s.paid_egp == null ? '—' : ar(s.paid_egp)) + ' ج.م</div>'
+          + '<div class="sub" style="color:#7f93ab">من ' + ds(s.start_at) + ' إلى ' + ds(s.end_at) + '</div></div>'
+          + '<div class="row"><button class="mini ' + (s.status === 'suspended' ? 'grn' : 'red') + '" data-act="susp" data-id="' + esc(s.id) + '" data-st="' + (s.status === 'suspended' ? 'active' : 'suspended') + '">' + (s.status === 'suspended' ? 'تشغيل' : 'إيقاف') + '</button>'
+          + '<button class="mini" data-act="ext" data-id="' + esc(s.id) + '">تجديد</button>'
+          + '<button class="mini" data-act="edit" data-id="' + esc(s.id) + '" data-nm="' + esc(s.display_name || '') + '">تعديل</button>'
+          + '<button class="mini red" data-act="del" data-id="' + esc(s.id) + '">حذف</button></div></div>';
       });
       admBody(h);
       Array.prototype.forEach.call(document.querySelectorAll('#admBody .mini[data-act]'), function (b) {
@@ -674,27 +674,27 @@
           if (act === 'susp') {
             b.disabled = true;
             admRpc('admin_prem_sub_set', { p_id: id, p_end_at: null, p_status: b.getAttribute('data-st') })
-              .then(function () { toast('Ø§ØªØ­Ø¯Ø« â'); viewGold(); }).catch(function (e) { b.disabled = false; toast('ÙØ´ ÙØ§Ø¯Ø±: ' + (e.message || '').slice(0, 40), true); });
+              .then(function () { toast('اتحدث ✓'); viewGold(); }).catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
           } else if (act === 'ext') {
-            var n = parseInt(prompt('ØªØ¬Ø¯ÙØ¯ Ø¨ÙØ§Ù ÙÙÙØ', '30') || '', 10); if (!n) return;
+            var n = parseInt(prompt('تجديد بكام يوم؟', '30') || '', 10); if (!n) return;
             b.disabled = true;
             admRpc('admin_prem_sub_extend', { p_id: id, p_days: n })
-              .then(function () { toast('Ø§ØªØ¬Ø¯Ø¯ â'); viewGold(); }).catch(function (e) { b.disabled = false; toast('ÙØ´ ÙØ§Ø¯Ø±: ' + (e.message || '').slice(0, 40), true); });
+              .then(function () { toast('اتجدد ✓'); viewGold(); }).catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.message || '').slice(0, 40), true); });
           } else if (act === 'edit') {
-            var nm = prompt('Ø§ÙØ§Ø³Ù Ø§ÙØ¸Ø§ÙØ±', b.getAttribute('data-nm') || ''); if (nm == null) return;
+            var nm = prompt('الاسم الظاهر', b.getAttribute('data-nm') || ''); if (nm == null) return;
             admRpc('admin_prem_sub_edit', { p_id: id, p_display: String(nm).trim() })
-              .then(function () { toast('Ø§ØªØ¹Ø¯Ù â'); viewGold(); }).catch(function (e) { toast('ÙØ´ ÙØ§Ø¯Ø±: ' + (e.message || '').slice(0, 60), true); });
+              .then(function () { toast('اتعدل ✓'); viewGold(); }).catch(function (e) { toast('مش قادر: ' + (e.message || '').slice(0, 60), true); });
           } else if (act === 'del') {
-            if (!confirm('Ø­Ø°Ù ÙØ§Ø¹Ù: ÙÙÙÙÙ Ø§ÙØ§Ø´ØªØ±Ø§Ù ÙÙÙÙÙ ÙÙØ§ÙØªÙ (Ø§ÙØµÙ Ø¨ÙÙØ¶Ù). ØªÙÙÙØ')) return;
+            if (!confirm('حذف ناعم: هيوقف الاشتراك ويقفل نهايته (الصف بيفضل). تكمل؟')) return;
             admRpc('admin_prem_sub_delete', { p_id: id })
-              .then(function () { toast('Ø§ØªÙÙÙ ÙØ­ÙØ°Ù ÙØ§Ø¹Ù â'); viewGold(); }).catch(function (e) { toast('ÙØ´ ÙØ§Ø¯Ø±: ' + (e.message || '').slice(0, 60), true); });
+              .then(function () { toast('اتوقف وحُذف ناعم ✓'); viewGold(); }).catch(function (e) { toast('مش قادر: ' + (e.message || '').slice(0, 60), true); });
           }
         };
       });
-    }).catch(function (e) { admBody('<div class="mut" style="color:#fca5a5">ÙØ´ ÙØ§Ø¯Ø± Ø£ÙØ±Ø§ Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª (' + esc((e.message || '').slice(0, 60)) + ')</div>'); });
+    }).catch(function (e) { admBody('<div class="mut" style="color:#fca5a5">مش قادر أقرا الاشتراكات (' + esc((e.message || '').slice(0, 60)) + ')</div>'); });
   }
 
-  /* ================= ØªØ´ØºÙÙ ================= */
+  /* ================= تشغيل ================= */
   function boot() {
     try {
       S.token = localStorage.getItem(TOK) || '';
