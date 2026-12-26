@@ -130,12 +130,14 @@
   function drawZoneLabels() {
     if (!zReady || !zones.length) return;
     var W = host.clientWidth, H = host.clientHeight;
-    var boxes = [];
-    var OFF = [[0, 0], [0, -16], [0, 16], [-24, 0], [24, 0], [-22, -16], [22, -16], [-22, 16], [22, 16], [0, -32], [0, 32], [-40, 0], [40, 0], [0, -48], [0, 48], [-40, -30], [40, -30], [-40, 30], [40, 30]];
+    var boxes = [], drawnLabels = 0;
+    var OFF = [[0, 0], [0, -16], [0, 16], [-26, 0], [26, 0], [-22, -16], [22, -16], [-22, 16], [22, 16], [0, -30], [0, 30], [-34, -26], [34, -26], [-34, 26], [34, 26]];
+    var minCount = view.s < 1.2 ? 50 : (view.s < 3 ? 12 : 0);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '700 11px Cairo, Tahoma, sans-serif';
     for (var i = 0; i < zones.length; i++) {
       var a = zones[i], sx = w2sx(a.cx), sy = w2sy(a.cy);
+      if (a.count < minCount) continue;
       if (sx < -140 || sx > W + 140 || sy < -60 || sy > H + 60) continue;
       var tw = ctx.measureText(a.n).width + 12, th = 16, ok = false, bx = 0, by = 0;
       for (var k = 0; k < OFF.length; k++) {
@@ -156,7 +158,9 @@
       ctx.fillStyle = 'rgba(11,22,38,.82)'; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(230,195,106,.65)'; ctx.stroke();
       ctx.fillStyle = '#f0d488'; ctx.fillText(a.n, bx + tw / 2, by + th / 2 + 0.5);
+      drawnLabels++;
     }
+    window.__rdLabelBoxes = boxes; window.__rdLabelsDrawn = drawnLabels;
   }
   window.__rdZoneStats = function () { return { zones: zones.length, numbers: numBoxes.length }; };
 
@@ -185,6 +189,7 @@
     if (!ready) return;
     var r = visibleRect();
     numBoxes = [];
+    window.__rdNumBoxes = numBoxes;
     drawZoneHulls(r);
     drawFeatures(overview.f, r, view.s > 1.5 ? 1.2 : 1);
     var keys = needChunks(r);
