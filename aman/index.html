@@ -6901,7 +6901,7 @@ function updInstall(url){
   try{
     if(window.AndroidAman && typeof AndroidAman.downloadApk==='function'){
       AndroidAman.downloadApk(url);
-      updBarState('بيتنزّل… هيطلب منك تثبيت','busy');
+      updBarState('اتفتح المتصفح — نزّل النسخة وثبّتها','busy');
       return;
     }
   }catch(e){}
