@@ -13941,7 +13941,14 @@ body.on-city-home #gateBackBtn{
             var out = rows.map(function (row) {
               if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
               var o = {}; for (var k in row) o[k] = row[k];
-              try { o.value = fresh || stripDeep(row.value, d); } catch (e) { o.value = stripDeep(row.value, d); }
+              try {
+                if (fresh && isGolden() && Array.isArray(row.value)) {
+                  var byId = {};
+                  row.value.forEach(function (x) { if (x && x.id) byId[x.id] = x; });
+                  fresh.forEach(function (f) { var g = byId[f.id]; if (g) { if (!f.location && g.location) f.location = g.location; if (!f.lat && g.lat) f.lat = g.lat; if (!f.lng && g.lng) f.lng = g.lng; } });
+                }
+                o.value = fresh || stripDeep(row.value, d);
+              } catch (e) { o.value = stripDeep(row.value, d); }
               return o;
             });
             return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
