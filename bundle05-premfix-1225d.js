@@ -363,6 +363,14 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   }
   window.__pmBack = pmBack;
   window.pmBackBtn = function () { if (pmStack.length > 0) { try { history.back(); } catch (e) { } } else window.premClose(); };
+  /* 895: «رجوع» من أي شاشة لفوق لازم يـpop من الـstack مش يـpush.
+     قبل كده: زرار «رجوع» جوه قايمة المجاورات كان بينفّذ pmLandGrade اللي بتعمل pmReg → الـstack يبقى
+     [group, grade, list, zone, grade]، فأول رجوع بعدها بينفّذ العنصر اللي قبله = premGoZone(0) → الخريطة على مجاورة ٣. */
+  window.__pmUpTo = function (marker, fn) {
+    try { while (pmStack.length && String(pmStack[pmStack.length - 1]).indexOf(marker) === -1) pmStack.pop(); } catch (e) { }
+    pmNavSilent = true;
+    try { fn(); } finally { pmNavSilent = false; }
+  };
   window.addEventListener('popstate', function (e) { pmBack(e); });
   function fmt(s) { s = Math.max(0, s); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return d + ' يوم ' + h + ' ساعة ' + mi + ' دقيقة ' + se + ' ثانية'; }
   window.premOpen = function () { window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; pmReset(); if (tok && me) { dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},400); return; } var _st = null; try { var _exp = Number(localStorage.getItem('prem_remember_until') || 0); if (_exp && _exp < Date.now()) { localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); } _st = localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok'); } catch (e) { } if (_st) { tok = _st; landing(); msg('...', true);
@@ -3122,7 +3130,11 @@ draw(); } catch (e) { } };
   var PM_LAND_GRADE_OF = { t1s: 'أكثر تميّزاً', t1u: 'أكثر تميّزاً', t2s: 'متميّزة', t2u: 'متميّزة', t3s: 'متوسّط', t3u: 'متوسّط' };
   window.pmLandBack = function (id) {
     var g = PM_LAND_GRADE_OF[id];
-    if (g) { window.pmLandGrade(g); return; }
+    if (g) {
+      if (window.__pmUpTo) { window.__pmUpTo('pmLandGrade(', function () { window.pmLandGrade(g); }); return; }
+      window.pmLandGrade(g); return;
+    }
+    if (window.__pmUpTo) { window.__pmUpTo('pmLandGrades(', function () { window.pmLandGrades(); }); return; }
     window.pmLandGrades();
   };
   window.pmLandGrades = function () {
