@@ -13886,3 +13886,68 @@ body.on-city-home #gateBackBtn{
   setTimeout(run,400); setTimeout(run,2000);
 })();
 </script>
+<script>
+/* 1227b: الإعلانات من listings_for + تنضيف الذاكرة (مش الشاشة بس) — غير الأدمن */
+(function () {
+  'use strict';
+  if (window.__rules1227b) return; window.__rules1227b = 1;
+  var SB = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var PK = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstallmentDate','installments','secretNumber'];
+  function isAdmin() { try { return !!(sessionStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_admin_device')); } catch (e) { return false; } }
+  function tok() { try { var c = JSON.parse(localStorage.getItem('sohag_cust') || 'null'); if (c && (c.token || c.tok)) return c.token || c.tok; } catch (e) {} try { return localStorage.getItem('sohag_cust_tok') || null; } catch (e) { return null; } }
+  function stripDeep(o) {
+    if (o === null || typeof o !== 'object') return o;
+    if (Array.isArray(o)) return o.map(stripDeep);
+    var r = {}; for (var k in o) { if (PK.indexOf(k) > -1) continue; r[k] = stripDeep(o[k]); } return r;
+  }
+  function fromServer() {
+    return fetch(SB + '/rest/v1/rpc/listings_for', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: tok() }) })
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json().then(function (a) {
+          if (!Array.isArray(a)) return null;
+          return a.map(function (l) {
+            return { id: l.id, title: l.title, category: l.category, subcategory: l.subcategory, plotClass: l.plot_class, area: l.area_sqm, plotNo: l.plot_no, areaNo: l.area_no, images: l.images || [], videoUrl: l.video_url, notes: l.notes, sold: l.sold, createdAt: l.created_at ? new Date(l.created_at).getTime() : null, ownerPhone: l.owner_phone, location: l.location, lat: l.lat, lng: l.lng, totalPrice: l.price, negotiable: l.negotiable };
+          });
+        });
+      }).catch(function () { return null; });
+  }
+  function cleanMemory() {
+    if (isAdmin()) return;
+    try { var p = window.__props; if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) { if (p[i] && typeof p[i] === 'object') { for (var j = 0; j < PK.length; j++) { try { delete p[i][PK[j]]; } catch (e) {} } } } } } catch (e) {}
+    try { var raw = localStorage.getItem('abuelhamd_properties'); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) localStorage.setItem('abuelhamd_properties', JSON.stringify(stripDeep(a))); } } catch (e) {}
+    try { var s = localStorage.getItem('abuelhamd_props_sent'); if (s) { var m = JSON.parse(s), out = {}; for (var k in m) { try { out[k] = JSON.stringify(stripDeep(JSON.parse(m[k]))); } catch (e2) { out[k] = m[k]; } } localStorage.setItem('abuelhamd_props_sent', JSON.stringify(out)); } } catch (e) {}
+  }
+  function install() {
+    if (isAdmin()) return;
+    var of = window.fetch;
+    if (!of || of.__rules1227b) return;
+    var w = function (input, init) {
+      var p = of.call(this, input, init);
+      var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+      if (url.indexOf('/rest/v1/public_kv') < 0 || url.indexOf('abuelhamd_properties') < 0) return p;
+      return p.then(function (r) {
+        if (!r || !r.ok) return r;
+        return r.clone().json().then(function (rows) {
+          if (!Array.isArray(rows)) return r;
+          return fromServer().then(function (fresh) {
+            var out = rows.map(function (row) {
+              if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
+              var o = {}; for (var k in row) o[k] = row[k];
+              try { o.value = fresh || stripDeep(row.value); } catch (e) { o.value = stripDeep(row.value); }
+              return o;
+            });
+            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
+          });
+        }).catch(function () { return r; });
+      });
+    };
+    w.__rules1227b = 1;
+    window.fetch = w;
+  }
+  install();
+  var n = 0, iv = setInterval(function () { install(); cleanMemory(); if (++n > 40) clearInterval(iv); }, 700);
+  setTimeout(cleanMemory, 1200); setTimeout(cleanMemory, 3000); setTimeout(cleanMemory, 6000);
+})();
+</script>
