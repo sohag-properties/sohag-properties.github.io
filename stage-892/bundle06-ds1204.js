@@ -457,22 +457,28 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
       '</div>' + html + '</div>';
   }
   window.sohagClose = function () { var m = root(); m.style.display = 'none'; document.body.style.overflow = ''; };
-  /* 892: السعر ما بيتحولش نص خام أبدًا — أرقام عربية-هندية بتتحوّل، ومضاعفات (مليون/ألف) بتتحسب،
-     وأي نص مش رقمي بيبقى «غير متاح» مش بيتطبع للزائر. */
+  /* 892: السعر ما بيتحولش نص خام أبدًا — أرقام عربية-هندية بتتحوّل، ومضاعفات (مليون/ألف) بتتحسب
+     وبتتجمع لو الاتنين موجودين، والكسر العشري (1.5 / 1,5) بيتقرأ صح، وأي نص مش رقمي بيبقى «غير متاح». */
   function money(v) {
     if (v == null || v === '') return '—';
     var t = String(v).trim();
     if (!t) return '—';
-    var lat = t.replace(/[\u0660-\u0669]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
-    var mult = 1;
-    if (/مليون/.test(lat)) mult = 1000000;
-    else if (/ألف|الف|الاف|آلاف/.test(lat)) mult = 1000;
-    var digits = lat.replace(/[^0-9.]/g, '');
-    if (!/\d/.test(digits)) return '';
-    var num = parseFloat(digits);
-    if (!isFinite(num) || num <= 0) return '';
-    num = num * mult;
-    return num.toLocaleString('en-US') + ' ج';
+    var lat = t.replace(/[\u0660-\u0669]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+               .replace(/[\u066c\u066b]/g, function (c) { return c === '\u066b' ? '.' : ','; });
+    function num(s) {
+      s = String(s).replace(/[^0-9.,]/g, '');
+      if (!/[0-9]/.test(s)) return NaN;
+      if (/^[0-9]{1,3}(,[0-9]{3})+$/.test(s)) return parseFloat(s.replace(/,/g, ''));
+      return parseFloat(s.replace(/,/g, '.'));
+    }
+    var total = 0, found = false, m;
+    var reM = /([0-9][0-9.,]*)\s*مليون/g;
+    while ((m = reM.exec(lat))) { var x = num(m[1]); if (isFinite(x)) { total += x * 1000000; found = true; } }
+    var reK = /([0-9][0-9.,]*)\s*(?:ألف|الف|الاف|آلاف)/g;
+    while ((m = reK.exec(lat))) { var y = num(m[1]); if (isFinite(y)) { total += y * 1000; found = true; } }
+    if (!found) { var z = num(lat); if (!isFinite(z)) return ''; total = z; }
+    if (!(total > 0)) return '';
+    return total.toLocaleString('en-US') + ' ج';
   }
   /* 892: بوابة السعر — نفس بوابة #propertiesGrid. الزائر بيشوف نص البوابة، المشترك/الذهبي بيشوف السعر. */
   function pvOn() { try { return !!(window.priceVisible && window.priceVisible()); } catch (e) { return false; } }
