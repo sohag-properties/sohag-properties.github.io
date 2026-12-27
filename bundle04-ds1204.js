@@ -683,7 +683,7 @@
         if (ip.area) dt.push('• المساحة: ' + ip.area + ' م²');
         if (ip.totalPrice) dt.push('• السعر الإجمالي: ' + fmt(ip.totalPrice) + ' ج.م');
         if (ip.paymentStatus) dt.push('• طريقة الدفع: ' + ip.paymentStatus);
-        if (ip.installments4Info) dt.push('• التقسيط: ' + String(ip.installments4Info).slice(0, 120));
+        if (ip.installments4Info) { var _i4 = ip.installments4Info, _s4 = ''; if (_i4 && typeof _i4 === 'object') { var _pd = Number(_i4.paid), _rm = Number(_i4.remaining); if (!isNaN(_pd) && !isNaN(_rm) && (_pd + _rm) > 0) { _s4 = 'مدفوع ' + _pd + ' من ' + (_pd + _rm) + ' أقساط سنوية — فاضل ' + _rm; } else { _s4 = Object.keys(_i4).map(function (k) { return k + ': ' + _i4[k]; }).join(' • '); } } else { _s4 = String(_i4); } if (_s4) dt.push('• التقسيط: ' + _s4.slice(0, 120)); }
         if (ip.location) dt.push('• الموقع: ' + ip.location);
         var rm = /(\d+)\s*(?:غرف|غرفة)/.exec(String(ip.title || '') + ' ' + String(ip.notes || ''));
         if (rm) dt.push('• عدد الغرف: ' + rm[1]);
