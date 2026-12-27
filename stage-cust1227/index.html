@@ -67,8 +67,11 @@
     } catch (e) {}
   }
   if (!isAdminSession()) {
-    purgeLocal();
-    for (var pi = 0; pi < 12; pi++) setTimeout(purgeLocal, 800 + pi * 700);
+    /* 1227f: تنضيف الكاش للزائر بس — المسجّل والذهبي بيفضلوا محتفظين باللي السيرفر سمح بيه */
+    if (!cust() && !gold()) {
+      purgeLocal();
+      for (var pi = 0; pi < 12; pi++) setTimeout(purgeLocal, 800 + pi * 700);
+    }
     var of = window.fetch;
     if (of && !of.__rules874) {
       window.fetch = function (input, init) {
