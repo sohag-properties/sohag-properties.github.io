@@ -13921,14 +13921,14 @@ body.on-city-home #gateBackBtn{
       }).catch(function () { return null; });
   }
   function cleanMemory() {
-    if (isAdmin()) return;
+    if (isAdmin() || isGolden()) return;
     var d = dropKeys();
     try { var p = window.__props; if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) { if (p[i] && typeof p[i] === 'object') { for (var j = 0; j < d.length; j++) { try { delete p[i][d[j]]; } catch (e) {} } } } } } catch (e) {}
     try { var raw = localStorage.getItem('abuelhamd_properties'); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) localStorage.setItem('abuelhamd_properties', JSON.stringify(stripDeep(a, d))); } } catch (e) {}
     try { var s = localStorage.getItem('abuelhamd_props_sent'); if (s) { var m = JSON.parse(s), out = {}; for (var k in m) { try { out[k] = JSON.stringify(stripDeep(JSON.parse(m[k]), d)); } catch (e2) { out[k] = m[k]; } } localStorage.setItem('abuelhamd_props_sent', JSON.stringify(out)); } } catch (e) {}
   }
   function install() {
-    if (isAdmin()) return;
+    if (isAdmin() || isGolden()) return;
     var of = window.fetch;
     if (!of || of.__rules1227b) return;
     var w = function (input, init) {
