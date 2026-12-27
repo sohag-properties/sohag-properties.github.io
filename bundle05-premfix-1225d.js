@@ -3295,6 +3295,9 @@ draw(); } catch (e) { } };
     return n;
   }
   window.pmGroupView = function (gk) {
+    /* 897: «أراضي» بتسلّم على طول لشاشة «الأراضي» (pmLandGrades) — لو سجّلنا الاتنين في الـstack
+       بيبقى فيه مستوى زيادة بيستهلك أول ضغطة «رجوع» والشاشة تفضل زي ما هي. بنسلّم قبل التسجيل. */
+    if (gk === 'g_land') { window.pmLandGrades(); return; }
     pmReg(function () { window.pmGroupView(gk); });
     window.__pmView = { f: 'pmGroupView', a: [gk] };
     window.premSnd('chime');
