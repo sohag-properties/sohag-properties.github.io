@@ -457,11 +457,37 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
       '</div>' + html + '</div>';
   }
   window.sohagClose = function () { var m = root(); m.style.display = 'none'; document.body.style.overflow = ''; };
+  /* 892: السعر ما بيتحولش نص خام أبدًا — أرقام عربية-هندية بتتحوّل، ومضاعفات (مليون/ألف) بتتحسب
+     وبتتجمع لو الاتنين موجودين، والكسر العشري (1.5 / 1,5) بيتقرأ صح، وأي نص مش رقمي بيبقى «غير متاح». */
   function money(v) {
     if (v == null || v === '') return '—';
-    var t = String(v).trim(), n = t.replace(/[^0-9]/g, '');
-    if (n && /^[0-9,.\s]+$/.test(t)) return Number(n).toLocaleString('en-US') + ' ج';
-    return esc(t);
+    var t = String(v).trim();
+    if (!t) return '—';
+    var lat = t.replace(/[\u0660-\u0669]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+               .replace(/[\u066c\u066b]/g, function (c) { return c === '\u066b' ? '.' : ','; });
+    function num(s) {
+      s = String(s).replace(/[^0-9.,]/g, '');
+      if (!/[0-9]/.test(s)) return NaN;
+      if (/^[0-9]{1,3}(,[0-9]{3})+$/.test(s)) return parseFloat(s.replace(/,/g, ''));
+      return parseFloat(s.replace(/,/g, '.'));
+    }
+    var total = 0, found = false, m;
+    var reM = /([0-9][0-9.,]*)\s*مليون/g;
+    while ((m = reM.exec(lat))) { var x = num(m[1]); if (isFinite(x)) { total += x * 1000000; found = true; } }
+    var reK = /([0-9][0-9.,]*)\s*(?:ألف|الف|الاف|آلاف)/g;
+    while ((m = reK.exec(lat))) { var y = num(m[1]); if (isFinite(y)) { total += y * 1000; found = true; } }
+    if (!found) { var z = num(lat); if (!isFinite(z)) return ''; total = z; }
+    if (!(total > 0)) return '';
+    return total.toLocaleString('en-US') + ' ج';
+  }
+  /* 892: بوابة السعر — نفس بوابة #propertiesGrid. الزائر بيشوف نص البوابة، المشترك/الذهبي بيشوف السعر. */
+  function pvOn() { try { return !!(window.priceVisible && window.priceVisible()); } catch (e) { return false; } }
+  function gateTxt() { try { if (window.__GATE) return String(window.__GATE); } catch (e) {} return 'السعر للعملاء المسجلين — سجّل برقم تليفونك'; }
+  function pvMoney(v) {
+    var m = money(v);
+    if (m === '' || m === '—') return m;
+    if (pvOn()) return m;
+    return '<span class="pv-gate" style="color:#e6c36a;font-weight:900;font-size:12px">' + esc(gateTxt()) + '</span>';
   }
 
 
@@ -489,7 +515,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
         + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
         + '<div style="font-weight:900;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sohagAdTitle(a)) + '</div>'
         + '<div style="color:#93a7c2;font-size:11px">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
-        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13.5px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
+        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13.5px;margin-top:2px">' + pvMoney(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
         + '</div>';
     }).join('') + '</div>';
   }
@@ -503,7 +529,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
         + '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + LINE + '">' + img + '</div>'
         + '<div style="font-weight:900;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sohagAdTitle(a)) + '</div>'
         + '<div style="color:#93a7c2;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.type) + ' · ' + esc(a.area_name) + '</div>'
-        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13px;margin-top:2px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
+        + '<div style="color:' + GOLD + ';font-weight:900;font-size:13px;margin-top:2px">' + pvMoney(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:10px;font-weight:800">— تقسيط</span>' : '') + '</div>'
         + '</div>';
     }).join('') + '</div>';
   }
@@ -620,7 +646,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
       '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="background:#1f3a5c;color:#9fd0ff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:900">' + esc(a.type) + '</span>' +
       '<span style="color:#93a7c2;font-size:11.5px">' + esc(a.area_name) + '</span></div>' +
       '<div style="font-weight:900;font-size:15px;margin-top:5px">' + esc(sohagAdTitle(a)) + '</div>' +
-      '<div style="color:' + GOLD + ';font-weight:900;font-size:14px;margin-top:3px">' + money(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:11px;font-weight:800">— تقسيط</span>' : '') + '</div>' +
+      '<div style="color:' + GOLD + ';font-weight:900;font-size:14px;margin-top:3px">' + pvMoney(a.asking_price) + (a.pay_mode === 'installment' ? ' <span style="color:#9fd0ff;font-size:11px;font-weight:800">— تقسيط</span>' : '') + '</div>' +
       (a.area_size ? '<div style="color:#93a7c2;font-size:12px;margin-top:2px">' + esc(a.area_size) + ' ' + esc(a.area_unit || 'متر مربع') + '</div>' : '') +
       '</div>';
   }
@@ -876,8 +902,8 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
     var rows = [
       ['النوع', a.type], ['المنطقة', a.area_name], ['القطعة/الوحدة', a.unit_no], ['المساحة', a.area_size ? a.area_size + ' ' + (a.area_unit || 'متر مربع') : ''],
       ['طريقة الدفع', a.pay_mode === 'installment' ? 'تقسيط' : 'كاش'],
-      ['المقدم', a.down_payment ? money(a.down_payment) : ''], ['عدد السنين', a.years], ['القسط ربع السنوي', a.quarterly_installment ? money(a.quarterly_installment) : ''],
-      ['السعر الإجمالي بالتقسيط', a.total_price ? money(a.total_price) : ''], ['السعر المطلوب', a.asking_price ? money(a.asking_price) : ''],
+      ['المقدم', a.down_payment ? pvMoney(a.down_payment) : ''], ['عدد السنين', a.years], ['القسط ربع السنوي', a.quarterly_installment ? pvMoney(a.quarterly_installment) : ''],
+      ['السعر الإجمالي بالتقسيط', a.total_price ? pvMoney(a.total_price) : ''], ['السعر المطلوب', a.asking_price ? pvMoney(a.asking_price) : ''],
       ['قابل للتفاوض', a.negotiable ? 'قابل للتفاوض' : 'غير قابل للتفاوض'],
       ['لوكيشن المكان', a.location], ['العنوان', a.address], ['التفاصيل', a.details]
     ].filter(function (r) { return r[1]; }).map(function (r) {
@@ -885,7 +911,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
     }).join('');
     show(
       '<div style="' + C + '"><div style="font-weight:900;font-size:17px">' + esc(sohagAdTitle(a)) + '</div>' +
-      '<div style="color:' + GOLD + ';font-weight:900;margin-top:4px">' + money(a.asking_price) + '</div></div>' +
+      '<div style="color:' + GOLD + ';font-weight:900;margin-top:4px">' + pvMoney(a.asking_price) + '</div></div>' +
       (imgs ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + imgs + '</div>' : '') +
       '<div style="' + C + '">' + rows + '</div>' +
       '<a href="tel:' + SOHAG_OFFICE_PHONE + '" style="' + B1 + ';text-decoration:none;text-align:center">اتصل بالمكتب: ' + SOHAG_OFFICE_PHONE + '</a>' +
