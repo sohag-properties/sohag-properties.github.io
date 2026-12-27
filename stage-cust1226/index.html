@@ -111,18 +111,14 @@
     <!-- ===== الرئيسية: الإعلان قبل/بعد التسجيل ===== -->
     <section class="view on" id="v-home">
       <div class="card">
-        <h3>الإعلان قبل التسجيل وبعده</h3>
-        <div class="mut">بدّل الحالة وشوف الفرق في نفس الكارت: الزائر يشوف السعر مقنّع، العميل العادي يشوف السعر، والذهبي يشوف السعر + لوكيشن القطعة.</div>
+        <h3>الإعلانات الحقيقية — من السيرفر</h3>
+        <div class="mut">البيانات جاية من <b>listings_for</b> على السيرفر. الزائر بياخد الرد من غير سعر ولا لوكيشن ولا تفاصيل، والمسجل بياخد السعر، والذهبي بياخد اللوكيشن. مفيش إخفاء في الصفحة.</div>
         <div class="switch" style="margin-top:10px">
           <button data-role="guest" class="on">زائر</button>
           <button data-role="cust">عميل عادي</button>
           <button data-role="gold">ذهبي</button>
         </div>
-        <div id="adCard"></div>
-      </div>
-      <div class="card">
-        <h3>إعلان تاني (وحدة سكنية)</h3>
-        <div id="adCard2"></div>
+        <div id="adsList" style="margin-top:12px"></div>
       </div>
     </section>
 
@@ -218,7 +214,7 @@
   var GOLD_DEMO_PHONE = '01112303616';   // مشترك ذهبي حقيقي — قراءة فقط
   var TOK = 'sohag_cust_tok', PROF = 'sohag_cust_prof', ATOK = 'c126_adm_tok';
 
-  var S = { prof: null, token: '', role: 'guest', adm: '', gold: null, favs: [] };
+  var S = { prof: null, token: '', role: 'guest', adm: '', gold: null, favs: [], listings: [] };
 
   function rpc(fn, body) {
     return fetch(SB + '/rest/v1/rpc/' + fn, {
@@ -285,30 +281,50 @@
   }
 
   /* ================= الإعلان: قبل/بعد ================= */
-  var ADS = [
-    { id: 'ad-32-45', t: 'أرض للبيع — مجاورة ٣٢', m: '٢٧٦ م² • أراضي مميزة • مجاورة ٣٢', price: 4200000, plot: '45', loc: 'مجاورة ٣٢ — قطعة ٤٥', map: 'https://maps.google.com/?q=26.556,31.694' },
-    { id: 'ad-101-517', t: 'شقة ١٥٠ م² — العائلي الأول', m: '١٥٠ م² • ٣ غرف • الدور الثالث', price: 2650000, plot: '517', loc: 'العائلي الأول — عمارة ٥١٧', map: 'https://maps.google.com/?q=26.551,31.701' }
-  ];
-  function isGoldenView() { return S.role === 'gold' || (S.role === 'cust' && S.prof && S.prof.golden && S.prof.golden.active); }
+  function isGoldenView() { return S.role === 'gold'; }
   function isCustView() { return S.role === 'cust' || S.role === 'gold'; }
-  function adHtml(a) {
-    var priceOk = isCustView();
-    var locOk = isGoldenView();
-    var on = S.favs.indexOf(a.id) > -1;
-    return '<div class="ad" id="' + esc(a.id) + '">'
-      + '<button type="button" class="fav' + (on ? ' on' : '') + '" data-fav="' + esc(a.id) + '" aria-label="حفظ في المفضلة" title="حفظ في المفضلة">' + (on ? '♥' : '♡') + '</button>'
-      + '<div class="ph">🏗️</div>'
-      + '<div class="bd">'
-      + '<div class="t">' + esc(a.t) + '</div>'
-      + '<div class="m">' + esc(a.m) + '</div>'
-      + '<div class="price ' + (priceOk ? 'open' : 'locked') + '">' + (priceOk ? ar(a.price) + ' ج.م' : 'السعر للعملاء المسجلين — سجّل برقم تليفونك') + '</div>'
-      + '<div class="loc ' + (locOk ? 'shown' : 'hidden') + '"><span>' + (locOk ? '📍 ' + esc(a.loc) : 'لوكيشن القطعة لمشتركي القسم الذهبي فقط') + '</span>' + (locOk ? '<a href="' + esc(a.map) + '" target="_blank" rel="noopener" style="font-size:11px">افتح الخريطة</a>' : '') + '</div>'
-      + '</div></div>';
+  function loadListings(role) {
+    role = role || S.role;
+    S.role = role;
+    var box = document.getElementById('adsList');
+    if (box) box.innerHTML = '<div class="mut">بنحمّل الإعلانات من السيرفر…</div>';
+    var tok = (role === 'guest') ? null : (S.token || null);
+    return rpc('listings_for', { p_token: tok }).then(function (d) {
+      S.listings = Array.isArray(d) ? d : [];
+      renderListings();
+    }).catch(function (e) {
+      if (box) box.innerHTML = '<div class="mut">مش قادر أحمّل الإعلانات: ' + esc((e.message || '').slice(0, 60)) + '</div>';
+    });
   }
-  function renderAds() {
-    document.getElementById('adCard').innerHTML = adHtml(ADS[0]);
-    document.getElementById('adCard2').innerHTML = adHtml(ADS[1]);
+  function adHtml(l) {
+    var priceOk = (l.price !== null && l.price !== undefined);
+    var locOk = !!l.location;
+    var on = S.favs.indexOf(l.id) > -1;
+    var img = (l.images && l.images.length) ? '<img src="' + esc(l.images[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🏗️';
+    var meta = [];
+    if (l.area_sqm) meta.push(ar(l.area_sqm) + ' م²');
+    if (l.category) meta.push(esc(l.category) + (l.subcategory ? ' · ' + esc(l.subcategory) : ''));
+    if (l.sold) meta.push('مبيع');
+    return '<div class="ad" id="' + esc(l.id) + '">'
+      + '<button type="button" class="fav' + (on ? ' on' : '') + '" data-fav="' + esc(l.id) + '" aria-label="حفظ في المفضلة">' + (on ? '♥' : '♡') + '</button>'
+      + '<div class="ph">' + img + '</div>'
+      + '<div class="bd"><div class="t">' + esc(l.title || '') + '</div>'
+      + '<div class="m">' + meta.join(' • ') + '</div>'
+      + '<div class="price ' + (priceOk ? 'open' : 'locked') + '">' + (priceOk ? ar(l.price) + ' ج.م' : 'السعر للعملاء المسجلين — سجّل برقم تليفونك') + '</div>'
+      + '<div class="loc ' + (locOk ? 'shown' : 'hidden') + '"><span>' + (locOk ? '📍 ' + esc(l.location) : 'لوكيشن القطعة لمشتركي القسم الذهبي فقط') + '</span>'
+      + (locOk && l.lat && l.lng ? '<a href="https://maps.google.com/?q=' + l.lat + ',' + l.lng + '" target="_blank" rel="noopener" style="font-size:11px">افتح الخريطة</a>' : '')
+      + '</div></div></div>';
   }
+  function renderListings() {
+    var box = document.getElementById('adsList');
+    if (!box) return;
+    var label = S.role === 'guest' ? 'زائر' : (S.role === 'gold' ? 'ذهبي' : 'عميل عادي');
+    var head = '<div class="mut" style="margin-bottom:8px">' + ar(S.listings.length) + ' إعلان من السيرفر · الحالة: ' + label + '</div>';
+    if (!S.listings.length) { box.innerHTML = head + '<div class="mut">مفيش إعلانات.</div>'; return; }
+    box.innerHTML = head + S.listings.map(adHtml).join('');
+  }
+  function renderAds() { renderListings(); }
+
   /* ================= المفضلة ================= */
   function loadFavs() {
     if (!S.token) { S.favs = []; renderAds(); renderMe(); return Promise.resolve([]); }
@@ -339,14 +355,14 @@
     }, 130);
   }
   function favRows() {
-    var m = {}; ADS.forEach(function (a) { m[a.id] = a; });
+    var m = {}; (S.listings || []).forEach(function (a) { m[a.id] = a; });
     if (!S.favs.length) return '<div class="mut">مفيش إعلانات محفوظة لسه — دوس ♡ على أي إعلان في الرئيسية.</div>';
     return S.favs.map(function (id) {
       var a = m[id];
       return '<div class="favrow">'
         + '<div style="flex:1;min-width:0;cursor:pointer" data-open="' + esc(id) + '">'
         + '<div class="t">' + esc(a ? a.t : id) + '</div>'
-        + '<div class="m">' + esc(a ? a.m : 'إعلان محفوظ') + '</div></div>'
+        + '<div class="m">' + esc(a ? (a.area_sqm ? ar(a.area_sqm) + ' م²' : 'إعلان') : 'إعلان محفوظ') + '</div></div>'
         + '<button type="button" class="xbtn" data-unfav="' + esc(id) + '" aria-label="شيل من المفضلة" title="شيل من المفضلة">✕</button>'
         + '</div>';
     }).join('');
@@ -363,11 +379,17 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (b) {
     b.onclick = function () {
-      S.role = b.getAttribute('data-role');
+      var role = b.getAttribute('data-role');
       Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (x) { x.classList.toggle('on', x === b); });
-      renderAds();
-      if (S.role === 'cust' && !S.prof) toast('الحالة «عميل عادي» للعرض بس — سجّل دخول عشان تبقى حقيقية');
-      if (S.role === 'gold' && !(S.prof && S.prof.golden && S.prof.golden.active)) toast('الحالة «ذهبي» للعرض بس — بتوضح شكل الشاشة لمشترك القسم الذهبي');
+      if (role !== 'guest' && !S.prof) {
+        toast('الحالة دي محتاجة تسجيل دخول — بنعرض رد السيرفر للزائر', true);
+        loadListings('guest');
+        return;
+      }
+      loadListings(role);
+      if (role === 'gold' && S.prof && !(S.prof.golden && S.prof.golden.active)) {
+        toast('الحساب ده مش ذهبي — السيرفر مش بيرجّع اللوكيشن');
+      }
     };
   });
 
@@ -403,7 +425,7 @@
       S.token = d.token; S.prof = d;
       try { localStorage.setItem(TOK, d.token); localStorage.setItem(PROF, JSON.stringify(d)); } catch (er) { }
       go.disabled = false; go.textContent = authMode === 'signup' ? 'إنشاء الحساب' : 'دخول';
-      paintHeader(); renderAds(); renderMe(); loadFavs();
+      paintHeader(); renderMe(); loadFavs(); loadListings(S.role);
       toast('أهلاً ' + (d.name || '') + ' — الحساب شغال ✓');
       go2('me');
     }).catch(function (er) {
@@ -415,7 +437,7 @@
   function logout() {
     var t = S.token; S.token = ''; S.prof = null; S.role = 'guest'; S.favs = [];
     try { localStorage.removeItem(TOK); localStorage.removeItem(PROF); } catch (e) { }
-    paintHeader(); renderAds(); renderMe();
+    paintHeader(); renderMe(); loadListings('guest');
     toast('خرجت من الحساب');
     if (t) rpc('cust_logout', { p_token: t }).catch(function () { });
   }
@@ -700,13 +722,13 @@
       S.token = localStorage.getItem(TOK) || '';
       S.prof = JSON.parse(localStorage.getItem(PROF) || 'null');
     } catch (e) { }
-    paintHeader(); renderAds(); renderMe(); fillSubs(); setAuthMode('signup');
+    paintHeader(); renderMe(); fillSubs(); setAuthMode('signup'); loadListings('guest');
     if (S.token) { loadFavs(); }
     if (S.token) {
       rpc('cust_me', { p_token: S.token }).then(function (d) {
         if (d && d.ok) { S.prof = d; localStorage.setItem(PROF, JSON.stringify(d)); }
         else { S.prof = null; S.token = ''; localStorage.removeItem(TOK); localStorage.removeItem(PROF); }
-        paintHeader(); renderAds(); renderMe();
+        paintHeader(); renderMe(); loadListings(S.role);
       }).catch(function () { });
     }
     var h = (location.hash || '').replace('#', '');
