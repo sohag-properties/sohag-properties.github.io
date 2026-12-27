@@ -5495,17 +5495,37 @@ try {
       else if (statusFilter === 'sold') list = list.filter(p => p.sold);
 
       if (q) {
-        list = list.filter(p => {
-          const hay = [
+        /* 1228: بحث ذكي — «مجاورة + رقم قطعة» و«رقم قطعة» لوحده (وضع الإدارة/المالك فقط) */
+        const __grp = t => (__dg(t == null ? '' : t).match(/\d+/g) || []);
+        const __plotNums = p => __grp([p.secretNumber,
+          p.apartmentUnitDetails && p.apartmentUnitDetails.buildingOrPlot,
+          p.smallInvestorDetails && p.smallInvestorDetails.buildingOrPlot].filter(Boolean).join(' '));
+        const __zoneNums = p => __grp([p.location, p.subcategory].filter(Boolean).join(' '));
+        const __hayOf = p => __dg([
             ...[pubItem(p)].map(q2 => [q2.title, q2.location, q2.notes]).flat(), p.subcategory,
             String(p.area || ''),
             isAdminMode ? (p.secretNumber || '') : '',
-            /* v402: رقم العمارة/الوحدة لوحدات الإسكان الاجتماعي (سري: للإدارة فقط) */
             isAdminMode ? [p.apartmentUnitDetails && p.apartmentUnitDetails.buildingOrPlot, p.apartmentUnitDetails && p.apartmentUnitDetails.unitNo, p.smallInvestorDetails && p.smallInvestorDetails.buildingNo, p.smallInvestorDetails && p.smallInvestorDetails.unitNo].filter(Boolean).join(' ') : '',
             isAdminMode ? (p.ownerPhone || '') : ''
-          ].join(' ').toLowerCase();
-          return __dg(hay).includes(q);
-        });
+          ].join(' ').toLowerCase());
+        const __eq = (arr, n) => arr.some(x => String(parseInt(x, 10)) === n);
+        let __done = false;
+        if (isAdminMode) {
+          const __q2 = __dg(q).replace(/(مجاوره|مجاورة|قطعه|قطعة|رقم|وحده|وحدة|عماره|عمارة|بلوك|قطاع|شقه|شقة)/g, ' ').trim();
+          const __bare = /^[\d\s\-]+$/.test(__q2);
+          const __nums = (__q2.match(/\d+/g) || []).filter(n => n.length <= 4);
+          if (__bare && __nums.length === 1) {
+            const n = String(parseInt(__nums[0], 10));
+            const hits = list.filter(p => __eq(__plotNums(p), n));
+            list = hits.length ? hits : list.filter(p => __eq(__zoneNums(p), n) || String(parseInt(p.area, 10) || '') === n);
+            __done = true;
+          } else if (__bare && __nums.length === 2) {
+            const z = String(parseInt(__nums[0], 10)), n = String(parseInt(__nums[1], 10));
+            const hits = list.filter(p => __eq(__plotNums(p), n) && __eq(__zoneNums(p), z));
+            if (hits.length) { list = hits; __done = true; }
+          }
+        }
+        if (!__done) list = list.filter(p => __hayOf(p).includes(q));
       }
 
       if (!(window.priceVisible && window.priceVisible()) && (sortBy === 'priceAsc' || sortBy === 'priceDesc')) sortBy = 'newest';
