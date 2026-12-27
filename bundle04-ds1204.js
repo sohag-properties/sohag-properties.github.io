@@ -472,53 +472,43 @@
     for (var _kk in known) if (_k[_kk] != null) known[_kk] = _k[_kk];
   } catch (_) {}
   function saveKnown() { lset('sohag_chat_known', JSON.stringify(known)); }
-  /* #23 (قرار المالك ٢٧ ديسمبر): ممنوع يتسجل طلب في client_requests قبل ما نعرف الاسم والرقم */
+  /* #23 (قرار المالك ٢٧ ديسمبر): ممنوع يتسجل طلب في client_requests قبل ما نعرف الاسم والرقم.
+     الطلبات المعلّقة قايمة (مش طلب واحد) وبتتحفظ في المتصفح عشان مايضيعش طلب لو الزائر سأل عن أكتر من عرض. */
   function hasReqContact() { return !!(known.name && known.phone); }
-  function createRequest(payload) {
-    if (!hasReqContact()) { state.pendingCreate = payload; return false; }
-    state.pendingCreate = null;
+  function pendingList() {
+    if (!Array.isArray(state.pendingCreate)) {
+      try { state.pendingCreate = JSON.parse(lget('sohag_chat_pending', '[]')) || []; } catch (_) { state.pendingCreate = []; }
+      if (!Array.isArray(state.pendingCreate)) state.pendingCreate = [];
+    }
+    return state.pendingCreate;
+  }
+  function savePending() { try { lset('sohag_chat_pending', JSON.stringify(pendingList())); } catch (_) {} }
+  function sameReq(a, b) {
+    var ai = (a && a.p_details && a.p_details.property_id) || '', bi = (b && b.p_details && b.p_details.property_id) || '';
+    if (ai && bi) return ai === bi;
+    return String((a && a.p_need) || '') === String((b && b.p_need) || '');
+  }
+  function sendCreate(payload) {
     payload.p_name = known.name || null; payload.p_phone = known.phone || null;
     rpc('request_create', payload).then(function (r) {
       var ok = r && !r.error && r.data;
       addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
       scroll();
     });
-    return true;
+  }
+  function createRequest(payload) {
+    if (!hasReqContact()) {
+      var L = pendingList();
+      for (var i = 0; i < L.length; i++) if (sameReq(L[i], payload)) return false;
+      L.push(payload); savePending(); return false;
+    }
+    sendCreate(payload); return true;
   }
   function flushPendingCreate() {
-    if (!state.pendingCreate || !hasReqContact()) return;
-    var pl = state.pendingCreate; state.pendingCreate = null;
-    pl.p_name = known.name || null; pl.p_phone = known.phone || null;
-    rpc('request_create', pl).then(function (r) {
-      var ok = r && !r.error && r.data;
-      addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
-      scroll();
-    });
-  }
-  function hasContext() {
-    return !!(known.name || known.phone || known.need || known.budget || known.area || known.interest || known.claimed || state.haveContact || state.reqSent);
-  }
-  /* يسأل بس عن اللي لسه ناقص، مش عن حاجة يعرفها */
-  function askName() { return 'اتشرف بالاسم  ممكن أعرف اسم حضرتك؟'; }
-  function askPhone() { return 'لو حابب أرد عليك على واتساب، ممكن تسجل رقم تليفونك.'; }
-  function askContact() {
-    if (!known.name) { state.awaitName = true; return askName(); }
-    if (!known.phone && !state.haveContact) return askPhone();
-    return '';
-  }
-  function askMissing() {
-    var parts = [];
-    if (!known.need) parts.push('إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، فيلا، محل)');
-    if (!known.budget) parts.push('ميزانيتك تقريباً كام');
-    if (parts.length) return 'قولي ' + parts.join(' و') + ' وأنا أدورلك.';
-    var c = askContact();
-    if (c) return c;
-    return 'أقدر أساعدك في حاجة تانية؟';
-  }
-  function detectName(raw) {
-    var m = String(raw).match(/(?:اسمي|اسمى|انا|أنا)\s+([^\d،,.]{2,30}?)(?=\s+(?:و|رقم)|\s*[،,.\d]|$)/);
-    if (m) { var n = m[1].trim(); if (n && !/^(مش|مهتم|عايز|عاوز|محتاج|بدور|ساكن|كنت|عندي|جاي|كلمت|بكلم)/.test(norm(n))) return n; }
-    return null;
+    if (!hasReqContact()) return;
+    var L = pendingList(); if (!L.length) return;
+    state.pendingCreate = []; savePending();
+    L.forEach(function (pl) { sendCreate(pl); });
   }
   var HOLD = 'لحظة واحدة يا فندم، حد من فريق الأستاذ محمد هيرد عليك هنا في الشات في أقرب وقت ';
   /* العميل بيقول إن بياناته مسجلة عندنا */
@@ -569,6 +559,7 @@
   function openChat() {
     el.panel.classList.add('open'); el.tease.style.display = 'none';
     state.unread = 0; updateDot();
+    flushPendingCreate();
     if (!state.msgs.length) { ensureSession(); botSay(GREET); }
     scroll(); setTimeout(function () { el.input.focus(); }, 50);
   }
