@@ -13026,7 +13026,10 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   /* ٤) تحويل خانات type="number" لـtext + inputmode، مع حفظ min/max كـdata-* */
   function convert(el) {
     if (!el || el.tagName !== 'INPUT') return;
-    if (el.hasAttribute('data-num888')) return;
+    var st = el.getAttribute('data-num888');
+    /* readonly اتشال في وقت التشغيل (خانات بتتحسب تلقائي) — نكمّل تحويلها */
+    if (st === 'ro') { if (el.readOnly) return; el.removeAttribute('data-num888'); }
+    else if (st) return;
     var t = (el.type || '').toLowerCase();
     if (t !== 'number') return;
     if (el.readOnly) { el.setAttribute('data-num888', 'ro'); return; }
@@ -13098,7 +13101,26 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', boot);
   [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(boot, ms); });
-  try { new MutationObserver(function () { convertAll(document); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  /* أي خانة تتولد بعد كده (مودال/فورم/صف جديد) أو يتغيّر type/readOnly بتاعها */
+  try {
+    if (!window.__num888obs) {
+      window.__num888obs = new MutationObserver(function (recs) {
+        try {
+          for (var i = 0; i < recs.length; i++) {
+            var r = recs[i];
+            if (r.type === 'attributes') { if (r.target && r.target.tagName === 'INPUT') convert(r.target); continue; }
+            for (var j = 0; j < r.addedNodes.length; j++) {
+              var n = r.addedNodes[j];
+              if (!n || n.nodeType !== 1) continue;
+              if (n.tagName === 'INPUT') convert(n);
+              else if (n.querySelectorAll) { var l = n.querySelectorAll('input'); for (var k = 0; k < l.length; k++) convert(l[k]); }
+            }
+          }
+        } catch (e) {}
+      });
+      window.__num888obs.observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type', 'readonly'] });
+    }
+  } catch (e) {}
 })();
 </script>
 </body></html>
