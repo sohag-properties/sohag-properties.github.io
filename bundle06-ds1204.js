@@ -487,7 +487,7 @@ addEventListener('pageshow',function(){try{var d=document.getElementById('flexib
     var m = money(v);
     if (m === '' || m === '—') return m;
     if (pvOn()) return m;
-    return '<span class="pv-gate" style="color:#e6c36a;font-weight:900;font-size:12px">' + esc(gateTxt()) + '</span>';
+    return esc(gateTxt());
   }
 
 
