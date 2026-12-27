@@ -12721,6 +12721,46 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
   var n = 0, iv = setInterval(function () { install(); if (++n > 20) clearInterval(iv); }, 800);
 })();
 </script>
+<script>
+/* 1227f: post-load masking of the in-memory list (the app boots from cache before any fetch hook exists).
+   null only - never delete a key. */
+(function () {
+  'use strict';
+  if (window.__rules1227f) return; window.__rules1227f = 1;
+  var PK = ['totalPrice', 'negotiable', 'secretNumber'], LK = ['location', 'lat', 'lng'];
+  function admin() { try { return !!(sessionStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_admin_device')); } catch (e) { return false; } }
+  function prem() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
+  function cust() { try { return !!JSON.parse(localStorage.getItem('sohag_cust') || 'null'); } catch (e) { return false; } }
+  function mask() {
+    if (admin()) return;
+    var pk = (cust() || prem()) ? [] : PK, lk = prem() ? [] : LK;
+    var a = window.__props;
+    if (Array.isArray(a)) {
+      for (var i = 0; i < a.length; i++) {
+        var o = a[i]; if (!o || typeof o !== 'object') continue;
+        for (var x = 0; x < pk.length; x++) { if (pk[x] in o) o[pk[x]] = null; }
+        for (var y = 0; y < lk.length; y++) { if (lk[y] in o) o[lk[y]] = null; }
+      }
+    }
+    try {
+      var raw = localStorage.getItem('abuelhamd_properties');
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          for (var j = 0; j < arr.length; j++) {
+            var q = arr[j]; if (!q || typeof q !== 'object') continue;
+            for (var m = 0; m < pk.length; m++) { if (pk[m] in q) q[pk[m]] = null; }
+            for (var n2 = 0; n2 < lk.length; n2++) { if (lk[n2] in q) q[lk[n2]] = null; }
+          }
+          localStorage.setItem('abuelhamd_properties', JSON.stringify(arr));
+        }
+      }
+    } catch (e) {}
+  }
+  var i = 0, iv = setInterval(function () { mask(); if (++i > 40) clearInterval(iv); }, 700);
+  mask(); setTimeout(mask, 300); setTimeout(mask, 1200); setTimeout(mask, 3000); setTimeout(mask, 6000); setTimeout(mask, 10000);
+})();
+</script>
 </body></html>
 
 <!-- إصلاح سباق البحث في القسم الذهبي (2660) — قبل كده لو بحثت بالرقم وانت لسه داخل مجاورة والبيانات بتتحمل،
