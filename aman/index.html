@@ -1479,7 +1479,10 @@ document.addEventListener('visibilitychange',function(){
 function imgBox(key,kind,id,note){
   const S=imgState(key); S.kind=kind;
   if(id!=null&&S.id!==id){ S.id=id; S.stored=[]; S.loaded=false; }
-  if(id==null){ S.id=null; S.stored=[]; S.loaded=true; }
+  /* ٢٧-١٢: ما نمسحش معرّف السجل طول ما فيه صور مستنية أو رفع شغال — الفورم بتترسم من غير pid
+     للمشروع الجديد فكانت بتمسح الـid في نص الرفع، فيروح التسجيل بـp_id فاضي: الملف يفضل يتيم
+     والرسالة تطلع «صلاحية» وهي مش صلاحية */
+  if(id==null&&!S.busy&&!(S.pending&&S.pending.length)){ S.id=null; S.stored=[]; S.loaded=true; }
   return '<div class="imgbox" id="ibx_'+key+'"><div class="imgpick">'
     +pickBlock(key,'multiple')
     +'<span class="muted">'+(note||'تقدر تختار أكتر من صورة')+'</span></div>'
@@ -1563,13 +1566,15 @@ function imgDiscard(key){
 }
 async function imgFlush(key){
   const S=imgState(key); if((!S.pending.length&&!(S.del&&S.del.length))||!S.id) return 0;
+  /* ٢٧-١٢: نثبّت النوع والمعرّف مرة واحدة — أي إعادة رسم في نص الرفع مايغيّرهمش */
+  const FKIND=S.kind, FPID=S.id;
   let n=0; S.busy=true; S.err=''; S.stat=''; imgRefresh(key);
   const total=S.pending.length;
   try{
     while(S.pending.length){
       S.stat='جارٍ رفع الصورة '+arNum(total-S.pending.length+1)+' من '+arNum(total)+'…'; imgRefresh(key);
       const blob=await projectPhotoJpeg(S.pending[0]);
-      const path=S.kind+'/'+S.id+'/'+uid()+'.jpg';
+      const path=FKIND+'/'+FPID+'/'+uid()+'.jpg';
       let ok=false, last='', uploaded=false;
       for(let attempt=0; attempt<3&&!ok; attempt++){
         if(!uploaded){
@@ -1585,7 +1590,9 @@ async function imgFlush(key){
               let bt='', m='';
               try{ bt=await r.text(); }catch(e){}
               try{ m=(JSON.parse(bt).message||JSON.parse(bt).error||''); }catch(e){}
-              last='التخزين رفض الصورة — كود '+r.status+(m?': '+m:'');
+              /* ٢٧-١٢: رفض التخزين للمشروع = صلاحية، مش مشكلة صورة */
+              last=(r.status===403)?'الصور بتتضاف من إدارة المشروع أو السيلز المسؤول عنه — كلّم مدير المبيعات يضيفك مسؤول على المشروع، أو خلّي الإدارة ترفع الصور'
+                :'التخزين رفض الصورة — جرّب صورة تانية أو أصغر';
               if(r.status===403||r.status===413||r.status===415) break;
             }
           }catch(e){
@@ -1594,19 +1601,23 @@ async function imgFlush(key){
         }
         if(uploaded){
           try{
-            const res=await api('aman_crm_media_add',{p_token:tok,p_kind:S.kind,p_id:S.id,p_path:path});
+            const res=await api('aman_crm_media_add',{p_token:tok,p_kind:FKIND,p_id:FPID,p_path:path});
             ok=true;
             if(res&&res.url){ S.stored.push({id:res.id,url:res.url,_just:true}); }
             else { S.stored.push({id:'tmp-'+Date.now(),url:URL.createObjectURL(blob),_just:true}); }
           }
-          catch(e){ last='الملف وصل التخزين بس تسجيله في الوحدة فشل — '+((e&&e.message)||'خطأ'); break; }
+          catch(e){
+            /* ٢٧-١٢: الملف وصل التخزين والتسجيل فشل — نمسحه فورًا (مايفضلش ملف يتيم) والرسالة بلغة المالك */
+            try{ await fetch(SB+'/storage/v1/object/aman-media',{method:'DELETE',headers:{apikey:KEY,'x-aman-token':tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[path]})}); }catch(_e){}
+            last=imgErrText(e); break;
+          }
         }
         if(!ok) await new Promise(function(x){ setTimeout(x,600*(attempt+1)); });
       }
       if(!ok) throw Error(last||'سبب غير معروف');
       S.pending.shift(); n++; imgRefresh(key);
     }
-  }catch(err){ S.err='فشل رفع الصورة — '+((err&&err.message)||'سبب غير معروف')+' · الصور اللي اخترتها لسه معاك'; }
+  }catch(err){ S.err='الصور ما اترفعتش · '+((err&&err.message)||'جرّب تاني')+' · الصور اللي اخترتها لسه معاك'; }
   for(const it of (S.del||[]).slice()){
     try{
       await api('aman_crm_media_del',{p_token:tok,p_id:it.id});
@@ -1622,9 +1633,21 @@ async function imgFlush(key){
   imgRefresh(key);
   return n;
 }
+/* ٢٧-١٢: رسالة واحدة مفهومة بدل نص الخطأ التقني */
+function imgErrText(e){
+  const m=String((e&&e.message)||'');
+  if(/رفع الصور للمشروع|مالكش صلاحية|42501/.test(m)) return 'الصور بتتضاف من إدارة المشروع أو السيلز المسؤول عنه — كلّم مدير المبيعات يضيفك مسؤول على المشروع، أو خلّي الإدارة ترفع الصور';
+  if(/الحد الأقصى/.test(m)) return 'المشروع وصل للحد الأقصى (١٢ صورة) — امسح صورة الأول';
+  if(/مسار الصورة|نوع الصور/.test(m)) return 'الصورة ما اترفعتش — جرّب تختارها تاني';
+  if(/الصورة ماوصلتش/.test(m)) return 'الصورة ماوصلتش للسيرفر — جرّب تاني والنت شغال';
+  return 'الصورة ما اترفعتش — جرّب تاني';
+}
 async function imgSaveThen(key,id){
   const S=imgState(key); if(!S||!id) return 0;
-  S.id=id; const n=await imgFlush(key);
+  S.id=id;
+  /* ٢٧-١٢: نكتب المعرّف في الفورم كمان عشان أي إعادة رسم بعد كده تلاقي pid */
+  try{ const pe=document.getElementById('pid'); if(pe&&!pe.value) pe.value=String(id); }catch(_e){}
+  const n=await imgFlush(key);
   if(n){ try{ await refresh(); render(); }catch(_e){} }
   return n;
 }
