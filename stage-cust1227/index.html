@@ -13898,7 +13898,8 @@ body.on-city-home #gateBackBtn{
   function isAdmin() { try { return !!(sessionStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_admin_device')); } catch (e) { return false; } }
   function isGolden() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
   function tok() { try { var c = JSON.parse(localStorage.getItem('sohag_cust') || 'null'); if (c && (c.token || c.tok)) return c.token || c.tok; } catch (e) {} try { return localStorage.getItem('sohag_cust_tok') || null; } catch (e) { return null; } }
-  function dropKeys() { var d = PK.slice(); if (!isGolden()) d = d.concat(LK); return d; }
+  function isReg() { try { return !!JSON.parse(localStorage.getItem('sohag_cust') || 'null'); } catch (e) { return false; } }
+  function dropKeys() { var d = []; if (!isReg()) d = d.concat(PK); if (!isGolden()) d = d.concat(LK); return d; }
   function stripDeep(o, d) {
     if (o === null || typeof o !== 'object') return o;
     if (Array.isArray(o)) return o.map(function (x) { return stripDeep(x, d); });
