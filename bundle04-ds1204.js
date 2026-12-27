@@ -477,6 +477,7 @@
   function createRequest(payload) {
     if (!hasReqContact()) { state.pendingCreate = payload; return false; }
     state.pendingCreate = null;
+    payload.p_name = known.name || null; payload.p_phone = known.phone || null;
     rpc('request_create', payload).then(function (r) {
       var ok = r && !r.error && r.data;
       addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
@@ -487,6 +488,7 @@
   function flushPendingCreate() {
     if (!state.pendingCreate || !hasReqContact()) return;
     var pl = state.pendingCreate; state.pendingCreate = null;
+    pl.p_name = known.name || null; pl.p_phone = known.phone || null;
     rpc('request_create', pl).then(function (r) {
       var ok = r && !r.error && r.data;
       addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
