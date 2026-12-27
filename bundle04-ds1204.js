@@ -472,6 +472,27 @@
     for (var _kk in known) if (_k[_kk] != null) known[_kk] = _k[_kk];
   } catch (_) {}
   function saveKnown() { lset('sohag_chat_known', JSON.stringify(known)); }
+  /* #23 (قرار المالك ٢٧ ديسمبر): ممنوع يتسجل طلب في client_requests قبل ما نعرف الاسم والرقم */
+  function hasReqContact() { return !!(known.name && known.phone); }
+  function createRequest(payload) {
+    if (!hasReqContact()) { state.pendingCreate = payload; return false; }
+    state.pendingCreate = null;
+    rpc('request_create', payload).then(function (r) {
+      var ok = r && !r.error && r.data;
+      addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
+      scroll();
+    });
+    return true;
+  }
+  function flushPendingCreate() {
+    if (!state.pendingCreate || !hasReqContact()) return;
+    var pl = state.pendingCreate; state.pendingCreate = null;
+    rpc('request_create', pl).then(function (r) {
+      var ok = r && !r.error && r.data;
+      addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
+      scroll();
+    });
+  }
   function hasContext() {
     return !!(known.name || known.phone || known.need || known.budget || known.area || known.interest || known.claimed || state.haveContact || state.reqSent);
   }
@@ -638,6 +659,7 @@
       if (nm) out.name = nm;
       known.phone = phone; if (out.name) known.name = out.name;
       saveKnown(); setUnclear(0);
+      flushPendingCreate();
       out.needsAgent = true;
       out.text = known.claimed
         ? 'تمام يا فندم، وصلني الرقم (' + phone + ') للمطابقة مع اللي مسجل عندنا' + (known.name ? ' باسم ' + known.name : '') + '  فريق الأستاذ محمد هيتواصل معاك في أقرب وقت.'
@@ -657,6 +679,7 @@
       }
       if (nmA) {
         known.name = nmA; saveKnown(); setUnclear(0);
+        flushPendingCreate();
         out.needsAgent = false;
         out.text = 'تشرفنا يا فندم ' + nmA + '  ' + (known.need ? 'أقدر أساعدك في حاجة تانية؟' : 'إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، محل)؟') + (known.phone ? '' : '\n' + askPhone());
         return out;
@@ -689,10 +712,13 @@
         if (rm) dt.push('• عدد الغرف: ' + rm[1]);
         out.cards = [cardData(ip)];
       }
+      var _needC = !hasReqContact();
       out.text = (ip ? 'ده تفاصيل العرض اللي حضرتك مهتم بيه:\n' + dt.join('\n') + '\n\n' : '')
-        + 'بسجل طلبك دلوقتي، وفريق الأستاذ محمد هيتواصل معاك لتأكيد التفاصيل وترتيب المعاينة. تحب نظبط معاينة في أقرب وقت؟'
-        + (state.haveContact || known.phone ? '' : (askContact() ? ' ' + askContact() : ''));
-      rpc('request_create', {
+        + (_needC
+          ? 'محتاج بس اسمك ورقمك عشان أسجّل الطلب، وفريق الأستاذ محمد هيتواصل معاك لتأكيد التفاصيل وترتيب المعاينة.'
+          : 'بسجل طلبك دلوقتي، وفريق الأستاذ محمد هيتواصل معاك لتأكيد التفاصيل وترتيب المعاينة. تحب نظبط معاينة في أقرب وقت؟')
+        + (_needC ? (askContact() ? '\n' + askContact() : '') : '');
+      createRequest({
         p_session: sessionId,
         p_need: ip ? ip.title : (known.interest || raw),
         p_category: (ip && ip.category) || known.need || null,
@@ -702,10 +728,6 @@
         p_name: known.name || null,
         p_phone: known.phone || null,
         p_details: { source: 'chat_interest', property_id: ip ? ip.id : null, interest: known.interest || null }
-      }).then(function (r) {
-        var ok = r && !r.error && r.data;
-        addMsg({ s: 'agent', b: ok ? ('تم تسجيل طلبك برقم ' + r.data + '  فريق الأستاذ محمد هيتواصل معاك على ' + (known.phone || 'رقمك') + '.') : 'معلش، حصلت مشكلة في تسجيل الطلب عندنا — هبلغ فريق الأستاذ محمد فوراً وهيتواصل معاك.' }, true);
-        scroll();
       });
       return out;
     }
@@ -834,12 +856,13 @@
     var near = q.pool.filter(function (p) { return !q.cat || p.category === q.cat[0]; }).slice(0, 2);
     out.cards = near.map(cardData);
     var desc = [q.cat ? q.cat[1] : '', q.loc || known.loc || '', q.area || known.area ? 'حوالي ' + (q.area || known.area) + ' م²' : '', q.budget || known.budget ? 'ميزانية ' + money(q.budget || known.budget) : ''].filter(Boolean).join(' - ');
+    var _hasC = hasReqContact();
     out.text = 'الطلب ده (' + (desc || raw.slice(0, 60)) + ') مش متوفر في عروضنا حالياً بالمواصفات دي بالظبط.' + (near.length ? ' دي أقرب عروض عندنا للمقارنة.' : '')
-      + '\nسجلت طلبك وهندور لك عليه من برّه ونرجعلك بالمتاح.'
-      + (state.haveContact ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : ' ' + (askContact() || 'ابعتلي طلبك وأنا أبلغك أول ما نلاقي.'));
+      + (_hasC ? '\nسجلت طلبك وهندور لك عليه من برّه ونرجعلك بالمتاح.' : '\nمحتاج اسمك ورقمك عشان أسجّل الطلب وأدور لك عليه من برّه.')
+      + (_hasC ? ' وهنبلغك على رقمك المسجل أول ما نلاقي.' : (askContact() ? ' ' + askContact() : ''));
     if (!state.reqSent) {
-      rpc('request_create', { p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
-      state.reqSent = true; lset('sohag_chat_reqsent', sessionId + '|' + Date.now());
+      var _made = createRequest({ p_session: sessionId, p_need: raw, p_category: q.cat ? q.cat[0] : known.need, p_location: q.loc || known.loc || null, p_budget_max: q.budget || known.budget || null, p_area_min: q.area || known.area || null, p_name: known.name || null, p_phone: known.phone || null, p_details: { source: 'app_chat', matched_in_listings: 0 } });
+      if (_made) { state.reqSent = true; lset('sohag_chat_reqsent', sessionId + '|' + Date.now()); }
     }
     return out;
   }
