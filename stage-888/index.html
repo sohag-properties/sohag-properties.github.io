@@ -13097,7 +13097,17 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   });
 
   /* ٧) تشغيل التحويل على الموجود وعلى أي خانة تتحقن بعدين */
-  function boot() { convertAll(document); }
+  /* خانات رقمية أصلها type="text"/password — بتتحوّل وتتطبّع زي الباقي */
+  var MARK_IDS = ['clientWsNum', 'clientWsArea', 'clientWsPrice', 'adminPinInput', 'newAdminPin', 'adminAptPlotNo', 'clientAptPlotNo'];
+  function markTextNums() {
+    for (var i = 0; i < MARK_IDS.length; i++) {
+      var el = document.getElementById(MARK_IDS[i]);
+      if (!el || el.getAttribute('data-num888')) continue;
+      el.setAttribute('data-num888', '1');
+      if (!el.getAttribute('inputmode')) el.setAttribute('inputmode', (el.id === 'clientWsArea') ? 'decimal' : 'numeric');
+    }
+  }
+  function boot() { convertAll(document); markTextNums(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', boot);
   [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(boot, ms); });
@@ -13123,6 +13133,106 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   } catch (e) {}
 })();
 </script>
+<script id="fix885exit-js">
+/* 885: «لا» في ديالوج الخروج = يفضل مكانه بالظبط — نفس الشاشة، نفس الـscroll، مفيش بوابة، ومفيش زيادة في الهيستوري.
+   قبل كده: هاندلر 872هـ كان بيرجّع البوابة ظاهرة بعد «لا» (اتكتب وقت ما الديالوج كان بيتفتح من البوابة نفسها)،
+   وهاندلر «لا» الأصلي كان بيزود pushState({nav:'armed'}) كل ضغطة → الهيستوري يكبر كل مرة.
+   الحل: بنمسك ضغطة «لا» في أول مرحلة (window/capture) ونعمل السلوك الصح بنفسنا. */
+(function () {
+  'use strict';
+  if (window.__fix885exit) return; window.__fix885exit = 1;
+
+  function gateOpen() {
+    var g = document.getElementById('stageGate');
+    if (!g) return false;
+    var c = getComputedStyle(g);
+    return c.display !== 'none' && c.visibility !== 'hidden';
+  }
+
+  /* آخر موضع scroll قبل الرجوع — الرجوع نفسه بيرجّع الصفحة لفوق */
+  var yBefore = Math.round(window.scrollY || 0), popLock = 0;
+  window.addEventListener('scroll', function () {
+    if (Date.now() - popLock < 600) return;
+    yBefore = Math.round(window.scrollY || 0);
+  }, { passive: true });
+  window.addEventListener('popstate', function () { popLock = Date.now(); }, true);
+
+  /* نسجّل حالة البوابة قبل ما الديالوج يفتح (لو اتفتح من البوابة نفسها) */
+  try {
+    var _show = window.showExitConfirmModal;
+    if (typeof _show === 'function' && !_show.__f885) {
+      var _w = function () { try { window.__exitGateWasOpen = gateOpen(); } catch (e) {} return _show.apply(this, arguments); };
+      _w.__f885 = 1;
+      window.showExitConfirmModal = _w;
+    }
+  } catch (e) {}
+
+  function hideDialogs() {
+    try {
+      var m = document.getElementById('exitConfirmModal');
+      if (m) { m.classList.add('hidden'); }
+      var s = document.getElementById('sohagExitModal');
+      if (s) { s.style.display = 'none'; }
+    } catch (e) {}
+  }
+
+  function exitScreen() {
+    if (document.getElementById('sohagExit872')) return;
+    var d = document.createElement('div');
+    d.id = 'sohagExit872';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;direction:rtl;text-align:center;font-family:Cairo,sans-serif';
+    d.innerHTML = '<img src="/icon-192.png?v=3" alt="" style="width:72px;height:72px;border-radius:18px">'
+      + '<div style="font:900 18px Cairo,sans-serif;color:#e8c658">تم الخروج من التطبيق</div>'
+      + '<div style="font:600 12.5px Cairo,sans-serif;color:#9fb0c7;line-height:1.9">تقدر ترجع في أي وقت — بياناتك ومكانك محفوظين.</div>'
+      + '<button type="button" id="sohagExitBack872" style="margin-top:6px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0;border-radius:14px;padding:13px 22px;font:900 14px Cairo,sans-serif;cursor:pointer">افتح التطبيق تاني</button>';
+    document.body.appendChild(d);
+    var b = document.getElementById('sohagExitBack872');
+    if (b) b.onclick = function () { try { d.remove(); } catch (e) {} };
+  }
+
+  window.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest('#exitConfirmNo') || t.closest('#sh2670No')) {
+      /* «لا» = يفضل مكانه: نقفل الديالوج ونرجّع الـscroll، من غير أي pushState ومن غير لمس البوابة */
+      try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+      try { e.stopImmediatePropagation(); } catch (_) {}
+      var keepY = Math.max(Math.round(window.scrollY || 0), yBefore);
+      var hadHome = /(^|\s)on-city-home(\s|$)/.test(document.body.className || '');
+      var wasOpen = !!window.__exitGateWasOpen;
+      var fix = function () {
+        try {
+          hideDialogs();
+          var g = document.getElementById('stageGate');
+          if (g && !wasOpen) { g.style.setProperty('display', 'none', 'important'); g.classList.remove('on'); }
+          if (hadHome) document.body.classList.add('on-city-home'); else document.body.classList.remove('on-city-home');
+          window.scrollTo(0, keepY);
+        } catch (_) {}
+      };
+      fix();
+      for (var i = 1; i <= 16; i++) setTimeout(fix, i * 100);
+      setTimeout(function () { window.__exitGateWasOpen = undefined; }, 2200);
+      return;
+    }
+
+    if (t.closest('#exitConfirmYes') || t.closest('#sh2670Yes')) {
+      var nativeExit = false;
+      try {
+        nativeExit = !!(window.Android && typeof window.Android.exitApp === 'function')
+          || !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App)
+          || !!(window.InstinctApp && typeof window.InstinctApp.exit === 'function');
+      } catch (_) {}
+      if (nativeExit) return;
+      /* متصفح: مفيش قفل تاب من السكربت — تظهر شاشة «تم الخروج» بدل ما يقف مكانه */
+      setTimeout(function () {
+        try { hideDialogs(); exitScreen(); } catch (_) {}
+      }, 800);
+    }
+  }, true);
+})();
+</script>
+
 </body></html>
 
 <!-- 2670 (٢٥ ديسمبر ٢٠٢٦) — خانة «رقم القطعة / العمارة» في خريطة القسم الذهبي تظهر بس للمناطق اللي ليها
