@@ -42,10 +42,8 @@
     for (var k in o) {
       /* 887: عدّاد الأقساط (مدفوع/متبقي) مش سعر — يفضل في الكاش والنت */
       if (k === 'installments4Info' && o[k] && typeof o[k] === 'object') {
-        var c = {};
-        if (o[k].paid != null) c.paid = o[k].paid;
-        if (o[k].remaining != null) c.remaining = o[k].remaining;
-        r[k] = c; continue;
+        /* 901: keep every field the UI reads (paid, remaining, remainingYears, totalYears, paidYears) */
+        r[k] = o[k]; continue;
       }
       if (PRICE_KEYS.indexOf(k) > -1) continue; r[k] = strip(o[k]);
     }
