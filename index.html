@@ -8,6 +8,41 @@
   var PRICE_KEYS = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstallmentDate','installments'];
   function gold() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
   function cust() { try { return !!JSON.parse(localStorage.getItem('sohag_cust') || 'null'); } catch (e) { return false; } }
+  /* 1227: مصدر الإعلانات بقى listings_for على السيرفر — السعر/اللوكيشن بيتقرروا هناك */
+  var SB1227 = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY1227 = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  function isAdminSession() {
+    try {
+      return !!(sessionStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_admin_device'));
+    } catch (e) { return false; }
+  }
+  function listingsToken() {
+    try { var c = JSON.parse(localStorage.getItem('sohag_cust') || 'null'); if (c && (c.token || c.tok)) return c.token || c.tok; } catch (e) {}
+    try { return localStorage.getItem('sohag_cust_tok') || null; } catch (e) { return null; }
+  }
+  function listingsFromServer() {
+    return fetch(SB1227 + '/rest/v1/rpc/listings_for', {
+      method: 'POST',
+      headers: { apikey: KEY1227, Authorization: 'Bearer ' + KEY1227, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_token: listingsToken() })
+    }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json().then(function (arr) {
+        if (!Array.isArray(arr)) return null;
+        return arr.map(function (l) {
+          return {
+            id: l.id, title: l.title, category: l.category, subcategory: l.subcategory,
+            plotClass: l.plot_class, area: l.area_sqm, plotNo: l.plot_no, areaNo: l.area_no,
+            images: l.images || [], videoUrl: l.video_url, notes: l.notes, sold: l.sold,
+            createdAt: l.created_at ? new Date(l.created_at).getTime() : null,
+            ownerPhone: l.owner_phone,
+            location: l.location, lat: l.lat, lng: l.lng,
+            totalPrice: l.price, negotiable: l.negotiable
+          };
+        });
+      });
+    }).catch(function () { return null; });
+  }
   function strip(o) {
     if (o === null || typeof o !== 'object') return o;
     if (Array.isArray(o)) return o.map(strip);
@@ -31,9 +66,12 @@
       if (raw) { var v = JSON.parse(raw); if (Array.isArray(v)) localStorage.setItem('abuelhamd_properties', JSON.stringify(v.map(strip))); }
     } catch (e) {}
   }
-  if (!cust() && !gold()) {
-    purgeLocal();
-    for (var pi = 0; pi < 12; pi++) setTimeout(purgeLocal, 800 + pi * 700);
+  if (!isAdminSession()) {
+    /* 1227f: تنضيف الكاش للزائر بس — المسجّل والذهبي بيفضلوا محتفظين باللي السيرفر سمح بيه */
+    if (!cust() && !gold()) {
+      purgeLocal();
+      for (var pi = 0; pi < 12; pi++) setTimeout(purgeLocal, 800 + pi * 700);
+    }
     var of = window.fetch;
     if (of && !of.__rules874) {
       window.fetch = function (input, init) {
@@ -44,11 +82,15 @@
           if (!r || !r.ok) return r;
           return r.clone().json().then(function (rows) {
             if (!Array.isArray(rows)) return r;
+            return listingsFromServer().then(function (fresh) {
             var out = rows.map(function (row) {
               if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
               var o = {}; for (var k in row) o[k] = row[k];
-              try { o.value = strip(row.value); } catch (e) {}
+              /* 1227: السعر/اللوكيشن من listings_for. لو النداء فشل: نسخة منزوعة الأسعار — مفيش سعر من public_kv في أي حالة */
+              try { o.value = fresh || strip(row.value); } catch (e) { o.value = strip(row.value); }
               return o;
+            });
+            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
             });
             return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
           }).catch(function () { return r; });
@@ -13845,5 +13887,83 @@ body.on-city-home #gateBackBtn{
   window.addEventListener('resize',tick);
   document.addEventListener('click',function(){ setTimeout(run,150); },true);
   setTimeout(run,400); setTimeout(run,2000);
+})();
+</script>
+<script>
+/* 1227b: listings_for + memory cleanup (price + location) for non-admin */
+(function () {
+  'use strict';
+  if (window.__rules1227b) return; window.__rules1227b = 1;
+  var SB = 'https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  var PK = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstallmentDate','installments','secretNumber'];
+  var LK = ['location','lat','lng','plotLocation','mapUrl','coords'];
+  function isAdmin() { try { return !!(sessionStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_admin_device')); } catch (e) { return false; } }
+  function isGolden() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
+  function tok() { try { var c = JSON.parse(localStorage.getItem('sohag_cust') || 'null'); if (c && (c.token || c.tok)) return c.token || c.tok; } catch (e) {} try { return localStorage.getItem('sohag_cust_tok') || null; } catch (e) { return null; } }
+  function isReg() { try { return !!JSON.parse(localStorage.getItem('sohag_cust') || 'null'); } catch (e) { return false; } }
+  function dropKeys() { var d = []; if (!isReg()) d = d.concat(PK); if (!isGolden()) d = d.concat(LK); return d; }
+  function stripDeep(o, d) {
+    if (o === null || typeof o !== 'object') return o;
+    if (Array.isArray(o)) return o.map(function (x) { return stripDeep(x, d); });
+    var r = {}; for (var k in o) { if (d.indexOf(k) > -1) continue; r[k] = stripDeep(o[k], d); } return r;
+  }
+  function fromServer() {
+    return fetch(SB + '/rest/v1/rpc/listings_for', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: tok() }) })
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json().then(function (a) {
+          if (!Array.isArray(a)) return null;
+          return a.map(function (l) {
+            return { id: l.id, title: l.title, category: l.category, subcategory: l.subcategory, plotClass: l.plot_class, area: l.area_sqm, plotNo: l.plot_no, areaNo: l.area_no, images: l.images || [], videoUrl: l.video_url, notes: l.notes, sold: l.sold, createdAt: l.created_at ? new Date(l.created_at).getTime() : null, ownerPhone: l.owner_phone, location: l.location, lat: l.lat, lng: l.lng, totalPrice: l.price, negotiable: l.negotiable };
+          });
+        });
+      }).catch(function () { return null; });
+  }
+  function cleanMemory() {
+    if (isAdmin() || isGolden()) return;
+    var d = dropKeys();
+    try { var p = window.__props; if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) { if (p[i] && typeof p[i] === 'object') { for (var j = 0; j < d.length; j++) { try { delete p[i][d[j]]; } catch (e) {} } } } } } catch (e) {}
+    try { var raw = localStorage.getItem('abuelhamd_properties'); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) localStorage.setItem('abuelhamd_properties', JSON.stringify(stripDeep(a, d))); } } catch (e) {}
+    try { var s = localStorage.getItem('abuelhamd_props_sent'); if (s) { var m = JSON.parse(s), out = {}; for (var k in m) { try { out[k] = JSON.stringify(stripDeep(JSON.parse(m[k]), d)); } catch (e2) { out[k] = m[k]; } } localStorage.setItem('abuelhamd_props_sent', JSON.stringify(out)); } } catch (e) {}
+  }
+  function install() {
+    if (isAdmin() || isGolden()) return;
+    var of = window.fetch;
+    if (!of || of.__rules1227b) return;
+    var w = function (input, init) {
+      var p = of.call(this, input, init);
+      var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+      if (url.indexOf('/rest/v1/public_kv') < 0 || url.indexOf('abuelhamd_properties') < 0) return p;
+      return p.then(function (r) {
+        if (!r || !r.ok) return r;
+        return r.clone().json().then(function (rows) {
+          if (!Array.isArray(rows)) return r;
+          return fromServer().then(function (fresh) {
+            var d = dropKeys();
+            var out = rows.map(function (row) {
+              if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
+              var o = {}; for (var k in row) o[k] = row[k];
+              try {
+                if (fresh && isGolden() && Array.isArray(row.value)) {
+                  var byId = {};
+                  row.value.forEach(function (x) { if (x && x.id) byId[x.id] = x; });
+                  fresh.forEach(function (f) { var g = byId[f.id]; if (g) { if (!f.location && g.location) f.location = g.location; if (!f.lat && g.lat) f.lat = g.lat; if (!f.lng && g.lng) f.lng = g.lng; } });
+                }
+                o.value = fresh || stripDeep(row.value, d);
+              } catch (e) { o.value = stripDeep(row.value, d); }
+              return o;
+            });
+            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
+          });
+        }).catch(function () { return r; });
+      });
+    };
+    w.__rules1227b = 1;
+    window.fetch = w;
+  }
+  install();
+  var n = 0, iv = setInterval(function () { install(); cleanMemory(); if (++n > 30) { clearInterval(iv); } }, 800);
+  setTimeout(cleanMemory, 1000); setTimeout(cleanMemory, 2500); setTimeout(cleanMemory, 5000); setTimeout(cleanMemory, 9000);
 })();
 </script>
