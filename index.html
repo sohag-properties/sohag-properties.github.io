@@ -13,7 +13,7 @@
     if (Array.isArray(o)) return o.map(strip);
     var r = {};
     for (var k in o) {
-      /* 887: عدّاد الأقساط (مدفوع/متبقي) مش سعر — لازم يفضل في الكاش والنت عشان الصندوق ما يبقاش فاضي بعد الريلود */
+      /* 887: عدّاد الأقساط (مدفوع/متبقي) مش سعر — يفضل في الكاش والنت */
       if (k === 'installments4Info' && o[k] && typeof o[k] === 'object') {
         var c = {};
         if (o[k].paid != null) c.paid = o[k].paid;
@@ -98,8 +98,8 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 /* 875: وأي زرار عائم فوق عنوان أو زرار = مخفي */
 #v3fabs.bar875-cover{opacity:0 !important;pointer-events:none !important;}
 /* 875: الزراير العائمة ٤٠px ملزوقة في الحرف (٨px) */
-#v3fabs{width:40px !important;right:8px !important;}
-#v3fabs>button,#v3fabs>a,#v3fabs>div{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;font-size:15px !important;}
+#v3fabs{width:34px !important;right:2px !important;}
+#v3fabs>button,#v3fabs>a,#v3fabs>div{width:34px !important;height:34px !important;min-width:34px !important;min-height:34px !important;font-size:13px !important;}
 #sc-fab,html[data-v3] #sc-fab{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;left:8px !important;bottom:76px !important;font-size:16px !important;}
 /* 875: آخر محتوى في أي صفحة مايقعدش تحت الزراير العائمة */
 body,html[data-v3] body{padding-bottom:190px !important;}
@@ -156,8 +156,8 @@ main,#latestGrid,#propertiesGrid,html[data-v3] main,html[data-v3] #latestGrid,ht
     }
     var v3 = document.getElementById('v3fabs');
     if (v3) {
-      v3.style.setProperty('width', '40px', 'important');
-      v3.style.setProperty('right', '8px', 'important');
+      v3.style.setProperty('width', '34px', 'important');
+      v3.style.setProperty('right', '2px', 'important');
     }
     try { document.body.style.setProperty('padding-bottom', '190px', 'important'); } catch (e) {}
   }
@@ -201,7 +201,7 @@ main,#latestGrid,#propertiesGrid,html[data-v3] main,html[data-v3] #latestGrid,ht
 #clientSubmitModal > div [class*="bg-slate-50"] input,#clientSubmitModal > div [class*="bg-white"] input{background:#ffffff !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;border-color:#cbd5e1 !important;}
 #propertyModal > div [class*="bg-amber-50"] input::placeholder,#propertyModal > div [class*="bg-slate-50"] input::placeholder,#propertyModal > div [class*="bg-white"] input::placeholder,#propertyModal > div [class*="bg-slate-50"] textarea::placeholder{color:#64748b !important;-webkit-text-fill-color:#64748b !important;}
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>/* cache-bust v1 (32n) */
-(function(){try{var K="sohag_cachebust_v1";if(localStorage.getItem(K)==="1")return;localStorage.setItem(K,"1");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs||!rs.length)return;rs.forEach(function(r){try{r.unregister();}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){if(k!=="sh-push-log"){try{caches.delete(k);}catch(e){}}});}).catch(function(){});}setTimeout(function(){try{location.reload();}catch(e){}},150);}).catch(function(){});}catch(e){}})();</script><script src="custgate-ds1203.js?v=44"></script><script>/* 775: بوابة السعر وقت الرسم — السعر ما يتولدش في الـHTML أصلاً للزائر */window.__GATE="\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0633\u062c\u0644 \u2014 \u0633\u062c\u0651\u0644 \u0628\u0631\u0642\u0645 \u062a\u0644\u064a\u0641\u0648\u0646\u0643";window.__PV=function(){try{return !!(window.priceVisible&&window.priceVisible());}catch(e){return false;}};window.__gateMoneyHTML=function(h){if(h==null)return h;if(window.__PV())return h;var s=String(h);s=s.split("01112303616").join("\u0001PH\u0001");var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");var reB=/(?<![\u0660-\u0669\d])[\u0660-\u0669\d][\u0660-\u0669\d\u066c,]{4,}(?![\u0660-\u0669\d])/g;s=s.replace(/>([^<]+)</g,function(m,t){return ">"+t.replace(reM,"\u2022\u2022\u2022").replace(reB,"\u2022\u2022\u2022")+"<";});return s.split("\u0001PH\u0001").join("01112303616");};window.__gateText=function(t){if(t==null)return t;if(window.__PV())return t;var s=String(t);var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");return s.replace(reM,"\u2022\u2022\u2022");};</script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="888";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+(function(){try{var K="sohag_cachebust_v1";if(localStorage.getItem(K)==="1")return;localStorage.setItem(K,"1");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs||!rs.length)return;rs.forEach(function(r){try{r.unregister();}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){if(k!=="sh-push-log"){try{caches.delete(k);}catch(e){}}});}).catch(function(){});}setTimeout(function(){try{location.reload();}catch(e){}},150);}).catch(function(){});}catch(e){}})();</script><script src="custgate-ds1203.js?v=44"></script><script>/* 775: بوابة السعر وقت الرسم — السعر ما يتولدش في الـHTML أصلاً للزائر */window.__GATE="\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0633\u062c\u0644 \u2014 \u0633\u062c\u0651\u0644 \u0628\u0631\u0642\u0645 \u062a\u0644\u064a\u0641\u0648\u0646\u0643";window.__PV=function(){try{return !!(window.priceVisible&&window.priceVisible());}catch(e){return false;}};window.__gateMoneyHTML=function(h){if(h==null)return h;if(window.__PV())return h;var s=String(h);s=s.split("01112303616").join("\u0001PH\u0001");var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");var reB=/(?<![\u0660-\u0669\d])[\u0660-\u0669\d][\u0660-\u0669\d\u066c,]{4,}(?![\u0660-\u0669\d])/g;s=s.replace(/>([^<]+)</g,function(m,t){return ">"+t.replace(reM,"\u2022\u2022\u2022").replace(reB,"\u2022\u2022\u2022")+"<";});return s.split("\u0001PH\u0001").join("01112303616");};window.__gateText=function(t){if(t==null)return t;if(window.__PV())return t;var s=String(t);var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");return s.replace(reM,"\u2022\u2022\u2022");};</script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="885";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -10878,7 +10878,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
   <script src="bundle10-ds1204.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
   <script src="lib/bundle11-ds1204.js?v=5"></script>
-  <script src="lib/v3ui1223.js?v=1"></script>
+  <script src="/lib/v3ui1223-885.js?v=1"></script>
 <style id="resilience1212">
 /* 1212: لو خط الأيقونات ما وصلش، الأيقونة تختفي بدل ما تبقى مربع فاضي — والنص يفضل مقروء */
 html.no-fa i[class*="fa-"],html.no-fa .fa-solid,html.no-fa .fa-brands,html.no-fa .fa-regular,html.no-fa .fa-light{display:none!important}
@@ -12387,7 +12387,7 @@ img.img-broken{visibility:hidden!important;background:#0e1c2e}
   });
 })();
 </script>
-<script src="updfix.js?v=888"></script>
+<script src="updfix.js?v=885"></script>
 <script>
 /* 872ي: «نعم» في ديالوج الخروج — لو المتصفح مش قادر يقفل، تظهر شاشة «تقدر تقفل التطبيق دلوقتي» */
 (function () {
@@ -12965,6 +12965,218 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   document.addEventListener('click', function () { setTimeout(sync, 150); }, true);
 })();
 </script>
+<style id="livefix1226">
+/* ================= 1226 — إصلاحات المالك ٢٦ ديسمبر (لايف) =================
+   ١) سرعة شريط آخر الأخبار (في lib/v3ui1223.js: 110px/ث بدل 65px/ث)
+   ٢) لون الشريط: كحلي أغمق + حد ذهبي رفيع فوق وتحت — يبان شريط مستقل مش امتداد للهيدر
+   ٣) صف أزرار الكارت (تواصل / فيسبوك / شارك واتساب): صف واحد منظم بهوية التطبيق
+   ٤) كروت الإعلانات: مسافة متساوية يمين وشمال + عمود الأزرار العايم ما يغطيش أي عنصر قابل للدوس
+   ٥) «فرصة»: عنابي + ذهبي + نفضة خفيفة
+   مفيش تغيير في أي id أو كلاس أو دالة موجودة — سكين و CSS بس. */
+
+/* ---------- (٢) شريط آخر الأخبار: درجة تانية من نفس الهوية ---------- */
+html[data-v3] .ticker-sticky{
+  background-color:transparent!important;
+  background-image:linear-gradient(90deg,#03070C 0%,#08111E 50%,#03070C 100%)!important;
+  border-top:1px solid rgba(230,195,106,.55)!important;
+  border-bottom:1px solid rgba(230,195,106,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 12px rgba(0,0,0,.35)!important}
+html[data-v3][data-theme="obsidian-gold"] .ticker-sticky{
+  background-image:linear-gradient(90deg,#020203 0%,#0B0B10 50%,#020203 100%)!important;
+  border-color:rgba(240,196,92,.55)!important}
+html[data-v3][data-theme="emerald-luxe"] .ticker-sticky{
+  background-image:linear-gradient(90deg,#02100C 0%,#07231B 50%,#02100C 100%)!important;
+  border-color:rgba(226,194,117,.55)!important}
+html[data-v3][data-theme="charcoal-bronze"] .ticker-sticky{
+  background-image:linear-gradient(90deg,#0B0D10 0%,#171A20 50%,#0B0D10 100%)!important;
+  border-color:rgba(217,155,102,.55)!important}
+html[data-v3][data-mode="light"] .ticker-sticky{
+  background-color:#FFFDF7!important;background-image:none!important;
+  border-color:rgba(184,134,45,.45)!important;box-shadow:0 2px 8px rgba(15,23,42,.10)!important}
+
+/* ---------- (٣) صف أزرار الكارت ---------- */
+.hb-sh{gap:8px!important;padding:0 12px 12px!important;align-items:stretch!important}
+html.icons-b .hb-sh>a,html.icons-b .hb-sh>button,html[data-v3] .hb-sh>a,html[data-v3] .hb-sh>button{
+  flex:1 1 0!important;min-width:0!important;width:auto!important;height:40px!important;
+  padding:0 6px!important;border-radius:12px!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  font-size:11px!important;font-weight:900!important;line-height:1!important;letter-spacing:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-shadow:none!important;
+  background:linear-gradient(180deg,#16273F 0%,#0D1929 100%)!important;
+  color:#F3E6C4!important;border:1px solid rgba(230,195,106,.45)!important;box-shadow:none!important}
+html.icons-b .hb-sh>a>i,html.icons-b .hb-sh>button>i,html[data-v3] .hb-sh>a>i,html[data-v3] .hb-sh>button>i{font-size:12px!important;color:#E6C36A!important;flex:0 0 auto!important;margin:0!important}
+html.icons-b .hb-sh>a:first-child,html[data-v3] .hb-sh>a:first-child{background:linear-gradient(180deg,#E9C871 0%,#C9A24A 100%)!important;color:#0B1626!important;border-color:#E9C871!important}
+html.icons-b .hb-sh>a:first-child>i,html[data-v3] .hb-sh>a:first-child>i{color:#0B1626!important}
+@media(max-width:400px){
+  .hb-sh{gap:7px!important;padding:0 10px 12px!important}
+  html.icons-b .hb-sh>a,html.icons-b .hb-sh>button,html[data-v3] .hb-sh>a,html[data-v3] .hb-sh>button{font-size:10px!important;gap:3px!important;padding:0 2px!important;height:38px!important;letter-spacing:-.1px!important}
+  .hb-sh>a>i,.hb-sh>button>i{font-size:11px!important}
+}
+
+/* ---------- (٤) الكروت في المنتصف + مساحة للعمود العايم ---------- */
+/* العمود العايم ٣٤px ملزوق في الحرف (٢px) = بياخد [عرض الشاشة−٣٦ .. عرض الشاشة−٢]،
+   فالكروت بتقف على ٣٨px من الناحيتين — متساوية بالظبط والعمود ما بيغطيش ولا كارت. */
+.hb-grid{padding-left:26px!important;padding-right:26px!important}
+#propertiesGrid{padding-left:26px!important;padding-right:26px!important}
+.newsGrid{padding-left:26px!important;padding-right:26px!important}
+#v3fabs{width:34px!important;right:2px!important}
+#v3fabs>button,#v3fabs>a,#v3fabs>div{
+  width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;font-size:13px!important}
+/* عنوان القسم يتزق مع حرف الكارت بالظبط */
+.hb>div:first-child{padding-right:38px!important}
+/* أي عنصر عايم فوق عنصر قابل للدوس يختفي (زي قاعدة ٨٧٥ بس للأزرار واللينكات كمان) */
+#v3fabs.fx1226-cover,#sc-fab.fx1226-cover{opacity:0!important;pointer-events:none!important}
+
+/* ---------- (٥) «فرصة»: عنابي غامق + ذهبي + نفضة خفيفة ---------- */
+html[data-v3] #v3hdr #v3Opp{
+  background:linear-gradient(135deg,#3A0A16 0%,#5B1226 48%,#7A1A2E 100%)!important;
+  border:1.5px solid rgba(240,205,120,.85)!important;
+  color:#FBE7C6!important;text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+  animation:fxOppPulse 3.6s ease-in-out infinite!important;will-change:box-shadow,transform}
+@keyframes fxOppPulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(240,205,120,.22),0 4px 12px rgba(58,10,22,.45),inset 0 1px 0 rgba(255,255,255,.10);transform:scale(1)}
+  50%{box-shadow:0 0 0 3px rgba(240,205,120,.40),0 8px 20px rgba(122,26,46,.55),inset 0 1px 0 rgba(255,255,255,.16);transform:scale(1.015)}}
+@media(prefers-reduced-motion:reduce){html[data-v3] #v3hdr #v3Opp{animation:none!important}}
+</style>
+<script>
+/* 1226 — حارس التغطية: عمود الأزرار العايم والزرار العايم بيتخفوا لو فوقهم أي عنصر قابل للدوس */
+(function () {
+  'use strict';
+  if (window.__fx1226) return; window.__fx1226 = 1;
+  var SEL = 'button,a[href],[role="button"],input,select,textarea,[onclick],.tab-btn,.hb-sh,.hb-card';
+  function ov(a, b) { return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0; }
+  function covers(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.bottom <= 0 || r.top >= window.innerHeight) return false;
+    var c = document.querySelectorAll(SEL);
+    for (var i = 0; i < c.length; i++) {
+      var e = c[i];
+      if (e === el || el.contains(e) || e.contains(el)) continue;
+      if (e.closest && e.closest('#v3fabs,#sc-fab,#nightDayFab')) continue;
+      if (e.id === 'v3fabs' || e.id === 'sc-fab' || e.id === 'nightDayFab') continue;
+      var b = e.getBoundingClientRect();
+      if (b.width < 8 || b.height < 8 || b.bottom <= 0 || b.top >= window.innerHeight) continue;
+      if (ov(r, b)) return true;
+    }
+    return false;
+  }
+  function sync() {
+    var f = document.getElementById('v3fabs');
+    if (f) f.classList.toggle('fx1226-cover', covers(f));
+    var s = document.getElementById('sc-fab');
+    if (s) s.classList.toggle('fx1226-cover', covers(s));
+  }
+  var raf = null;
+  function soon() { if (raf) return; raf = requestAnimationFrame(function () { raf = null; try { sync(); } catch (e) {} }); }
+  window.addEventListener('scroll', soon, { passive: true });
+  window.addEventListener('resize', soon);
+  document.addEventListener('click', function () { setTimeout(soon, 160); }, true);
+  var n = 0, iv = setInterval(function () { try { sync(); } catch (e) {} if (++n > 40) clearInterval(iv); }, 900);
+  setTimeout(sync, 600); setTimeout(sync, 2200); setTimeout(sync, 5000);
+})();
+</script>
+
+<script id="fix885exit-js">
+/* 885: «لا» في ديالوج الخروج = يفضل مكانه بالظبط — نفس الشاشة، نفس الـscroll، مفيش بوابة، ومفيش زيادة في الهيستوري.
+   قبل كده: هاندلر 872هـ كان بيرجّع البوابة ظاهرة بعد «لا» (اتكتب وقت ما الديالوج كان بيتفتح من البوابة نفسها)،
+   وهاندلر «لا» الأصلي كان بيزود pushState({nav:'armed'}) كل ضغطة → الهيستوري يكبر كل مرة.
+   الحل: بنمسك ضغطة «لا» في أول مرحلة (window/capture) ونعمل السلوك الصح بنفسنا. */
+(function () {
+  'use strict';
+  if (window.__fix885exit) return; window.__fix885exit = 1;
+
+  function gateOpen() {
+    var g = document.getElementById('stageGate');
+    if (!g) return false;
+    var c = getComputedStyle(g);
+    return c.display !== 'none' && c.visibility !== 'hidden';
+  }
+
+  /* آخر موضع scroll قبل الرجوع — الرجوع نفسه بيرجّع الصفحة لفوق */
+  var yBefore = Math.round(window.scrollY || 0), popLock = 0;
+  window.addEventListener('scroll', function () {
+    if (Date.now() - popLock < 600) return;
+    yBefore = Math.round(window.scrollY || 0);
+  }, { passive: true });
+  window.addEventListener('popstate', function () { popLock = Date.now(); }, true);
+
+  /* نسجّل حالة البوابة قبل ما الديالوج يفتح (لو اتفتح من البوابة نفسها) */
+  try {
+    var _show = window.showExitConfirmModal;
+    if (typeof _show === 'function' && !_show.__f885) {
+      var _w = function () { try { window.__exitGateWasOpen = gateOpen(); } catch (e) {} return _show.apply(this, arguments); };
+      _w.__f885 = 1;
+      window.showExitConfirmModal = _w;
+    }
+  } catch (e) {}
+
+  function hideDialogs() {
+    try {
+      var m = document.getElementById('exitConfirmModal');
+      if (m) { m.classList.add('hidden'); }
+      var s = document.getElementById('sohagExitModal');
+      if (s) { s.style.display = 'none'; }
+    } catch (e) {}
+  }
+
+  function exitScreen() {
+    if (document.getElementById('sohagExit872')) return;
+    var d = document.createElement('div');
+    d.id = 'sohagExit872';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;direction:rtl;text-align:center;font-family:Cairo,sans-serif';
+    d.innerHTML = '<img src="/icon-192.png?v=3" alt="" style="width:72px;height:72px;border-radius:18px">'
+      + '<div style="font:900 18px Cairo,sans-serif;color:#e8c658">تم الخروج من التطبيق</div>'
+      + '<div style="font:600 12.5px Cairo,sans-serif;color:#9fb0c7;line-height:1.9">تقدر ترجع في أي وقت — بياناتك ومكانك محفوظين.</div>'
+      + '<button type="button" id="sohagExitBack872" style="margin-top:6px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0;border-radius:14px;padding:13px 22px;font:900 14px Cairo,sans-serif;cursor:pointer">افتح التطبيق تاني</button>';
+    document.body.appendChild(d);
+    var b = document.getElementById('sohagExitBack872');
+    if (b) b.onclick = function () { try { d.remove(); } catch (e) {} };
+  }
+
+  window.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest('#exitConfirmNo') || t.closest('#sh2670No')) {
+      /* «لا» = يفضل مكانه: نقفل الديالوج ونرجّع الـscroll، من غير أي pushState ومن غير لمس البوابة */
+      try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+      try { e.stopImmediatePropagation(); } catch (_) {}
+      var keepY = Math.max(Math.round(window.scrollY || 0), yBefore);
+      var hadHome = /(^|\s)on-city-home(\s|$)/.test(document.body.className || '');
+      var wasOpen = !!window.__exitGateWasOpen;
+      var fix = function () {
+        try {
+          hideDialogs();
+          var g = document.getElementById('stageGate');
+          if (g && !wasOpen) { g.style.setProperty('display', 'none', 'important'); g.classList.remove('on'); }
+          if (hadHome) document.body.classList.add('on-city-home'); else document.body.classList.remove('on-city-home');
+          window.scrollTo(0, keepY);
+        } catch (_) {}
+      };
+      fix();
+      for (var i = 1; i <= 16; i++) setTimeout(fix, i * 100);
+      setTimeout(function () { window.__exitGateWasOpen = undefined; }, 2200);
+      return;
+    }
+
+    if (t.closest('#exitConfirmYes') || t.closest('#sh2670Yes')) {
+      var nativeExit = false;
+      try {
+        nativeExit = !!(window.Android && typeof window.Android.exitApp === 'function')
+          || !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App)
+          || !!(window.InstinctApp && typeof window.InstinctApp.exit === 'function');
+      } catch (_) {}
+      if (nativeExit) return;
+      /* متصفح: مفيش قفل تاب من السكربت — تظهر شاشة «تم الخروج» بدل ما يقف مكانه */
+      setTimeout(function () {
+        try { hideDialogs(); exitScreen(); } catch (_) {}
+      }, 800);
+    }
+  }, true);
+})();
+</script>
+
 <script id="fix888num-js">
 /* 888: تطبيع الأرقام العربية (٠-٩) والفارسية (۰-۹) في كل التطبيق + تحويل خانات type="number" لـtext
    السبب: المتصفح بيرجّع '' لأي رقم عربي في خانة type="number" — يعني الحاسبة وفورم العميل والإدارة
@@ -13133,106 +13345,6 @@ body.pk-form-open #v3fabs,body.pk-form-open #sc-fab{display:none !important;}
   } catch (e) {}
 })();
 </script>
-<script id="fix885exit-js">
-/* 885: «لا» في ديالوج الخروج = يفضل مكانه بالظبط — نفس الشاشة، نفس الـscroll، مفيش بوابة، ومفيش زيادة في الهيستوري.
-   قبل كده: هاندلر 872هـ كان بيرجّع البوابة ظاهرة بعد «لا» (اتكتب وقت ما الديالوج كان بيتفتح من البوابة نفسها)،
-   وهاندلر «لا» الأصلي كان بيزود pushState({nav:'armed'}) كل ضغطة → الهيستوري يكبر كل مرة.
-   الحل: بنمسك ضغطة «لا» في أول مرحلة (window/capture) ونعمل السلوك الصح بنفسنا. */
-(function () {
-  'use strict';
-  if (window.__fix885exit) return; window.__fix885exit = 1;
-
-  function gateOpen() {
-    var g = document.getElementById('stageGate');
-    if (!g) return false;
-    var c = getComputedStyle(g);
-    return c.display !== 'none' && c.visibility !== 'hidden';
-  }
-
-  /* آخر موضع scroll قبل الرجوع — الرجوع نفسه بيرجّع الصفحة لفوق */
-  var yBefore = Math.round(window.scrollY || 0), popLock = 0;
-  window.addEventListener('scroll', function () {
-    if (Date.now() - popLock < 600) return;
-    yBefore = Math.round(window.scrollY || 0);
-  }, { passive: true });
-  window.addEventListener('popstate', function () { popLock = Date.now(); }, true);
-
-  /* نسجّل حالة البوابة قبل ما الديالوج يفتح (لو اتفتح من البوابة نفسها) */
-  try {
-    var _show = window.showExitConfirmModal;
-    if (typeof _show === 'function' && !_show.__f885) {
-      var _w = function () { try { window.__exitGateWasOpen = gateOpen(); } catch (e) {} return _show.apply(this, arguments); };
-      _w.__f885 = 1;
-      window.showExitConfirmModal = _w;
-    }
-  } catch (e) {}
-
-  function hideDialogs() {
-    try {
-      var m = document.getElementById('exitConfirmModal');
-      if (m) { m.classList.add('hidden'); }
-      var s = document.getElementById('sohagExitModal');
-      if (s) { s.style.display = 'none'; }
-    } catch (e) {}
-  }
-
-  function exitScreen() {
-    if (document.getElementById('sohagExit872')) return;
-    var d = document.createElement('div');
-    d.id = 'sohagExit872';
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;direction:rtl;text-align:center;font-family:Cairo,sans-serif';
-    d.innerHTML = '<img src="/icon-192.png?v=3" alt="" style="width:72px;height:72px;border-radius:18px">'
-      + '<div style="font:900 18px Cairo,sans-serif;color:#e8c658">تم الخروج من التطبيق</div>'
-      + '<div style="font:600 12.5px Cairo,sans-serif;color:#9fb0c7;line-height:1.9">تقدر ترجع في أي وقت — بياناتك ومكانك محفوظين.</div>'
-      + '<button type="button" id="sohagExitBack872" style="margin-top:6px;background:linear-gradient(90deg,#c9a24a,#e6c36a);color:#0b1626;border:0;border-radius:14px;padding:13px 22px;font:900 14px Cairo,sans-serif;cursor:pointer">افتح التطبيق تاني</button>';
-    document.body.appendChild(d);
-    var b = document.getElementById('sohagExitBack872');
-    if (b) b.onclick = function () { try { d.remove(); } catch (e) {} };
-  }
-
-  window.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-
-    if (t.closest('#exitConfirmNo') || t.closest('#sh2670No')) {
-      /* «لا» = يفضل مكانه: نقفل الديالوج ونرجّع الـscroll، من غير أي pushState ومن غير لمس البوابة */
-      try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
-      try { e.stopImmediatePropagation(); } catch (_) {}
-      var keepY = Math.max(Math.round(window.scrollY || 0), yBefore);
-      var hadHome = /(^|\s)on-city-home(\s|$)/.test(document.body.className || '');
-      var wasOpen = !!window.__exitGateWasOpen;
-      var fix = function () {
-        try {
-          hideDialogs();
-          var g = document.getElementById('stageGate');
-          if (g && !wasOpen) { g.style.setProperty('display', 'none', 'important'); g.classList.remove('on'); }
-          if (hadHome) document.body.classList.add('on-city-home'); else document.body.classList.remove('on-city-home');
-          window.scrollTo(0, keepY);
-        } catch (_) {}
-      };
-      fix();
-      for (var i = 1; i <= 16; i++) setTimeout(fix, i * 100);
-      setTimeout(function () { window.__exitGateWasOpen = undefined; }, 2200);
-      return;
-    }
-
-    if (t.closest('#exitConfirmYes') || t.closest('#sh2670Yes')) {
-      var nativeExit = false;
-      try {
-        nativeExit = !!(window.Android && typeof window.Android.exitApp === 'function')
-          || !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App)
-          || !!(window.InstinctApp && typeof window.InstinctApp.exit === 'function');
-      } catch (_) {}
-      if (nativeExit) return;
-      /* متصفح: مفيش قفل تاب من السكربت — تظهر شاشة «تم الخروج» بدل ما يقف مكانه */
-      setTimeout(function () {
-        try { hideDialogs(); exitScreen(); } catch (_) {}
-      }, 800);
-    }
-  }, true);
-})();
-</script>
-
 </body></html>
 
 <!-- 2670 (٢٥ ديسمبر ٢٠٢٦) — خانة «رقم القطعة / العمارة» في خريطة القسم الذهبي تظهر بس للمناطق اللي ليها
