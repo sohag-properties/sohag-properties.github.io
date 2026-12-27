@@ -13887,19 +13887,22 @@ body.on-city-home #gateBackBtn{
 })();
 </script>
 <script>
-/* 1227b: الإعلانات من listings_for + تنضيف الذاكرة (مش الشاشة بس) — غير الأدمن */
+/* 1227b: listings_for + memory cleanup (price + location) for non-admin */
 (function () {
   'use strict';
   if (window.__rules1227b) return; window.__rules1227b = 1;
   var SB = 'https://ddjdejmzuucdbsprigbz.supabase.co';
   var KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var PK = ['totalPrice','price','pricePerMeter','downPayment','paid','remaining','instValue','singleInstallmentVal','lastInstallmentVal','paidAmount','remainingAmount','remainingYears','lastInstallmentDate','installments','secretNumber'];
+  var LK = ['location','lat','lng','plotLocation','mapUrl','coords'];
   function isAdmin() { try { return !!(sessionStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_cloud_auth') || localStorage.getItem('abuelhamd_admin_device')); } catch (e) { return false; } }
+  function isGolden() { try { return !!(sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok')); } catch (e) { return false; } }
   function tok() { try { var c = JSON.parse(localStorage.getItem('sohag_cust') || 'null'); if (c && (c.token || c.tok)) return c.token || c.tok; } catch (e) {} try { return localStorage.getItem('sohag_cust_tok') || null; } catch (e) { return null; } }
-  function stripDeep(o) {
+  function dropKeys() { var d = PK.slice(); if (!isGolden()) d = d.concat(LK); return d; }
+  function stripDeep(o, d) {
     if (o === null || typeof o !== 'object') return o;
-    if (Array.isArray(o)) return o.map(stripDeep);
-    var r = {}; for (var k in o) { if (PK.indexOf(k) > -1) continue; r[k] = stripDeep(o[k]); } return r;
+    if (Array.isArray(o)) return o.map(function (x) { return stripDeep(x, d); });
+    var r = {}; for (var k in o) { if (d.indexOf(k) > -1) continue; r[k] = stripDeep(o[k], d); } return r;
   }
   function fromServer() {
     return fetch(SB + '/rest/v1/rpc/listings_for', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: tok() }) })
@@ -13915,9 +13918,10 @@ body.on-city-home #gateBackBtn{
   }
   function cleanMemory() {
     if (isAdmin()) return;
-    try { var p = window.__props; if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) { if (p[i] && typeof p[i] === 'object') { for (var j = 0; j < PK.length; j++) { try { delete p[i][PK[j]]; } catch (e) {} } } } } } catch (e) {}
-    try { var raw = localStorage.getItem('abuelhamd_properties'); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) localStorage.setItem('abuelhamd_properties', JSON.stringify(stripDeep(a))); } } catch (e) {}
-    try { var s = localStorage.getItem('abuelhamd_props_sent'); if (s) { var m = JSON.parse(s), out = {}; for (var k in m) { try { out[k] = JSON.stringify(stripDeep(JSON.parse(m[k]))); } catch (e2) { out[k] = m[k]; } } localStorage.setItem('abuelhamd_props_sent', JSON.stringify(out)); } } catch (e) {}
+    var d = dropKeys();
+    try { var p = window.__props; if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) { if (p[i] && typeof p[i] === 'object') { for (var j = 0; j < d.length; j++) { try { delete p[i][d[j]]; } catch (e) {} } } } } } catch (e) {}
+    try { var raw = localStorage.getItem('abuelhamd_properties'); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) localStorage.setItem('abuelhamd_properties', JSON.stringify(stripDeep(a, d))); } } catch (e) {}
+    try { var s = localStorage.getItem('abuelhamd_props_sent'); if (s) { var m = JSON.parse(s), out = {}; for (var k in m) { try { out[k] = JSON.stringify(stripDeep(JSON.parse(m[k]), d)); } catch (e2) { out[k] = m[k]; } } localStorage.setItem('abuelhamd_props_sent', JSON.stringify(out)); } } catch (e) {}
   }
   function install() {
     if (isAdmin()) return;
@@ -13932,10 +13936,11 @@ body.on-city-home #gateBackBtn{
         return r.clone().json().then(function (rows) {
           if (!Array.isArray(rows)) return r;
           return fromServer().then(function (fresh) {
+            var d = dropKeys();
             var out = rows.map(function (row) {
               if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
               var o = {}; for (var k in row) o[k] = row[k];
-              try { o.value = fresh || stripDeep(row.value); } catch (e) { o.value = stripDeep(row.value); }
+              try { o.value = fresh || stripDeep(row.value, d); } catch (e) { o.value = stripDeep(row.value, d); }
               return o;
             });
             return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
@@ -13947,7 +13952,7 @@ body.on-city-home #gateBackBtn{
     window.fetch = w;
   }
   install();
-  var n = 0, iv = setInterval(function () { install(); cleanMemory(); if (++n > 40) clearInterval(iv); }, 700);
-  setTimeout(cleanMemory, 1200); setTimeout(cleanMemory, 3000); setTimeout(cleanMemory, 6000);
+  var n = 0, iv = setInterval(function () { install(); cleanMemory(); if (++n > 30) { clearInterval(iv); } }, 800);
+  setTimeout(cleanMemory, 1000); setTimeout(cleanMemory, 2500); setTimeout(cleanMemory, 5000); setTimeout(cleanMemory, 9000);
 })();
 </script>
