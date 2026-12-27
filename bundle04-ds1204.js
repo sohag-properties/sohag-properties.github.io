@@ -510,6 +510,31 @@
     state.pendingCreate = []; savePending();
     L.forEach(function (pl) { sendCreate(pl); });
   }
+  function hasContext() {
+    return !!(known.name || known.phone || known.need || known.budget || known.area || known.interest || known.claimed || state.haveContact || state.reqSent);
+  }
+  /* يسأل بس عن اللي لسه ناقص، مش عن حاجة يعرفها */
+  function askName() { return 'اتشرف بالاسم  ممكن أعرف اسم حضرتك؟'; }
+  function askPhone() { return 'لو حابب أرد عليك على واتساب، ممكن تسجل رقم تليفونك.'; }
+  function askContact() {
+    if (!known.name) { state.awaitName = true; return askName(); }
+    if (!known.phone && !state.haveContact) return askPhone();
+    return '';
+  }
+  function askMissing() {
+    var parts = [];
+    if (!known.need) parts.push('إنت محتاج إيه بالظبط (أرض، شقة، كمبوند، فيلا، محل)');
+    if (!known.budget) parts.push('ميزانيتك تقريباً كام');
+    if (parts.length) return 'قولي ' + parts.join(' و') + ' وأنا أدورلك.';
+    var c = askContact();
+    if (c) return c;
+    return 'أقدر أساعدك في حاجة تانية؟';
+  }
+  function detectName(raw) {
+    var m = String(raw).match(/(?:اسمي|اسمى|انا|أنا)\s+([^\d،,.]{2,30}?)(?=\s+(?:و|رقم)|\s*[،,.\d]|$)/);
+    if (m) { var n = m[1].trim(); if (n && !/^(مش|مهتم|عايز|عاوز|محتاج|بدور|ساكن|كنت|عندي|جاي|كلمت|بكلم)/.test(norm(n))) return n; }
+    return null;
+  }
   var HOLD = 'لحظة واحدة يا فندم، حد من فريق الأستاذ محمد هيرد عليك هنا في الشات في أقرب وقت ';
   /* العميل بيقول إن بياناته مسجلة عندنا */
   var REGD = /(مسجل|مسجله|مسجلين|متسجل|موجود عندك|موجودين عندك|بياناتي|اتعاملت معاكم|كلمتكم قبل|اتصلت بيكم|اشتريت منكم|حجزت معاكم|عندك رقمي|رقمي عندك)/;
