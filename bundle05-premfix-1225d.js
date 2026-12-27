@@ -344,10 +344,25 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
   window.premClose = function () { var m = root(); if (m.classList.contains('hidden')) return; window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; var sq = window.__pmCloseSeq; window.premSnd('gateclose'); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:10002;pointer-events:none;display:flex;transition:opacity .3s'; d.innerHTML = '<div style="flex:1;background:linear-gradient(105deg,#0d1a30,#16294a);border-left:2px solid #e6c36a;animation:pmDoorLIn .6s cubic-bezier(.7,0,.3,1) forwards"></div>' + '<div style="flex:1;background:linear-gradient(255deg,#0d1a30,#16294a);border-right:2px solid #e6c36a;animation:pmDoorRIn .6s cubic-bezier(.7,0,.3,1) forwards"></div>'; document.body.appendChild(d); setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 320); if (window.__pmCloseSeq === sq) { m.classList.add('hidden'); document.body.style.overflow = ''; } }, 620); };
   /* زر الرجوع في أندرويد: يرجع شاشة واحدة داخل بريميوم، وميخرجش من التطبيق غير من الجذر */
   var pmStack = [], pmNavSilent = false;
+  /* 896: كشف نية الرجوع من نص الزرار — قبل تنفيذ أي شاشة */
+  try {
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button,a') : null;
+      if (!b) return;
+      var m = root(); if (!m || m.classList.contains('hidden')) return;
+      var tx = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^(رجوع|إغلاق)/.test(tx)) { window.__pmUpIntent = 1; setTimeout(function () { window.__pmUpIntent = 0; }, 0); }
+    }, true);
+  } catch (e) { }
   /* v317: أسماء العرض الجديدة للمستثمر الصغير في كل الشاشات (قرار المالك ٩ ديسمبر ١٢:٠٢ص) — الداتا زي ما هي */
   var PM_NAME = { 'المستثمر الصغير القديم': 'المستثمر الصغير', 'المستثمر الصغير الجديد': 'شريط المستثمر الصغير' };
   window.PM_NAME = PM_NAME;
-  function pmReg(fn) { if (pmNavSilent) return; pmStack.push(fn); try { history.pushState({ pmK: pmStack.length }, ''); } catch (e) { } }
+  function pmReg(fn) {
+    if (pmNavSilent) return;
+    /* 896: لو الضغطة كانت «رجوع» (زرار لفوق) → بنشيل مستوى بدل ما نضيف مستوى. */
+    if (window.__pmUpIntent) { try { if (pmStack.length) pmStack.pop(); } catch (e0) { } return; }
+    pmStack.push(fn); try { history.pushState({ pmK: pmStack.length }, ''); } catch (e) { }
+  }
   function pmReset() { pmStack = []; try { history.pushState({ pmR: 1 }, ''); } catch (e) { } }
   function pmBack(ev) {
     var m = root(); if (!m || m.classList.contains('hidden')) return false;
@@ -362,7 +377,11 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     return true;
   }
   window.__pmBack = pmBack;
-  window.pmBackBtn = function () { if (pmStack.length > 0) { try { history.back(); } catch (e) { } } else window.premClose(); };
+  window.pmBackBtn = function () {
+    /* 896: ممنوع history.back() من كود التطبيق — كان بيطلّع المستخدم بره الموقع (about:blank). */
+    try { if (pmStack.length > 0) { pmBack(); return; } } catch (e) { }
+    try { window.premClose(); } catch (e) { }
+  };
   /* 895: «رجوع» من أي شاشة لفوق لازم يـpop من الـstack مش يـpush.
      قبل كده: زرار «رجوع» جوه قايمة المجاورات كان بينفّذ pmLandGrade اللي بتعمل pmReg → الـstack يبقى
      [group, grade, list, zone, grade]، فأول رجوع بعدها بينفّذ العنصر اللي قبله = premGoZone(0) → الخريطة على مجاورة ٣. */
@@ -371,7 +390,13 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     pmNavSilent = true;
     try { fn(); } finally { pmNavSilent = false; }
   };
-  window.addEventListener('popstate', function (e) { pmBack(e); });
+  window.addEventListener('popstate', function (e) {
+    var m = root();
+    var open = m && !m.classList.contains('hidden');
+    if (!open) return;                       /* القسم مقفول — المتصفح حر */
+    try { history.pushState({ pmK: pmStack.length || 1 }, ''); } catch (e0) { }  /* sentinel: نفضل في الصفحة */
+    pmBack(e);
+  });
   function fmt(s) { s = Math.max(0, s); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return d + ' يوم ' + h + ' ساعة ' + mi + ' دقيقة ' + se + ' ثانية'; }
   window.premOpen = function () { window.__pmCloseSeq = (window.__pmCloseSeq || 0) + 1; pmReset(); if (tok && me) { dash(); setTimeout(function(){try{window.premDeepLink();}catch(e){}},400); return; } var _st = null; try { var _exp = Number(localStorage.getItem('prem_remember_until') || 0); if (_exp && _exp < Date.now()) { localStorage.removeItem('prem_tok'); localStorage.removeItem('prem_remember_until'); } _st = localStorage.getItem('prem_tok') || sessionStorage.getItem('prem_tok'); } catch (e) { } if (_st) { tok = _st; landing(); msg('...', true);
     (function () { var _done = false;
