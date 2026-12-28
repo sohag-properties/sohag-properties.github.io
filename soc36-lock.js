@@ -107,12 +107,67 @@
       }
     } catch (e) { }
   }
+  /* ---- سباق التحميل (عيب عام، مش ٣٦ بس) ----
+     لو العميل كتب رقم وضغط بحث وبيانات المنطقة لسه بتتحمّل، البحث كان بيحلّ في
+     أول منطقة في القايمة (منطقة ١٣٨ عمارة). بنقفل خانة الرقم وزرار البحث طول
+     ما التحميل شغال، وبنمنع أي بحث قبل كده من الأساس. */
+  var LOAD_SINCE = 0;
+  function loadingNow() {
+    try {
+      if (document.getElementById('pmFullBn')) return true;
+      var mi = document.getElementById('mInfo');
+      if (mi && /بنجيب/.test(mi.textContent || '')) return true;
+      var md = document.getElementById('mDesc');
+      if (md && /بنجيب/.test(md.textContent || '')) return true;
+      if (window.__pmFizBusy) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+  function findBtn() {
+    try {
+      return document.querySelector('#mapWrap button[onclick="premMapFind()"]') ||
+        Array.prototype.filter.call(document.querySelectorAll('#mapWrap button'), function (b) {
+          return String(b.textContent || '').trim() === 'بحث';
+        })[0] || null;
+    } catch (e) { return null; }
+  }
+  function gate() {
+    var n = document.getElementById('mN'), b = findBtn();
+    if (!n && !b) { LOAD_SINCE = 0; return; }
+    var ld = loadingNow();
+    if (ld && !LOAD_SINCE) LOAD_SINCE = Date.now();
+    if (!ld) LOAD_SINCE = 0;
+    var stuck = LOAD_SINCE && (Date.now() - LOAD_SINCE > 20000);   /* مايقفلش للأبد */
+    var dis = ld && !stuck;
+    if (n && n.disabled !== dis) n.disabled = dis;
+    if (b && b.disabled !== dis) {
+      b.disabled = dis;
+      b.style.opacity = dis ? '0.45' : '';
+      b.style.pointerEvents = dis ? 'none' : '';
+    }
+    var hint = document.getElementById('s36wait');
+    if (dis) {
+      if (!hint && n && n.parentNode) {
+        hint = document.createElement('div');
+        hint.id = 's36wait';
+        hint.style.cssText = 'flex:1 1 100%;font-size:11.5px;color:#e6c36a;font-weight:800;margin-top:2px';
+        hint.textContent = 'بنجيب بيانات المنطقة… استنى ثانية والبحث هيتفعّل لوحده';
+        n.parentNode.appendChild(hint);
+      }
+    } else if (hint) { try { hint.remove(); } catch (e) { } }
+  }
   function install() {
     wrapFn('pmSocOpen', setSession);
     wrapFn('pmSocArea', setSession);
     var find = window.premMapFind;
     if (typeof find === 'function' && !find.__s36) {
       var wf = function () {
+        /* ممنوع أي بحث والبيانات لسه بتتحمّل — ولا منطقة افتراضية */
+        if (loadingNow()) {
+          var m0 = document.getElementById('mMsg');
+          if (m0) m0.textContent = 'استنى ثانية، بنجيب بيانات المنطقة…';
+          return;
+        }
         if (session) {
           lock();
           var n = document.getElementById('mN');
@@ -143,7 +198,7 @@
   install();
   var tries = 0;
   var iv = setInterval(function () {
-    tries++; install(); inject();
+    tries++; install(); inject(); gate();
     if (session) lock();
     if (tries > 40) clearInterval(iv);
   }, 500);
