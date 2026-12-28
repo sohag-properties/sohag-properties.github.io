@@ -1,12 +1,15 @@
-/* soc36-lock.js — قفل البحث على كارت مجاورة ٣٦ (٢٨ ديسمبر ٢٠٢٦، ستيدج فقط)
+/* soc36-lock.js — حارس بانل الخريطة لكروت العمارات (٢٨ ديسمبر ٢٠٢٦، ستيدج فقط)
    ---------------------------------------------------------------------------
-   قاعدة المالك (٣ ديسمبر، مكرّرة): البحث مقفول على الكارت اللي دخلت منه،
-   وممنوع يودّي على منطقة تانية. المشكلة: الخريطة بتتبني بعد ما الكارت يفتح،
-   فالقفل (mAFixed) كان بيتمسح ويرجع الدروب داون، فأي رقم كان بيتحل في أول
-   منطقة في القايمة (منطقة ١٣٨ عمارة).
-   الحل: بنمسك جلسة الكارت، وبنعيد القفل كل ما الخريطة تتبني، وبنضمن إن أرقام
-   عمارات ٣٦ (٩١ + ١٢) موجودة في حمولة نقاط المباني اللي البحث بيقرا منها.
-   مفيش أي تعديل على داتا ولا على أي كارت تاني. */
+   ١) القفل: البحث مقفول على الكارت اللي دخلت منه (قاعدة المالك)، وأرقام عمارات
+      مجاورة ٣٦ (٩١ إسكان + ١٢ بندق) متوفرة للبحث من الكادفيكس المصحّح.
+   ٢) الستارة: أول ما كارت يتفتح، بانل الخريطة بيتخبّي فورًا وبيتعرض مكانه
+      «بنجيب بيانات المنطقة…»، وميتعرضش تاني إلا لما اللي وصل يخص المنطقة
+      المفتوحة. كده مفيش بيانات منطقة قديمة (زي «منطقة ١٣٨ عمارة») تبان.
+   ٣) الإشارة: window.__soc36Ready / window.__socReady = true لما البيانات
+      المطابقة تبقى معروضة، وfalse قبل كده.
+   ٤) مفيش أي نداء لمنطقة افتراضية: البحث بيتنفذ على المنطقة المفتوحة بس،
+      ولو الزرار أو البيانات لسه مش جاهزين بيقول «استنى ثانية».
+   --------------------------------------------------------------------------- */
 (function () {
   'use strict';
   var Z = {
@@ -16,6 +19,7 @@
     'مجاورة 36': ['إسكان اجتماعي مجاورة 36', 'عماير مجاورة 36']
   };
   function is36(n) { return !!Z[String(n == null ? '' : n).trim()]; }
+  function norm(s) { return String(s == null ? '' : s).replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\s+/g, ' ').trim(); }
   function ptsFor(name) {
     var C = window.CADFIX || {}, keys = Z[name] || [name];
     for (var i = 0; i < keys.length; i++) {
@@ -35,180 +39,183 @@
       var P = window.pmBldgPts = window.pmBldgPts || {};
       Object.keys(Z).forEach(function (n) {
         var cur = P[n];
-        if (cur && cur.length >= 12) return;   /* الداتا عندها نقاط بالفعل: مانلمسهاش */
+        if (cur && cur.length >= 12) return;
         var p = ptsFor(n); if (p && p.length) P[n] = p;
       });
     } catch (e) { }
   }
-  var session = null, mine = null;
-  function prevText(sel) {
-    try { return String((sel.options[sel.selectedIndex] || {}).text || '').replace(/^؟ /, '').trim(); } catch (e) { return ''; }
+
+  var openZone = null, ready = false;
+
+  function setReady(v) {
+    ready = !!v;
+    window.__socReady = ready;
+    window.__soc36Ready = !!(ready && openZone && is36(openZone));
   }
-  /* أي عنصر على الشاشة بيعرض اسم منطقة تانية (زرار القايمة اللي كان بيفضل مكتوب عليه «منطقة ١٣٨ عمارة») */
+
+  /* ---- الستارة: تخبّي بانل الخريطة وتعرض «بنجيب بيانات المنطقة…» ---- */
+  function panelEls() {
+    var out = [];
+    ['mInfo', 'mDesc', 'mCard'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) out.push(el);
+    });
+    return out;
+  }
+  function curtain(on) {
+    var w = document.getElementById('mapWrap');
+    var c = document.getElementById('s36curtain');
+    if (on) {
+      if (!c && w) {
+        c = document.createElement('div');
+        c.id = 's36curtain';
+        c.style.cssText = 'margin:8px 0;background:#13233b;border:1px solid #c9a24a55;color:#e6c36a;border-radius:12px;padding:10px 12px;font:800 13px Cairo,sans-serif;text-align:center';
+        c.textContent = 'بنجيب بيانات المنطقة…';
+        (w.firstChild ? w.insertBefore(c, w.firstChild) : w.appendChild(c));
+      }
+      panelEls().forEach(function (el) { el.style.visibility = 'hidden'; el.setAttribute('data-s36hid', '1'); });
+    } else {
+      if (c) { try { c.remove(); } catch (e) { } }
+      panelEls().forEach(function (el) {
+        if (el.getAttribute('data-s36hid')) { el.style.visibility = ''; el.removeAttribute('data-s36hid'); }
+      });
+    }
+  }
+  function prevZoneName() {
+    try {
+      var sel = document.getElementById('mA');
+      return sel ? String((sel.options[sel.selectedIndex] || {}).text || '').replace(/^؟ /, '').trim() : '';
+    } catch (e) { return ''; }
+  }
+  /* هل اللي معروض في البانل يخص المنطقة المفتوحة؟ */
+  function panelMatches() {
+    var els = panelEls(), txt = '';
+    els.forEach(function (el) { txt += ' ' + (el.textContent || ''); });
+    txt = norm(txt);
+    if (!txt) return false;
+    var pv = norm(prevZoneName());
+    if (pv && pv !== norm(openZone) && txt.indexOf(pv) > -1) return false;  /* بيانات منطقة تانية */
+    if (openZone && txt.indexOf(norm(openZone)) > -1) return true;
+    /* مفيش اسم منطقة غريبة ومفيش تحميل شغال → البانل جاهز (نص إرشادي أو كارت) */
+    if (!document.getElementById('pmFullBn') && !/بنجيب/.test(txt)) return true;
+    return false;
+  }
+  function evaluate() {
+    if (!openZone) { setReady(true); curtain(false); return; }
+    var ok = panelMatches();
+    setReady(ok);
+    curtain(!ok);
+  }
+
+  /* ---- القفل ---- */
+  function lock() {
+    if (!openZone) return;
+    var fx = document.getElementById('mAFixed'), sel = document.getElementById('mA');
+    if (!fx) return;
+    if (String(fx.textContent || '').trim() !== openZone) fx.textContent = openZone;
+    if (fx.style.display === 'none') fx.style.display = '';
+    if (sel && sel.style.display !== 'none') sel.style.display = 'none';
+    hidePrev(fx, sel);
+  }
   function hidePrev(fx, sel) {
-    var prev = prevText(sel);
-    if (!prev || prev === session) return;
+    var pv = prevZoneName();
+    if (!pv || pv === openZone) return;
     var scope = document.getElementById('mapWrap') || document.body;
     var els = scope.querySelectorAll('button,a,span,div,label,b,strong'), i;
     for (i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el === fx || el.contains(fx) || fx.contains(el)) continue;
-      if (String(el.textContent || '').replace(/\s+/g, ' ').trim() !== prev) continue;
+      if (el === fx || el.id === 's36curtain' || el.contains(fx) || fx.contains(el)) continue;
+      if (String(el.textContent || '').replace(/\s+/g, ' ').trim() !== pv) continue;
       if (el.querySelector('input,select,button,a')) continue;
       el.style.display = 'none';
       el.setAttribute('data-s36-hid', '1');
     }
   }
-  function lock() {
-    if (!session) return;
-    var fx = document.getElementById('mAFixed'), sel = document.getElementById('mA');
-    if (!fx) return;
-    if (String(fx.textContent || '').trim() !== session) { fx.textContent = session; mine = session; }
-    if (fx.style.display === 'none') fx.style.display = '';
-    if (sel && sel.style.display !== 'none') sel.style.display = 'none';
-    hidePrev(fx, sel);
-    /* وميض كارت منطقة تانية (كارت ١٣٨ اللي كان بيظهر لحظة أول بحث) */
-    try {
-      var mi = document.getElementById('mInfo'), pv = prevText(sel);
-      if (mi && pv && pv !== session && (mi.textContent || '').indexOf(pv) > -1) mi.textContent = '';
-    } catch (e) { }
-  }
+
   function watch() {
     try {
       var wrap = document.getElementById('mapWrap');
       if (!wrap || wrap.__s36obs) return;
       wrap.__s36obs = 1;
-      new MutationObserver(function () { lock(); }).observe(wrap, { childList: true, subtree: true });
+      new MutationObserver(function () { lock(); evaluate(); }).observe(wrap, { childList: true, subtree: true, characterData: true });
     } catch (e) { }
   }
-  function wrapFn(name, after) {
-    var f = window[name];
-    if (typeof f !== 'function' || f.__s36) return false;
-    var w = function (nm) {
-      var r = f.apply(this, arguments);
-      try { after(nm); } catch (e) { }
-      return r;
-    };
-    w.__s36 = 1; window[name] = w; return true;
+
+  function openCard(nm) {
+    if (nm == null || !String(nm).trim()) return;
+    openZone = String(nm).trim();
+    setReady(false);
+    curtain(true);
+    lock();
+    watch();
+    inject();
   }
-  function setSession(nm) {
-    if (is36(nm)) { session = String(nm).trim(); inject(); watch(); lock(); setTimeout(lock, 150); setTimeout(lock, 600); setTimeout(lock, 1400); }
-    else if (nm != null && String(nm).trim()) { session = null; }
+  function wrapFn(name) {
+    var f = window[name];
+    if (typeof f !== 'function' || f.__s36) return;
+    var w = function (nm) { try { openCard(nm); } catch (e) { } return f.apply(this, arguments); };
+    w.__s36 = 1; window[name] = w;
+  }
+
+  function install() {
+    wrapFn('pmSocOpen');
+    wrapFn('pmSocArea');
+    var find = window.premMapFind;
+    if (typeof find === 'function' && !find.__s36) {
+      var wf = function () {
+        var n = document.getElementById('mN');
+        var num = n ? String(n.value || '').trim() : '';
+        if (!ready) {
+          var m0 = document.getElementById('mMsg');
+          if (m0) m0.textContent = 'استنى ثانية، بنجيب بيانات المنطقة…';
+          return;   /* ممنوع أي منطقة افتراضية */
+        }
+        if (openZone && num) {
+          var p = ptsFor(openZone);
+          if (p && !p.some(function (q) { return String(q[0]) === num; })) {
+            var m1 = document.getElementById('mMsg');
+            if (m1) m1.textContent = 'مفيش عمارة رقم ' + num + ' في ' + openZone;
+            return;
+          }
+          if (typeof window.premFindInZone === 'function') {
+            var r = window.premFindInZone(openZone, num);
+            setTimeout(function () { fixWord(num); }, 30);
+            setTimeout(function () { fixWord(num); }, 400);
+            return r;
+          }
+        }
+        if (!openZone) return find.apply(this, arguments);
+        return;   /* فيه كارت مفتوح: ممنوع الفولباك على القايمة */
+      };
+      wf.__s36 = 1; window.premMapFind = wf;
+    }
   }
   function fixWord(num) {
     try {
       var mi = document.getElementById('mInfo');
-      if (!mi || !session || !num) return;
-      var t = mi.textContent || '';
-      if (t.indexOf(' - قطعة ' + num) < 0) return;
+      if (!mi || !openZone || !num) return;
+      if ((mi.textContent || '').indexOf(' - قطعة ' + num) < 0) return;
       var walk = document.createTreeWalker(mi, NodeFilter.SHOW_TEXT, null), n;
       while ((n = walk.nextNode())) {
         if (n.nodeValue && n.nodeValue.indexOf(' - قطعة ' + num) > -1) n.nodeValue = n.nodeValue.replace(' - قطعة ' + num, ' - عمارة ' + num);
       }
     } catch (e) { }
   }
-  /* ---- سباق التحميل (عيب عام، مش ٣٦ بس) ----
-     لو العميل كتب رقم وضغط بحث وبيانات المنطقة لسه بتتحمّل، البحث كان بيحلّ في
-     أول منطقة في القايمة (منطقة ١٣٨ عمارة). بنقفل خانة الرقم وزرار البحث طول
-     ما التحميل شغال، وبنمنع أي بحث قبل كده من الأساس. */
-  var LOAD_SINCE = 0;
-  function loadingNow() {
-    try {
-      if (document.getElementById('pmFullBn')) return true;
-      var mi = document.getElementById('mInfo');
-      if (mi && /بنجيب/.test(mi.textContent || '')) return true;
-      var md = document.getElementById('mDesc');
-      if (md && /بنجيب/.test(md.textContent || '')) return true;
-      if (window.__pmFizBusy) return true;
-      return false;
-    } catch (e) { return false; }
-  }
-  function findBtn() {
-    try {
-      return document.querySelector('#mapWrap button[onclick="premMapFind()"]') ||
-        Array.prototype.filter.call(document.querySelectorAll('#mapWrap button'), function (b) {
-          return String(b.textContent || '').trim() === 'بحث';
-        })[0] || null;
-    } catch (e) { return null; }
-  }
-  function gate() {
-    var n = document.getElementById('mN'), b = findBtn();
-    if (!n && !b) { LOAD_SINCE = 0; return; }
-    var ld = loadingNow();
-    if (ld && !LOAD_SINCE) LOAD_SINCE = Date.now();
-    if (!ld) LOAD_SINCE = 0;
-    var stuck = LOAD_SINCE && (Date.now() - LOAD_SINCE > 20000);   /* مايقفلش للأبد */
-    var dis = ld && !stuck;
-    if (n && n.disabled !== dis) n.disabled = dis;
-    if (b && b.disabled !== dis) {
-      b.disabled = dis;
-      b.style.opacity = dis ? '0.45' : '';
-      b.style.pointerEvents = dis ? 'none' : '';
-    }
-    var hint = document.getElementById('s36wait');
-    if (dis) {
-      if (!hint && n && n.parentNode) {
-        hint = document.createElement('div');
-        hint.id = 's36wait';
-        hint.style.cssText = 'flex:1 1 100%;font-size:11.5px;color:#e6c36a;font-weight:800;margin-top:2px';
-        hint.textContent = 'بنجيب بيانات المنطقة… استنى ثانية والبحث هيتفعّل لوحده';
-        n.parentNode.appendChild(hint);
-      }
-    } else if (hint) { try { hint.remove(); } catch (e) { } }
-  }
-  function install() {
-    wrapFn('pmSocOpen', setSession);
-    wrapFn('pmSocArea', setSession);
-    var find = window.premMapFind;
-    if (typeof find === 'function' && !find.__s36) {
-      var wf = function () {
-        /* ممنوع أي بحث والبيانات لسه بتتحمّل — ولا منطقة افتراضية */
-        if (loadingNow()) {
-          var m0 = document.getElementById('mMsg');
-          if (m0) m0.textContent = 'استنى ثانية، بنجيب بيانات المنطقة…';
-          return;
-        }
-        if (session) {
-          lock();
-          var n = document.getElementById('mN');
-          var num = n ? String(n.value || '').trim() : '';
-          if (num) {
-            var p = ptsFor(session) || [];
-            var has = p.some(function (q) { return String(q[0]) === num; });
-            if (!has) {
-              var m = document.getElementById('mMsg');
-              if (m) m.textContent = 'مفيش عمارة رقم ' + num + ' في ' + session;
-              return;
-            }
-            if (typeof window.premFindInZone === 'function') {
-              var r = window.premFindInZone(session, num);
-              /* كارت العمارة لازم يقول «عمارة» مش «قطعة»: pmBldg مش عارف مناطق ٣٦ */
-              setTimeout(function () { fixWord(num); }, 30);
-              setTimeout(function () { fixWord(num); }, 400);
-              return r;
-            }
-          }
-        }
-        return find.apply(this, arguments);
-      };
-      wf.__s36 = 1; window.premMapFind = wf;
-    }
-  }
-  /* الدوال بتتعرّف مع تحميل الباندلات، فبنركّب الوصفة كذا مرة */
+
   install();
   var tries = 0;
   var iv = setInterval(function () {
-    tries++; install(); inject(); gate();
-    if (session) lock();
-    if (tries > 40) clearInterval(iv);
-  }, 500);
+    tries++; install(); inject(); watch(); lock(); evaluate();
+    if (tries > 60) clearInterval(iv);
+  }, 200);
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t && t.id === 'mA') {
       var txt = '';
       try { txt = String((t.options[t.selectedIndex] || {}).text || '').replace(/^؟ /, '').trim(); } catch (e) { }
-      if (!(session && txt === session)) session = null;
+      if (!(openZone && txt === openZone)) { openZone = null; setReady(true); curtain(false); }
     }
   }, true);
-  document.addEventListener('click', function () { if (session) setTimeout(lock, 200); }, true);
+  document.addEventListener('click', function () { if (openZone) setTimeout(function () { lock(); evaluate(); }, 150); }, true);
+  window.__soc36Reset = function () { openZone = null; setReady(true); curtain(false); };
 })();
