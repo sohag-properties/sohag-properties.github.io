@@ -22,3 +22,23 @@
   window.__cadfix36 = { eskan: 91, bondoq: 12, unit_eskan: 90, unit_bondoq: 75, wrong_key_removed: true };
   try { console.log('cadfix36-patch: عماير مجاورة 36 = 91 عمارة · البندق = 12 عمارة · مفتاح مجاورة 36 الغلط اتشال'); } catch (e) { }
 })();
+
+/* --- v907 (٢٨ ديسمبر ٢٠٢٦): الحارس pmCadBadGeom كان بيقفل البحث برقم العمارة جوه أي منطقة
+   اسمها «مجاورة ٣٦» حتى بعد ما الإحداثيات اتصلحت في ٩٠٦. هنا بنشيل ٣٦ من الحارس بس:
+   أسماء ٣٦ بترجّع false، وأي اسم تاني بيروح للدالة الأصلية زي ما هي (مش تعطيل شامل). --- */
+(function () {
+  'use strict';
+  var orig = window.pmCadBadGeom;
+  function is36(z) {
+    try {
+      var t = String(z || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+      var n = window.pmNormZone ? window.pmNormZone(t) : t;
+      return /(^|\s)(?:ال)?(?:مجاور[هة]|مج)\s*36(?:\s|$)/.test(n);
+    } catch (e) { return false; }
+  }
+  window.__pmCadBadGeomOrig = orig || null;
+  window.pmCadBadGeom = function (zoneName) {
+    if (is36(zoneName)) return false;              /* ٣٦ اتصلحت في ٩٠٦ — الحارس بيتشال عنها */
+    return orig ? orig(zoneName) : false;
+  };
+})();
