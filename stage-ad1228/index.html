@@ -12990,7 +12990,7 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
   function adLink(id) { return base() + '?ad=' + encodeURIComponent(id); }
   function isAdmin() {
     try { return !!(localStorage.getItem('abuelhamd_cloud_auth') || sessionStorage.getItem('abuelhamd_cloud_auth') ||
-      localStorage.getItem('abuelhamd_admin_device') || (typeof isAdminMode !== 'undefined' && isAdminMode === true)); } catch (e) { return false; }
+      (typeof isAdminMode !== 'undefined' && isAdminMode === true)); } catch (e) { return false; }
   }
   function allProps() {
     try { if (typeof adminLocalProps === 'function') { var a = adminLocalProps(); if (Array.isArray(a) && a.length) return a; } } catch (e) {}
@@ -13032,14 +13032,17 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
 
   /* ---- (1) فتح الإعلان من اللينك ---- */
   function openById(id) {
-    var arts = [].slice.call(document.querySelectorAll('article'));
-    var hit = null;
-    for (var i = 0; i < arts.length; i++) { if (arts[i].outerHTML.indexOf(id) >= 0) { hit = arts[i]; break; } }
-    if (!hit) return false;
-    try { hit.scrollIntoView({ block: 'center' }); } catch (e) {}
-    hit.style.outline = '3px solid #d4af37';
-    try { hit.click(); } catch (e) {}
-    try { var b = hit.querySelector('[onclick*="' + id + '"]'); if (b) b.click(); } catch (e) {}
+    var art = document.querySelector('article[data-pid="' + id + '"]');
+    if (!art) {
+      var arts = [].slice.call(document.querySelectorAll('article[data-pid]'));
+      for (var i = 0; i < arts.length; i++) { if (arts[i].outerHTML.indexOf(id) >= 0) { art = arts[i]; break; } }
+    }
+    if (!art) return false;
+    try { art.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { art.scrollIntoView(); }
+    art.style.outline = '4px solid #d4af37';
+    art.style.outlineOffset = '2px';
+    art.style.boxShadow = '0 0 0 6px rgba(212,175,55,.25)';
+    if (typeof showToast === 'function') { try { showToast('الإعلان رقم ' + id); } catch (e) {} }
     return true;
   }
   if (PARAM) {
