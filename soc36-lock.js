@@ -41,6 +41,24 @@
     } catch (e) { }
   }
   var session = null, mine = null;
+  function prevText(sel) {
+    try { return String((sel.options[sel.selectedIndex] || {}).text || '').replace(/^؟ /, '').trim(); } catch (e) { return ''; }
+  }
+  /* أي عنصر على الشاشة بيعرض اسم منطقة تانية (زرار القايمة اللي كان بيفضل مكتوب عليه «منطقة ١٣٨ عمارة») */
+  function hidePrev(fx, sel) {
+    var prev = prevText(sel);
+    if (!prev || prev === session) return;
+    var scope = document.getElementById('mapWrap') || document.body;
+    var els = scope.querySelectorAll('button,a,span,div,label,b,strong'), i;
+    for (i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el === fx || el.contains(fx) || fx.contains(el)) continue;
+      if (String(el.textContent || '').replace(/\s+/g, ' ').trim() !== prev) continue;
+      if (el.querySelector('input,select,button,a')) continue;
+      el.style.display = 'none';
+      el.setAttribute('data-s36-hid', '1');
+    }
+  }
   function lock() {
     if (!session) return;
     var fx = document.getElementById('mAFixed'), sel = document.getElementById('mA');
@@ -48,6 +66,12 @@
     if (String(fx.textContent || '').trim() !== session) { fx.textContent = session; mine = session; }
     if (fx.style.display === 'none') fx.style.display = '';
     if (sel && sel.style.display !== 'none') sel.style.display = 'none';
+    hidePrev(fx, sel);
+    /* وميض كارت منطقة تانية (كارت ١٣٨ اللي كان بيظهر لحظة أول بحث) */
+    try {
+      var mi = document.getElementById('mInfo'), pv = prevText(sel);
+      if (mi && pv && pv !== session && (mi.textContent || '').indexOf(pv) > -1) mi.textContent = '';
+    } catch (e) { }
   }
   function watch() {
     try {
