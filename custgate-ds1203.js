@@ -15,29 +15,48 @@
   function cust() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function gold() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
 
+  /* 914: جلسة العميل — «حفظ تسجيل الدخول على الجهاز» بيحدد إذا الجلسة تفضل بعد قفل التطبيق. */
+  var SESS = 'sohag_sess';
+  function sess() {
+    try { if (sessionStorage.getItem(SESS) === '1') return true; } catch (e) {}
+    try { return localStorage.getItem(SESS) === '1'; } catch (e) { return false; }
+  }
+  function setSess(remember) {
+    try {
+      if (remember) { localStorage.setItem(SESS, '1'); sessionStorage.removeItem(SESS); }
+      else { sessionStorage.setItem(SESS, '1'); localStorage.removeItem(SESS); }
+    } catch (e) {}
+  }
+  window.custRemembered = function () { try { return localStorage.getItem(SESS) === '1'; } catch (e) { return false; } };
+  window.custSetRemember = function (r) { setSess(!!r); };
+
   window.custGet = cust;
   window.custPhone = function () { var c = cust(); return c && c.phone ? c.phone : ''; };
-  window.priceVisible = function () { return !!(cust() || gold()); };
+  window.priceVisible = function () { return !!((cust() && sess()) || gold()); };
+  /* ترحيل: أي حساب موجود قبل 914 وما لوش مفتاح جلسة = محفوظ على الجهاز */
+  try { if (cust() && !sess() && !sessionStorage.getItem(SESS)) { localStorage.setItem(SESS, '1'); } } catch (e) {}
   window.priceText = function (v) {
     if (!window.priceVisible()) return window.PRICE_GATE_TEXT;
     var n = Number(v) || 0;
     if (!n) return 'حسب الإعلان';
     try { return n.toLocaleString('ar-EG') + ' ج.م'; } catch (e) { return n + ' ج.م'; }
   };
-  window.custRegister = function (phone, name, pin) {
+  window.custRegister = function (phone, name, pin, remember) {
     var p = norm(phone), n = String(name || '').trim(), k = String(pin || '').trim();
     if (p.length < 11) return { ok: false, msg: 'رقم التليفون مش صحيح' };
     if (n.length < 3) return { ok: false, msg: 'اكتب اسمك' };
-    if (!/^[0-9]{4}$/.test(k)) return { ok: false, msg: 'الرقم السري ٤ أرقام' };
+    if (!/^[0-9]{6,64}$/.test(k)) return { ok: false, msg: 'الرقم السري ٦ أرقام على الأقل' };
     var rec = { phone: p, name: n, pin: k, at: Date.now(), tok: 'c-' + p + '-' + Date.now() };
     try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { return { ok: false, msg: 'مش قادر أحفظ على الجهاز' }; }
+    setSess(remember !== false);
     return { ok: true, rec: rec };
   };
-  window.custLogin = function (phone, pin) {
+  window.custLogin = function (phone, pin, remember) {
     var p = norm(phone), k = String(pin || '').trim(), c = cust();
     if (!c) return { ok: false, msg: 'مفيش حساب على الجهاز ده — سجّل الأول' };
     if (c.phone !== p) return { ok: false, msg: 'الرقم مختلف عن المسجل على الجهاز' };
     if (String(c.pin) !== k) return { ok: false, msg: 'الرقم السري غلط' };
+    setSess(remember !== false);
     return { ok: true, rec: c };
   };
   /* ١٢٠٤: تنقية الوصف من المبالغ المالية للزائر غير المسجل (عرض فقط — الداتا ما تتلمسش) */
@@ -54,7 +73,7 @@
     } catch (e) {}
     return s;
   };
-  window.custLogout = function () { try { localStorage.removeItem(KEY); } catch (e) {} };
+  window.custLogout = function () { try { localStorage.removeItem(KEY); } catch (e) {} try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); } catch (e) {} };
 
   /* كاش قديم فيه أسعار: لو مفيش عميل مسجل، بنشيل مفاتيح السعر من نسخة العرض اللي في الذاكرة
      (من غير أي كتابة على الKV — عشان منضيعش الأسعار من السيرفر) */
