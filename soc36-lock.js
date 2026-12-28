@@ -19,13 +19,7 @@
     'مجاورة 36': ['إسكان اجتماعي مجاورة 36', 'عماير مجاورة 36']
   };
   function is36(n) { return !!Z[String(n == null ? '' : n).trim()]; }
-  function norm(s) {
-    return String(s == null ? '' : s)
-      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
-      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
-      .replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064a')
-      .replace(/\s+/g, ' ').trim();
-  }
+  function norm(s) { return String(s == null ? '' : s).replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\s+/g, ' ').trim(); }
   function ptsFor(name) {
     var C = window.CADFIX || {}, keys = Z[name] || [name];
     for (var i = 0; i < keys.length; i++) {
@@ -59,63 +53,33 @@
     window.__soc36Ready = !!(ready && openZone && is36(openZone));
   }
 
-  /* ---- الستارة (CSS): بتتطبق على أي عنصر جديد فورًا، فبتسبق رسم الهيدر ---- */
-  /* بنخبّي كل عنصر نصي جوه #mapWrap، وبنسيب الكانفس/الـSVG وأي حاوية جواهم ظاهرة.
-     قاعدتين منفصلتين: لو المتصفح ميعرفش :has() القاعدة التانية بس هي اللي تتجاهل،
-     والقاعدة الأولى (البانلات) تفضل شغالة. */
-  var CSS_IDS = 'html.s36wait #mInfo,html.s36wait #mDesc,html.s36wait #mCard{visibility:hidden !important}';
-  var CSS_HAS = 'html.s36wait #mapWrap *:not(canvas):not(svg):not(:has(canvas)):not(:has(svg)){visibility:hidden !important}';
-  var CSS_OLD = 'html.s36wait #mapWrap>div{visibility:hidden !important}';
-  var WAIT_SINCE = 0;
-  function ensureCss() {
-    if (document.getElementById('s36css')) return;
-    try {
-      var hasOk = true;
-      try { hasOk = !!(window.CSS && CSS.supports && CSS.supports('selector(:has(*))')); } catch (e0) { hasOk = false; }
-      var st = document.createElement('style');
-      st.id = 's36css';
-      st.textContent = CSS_IDS + '\n' + (hasOk ? CSS_HAS : CSS_OLD);
-      (document.head || document.documentElement).appendChild(st);
-    } catch (e) { }
-  }
-  function showWait(on) {
-    ensureCss();
-    var h = document.documentElement;
-    if (on) {
-      if (!WAIT_SINCE) WAIT_SINCE = Date.now();
-      h.classList.add('s36wait');
-      if (!document.getElementById('s36wait')) {
-        var n = document.createElement('div');
-        n.id = 's36wait';
-        n.style.cssText = 'margin:8px 0;background:#13233b;border:1px solid #c9a24a55;color:#e6c36a;border-radius:12px;padding:10px 12px;font:800 13px Cairo,sans-serif;text-align:center';
-        n.textContent = 'بنجيب بيانات المنطقة…';
-        var w = document.getElementById('mapWrap');
-        if (w && w.parentNode) w.parentNode.insertBefore(n, w); else document.body.appendChild(n);
-      }
-    } else {
-      WAIT_SINCE = 0;
-      h.classList.remove('s36wait');
-      var e = document.getElementById('s36wait');
-      if (e) { try { e.remove(); } catch (x) { } }
-    }
-  }
-  function panelText() {
-    var t = '';
+  /* ---- الستارة: تخبّي بانل الخريطة وتعرض «بنجيب بيانات المنطقة…» ---- */
+  function panelEls() {
+    var out = [];
     ['mInfo', 'mDesc', 'mCard'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) t += ' ' + (el.textContent || '');
+      if (el) out.push(el);
     });
-    /* باقي أولاد #mapWrap — من غير صف البحث (السيليكت جواه أسماء كل المناطق) */
+    return out;
+  }
+  function curtain(on) {
     var w = document.getElementById('mapWrap');
-    if (w) {
-      for (var i = 0; i < w.children.length; i++) {
-        var ch = w.children[i];
-        if (!ch || ch.id === 's36wait') continue;
-        try { if (ch.querySelector && ch.querySelector('#mA')) continue; } catch (e) { }
-        t += ' ' + (ch.textContent || '');
+    var c = document.getElementById('s36curtain');
+    if (on) {
+      if (!c && w) {
+        c = document.createElement('div');
+        c.id = 's36curtain';
+        c.style.cssText = 'margin:8px 0;background:#13233b;border:1px solid #c9a24a55;color:#e6c36a;border-radius:12px;padding:10px 12px;font:800 13px Cairo,sans-serif;text-align:center';
+        c.textContent = 'بنجيب بيانات المنطقة…';
+        (w.firstChild ? w.insertBefore(c, w.firstChild) : w.appendChild(c));
       }
+      panelEls().forEach(function (el) { el.style.visibility = 'hidden'; el.setAttribute('data-s36hid', '1'); });
+    } else {
+      if (c) { try { c.remove(); } catch (e) { } }
+      panelEls().forEach(function (el) {
+        if (el.getAttribute('data-s36hid')) { el.style.visibility = ''; el.removeAttribute('data-s36hid'); }
+      });
     }
-    return norm(t);
   }
   function prevZoneName() {
     try {
@@ -125,20 +89,22 @@
   }
   /* هل اللي معروض في البانل يخص المنطقة المفتوحة؟ */
   function panelMatches() {
-    var txt = panelText();
+    var els = panelEls(), txt = '';
+    els.forEach(function (el) { txt += ' ' + (el.textContent || ''); });
+    txt = norm(txt);
     if (!txt) return false;
     var pv = norm(prevZoneName());
-    if (pv && pv !== norm(openZone) && txt.indexOf(pv) > -1) return false;
+    if (pv && pv !== norm(openZone) && txt.indexOf(pv) > -1) return false;  /* بيانات منطقة تانية */
     if (openZone && txt.indexOf(norm(openZone)) > -1) return true;
+    /* مفيش اسم منطقة غريبة ومفيش تحميل شغال → البانل جاهز (نص إرشادي أو كارت) */
     if (!document.getElementById('pmFullBn') && !/بنجيب/.test(txt)) return true;
     return false;
   }
   function evaluate() {
-    if (!openZone) { setReady(true); showWait(false); return; }
+    if (!openZone) { setReady(true); curtain(false); return; }
     var ok = panelMatches();
-    if (!ok && WAIT_SINCE && Date.now() - WAIT_SINCE > 20000) ok = true;  /* مايعلّقش للأبد */
     setReady(ok);
-    showWait(!ok);
+    curtain(!ok);
   }
 
   /* ---- القفل ---- */
@@ -179,7 +145,7 @@
     if (nm == null || !String(nm).trim()) return;
     openZone = String(nm).trim();
     setReady(false);
-    showWait(true);
+    curtain(true);
     lock();
     watch();
     inject();
@@ -247,9 +213,9 @@
     if (t && t.id === 'mA') {
       var txt = '';
       try { txt = String((t.options[t.selectedIndex] || {}).text || '').replace(/^؟ /, '').trim(); } catch (e) { }
-      if (!(openZone && txt === openZone)) { openZone = null; setReady(true); showWait(false); }
+      if (!(openZone && txt === openZone)) { openZone = null; setReady(true); curtain(false); }
     }
   }, true);
   document.addEventListener('click', function () { if (openZone) setTimeout(function () { lock(); evaluate(); }, 150); }, true);
-  window.__soc36Reset = function () { openZone = null; setReady(true); showWait(false); };
+  window.__soc36Reset = function () { openZone = null; setReady(true); curtain(false); };
 })();
