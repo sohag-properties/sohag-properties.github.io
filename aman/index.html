@@ -8518,53 +8518,72 @@ async function clientsImport(salesId, inp){
 })();
 </script>
 
-<!-- فوتر الإصدار (رقم من version.json، الظاهر عربي-هندي والـdata-build لاتيني) -->
-<style id="amn-footer-css">
-#amnFooter{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;margin:0;padding:18px 16px calc(154px + env(safe-area-inset-bottom,0px));text-align:center;background:#0b1420;border-top:1px solid #1e3550;color:#93a7c2;font-family:Cairo,system-ui,sans-serif;font-weight:800;font-size:12px;line-height:2;direction:rtl}
-#amnFooter .amn-f-line1{display:block}
-#amnFooter .amn-f-line2{display:block;margin-top:4px;color:#e6c36a;font-weight:900;font-size:13px}
-#amnFooter .amn-f-num{display:inline-block;direction:ltr;unicode-bidi:bidi-override}
-#amnFooter .amn-f-dl{display:none;margin-top:10px;padding:9px 16px;border-radius:10px;background:#d79f14;color:#12172b;font-weight:900;font-size:12.5px;text-decoration:none;border:0}
-@media (max-width:420px){#amnFooter{font-size:11.5px;padding:16px 12px calc(152px + env(safe-area-inset-bottom,0px))}}
-</style>
-<footer id="amnFooter" role="contentinfo">
-  <span class="amn-f-line1">جميع الحقوق محفوظة لشركة أمان للتطوير العقاري</span>
-  <span class="amn-f-line2">الإصدار <span class="amn-f-num" id="amnFooterNum"></span></span>
-  <a class="amn-f-dl" id="amnFooterDl" href="aman-app.apk?v=34" rel="noopener">نزّل النسخة <span class="amn-f-num" id="amnFooterDlV"></span></a>
-</footer>
-<script>
-(function () {
-  'use strict';
-  function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
-  function load() {
-    var f = document.getElementById('amnFooter'), n = document.getElementById('amnFooterNum');
-    if (!f || !n) return;
-    try {
-      fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          var v = (j && (j.versionName || j.version || j.build)) || '';
-          v = String(v).trim();
-          if (!v) return;
-          f.setAttribute('data-build', v);
-          f.setAttribute('title', 'version ' + v);
-          n.textContent = ar(v);
-          var a = document.getElementById('amnFooterDl'), av = document.getElementById('amnFooterDlV');
-          if (a && j && j.apk) {
-            a.setAttribute('href', String(j.apk));
-            if (av) av.textContent = ar(v);
-            a.style.display = 'inline-block';
-            a.setAttribute('aria-label', 'نزّل نسخة أمان ' + v);
-          }
-        })
-        .catch(function () {});
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
-  window.addEventListener('load', load);
-})();
-</script>
-<script>
+<!-- فوتر الإصدار: نسخة الجهاز من AndroidAman، وآخر إصدار من version.json -->
+ <style id="amn-footer-css">
+  #amnFooter{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;margin:0;padding:18px 16px calc(154px + env(safe-area-inset-bottom,0px));text-align:center;background:#0b1420;border-top:1px solid #1e3550;color:#93a7c2;font-family:Cairo,system-ui,sans-serif;font-weight:800;font-size:12px;line-height:2;direction:rtl}
+  #amnFooter .amn-f-line1{display:block}
+  #amnFooter .amn-f-line2,#amnFooter .amn-f-line3{display:block;margin-top:4px;color:#e6c36a;font-weight:900;font-size:13px}
+  #amnFooter .amn-f-line3{color:#93a7c2;font-size:12px}
+  #amnFooter .amn-f-num{display:inline-block;direction:ltr;unicode-bidi:bidi-override}
+  #amnFooter .amn-f-dl{display:none;margin-top:10px;padding:9px 16px;border-radius:10px;background:#d79f14;color:#12172b;font-weight:900;font-size:12.5px;text-decoration:none;border:0}
+  @media (max-width:420px){#amnFooter{font-size:11.5px;padding:16px 12px calc(152px + env(safe-area-inset-bottom,0px))}}
+  </style>
+ <footer id="amnFooter" role="contentinfo">
+    <span class="amn-f-line1">جميع الحقوق محفوظة لشركة أمان للتطوير العقاري</span>span>
+    <span class="amn-f-line2">النسخة المثبتة: <span class="amn-f-num" id="amnFooterInstalled">غير متاحة هنا</span>span></span>span>
+    <span class="amn-f-line3">آخر إصدار منشور: <span class="amn-f-num" id="amnFooterLatest">—</span>span></span>span>
+    <a class="amn-f-dl" id="amnFooterDl" href="aman-app.apk?v=34" rel="noopener">نزّل النسخة <span class="amn-f-num" id="amnFooterDlV"></span>span></a>a>
+ </footer>footer>
+ <script>
+  (function () {
+     'use strict';
+     function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
+     function installedVersion() {
+          try {
+                 if (window.AndroidAman && typeof AndroidAman.appVersion === 'function') {
+                          var raw = String(AndroidAman.appVersion() || '').trim();
+                          var parts = raw.split('|');
+                          var name = String(parts[1] || '').trim();
+                          if (/^[0-9A-Za-z][0-9A-Za-z._+-]*$/.test(name)) return name;
+                                   var code = String(parts[0] || '').trim();
+                          if (/^\\d+$/.test(code)) return 'رقم البناء ' + code;
+                 }
+          } catch (e) {}
+               return 'غير متاحة هنا';
+     }
+     function load() {
+          var f = document.getElementById('amnFooter');
+          var installed = document.getElementById('amnFooterInstalled');
+          var latest = document.getElementById('amnFooterLatest');
+          if (!f || !installed || !latest) return;
+               var own = installedVersion();
+          installed.textContent = ar(own);
+          try {
+                 fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
+                          .then(function (r) { return r.json(); })
+                          .then(function (j) {
+                                     var v = (j && (j.versionName || j.version || j.build)) || '';
+                                     v = String(v).trim();
+                                     if (!v) return;
+                                                f.setAttribute('data-build', v);
+                                     f.setAttribute('data-installed', own);
+                                     f.setAttribute('title', 'النسخة المثبتة: ' + own + ' | آخر إصدار منشور: ' + v);
+                                     latest.textContent = ar(v);
+                                     var a = document.getElementById('amnFooterDl'), av = document.getElementById('amnFooterDlV');
+                                     if (a && j && j.apk) {
+                                                  a.setAttribute('href', String(j.apk));
+                                                  if (av) av.textContent = ar(v);
+                                                               a.style.display = 'inline-block';
+                                                  a.setAttribute('aria-label', 'نزّل نسخة أمان ' + v);
+                                     }
+                          })
+                          .catch(function () {});
+          } catch (e) {}
+     }
+     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+     window.addEventListener('load', load);
+  })();
+ </script><script>
 /* ===== الأوامر الصوتية v1 — تظهر للمدير بس ===== */
 (function(){
   var VW={dash:'لوحة التحكم',projects:'المشاريع',units:'الوحدات',clienthub:'العملاء',appts:'المواعيد',opps:'فرص استثمارية',resell:'الريسيل',reselladm:'طلبات الريسيل',brokers:'البروكرات',att:'الموظفون',finhub:'المالية',users:'المستخدمون',assist:'مساعد أمان',myatt:'حضوري',team:'السيلز',deals:'المبيعات'};
