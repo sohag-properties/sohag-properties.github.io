@@ -214,6 +214,11 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
       <div id="adList" class="hide"></div>
       <div id="chatList"></div>
     </div>
+    <div id="tab-codes" class="hide">
+      <div id="codeHead"></div>
+      <div class="sec-t">إعلانات وأكوادها</div>
+      <div id="codeList"></div>
+    </div>
     <div id="tab-team" class="hide">
       <div class="sec-t">تقرير المناديب</div>
       <div id="repReport"></div>
@@ -383,6 +388,7 @@ function beat(){ try{ if(document.visibilityState==='visible' && S.tok) api('sal
 function buildNav(){
   var items=[['reqs','الطلبات','M3 7h18M3 12h18M3 17h12'],['clients','العملاء','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'],['chats','المحادثات','M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z']];
   if(S.me.role==='owner') items.push(['team','الفريق','M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11']);
+  items.push(['codes','الأكواد','M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01']);
   items.push(['me','حسابي','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6']);
   $('nav').innerHTML=items.map(function(it){
     return '<button data-tab="'+it[0]+'"><svg viewBox="0 0 24 24"><path d="'+it[2]+'"/></svg><span>'+it[1]+'</span></button>';
@@ -396,6 +402,7 @@ function setTab(t){
   if(t==='clients')loadClients();
   if(t==='chats')loadChatTab();
   if(t==='team')loadTeam();
+  if(t==='codes')loadCodes();
   if(t==='me')loadStats();
 }
 function buildStages(){
@@ -616,6 +623,66 @@ function openChat(c){
   });
 }
 $('cvBack').onclick=function(){ $('chatView').classList.remove('open'); };
+
+/* ---------------- ad codes ---------------- */
+function egp(v){ var n=Number(String(v==null?'':v).replace(/[^0-9.]/g,'')); return n?n.toLocaleString('ar-EG')+' ج.م':'—'; }
+function loadCodes(){
+  var owner=S.me.role==='owner';
+  var head=$('codeHead');
+  if(owner){
+    head.innerHTML='<div class="sec-t">هات القطعة بالكود</div>'
+      +'<div class="card"><div class="replybar" style="padding:0;border:0;background:none">'
+      +'<input id="codeIn" placeholder="الكود اللي العميل بعته (٥ حروف/أرقام)" maxlength="8" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase">'
+      +'<button id="codeGo">هات</button></div><div id="codeOut" style="margin-top:10px"></div></div>';
+    $('codeGo').onclick=findCode;
+    $('codeIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); findCode(); } });
+  } else {
+    head.innerHTML='';
+  }
+  var box=$('codeList'); box.innerHTML='<div class="loading">جاري التحميل…</div>';
+  api('sales_ad_codes').then(function(rows){
+    rows=rows||[];
+    if(!rows.length){ box.innerHTML='<div class="empty">مفيش إعلانات</div>'; return; }
+    box.innerHTML=rows.map(function(r){
+      return '<div class="rc"><div class="rc-h"><b style="letter-spacing:1px;color:#e6c36a">'+esc(r.code||'— من غير كود')+'</b>'
+        +'<small>'+esc(r.location||'')+'</small></div>'
+        +'<div style="font-size:12.5px;color:#cfd8ea">'+esc(r.title||'')+'</div>'
+        +'<div class="rc-f"><span>'+esc(fmt(r.area))+' م²</span><span><i>'+egp(r.price)+'</i></span>'
+        +(owner&&r.plot?'<span>قطعة <i>'+esc(r.plot)+'</i></span>':'')
+        +(r.sold?'<span style="color:#ef8a8f">متباع</span>':'')
+        +'</div>'
+        +(owner&&!r.code?'<button class="btn sm" data-issue="'+esc(r.ad_id)+'" style="margin-top:8px">إصدار كود</button>':'')
+        +'</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-issue]'),function(b){
+      b.onclick=function(){
+        b.disabled=true;
+        api('sales_ad_code_issue',{p_ad:b.getAttribute('data-issue')}).then(function(){ toast('اتعمل الكود'); loadCodes(); })
+          .catch(function(e){ toast('مش قادر أعمل الكود'); b.disabled=false; });
+      };
+    });
+  }).catch(function(e){
+    if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
+    box.innerHTML='<div class="empty">مش قادر أجيب الإعلانات</div>';
+  });
+}
+function findCode(){
+  var v=$('codeIn').value.trim().toUpperCase(), out=$('codeOut');
+  if(!v){ out.innerHTML=''; return; }
+  out.innerHTML='<div class="loading">بيدور…</div>';
+  api('sales_ad_code_find',{p_code:v}).then(function(d){
+    if(!d||!d.ok){ out.innerHTML='<div class="empty">مفيش إعلان بالكود ده</div>'; return; }
+    var warn='';
+    if(d.sold) warn+='<div class="act" style="border-color:rgba(239,138,143,.4)"><small>⚠️ الإعلان ده متباع</small></div>';
+    if(d.same_plot_ads&&d.same_plot_ads.length) warn+='<div class="act" style="border-color:rgba(224,164,90,.45)"><small>⚠️ القطعة دي عليها إعلان تاني كمان — اتأكد قبل ما توعد بيها</small></div>';
+    out.innerHTML='<div class="act"><b style="font-size:15px;color:#e6c36a">قطعة: '+esc(d.plot_raw||'مش مربوطة بقطعة')+'</b>'
+      +'<small>'+esc(d.title||'')+'</small>'
+      +'<small>'+esc(d.location||'')+' · '+esc(fmt(d.area))+' م² · '+egp(d.price)+'</small></div>'+warn;
+  }).catch(function(e){
+    if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
+    out.innerHTML='<div class="empty">مش قادر أدوّر</div>';
+  });
+}
 
 /* ---------------- team (owner) ---------------- */
 function mins(n){ n=Number(n)||0; if(n<60) return n+' د'; var h=Math.floor(n/60), m=n%60; return h+' س'+(m?' '+m+' د':''); }
