@@ -9809,6 +9809,11 @@ function cacheClear(){ try{ sessionStorage.removeItem('__pmVer996'); }catch(e){}
 window.__authState=function(){ return {state:AUTH.state,kind:AUTH.kind,name:AUTH.name,golden:AUTH.golden}; };
 
 function chip(){
+  /* 1030: المؤشر التشخيصي مش بيتعرض للزائر — بيتفتح بس بمفتاح __acctChipDebug=1 في localStorage
+     (أو window.__acctChipDebug=true من الكونسول). الحالة نفسها متاحة دائمًا عبر window.__authState() */
+  var _dbg=false;
+  try{ _dbg = (localStorage.getItem('__acctChipDebug')==='1') || window.__acctChipDebug===true; }catch(e){}
+  if(!_dbg){ var _old=document.getElementById('__acctChip'); if(_old&&_old.parentNode) _old.parentNode.removeChild(_old); return null; }
   var el=document.getElementById('__acctChip');
   if(!el){
     el=document.createElement('div'); el.id='__acctChip'; el.setAttribute('dir','rtl');
@@ -10432,6 +10437,44 @@ function fixPinLabels(){
       else { m.style.display='none'; try{ document.body.style.overflow=''; }catch(e){} }
     }catch(e){}
   }, true);
+})();
+
+/* 1030: الخريطة المتقدمة ما تفضلش تقول «بيتم التحميل» وهي مش بتحمّل.
+   السكيليتون في #mapWrap لو فضل لوحده: بعد ١٢ ثانية سطر حالة صادق، وبعد ٤٥ ثانية «جرّب تاني».
+   مفيش أي تغيير في البيانات ولا في الرسم — إضافة نص وزر بس، وبيتشالوا أول ما الكانفس يظهر. */
+(function(){
+  if(window.__pmHonest1030) return; window.__pmHonest1030=1;
+  var t0=0, noted=0, retry=0;
+  function mw(){ return document.getElementById('mapWrap'); }
+  function alive(){ var m=document.getElementById('premModal'); if(!m) return false; try{ var cs=getComputedStyle(m); if(cs.display==='none'||cs.visibility==='hidden') return false; }catch(e){ return false; } return m.offsetParent!==null; }
+  function canvas(){ var w=mw(); return !!(w && w.querySelector('canvas')); }
+  function drop(id){ var e=document.getElementById(id); if(e&&e.parentNode) e.parentNode.removeChild(e); }
+  function reset(){ t0=0; noted=0; retry=0; drop('pmSlow1030'); drop('pmRetry1030'); }
+  function slow(){
+    var w=mw(); if(!w||canvas()||document.getElementById('pmSlow1030')) return;
+    var d=document.createElement('div'); d.id='pmSlow1030';
+    d.style.cssText='margin:8px 0;background:#13233b;border:1px solid #c9a24a55;color:#cbd5e1;border-radius:12px;padding:8px 12px;font:800 12px Cairo,sans-serif;text-align:center';
+    d.textContent='الاتصال بطيء — لسه بنجيب بيانات المنطقة…';
+    w.parentNode.insertBefore(d,w);
+  }
+  function retryBox(){
+    var w=mw(); if(!w||canvas()||document.getElementById('pmRetry1030')) return;
+    var d=document.createElement('div'); d.id='pmRetry1030';
+    d.style.cssText='margin:8px 0;background:#13233b;border:1px solid #c9a24a;color:#e6c36a;border-radius:12px;padding:10px 12px;font:900 12px Cairo,sans-serif;text-align:center';
+    d.innerHTML='<span>بيانات المنطقة ما وصلتش.</span><button id="pmRetryBtn1030" style="margin-inline-start:8px;background:#c9a24a;color:#0b1626;border:0;border-radius:9px;padding:6px 12px;font:900 12px Cairo,sans-serif">جرّب تاني</button>';
+    w.parentNode.insertBefore(d,w);
+    var b=document.getElementById('pmRetryBtn1030');
+    if(b) b.onclick=function(){ reset(); try{ if(typeof window.premMap==='function') window.premMap(); }catch(e){} };
+  }
+  setInterval(function(){
+    try{
+      if(!alive()||canvas()){ if(t0||noted||retry) reset(); return; }
+      if(!t0) t0=Date.now();
+      var dt=Date.now()-t0;
+      if(dt>12000&&!noted){ noted=1; slow(); }
+      if(dt>45000&&!retry){ retry=1; retryBox(); }
+    }catch(e){}
+  },1000);
 })();
 </script>
 <script>/* 998: مودال لوكيشن القطعة يتقفل بطرق واضحة — × فوق، ضغط الخلفية، وزر الرجوع في الموبايل */
