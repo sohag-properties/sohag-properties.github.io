@@ -50,3 +50,26 @@ where it lives, and what was done. Newest last.
   «لمشتركي القسم الذهبي فقط» with no map, and #premModal asks for the premium login.
 - Consequence: a customer the server calls golden is still told to subscribe. Do not "fix"
   either side until the owner answers whether a paying subscriber has one account or two.
+
+## 2026-12-29 night — registration and login behaviour (builds 1014, 1016, 1017, 1021, 1022, 1026)
+All of these live in the injected script inside index.html, not in a bundle. They exist because the
+app's own v3 customer sheet had no message layer and reloaded the document on submit.
+
+- **1014** — the login form no longer writes a local `sohag_cust` record before the server answers.
+  Writing it first made every typed number look like a "legacy local account", so an unregistered
+  number was silently registered server-side. Now an unregistered number is refused with
+  «الرقم ده مش مسجل عندنا — اضغط «التسجيل» واعمل حساب جديد» and nothing is created.
+- **1016** — registration reads `#v3CustName` and sends the typed name. Before this,
+  `cust_register` was called with `p_name:'عميل'`, so every customer in the panel was called «عميل».
+- **1017** — opening the account sheet resets `__lastCustMsg1013`, so the 1015 replay guard cannot
+  put a red error on an empty form or carry it onto the registration screen.
+- **1021** — after a successful login or registration from the form: remove `abuelhamd_properties`
+  from localStorage and reload once. bundle11 used to do this in its own success handler, and the
+  1011 capture handler stops that handler from ever running, so without this the customer logs in
+  and every card still says the price is for registered customers.
+- **1022** — the first map open after a build change ignores the cached polygons synchronously:
+  `IDBObjectStore.get('cl_all')` returns a miss while `localStorage.__polyBuild1022` does not match
+  the build. Only that one key is affected.
+- **1026** — eight second screen timeout: if the login call has not answered, `#v3CustMsg` shows
+  «السيرفر بطيء — جرّب تاني» while the request keeps running. A promise-based guarantee is only as
+  good as the promise resolving; this was measured at fourteen seconds of «بيتم التحقق من بياناتك…».
