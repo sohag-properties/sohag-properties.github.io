@@ -142,6 +142,17 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
   border:1px solid rgba(201,162,74,.35);font-size:13.5px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
 .toast.show{opacity:1}
 .loading{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+.seg{display:flex;gap:6px;margin:4px 0 10px}
+.seg button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:#cfd8ea;font-weight:700;font-size:13px}
+.seg button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;border-color:var(--gold);font-weight:800}
+#adView{position:fixed;inset:0;z-index:72;background:var(--bg);display:none;flex-direction:column}
+#adView.open{display:flex}
+.replybar{display:flex;gap:8px;padding:10px 12px;background:#0d1424;border-top:1px solid var(--line)}
+.replybar input{flex:1;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;outline:none}
+.replybar input::placeholder{color:#7d89a6}
+.replybar input:focus{border-color:var(--gold)}
+.replybar button{padding:0 16px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;font-weight:800;font-family:inherit;font-size:14px}
+.unread{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;font-weight:800;font-size:11px;border-radius:999px;padding:1px 8px}
 </style>
 </head>
 <body>
@@ -186,7 +197,11 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
       <div id="reqList"></div>
     </div>
     <div id="tab-clients" class="hide"><div id="clientList"></div></div>
-    <div id="tab-chats" class="hide"><div id="chatList"></div></div>
+    <div id="tab-chats" class="hide">
+      <div class="seg" id="chatSeg" style="display:none"><button data-v="ad" class="on">شات الإعلانات</button><button data-v="app">شات التطبيق</button></div>
+      <div id="adList" class="hide"></div>
+      <div id="chatList"></div>
+    </div>
     <div id="tab-team" class="hide">
       <div class="sec-t">المندوبين</div>
       <div id="teamList"></div>
@@ -237,6 +252,16 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
     <a class="btn call" id="cvCall" href="#">اتصال</a>
     <a class="btn wa" id="cvWa2" href="#" target="_blank" rel="noopener" style="flex:1;justify-content:center">رد على واتساب</a>
   </div>
+</div>
+
+<div id="adView">
+  <div class="cv-head">
+    <button class="sh-back" id="adBack">رجوع</button>
+    <div style="flex:1;min-width:0"><div class="t" id="adTitle">—</div><div class="s" id="adCust">—</div></div>
+    <a class="btn sm wa" id="adWa" href="#" target="_blank" rel="noopener">واتساب</a>
+  </div>
+  <div class="cv-msgs" id="adMsgs"></div>
+  <div class="replybar"><input id="adInput" placeholder="اكتب ردك للعميل…"><button id="adSend">إرسال</button></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -353,7 +378,7 @@ function setTab(t){
   ['reqs','clients','chats','team','me'].forEach(function(x){ var el=$('tab-'+x); if(el) el.classList.toggle('hide',x!==t); });
   Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   if(t==='clients')loadClients();
-  if(t==='chats')loadChats();
+  if(t==='chats')loadChatTab();
   if(t==='team')loadTeam();
   if(t==='me')loadStats();
 }
@@ -606,6 +631,72 @@ $('nrAdd').onclick=function(){
     toast(m.indexOf('login_taken')>-1?'اسم الدخول مستخدم':'مش قادر أضيف المندوب');
   }).then(function(){ $('nrAdd').disabled=false; });
 };
+
+/* ---------------- per-ad chats (owner) ---------------- */
+var AD={list:[],cur:null,view:'ad'};
+function loadChatTab(){
+  if(S.me.role!=='owner'){ $('chatSeg').style.display='none'; $('adList').classList.add('hide'); $('chatList').classList.remove('hide'); loadChats(); return; }
+  $('chatSeg').style.display='flex';
+  Array.prototype.forEach.call($('chatSeg').children,function(b){b.classList.toggle('on',b.getAttribute('data-v')===AD.view);});
+  if(AD.view==='ad'){ $('adList').classList.remove('hide'); $('chatList').classList.add('hide'); loadAdChats(); }
+  else { $('adList').classList.add('hide'); $('chatList').classList.remove('hide'); loadChats(); }
+}
+function loadAdChats(){
+  var box=$('adList'); box.innerHTML='<div class="loading">جاري التحميل…</div>';
+  api('sales_adchats').then(function(rows){
+    rows=rows||[]; AD.list=rows;
+    if(!rows.length){ box.innerHTML='<div class="empty"><span class="big">💬</span>مفيش رسائل على الإعلانات لحد الآن</div>'; return; }
+    box.innerHTML=rows.map(function(t,i){
+      return '<div class="card" data-ai="'+i+'"><div class="c-top"><div class="c-need">'+esc(t.ad_title||t.ad_id)+'</div>'
+        +(Number(t.unread)>0?'<span class="unread">'+t.unread+'</span>':'')
+        +'</div><div class="c-meta"><span>👤 '+esc(t.customer_name||'عميل')+'</span>'+(t.customer_phone?'<span>📞 '+esc(t.customer_phone)+'</span>':'')+'<span>💬 '+t.msg_count+'</span><span>🕒 '+ago(t.last_at)+'</span></div>'
+        +'<div class="c-meta"><span>'+esc((t.last_body||'').slice(0,95))+'</span></div>'
+        +'<div class="c-meta">'+(t.waiting?'<span class="pill p-negotiating">مستني رد</span>':'<span class="pill p-contacted">اترد عليه</span>')+'</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ai]'),function(el){el.onclick=function(){openAdChat(AD.list[+el.getAttribute('data-ai')]);};});
+  }).catch(function(e){
+    if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
+    box.innerHTML='<div class="empty">مش قادر أجيب شات الإعلانات</div>';
+  });
+}
+function openAdChat(t){
+  if(!t)return;
+  AD.cur=t;
+  $('adTitle').textContent=t.ad_title||t.ad_id;
+  $('adCust').textContent=(t.customer_name||'عميل')+(t.customer_phone?' · '+t.customer_phone:'');
+  $('adWa').href=t.customer_phone?('https://wa.me/'+waNum(t.customer_phone)):'#';
+  $('adMsgs').innerHTML='<div class="loading">جاري التحميل…</div>';
+  $('adView').classList.add('open');
+  api('sales_adchat',{p_thread:t.thread_id}).then(function(rows){
+    $('adMsgs').innerHTML=(rows||[]).map(function(m){
+      var cls=m.sender==='customer'?'v':'a';
+      return '<div class="msg '+cls+'">'+esc(m.body)+'<time>'+arDate(m.created_at)+'</time></div>';
+    }).join('')||'<div class="empty">مفيش رسائل</div>';
+    var el=$('adMsgs'); el.scrollTop=el.scrollHeight;
+    t.unread=0;
+  }).catch(function(e){
+    $('adMsgs').innerHTML='<div class="empty">'+(String(e.message).indexOf('forbidden')>-1?'الشات ده للإدارة بس':'مش قادر أجيب الرسائل')+'</div>';
+  });
+}
+$('adBack').onclick=function(){ $('adView').classList.remove('open'); if(S.tab==='chats') loadAdChats(); };
+$('adSend').onclick=function(){
+  var v=$('adInput').value.trim(); if(!v||!AD.cur)return;
+  var btn=this; btn.disabled=true;
+  api('sales_adchat_reply',{p_thread:AD.cur.thread_id,p_body:v}).then(function(){
+    $('adInput').value='';
+    var el=$('adMsgs');
+    el.insertAdjacentHTML('beforeend','<div class="msg a">'+esc(v)+'<time>الآن</time></div>');
+    el.scrollTop=el.scrollHeight;
+    toast('اتبعت للعميل');
+  }).catch(function(e){
+    var m=String(e.message);
+    toast(m.indexOf('forbidden')>-1?'الرد ده للإدارة بس':(m.indexOf('EMPTY')>-1?'اكتب رسالة':'مش قادر أبعت، جرب تاني'));
+  }).then(function(){ btn.disabled=false; });
+};
+$('adInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('adSend').click(); } });
+Array.prototype.forEach.call($('chatSeg').children,function(b){
+  b.onclick=function(){ AD.view=b.getAttribute('data-v'); loadChatTab(); };
+});
 
 /* ---------------- boot ---------------- */
 (function boot(){
