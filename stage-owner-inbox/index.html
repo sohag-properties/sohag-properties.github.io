@@ -17,6 +17,7 @@ button{background:#1b2b42;color:#dbe6f5;border:1px solid #2a3f5f;border-radius:9
 button.d{background:#3a1414;border-color:#6b2222;color:#ffd9d9}
 .empty{color:#8ea0bb;font-size:13px;padding:18px;text-align:center}
 </style></head><body>
+<div id="gate" style="display:none;padding:40px 18px;text-align:center;color:#8ea0bb;font-size:14px">سجّل الدخول من الموقع الأول، وبعدين افتح الرابط ده تاني.</div>
 <div class="wrap" id="w" style="display:none">
   <h1>صندوق رسائل المشتركين</h1>
   <div class="meta" id="m"></div>
@@ -34,13 +35,13 @@ button.d{background:#3a1414;border-color:#6b2222;color:#ffd9d9}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
   function fmt(d){try{var x=new Date(d);return x.toLocaleString('ar-EG');}catch(e){return d;}}
   var T=tok();
-  if(!T){ return; }                      /* مفيش توكن → مفيش أي أثر */
+  if(!T){ document.getElementById('gate').style.display=''; return; }                      /* مفيش توكن → مفيش أي أثر */
   rpc('prem_gold_admin_list',{p_token:T,p_limit:200}).then(function(rows){
-    if(!Array.isArray(rows)) return;      /* رد غريب → مفيش أثر */
+    if(!Array.isArray(rows)){ document.getElementById('gate').style.display=''; return; }      /* رد غريب → مفيش أثر */
     document.getElementById('w').style.display='';
     document.getElementById('m').textContent='عدد الرسايل: '+rows.length;
     render(rows);
-  }).catch(function(){ /* غير مصرح → مفيش أي أثر */ });
+  }).catch(function(){ document.getElementById('gate').style.display=''; });
 
   function render(rows){
     var L=document.getElementById('list');
