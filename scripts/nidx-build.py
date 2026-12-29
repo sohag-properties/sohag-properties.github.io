@@ -1,20 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""مولّد stage-mock1/citymap/nidx.json من داتا premium_map_stage + رسم الكاد.
+"""مولّد citymap/nidx.json من داتا premium_map_stage + رسم الكاد.
 
-القاعدة (اتأكدت منها بالقياس ١٥ ديسمبر): كل صف في الفهرس = **مركز مضلع الكاد** اللي
-جواه لافتة بنفس رقم القطعة ومساحته مطابقة لمساحة السجل (≤٥٪). فالرقم المكرر في الخلية
-بيتحسم بالمساحة، مش بالمسافة.
+القاعدة (١٥ ديسمبر، مؤكدة ٢٩ ديسمبر): كل صف في الفهرس = **مركز مضلع الكاد** اللي
+جواه **لافتة بنفس رقم القطعة** ومساحته مطابقة لمساحة السجل (≤٥٪).
 
-بدون --apply: حساب ومقارنة بس (بيقول كام صف هيتغير). مع --apply: بيكتب الملف.
+إصلاح ٢٩ ديسمبر ٢٠٢٦ (مجاورة ٢٨ — ١٧ زوج إحداثيات متطابقة):
+  الاختيار بقى **مبدئه لافتة الرقم نفسه**، وممنوع تمامًا إن المولّد ياخد مضلع الجار:
+   * بيدوّر على لافتات الرقم في الكاد حوالين موقع السجل (±٨٠ م).
+   * لكل لافتة: المضلع اللي **بيحتوي اللافتة دي** ومساحته ±٥٪ من مساحة السجل.
+   * لو مفيش لافتة للرقم أو مفيش مضلع بيحتويها: **الصف ما بيتكتبش** (ولا بياخد جاره).
+   * بعد الحساب: فحص إجباري — ممنوع مركزين متطابقين في نفس المنطقة، وكل مركز لازم
+     يكون جوه مضلع فيه لافتة الرقم نفسه. أي فشل بيوقف التشغيل (exit 1).
+
+التشغيل:
+  python3 scripts/nidx-build.py                        # حساب ومقارنة بس
+  python3 scripts/nidx-build.py --zone "مجاورة 28" --apply
+  python3 scripts/nidx-build.py --pm-json /tmp/pm.json  # بدون قاعدة البيانات
 """
 import json, os, glob, math, sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CELLS = os.path.join(HERE, "..", "stage-mock1", "citymap", "c", "*.json")
-NIDX = os.path.join(HERE, "..", "stage-mock1", "citymap", "nidx.json")
+ROOT = os.path.join(HERE, "..")
+CELLS = os.path.join(ROOT, "citymap", "c", "*.json")
+NIDX = os.path.join(ROOT, "citymap", "nidx.json")
 AR = "٠١٢٣٤٥٦٧٨٩"
+VERSION = "2026-12-29-maj28-fix1"
 
 
 def norm(s):
@@ -47,15 +59,30 @@ def pip(pt, p):
     return c
 
 
-def main():
-    apply = "--apply" in sys.argv
+def load_pm():
+    """داتا الخريطة: من ملف (--pm-json) أو من قاعدة البيانات."""
+    for i, a in enumerate(sys.argv):
+        if a == "--pm-json":
+            d = json.load(open(sys.argv[i + 1], encoding="utf-8"))
+            if isinstance(d, str): d = json.loads(d)
+            return d
     sys.path.insert(0, "/tmp")
     from dbconn import conn
     c = conn(); cur = c.cursor()
     cur.execute("select data from public.premium_map_stage where id=1")
     pm = cur.fetchone()[0]; c.close()
     if isinstance(pm, str): pm = json.loads(pm)
+    return pm
 
+
+def main():
+    apply = "--apply" in sys.argv
+    only_zone = None
+    for i, a in enumerate(sys.argv):
+        if a == "--zone": only_zone = sys.argv[i + 1]
+    pm = load_pm()
+
+    # ١) الكاد: اللافتات والحلقات
     lab = defaultdict(list); rings = []
     for fp in sorted(glob.glob(CELLS)):
         d = json.load(open(fp, encoding="utf-8"))
@@ -79,46 +106,69 @@ def main():
             for gy in range(int(bb[1] // RC), int(bb[3] // RC) + 1):
                 RG[(gx, gy)].append(k)
 
+    def rings_at(pt, st, tol=0.05):
+        out = []
+        for k in RG.get((int(pt[0] // RC), int(pt[1] // RC)), []):
+            a, bb, pts = rings[k]
+            if not (bb[0] <= pt[0] <= bb[2] and bb[1] <= pt[1] <= bb[3]): continue
+            if st > 0 and abs(a - st) / st <= tol and pip(pt, pts): out.append((abs(a - st), a, pts))
+        return sorted(out)
+
+    # ٢) الأرقام من الداتا — لكل رقم: مضلع بيحتوي **لافتته هو**
     cur_idx = json.load(open(NIDX, encoding="utf-8"))
     old = {(z, str(r[0])): (r[1], r[2]) for z, rows in cur_idx["z"].items() for r in rows}
-    new = {}; nomatch = []
+    new = {}; nomatch = []; chosen = {}
     for sec in pm.get("t") or []:
-        if not isinstance(sec, dict): continue
-        for sub in sec.get("s") or []:
-            if not isinstance(sub, dict): continue
-            for line in sub.get("l") or []:
+        for sub in (sec or {}).get("s") or []:
+            for line in (sub or {}).get("l") or []:
                 if not isinstance(line, dict): continue
                 z = line.get("n")
+                if not z or (only_zone and z != only_zone): continue
                 for q in line.get("p") or []:
                     try: num = norm(q[0]); st = float(q[3]); x = float(q[4]); y = float(q[5])
                     except (TypeError, ValueError, IndexError): continue
                     best = None
                     for lx, ly in lab.get(num, []):
                         if math.hypot(lx - x, ly - y) > 80: continue
-                        for k in RG.get((int(lx // RC), int(ly // RC)), []):
-                            a, bb, pts = rings[k]
-                            if not (bb[0] <= lx <= bb[2] and bb[1] <= ly <= bb[3]): continue
-                            if st > 0 and abs(a - st) / st <= 0.05 and pip((lx, ly), pts):
-                                d = abs(a - st)
-                                if best is None or d < best[0]: best = (d, pts)
+                        for d, a, pts in rings_at((lx, ly), st):
+                            if best is None or d < best[0]: best = (d, pts, a, (lx, ly))
                     if best is None:
-                        nomatch.append((z, num))
-                        continue
+                        nomatch.append((z, num)); continue
                     cx, cy = centroid(best[1])
-                    new[(z, num)] = (round(cx, 1), round(cy, 1))
+                    new[(z, num)] = (round(cx, 1), round(cy, 1)); chosen[(z, num)] = best[1]
+
+    # ٣) فحص إجباري
+    errs = []
+    byzone = defaultdict(list)
+    for (z, n), c in new.items(): byzone[z].append((c, n))
+    for z, lst in byzone.items():
+        seen = {}
+        for c, n in lst:
+            if c in seen: errs.append("مركز متطابق %s: %s و%s" % (z, seen[c], n))
+            seen[c] = n
+    for (z, n), c in new.items():
+        ok = False
+        for k in RG.get((int(c[0] // RC), int(c[1] // RC)), []):
+            a, bb, pts = rings[k]
+            if bb[0] <= c[0] <= bb[2] and bb[1] <= c[1] <= bb[3] and pip(c, pts):
+                if any(math.hypot(lx - c[0], ly - c[1]) < 25 for lx, ly in lab.get(n, [])):
+                    ok = True; break
+        if not ok: errs.append("مركز %s/%s مش جوه مضلع بلافتته" % (z, n))
 
     def far(a, b): return abs(a[0] - b[0]) > 0.5 or abs(a[1] - b[1]) > 0.5
     changed = [(k, old[k], new[k]) for k in new if k in old and far(old[k], new[k])]
-    tiny = sum(1 for k in new if k in old and old[k] != new[k] and not far(old[k], new[k]))
     added = [k for k in new if k not in old]
-    dropped = [k for k in old if k not in new]
-    print("صفوف المولّد:", len(new), "| في الملف:", len(old))
-    print("فرق حقيقي >٠٫٥م:", len(changed), "| فروق تقريب <٠٫٥م (مش هتتكتب):", tiny, "| جديد:", len(added), "| هيسقط (مالوش مضلع مطابق):", len(dropped), "| بلا مطابقة:", len(nomatch))
-    for k, o, n in changed[:8]:
-        print("   %s/%s: %s → %s" % (k[0], k[1], o, n))
-    for k in added[:5]: print("   + %s/%s → %s" % (k[0], k[1], new[k]))
-    for z, n in [("منازل اجتماعي أول", "84"), ("منازل اجتماعي أول", "100"), ("منازل اجتماعي ٣", "17")]:
-        print("   تحقق %s/%s: الملف %s | المولّد %s" % (z, n, old.get((z, n)), new.get((z, n))))
+    dropped = [k for k in old if k not in new and (only_zone is None or k[0] == only_zone)]
+    print("مناطق مبنية:", len(byzone), "| صفوف المولّد:", len(new), "| بلا مطابقة:", len(nomatch))
+    print("فرق >٠٫٥م:", len(changed), "| جديد:", len(added), "| هيسقط:", len(dropped))
+    for k, o, n in changed: print("   %s/%s: %s → %s" % (k[0], k[1], o, n))
+    for k in added[:10]: print("   + %s/%s → %s" % (k[0], k[1], new[k]))
+    if dropped: print("   هيسقط:", dropped[:20])
+    if nomatch: print("   بلا مطابقة:", nomatch[:20])
+    if errs:
+        print("فشل الفحص:"); [print("   ", e) for e in errs[:20]]
+        sys.exit(1)
+    print("الفحص سليم: مفيش مركزين متطابقين، وكل مركز جوه مضلع بلافتة رقمه.")
 
     if apply:
         for (z, n), (cx, cy) in new.items():
@@ -127,9 +177,10 @@ def main():
             if hit:
                 if far((hit[0][1], hit[0][2]), (cx, cy)): hit[0][1], hit[0][2] = cx, cy
             else: rows.append([n, cx, cy])
-        cur_idx["v"] = "2026-12-15-soc2-fix7"
-        s = json.dumps(cur_idx, ensure_ascii=False, separators=(", ", ": "))
-        open(NIDX, "w", encoding="utf-8").write(s)
+        for (z, n) in dropped:
+            cur_idx["z"][z] = [r for r in cur_idx["z"].get(z, []) if str(r[0]) != n]
+        cur_idx["v"] = VERSION
+        open(NIDX, "w", encoding="utf-8").write(json.dumps(cur_idx, ensure_ascii=False, separators=(", ", ": ")))
         print("كتبت", NIDX)
 
 
