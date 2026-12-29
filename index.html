@@ -145,8 +145,11 @@ body.bar875-scroll #v3fabs{opacity:0 !important;pointer-events:none !important;}
 /* 875: وأي زرار عائم فوق عنوان أو زرار = مخفي */
 #v3fabs.bar875-cover{opacity:0 !important;pointer-events:none !important;}
 /* 875: الزراير العائمة ٤٠px ملزوقة في الحرف (٨px) */
-#v3fabs{width:34px !important;right:2px !important;}
-#v3fabs>button,#v3fabs>a,#v3fabs>div{width:34px !important;height:34px !important;min-width:34px !important;min-height:34px !important;font-size:13px !important;}
+/* 952: صندوق العمود ٣٤px والزراير الفعلية ٤٢px (قاعدة v3skin أعلى أولوية)، فالزراير كانت
+   بتطلع ٤px بره الصندوق = طرفها ٢px بره الشاشة عند ٣٩٠. بنخلي الصندوق والزراير ٤٢px
+   والحرف زي ما هو ٢px — الحجم اللي المستخدم شايفه ما اتغيرش، بس مفيش حاجة بره الشاشة. */
+#v3fabs{width:42px !important;right:2px !important;}
+#v3fabs>button,#v3fabs>a,#v3fabs>div{width:42px !important;height:42px !important;min-width:42px !important;min-height:42px !important;font-size:13px !important;}
 #sc-fab,html[data-v3] #sc-fab{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;left:8px !important;bottom:76px !important;font-size:16px !important;}
 /* 875: آخر محتوى في أي صفحة مايقعدش تحت الزراير العائمة */
 body,html[data-v3] body{padding-bottom:190px !important;}
@@ -248,7 +251,7 @@ main,#latestGrid,#propertiesGrid,html[data-v3] main,html[data-v3] #latestGrid,ht
 #clientSubmitModal > div [class*="bg-slate-50"] input,#clientSubmitModal > div [class*="bg-white"] input{background:#ffffff !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;border-color:#cbd5e1 !important;}
 #propertyModal > div [class*="bg-amber-50"] input::placeholder,#propertyModal > div [class*="bg-slate-50"] input::placeholder,#propertyModal > div [class*="bg-white"] input::placeholder,#propertyModal > div [class*="bg-slate-50"] textarea::placeholder{color:#64748b !important;-webkit-text-fill-color:#64748b !important;}
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>/* cache-bust v1 (32n) */
-(function(){try{var K="sohag_cachebust_v1";if(localStorage.getItem(K)==="1")return;localStorage.setItem(K,"1");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs||!rs.length)return;rs.forEach(function(r){try{r.unregister();}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){if(k!=="sh-push-log"){try{caches.delete(k);}catch(e){}}});}).catch(function(){});}setTimeout(function(){try{location.reload();}catch(e){}},150);}).catch(function(){});}catch(e){}})();</script><script src="custgate-ds1203-933.js?v=933"></script><script>/* 775: بوابة السعر وقت الرسم — السعر ما يتولدش في الـHTML أصلاً للزائر */window.__GATE="\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0633\u062c\u0644 \u2014 \u0633\u062c\u0651\u0644 \u0628\u0631\u0642\u0645 \u062a\u0644\u064a\u0641\u0648\u0646\u0643";window.__PV=function(){try{return !!(window.priceVisible&&window.priceVisible());}catch(e){return false;}};window.__gateMoneyHTML=function(h){if(h==null)return h;if(window.__PV())return h;var s=String(h);s=s.split("01112303616").join("\u0001PH\u0001");var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");var reB=/(?<![\u0660-\u0669\d])[\u0660-\u0669\d][\u0660-\u0669\d\u066c,]{4,}(?![\u0660-\u0669\d])/g;s=s.replace(/>([^<]+)</g,function(m,t){return ">"+t.replace(reM,"\u2022\u2022\u2022").replace(reB,"\u2022\u2022\u2022")+"<";});return s.split("\u0001PH\u0001").join("01112303616");};window.__gateText=function(t){if(t==null)return t;if(window.__PV())return t;var s=String(t);var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");return s.replace(reM,"\u2022\u2022\u2022");};</script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="951";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+(function(){try{var K="sohag_cachebust_v1";if(localStorage.getItem(K)==="1")return;localStorage.setItem(K,"1");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs||!rs.length)return;rs.forEach(function(r){try{r.unregister();}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){if(k!=="sh-push-log"){try{caches.delete(k);}catch(e){}}});}).catch(function(){});}setTimeout(function(){try{location.reload();}catch(e){}},150);}).catch(function(){});}catch(e){}})();</script><script src="custgate-ds1203-933.js?v=933"></script><script>/* 775: بوابة السعر وقت الرسم — السعر ما يتولدش في الـHTML أصلاً للزائر */window.__GATE="\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0633\u062c\u0644 \u2014 \u0633\u062c\u0651\u0644 \u0628\u0631\u0642\u0645 \u062a\u0644\u064a\u0641\u0648\u0646\u0643";window.__PV=function(){try{return !!(window.priceVisible&&window.priceVisible());}catch(e){return false;}};window.__gateMoneyHTML=function(h){if(h==null)return h;if(window.__PV())return h;var s=String(h);s=s.split("01112303616").join("\u0001PH\u0001");var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");var reB=/(?<![\u0660-\u0669\d])[\u0660-\u0669\d][\u0660-\u0669\d\u066c,]{4,}(?![\u0660-\u0669\d])/g;s=s.replace(/>([^<]+)</g,function(m,t){return ">"+t.replace(reM,"\u2022\u2022\u2022").replace(reB,"\u2022\u2022\u2022")+"<";});return s.split("\u0001PH\u0001").join("01112303616");};window.__gateText=function(t){if(t==null)return t;if(window.__PV())return t;var s=String(t);var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");return s.replace(reM,"\u2022\u2022\u2022");};</script><script src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="952";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -9350,7 +9353,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="bundle05-premfix-951.js?v=951"></script>
+<script src="bundle05-premfix-952.js?v=952"></script>
 <script src="/cadfix36-patch.js?v=913"></script><script src="/prem-ready910.js?v=913"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
@@ -11299,7 +11302,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 })();</script>
   <script src="bundle10-ds1204.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
-  <script src="bundle11-ds1204-950.js?v=950"></script><script src="prem-uni914.js?v=914"></script>
+  <script src="bundle11-ds1204-952.js?v=952"></script><script src="prem-uni914.js?v=914"></script>
   <script src="/lib/v3ui1223-885.js?v=1"></script>
 <style id="resilience1212">
 /* 1212: لو خط الأيقونات ما وصلش، الأيقونة تختفي بدل ما تبقى مربع فاضي — والنص يفضل مقروء */
@@ -13091,7 +13094,23 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
       b.id = 'navChat926'; b.type = 'button'; b.setAttribute('aria-label', 'الشات الداخلي');
       b.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1 1 0;min-width:0;background:transparent;border:0;cursor:pointer;color:#e6c36a;font:800 10.5px Cairo,system-ui,sans-serif;padding:4px 0';
       b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6c36a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg><span>الشات</span>';
-      b.onclick = function () { try { switchTab('chats'); } catch (e) { } };
+      /* 952: الزرار ده كان بينادي switchTab('chats') — و«chats» تاب إدارة، فالمشترك المدفوع
+         كان بيطلعله مودال «كلمة سر السحابة». الشات الداخلي للمشترك هو شات المشتركين (pmChatOpen)
+         اللي بيفتح لوحده. لو مفيش جلسة ذهبية أو الشات مش جاهز: رسالة واضحة، مش مودال إدارة. */
+      b.onclick = function () {
+        var _g = '';
+        try { _g = (window.__goldSession ? window.__goldSession() : '') || ''; } catch (e0) { }
+        if (_g && typeof window.pmChatOpen === 'function') {
+          try { window.pmChatOpen(); return; } catch (e1) { }
+        }
+        try {
+          if (typeof showToast === 'function') showToast('الشات هيتفتح قريب');
+          else {
+            var _tb = document.getElementById('toastBox');
+            if (_tb) { _tb.textContent = 'الشات هيتفتح قريب'; _tb.classList.remove('hidden'); setTimeout(function () { _tb.classList.add('hidden'); }, 3200); }
+          }
+        } catch (e2) { }
+      };
       nav.appendChild(b);
       /* 928: الشريط كان بيوزّع ٥ أزرار بعرض ثابت، فالزرار السادس كان بيركب فوق «الرئيسية».
          بنخلي كل الأزرار تتقاسم العرض بالتساوي (٦ × ٦٥px على ٣٩٠) من غير ما نشيل حاجة. */
@@ -13599,9 +13618,9 @@ html.icons-b .hb-sh>a:first-child>i,html[data-v3] .hb-sh>a:first-child>i{color:#
 .hb-grid{padding-left:26px!important;padding-right:26px!important}
 #propertiesGrid{padding-left:26px!important;padding-right:26px!important}
 .newsGrid{padding-left:26px!important;padding-right:26px!important}
-#v3fabs{width:34px!important;right:2px!important}
+#v3fabs{width:42px!important;right:2px!important}
 #v3fabs>button,#v3fabs>a,#v3fabs>div{
-  width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;font-size:13px!important}
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;font-size:13px!important}
 /* عنوان القسم يتزق مع حرف الكارت بالظبط */
 .hb>div:first-child{padding-right:38px!important}
 /* أي عنصر عايم فوق عنصر قابل للدوس يختفي (زي قاعدة ٨٧٥ بس للأزرار واللينكات كمان) */
