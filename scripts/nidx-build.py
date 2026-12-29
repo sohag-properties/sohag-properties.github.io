@@ -155,13 +155,17 @@ def main():
                 for q in line.get("p") or []:
                     try: num = norm(q[0]); st = float(q[3]); x = float(q[4]); y = float(q[5])
                     except (TypeError, ValueError, IndexError): continue
-                    best = None; near_lab = None
+                    best = None; near_lab = None; cands = []
                     for lx, ly in lab.get(num, []):
                         dd = math.hypot(lx - x, ly - y)
                         if dd > 80: continue
                         if near_lab is None or dd < near_lab[0]: near_lab = (dd, (lx, ly))
                         for d, a, pts in rings_at((lx, ly), st):
-                            if best is None or d < best[0]: best = (d, pts, a, (lx, ly))
+                            cands.append((d, pts, a, (lx, ly), dd))
+                    if cands:
+                        dmin = min(c[0] for c in cands)
+                        close = [c for c in cands if c[0] - dmin <= 1.0]
+                        best = min(close, key=lambda c: c[4])[:4]
                     in_data.add((z, num))
                     st_of[(z, num)] = st
                     if best is None:
@@ -183,7 +187,7 @@ def main():
                     cx, cy = centroid(best[1])
                     cx, cy = round(cx, 1), round(cy, 1)
                     # قاعدة ٢٩ ديسمبر (الجراحية): لو المركز المسجّل صح أصلاً ما نغيّروش.
-                    if SURGICAL and (z, num) in old and math.hypot(old[(z, num)][0] - x, old[(z, num)][1] - y) <= 80 and labelled(old[(z, num)], num):
+                    if SURGICAL and (z, num) in old and math.hypot(old[(z, num)][0] - x, old[(z, num)][1] - y) <= min(80.0, (near_lab[0] if near_lab else 80.0) + 10.0) and labelled(old[(z, num)], num):
                         new[(z, num)] = old[(z, num)]
                         tier[(z, num)] = "surgical"
                     else:
