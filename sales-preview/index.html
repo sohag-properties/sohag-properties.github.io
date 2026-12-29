@@ -397,7 +397,7 @@ function buildNav(){
 }
 function setTab(t){
   S.tab=t;
-  ['reqs','clients','chats','team','me'].forEach(function(x){ var el=$('tab-'+x); if(el) el.classList.toggle('hide',x!==t); });
+  ['reqs','clients','chats','codes','team','me'].forEach(function(x){ var el=$('tab-'+x); if(el) el.classList.toggle('hide',x!==t); });
   Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   if(t==='clients')loadClients();
   if(t==='chats')loadChatTab();
