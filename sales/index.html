@@ -313,6 +313,7 @@ function start(){
   $('hRole').textContent=S.me.role==='owner'?'الإدارة':'مندوب';
   $('hSub').textContent=S.me.role==='owner'?'كل المندوبين وكل الطلبات':'طلباتي وعملائي';
   buildNav(); buildStages(); setTab('reqs'); loadAll();
+  if(S.me.role==='owner'){ api('sales_reps').then(function(rows){S.reps=rows||[];}).catch(function(){}); }
 }
 function buildNav(){
   var items=[['reqs','الطلبات','M3 7h18M3 12h18M3 17h12'],['clients','العملاء','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'],['chats','المحادثات','M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z']];
@@ -388,6 +389,7 @@ function renderReqs(){
   }).join('');
   Array.prototype.forEach.call(box.querySelectorAll('[data-open]'),function(b){b.onclick=function(ev){ev.stopPropagation();openReq(+b.getAttribute('data-open'));};});
   Array.prototype.forEach.call(box.querySelectorAll('.card'),function(c){c.onclick=function(){openReq(+c.getAttribute('data-i'));};});
+  Array.prototype.forEach.call(box.querySelectorAll('a'),function(a){a.addEventListener('click',function(ev){ev.stopPropagation();});});
 }
 $('q').addEventListener('input',function(){ clearTimeout(window._qt); window._qt=setTimeout(function(){S.q=$('q').value.trim();loadReqs();},350); });
 
@@ -519,10 +521,12 @@ function loadChats(){
     Array.prototype.forEach.call(box.querySelectorAll('[data-ci]'),function(el){el.onclick=function(){openChat(S.chats[+el.getAttribute('data-ci')]);};});
   }).catch(function(e){ if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;} box.innerHTML='<div class="empty">مش قادر أجيب المحادثات</div>'; });
 }
-function openChatById(id){
+function openChatById(id,tries){
+  tries=tries||0;
   var c=(S.chats||[]).filter(function(x){return x.id===id;})[0];
   if(c)return openChat(c);
-  api('sales_chats').then(function(rows){S.chats=rows||[];openChatById(id);}).catch(function(){});
+  if(tries>1){toast('المحادثة دي مش ظاهرة لك');return;}
+  api('sales_chats').then(function(rows){S.chats=rows||[];openChatById(id,tries+1);}).catch(function(){});
 }
 function openChat(c){
   if(!c)return;
