@@ -643,7 +643,7 @@ window.PM_GARDEN_RAW = 'مجاورة 3~23,28,71;مجاورة 7~15,21,89,93;مج�
     }) : Promise.resolve(null);
     /* v268: مناطق عمارات أرقامها مش مسجّلة في الداتا — الأرقام من ليبلات الكاد اللي واقعة جوه حدود المنطقة نفسها (نقطة-داخل-مضلع) */
     var pFix = (function () { function try_(u) { return fetch(u, { cache: 'force-cache' }).then(function (x) { if (!x.ok) throw new Error('nf'); return x.json(); }); }
-      try { return try_('citymap/polyfix.json?v=1').catch(function () { return try_('stage-polyfix/citymap/polyfix.json?v=1'); }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
+      try { return try_('citymap/polyfix.json?v=2').catch(function () { return try_('stage-polyfix/citymap/polyfix.json?v=2'); }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     var pSoc = (function () { try { return fetch('citymap/soc-areas.json?v=350', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } })();
     window.__pmCadP = Promise.all([pAll, pIdx, pSoc, pFix]).then(function (r) {
       var d = r[0] || {}, idx = r[1] || null, soc = r[2] || null, fix = r[3] || null, byZone = {}, byNum = {}, pt = {}, apt = {};
