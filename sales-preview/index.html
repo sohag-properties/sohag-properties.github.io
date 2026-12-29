@@ -143,7 +143,8 @@ nav .dot{position:absolute;transform:translate(14px,-2px);width:7px;height:7px;b
 .rc-g>div{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:7px 4px;text-align:center}
 .rc-g b{display:block;font-size:17px;color:var(--gold2);line-height:1.2}
 .rc-g span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
-.rc-f{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.rc-f{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.rc-f>span+span:before{content:'·';color:#4b5878;margin-inline-end:8px}
 .rc-f i{font-style:normal;color:#cfd8ea}
 .form-row{display:grid;gap:8px;margin-top:8px}
 .form-row input{padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:14px;font-family:inherit}
@@ -623,8 +624,9 @@ function loadRepReport(){
   box.innerHTML='<div class="loading">جاري التحميل…</div>';
   api('sales_rep_report').then(function(d){
     d=d||{}; var reps=d.reps||[];
-    var pool='<div class="rc"><div class="rc-h"><b>طلبات بدون مندوب</b><small>لسه محدش أخدها</small></div>'
-      +'<div class="rc-g"><div><b>'+fmt(d.pool||0)+'</b><span>في الانتظار</span></div></div></div>';
+    var pool='<div class="rc"><div class="c-top"><div class="c-need">طلبات بدون مندوب</div>'
+      +'<span class="unread">'+fmt(d.pool||0)+'</span></div>'
+      +'<div class="c-meta"><span>لسه محدش أخدها من المناديب</span></div></div>';
     if(!reps.length){ box.innerHTML=pool+'<div class="empty">مفيش مندوبين لسه</div>'; return; }
     box.innerHTML=pool+reps.map(function(r){
       return '<div class="rc"><div class="rc-h"><b>'+esc(r.name)+'</b><small>'+esc(r.login)+' · '+(r.active?'نشط':'موقوف')+'</small></div>'
