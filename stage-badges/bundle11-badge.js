@@ -1188,7 +1188,7 @@
     d.dir = 'rtl';
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(3,8,16,.86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Cairo,sans-serif';
     d.innerHTML = '<div style="width:100%;max-width:360px;background:#0b1626;border:1px solid #c9a24a66;border-radius:18px;padding:16px;color:#e2e8f0;text-align:center">'
-      + '<div style="font-size:15px;font-weight:900;color:#E6C36A;margin-bottom:8px">' + esc(title) + (title==='لوكيشن القطعة'?(window.goldBadge?window.goldBadge():''):'') + '</div>'
+      + '<div style="font-size:15px;font-weight:900;color:#E6C36A;margin-bottom:8px">' + esc(title) + '</div>'
       + '<div style="font-size:12.5px;line-height:1.9;color:#cbd5e1">' + esc(body) + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:14px">'
       + '<button type="button" id="plOk" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#e8c658;color:#0b1626;font:900 12.5px Cairo,sans-serif;cursor:pointer;white-space:normal;line-height:1.25;padding:6px 8px">' + esc(btnText || 'تمام') + '</button>'
@@ -1322,7 +1322,7 @@
         try {
           var pid = item && item.id;
           if (pid && h.indexOf('data-plotbtn') === -1) {
-            var btn = '<button type="button" data-plotbtn="1" onclick="event.stopPropagation();showPlotLocation(\'' + String(pid).replace(/'/g, '') + '\')" style="margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:10px;border:1px solid #c9a24a66;background:#0b1626;color:#E6C36A;font:900 11.5px Cairo,sans-serif;cursor:pointer"><i class="fa-solid fa-location-dot"></i> لوكيشن القطعة</button>';
+            var btn = '<button type="button" data-plotbtn="1" onclick="event.stopPropagation();showPlotLocation(\'' + String(pid).replace(/'/g, '') + '\')" style="margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:10px;border:1px solid #c9a24a66;background:#0b1626;color:#E6C36A;font:900 11.5px Cairo,sans-serif;cursor:pointer"><i class="fa-solid fa-location-dot"></i> لوكيشن القطعة' + (window.goldBadge?window.goldBadge():'') + '</button>';
             var i = h.lastIndexOf('</article>');
             if (i > -1) h = h.slice(0, i) + btn + h.slice(i); else h += btn;
           }
@@ -1344,7 +1344,7 @@
         btn.type = 'button';
         btn.setAttribute('data-plotbtn', '1');
         btn.style.cssText = 'margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:10px;border:1px solid #c9a24a66;background:#0b1626;color:#E6C36A;font:900 11.5px Cairo,sans-serif;cursor:pointer';
-        btn.innerHTML = '<i class="fa-solid fa-location-dot"></i> لوكيشن القطعة';
+        btn.innerHTML = '<i class="fa-solid fa-location-dot"></i> لوكيشن القطعة' + (window.goldBadge?window.goldBadge():'');
         btn.onclick = function (e) { e.stopPropagation(); window.showPlotLocation(this.getAttribute('data-pid')); };
         btn.setAttribute('data-pid', pid);
         a.appendChild(btn);
