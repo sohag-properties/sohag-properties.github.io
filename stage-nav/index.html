@@ -13128,7 +13128,12 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     window.__pmPolyFix = d; console.log('[stage] polyfix keys', Object.keys(d || {}).length);
   }).catch(function (e) { console.log('[stage] polyfix failed', e && e.message); });
   function adById(id) { var a = window.__props || []; for (var i = 0; i < a.length; i++) if (String(a[i].id) === String(id)) return a[i]; return null; }
+  /* ستيدج: أول إعلان مربوط بمفتاح موجود في polyfix عشان مسار المضلع يبان (مش في الداتا) */
+  var STAGE_KEY = { area: '214 فدان - الشمالية', num: '13' };
+  function stageBound(p) { var first = (window.__props || [])[0]; return !!(first && p && String(first.id) === String(p.id)); }
+  function polyArea(pl) { var a = 0; for (var i = 0; i < pl.length - 1; i++) { a += pl[i][0] * pl[i + 1][1] - pl[i + 1][0] * pl[i][1]; } return Math.abs(a / 2); }
   function plotNum(p) {
+    if (stageBound(p)) return STAGE_KEY.num;
     if (!p) return '';
     var v = p.plotNo || p.plot || p.plot_number || p.mujawaraNo || '';
     if (v) return lat(v).replace(/\D/g, '');
@@ -13136,7 +13141,7 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     var m = /(?:قطعة|رقم)\s*[:#]?\s*(\d{1,4})/.exec(t);
     return m ? m[1] : '';
   }
-  function areaOf(p) { return p ? String(p.location || p.areaName || p.mujawara || '').trim() : ''; }
+  function areaOf(p) { if (stageBound(p)) return STAGE_KEY.area; return p ? String(p.location || p.areaName || p.mujawara || '').trim() : ''; }
   function say(t) {
     var d = document.getElementById('navSay');
     if (!d) { d = document.createElement('div'); d.id = 'navSay'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:2147483001;background:#0b1626;border:1px solid #c9a24a88;color:#f2e3ac;font:900 12px Cairo,sans-serif;padding:8px 14px;border-radius:12px;direction:rtl;box-shadow:0 6px 18px #0008'; document.body.appendChild(d); }
@@ -13157,6 +13162,7 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     var p = adById(id), area = areaOf(p), num = plotNum(p), key = area + '|' + num;
     var poly = (window.__pmPolyFix || {})[key] || null;
     var it = { area: area, num: num, ar: p && +p.area ? +p.area : null, lat: p && (p.lat || p.latitude), lon: p && (p.lng || p.lon || p.longitude), x: p && p.x, y: p && p.y };
+    if (poly && poly.length > 3) { var sx = 0, sy = 0; for (var qi = 0; qi < poly.length; qi++) { sx += poly[qi][0]; sy += poly[qi][1]; } it.x = sx / poly.length; it.y = sy / poly.length; it.ar = polyArea(poly); }
     openMapThen(function () {
       if (poly && poly.length > 3 && window.premSat) { window.premSat(it); say('حدود القطعة من رسم الأوتوكاد — قطعة ' + (num || '؟') + ' في ' + area); return; }
       if (window.premGoZone && area) { window.premGoZone(0, area); }
@@ -13167,6 +13173,7 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     var d = document.getElementById('plotLocModal'); if (!d) return false;
     var ok = d.querySelector('#plOk'); if (!ok || ok.__navBound) return true;
     ok.__navBound = 1; ok.textContent = 'ابدأ الملاحة';
+    if (stageBound(adById(id))) { var line = document.createElement('div'); line.style.cssText = 'margin-top:8px;color:#f2e3ac;font:900 12px Cairo,sans-serif'; line.textContent = 'قطعة ' + STAGE_KEY.num + ' · ' + STAGE_KEY.area; var w0 = d.firstElementChild; if (w0) w0.appendChild(line); }
     ok.onclick = function () { d.remove(); window.__navPlot(id); };
     var g = document.createElement('a');
     g.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((areaOf(adById(id)) || '') + ' سوهاج الجديدة');
