@@ -26,7 +26,7 @@ ROOT = os.path.join(HERE, "..")
 CELLS = os.path.join(ROOT, "citymap", "c", "*.json")
 NIDX = os.path.join(ROOT, "citymap", "nidx.json")
 AR = "٠١٢٣٤٥٦٧٨٩"
-VERSION = "2026-12-29-dups-all3"
+VERSION = "2026-12-29-dups-all4"
 SURGICAL = True
 
 
@@ -145,6 +145,7 @@ def main():
     cur_idx = json.load(open(NIDX, encoding="utf-8"))
     old = {(z, str(r[0])): (r[1], r[2]) for z, rows in cur_idx["z"].items() for r in rows}
     new = {}; nomatch = []; chosen = {}; in_data = set(); tier = {}
+    st_of = {}; lab_of = {}
     for sec in pm.get("t") or []:
         for sub in (sec or {}).get("s") or []:
             for line in (sub or {}).get("l") or []:
@@ -162,6 +163,7 @@ def main():
                         for d, a, pts in rings_at((lx, ly), st):
                             if best is None or d < best[0]: best = (d, pts, a, (lx, ly))
                     in_data.add((z, num))
+                    st_of[(z, num)] = st
                     if best is None:
                         # قاعدة ٢٩ ديسمبر ٢ (تعديل المالك): مفيش مضلع بيحتوي اللافتة →
                         # ناخد **إحداثيات اللافتة نفسها** (اللافتة جوه أرضه، ومش نقطة الجار).
@@ -177,6 +179,7 @@ def main():
                             new[(z, num)] = old[(z, num)]
                             tier[(z, num)] = "old"
                         continue
+                    lab_of[(z, num)] = best[3]
                     cx, cy = centroid(best[1])
                     cx, cy = round(cx, 1), round(cy, 1)
                     # قاعدة ٢٩ ديسمبر (الجراحية): لو المركز المسجّل صح أصلاً ما نغيّروش.
@@ -188,7 +191,40 @@ def main():
                         tier[(z, num)] = "poly"
                     chosen[(z, num)] = best[1]
 
-    # ٣) فحص إجباري
+    # ٣) حالة خاصة (قرار المالك ٢٩ ديسمبر — مجاورة ١٥): لافتة مرسومة جوه وجه الجار.
+    # لو وجه واحد فيه أكتر من لافتة (أكتر من قطعة خدت نفس الوجه)، اللي لافتته أقرب
+    # لمركز الوجه يفضل فيه، والباقي يروح لوجه فاضي جنبه بمساحة مطابقة (±٥٪) —
+    # من غير أي رسم جديد. الوجه الفاضي = مفيهوش لافتة رقم تاني ومش مستخدم.
+    face_owners = defaultdict(list)
+    for (z, num), pts in chosen.items(): face_owners[id(pts)].append((z, num))
+    for fid, owners in face_owners.items():
+        if len(owners) < 2: continue
+        pts = None
+        for (z0, num0) in owners:
+            if (z0, num0) in chosen: pts = chosen[(z0, num0)]; break
+        cc = centroid(pts)
+        owners.sort(key=lambda k: math.hypot(lab_of[k][0] - cc[0], lab_of[k][1] - cc[1]) if k in lab_of else 1e9)
+        for (z2, num2) in owners[1:]:
+            if (z2, num2) not in lab_of or (z2, num2) not in st_of: continue
+            lx, ly = lab_of[(z2, num2)]; st2 = st_of[(z2, num2)]
+            used = set(id(v) for v in chosen.values())
+            bestf = None
+            for k in RG.get((int(lx // RC), int(ly // RC)), []):
+                a, bb, cpts = rings[k]
+                if id(cpts) in used: continue
+                if st2 > 0 and abs(a - st2) / st2 > 0.05: continue
+                c2 = centroid(cpts)
+                if math.hypot(c2[0] - lx, c2[1] - ly) > 60: continue
+                if labels_in_ring(cpts, bb) - {num2}: continue
+                dd = math.hypot(c2[0] - lx, c2[1] - ly)
+                if bestf is None or dd < bestf[0]: bestf = (dd, cpts, c2)
+            if bestf is None: continue
+            new[(z2, num2)] = (round(bestf[2][0], 1), round(bestf[2][1], 1))
+            tier[(z2, num2)] = "emptyface"
+            chosen[(z2, num2)] = bestf[1]
+            print("   وجه فاضي: %s/%s → %s (مساحة %.1f)" % (z2, num2, new[(z2, num2)], area(bestf[1])))
+
+    # ٤) فحص إجباري
     errs = []
     byzone = defaultdict(list)
     for (z, n), c in new.items(): byzone[z].append((c, n))
