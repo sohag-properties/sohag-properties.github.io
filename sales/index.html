@@ -400,12 +400,12 @@ function renderReqs(){
   var rows=S.reqs, box=$('reqList');
   if(!rows.length){ box.innerHTML='<div class="empty"><span class="big">📋</span>'+(S.me.role==='owner'?'مفيش طلبات في الفلتر ده':'مفيش طلبات متعيّنة لك لحد الآن')+'</div>'; return; }
   box.innerHTML=rows.map(function(r,i){
-    var ph=r.client_phone?'<span>📞 <b>'+esc(r.client_phone)+'</b></span>':'<span style="color:#a3242b">مفيش رقم</span>';
+    var ph=r.client_phone?'<span>📞 <b>'+esc(r.client_phone)+'</b></span>':'<span style="color:#ef8a8f">مفيش رقم</span>';
     var who=r.client_name?esc(r.client_name):'عميل';
     return '<div class="card" data-i="'+i+'">'
       +'<div class="c-top"><div class="c-need">'+esc(r.need||'طلب')+'</div><span class="pill p-'+(r.stage||'new')+'">'+(STG[r.stage]||'جديد')+'</span></div>'
       +'<div class="c-meta"><span>👤 <b>'+who+'</b></span>'+ph+(r.location?'<span>📍 '+esc(r.location)+'</span>':'')+'</div>'
-      +'<div class="c-meta"><span>🕒 '+ago(r.created_at)+'</span>'+(r.chat_last?'<span>💬 محادثة</span>':'')+(r.waiting?'<span class="pill p-negotiating" style="padding:1px 7px">مستني رد</span>':'')+(S.me.role==='owner'?'<span>'+(r.rep_name?'👥 '+esc(r.rep_name):'<b style="color:#a8621a">بدون مندوب</b>')+'</span>':'')+'</div>'
+      +'<div class="c-meta"><span>🕒 '+ago(r.created_at)+'</span>'+(r.chat_last?'<span>💬 محادثة</span>':'')+(r.waiting?'<span class="pill p-negotiating" style="padding:1px 7px">مستني رد</span>':'')+(S.me.role==='owner'?'<span>'+(r.rep_name?'👥 '+esc(r.rep_name):'<b style="color:#f0c187">بدون مندوب</b>')+'</span>':'')+'</div>'
       +'<div class="c-acts">'
         +(r.client_phone?'<a class="btn wa sm" href="https://wa.me/'+waNum(r.client_phone)+'" target="_blank" rel="noopener">واتساب</a><a class="btn call sm" href="tel:'+esc(r.client_phone)+'">اتصال</a>':'')
         +'<button class="btn sm" data-open="'+i+'">تفاصيل</button>'
@@ -427,7 +427,7 @@ function openReq(i){
   var html='';
   html+='<div class="card"><div class="sec-t" style="margin-top:0">العميل</div><dl class="kv">'
     +'<dt>الاسم</dt><dd>'+(r.client_name?esc(r.client_name):'—')+'</dd>'
-    +'<dt>الموبايل</dt><dd>'+(r.client_phone?'<a href="tel:'+esc(r.client_phone)+'" style="color:#243a8f">'+esc(r.client_phone)+'</a>':'—')+'</dd>'
+    +'<dt>الموبايل</dt><dd>'+(r.client_phone?'<a href="tel:'+esc(r.client_phone)+'" style="color:#9dc0ff">'+esc(r.client_phone)+'</a>':'—')+'</dd>'
     +'<dt>المصدر</dt><dd>'+(src==='chat_interest'?'اهتمام بإعلان':(src==='app_chat'?'محادثة التطبيق':'—'))+'</dd>'
     +'<dt>وصل</dt><dd>'+arDate(r.created_at)+'</dd>'
     +'</dl>'
@@ -585,7 +585,7 @@ function loadTeam(){
     box.innerHTML=S.reps.map(function(r){
       return '<div class="rep"><div class="av">'+esc((r.name||'?').charAt(0))+'</div>'
         +'<div class="in"><b>'+esc(r.name)+'</b><small>'+esc(r.login)+(r.phone?' · '+esc(r.phone):'')+' · '+(r.active?'نشط':'موقوف')+'</small></div>'
-        +'<div style="text-align:center;font-size:12px;color:#6b7280"><b style="display:block;font-size:16px;color:#0b1550">'+r.assigned+'</b>طلبات</div>'
+        +'<div style="text-align:center;font-size:12px;color:#6b7280"><b style="display:block;font-size:16px;color:#e6c36a">'+r.assigned+'</b>طلبات</div>'
         +'<button class="btn sm" data-tg="'+r.id+'" data-a="'+(r.active?'0':'1')+'">'+(r.active?'إيقاف':'تشغيل')+'</button></div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-tg]'),function(b){
