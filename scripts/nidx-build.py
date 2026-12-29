@@ -183,7 +183,7 @@ def main():
                     cx, cy = centroid(best[1])
                     cx, cy = round(cx, 1), round(cy, 1)
                     # قاعدة ٢٩ ديسمبر (الجراحية): لو المركز المسجّل صح أصلاً ما نغيّروش.
-                    if SURGICAL and (z, num) in old and labelled(old[(z, num)], num):
+                    if SURGICAL and (z, num) in old and math.hypot(old[(z, num)][0] - x, old[(z, num)][1] - y) <= 80 and labelled(old[(z, num)], num):
                         new[(z, num)] = old[(z, num)]
                         tier[(z, num)] = "surgical"
                     else:
