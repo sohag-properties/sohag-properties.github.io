@@ -13142,19 +13142,26 @@ body.gb-detail #gateBackBtn{top:62px;left:12px;}
     if (!d) { d = document.createElement('div'); d.id = 'navSay'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:2147483001;background:#0b1626;border:1px solid #c9a24a88;color:#f2e3ac;font:900 12px Cairo,sans-serif;padding:8px 14px;border-radius:12px;direction:rtl;box-shadow:0 6px 18px #0008'; document.body.appendChild(d); }
     d.textContent = t; clearTimeout(window.__navSayT); window.__navSayT = setTimeout(function () { if (d && d.parentNode) d.parentNode.removeChild(d); }, 4000);
   }
+  function openMapThen(fn) {
+    try { if (window.premMap) window.premMap(); } catch (e) { }
+    var n = 0, iv = setInterval(function () {
+      var cv = document.getElementById('mC');
+      if (cv || ++n > 25) {
+        clearInterval(iv);
+        if (!cv) { say('تعذّر فتح الخريطة — جرّب تاني'); return; }
+        setTimeout(function () { try { fn(); } catch (e) { say('تعذّر فتح الخريطة — جرّب تاني'); } }, 500);
+      }
+    }, 120);
+  }
   window.__navPlot = function (id) {
     var p = adById(id), area = areaOf(p), num = plotNum(p), key = area + '|' + num;
     var poly = (window.__pmPolyFix || {})[key] || null;
     var it = { area: area, num: num, ar: p && +p.area ? +p.area : null, lat: p && (p.lat || p.latitude), lon: p && (p.lng || p.lon || p.longitude), x: p && p.x, y: p && p.y };
-    try { window.premOpen(); } catch (e) { }
-    setTimeout(function () {
-      try {
-        if (poly && poly.length > 3 && window.premSat) { window.premSat(it); say('حدود القطعة من رسم الأوتوكاد — قطعة ' + (num || '؟') + ' في ' + area); }
-        else if (window.premSat && it.lat && it.lon) { window.premSat(it); say('حدود القطعة قيد التحديد — دي النقطة المسجلة للقطعة'); }
-        else if (window.premGoZone && area) { window.premGoZone(0, area); say('حدود القطعة قيد التحديد — فتحنا منطقة ' + area); }
-        else { say('حدود القطعة قيد التحديد'); }
-      } catch (e) { say('تعذر فتح الخريطة'); }
-    }, 700);
+    openMapThen(function () {
+      if (poly && poly.length > 3 && window.premSat) { window.premSat(it); say('حدود القطعة من رسم الأوتوكاد — قطعة ' + (num || '؟') + ' في ' + area); return; }
+      if (window.premGoZone && area) { window.premGoZone(0, area); }
+      say('حدود القطعة قيد التحديد — فتحنا منطقة ' + (area || 'الإعلان'));
+    });
   };
   function bindModal(id) {
     var d = document.getElementById('plotLocModal'); if (!d) return false;
