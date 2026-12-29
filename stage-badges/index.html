@@ -62,6 +62,7 @@
     for (var i = 0; i < els.length; i++) {
       var t = (els[i].innerText || '').trim();
       if (t && t.length < 24 && /لوكيشن القطعة|موقع القطعة|الملاحة للقطعة/.test(t)) {
+        if (els[i].hasAttribute && els[i].hasAttribute('data-plotbtn')) continue;
         els[i].style.setProperty('display', 'none', 'important');
         els[i].setAttribute('data-loc-hidden', '1');
       }
@@ -95,6 +96,7 @@
       for (var k = 0; k < list.length; k++) {
         var t = (list[k].innerText || '').trim();
         if (t && t.length < 24 && /لوكيشن القطعة|موقع القطعة|الملاحة للقطعة/.test(t)) {
+          if (list[k].hasAttribute && list[k].hasAttribute('data-plotbtn')) continue;
           list[k].style.setProperty('display', 'none', 'important');
           list[k].setAttribute('data-loc-hidden', '1');
         }
