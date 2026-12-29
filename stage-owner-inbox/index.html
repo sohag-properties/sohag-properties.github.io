@@ -1,0 +1,68 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>—</title>
+<style>
+html,body{margin:0;background:#0b1626;color:#e8eef7;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px}
+h1{font-size:19px;margin:0 0 4px;color:#f0cd6d}
+.meta{font-size:12px;color:#8ea0bb;margin-bottom:14px}
+.msg{background:#111f33;border:1px solid #1e3350;border-radius:12px;padding:12px;margin:0 0 10px}
+.h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:#9fb3cf;margin-bottom:6px}
+.n{font-weight:800;color:#fff}
+.b{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.bad{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;margin-inline-start:6px}
+.hid{background:#7a1f1f;color:#ffd9d9}.del{background:#333;color:#bbb}.rep{background:#7a5c1f;color:#ffe9b3}
+.act{margin-top:9px;display:flex;gap:8px}
+button{background:#1b2b42;color:#dbe6f5;border:1px solid #2a3f5f;border-radius:9px;padding:6px 11px;font:700 12px inherit;cursor:pointer}
+button.d{background:#3a1414;border-color:#6b2222;color:#ffd9d9}
+.empty{color:#8ea0bb;font-size:13px;padding:18px;text-align:center}
+</style></head><body>
+<div class="wrap" id="w" style="display:none">
+  <h1>صندوق رسائل المشتركين</h1>
+  <div class="meta" id="m"></div>
+  <div id="list"></div>
+</div>
+<script>
+(function(){
+  var URL_='https://ddjdejmzuucdbsprigbz.supabase.co';
+  var KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
+  function tok(){try{return sessionStorage.getItem('prem_tok')||localStorage.getItem('prem_tok')||'';}catch(e){return '';}}
+  function rpc(fn,body){
+    return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error(t); }); return r.json(); });
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
+  function fmt(d){try{var x=new Date(d);return x.toLocaleString('ar-EG');}catch(e){return d;}}
+  var T=tok();
+  if(!T){ return; }                      /* مفيش توكن → مفيش أي أثر */
+  rpc('prem_gold_admin_list',{p_token:T,p_limit:200}).then(function(rows){
+    if(!Array.isArray(rows)) return;      /* رد غريب → مفيش أثر */
+    document.getElementById('w').style.display='';
+    document.getElementById('m').textContent='عدد الرسايل: '+rows.length;
+    render(rows);
+  }).catch(function(){ /* غير مصرح → مفيش أي أثر */ });
+
+  function render(rows){
+    var L=document.getElementById('list');
+    if(!rows.length){ L.innerHTML='<div class="empty">مفيش رسايل.</div>'; return; }
+    L.innerHTML=rows.map(function(r){
+      var b='';
+      if(r.hidden) b+='<span class="bad bad hid">مخفية</span>';
+      if(r.deleted) b+='<span class="bad bad del">محذوفة</span>';
+      if(Number(r.reports)>0) b+='<span class="bad bad rep">بلاغات: '+esc(r.reports)+'</span>';
+      return '<div class="msg"><div class="h"><span class="n">'+esc(r.name)+b+'</span><span>'+esc(fmt(r.at))+'</span></div>'
+        +'<div class="b">'+esc(r.body)+'</div>'
+        +(r.reason?'<div class="meta" style="margin:6px 0 0">سبب البلاغ: '+esc(r.reason)+'</div>':'')
+        +'<div class="act"><button data-hide="'+esc(r.id)+'" data-cur="'+(r.hidden?'1':'0')+'">'+(r.hidden?'إظهار':'إخفاء')+'</button>'
+        +'<button class="d" data-del="'+esc(r.id)+'">حذف</button></div></div>';
+    }).join('');
+    L.querySelectorAll('[data-hide]').forEach(function(b){
+      b.onclick=function(){ rpc('prem_gold_admin_hide',{p_token:T,p_id:Number(b.getAttribute('data-hide')),p_hide:b.getAttribute('data-cur')!=='1'}).then(load).catch(function(e){alert('فشل: '+e.message);}); };
+    });
+    L.querySelectorAll('[data-del]').forEach(function(b){
+      b.onclick=function(){ if(!confirm('تحذف الرسالة نهائيًا؟')) return; rpc('prem_gold_admin_del',{p_token:T,p_id:Number(b.getAttribute('data-del'))}).then(load).catch(function(e){alert('فشل: '+e.message);}); };
+    });
+  }
+  function load(){ rpc('prem_gold_admin_list',{p_token:T,p_limit:200}).then(function(rows){ if(Array.isArray(rows)) render(rows); }); }
+})();
+</script></body></html>
