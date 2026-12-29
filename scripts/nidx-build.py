@@ -26,7 +26,7 @@ ROOT = os.path.join(HERE, "..")
 CELLS = os.path.join(ROOT, "citymap", "c", "*.json")
 NIDX = os.path.join(ROOT, "citymap", "nidx.json")
 AR = "٠١٢٣٤٥٦٧٨٩"
-VERSION = "2026-12-29-maj28-fix1"
+VERSION = "2026-12-29-dups6-fix2"
 
 
 def norm(s):
