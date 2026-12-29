@@ -3477,7 +3477,7 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
   }
   function loadZones() {
     if (zLoad) return; zLoad = 1;
-    fetch(BASE + 'nidx.json?v=986').then(function (r) { return r.json(); }).then(function (d) {
+    fetch(BASE + 'nidx.json?v=987').then(function (r) { return r.json(); }).then(function (d) {
       var z = (d && d.z) || {}, out = [], k, i;
       for (k in z) {
         var arr = z[k] || [], sx = 0, sy = 0, n = 0, pts = [];
@@ -4673,7 +4673,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="bundle05-premfix-955.js?v=986"></script>
+<script src="bundle05-premfix-955.js?v=987"></script>
 <script src="/cadfix36-patch.js?v=913"></script><script src="/prem-ready910.js?v=913"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
