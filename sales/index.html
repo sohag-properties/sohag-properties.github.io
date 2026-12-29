@@ -91,9 +91,9 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 .sh-head .t{flex:1;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-back{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:6px 11px;font-size:13px}
 .sh-body{padding:12px;max-width:720px;margin:0 auto}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:13.5px}
 .kv dt{color:var(--muted)}
-.kv dd{margin:0;font-weight:600;word-break:break-word}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
 .sec-t{font-size:12.5px;font-weight:800;color:var(--navy);margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
 .sec-t:before{content:'';width:4px;height:14px;border-radius:2px;background:var(--gold)}
 .stage-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -243,6 +243,8 @@ var SB='https://ddjdejmzuucdbsprigbz.supabase.co';
 var KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
 var STAGES=[['new','جديد'],['contacted','اتكلمت'],['viewing','معاينة'],['negotiating','تفاوض'],['won','تم البيع'],['lost','مرفوض']];
 var STG={}; STAGES.forEach(function(s){STG[s[0]]=s[1];});
+var CATS={apartments:'شقق',lands:'أراضي',villas:'فيلات',houses:'منازل',shops:'محلات',clinics:'عيادات',malls:'مولات',compounds:'كمبوندات',services:'خدمات',units:'وحدات سكنية',wholesale:'سوق الجملة',offices:'مكاتب',pharmacies:'صيدليات'};
+function cat(a){ if(!a)return '—'; return CATS[a]||a; }
 var S={tok:null,me:null,tab:'reqs',stage:'',q:'',reqs:[],chats:[],reps:[],cur:null};
 
 function $(id){return document.getElementById(id);}
@@ -411,7 +413,7 @@ function openReq(i){
 
   html+='<div class="card"><div class="sec-t" style="margin-top:0">الطلب</div><dl class="kv">'
     +'<dt>المطلوب</dt><dd>'+esc(r.need||'—')+'</dd>'
-    +'<dt>النوع</dt><dd>'+esc(r.category||'—')+'</dd>'
+    +'<dt>النوع</dt><dd>'+esc(cat(r.category))+'</dd>'
     +'<dt>المنطقة</dt><dd>'+esc(r.location||'—')+'</dd>'
     +(r.budget_max?'<dt>الميزانية</dt><dd>'+Number(r.budget_max).toLocaleString('ar-EG')+' ج.م</dd>':'')
     +(r.area_min?'<dt>أقل مساحة</dt><dd>'+r.area_min+' م²</dd>':'')
@@ -511,7 +513,9 @@ function loadChats(){
   api('sales_chats').then(function(rows){
     rows=rows||[]; S.chats=rows;
     if(!rows.length){box.innerHTML='<div class="empty"><span class="big">💬</span>مفيش محادثات</div>';return;}
-    box.innerHTML=rows.map(function(c,i){
+    var cap=(S.me.role==='owner'?150:300), extra='';
+    if(rows.length>cap){ extra='<div class="loading">بيظهر أحدث '+cap+' محادثة من '+rows.length+'</div>'; rows=rows.slice(0,cap); }
+    box.innerHTML=extra+rows.map(function(c,i){
       return '<div class="card" data-ci="'+i+'"><div class="c-top"><div class="c-need">'+esc(c.name||c.phone||'محادثة')+'</div>'
         +(c.waiting?'<span class="pill p-negotiating">مستني رد</span>':'')
         +'</div><div class="c-meta">'+(c.phone?'<span>📞 '+esc(c.phone)+'</span>':'')+'<span>'+c.msg_count+' رسالة</span><span>🕒 '+ago(c.last_message_at)+'</span></div>'
