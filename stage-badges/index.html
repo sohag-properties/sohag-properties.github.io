@@ -5825,7 +5825,7 @@ try {
                 const __head = '<div style="font:700 12px/18px Cairo,sans-serif;color:#E9A73E">السعر المطلوب</div>';
                 const __val = (__t === 'guest')
                   ? '<div style="min-height:42px"><div style="display:flex;align-items:center;gap:6px;font:900 13px/20px Cairo,sans-serif;color:#F5D77A"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E9A73E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="2"></rect><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg><span>متاح للأعضاء المسجلين</span></div><div style="font:700 12px/18px Cairo,sans-serif;color:#B9C4D4;margin-top:4px">سجّل برقم تليفونك لعرضه</div></div>'
-                  : '<div data-price-txt="1" style="font:900 18px/24px Cairo,sans-serif;color:#FFFFFF;min-height:24px">' + priceStr + ' <span style="font:900 12px/18px Cairo,sans-serif">' + __cur + '</span></div>';
+                  : '<div data-price-txt="1" style="font:900 18px/24px Cairo,sans-serif;color:#FFFFFF;min-height:24px">' + (/ج\.م|\$/.test(String(priceStr)) ? priceStr : (priceStr + ' <span style="font:900 12px/18px Cairo,sans-serif">' + __cur + '</span>')) + '</div>';
                 return '<div data-pricebox="1" data-pricebox-tier="' + __t + '" style="background:#0F1F35;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;direction:rtl;text-align:right">' + __head + __val + '</div>';
               })()}
               ${(() => {
