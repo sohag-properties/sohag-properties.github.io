@@ -26,7 +26,7 @@ ROOT = os.path.join(HERE, "..")
 CELLS = os.path.join(ROOT, "citymap", "c", "*.json")
 NIDX = os.path.join(ROOT, "citymap", "nidx.json")
 AR = "٠١٢٣٤٥٦٧٨٩"
-VERSION = "2026-12-29-nakheel-fix13"
+VERSION = "2026-12-29-maj41-fix14"
 SURGICAL = True
 
 
