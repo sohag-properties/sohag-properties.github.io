@@ -27,6 +27,7 @@ CELLS = os.path.join(ROOT, "citymap", "c", "*.json")
 NIDX = os.path.join(ROOT, "citymap", "nidx.json")
 AR = "٠١٢٣٤٥٦٧٨٩"
 VERSION = "2026-12-29-dups6-fix2"
+SURGICAL = True
 
 
 def norm(s):
@@ -77,6 +78,8 @@ def load_pm():
 
 def main():
     apply = "--apply" in sys.argv
+    global SURGICAL
+    SURGICAL = "--full-rebuild" not in sys.argv
     only_zone = None
     for i, a in enumerate(sys.argv):
         if a == "--zone": only_zone = sys.argv[i + 1]
@@ -114,10 +117,21 @@ def main():
             if st > 0 and abs(a - st) / st <= tol and pip(pt, pts): out.append((abs(a - st), a, pts))
         return sorted(out)
 
+    def labelled(pt, num):
+        """هل النقطة جوه مضلع فيه لافتة الرقم نفسه؟ (للقاعدة الجراحية)"""
+        labs = lab.get(num, [])
+        for k in RG.get((int(pt[0] // RC), int(pt[1] // RC)), []):
+            a, bb, pts = rings[k]
+            if not (bb[0] <= pt[0] <= bb[2] and bb[1] <= pt[1] <= bb[3]): continue
+            if not pip(pt, pts): continue
+            for lx, ly in labs:
+                if pip((lx, ly), pts): return True
+        return False
+
     # ٢) الأرقام من الداتا — لكل رقم: مضلع بيحتوي **لافتته هو**
     cur_idx = json.load(open(NIDX, encoding="utf-8"))
     old = {(z, str(r[0])): (r[1], r[2]) for z, rows in cur_idx["z"].items() for r in rows}
-    new = {}; nomatch = []; chosen = {}
+    new = {}; nomatch = []; chosen = {}; in_data = set()
     for sec in pm.get("t") or []:
         for sub in (sec or {}).get("s") or []:
             for line in (sub or {}).get("l") or []:
@@ -132,10 +146,22 @@ def main():
                         if math.hypot(lx - x, ly - y) > 80: continue
                         for d, a, pts in rings_at((lx, ly), st):
                             if best is None or d < best[0]: best = (d, pts, a, (lx, ly))
+                    in_data.add((z, num))
                     if best is None:
-                        nomatch.append((z, num)); continue
+                        nomatch.append((z, num))
+                        # قاعدة ٢٩ ديسمبر (صفر سقوط): لو الرقم له صف قديم نسيبه زي ما هو،
+                        # السقوط بس للرقم اللي مش في البيانات أصلًا.
+                        if (z, num) in old:
+                            new[(z, num)] = old[(z, num)]
+                        continue
                     cx, cy = centroid(best[1])
-                    new[(z, num)] = (round(cx, 1), round(cy, 1)); chosen[(z, num)] = best[1]
+                    cx, cy = round(cx, 1), round(cy, 1)
+                    # قاعدة ٢٩ ديسمبر (الجراحية): لو المركز المسجّل صح أصلاً ما نغيّروش.
+                    if SURGICAL and (z, num) in old and labelled(old[(z, num)], num):
+                        new[(z, num)] = old[(z, num)]
+                    else:
+                        new[(z, num)] = (cx, cy)
+                    chosen[(z, num)] = best[1]
 
     # ٣) فحص إجباري
     errs = []
@@ -178,6 +204,7 @@ def main():
                 if far((hit[0][1], hit[0][2]), (cx, cy)): hit[0][1], hit[0][2] = cx, cy
             else: rows.append([n, cx, cy])
         for (z, n) in dropped:
+            if (z, n) in in_data: continue
             cur_idx["z"][z] = [r for r in cur_idx["z"].get(z, []) if str(r[0]) != n]
         cur_idx["v"] = VERSION
         open(NIDX, "w", encoding="utf-8").write(json.dumps(cur_idx, ensure_ascii=False, separators=(", ", ": ")))
