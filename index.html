@@ -8264,7 +8264,7 @@ try {
   }
   function loadZones() {
     if (zLoad) return; zLoad = 1;
-    fetch(BASE + 'nidx.json?v=977').then(function (r) { return r.json(); }).then(function (d) {
+    fetch(BASE + 'nidx.json?v=979').then(function (r) { return r.json(); }).then(function (d) {
       var z = (d && d.z) || {}, out = [], k, i;
       for (k in z) {
         var arr = z[k] || [], sx = 0, sy = 0, n = 0, pts = [];
