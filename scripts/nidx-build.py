@@ -26,7 +26,7 @@ ROOT = os.path.join(HERE, "..")
 CELLS = os.path.join(ROOT, "citymap", "c", "*.json")
 NIDX = os.path.join(ROOT, "citymap", "nidx.json")
 AR = "٠١٢٣٤٥٦٧٨٩"
-VERSION = "2026-12-29-dups-all4"
+VERSION = "2026-12-29-blkA-fix9"
 SURGICAL = True
 
 
@@ -281,6 +281,29 @@ def main():
         sys.exit(1)
     print("الفحص سليم: مفيش مركزين متطابقين، وكل مركز جوه مضلع بلافتة رقمه.")
 
+    if apply:
+        # حارس إجباري (٢٩ ديسمبر): ممنوع أي منطقة تفقد صفوف. التشغيل الكامل كان
+        # بيسقّط ٦٠٤ صف في ١٣ منطقة (قطع في البيانات من غير إحداثيات) — دلوقتي
+        # المولّد يرفض الكتابة ويطبع المناطق اللي هتخسر صفوف وأسبابها.
+        allow = set()
+        for i, a in enumerate(sys.argv):
+            if a == "--allow-drop":
+                allow |= {t.strip() for t in sys.argv[i + 1].split(",") if t.strip()}
+        loss = []
+        for z in cur_idx["z"]:
+            before = len(cur_idx["z"][z])
+            after = len([r for r in new if r[0] == z])
+            if only_zone and z not in only_zone: continue
+            if after < before:
+                miss = [str(r[0]) for r in cur_idx["z"][z] if (z, str(r[0])) not in new]
+                if z in allow:
+                    print("   تنبيه: %s هتخسر %d صف (مسموح بـ--allow-drop)" % (z, before - after)); continue
+                loss.append((z, before, after, miss[:8]))
+        if loss:
+            print("مرفوض: %d منطقة هتخسر صفوف — مفيش كتابة." % len(loss))
+            for z, b, a, miss in loss:
+                print("   %s: %d → %d | أمثلة: %s" % (z, b, a, miss))
+            sys.exit(1)
     if apply:
         for (z, n), (cx, cy) in new.items():
             rows = cur_idx["z"].setdefault(z, [])
