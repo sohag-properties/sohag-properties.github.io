@@ -9900,6 +9900,37 @@ function _arEl(){
 function showAuthRetry(){ try{ _arEl().style.display='flex'; }catch(e){} }
 function hideAuthRetry(){ try{ var el=document.getElementById('__authRetry1072'); if(el) el.style.display='none'; }catch(e){} }
 try { window.__verifyRetry1072 = function(m){ return verifyRetry(m); }; } catch (eVR) { }
+/* 1072: أي دخول بيبدأ تحقق فورًا — مفيش استنى تكة الصفحة. والنداءات متسلسلة، مفيش اتنين مع بعض. */
+try {
+  window.__kickVerify1072 = function (force) {
+    try {
+      if (window.__vBusy1072) return;
+      window.__vBusy1072 = 1;
+      window.__vLast1072 = Date.now();
+      var p = verifyRetry(force);
+      var done = function () { window.__vBusy1072 = 0; };
+      if (p && p.then) p.then(done, done); else done();
+    } catch (e) { window.__vBusy1072 = 0; }
+  };
+  var _hookV1072 = function (name) {
+    try {
+      var f = window[name];
+      if (typeof f !== 'function' || f.__vH1072) return;
+      var w = function () {
+        var r = f.apply(this, arguments);
+        setTimeout(function () { try { window.__vLast1072 = 0; window.__vTries1072 = 0; window.__kickVerify1072(1); } catch (e) { } }, 350);
+        setTimeout(function () { try { window.__kickVerify1072(1); } catch (e) { } }, 1500);
+        return r;
+      };
+      w.__vH1072 = 1; w.__orig1072 = f; window[name] = w;
+    } catch (e) { }
+  };
+  var _hk = setInterval(function () {
+    _hookV1072('premLogin'); _hookV1072('custLogin'); _hookV1072('custRegister'); _hookV1072('premLoginSubmit');
+  }, 1500);
+  setTimeout(function () { clearInterval(_hk); }, 90000);
+  _hookV1072('premLogin'); _hookV1072('custLogin');
+} catch (eK) { }
 function verifyRetry(manual){
   _vWhy='';
   return verify().then(function(ok){
@@ -10143,7 +10174,7 @@ function boot(){
       },1600);
     }
   });
-  setInterval(function(){ if(Date.now()-AUTH.at>60000){ verify(); } },60000);
+  setInterval(function(){ if(Date.now()-AUTH.at>60000){ try{ if(window.__kickVerify1072) window.__kickVerify1072(1); else verify(); }catch(e){ verify(); } } },60000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
@@ -10563,31 +10594,37 @@ function fixPinLabels(){
   }
   var _last1032=null;
   setInterval(function(){
+    var k='?';
     try{
-      var st=window.__authState?window.__authState():null, k=st?(st.state||'?'):'?';
+      var st=window.__authState?window.__authState():null; k=st?(st.state||'?'):'?';
       if(k!==_last1032){ _last1032=k;
-        /* 1072: أول ما الحالة تبقى ok، priceVisible ما ينفعش يفضل false من لفّة قديمة (loginBusy في prem-ready) */
+        /* 1072: اللفّ بيتعمل مع كل انتقال لـok، مش أول مرة بس — prem-ready بيلفّ فوقه بعد كده ويرجّع false */
         try{
-          /* 1072: اللفّ بيتعمل مع كل انتقال لـok، مش أول مرة بس — prem-ready بيلفّ فوقه بعد كده ويرجّع false */
           if(k==='ok'){
             var _pv=window.priceVisible;
             window.priceVisible=function(){ try{ var st2=window.__authState?window.__authState():null; if(st2&&st2.state==='ok') return true; }catch(e0){} try{ return _pv?_pv.apply(this,arguments):false; }catch(e1){ return false; } };
           }
         }catch(ePV){}
-        /* 1072: وجود توكن أو حساب = لسه محتاج تحقق. الحالة بتمشي ورا الجلسة بدل ما تستنى مؤقت بعيد */
-        try{
-          var _has=false;
-          try{ _has = !!(localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok')||(window.custGet&&window.custGet())); }catch(eH){}
-          var _stt=window.__authState?window.__authState():null;
-          if(k==='ok'){ window.__vTries1072=0; }
-          var _gap1072 = (window.__vTries1072>5) ? 60000 : 4000;   /* 1072: بعد ٥ محاولات بنهدا لدقيقة — مفيش طرق على السيرفر */
-          if(k!=='ok' && _has && !window.__vBusy1072 && (Date.now()-(window.__vLast1072||0))>_gap1072){
-            window.__vLast1072=Date.now(); window.__vBusy1072=1; window.__vTries1072=(window.__vTries1072||0)+1;
-            try{ if(window.__verifyRetry1072) window.__verifyRetry1072(1).then(function(){ window.__vBusy1072=0; },function(){ window.__vBusy1072=0; }); else window.__vBusy1072=0; }catch(eV2){ window.__vBusy1072=0; }
-          }
-        }catch(eV){}
-        try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR){} }
+        try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR){}
+      }
     }catch(e0){}
+    /* 1072: الهيدر بيتحدّث كل تكة، مش عند تغيّر الحالة بس — syncAuth مكانش ليه مؤقت أصلاً،
+       فكان بيفضل على كلمة قديمة بعد ما الحالة تتغيّر (اللي QA شافه). */
+    try{ if(window.__syncAuth1072) window.__syncAuth1072(); }catch(eSA){}
+    /* 1072: وجود توكن أو حساب = لسه محتاج تحقق. الفحص بره شرط تغيّر الحالة،
+       عشان الدخول مش بيغيّر الحالة بنفسه — ده كان سبب إن التحقق كان بيستنى مؤقت الصفحة. */
+    try{
+      var _has=false;
+      try{ _has = !!(localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok')||(window.custGet&&window.custGet())); }catch(eH){}
+      if(k==='ok'){ window.__vTries1072=0; }
+      else if(_has && !window.__vBusy1072){
+        var _gap1072 = ((window.__vTries1072||0)>=5) ? 60000 : 4000;
+        if((Date.now()-(window.__vLast1072||0))>_gap1072){
+          window.__vLast1072=Date.now(); window.__vTries1072=(window.__vTries1072||0)+1;
+          try{ if(window.__kickVerify1072) window.__kickVerify1072(1); }catch(eV2){}
+        }
+      }
+    }catch(eV){}
     sync();
   }, 900);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
