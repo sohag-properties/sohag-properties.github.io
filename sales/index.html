@@ -728,8 +728,8 @@ function loadPub(){
         +'<div class="pprice">'+esc(r.price||'—')+'</div>'
         +'<div class="pchips">'+(r.is_new?'<span class="pill p-new">جديد</span>':'')+'<span class="pill p-contacted">التطبيق</span></div>'
         +(r.pay?'<div class="ppay">'+esc(r.pay)+'</div>':'')
-        +'</div></div></div>'
-        +'<button class="pubgo" data-go="'+i+'">جهّز البوست</button>';
+        +'</div></div>'
+        +'<button class="pubgo" data-go="'+i+'">جهّز البوست</button></div>';
     }).join('')
     + '<div style="height:6px"></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-pub]'),function(el){
