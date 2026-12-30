@@ -75,6 +75,30 @@
   function isReal(s) { return (s.msg_count || 0) > 1 || !!s.waiting || !!s.phone || !!s.name; }
   function loadingBox(t) { return mk('div', 'text-center text-slate-500 text-sm font-bold py-8', t); }
 
+  /* ألوان المحادثة ثابتة مهما كان الثيم — عشان النص ما يطلعش بلون الخلفية */
+  function ensureCss() {
+    if (document.getElementById('chatsTranscriptCss')) return;
+    var st = document.createElement('style');
+    st.id = 'chatsTranscriptCss';
+    st.textContent = [
+      '#chatsContent .chat-thread{background:#e5ddd5!important}',
+      '#chatsContent .chat-bub{max-width:85%;padding:8px 12px;border-radius:16px}',
+      '#chatsContent .chat-bub-assistant{background:#ffffff!important;color:#0f1f35!important;border:1px solid #e2e8f0!important}',
+      '#chatsContent .chat-bub-agent{background:#ecfdf5!important;color:#064e3b!important;border:1px solid #6ee7b7!important}',
+      '#chatsContent .chat-bub-visitor{background:#0f766e!important;color:#ffffff!important;border:0!important}',
+      '#chatsContent .chat-body{color:inherit!important;font-size:13.5px;line-height:1.6;font-weight:600;white-space:pre-wrap;word-break:break-word}',
+      '#chatsContent .chat-meta{font-size:10px;font-weight:700;margin-top:4px;opacity:.85}',
+      '#chatsContent .chat-who{display:block;font-size:10px;font-weight:900;opacity:.7;margin-bottom:2px}',
+      'body.dark-mode #chatsContent .chat-thread{background:#0b1220!important}',
+      'body.dark-mode #chatsContent .chat-bub-assistant{background:#101b2e!important;color:#f1f5f9!important;border-color:#243146!important}',
+      'body.dark-mode #chatsContent .chat-bub-agent{background:#0b2b23!important;color:#d1fae5!important;border-color:#0f766e!important}',
+      'body.dark-mode #chatsContent .chat-bub-visitor{background:#0f766e!important;color:#ffffff!important}',
+      'body.dark-mode #chatsContent .chat-meta{color:#94a3b8!important}',
+      'body.dark-mode #chatsContent .chat-bub-visitor .chat-meta{color:#ccfbf1!important}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
   /* ===== شريط العدادات والبحث (بيتبني مرة واحدة) ===== */
   function bar() {
     var b = document.getElementById('chatsBar');
@@ -203,21 +227,23 @@
   function renderTranscript(msgs) {
     var box = content(); if (!box) return;
     var s = openSession || {};
+    ensureCss();
     box.innerHTML = '';
     box.appendChild(transcriptHead(s));
-    var thread = mk('div', 'bg-[#e5ddd5] rounded-2xl p-3 flex flex-col gap-2');
+    var thread = mk('div', 'chat-thread rounded-2xl p-3 flex flex-col gap-2');
     if (!msgs.length) thread.appendChild(mk('div', 'text-center text-slate-500 text-xs font-bold py-6', 'مفيش رسائل في المحادثة دي'));
     msgs.forEach(function (m) {
-      var rowCls, bubCls, who = null;
-      if (m.sender === 'visitor') { rowCls = 'self-end'; bubCls = 'bg-teal-700 text-white rounded-2xl rounded-tl-md'; }
-      else if (m.sender === 'agent') { rowCls = 'self-start'; bubCls = 'bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl rounded-tr-md'; who = 'فريق الإدارة'; }
-      else { rowCls = 'self-start'; bubCls = 'bg-white border border-slate-200 text-navy-900 rounded-2xl rounded-tr-md'; who = 'المساعد الذكي'; }
-      var bub = mk('div', 'max-w-[85%] px-3 py-2 ' + rowCls + ' ' + bubCls);
-      if (who) bub.appendChild(mk('span', 'block text-[10px] font-black opacity-70 mb-0.5', who));
-      var body = mk('div', 'text-[13.5px] leading-relaxed font-semibold whitespace-pre-wrap break-words'); body.textContent = m.body || '';
+      var cls, who = null;
+      if (m.sender === 'visitor') { cls = 'chat-bub chat-bub-visitor self-end'; }
+      else if (m.sender === 'agent') { cls = 'chat-bub chat-bub-agent self-start'; who = 'فريق الإدارة'; }
+      else { cls = 'chat-bub chat-bub-assistant self-start'; who = 'المساعد الذكي'; }
+      var bub = mk('div', cls);
+      if (who) bub.appendChild(mk('span', 'chat-who', who));
+      var txt = (m.body == null ? '' : String(m.body));
+      var body = mk('div', 'chat-body');
+      body.textContent = txt.trim() ? txt : '(رسالة فاضية)';
       bub.appendChild(body);
-      var meta = mk('div', 'text-[10px] font-bold mt-1 ' + (m.sender === 'visitor' ? 'text-teal-100/80' : 'text-slate-400'), fmtTime(m.created_at) + (m.needs_agent ? ' • طلب تدخل' : ''));
-      bub.appendChild(meta);
+      bub.appendChild(mk('div', 'chat-meta', fmtTime(m.created_at) + (m.needs_agent ? ' • طلب تدخل' : '')));
       thread.appendChild(bub);
     });
     box.appendChild(thread);
