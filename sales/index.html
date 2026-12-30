@@ -743,6 +743,17 @@ function loadPub(){
     box.innerHTML='<div class="empty">مش قادر أجيب الإعلانات</div>';
   });
 }
+function pubChips(){
+  var chips=$('pubChips'); if(!chips) return;
+  var n=(PUB.ads||[]).filter(function(r){return r.is_new;}).length;
+  var b=chips.querySelector('[data-f="new"]');
+  if(b) b.textContent='جديد ('+n+')';
+}
+function pubUsed(ad){
+  if(!ad || !ad.is_new) return;
+  ad.is_new=false; pubChips();
+  api('sales_pub_used',{p_ad:ad.ad_id}).catch(function(){});
+}
 function openPub(ad){
   if(!ad) return;
   PUB.cur=ad;
@@ -771,13 +782,13 @@ function openPub(ad){
     $('pubBody').innerHTML=head+cards;
     $('pubDl').onclick=function(){
       var a=document.createElement('a'); a.href=url; a.download='sohag-ad-'+(ad.code||'post')+'.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('الصورة نزلت');
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('الصورة نزلت'); pubUsed(ad);
     };
     Array.prototype.forEach.call($('pubBody').querySelectorAll('[data-copy]'),function(b){
-      b.onclick=function(){ copyText(list[+b.getAttribute('data-copy')].text); };
+      b.onclick=function(){ copyText(list[+b.getAttribute('data-copy')].text); pubUsed(ad); };
     });
     Array.prototype.forEach.call($('pubBody').querySelectorAll('[data-wa]'),function(b){
-      b.onclick=function(){ window.open('https://wa.me/?text='+encodeURIComponent(list[+b.getAttribute('data-wa')].text),'_blank'); };
+      b.onclick=function(){ window.open('https://wa.me/?text='+encodeURIComponent(list[+b.getAttribute('data-wa')].text),'_blank'); pubUsed(ad); };
     });
   }).catch(function(e){
     if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}

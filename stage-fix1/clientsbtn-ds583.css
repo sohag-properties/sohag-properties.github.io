@@ -1,3 +1,0 @@
-/* 583: زرار العملاء في الدرج — القاعدة العامة .hidden كانت بتخفيه؛ الأولوية هنا للأدمن */
-html.adm-on #clientsEntryRow #clientsDrawerBtn{ display:flex !important; }
-html:not(.adm-on) #clientsEntryRow #clientsDrawerBtn{ display:none !important; }
