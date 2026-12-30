@@ -135,6 +135,15 @@ nav .dot{position:absolute;transform:translate(14px,-2px);width:7px;height:7px;b
 .rep .in b{display:block;font-size:14px;color:#f2f5fc}
 .rep .in small{color:var(--muted);font-size:12px}
 /* ---------- rep report ---------- */
+.pcard{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px}
+.pthumb{width:92px;height:92px;border-radius:12px;border:1px solid rgba(201,162,74,.35);flex:0 0 auto;background:#0a0f1c}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ptop{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.ptop b{font-size:14px;color:#f2f5fc}
+.pprice{font-size:16px;font-weight:800;color:#e6c36a}
+.pchips{display:flex;gap:5px;flex-wrap:wrap}
+.ppay{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill.p-new{background:rgba(47,191,135,.16);color:#7fe0b4;border:1px solid rgba(47,191,135,.35)}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:9px}
 .rc-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
 .rc-h b{font-size:14.5px;color:#f2f5fc}
@@ -217,8 +226,7 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
       <div id="chatList"></div>
     </div>
     <div id="tab-pub" class="hide">
-      <div class="sec-t">انشر إعلان</div>
-      <div class="c-meta" style="padding:0 4px 8px"><span>اختار إعلان، وبعدها اختار القالب وانسخه أو ابعته واتساب</span></div>
+      <div class="seg" id="pubChips"></div>
       <div id="pubList"></div>
     </div>
     <div id="tab-codes" class="hide">
@@ -306,6 +314,7 @@ var STG={}; STAGES.forEach(function(s){STG[s[0]]=s[1];});
 var CATS={apartments:'شقق',lands:'أراضي',villas:'فيلات',houses:'منازل',shops:'محلات',clinics:'عيادات',malls:'مولات',compounds:'كمبوندات',services:'خدمات',units:'وحدات سكنية',wholesale:'سوق الجملة',offices:'مكاتب',pharmacies:'صيدليات'};
 function cat(a){ if(!a)return '—'; return CATS[a]||a; }
 var S={tok:null,me:null,tab:'reqs',stage:'',q:'',reqs:[],chats:[],reps:[],cur:null};
+var PUB={ads:[],filter:'all',cur:null,img:null};
 
 function $(id){return document.getElementById(id);}
 function fmt(v){
@@ -656,19 +665,75 @@ function fallbackCopy(t){
     toast('اتنسخ — الصقه في فيسبوك');
   }catch(e){ toast('مش قادر أنسخ — حدد النص وانسخه بإيدك'); }
 }
+/* الصورة الماركت: خلفية كحلي/ذهبي + نوع ومساحة وسعر وكود + العلامة والتليفون.
+   مفيش خريطة ومفيش رقم قطعة ومفيش مكان — عشان الصورة نفسها ما تنشرش حاجة ممنوعة. */
+function drawBranded(cv, ad, S){
+  cv.width=S; cv.height=S;
+  var x=cv.getContext('2d');
+  var g=x.createLinearGradient(0,0,S,S); g.addColorStop(0,'#0b1550'); g.addColorStop(.55,'#0a0f1c'); g.addColorStop(1,'#050a1e');
+  x.fillStyle=g; x.fillRect(0,0,S,S);
+  x.strokeStyle='#c9a24a'; x.lineWidth=Math.max(2,S*0.006); x.strokeRect(S*0.045,S*0.045,S*0.91,S*0.91);
+  x.textAlign='center';
+  x.fillStyle='#e6c36a'; x.font='700 '+(S*0.045)+'px Cairo, Tahoma, sans-serif';
+  x.fillText('بوابة سوهاج العقارية', S/2, S*0.145);
+  x.fillStyle='#93a0bb'; x.font='600 '+(S*0.026)+'px Cairo, Tahoma, sans-serif';
+  x.fillText('تطبيق سوهاج الجديدة', S/2, S*0.195);
+  x.fillStyle='#eef2fb'; x.font='800 '+(S*0.072)+'px Cairo, Tahoma, sans-serif';
+  x.fillText(fmt(ad.kind)+' '+fmt(ad.area)+' م²', S/2, S*0.395);
+  x.fillStyle='#e6c36a'; x.font='800 '+(S*0.082)+'px Cairo, Tahoma, sans-serif';
+  x.fillText(fmt(ad.price||'—'), S/2, S*0.545);
+  if(ad.pay){
+    x.fillStyle='#cfd8ea'; x.font='600 '+(S*0.031)+'px Cairo, Tahoma, sans-serif';
+    var pay=String(ad.pay); if(pay.length>46) pay=pay.slice(0,45)+'…';
+    x.fillText(pay, S/2, S*0.625);
+  }
+  if(ad.code){
+    x.fillStyle='rgba(201,162,74,.16)';
+    var w=S*0.44,h=S*0.085, bx=(S-w)/2, by=S*0.665;
+    x.beginPath(); if(x.roundRect) x.roundRect(bx,by,w,h,S*0.02); else x.rect(bx,by,w,h); x.fill();
+    x.strokeStyle='rgba(201,162,74,.45)'; x.lineWidth=Math.max(1,S*0.003); x.stroke();
+    x.fillStyle='#e6c36a'; x.font='800 '+(S*0.038)+'px Cairo, Tahoma, sans-serif';
+    x.fillText('كود الإعلان '+ad.code, S/2, by+h*0.68);
+  }
+  x.fillStyle='#e6c36a'; x.font='700 '+(S*0.030)+'px Cairo, Tahoma, sans-serif';
+  x.fillText('إدارة أ. محمد علي أبو الحمد', S/2, S*0.855);
+  x.fillStyle='#cfd8ea'; x.font='600 '+(S*0.028)+'px Cairo, Tahoma, sans-serif';
+  x.fillText('01112303616 · واتساب', S/2, S*0.905);
+}
+function pubFiltered(){
+  var f=PUB.filter, a=PUB.ads||[];
+  if(f==='new') return a.filter(function(r){ return r.is_new; });
+  return a;
+}
 function loadPub(){
   var box=$('pubList'); box.innerHTML='<div class="loading">جاري التحميل…</div>';
   api('sales_pub_ads').then(function(rows){
-    rows=rows||[];
-    if(!rows.length){ box.innerHTML='<div class="empty">مفيش إعلانات متاحة للنشر</div>'; return; }
-    box.innerHTML=rows.map(function(r,i){
-      return '<div class="rc" data-pub="'+i+'"><div class="rc-h"><b>'+esc(r.kind)+' · '+esc(fmt(r.area))+' م²</b>'
+    PUB.ads=rows||[];
+    var chips=$('pubChips');
+    var nNew=PUB.ads.filter(function(r){return r.is_new;}).length;
+    chips.innerHTML='<button data-f="all"'+(PUB.filter==='all'?' class="on"':'')+'>كل الإعلانات</button>'
+      +'<button data-f="new"'+(PUB.filter==='new'?' class="on"':'')+'>جديد ('+nNew+')</button>';
+    Array.prototype.forEach.call(chips.children,function(b){
+      b.onclick=function(){ PUB.filter=b.getAttribute('data-f'); loadPub(); };
+    });
+    var list=pubFiltered();
+    if(!list.length){ box.innerHTML='<div class="empty">مفيش إعلانات في الفلتر ده</div>'; return; }
+    box.innerHTML=list.map(function(r,i){
+      return '<div class="pcard" data-pub="'+i+'">'
+        +'<canvas class="pthumb" data-ci="'+i+'" width="92" height="92"></canvas>'
+        +'<div class="pinfo"><div class="ptop"><b>'+esc(r.kind)+' · '+esc(fmt(r.area))+' م²</b>'
         +'<small style="letter-spacing:1px;color:#e6c36a">'+esc(r.code||'')+'</small></div>'
-        +'<div class="rc-f"><span><i>'+esc(r.price||'—')+'</i></span>'+(r.pay?'<span>'+esc(r.pay)+'</span>':'')+'</div>'
-        +'</div>';
-    }).join('');
+        +'<div class="pprice">'+esc(r.price||'—')+'</div>'
+        +'<div class="pchips">'+(r.is_new?'<span class="pill p-new">جديد</span>':'')+'<span class="pill p-contacted">التطبيق</span></div>'
+        +(r.pay?'<div class="ppay">'+esc(r.pay)+'</div>':'')
+        +'</div></div>';
+    }).join('')
+    + '<div style="height:6px"></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-pub]'),function(el){
-      el.onclick=function(){ openPub(rows[+el.getAttribute('data-pub')]); };
+      el.onclick=function(){ openPub(list[+el.getAttribute('data-pub')]); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ci]'),function(cv){
+      drawBranded(cv, list[+cv.getAttribute('data-ci')], 184);
     });
   }).catch(function(e){
     if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
@@ -677,13 +742,21 @@ function loadPub(){
 }
 function openPub(ad){
   if(!ad) return;
-  $('pubTitle').textContent=ad.kind+' · '+fmt(ad.area)+' م² · '+(ad.code||'');
-  $('pubBody').innerHTML='<div class="loading">جاري تجهيز القوالب…</div>';
+  PUB.cur=ad;
+  $('pubTitle').textContent=fmt(ad.kind)+' · '+fmt(ad.area)+' م² · '+(ad.code||'');
+  $('pubBody').innerHTML='<div class="loading">جاري تجهيز البوست…</div>';
   $('pubView').classList.add('open');
   api('sales_pub_all',{p_ad:ad.ad_id}).then(function(list){
     list=list||[];
-    if(!list.length){ $('pubBody').innerHTML='<div class="empty">مفيش قوالب</div>'; return; }
-    $('pubBody').innerHTML=list.map(function(t,i){
+    var cv=document.createElement('canvas');
+    drawBranded(cv, ad, 1080);
+    var url=cv.toDataURL('image/png');
+    PUB.img=url;
+    var head='<div class="act" style="padding:11px"><b style="font-size:12.5px;color:#e6c36a">صورة البوست</b>'
+      +'<div style="margin-top:8px"><img src="'+url+'" style="width:100%;border-radius:12px;border:1px solid var(--line)"></div>'
+      +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="pubDl">حمّل الصورة</button>'
+      +'<span class="c-meta" style="align-items:center"><span>نفس الصورة ترفعها مع البوست</span></span></div></div>';
+    var cards=list.map(function(t,i){
       return '<div class="act" style="padding:11px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
         +'<b style="font-size:12.5px;color:#e6c36a">'+esc(t.name)+'</b>'
         +'<span class="pill '+(t.channel==='wa'?'p-contacted':'p-negotiating')+'" style="font-size:10px">'+(t.channel==='wa'?'واتساب':'فيسبوك')+'</span></div>'
@@ -692,6 +765,11 @@ function openPub(ad){
         +'<button class="btn sm navy" data-copy="'+i+'">انسخ</button>'
         +'<button class="btn sm" data-wa="'+i+'">واتساب</button></div></div>';
     }).join('');
+    $('pubBody').innerHTML=head+cards;
+    $('pubDl').onclick=function(){
+      var a=document.createElement('a'); a.href=url; a.download='sohag-ad-'+(ad.code||'post')+'.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('الصورة نزلت');
+    };
     Array.prototype.forEach.call($('pubBody').querySelectorAll('[data-copy]'),function(b){
       b.onclick=function(){ copyText(list[+b.getAttribute('data-copy')].text); };
     });
@@ -700,7 +778,7 @@ function openPub(ad){
     });
   }).catch(function(e){
     if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
-    $('pubBody').innerHTML='<div class="empty">مش قادر أجهز القوالب</div>';
+    $('pubBody').innerHTML='<div class="empty">مش قادر أجهز البوست</div>';
   });
 }
 
