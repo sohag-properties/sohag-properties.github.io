@@ -23,38 +23,10 @@
     return r;
   }
   /* ١) الزائر: مفيش أي سعر على الجهاز — ننضف الكاش ونمنع وصول الأسعار من الشبكة */
-  function purgeLocal() {
-    try {
-      var raw = localStorage.getItem('abuelhamd_properties');
-      if (raw) { var v = JSON.parse(raw); if (Array.isArray(v)) localStorage.setItem('abuelhamd_properties', JSON.stringify(v.map(strip))); }
-    } catch (e) {}
-  }
-  if (!cust() && !gold()) {
-    purgeLocal();
-    for (var pi = 0; pi < 12; pi++) setTimeout(purgeLocal, 800 + pi * 700);
-    var of = window.fetch;
-    if (of && !of.__rules874) {
-      window.fetch = function (input, init) {
-        var p = of.call(this, input, init);
-        var url = (typeof input === 'string') ? input : (input && input.url) || '';
-        if (url.indexOf('/rest/v1/public_kv') < 0 || url.indexOf('abuelhamd_properties') < 0) return p;
-        return p.then(function (r) {
-          if (!r || !r.ok) return r;
-          return r.clone().json().then(function (rows) {
-            if (!Array.isArray(rows)) return r;
-            var out = rows.map(function (row) {
-              if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
-              var o = {}; for (var k in row) o[k] = row[k];
-              try { o.value = strip(row.value); } catch (e) {}
-              return o;
-            });
-            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
-          }).catch(function () { return r; });
-        });
-      };
-      window.fetch.__rules874 = 1;
-    }
-  }
+  /* 1072 (أمر المدير): الإخفاء في الكارت مش في التخزين.
+     الكتلة دي كانت بتنزع السعر من الكاش على الجهاز وتكتبه متنزوع، ١٣ مرة في أول ٩ ثواني،
+     وكمان بتنزع السعر من رد الشبكة — فعميل بيسجّل دخول بعد كده بيلاقي كاش من غير أسعار.
+     اتشالت بالكامل: الكارت هو اللي بيخفي السعر (priceVisible)، والداتا على الجهاز تفضل كاملة. */
   /* ٢) لوكيشن القطعة للذهبي بس */
   function hideLoc() {
     if (gold()) return;
@@ -253,7 +225,7 @@ main,#latestGrid,#propertiesGrid,html[data-v3] main,html[data-v3] #latestGrid,ht
 #clientSubmitModal > div [class*="bg-slate-50"] input,#clientSubmitModal > div [class*="bg-white"] input{background:#ffffff !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;border-color:#cbd5e1 !important;}
 #propertyModal > div [class*="bg-amber-50"] input::placeholder,#propertyModal > div [class*="bg-slate-50"] input::placeholder,#propertyModal > div [class*="bg-white"] input::placeholder,#propertyModal > div [class*="bg-slate-50"] textarea::placeholder{color:#64748b !important;-webkit-text-fill-color:#64748b !important;}
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>/* cache-bust v1 (32n) */
-(function(){try{var K="sohag_cachebust_v1";if(localStorage.getItem(K)==="1")return;localStorage.setItem(K,"1");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs||!rs.length)return;rs.forEach(function(r){try{r.unregister();}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){if(k!=="sh-push-log"){try{caches.delete(k);}catch(e){}}});}).catch(function(){});}setTimeout(function(){try{location.reload();}catch(e){}},150);}).catch(function(){});}catch(e){}})();</script><script defer src="custgate-ds1203-933.js?v=933"></script><script>/* 775: بوابة السعر وقت الرسم — السعر ما يتولدش في الـHTML أصلاً للزائر */window.__GATE="\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0633\u062c\u0644 \u2014 \u0633\u062c\u0651\u0644 \u0628\u0631\u0642\u0645 \u062a\u0644\u064a\u0641\u0648\u0646\u0643";window.__PV=function(){try{return !!(window.priceVisible&&window.priceVisible());}catch(e){return false;}};window.__gateMoneyHTML=function(h){if(h==null)return h;if(window.__PV())return h;var s=String(h);s=s.split("01112303616").join("\u0001PH\u0001");var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");var reB=/(?<![\u0660-\u0669\d])[\u0660-\u0669\d][\u0660-\u0669\d\u066c,]{4,}(?![\u0660-\u0669\d])/g;s=s.replace(/>([^<]+)</g,function(m,t){return ">"+t.replace(reM,"\u2022\u2022\u2022").replace(reB,"\u2022\u2022\u2022")+"<";});return s.split("\u0001PH\u0001").join("01112303616");};window.__gateText=function(t){if(t==null)return t;if(window.__PV())return t;var s=String(t);var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");return s.replace(reM,"\u2022\u2022\u2022");};</script><script defer src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="1071";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
+(function(){try{var K="sohag_cachebust_v1";if(localStorage.getItem(K)==="1")return;localStorage.setItem(K,"1");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs||!rs.length)return;rs.forEach(function(r){try{r.unregister();}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){if(k!=="sh-push-log"){try{caches.delete(k);}catch(e){}}});}).catch(function(){});}setTimeout(function(){try{location.reload();}catch(e){}},150);}).catch(function(){});}catch(e){}})();</script><script defer src="custgate-ds1203-933.js?v=933"></script><script>/* 775: بوابة السعر وقت الرسم — السعر ما يتولدش في الـHTML أصلاً للزائر */window.__GATE="\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0633\u062c\u0644 \u2014 \u0633\u062c\u0651\u0644 \u0628\u0631\u0642\u0645 \u062a\u0644\u064a\u0641\u0648\u0646\u0643";window.__PV=function(){try{return !!(window.priceVisible&&window.priceVisible());}catch(e){return false;}};window.__gateMoneyHTML=function(h){if(h==null)return h;if(window.__PV())return h;var s=String(h);s=s.split("01112303616").join("\u0001PH\u0001");var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");var reB=/(?<![\u0660-\u0669\d])[\u0660-\u0669\d][\u0660-\u0669\d\u066c,]{4,}(?![\u0660-\u0669\d])/g;s=s.replace(/>([^<]+)</g,function(m,t){return ">"+t.replace(reM,"\u2022\u2022\u2022").replace(reB,"\u2022\u2022\u2022")+"<";});return s.split("\u0001PH\u0001").join("01112303616");};window.__gateText=function(t){if(t==null)return t;if(window.__PV())return t;var s=String(t);var NUM="[\u0660-\u0669\\d][\u0660-\u0669\\d\u066c\u066b,.]*";var CUR="\\s*(?:\u062c\\s*\\.?\\s*\u0645|\u062c\u0646\u064a\u0647|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0627\u0644\u0627\u0641|\u0622\u0644\u0627\u0641|\u0645\u0644\u064a\u0648\u0646)";var reM=new RegExp("("+NUM+")((?:"+CUR+")+)","g");return s.replace(reM,"\u2022\u2022\u2022");};</script><script defer src="diag-ds1202.js?v=42"></script><script>var SOHAG_BUILD="1072";</script><script>/* احتياط: لو سكربت نوع القطعة اتأخر في التحميل ما يوقفش إرسال الطلب */window.plotClassActive=window.plotClassActive||function(){return false};window.plotClassVal=window.plotClassVal||function(){return null};window.plotClassNeeds=window.plotClassNeeds||function(){return false};window.plotClassPay=window.plotClassPay||function(p,c){return c};window.plotClassChanged=window.plotClassChanged||function(){};window.plotClassSync=window.plotClassSync||function(){};</script><meta charset="UTF-8"><style id="mapfit1102">@media (min-width:640px){#cityMapCanvasHost{height:auto!important;aspect-ratio:17298/24381;max-height:70vh;min-height:360px}}</style><script>try{var __pa=!("Notification" in window)||Notification.permission!=="granted";if(__pa)document.documentElement.className+=" pa-slot";}catch(e){}</script><script>try{sessionStorage.removeItem("abuelhamd_cloud_auth");localStorage.removeItem("abuelhamd_cloud_auth")}catch(e){}</script><style>html:not(.adm-on) .admin-only-btn,html:not(.adm-on) #viewModeToggleBtn{display:none!important}</style>
   <meta name="theme-color" content="#0b1626">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
@@ -3370,7 +3342,7 @@ header .ticker-sticky #liveNewsTickerText.news-ticker-track{white-space:nowrap!i
   <div id="toastBox" onclick="this.classList.add('hidden')" class="fixed bottom-4 left-4 bg-navy-900/95 text-gold-300 border border-gold-500/60 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-black z-50 cursor-pointer max-w-xs hidden">تم تنزيل النسخة الاحتياطية بنجاح</div>
 
   <!-- ==================== 13. السكربت البرمجي ==================== -->
-  <script src="app-core-1055a.js?v=1055"></script>
+  <script src="app-core-1072a.js?v=1072"></script>
 
 <script src="bundle04-ds906-934.js?v=934"></script><!-- goldmap1227:begin -->
 <style id="goldmap1227">
@@ -4556,7 +4528,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   }
   function subHead(x,cnt){ return '<div class="col-span-full flex items-center gap-2 pt-2"><span class="w-8 h-8 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid '+x.icon+' text-sm"></i></span><div class="min-w-0"><div class="text-sm sm:text-base font-black text-navy-900 truncate">'+esc(x.name)+'</div>'+(x.tag?'<div class="text-[10px] font-bold text-slate-500">'+x.tag+'</div>':'')+'</div><span class="mr-auto text-[11px] font-extrabold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-300">'+cnt+'</span><span class="flex-1 h-px bg-amber-300/70"></span></div>'; }
   function card(p,first){
-    p=pubItem(p); /* قرار ٦ ديسمبر: ممنوع أي جدول يبدّل صورة إعلان منشور — بنعرض الصورة المرفوعة زي ما هي */ var im=(p.images&&p.images[0])||''; im=cardThumb(im,p.id); var price=Number(p.totalPrice||0); var _reg=!!(window.priceVisible&&window.priceVisible());
+    p=pubItem(p); /* قرار ٦ ديسمبر: ممنوع أي جدول يبدّل صورة إعلان منشور — بنعرض الصورة المرفوعة زي ما هي */ var im=(p.images&&p.images[0])||''; im=cardThumb(im,p.id); var price=Number(p.totalPrice||0); var _reg=(function(){ /* 1072: الحالة الموثّقة أولاً — كارت بيترسم قبل تثبيت البوابة كان بياخد الحالة المخزّنة */ try{ if(window.__authState){ var st=window.__authState(); if(st&&st.state) return st.state==='ok'; } }catch(e0){} try{ return !!(window.priceVisible&&window.priceVisible()); }catch(e1){ return false; } })();
     return '<div class="hb-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden" style="position:relative" data-pid="'+esc(p.id)+'" data-id="'+esc(p.id)+'" onclick="window.hbOpen(\''+esc(p.id)+'\')">'
       +'<div class="hb-ph bg-slate-200">'+(im?'<img src="'+esc(im)+'" '+(first?'':'loading="lazy" ')+'decoding="async" referrerpolicy="no-referrer" alt="">':'')+'<span class="hb-cat absolute top-2.5 right-2.5 bg-navy-900/90 text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full">'+esc(getCategoryLabel(p.category))+'</span>'+(p.sold?'<span class="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full">تم البيع</span>':'')+'</div>'
       +'<div class="hb-bd p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">'+(p.location?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.location)+'</span>':'')+((p.mujawaraNo && String(p.mujawaraNo).trim() && String(p.mujawaraNo).trim()!=='0' && String(p.location||'').indexOf('مجاورة '+String(p.mujawaraNo).trim())<0)?'<span class="hb-pill bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-lg">مجاورة '+esc(String(p.mujawaraNo).trim())+'</span>':'')+(p.area?'<span class="hb-pill bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-lg">'+esc(p.area)+'\u00A0م²</span>':'')+'</div>'
@@ -4590,7 +4562,8 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
   function render(){
     var box=document.getElementById('homeBlocks'); if(!box) return;
     var all=vis(), keys=sectionKeys();
-    var s=JSON.stringify([all.map(function(p){return [p.id,p._ts||'',p.category,p.subcategory,(p.images||[])[0]&&1,p.sold]}),keys,hiddenSections.__labels||null,hiddenSections.__custom||null,keys.map(isOpen),!!window.__homeAll]);
+    var _authSig='?'; try{ _authSig=(window.__authState&&window.__authState()?window.__authState().state:'?'); }catch(eAS){}
+    var s=JSON.stringify([all.map(function(p){return [p.id,p._ts||'',p.category,p.subcategory,(p.images||[])[0]&&1,p.sold]}),keys,hiddenSections.__labels||null,hiddenSections.__custom||null,keys.map(isOpen),!!window.__homeAll,_authSig]);
     if(s===sig && box.children.length) return; sig=s;
     var h=block('latest','أحدث العروض','fa-fire',all.slice(0,60),'',true);
     /* قرار الأستاذ ٦ ديسمبر: الصفحة الأولى = أحدث العروض بس. صفوف الأقسام تتشال — اللي عايز قسم يدخل من «الأقسام والبحث» */
@@ -4598,6 +4571,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
     box.innerHTML=h; wire(box);
     try { fixCardCounters(); } catch (e) {}
   }
+  try { window.__hbRender1072 = render; } catch (eHR) { }
   function apply(){
     var sec=document.getElementById('propertiesSection'); if(!sec) return;
     var box=document.getElementById('homeBlocks');
@@ -4699,7 +4673,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 
 </script>
-<script src="bundle05-premfix-1071h.js?v=1071"></script>
+<script src="bundle05-premfix-1072a.js?v=1072"></script>
 <script src="/prem-ready910.js?v=913"></script>
 <style id="stage-topicons">
 /* v12: صف المستطيلات أعلى الصفحة — الشركات والتقسيط مستطيلان متساويان وبينهما زر فرصة أصغر */
@@ -6648,7 +6622,7 @@ new MutationObserver(function(){if(!document.documentElement.classList.contains(
 })();</script>
   <script src="bundle10-ds1204.js?v=1"></script>
   <script src="sections/clients-ds575.js?v=42" defer onerror="this.remove()"></script>
-  <script src="bundle11-ds1204-962.js?v=962"></script><script src="prem-uni914.js?v=914"></script>
+  <script src="bundle11-1072a.js?v=1072"></script><script src="prem-uni914.js?v=914"></script>
   <script src="/lib/v3ui1223-885.js?v=1"></script>
 <style id="resilience1212">
 /* 1212: لو خط الأيقونات ما وصلش، الأيقونة تختفي بدل ما تبقى مربع فاضي — والنص يفضل مقروء */
@@ -9787,6 +9761,9 @@ html[data-v3] main :is(.bg-white, .bg-slate-50, .bg-slate-100):not(.hb) { --text
   var MONEY = /[\u0660-\u06690-9][\u0660-\u06690-9\u066c,.\s]{2,}\s*(?:\u062c\.?\s*\u0645|\u062c\u0646\u064a\u0647)/g;
   function scrubMoney(){
     try {
+      /* 1072: المصدر هو الحالة الموثّقة. priceVisible نفسه ملفوف من أكتر من ملف، وأي لفّ بيفضل
+         راجع false بعد دخول ناجح بيسيب العميل يشوف كروت مقفولة وهو مسجل. */
+      try { var _st1072 = window.__authState ? window.__authState() : null; if (_st1072 && _st1072.state === 'ok') return; } catch (e1072) { }
       if (window.priceVisible && window.priceVisible()) return;
       var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), nodes = [];
       while (w.nextNode()) nodes.push(w.currentNode);
@@ -9817,27 +9794,40 @@ var API='https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
 var KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
 function H(){ return {'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY}; }
 function post(fn,body){ return fetch(API+fn,{method:'POST',headers:H(),body:JSON.stringify(body)}).then(function(r){ return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok){ var e2=new Error((j&&(j.message||j.error))||t||('HTTP '+r.status)); e2.status=r.status; throw e2; } return j; }); }); }
+/* 1072: قياس كل نداء في سلسلة التحقق — الاسم والزمن والنتيجة */
+var _post1072=post;
+post=function(fn,body){ var t0=(window.performance&&performance.now?performance.now():Date.now()); tr('req:start',fn);
+  return _post1072(fn,body).then(function(r){ tr('req:ok',fn+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-t0))+'ms'); return r; },
+                                function(e){ tr('req:err',fn+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-t0))+'ms '+(e&&e.message||'')); throw e; }); };
 function cust(){ try{ return JSON.parse(localStorage.getItem('sohag_cust')||'null'); }catch(e){ return null; } }
+/* 1072: مفتاح الجلسة — الكاش يتقيّد بالجلسة اللي اتحققت، مش بأي جلسة في نفس التاب */
+function skey(){ try{ var t=ptok(); if(t) return 'p:'+String(t).slice(0,16); var c=cust(); if(c&&c.phone) return 'c:'+normPhone(c.phone); }catch(e){} return ''; }
 function ptok(){ try{ return localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok')||''; }catch(e){ return ''; } }
 function uuid(s){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s||'')); }
 
 
 /* 1004: golden من السيرفر كائن {"active":false} — التطبيع إجباري */
 function goldenOf(g){ try{ if(g===true) return true; if(g&&typeof g==='object') return g.active===true||g.is_active===true||g.status==='active'; return false; }catch(e){ return false; } }
-var AUTH={state:'pending',kind:'visitor',name:'',golden:false,at:0};
+/* 1072: تتبّع زمني لسلسلة التحقق — __authTrace1072() في الكونسول بيطلّع كل خطوة بزمنها */
+var TRACE=[];
+function tr(ev,x){ try{ TRACE.push({t:Math.round((window.performance&&performance.now?performance.now():Date.now())),ev:ev,x:x===undefined?null:x}); if(TRACE.length>120) TRACE.shift(); }catch(e){} }
+try{ window.__authTrace1072=function(){ return TRACE.slice(); }; }catch(e){}
+tr('boot');
+var AUTH={state:'pending',kind:'visitor',name:'',golden:false,verified:false,at:0};
 /* كاش جلسة للتحقق (نتيجة سيرفر محفوظة للتاب) — عشان الأسعار ترسم صح من أول لحظة،
    والتحقق بيتأكد تاني في الخلفية ويلغي الكاش لو فشل */
 (function restore(){
   try{
     var raw=sessionStorage.getItem('__pmVer996'); if(!raw) return;
     var o=JSON.parse(raw); if(!o||!o.ok||!o.at||Date.now()-o.at>600000) return;
-    AUTH.state='ok'; AUTH.kind=goldenOf(o.golden)?'gold':'regular'; AUTH.name=o.name||''; AUTH.golden=goldenOf(o.golden); AUTH.at=o.at;
+    if(!o.k || o.k!==skey()) return; /* 1072: كاش جلسة تانية = مفيش استرجاع */
+    AUTH.state='ok'; AUTH.kind=goldenOf(o.golden)?'gold':'regular'; AUTH.name=o.name||''; AUTH.golden=goldenOf(o.golden); AUTH.verified=false; AUTH.at=o.at;
     try{ sessionStorage.setItem('__authFresh905','1'); }catch(e){}
   }catch(e){}
 })();
-function cacheOk(golden,name){ try{ sessionStorage.setItem('__pmVer996',JSON.stringify({ok:1,golden:goldenOf(golden),name:name||'',at:Date.now()})); }catch(e){} }
+function cacheOk(golden,name){ try{ sessionStorage.setItem('__pmVer996',JSON.stringify({ok:1,golden:goldenOf(golden),name:name||'',k:skey(),at:Date.now()})); }catch(e){} }
 function cacheClear(){ try{ sessionStorage.removeItem('__pmVer996'); }catch(e){} }
-window.__authState=function(){ return {state:AUTH.state,kind:AUTH.kind,name:AUTH.name,golden:AUTH.golden}; };
+window.__authState=function(){ return {state:AUTH.state,kind:AUTH.kind,name:AUTH.name,golden:AUTH.golden,verified:!!AUTH.verified}; };
 
 function chip(){
   /* 1030: المؤشر التشخيصي مش بيتعرض للزائر — بيتفتح بس بمفتاح __acctChipDebug=1 في localStorage
@@ -9862,23 +9852,95 @@ function chip(){
   el.title='الحساب الحالي: '+m[0];
   return el;
 }
-function setState(st,kind,name,golden){
-  AUTH.state=st; AUTH.kind=kind||'visitor'; AUTH.name=name||''; AUTH.golden=!!golden; AUTH.at=Date.now();
+function setState(st,kind,name,golden,verified){
+  AUTH.state=st; AUTH.kind=kind||'visitor'; AUTH.name=name||''; AUTH.golden=!!golden; AUTH.verified=!!verified; AUTH.at=Date.now();
+  tr('state',st+(verified?' verified':''));
   try{ chip(); }catch(e){}
   try{ if(window.__authChipHook) window.__authChipHook(AUTH); }catch(e){}
 }
 function verify(){
+  var _t0=(window.performance&&performance.now?performance.now():Date.now());
+  var _why=(cust()&&cust().phone)?'cust':(ptok()?'tok':'none');
+  if(_why!=='none'){ window.__vTries1072=(window.__vTries1072||0)+1; }   /* 1072: العدّ للطلبات اللي بتتطلب فعلاً، مش للنوبات */
+  tr('verify:start',_why);
+  var _fin=function(ok){ tr('verify:end',(_why||'')+' ok='+ok+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-_t0))+'ms'); return ok; };
   var c=cust();
-  if(c && c.phone && c.pin){ return ensureSession(c.phone, c.pin, c.name); }
+  if(c && c.phone && c.pin){ return ensureSession(c.phone, c.pin, c.name).then(_fin); }
   var t=ptok();
   if(t){
     return post('prem_me',{p_token:t}).then(function(m){
       var okk=!!(m&&(m.ok!==false)&&(m.kind||m.phone||m.name||m.id));
-      if(okk){ try{ sessionStorage.setItem('__authFresh905','1'); }catch(e){} cacheOk(true, m.name||m.phone||''); setState('ok','gold',m.name||m.phone||'',true); return true; }
+      if(okk){ try{ sessionStorage.setItem('__authFresh905','1'); }catch(e){} var _g1072=goldenOf(m.golden); cacheOk(_g1072, m.name||m.phone||''); setState('ok',_g1072?'gold':'regular',m.name||m.phone||'',_g1072,true); return true; }
       setState('no','visitor','',false); try{ if(window.scrubGuestPrices) window.scrubGuestPrices(); }catch(e){} return false;
-    }).catch(function(){ setState('no','visitor','',false); try{ if(window.scrubGuestPrices) window.scrubGuestPrices(); }catch(e){} return false; });
+    }).catch(function(){ _vWhy='net'; setState('no','visitor','',false); try{ if(window.scrubGuestPrices) window.scrubGuestPrices(); }catch(e){} return false; }).then(_fin);
   }
-  setState('no','visitor','',false); return Promise.resolve(false);
+  setState('no','visitor','',false); return Promise.resolve(_fin(false));
+}
+
+/* 1072: تحقق فشل في الشبكة = الصفحة كانت تقفل الأسعار للأبد في صمت.
+   محاولة واحدة تلقائية بعد ٢٫٥ ثانية، وبعدها زرار ظاهر بدل الصمت. مفيش لوب. */
+var _vWhy='';
+function _arEl(){
+  var el=document.getElementById('__authRetry1072');
+  if(el) return el;
+  el=document.createElement('div'); el.id='__authRetry1072'; el.setAttribute('dir','rtl');
+  el.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:2147483000;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#0b1626;border-top:2px solid #e6c36a;color:#f3e6c8;font:800 13px Cairo,sans-serif;box-shadow:0 -6px 18px rgba(0,0,0,.35)';
+  el.innerHTML='<span>بيانات الحساب لم تتأكد بعد</span>'
+    +'<button type="button" id="__authRetryBtn1072" style="background:#e6c36a;color:#0b1626;border:0;border-radius:10px;padding:7px 14px;font:900 13px Cairo,sans-serif;cursor:pointer">حاول تاني</button>';
+  document.body.appendChild(el);
+  var b=document.getElementById('__authRetryBtn1072');
+  b.onclick=function(){
+    b.disabled=true; b.textContent='جاري المحاولة…';
+    verifyRetry(1).then(function(ok){
+      b.disabled=false; b.textContent='حاول تاني';
+      if(ok){ hideAuthRetry(); try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(e){} }
+    });
+  };
+  return el;
+}
+function showAuthRetry(){ try{ _arEl().style.display='flex'; }catch(e){} }
+function hideAuthRetry(){ try{ var el=document.getElementById('__authRetry1072'); if(el) el.style.display='none'; }catch(e){} }
+try { window.__verifyRetry1072 = function(m){ return verifyRetry(m); }; } catch (eVR) { }
+/* 1072: أي دخول بيبدأ تحقق فورًا — مفيش استنى تكة الصفحة. والنداءات متسلسلة، مفيش اتنين مع بعض. */
+try {
+  window.__kickVerify1072 = function (force) {
+    try {
+      if (window.__vBusy1072) return;
+      window.__vBusy1072 = 1;
+      window.__vLast1072 = Date.now();
+      var p = verifyRetry(force);
+      var done = function () { window.__vBusy1072 = 0; };
+      if (p && p.then) p.then(done, done); else done();
+    } catch (e) { window.__vBusy1072 = 0; }
+  };
+  var _hookV1072 = function (name) {
+    try {
+      var f = window[name];
+      if (typeof f !== 'function' || f.__vH1072) return;
+      var w = function () {
+        var r = f.apply(this, arguments);
+        setTimeout(function () { try { window.__vLast1072 = 0; window.__vTries1072 = 0; window.__kickVerify1072(1); } catch (e) { } }, 350);
+        setTimeout(function () { try { window.__kickVerify1072(1); } catch (e) { } }, 1500);
+        return r;
+      };
+      w.__vH1072 = 1; w.__orig1072 = f; window[name] = w;
+    } catch (e) { }
+  };
+  var _hk = setInterval(function () {
+    _hookV1072('premLogin'); _hookV1072('custLogin'); _hookV1072('custRegister'); _hookV1072('premLoginSubmit');
+  }, 1500);
+  setTimeout(function () { clearInterval(_hk); }, 90000);
+  _hookV1072('premLogin'); _hookV1072('custLogin');
+} catch (eK) { }
+function verifyRetry(manual){
+  /* 1072: نوبة واحدة = طلب واحد. التكرار بتيجي من المؤقت اللي بينده (٤ ثواني ×٥ وبعدها دقيقة)،
+     مش من إعادة جوّه الدالة — الإعادة الجوّانية كانت بتخلي كل نوبة طلبين والعدّ ما كانش بيحسبها. */
+  _vWhy='';
+  return verify().then(function(ok){
+    if(ok){ window.__vTries1072=0; hideAuthRetry(); return true; }
+    if(_vWhy==='net' && (window.__vTries1072||0)>=2) showAuthRetry();
+    return false;
+  }).catch(function(){ return false; });
 }
 
 /* بوابة السعر: تتحكم على التحقق من السيرفر */
@@ -9934,10 +9996,10 @@ function ensureSession(phone,pin,name){
       });
     }
     if(/PIN_WRONG/i.test(m)) return {__pinwrong:true};
-    custMsg('مش قادر أوصل للسيرفر — جرّب تاني'); try{ window.__authMsg1008 && window.__authMsg1008('تعذّر الاتصال بالسيرفر — جرّب تاني'); }catch(e){}
+    _vWhy='net'; custMsg('مش قادر أوصل للسيرفر — جرّب تاني'); try{ window.__authMsg1008 && window.__authMsg1008('تعذّر الاتصال بالسيرفر — جرّب تاني'); }catch(e){}
     return null;
   }).then(function(j){
-    if(!j) { cacheClear(); setState('no','visitor','',false); custMsg('الرقم ده مش مسجل عندنا — اضغط «التسجيل» واعمل حساب جديد'); try{ window.__authMsg1008 && window.__authMsg1008('مفيش حساب بالبيانات دي — سجّل الأول'); }catch(e){} return false; }
+    if(!j) { if(_vWhy==='net'){ /* 1072: فشل شبكة مش «مش مسجل» — منمسحش الجلسة ولا بنقفل الصفحة */ return false; } cacheClear(); setState('no','visitor','',false); custMsg('الرقم ده مش مسجل عندنا — اضغط «التسجيل» واعمل حساب جديد'); try{ window.__authMsg1008 && window.__authMsg1008('مفيش حساب بالبيانات دي — سجّل الأول'); }catch(e){} return false; }
     if(j.__exists){
       setState('no','visitor','',false);
       try{ if(typeof window.showToast==='function') window.showToast('الرقم ده مسجل قبل كده — دخّل بالرقم السري بتاعك'); }catch(e){}
@@ -9950,8 +10012,8 @@ function ensureSession(phone,pin,name){
       c.phone=p; c.pin=k; if(n) c.name=n; c.tok=j.token; c.v=2;
       try{ localStorage.setItem('sohag_cust',JSON.stringify(c)); }catch(e){}
       try{ sessionStorage.setItem('__authFresh905','1'); }catch(e){}
-      cacheOk(j.golden, j.name||c.name||'');
-      setState('ok', goldenOf(j.golden)?'gold':'regular', j.name||c.name||'', goldenOf(j.golden));
+      cacheOk(j.golden, j.name||'');
+      setState('ok', goldenOf(j.golden)?'gold':'regular', j.name||'', goldenOf(j.golden), true);
       custMsg('أهلاً بيك يا '+(j.name||c.name||'')+' — سجلت دخولك', 'ok');
       if(window.__loginAction1020){ window.__loginAction1020=false; try{ sessionStorage.setItem('__postLoginName1020', j.name||c.name||''); }catch(e){} postLoginReload1020(); return true; }
       return true;
@@ -10037,7 +10099,7 @@ function clearNameEverywhere(name){
 function wrapLogout(name){
   var f=window[name];
   if(typeof f!=='function'||f.__lo1002) return;
-  var w=function(){ var prev=AUTH.name; var r=f.apply(this,arguments); try{ cacheClear(); try{ sessionStorage.removeItem('__postLoginReload1020'); }catch(e){} clearNameEverywhere(prev); try{ sessionStorage.removeItem('__authFresh905'); }catch(e){} setState('no','visitor','',false); }catch(e){} return r; };
+  var w=function(){ var prev=AUTH.name; var r=f.apply(this,arguments); try{ cacheClear(); try{ sessionStorage.removeItem('__postLoginReload1020'); }catch(e){} clearNameEverywhere(prev); try{ sessionStorage.removeItem('__authFresh905'); }catch(e){} setState('no','visitor','',false); try{ if(window.__syncAuth1072) window.__syncAuth1072(); }catch(eS){} try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR2){} }catch(e){} return r; };
   w.__lo1002=1; window[name]=w;
 }
 
@@ -10094,7 +10156,7 @@ function boot(){
     installPrice(); installCust(); wrapLogout('custLogout'); wrapLogout('premLogout'); if(n%4===0){ fixName(); fixPinLabels(); }
     if(n>40) clearInterval(t);
   },250);
-  verify().then(function(ok){
+  verifyRetry().then(function(ok){
     installPrice(); installCust();
     /* البروفايل ما يفضلش مفتوح من مفتاح محلي غير موثّق */
     if(!ok){
@@ -10109,7 +10171,7 @@ function boot(){
       },1600);
     }
   });
-  setInterval(function(){ if(Date.now()-AUTH.at>60000){ verify(); } },60000);
+  setInterval(function(){ if(Date.now()-AUTH.at>60000){ try{ if(window.__kickVerify1072) window.__kickVerify1072(1); else verify(); }catch(e){ verify(); } } },60000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
@@ -10527,7 +10589,40 @@ function fixPinLabels(){
       vis(prof, ok);
     }catch(e){}
   }
-  setInterval(sync, 900);
+  var _last1032=null;
+  setInterval(function(){
+    var k='?';
+    try{
+      var st=window.__authState?window.__authState():null; k=st?(st.state||'?'):'?';
+      if(k!==_last1032){ _last1032=k;
+        /* 1072: اللفّ بيتعمل مع كل انتقال لـok، مش أول مرة بس — prem-ready بيلفّ فوقه بعد كده ويرجّع false */
+        try{
+          if(k==='ok'){
+            var _pv=window.priceVisible;
+            window.priceVisible=function(){ try{ var st2=window.__authState?window.__authState():null; if(st2&&st2.state==='ok') return true; }catch(e0){} try{ return _pv?_pv.apply(this,arguments):false; }catch(e1){ return false; } };
+          }
+        }catch(ePV){}
+        try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR){}
+      }
+    }catch(e0){}
+    /* 1072: الهيدر بيتحدّث كل تكة، مش عند تغيّر الحالة بس — syncAuth مكانش ليه مؤقت أصلاً،
+       فكان بيفضل على كلمة قديمة بعد ما الحالة تتغيّر (اللي QA شافه). */
+    try{ if(window.__syncAuth1072) window.__syncAuth1072(); }catch(eSA){}
+    /* 1072: وجود توكن أو حساب = لسه محتاج تحقق. الفحص بره شرط تغيّر الحالة،
+       عشان الدخول مش بيغيّر الحالة بنفسه — ده كان سبب إن التحقق كان بيستنى مؤقت الصفحة. */
+    try{
+      var _has=false;
+      try{ _has = !!(localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok')||(window.custGet&&window.custGet())); }catch(eH){}
+      if(k==='ok'){ window.__vTries1072=0; }
+      else if(_has && !window.__vBusy1072){
+        var _gap1072 = ((window.__vTries1072||0)>=5) ? 60000 : 4000;
+        if((Date.now()-(window.__vLast1072||0))>_gap1072){
+          try{ if(window.__kickVerify1072) window.__kickVerify1072(1); }catch(eV2){}
+        }
+      }
+    }catch(eV){}
+    sync();
+  }, 900);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
   window.__hdrSync1032=sync;
 })();
