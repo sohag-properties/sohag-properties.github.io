@@ -9861,6 +9861,7 @@ function setState(st,kind,name,golden,verified){
 function verify(){
   var _t0=(window.performance&&performance.now?performance.now():Date.now());
   var _why=(cust()&&cust().phone)?'cust':(ptok()?'tok':'none');
+  if(_why!=='none'){ window.__vTries1072=(window.__vTries1072||0)+1; }   /* 1072: العدّ للطلبات اللي بتتطلب فعلاً، مش للنوبات */
   tr('verify:start',_why);
   var _fin=function(ok){ tr('verify:end',(_why||'')+' ok='+ok+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-_t0))+'ms'); return ok; };
   var c=cust();
@@ -9932,17 +9933,13 @@ try {
   _hookV1072('premLogin'); _hookV1072('custLogin');
 } catch (eK) { }
 function verifyRetry(manual){
+  /* 1072: نوبة واحدة = طلب واحد. التكرار بتيجي من المؤقت اللي بينده (٤ ثواني ×٥ وبعدها دقيقة)،
+     مش من إعادة جوّه الدالة — الإعادة الجوّانية كانت بتخلي كل نوبة طلبين والعدّ ما كانش بيحسبها. */
   _vWhy='';
   return verify().then(function(ok){
-    if(ok){ hideAuthRetry(); return true; }
-    if(_vWhy!=='net') return false;              /* السيرفر رد رد واضح — مفيش إعادة */
-    return new Promise(function(r){ setTimeout(r,2500); }).then(function(){
-      _vWhy=''; return verify();
-    }).then(function(ok2){
-      if(ok2){ hideAuthRetry(); return true; }
-      if(_vWhy==='net') showAuthRetry();
-      return false;
-    });
+    if(ok){ window.__vTries1072=0; hideAuthRetry(); return true; }
+    if(_vWhy==='net' && (window.__vTries1072||0)>=2) showAuthRetry();
+    return false;
   }).catch(function(){ return false; });
 }
 
@@ -10620,7 +10617,6 @@ function fixPinLabels(){
       else if(_has && !window.__vBusy1072){
         var _gap1072 = ((window.__vTries1072||0)>=5) ? 60000 : 4000;
         if((Date.now()-(window.__vLast1072||0))>_gap1072){
-          window.__vLast1072=Date.now(); window.__vTries1072=(window.__vTries1072||0)+1;
           try{ if(window.__kickVerify1072) window.__kickVerify1072(1); }catch(eV2){}
         }
       }
