@@ -11,5 +11,17 @@
         "16:E7:2F:7C:4B:2A:EE:94:85:03:05:9A:3A:A3:82:5B:5D:AB:94:A0:7A:03:D2:78:64:F5:DE:8B:51:BD:25:85"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.sohag_properties.sales",
+      "sha256_cert_fingerprints": [
+        "2C:26:26:8E:E7:4D:58:31:4D:DF:23:20:5D:6F:3E:8A:B0:5A:AC:4F:FE:EC:78:EC:45:00:02:55:21:52:A9:F5"
+      ]
+    }
   }
 ]
