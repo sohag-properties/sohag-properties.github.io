@@ -2279,7 +2279,8 @@
     /* 1072: «خروج» بس لما السيرفر يأكد الجلسة في الصفحة دي — الكاش المخزّن مينفعش يقول خروج */
     var _ver1072 = false;
     try { var _a1072 = window.__authState ? (window.__authState()||{}) : null; if (_a1072) _ver1072 = (_a1072.verified!==undefined) ? !!_a1072.verified : (_a1072.state==='ok'); } catch (e1072) { _ver1072 = true; }
-    if ((c && _ver1072) || g) {
+    /* 1072: الهيدر زي الكروت بالظبط — توكن مش دليل جلسة حيّة. التحقق بقى بيبدأ لحظة ما التوكن يظهر */
+    if (_ver1072 && (c || g)) {
       l.textContent = 'خروج';
       l.onclick = function () {
         try { if (c && window.custLogout) window.custLogout(); } catch (e) {}

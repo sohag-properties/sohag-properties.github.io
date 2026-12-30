@@ -9794,6 +9794,11 @@ var API='https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
 var KEY='sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
 function H(){ return {'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY}; }
 function post(fn,body){ return fetch(API+fn,{method:'POST',headers:H(),body:JSON.stringify(body)}).then(function(r){ return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok){ var e2=new Error((j&&(j.message||j.error))||t||('HTTP '+r.status)); e2.status=r.status; throw e2; } return j; }); }); }
+/* 1072: قياس كل نداء في سلسلة التحقق — الاسم والزمن والنتيجة */
+var _post1072=post;
+post=function(fn,body){ var t0=(window.performance&&performance.now?performance.now():Date.now()); tr('req:start',fn);
+  return _post1072(fn,body).then(function(r){ tr('req:ok',fn+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-t0))+'ms'); return r; },
+                                function(e){ tr('req:err',fn+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-t0))+'ms '+(e&&e.message||'')); throw e; }); };
 function cust(){ try{ return JSON.parse(localStorage.getItem('sohag_cust')||'null'); }catch(e){ return null; } }
 /* 1072: مفتاح الجلسة — الكاش يتقيّد بالجلسة اللي اتحققت، مش بأي جلسة في نفس التاب */
 function skey(){ try{ var t=ptok(); if(t) return 'p:'+String(t).slice(0,16); var c=cust(); if(c&&c.phone) return 'c:'+normPhone(c.phone); }catch(e){} return ''; }
@@ -9803,6 +9808,11 @@ function uuid(s){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 
 /* 1004: golden من السيرفر كائن {"active":false} — التطبيع إجباري */
 function goldenOf(g){ try{ if(g===true) return true; if(g&&typeof g==='object') return g.active===true||g.is_active===true||g.status==='active'; return false; }catch(e){ return false; } }
+/* 1072: تتبّع زمني لسلسلة التحقق — __authTrace1072() في الكونسول بيطلّع كل خطوة بزمنها */
+var TRACE=[];
+function tr(ev,x){ try{ TRACE.push({t:Math.round((window.performance&&performance.now?performance.now():Date.now())),ev:ev,x:x===undefined?null:x}); if(TRACE.length>120) TRACE.shift(); }catch(e){} }
+try{ window.__authTrace1072=function(){ return TRACE.slice(); }; }catch(e){}
+tr('boot');
 var AUTH={state:'pending',kind:'visitor',name:'',golden:false,verified:false,at:0};
 /* كاش جلسة للتحقق (نتيجة سيرفر محفوظة للتاب) — عشان الأسعار ترسم صح من أول لحظة،
    والتحقق بيتأكد تاني في الخلفية ويلغي الكاش لو فشل */
@@ -9844,21 +9854,26 @@ function chip(){
 }
 function setState(st,kind,name,golden,verified){
   AUTH.state=st; AUTH.kind=kind||'visitor'; AUTH.name=name||''; AUTH.golden=!!golden; AUTH.verified=!!verified; AUTH.at=Date.now();
+  tr('state',st+(verified?' verified':''));
   try{ chip(); }catch(e){}
   try{ if(window.__authChipHook) window.__authChipHook(AUTH); }catch(e){}
 }
 function verify(){
+  var _t0=(window.performance&&performance.now?performance.now():Date.now());
+  var _why=(cust()&&cust().phone)?'cust':(ptok()?'tok':'none');
+  tr('verify:start',_why);
+  var _fin=function(ok){ tr('verify:end',(_why||'')+' ok='+ok+' '+(Math.round((window.performance&&performance.now?performance.now():Date.now())-_t0))+'ms'); return ok; };
   var c=cust();
-  if(c && c.phone && c.pin){ return ensureSession(c.phone, c.pin, c.name); }
+  if(c && c.phone && c.pin){ return ensureSession(c.phone, c.pin, c.name).then(_fin); }
   var t=ptok();
   if(t){
     return post('prem_me',{p_token:t}).then(function(m){
       var okk=!!(m&&(m.ok!==false)&&(m.kind||m.phone||m.name||m.id));
       if(okk){ try{ sessionStorage.setItem('__authFresh905','1'); }catch(e){} var _g1072=goldenOf(m.golden); cacheOk(_g1072, m.name||m.phone||''); setState('ok',_g1072?'gold':'regular',m.name||m.phone||'',_g1072,true); return true; }
       setState('no','visitor','',false); try{ if(window.scrubGuestPrices) window.scrubGuestPrices(); }catch(e){} return false;
-    }).catch(function(){ _vWhy='net'; setState('no','visitor','',false); try{ if(window.scrubGuestPrices) window.scrubGuestPrices(); }catch(e){} return false; });
+    }).catch(function(){ _vWhy='net'; setState('no','visitor','',false); try{ if(window.scrubGuestPrices) window.scrubGuestPrices(); }catch(e){} return false; }).then(_fin);
   }
-  setState('no','visitor','',false); return Promise.resolve(false);
+  setState('no','visitor','',false); return Promise.resolve(_fin(false));
 }
 
 /* 1072: تحقق فشل في الشبكة = الصفحة كانت تقفل الأسعار للأبد في صمت.
@@ -9884,6 +9899,7 @@ function _arEl(){
 }
 function showAuthRetry(){ try{ _arEl().style.display='flex'; }catch(e){} }
 function hideAuthRetry(){ try{ var el=document.getElementById('__authRetry1072'); if(el) el.style.display='none'; }catch(e){} }
+try { window.__verifyRetry1072 = function(m){ return verifyRetry(m); }; } catch (eVR) { }
 function verifyRetry(manual){
   _vWhy='';
   return verify().then(function(ok){
@@ -10552,12 +10568,24 @@ function fixPinLabels(){
       if(k!==_last1032){ _last1032=k;
         /* 1072: أول ما الحالة تبقى ok، priceVisible ما ينفعش يفضل false من لفّة قديمة (loginBusy في prem-ready) */
         try{
-          if(k==='ok' && !window.__pvOk1072){
-            window.__pvOk1072=1;
+          /* 1072: اللفّ بيتعمل مع كل انتقال لـok، مش أول مرة بس — prem-ready بيلفّ فوقه بعد كده ويرجّع false */
+          if(k==='ok'){
             var _pv=window.priceVisible;
             window.priceVisible=function(){ try{ var st2=window.__authState?window.__authState():null; if(st2&&st2.state==='ok') return true; }catch(e0){} try{ return _pv?_pv.apply(this,arguments):false; }catch(e1){ return false; } };
           }
         }catch(ePV){}
+        /* 1072: وجود توكن أو حساب = لسه محتاج تحقق. الحالة بتمشي ورا الجلسة بدل ما تستنى مؤقت بعيد */
+        try{
+          var _has=false;
+          try{ _has = !!(localStorage.getItem('prem_tok')||sessionStorage.getItem('prem_tok')||(window.custGet&&window.custGet())); }catch(eH){}
+          var _stt=window.__authState?window.__authState():null;
+          if(k==='ok'){ window.__vTries1072=0; }
+          var _gap1072 = (window.__vTries1072>5) ? 60000 : 4000;   /* 1072: بعد ٥ محاولات بنهدا لدقيقة — مفيش طرق على السيرفر */
+          if(k!=='ok' && _has && !window.__vBusy1072 && (Date.now()-(window.__vLast1072||0))>_gap1072){
+            window.__vLast1072=Date.now(); window.__vBusy1072=1; window.__vTries1072=(window.__vTries1072||0)+1;
+            try{ if(window.__verifyRetry1072) window.__verifyRetry1072(1).then(function(){ window.__vBusy1072=0; },function(){ window.__vBusy1072=0; }); else window.__vBusy1072=0; }catch(eV2){ window.__vBusy1072=0; }
+          }
+        }catch(eV){}
         try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR){} }
     }catch(e0){}
     sync();
