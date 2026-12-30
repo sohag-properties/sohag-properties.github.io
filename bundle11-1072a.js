@@ -2307,7 +2307,8 @@
       r.onclick = function () { accountsSheet('reg'); };
       l.title = '';
     }
-  }
+  }  try { window.__syncAuth1072 = syncAuth; } catch (eSA) { }
+
 
   /* بعد الخروج: مفيش أي رقم سعر ولا ج.م في الـDOM ولا في أي attribute */
   function scrubPriceDom() {

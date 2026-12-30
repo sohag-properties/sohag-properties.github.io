@@ -23,38 +23,10 @@
     return r;
   }
   /* ١) الزائر: مفيش أي سعر على الجهاز — ننضف الكاش ونمنع وصول الأسعار من الشبكة */
-  function purgeLocal() {
-    try {
-      var raw = localStorage.getItem('abuelhamd_properties');
-      if (raw) { var v = JSON.parse(raw); if (Array.isArray(v)) localStorage.setItem('abuelhamd_properties', JSON.stringify(v.map(strip))); }
-    } catch (e) {}
-  }
-  if (!cust() && !gold()) {
-    purgeLocal();
-    for (var pi = 0; pi < 12; pi++) setTimeout(purgeLocal, 800 + pi * 700);
-    var of = window.fetch;
-    if (of && !of.__rules874) {
-      window.fetch = function (input, init) {
-        var p = of.call(this, input, init);
-        var url = (typeof input === 'string') ? input : (input && input.url) || '';
-        if (url.indexOf('/rest/v1/public_kv') < 0 || url.indexOf('abuelhamd_properties') < 0) return p;
-        return p.then(function (r) {
-          if (!r || !r.ok) return r;
-          return r.clone().json().then(function (rows) {
-            if (!Array.isArray(rows)) return r;
-            var out = rows.map(function (row) {
-              if (!row || typeof row.key !== 'string' || row.key.indexOf('abuelhamd_properties') < 0) return row;
-              var o = {}; for (var k in row) o[k] = row[k];
-              try { o.value = strip(row.value); } catch (e) {}
-              return o;
-            });
-            return new Response(JSON.stringify(out), { status: r.status, statusText: r.statusText, headers: r.headers });
-          }).catch(function () { return r; });
-        });
-      };
-      window.fetch.__rules874 = 1;
-    }
-  }
+  /* 1072 (أمر المدير): الإخفاء في الكارت مش في التخزين.
+     الكتلة دي كانت بتنزع السعر من الكاش على الجهاز وتكتبه متنزوع، ١٣ مرة في أول ٩ ثواني،
+     وكمان بتنزع السعر من رد الشبكة — فعميل بيسجّل دخول بعد كده بيلاقي كاش من غير أسعار.
+     اتشالت بالكامل: الكارت هو اللي بيخفي السعر (priceVisible)، والداتا على الجهاز تفضل كاملة. */
   /* ٢) لوكيشن القطعة للذهبي بس */
   function hideLoc() {
     if (gold()) return;
@@ -10080,7 +10052,7 @@ function clearNameEverywhere(name){
 function wrapLogout(name){
   var f=window[name];
   if(typeof f!=='function'||f.__lo1002) return;
-  var w=function(){ var prev=AUTH.name; var r=f.apply(this,arguments); try{ cacheClear(); try{ sessionStorage.removeItem('__postLoginReload1020'); }catch(e){} clearNameEverywhere(prev); try{ sessionStorage.removeItem('__authFresh905'); }catch(e){} setState('no','visitor','',false); }catch(e){} return r; };
+  var w=function(){ var prev=AUTH.name; var r=f.apply(this,arguments); try{ cacheClear(); try{ sessionStorage.removeItem('__postLoginReload1020'); }catch(e){} clearNameEverywhere(prev); try{ sessionStorage.removeItem('__authFresh905'); }catch(e){} setState('no','visitor','',false); try{ if(window.__syncAuth1072) window.__syncAuth1072(); }catch(eS){} try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR2){} }catch(e){} return r; };
   w.__lo1002=1; window[name]=w;
 }
 

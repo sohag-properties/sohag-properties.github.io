@@ -582,6 +582,20 @@
       }
     } catch (e) { }
     let properties = JSON.parse(localStorage.getItem('abuelhamd_properties') || 'null') || [];
+    /* 1072: كاش قديم من غير أي سعر (نسخة سابقة كانت بتنزع السعر وتكتبه) — بنسقطه عشان الجلب يرجّعه بالأسعار.
+       من غير كده العميل بيسجّل دخول على كاش أعمى ويفضل يشوف «حسب الإعلان». */
+    try {
+      if (properties.length) {
+        var _wp = 0, _pi;
+        for (_pi = 0; _pi < properties.length; _pi++) { var _pp = properties[_pi]; if (_pp && (('totalPrice' in _pp) || ('price' in _pp))) { _wp++; } }
+        if (!_wp) {
+          localStorage.removeItem('abuelhamd_properties');
+          localStorage.removeItem('abuelhamd_props_sent');
+          localStorage.removeItem('abuelhamd_props_pv1046');
+          properties = [];
+        }
+      }
+    } catch (eH) { }
     /* 1046: نسخة الجهاز القديمة كانت فيها أسعار — الزائر بنشيلها ونكتب النسخة النضيفة */
     /* 1072: ممنوع نزع السعر من الذاكرة أو من الكاش. الإخفاء عن الزائر بيحصل في الكارت نفسه
        (priceVisible) — نزع السعر من الداتا كان بيدمّر أسعار العميل المسجل عند أي تحميل قبل التحقق. */
