@@ -9761,6 +9761,9 @@ html[data-v3] main :is(.bg-white, .bg-slate-50, .bg-slate-100):not(.hb) { --text
   var MONEY = /[\u0660-\u06690-9][\u0660-\u06690-9\u066c,.\s]{2,}\s*(?:\u062c\.?\s*\u0645|\u062c\u0646\u064a\u0647)/g;
   function scrubMoney(){
     try {
+      /* 1072: المصدر هو الحالة الموثّقة. priceVisible نفسه ملفوف من أكتر من ملف، وأي لفّ بيفضل
+         راجع false بعد دخول ناجح بيسيب العميل يشوف كروت مقفولة وهو مسجل. */
+      try { var _st1072 = window.__authState ? window.__authState() : null; if (_st1072 && _st1072.state === 'ok') return; } catch (e1072) { }
       if (window.priceVisible && window.priceVisible()) return;
       var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), nodes = [];
       while (w.nextNode()) nodes.push(w.currentNode);
@@ -10546,7 +10549,16 @@ function fixPinLabels(){
   setInterval(function(){
     try{
       var st=window.__authState?window.__authState():null, k=st?(st.state||'?'):'?';
-      if(k!==_last1032){ _last1032=k; try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR){} }
+      if(k!==_last1032){ _last1032=k;
+        /* 1072: أول ما الحالة تبقى ok، priceVisible ما ينفعش يفضل false من لفّة قديمة (loginBusy في prem-ready) */
+        try{
+          if(k==='ok' && !window.__pvOk1072){
+            window.__pvOk1072=1;
+            var _pv=window.priceVisible;
+            window.priceVisible=function(){ try{ var st2=window.__authState?window.__authState():null; if(st2&&st2.state==='ok') return true; }catch(e0){} try{ return _pv?_pv.apply(this,arguments):false; }catch(e1){ return false; } };
+          }
+        }catch(ePV){}
+        try{ if(window.__hbRender1072) window.__hbRender1072(); }catch(eR){} }
     }catch(e0){}
     sync();
   }, 900);
