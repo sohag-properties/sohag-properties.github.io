@@ -8518,7 +8518,7 @@ async function clientsImport(salesId, inp){
 })();
 </script>
 
-<!-- فوتر الإصدار (رقم من version.json، الظاهر عربي-هندي والـdata-build لاتيني) -->
+<!-- فوتر الإصدار: نسخة الجهاز من AndroidAman.appVersion + أحدث نسخة منشورة من version.json -->
 <style id="amn-footer-css">
 #amnFooter{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;margin:0;padding:18px 16px calc(154px + env(safe-area-inset-bottom,0px));text-align:center;background:#0b1420;border-top:1px solid #1e3550;color:#93a7c2;font-family:Cairo,system-ui,sans-serif;font-weight:800;font-size:12px;line-height:2;direction:rtl}
 #amnFooter .amn-f-line1{display:block}
@@ -8529,16 +8529,31 @@ async function clientsImport(salesId, inp){
 </style>
 <footer id="amnFooter" role="contentinfo">
   <span class="amn-f-line1">جميع الحقوق محفوظة لشركة أمان للتطوير العقاري</span>
-  <span class="amn-f-line2">الإصدار <span class="amn-f-num" id="amnFooterNum"></span></span>
+  <span class="amn-f-line2">الإصدار <span class="amn-f-num" id="amnFooterNum"></span> <span style="color:#93a7c2;font-size:11.5px;font-weight:800">· أحدث إصدار منشور <span class="amn-f-num" id="amnFooterPub"></span></span></span>
   <a class="amn-f-dl" id="amnFooterDl" href="aman-app.apk?v=34" rel="noopener">نزّل النسخة <span class="amn-f-num" id="amnFooterDlV"></span></a>
 </footer>
 <script>
 (function () {
   'use strict';
   function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
+  /* النسخة المثبّتة على الجهاز من جسر أندرويد (AndroidAman.appVersion = "vc|vn") */
+  function installedVer() {
+    try {
+      if (window.AndroidAman && typeof AndroidAman.appVersion === 'function') {
+        var raw = String(AndroidAman.appVersion() || '').trim();
+        var p = raw.split('|');
+        var vn = String(p[1] || '').trim();
+        var vc = String(p[0] || '').trim();
+        return vn || (/^[0-9]+$/.test(vc) ? vc : '');
+      }
+    } catch (e) {}
+    return '';
+  }
   function load() {
     var f = document.getElementById('amnFooter'), n = document.getElementById('amnFooterNum');
     if (!f || !n) return;
+    var inst = installedVer();
+    n.textContent = inst ? ar(inst) : '—';
     try {
       fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
@@ -8548,7 +8563,8 @@ async function clientsImport(salesId, inp){
           if (!v) return;
           f.setAttribute('data-build', v);
           f.setAttribute('title', 'version ' + v);
-          n.textContent = ar(v);
+          var pub = document.getElementById('amnFooterPub');
+          if (pub) pub.textContent = ar(v);
           var a = document.getElementById('amnFooterDl'), av = document.getElementById('amnFooterDlV');
           if (a && j && j.apk) {
             a.setAttribute('href', String(j.apk));
