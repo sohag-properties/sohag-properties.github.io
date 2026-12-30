@@ -135,7 +135,9 @@ nav .dot{position:absolute;transform:translate(14px,-2px);width:7px;height:7px;b
 .rep .in b{display:block;font-size:14px;color:#f2f5fc}
 .rep .in small{color:var(--muted);font-size:12px}
 /* ---------- rep report ---------- */
-.pcard{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px}
+.pcard{display:flex;flex-direction:column;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px}
+.prow{display:flex;gap:10px}
+.pubgo{padding:11px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;font-weight:800;font-size:14px;font-family:inherit}
 .pthumb{width:92px;height:92px;border-radius:12px;border:1px solid rgba(201,162,74,.35);flex:0 0 auto;background:#0a0f1c}
 .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ptop{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
@@ -719,14 +721,15 @@ function loadPub(){
     var list=pubFiltered();
     if(!list.length){ box.innerHTML='<div class="empty">مفيش إعلانات في الفلتر ده</div>'; return; }
     box.innerHTML=list.map(function(r,i){
-      return '<div class="pcard" data-pub="'+i+'">'
+      return '<div class="pcard" data-pub="'+i+'"><div class="prow">'
         +'<canvas class="pthumb" data-ci="'+i+'" width="92" height="92"></canvas>'
         +'<div class="pinfo"><div class="ptop"><b>'+esc(r.kind)+' · '+esc(fmt(r.area))+' م²</b>'
         +'<small style="letter-spacing:1px;color:#e6c36a">'+esc(r.code||'')+'</small></div>'
         +'<div class="pprice">'+esc(r.price||'—')+'</div>'
         +'<div class="pchips">'+(r.is_new?'<span class="pill p-new">جديد</span>':'')+'<span class="pill p-contacted">التطبيق</span></div>'
         +(r.pay?'<div class="ppay">'+esc(r.pay)+'</div>':'')
-        +'</div></div>';
+        +'</div></div></div>'
+        +'<button class="pubgo" data-go="'+i+'">جهّز البوست</button>';
     }).join('')
     + '<div style="height:6px"></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-pub]'),function(el){
