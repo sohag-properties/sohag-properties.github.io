@@ -639,10 +639,15 @@ $('cvBack').onclick=function(){ $('chatView').classList.remove('open'); };
 
 /* ---------------- publishing ---------------- */
 function copyText(t){
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    return navigator.clipboard.writeText(t).then(function(){toast('اتنسخ — الصقه في فيسبوك');},function(){fallbackCopy(t);});
-  }
-  fallbackCopy(t);
+  var done=false;
+  function ok(){ if(done)return; done=true; toast('اتنسخ — الصقه في فيسبوك'); }
+  function fb(){ if(done)return; done=true; fallbackCopy(t); }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok,fb);
+      setTimeout(function(){ if(!done) fb(); },700);
+    } else fb();
+  }catch(e){ fb(); }
 }
 function fallbackCopy(t){
   try{
