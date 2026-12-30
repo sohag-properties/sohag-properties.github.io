@@ -157,6 +157,8 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
 .seg{display:flex;gap:6px;margin:4px 0 10px}
 .seg button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:#cfd8ea;font-weight:700;font-size:13px}
 .seg button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;border-color:var(--gold);font-weight:800}
+#pubView{position:fixed;inset:0;z-index:71;background:var(--bg);display:none;flex-direction:column}
+#pubView.open{display:flex}
 #adView{position:fixed;inset:0;z-index:72;background:var(--bg);display:none;flex-direction:column}
 #adView.open{display:flex}
 .replybar{display:flex;gap:8px;padding:10px 12px;background:#0d1424;border-top:1px solid var(--line)}
@@ -213,6 +215,11 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
       <div class="seg" id="chatSeg" style="display:none"><button data-v="ad" class="on">شات الإعلانات</button><button data-v="app">شات التطبيق</button></div>
       <div id="adList" class="hide"></div>
       <div id="chatList"></div>
+    </div>
+    <div id="tab-pub" class="hide">
+      <div class="sec-t">انشر إعلان</div>
+      <div class="c-meta" style="padding:0 4px 8px"><span>اختار إعلان، وبعدها اختار القالب وانسخه أو ابعته واتساب</span></div>
+      <div id="pubList"></div>
     </div>
     <div id="tab-codes" class="hide">
       <div id="codeHead"></div>
@@ -273,6 +280,10 @@ select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--li
   </div>
 </div>
 
+<div id="pubView">
+  <div class="cv-head"><button class="btn sm" id="pubBack">رجوع</button><div class="t" id="pubTitle">—</div></div>
+  <div class="cv-msgs" id="pubBody"></div>
+</div>
 <div id="adView">
   <div class="cv-head">
     <button class="sh-back" id="adBack">رجوع</button>
@@ -389,6 +400,7 @@ function buildNav(){
   var items=[['reqs','الطلبات','M3 7h18M3 12h18M3 17h12'],['clients','العملاء','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'],['chats','المحادثات','M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z']];
   if(S.me.role==='owner') items.push(['team','الفريق','M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11']);
   items.push(['codes','الأكواد','M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01']);
+  items.push(['pub','النشر','M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13']);
   items.push(['me','حسابي','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6']);
   $('nav').innerHTML=items.map(function(it){
     return '<button data-tab="'+it[0]+'"><svg viewBox="0 0 24 24"><path d="'+it[2]+'"/></svg><span>'+it[1]+'</span></button>';
@@ -397,12 +409,13 @@ function buildNav(){
 }
 function setTab(t){
   S.tab=t;
-  ['reqs','clients','chats','codes','team','me'].forEach(function(x){ var el=$('tab-'+x); if(el) el.classList.toggle('hide',x!==t); });
+  ['reqs','clients','chats','pub','codes','team','me'].forEach(function(x){ var el=$('tab-'+x); if(el) el.classList.toggle('hide',x!==t); });
   Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   if(t==='clients')loadClients();
   if(t==='chats')loadChatTab();
   if(t==='team')loadTeam();
   if(t==='codes')loadCodes();
+  if(t==='pub')loadPub();
   if(t==='me')loadStats();
 }
 function buildStages(){
@@ -624,6 +637,68 @@ function openChat(c){
 }
 $('cvBack').onclick=function(){ $('chatView').classList.remove('open'); };
 
+/* ---------------- publishing ---------------- */
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t).then(function(){toast('اتنسخ — الصقه في فيسبوك');},function(){fallbackCopy(t);});
+  }
+  fallbackCopy(t);
+}
+function fallbackCopy(t){
+  try{
+    var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0';
+    document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a);
+    toast('اتنسخ — الصقه في فيسبوك');
+  }catch(e){ toast('مش قادر أنسخ — حدد النص وانسخه بإيدك'); }
+}
+function loadPub(){
+  var box=$('pubList'); box.innerHTML='<div class="loading">جاري التحميل…</div>';
+  api('sales_pub_ads').then(function(rows){
+    rows=rows||[];
+    if(!rows.length){ box.innerHTML='<div class="empty">مفيش إعلانات متاحة للنشر</div>'; return; }
+    box.innerHTML=rows.map(function(r,i){
+      return '<div class="rc" data-pub="'+i+'"><div class="rc-h"><b>'+esc(r.kind)+' · '+esc(fmt(r.area))+' م²</b>'
+        +'<small style="letter-spacing:1px;color:#e6c36a">'+esc(r.code||'')+'</small></div>'
+        +'<div class="rc-f"><span><i>'+esc(r.price||'—')+'</i></span>'+(r.pay?'<span>'+esc(r.pay)+'</span>':'')+'</div>'
+        +'</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-pub]'),function(el){
+      el.onclick=function(){ openPub(rows[+el.getAttribute('data-pub')]); };
+    });
+  }).catch(function(e){
+    if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
+    box.innerHTML='<div class="empty">مش قادر أجيب الإعلانات</div>';
+  });
+}
+function openPub(ad){
+  if(!ad) return;
+  $('pubTitle').textContent=ad.kind+' · '+fmt(ad.area)+' م² · '+(ad.code||'');
+  $('pubBody').innerHTML='<div class="loading">جاري تجهيز القوالب…</div>';
+  $('pubView').classList.add('open');
+  api('sales_pub_all',{p_ad:ad.ad_id}).then(function(list){
+    list=list||[];
+    if(!list.length){ $('pubBody').innerHTML='<div class="empty">مفيش قوالب</div>'; return; }
+    $('pubBody').innerHTML=list.map(function(t,i){
+      return '<div class="act" style="padding:11px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+        +'<b style="font-size:12.5px;color:#e6c36a">'+esc(t.name)+'</b>'
+        +'<span class="pill '+(t.channel==='wa'?'p-contacted':'p-negotiating')+'" style="font-size:10px">'+(t.channel==='wa'?'واتساب':'فيسبوك')+'</span></div>'
+        +'<div style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px">'+esc(t.text)+'</div>'
+        +'<div style="display:flex;gap:8px;margin-top:8px">'
+        +'<button class="btn sm navy" data-copy="'+i+'">انسخ</button>'
+        +'<button class="btn sm" data-wa="'+i+'">واتساب</button></div></div>';
+    }).join('');
+    Array.prototype.forEach.call($('pubBody').querySelectorAll('[data-copy]'),function(b){
+      b.onclick=function(){ copyText(list[+b.getAttribute('data-copy')].text); };
+    });
+    Array.prototype.forEach.call($('pubBody').querySelectorAll('[data-wa]'),function(b){
+      b.onclick=function(){ window.open('https://wa.me/?text='+encodeURIComponent(list[+b.getAttribute('data-wa')].text),'_blank'); };
+    });
+  }).catch(function(e){
+    if(String(e.message).indexOf('unauthorized')>-1){clearAuth();return;}
+    $('pubBody').innerHTML='<div class="empty">مش قادر أجهز القوالب</div>';
+  });
+}
+
 /* ---------------- ad codes ---------------- */
 function egp(v){ var n=Number(String(v==null?'':v).replace(/[^0-9.]/g,'')); return n?n.toLocaleString('ar-EG')+' ج.م':'—'; }
 function loadCodes(){
@@ -792,6 +867,7 @@ function openAdChat(t){
   });
 }
 $('adBack').onclick=function(){ $('adView').classList.remove('open'); if(S.tab==='chats') loadAdChats(); };
+$('pubBack').onclick=function(){ $('pubView').classList.remove('open'); };
 $('adSend').onclick=function(){
   var v=$('adInput').value.trim(); if(!v||!AD.cur)return;
   var btn=this; btn.disabled=true;
