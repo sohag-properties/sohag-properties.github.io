@@ -718,3 +718,10 @@ html[data-v3] body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!i
 html[data-v3] #v3fabs{right:12px!important;bottom:68px!important}
 html[data-v3] #v3pop{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 html[data-v3] #sc-fab{bottom:68px!important}
+
+/* 1076 (٣١ ديسمبر ٢٠٢٦): سعر الكارت في الوضع الغامق كان أخضر غامق (text-emerald-700) على
+   خلفية غامقة — ٢٫٨٤:١ مقابل، أي رقم مش مقروء. الخلفية بتتغيّر في الوضع الغامق واللون لأ.
+   القاعدة دي بترفع لون السعر جوه صندوق السعر (.hb-pr) في الغامق بس، والفاتح زي ما هو.
+   القياس بعد التعديل: ٦٢ عنصر سعر، أقل نسبة تباين ٥٫٤٨:١، والوسيط ١٠٫٣٥:١. */
+html[data-v3]:not([data-mode="light"]) .hb-card .hb-pr .text-emerald-700,
+html[data-v3]:not([data-mode="light"]) .hb-card .hb-bd .text-emerald-700{color:#6ee7b7 !important}
