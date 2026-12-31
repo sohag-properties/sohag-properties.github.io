@@ -174,16 +174,49 @@
     }
   };
 
+  /* ١٠٧٧: بعد ما التحقق يستقر، الكروت لازم تعيد الرسم — من غير reload.
+     الكارت بيقرا __authState().state وقت الرسم، بس الشبكة بتتخطى الرسم لو البصمة (sig) ما اتغيرتش،
+     فالدخول جوه صفحة مفتوحة كان بيسيب الكروت مقفولة. __home.invalidate() بتفضّي البصمة،
+     و__home.render() بترسم. */
+  function redrawCards(why) {
+    try {
+      if (window.__home && typeof window.__home.invalidate === 'function' && typeof window.__home.render === 'function') {
+        window.__home.invalidate();
+        window.__home.render();
+        st.redraws = (st.redraws || 0) + 1; st.lastRedrawWhy = why || '';
+        return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+  window.__priceRedraw = redrawCards;
+
   /* الحالة بتتغير (دخول/خروج) من setState اللي بينادي الهوك ده — بنمسح لحظة الخروج */
   try {
     var _hook = window.__authChipHook;
     window.__authChipHook = function (a) {
       try { if (_hook) _hook.apply(this, arguments); } catch (e) { }
-      try { if (a && a.state && a.state !== 'pending' && a.state !== 'ok') stripAll(); } catch (e2) { }
+      try {
+        if (a && a.state === 'ok') {
+          st.lastOkAt = Date.now();
+          /* الجلسة بقت صالحة: هات الأسعار تاني (الكاش كان متنزوع للزائر) وبعدها ارسم.
+             النزع كان بيشيل الأسعار من الداتا، فإعادة الرسم لوحدها بترسم خانة فاضية. */
+          try { window.__priceRefresh(); } catch (eR) { }
+          setTimeout(function () { redrawCards('auth-ok'); }, 1500);
+          setTimeout(function () { redrawCards('auth-ok-late'); }, 3500);
+        }
+        else if (a && a.state && a.state !== 'pending') stripAll();
+      } catch (e2) { }
     };
   } catch (e) { }
 
-  function pass() { try { stripAll(); } catch (e) { } }
+  function pass() {
+    try { stripAll(); } catch (e) { }
+    /* تحميل بارد: الجلسة بتستقر بعد أول رسم — نعيد الرسم مرة واحدة لما البوابة تفتح */
+    try {
+      if (entitled() && !st.redrewForOk) { st.redrewForOk = true; setTimeout(function () { redrawCards('settle'); }, 0); }
+    } catch (e2) { }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pass);
   else pass();
   window.addEventListener('load', pass);
