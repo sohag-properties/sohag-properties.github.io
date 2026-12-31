@@ -40,7 +40,7 @@
   var API = 'https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
   var API_KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var PKEYS = ['totalPrice', 'pricePerMeter', 'installments4Info', 'apartmentPaymentDelivery'];
-  var pf = { inFlight: 0, kind: '', last: '', at: 0, keys: 0, merged: 0, calls: 0 };
+  var pf = { inFlight: 0, kind: '', last: '', at: 0, keys: 0, merged: 0, calls: 0, seq: 0, mergedSeq: 0, holds: 0, releases: 0 };
   function premTok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
   function custTok() {
     try {
@@ -92,7 +92,11 @@
             var n = mergePrices(j);
             pf.last = n ? 'merged' : 'nomerge';
             pf.inFlight = 0;
-            if (n) { redrawCards('prices-' + why); }
+            if (n) {
+              pf.mergedSeq = pf.seq;
+              redrawCards('prices-' + why);
+              redrawGrid('merge-' + why);
+            }
             return;
           }
           next(i + 1);
@@ -102,6 +106,24 @@
     } catch (e) { pf.inFlight = 0; pf.last = 'error'; return 'error'; }
   }
   window.__priceFetch = priceFetch;
+
+  /* ==== ١٠٨٣: الشبكة ما تترسمش بالداتا المتنزوعة قبل ما السعر يوصل ====
+     المشكلة المقاسة: الداتا بتوصل من غير أسعار، الشبكة بترسم فورًا، السعر بيوصل بعدها،
+     وبعض الكروت بس بتعيد الرسم — والعدد بيتغيّر من تحميل لتحميل لأنه سباق.
+     الحل: أول ما داتا توصل من غير أسعار لصاحب حق، نعتبرها «معلّقة» لحد ما السعر يوصل
+     أو ٢٫٥ ثانية تعدّي، وبعدها نرسم مرة واحدة. */
+  function holdGrid() {
+    pf.holds++;
+    var mySeq = pf.seq;
+    setTimeout(function () {
+      try {
+        if (!entitled()) return;
+        if (pf.mergedSeq >= mySeq) return;      /* السعر وصل ورسمنا خلاص */
+        pf.releases++;
+        redrawCards('hold-timeout');            /* ما نسيبهاش فاضية لو prices_for اتأخر أو فشل */
+      } catch (e) { }
+    }, 2500);
+  }
 
 
   function entitled() { try { return !!(window.priceVisible && window.priceVisible()); } catch (e) { return true; } }
@@ -265,8 +287,12 @@
               st.pendingRedraw = 1;
               setTimeout(function () { st.pendingRedraw = 0; redrawCards('data-landed'); }, 120);
             } else if (!has) {
-              /* ١٠٧٩: الداتا وصلت من غير أسعار (السيرفر بقى بينزعها) — هات النصيب بتوكن الجلسة */
+              /* ١٠٨٣: داتا بلا أسعار — ما نرسمهاش كحالة نهائية. علّق الرسم، هات السعر، وبعدها ارسم مرة واحدة. */
+              pf.seq++;
+              holdGrid();
               setTimeout(function () { try { priceFetch('props'); } catch (ePF) { } }, 0);
+            } else if (has) {
+              pf.seq++; pf.mergedSeq = pf.seq;
             }
           }
         } catch (e) { }
@@ -428,6 +454,8 @@
     on: guest, entitled: entitled, admin: adminDevice, strip: stripAll, state: st,
     sanitize: function (why) { return sanitize(why || 'manual', true); },
     forcedHeaderLogouts: function () { return st.headerLogoutForced || 0; },
+    gridRedraws: function () { return st.gridRedraws || 0; },
+    cacheDropped: function () { return st.cacheDropped || 0; },
     inlineMsgs: function () { return st.inlineMsgs || 0; },
     sweep: sweepDom,
     prices: function () { return { inFlight: pf.inFlight, kind: pf.kind, last: pf.last, keys: pf.keys, merged: pf.merged, calls: pf.calls, authAtCall: pf.authAtCall || null, authNow: (authState() || {}).state || null, swept: st.lastSwept || 0, lastSanitize: st.lastSanitize || null, hasPremTok: !!premTok(), hasCustTok: !!custTok() }; },
@@ -457,6 +485,8 @@
      و__home.render() بترسم. */
   function redrawCards(why) {
     try {
+      /* ١٠٨٦: رجعنا لسلوك ١٠٨٣ — البلوكات بس. نداء handleSearchFilter من هنا كان بيرسم
+         الجريد وسط شغل التطبيق نفسه ويسيبه على ٢٢ من ٣٤. الجريد ليه دالة لوحده، بتتنادى في لحظتين بس. */
       if (window.__home && typeof window.__home.invalidate === 'function' && typeof window.__home.render === 'function') {
         window.__home.invalidate();
         window.__home.render();
@@ -467,6 +497,17 @@
     return false;
   }
   window.__priceRedraw = redrawCards;
+  /* ١٠٨٦: الجريد ليه دالة واحدة، وبتتنادى في لحظتين بس: بعد الدمج، وبعد ما الكاش المتنزوع يتشال. */
+  function redrawGrid(why) {
+    try {
+      if (typeof window.handleSearchFilter !== 'function') return false;
+      window.handleSearchFilter();
+      st.gridRedraws = (st.gridRedraws || 0) + 1;
+      st.lastGridWhy = why || '';
+      return true;
+    } catch (e) { return false; }
+  }
+  window.__priceGrid = redrawGrid;
   /* هل البوابة مفتوحة والكروت لسه مقفولة؟ (البصمة في الشبكة ما بتشوفش تغيّر الحالة) */
   function gateOpenButCardsGated() {
     try {
@@ -487,7 +528,8 @@
           st.lastOkAt = Date.now();
           /* الجلسة بقت صالحة: هات الأسعار تاني (الكاش كان متنزوع للزائر) وبعدها ارسم.
              النزع كان بيشيل الأسعار من الداتا، فإعادة الرسم لوحدها بترسم خانة فاضية. */
-          try { window.__priceRefresh(); } catch (eR) { }
+          /* ١٠٨٣: ممنوع __priceRefresh هنا — إعادة الجلب بترجّع داتا متنزوعة وتمسح الدمج.
+             الأسعار بقت بتيجي من prices_for على الداتا اللي في الذاكرة، فمش محتاجين جلب. */
           try { priceFetch('auth-ok'); } catch (ePF0) { }
           /* ١٠٧٩: ارسم فورًا وعلى التيك اللي بعده، وبعدها كذا محاولة قصيرة —
              الرسم عند التطبيق مؤجّل، فنداء واحد مش كفاية. */
@@ -508,6 +550,33 @@
       } catch (e2) { }
     };
   } catch (e) { }
+
+  /* ==== ١٠٨٤: كاش متنزوع على جهاز صاحب حق ====
+     app-core بيبدأ من localStorage.abuelhamd_properties. لو الجهاز ده شاف مسحة زائر قبل كده،
+     الكاش بقى بلا أسعار، والجريد بيرسم منه في أول رسم — وبيفضل مقفول لأن مفيش حاجة بتعيد رسمه.
+     العميل المسجل بيخلص من المشكلة دي بالصدفة: postLoginReload1020 بيمسح الكاش قبل الريلود.
+     هنا بنعمل نفس الحاجة للحالة اللي محتاجاها: صاحب حق + كاش بلا أسعار = الكاش يتشال،
+     والجريد يستنى السحابة بدل ما يرسم نسخة مقفولة.
+     الملف ده بيتحمّل قبل app-core، فالتوقيت صح. */
+  (function dropFilteredCache() {
+    try {
+      /* ١٠٨٥: القرار من التوكن نفسه، مش من الحالة. وقت التحميل الحالة لسه pending،
+         فـ entitled() بترجّع false وده اللي خلّى الشرط ما ينفّذش في ١٠٨٤. */
+      var hasTok = false;
+      try { hasTok = !!premTok(); } catch (e0) { }
+      if (!hasTok) { try { hasTok = !!localStorage.getItem('sohag_cust'); } catch (e1) { } }
+      if (!hasTok) return;
+      var raw = localStorage.getItem('abuelhamd_properties');
+      if (!raw || raw.length < 10) return;
+      if (hasPriceText(raw)) return;                 /* الكاش فيه أسعار — سيبه */
+      var v = JSON.parse(raw);
+      if (!v || !v.length) return;
+      localStorage.removeItem('abuelhamd_properties');
+      st.cacheDropped = (st.cacheDropped || 0) + 1;
+      /* لحظة واحدة، بعد ما app-core يحمّل ويجيب: شبكة أمان لو الجريد فضل على حاله */
+      setTimeout(function () { try { redrawGrid('cache-drop'); } catch (eG2) { } }, 900);
+    } catch (e) { }
+  })();
 
   function pass() {
     try {
