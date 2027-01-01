@@ -470,6 +470,7 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
     <div class="flex items-center justify-between"><h3 class="text-base font-black text-red-700"><i class="fa-solid fa-bullhorn"></i> رسالة عاجلة لكل المستخدمين</h3><button type="button" onclick="closeUrgentModal()" class="text-slate-400 text-xl font-black cursor-pointer">×</button></div>
     <div id="urgentStep1" class="space-y-3">
       <textarea id="urgentText" maxlength="200" rows="4" placeholder="اكتب الرسالة (حتى 200 حرف)" class="w-full p-3 border-2 border-slate-300 rounded-xl text-sm font-bold"></textarea>
+      <div class="flex items-center justify-between gap-2 text-[11px] font-black"><span class="text-slate-600">الحد الأقصى ٢٠٠ حرف — لو زاد، الرسالة بتتقطع</span><span id="urgentCount" class="text-slate-700 bg-slate-100 border border-slate-300 rounded-lg px-2 py-0.5" dir="rtl">٠ / ٢٠٠</span></div>
       <button type="button" onclick="urgentPreview()" class="w-full bg-red-600 text-white font-black py-2.5 rounded-xl text-sm cursor-pointer">معاينة</button>
     </div>
     <div id="urgentStep2" class="hidden space-y-3">
@@ -484,8 +485,8 @@ html.panel-home header nav, html.panel-home #flexMenuDrawer, #pushBanner { displ
 
     <section id="panelHome" class="space-y-3">
       <button type="button" id="pubPanelTop" onclick="openPubPanel()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-base font-black px-4 py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg border border-emerald-300/60 cursor-pointer"><i class="fa-solid fa-paper-plane"></i><span>لوحة النشر (فيسبوك وواتساب)</span></button>
-      <!-- 1097: مدخل واضح للإشعار الجماعي — نفس النافذة ونفس مسار الإرسال (openNewsModal) -->
-      <button type="button" id="broadcastTop" onclick="openNewsModal()" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-950 text-base font-black px-4 py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg border border-gold-300/70 cursor-pointer" title="إشعار لكل المستخدمين مرة واحدة — نفس نافذة «نشر خبر / إشعار»"><i class="fa-solid fa-bullhorn"></i><span>إشعار لكل المستخدمين</span></button>
+      <!-- 1097: مدخل مباشر للإشعار الجماعي الحقيقي — نفس openUrgentModal ونفس مسار الإرسال، من غير أي نسخة تانية -->
+      <button type="button" id="broadcastTop" onclick="openUrgentModal()" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-950 text-base font-black px-4 py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg border border-gold-300/70 cursor-pointer" title="رسالة عاجلة تتبعت كإشعار لكل المستخدمين على أجهزتهم — حتى ٢٠٠ حرف"><i class="fa-solid fa-bullhorn"></i><span>إشعار عاجل لكل المستخدمين</span></button>
       <div id="panelPushBar" class="rounded-2xl border border-emerald-500/50 bg-navy-900 text-white p-3 text-xs font-black"></div>
       <div class="flex items-center justify-between gap-2 bg-navy-900 text-white px-4 py-3 rounded-2xl border border-gold-500/40">
         <h2 class="text-base font-black text-gold-400 flex items-center gap-2"><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</h2>
@@ -6126,6 +6127,18 @@ window.addEventListener('DOMContentLoaded', function(){
       msg.textContent = ''; document.getElementById('urgentPrev').textContent = t;
       document.getElementById('urgentStep1').classList.add('hidden'); document.getElementById('urgentStep2').classList.remove('hidden');
     }
+    /* 1097: عدّاد الحروف — الحد ٢٠٠ حرف ظاهر على الشاشة قبل ما يكتب، مش بعد ما الرسالة تتقطع */
+    (function () {
+      var t = document.getElementById('urgentText'), c = document.getElementById('urgentCount');
+      if (!t || !c) return;
+      function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+      function upd() { c.textContent = ar(t.value.length) + ' / ٢٠٠'; c.style.color = (t.value.length >= 200) ? '#b91c1c' : ''; }
+      t.addEventListener('input', upd);
+      t.addEventListener('paste', function () { setTimeout(upd, 0); });
+      var _o = window.openUrgentModal;
+      if (typeof _o === 'function') { window.openUrgentModal = function () { var r = _o.apply(this, arguments); upd(); return r; }; }
+      upd();
+    })();
     async function urgentSend(dry) {
       const msg = document.getElementById('urgentMsg'), btn = document.getElementById('urgentSendBtn');
       if (Date.now() < __urgentLockUntil) { msg.className = 'text-xs font-black text-red-600'; msg.textContent = 'استنى دقيقة قبل رسالة تانية'; return; }
