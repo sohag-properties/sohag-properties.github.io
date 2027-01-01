@@ -1,0 +1,106 @@
+"on":
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Stage the generated index or remove this temporary workflow
+        required: true
+        type: choice
+        options:
+          - stage
+          - cleanup
+        default: stage
+
+permissions:
+  contents: write
+
+jobs:
+  stage-or-cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Stage 1103 index only
+        if: inputs.operation == 'stage'
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage='stage-pricegate1103'
+          test -d "$stage"
+          test ! -e "$stage/index.html"
+
+          printf '%s  %s\n' '6087132742a466a52857249c3231b452' "$stage/pricegate.js" | md5sum --check --status
+          printf '%s  %s\n' 'a326a250105c77fef3bce51b90d9bb81' "$stage/build.json" | md5sum --check --status
+          printf '%s  %s\n' '16a0c3c1a74168b6e2536265d1989fd9' "$stage/build.txt" | md5sum --check --status
+          test "$(stat -c%s "$stage/pricegate.js")" = 53716
+          test "$(stat -c%s "$stage/build.json")" = 17
+          test "$(stat -c%s "$stage/build.txt")" = 5
+
+          cb="1103-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$(date +%s%N)"
+          curl --fail --silent --show-error --location \
+            --header 'Cache-Control: no-cache' \
+            --header 'Pragma: no-cache' \
+            "https://sohag-properties.github.io/index.html?cb=${cb}" \
+            --output live-index.html
+          test "$(stat -c%s live-index.html)" = 771932
+          printf '%s  %s\n' '5f40f30121f4edce06341bfb98adf01a' 'live-index.html' | md5sum --check --status
+
+          python3 - <<'PY'
+          import hashlib
+          import re
+          from pathlib import Path
+
+          live = Path('live-index.html').read_text(encoding='utf-8')
+          assert hashlib.md5(live.encode()).hexdigest() == '5f40f30121f4edce06341bfb98adf01a', 'live is not the 1102 baseline'
+          out, removed = re.subn(
+              r'<script>/\* cache-bust v1 \(32n\) \*/.*?</script>',
+              '<!-- stage: sw cachebust removed -->',
+              live,
+              count=1,
+              flags=re.S,
+          )
+          assert removed == 1 and out != live, 'expected one service-worker cache-buster block'
+          out = out.replace("src=\"'", "src=\"/'").replace("href=\"'", "href=\"/'")
+
+          def root_relative(match):
+              attr, quote, value = match.group(1), match.group(2), match.group(3)
+              if value == '' or re.match(r'^(https?:|//|/|#|data:|javascript:|mailto:|tel:)', value):
+                  return match.group(0)
+              return attr + '=' + quote + '/' + value + quote
+
+          out = re.sub(r"\b(src|href)=([\"'])([^\"']*)\2", root_relative, out)
+          assert out.count('src="/pricegate.js?v=1102"') == 1, 'expected one live pricegate reference'
+          assert out.count('SOHAG_BUILD="1102"') == 1, 'expected one 1102 build marker'
+          out = out.replace('src="/pricegate.js?v=1102"', 'src="/stage-pricegate1103/pricegate.js?v=1103"')
+          out = out.replace('SOHAG_BUILD="1102"', 'SOHAG_BUILD="1103"')
+          result = out.encode('utf-8')
+          assert len(result) == 771381, 'generated index size mismatch'
+          assert hashlib.md5(result).hexdigest() == '5eeb69586c4de2f8d3a58ba7825e56fd', 'generated index checksum mismatch'
+          Path('stage-pricegate1103/index.html').write_bytes(result)
+          PY
+          rm -f live-index.html
+          printf '%s  %s\n' '5eeb69586c4de2f8d3a58ba7825e56fd' "$stage/index.html" | md5sum --check --status
+          test "$(stat -c%s "$stage/index.html")" = 771381
+          test "$(git status --porcelain)" = '?? stage-pricegate1103/index.html'
+          git add -- "$stage/index.html"
+          test "$(git diff --cached --name-only)" = "$stage/index.html"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Stage pricegate 1103 index'
+          git push origin HEAD:main
+
+      - name: Remove only this temporary workflow
+        if: inputs.operation == 'cleanup'
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow='.github/workflows/stage-pricegate1103-once.yml'
+          test -f "$workflow"
+          git rm -- "$workflow"
+          test "$(git diff --cached --name-only)" = "$workflow"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Remove temporary 1103 staging workflow'
+          git push origin HEAD:main
