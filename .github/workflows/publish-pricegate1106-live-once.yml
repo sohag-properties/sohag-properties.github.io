@@ -1,0 +1,126 @@
+name: publish-pricegate-1106-live-once
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Publish exact 1106 files or remove temporary workflows
+        type: choice
+        options:
+          - publish
+          - cleanup
+        default: publish
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: ${{ inputs.phase == 'publish' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Verify 1102 live baseline, build exact 1106 files, commit only four root files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          for entry in 'index.html:5f40f30121f4edce06341bfb98adf01a' 'pricegate.js:bd43d37d17c3552220ba0d95aa492991' 'build.json:dc7c317e7209df32947a13e5758865ac' 'build.txt:e0faa5e59119e2efcc992e8a386ac0af'; do
+            name="${entry%%:*}"
+            expected="${entry#*:}"
+            git show "HEAD:$name" > "$RUNNER_TEMP/repo-$name"
+            test "$(md5sum "$RUNNER_TEMP/repo-$name" | awk '{print $1}')" = "$expected"
+          done
+          live="$RUNNER_TEMP/live-index-1102.html"
+          cb="$(date +%s%N)-${RANDOM}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-live-index"
+          status="$(curl --silent --show-error --location --output "$live" --write-out '%{http_code}' "https://sohag-properties.github.io/index.html?cb=${cb}")"
+          test "$status" = '200'
+          test "$(wc -c < "$live" | tr -d ' ')" = '771932'
+          test "$(md5sum "$live" | awk '{print $1}')" = '5f40f30121f4edce06341bfb98adf01a'
+          python3 - "$live" "$RUNNER_TEMP/index.html" <<'PY'
+          import hashlib, sys
+          source = open(sys.argv[1], 'rb').read()
+          old_src = b'src="pricegate.js?v=1102"'
+          new_src = b'src="pricegate.js?v=1106"'
+          old_build = b'SOHAG_BUILD="1102"'
+          new_build = b'SOHAG_BUILD="1106"'
+          assert source.count(old_src) == 1, f'expected one old JS tag, found {source.count(old_src)}'
+          assert source.count(old_build) == 1, f'expected one old build marker, found {source.count(old_build)}'
+          out = source.replace(old_src, new_src).replace(old_build, new_build)
+          assert len(out) == 771932, f'wrong transformed size: {len(out)}'
+          digest = hashlib.md5(out).hexdigest()
+          assert digest == 'f26f72d196a0d6d092e028c41d37f3bb', f'wrong transformed MD5: {digest}'
+          open(sys.argv[2], 'wb').write(out)
+          PY
+          fetch_stage() {
+            name="$1"
+            expected_size="$2"
+            expected_md5="$3"
+            dest="$RUNNER_TEMP/$name"
+            cb="$(date +%s%N)-${RANDOM}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${name}"
+            status="$(curl --silent --show-error --location --output "$dest" --write-out '%{http_code}' "https://sohag-properties.github.io/stage-pricegate1106/$name?cb=${cb}")"
+            test "$status" = '200'
+            test "$(wc -c < "$dest" | tr -d ' ')" = "$expected_size"
+            test "$(md5sum "$dest" | awk '{print $1}')" = "$expected_md5"
+          }
+          fetch_stage pricegate.js 51673 cdf05ec9cec9e856a7473f115743806d
+          grep -Fq 'repaintHero' "$RUNNER_TEMP/pricegate.js"
+          fetch_stage build.json 17 b94ffb8199bbf75a952e7859442c1f94
+          fetch_stage build.txt 5 ea91c249946300aab200d99dddccf241
+          cp "$RUNNER_TEMP/index.html" index.html
+          cp "$RUNNER_TEMP/pricegate.js" pricegate.js
+          cp "$RUNNER_TEMP/build.json" build.json
+          cp "$RUNNER_TEMP/build.txt" build.txt
+          for entry in 'index.html:771932:f26f72d196a0d6d092e028c41d37f3bb' 'pricegate.js:51673:cdf05ec9cec9e856a7473f115743806d' 'build.json:17:b94ffb8199bbf75a952e7859442c1f94' 'build.txt:5:ea91c249946300aab200d99dddccf241'; do
+            IFS=: read -r name size digest <<< "$entry"
+            test "$(wc -c < "$name" | tr -d ' ')" = "$size"
+            test "$(md5sum "$name" | awk '{print $1}')" = "$digest"
+          done
+          grep -Fq 'src="pricegate.js?v=1106"' index.html
+          grep -Fq 'SOHAG_BUILD="1106"' index.html
+          grep -Fq 'repaintHero' pricegate.js
+          test "$(cat build.txt)" = '1106'
+          git config user.name 'sohag-publisher'
+          git config user.email 'publisher@sohag-properties.local'
+          git add -- index.html pricegate.js build.json build.txt
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' build.json build.txt index.html pricegate.js)"
+          test "$actual" = "$expected"
+          git diff --cached --check
+          git commit -m 'Publish narrow pricegate 1106 hero fix to live'
+          git push origin HEAD:main
+          printf 'LIVE_COMMIT=%s\n' "$(git rev-parse HEAD)"
+  cleanup:
+    if: ${{ inputs.phase == 'cleanup' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Verify live 1106 and remove only temporary workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          for entry in 'index.html:771932:f26f72d196a0d6d092e028c41d37f3bb' 'pricegate.js:51673:cdf05ec9cec9e856a7473f115743806d' 'build.json:17:b94ffb8199bbf75a952e7859442c1f94' 'build.txt:5:ea91c249946300aab200d99dddccf241'; do
+            IFS=: read -r name size digest <<< "$entry"
+            test "$(wc -c < "$name" | tr -d ' ')" = "$size"
+            test "$(md5sum "$name" | awk '{print $1}')" = "$digest"
+          done
+          grep -Fq 'src="pricegate.js?v=1106"' index.html
+          grep -Fq 'SOHAG_BUILD="1106"' index.html
+          test "$(cat build.txt)" = '1106'
+          git config user.name 'sohag-publisher'
+          git config user.email 'publisher@sohag-properties.local'
+          git rm -- .github/workflows/publish-pricegate1106-live-once.yml .github/workflows/stage-pricegate1106-once.yml
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' .github/workflows/publish-pricegate1106-live-once.yml .github/workflows/stage-pricegate1106-once.yml | LC_ALL=C sort)"
+          test "$actual" = "$expected"
+          git diff --cached --check
+          git commit -m 'Remove temporary 1106 publish and staging workflows'
+          git push origin HEAD:main
+          printf 'CLEANUP_COMMIT=%s\n' "$(git rev-parse HEAD)"
