@@ -1,0 +1,128 @@
+name: stage-pricegate-1107-once
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Generate the 1107 staging assets or remove this one-off workflow
+        type: choice
+        options:
+          - stage
+          - cleanup
+        default: stage
+        required: true
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: ${{ inputs.phase == 'stage' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Generate and verify only the four stage 1107 files from live 1106
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          test ! -e stage-pricegate1107
+          mkdir -p stage-pricegate1107
+          live_index="$RUNNER_TEMP/live-index.html"
+          live_js="$RUNNER_TEMP/live-pricegate.js"
+          buster="$(date +%s%N)-${RANDOM}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          status="$(curl --silent --show-error --location --output "$live_index" --write-out '%{http_code}' "https://sohag-properties.github.io/index.html?cb=${buster}")"
+          test "$status" = '200'
+          status="$(curl --silent --show-error --location --output "$live_js" --write-out '%{http_code}' "https://sohag-properties.github.io/pricegate.js?cb=${buster}-js")"
+          test "$status" = '200'
+          test "$(wc -c < "$live_index" | tr -d ' ')" = '771932'
+          test "$(md5sum "$live_index" | awk '{print $1}')" = 'f26f72d196a0d6d092e028c41d37f3bb'
+          test "$(wc -c < "$live_js" | tr -d ' ')" = '51673'
+          test "$(md5sum "$live_js" | awk '{print $1}')" = 'cdf05ec9cec9e856a7473f115743806d'
+          python3 - "$live_index" "$live_js" stage-pricegate1107/index.html stage-pricegate1107/pricegate.js <<'PY'
+          import hashlib, re, sys
+          live_index = open(sys.argv[1], encoding='utf-8').read()
+          assert hashlib.md5(live_index.encode()).hexdigest() == 'f26f72d196a0d6d092e028c41d37f3bb'
+          index = re.sub(r'<script>/\* cache-bust v1 \(32n\) \*/.*?</script>', '<!-- stage: sw cachebust removed -->', live_index, count=1, flags=re.S)
+          assert index != live_index, 'cachebust block not found'
+          index = index.replace('src="\'', 'src="/\'').replace('href="\'', 'href="/\'')
+          def root(m):
+              attr, quote, value = m.group(1), m.group(2), m.group(3)
+              if value == '' or re.match(r'^(https?:|//|/|#|data:|javascript:|mailto:|tel:)', value):
+                  return m.group(0)
+              return attr + '=' + quote + '/' + value + quote
+          index = re.sub(r'\b(src|href)=(["\'])([^"\']*)\2', root, index)
+          assert index.count('src="/pricegate.js?v=1106"') == 1
+          assert index.count('SOHAG_BUILD="1106"') == 1
+          index = index.replace('src="/pricegate.js?v=1106"', 'src="/stage-pricegate1107/pricegate.js?v=1107"')
+          index = index.replace('SOHAG_BUILD="1106"', 'SOHAG_BUILD="1107"')
+          assert hashlib.md5(index.encode()).hexdigest() == 'e36daf06e313173a41d96bd889b17bcc'
+          with open(sys.argv[3], 'w', encoding='utf-8', newline='') as f:
+              f.write(index)
+          live_js = open(sys.argv[2], encoding='utf-8').read()
+          assert hashlib.md5(live_js.encode()).hexdigest() == 'cdf05ec9cec9e856a7473f115743806d'
+          marker = '    } catch (e) { }\n    return n;\n  }\n'
+          assert live_js.count(marker) == 1, 'expected unique end of sweepDom'
+          patch = '''      /* ==== ١١٠٧: صندوق سعر الجريد عند الزائر يتكتب بالجملة، زي الهيرو ====\n         الهيرو بيعمل الصح لأن bundle11's scrubPriceDom بيكتب «السعر للعملاء المسجلين» في .hs-price\n         و[data-price-txt]. لكن المسحة فوق بتحوّل خلية الجريد لـ«•••» الأول، والنمط بتاعه ما بيطابقش نقط،\n         والجريد مالوش رسم تاني لغير المستحق (redrawGrid بترجع من غير entitled) — فالنقط بتفضل للأبد.\n         اتقاس على ١١٠٦: ٣٤ كارت عند ٠ و١ و٧ و٨٠ و١٠٨ ثانية. نفس الجملة ونفس الحكم (نص مش سعر)، على صناديق الجريد بس. */\n      var pbs = document.querySelectorAll('#propertiesGrid [data-pricebox]');\n      for (var k = 0; k < pbs.length; k++) {\n        var gh = pbs[k].querySelector('[data-price-txt]') || pbs[k].querySelector('[data-gate]');\n        if (!gh) continue;\n        var gt = (gh.textContent || '').trim();\n        if (gt === gate) continue;\n        if (!gt || gt.indexOf('\\u2022') !== -1 || /[0-9\\u0660-\\u0669]/.test(gt)) {\n          gh.removeAttribute('data-pgwait');\n          gh.textContent = gate;\n          n++;\n        }\n      }\n'''
+          js = live_js.replace(marker, patch + marker, 1)
+          assert hashlib.md5(js.encode()).hexdigest() == '406bac13b254326e840b41b6ee731b14'
+          with open(sys.argv[4], 'w', encoding='utf-8', newline='') as f:
+              f.write(js)
+          PY
+          printf '%s' '{"build":"1107"}' > stage-pricegate1107/build.json
+          printf '1107\n' > stage-pricegate1107/build.txt
+          test "$(wc -c < stage-pricegate1107/index.html | tr -d ' ')" = '771381'
+          test "$(md5sum stage-pricegate1107/index.html | awk '{print $1}')" = 'e36daf06e313173a41d96bd889b17bcc'
+          test "$(wc -c < stage-pricegate1107/pricegate.js | tr -d ' ')" = '53008'
+          test "$(md5sum stage-pricegate1107/pricegate.js | awk '{print $1}')" = '406bac13b254326e840b41b6ee731b14'
+          test "$(wc -c < stage-pricegate1107/build.json | tr -d ' ')" = '17'
+          test "$(md5sum stage-pricegate1107/build.json | awk '{print $1}')" = '1e763c85884fbd604abc8cdaa87e59f1'
+          test "$(wc -c < stage-pricegate1107/build.txt | tr -d ' ')" = '5'
+          test "$(md5sum stage-pricegate1107/build.txt | awk '{print $1}')" = '62cd1464284c95c4448ef672a4720d89'
+          grep -Fq 'src="/stage-pricegate1107/pricegate.js?v=1107"' stage-pricegate1107/index.html
+          grep -Fq 'SOHAG_BUILD="1107"' stage-pricegate1107/index.html
+          stage_names="$(find stage-pricegate1107 -maxdepth 1 -type f -printf '%p\n' | LC_ALL=C sort)"
+          expected_names="$(printf '%s\n' stage-pricegate1107/build.json stage-pricegate1107/build.txt stage-pricegate1107/index.html stage-pricegate1107/pricegate.js)"
+          test "$stage_names" = "$expected_names"
+          git config user.name 'sohag-stage'
+          git config user.email 'stage@sohag-properties.local'
+          git add -- stage-pricegate1107/index.html stage-pricegate1107/pricegate.js stage-pricegate1107/build.json stage-pricegate1107/build.txt
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          test "$actual" = "$expected_names"
+          git commit -m 'Stage pricegate build 1107 assets'
+          git push origin HEAD:main
+          printf 'STAGE_COMMIT=%s\n' "$(git rev-parse HEAD)"
+  cleanup:
+    if: ${{ inputs.phase == 'cleanup' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Verify stage 1107 and remove only this one-off workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          test "$(wc -c < stage-pricegate1107/index.html | tr -d ' ')" = '771381'
+          test "$(md5sum stage-pricegate1107/index.html | awk '{print $1}')" = 'e36daf06e313173a41d96bd889b17bcc'
+          test "$(wc -c < stage-pricegate1107/pricegate.js | tr -d ' ')" = '53008'
+          test "$(md5sum stage-pricegate1107/pricegate.js | awk '{print $1}')" = '406bac13b254326e840b41b6ee731b14'
+          test "$(wc -c < stage-pricegate1107/build.json | tr -d ' ')" = '17'
+          test "$(md5sum stage-pricegate1107/build.json | awk '{print $1}')" = '1e763c85884fbd604abc8cdaa87e59f1'
+          test "$(wc -c < stage-pricegate1107/build.txt | tr -d ' ')" = '5'
+          test "$(md5sum stage-pricegate1107/build.txt | awk '{print $1}')" = '62cd1464284c95c4448ef672a4720d89'
+          stage_names="$(find stage-pricegate1107 -maxdepth 1 -type f -printf '%p\n' | LC_ALL=C sort)"
+          expected_names="$(printf '%s\n' stage-pricegate1107/build.json stage-pricegate1107/build.txt stage-pricegate1107/index.html stage-pricegate1107/pricegate.js)"
+          test "$stage_names" = "$expected_names"
+          git config user.name 'sohag-stage'
+          git config user.email 'stage@sohag-properties.local'
+          git rm -- .github/workflows/stage-pricegate1107-once.yml
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          test "$actual" = '.github/workflows/stage-pricegate1107-once.yml'
+          git commit -m 'Remove one-off stage 1107 workflow'
+          git push origin HEAD:main
+          printf 'CLEANUP_COMMIT=%s\n' "$(git rev-parse HEAD)"
