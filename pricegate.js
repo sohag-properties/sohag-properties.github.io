@@ -606,6 +606,7 @@
         try {
           _settleLeft--;
           try { paintPending(); } catch (ePP) { }
+          try { repaintHero(); } catch (ePH1) { }
           rebuildGridIfGated('settle-' + (why || ''));
           if (!gridNeedsRebuild()) {                       /* ١) نضيف */
             try { if (entitled() && st.okAt && !st.cleanAt) st.cleanAt = Date.now(); } catch (eCC) { }
@@ -685,6 +686,45 @@
   window.__pgPaintPending = paintPending;
   window.__pgClearPending = clearPending;
 
+  /* ==== ١١٠٦: جملة سلايدر الهيرو بعد ما البوابة تفتح ====
+     السلايدر (#v3hero .hero-slide .hs-price) بيتكتب من bundle11's priceTxt وقت buildHero،
+     والبناء بيحصل في البوت والحالة لسه pending — فالسلايد بيتولد بالجملة. مفيش حاجة بتعيد رسمه
+     لما الحالة تبقى ok: refreshAfterAuth متوصّلة بزرار الحساب والخروج بس. النتيجة على اللايف:
+     جلسة مسجّلة والخمس سلايدات بتقول للعميل «سجّل» والشبكة تحته مسعّرة.
+     buildHero مش متاح على window، فبنكتب النص من نفس المصدر اللي بيكتب منه: السعر في __props،
+     والسلايد شايل data-id على زراره، وبنفس صيغة priceTxt بالحرف (نفس ترتيب الخصائص ونفس toLocaleString). */
+  function heroPriceText(it) {
+    var v = it.totalPrice || it.price || it.unitTotal || 0;
+    var n = Number(v);
+    if (!n) return '\u062d\u0633\u0628 \u0627\u0644\u0625\u0639\u0644\u0627\u0646';
+    try { return n.toLocaleString('ar-EG') + ' \u062c.\u0645'; } catch (e) { return n + ' \u062c.\u0645'; }
+  }
+  function repaintHero() {
+    try {
+      if (!entitled()) return 0;
+      var arr = window.__props;
+      if (!arr || !arr.length) { try { arr = window.properties; } catch (e1) { arr = null; } }
+      if (!arr || !arr.length) return 0;
+      var byId = {}, i;
+      for (i = 0; i < arr.length; i++) { if (arr[i] && arr[i].id) byId[String(arr[i].id)] = arr[i]; }
+      var slides = document.querySelectorAll('#v3hero .hero-slide'), n = 0;
+      for (i = 0; i < slides.length; i++) {
+        var btn = slides[i].querySelector('.hs-cta[data-id]');
+        var cell = slides[i].querySelector('.hs-price');
+        if (!btn || !cell) continue;
+        var t = (cell.textContent || '').trim();
+        if (t && t.indexOf('\u0644\u0644\u0639\u0645\u0644\u0627\u0621') === -1 && t.indexOf('\u0644\u0644\u0623\u0639\u0636\u0627\u0621') === -1) continue;
+        var it = byId[String(btn.getAttribute('data-id'))];
+        if (!it) continue;
+        cell.removeAttribute('data-pgwait');
+        cell.textContent = heroPriceText(it);
+        n++;
+      }
+      return n;
+    } catch (e) { return 0; }
+  }
+  window.__pgRepaintHero = repaintHero;
+
   /* ١١٠٢: التكة كل ٤٠٠ مللي مش كفاية. الكارت بيتولد بالجملة ويفضل عليها لحد التكة الجاية،
      يعني المستخدم ممكن يشوف «سجّل» لجزء من الثانية. مراقب على الجريد بيستبدلها في نفس التاسك
      اللي الكارت اتولد فيه — قبل ما البراوز يرسم الفريم، فالجملة ما توصلش للشاشة أصلاً.
@@ -760,6 +800,8 @@
           try { rebuildGridIfGated('auth-ok'); } catch (eGG) { }
           /* ١٠٩٩: ولو ما اتعملش، حلقة محدودة تفضل تحاول لحد ما الأسعار توصل */
           try { armGridSettle('auth-ok'); } catch (eGS) { }
+          /* ١١٠٦: السلايدر بره الشبكة — الهوك بيعيد كتابته هنا، والحلقة بتحاول تاني لحد ما الأسعار توصل */
+          try { repaintHero(); } catch (ePH0) { }
         }
         else if (a && a.state && a.state !== 'pending') {
           /* ١٠٧٩: الخروج بيمشي على نفس مسار التحميل البارد بالظبط — sanitize(force).
@@ -817,6 +859,7 @@
     /* ١١٠١: نص البوابة يتبع الحالة — 'pending' تحميل، 'no' تسجيل، 'ok' سعر */
     try { startPendWatch(); } catch (ePW) { }
     try { if ((authState() || {}).state === 'pending') paintPending(); else clearPending(); } catch (ePD) { }
+    try { repaintHero(); } catch (ePH2) { }
     try { if (entitled() && st.okAt && !st.cleanAt && !gridNeedsRebuild()) st.cleanAt = Date.now(); } catch (eCL) { }
     /* ١٠٨٩: الجريد يعيد الرسم لما البوابة تفتح والأسعار تكون وصلت — بيمتنع لوحده بعد كده */
     try { rebuildGridIfGated('pass'); } catch (ePG) { }
