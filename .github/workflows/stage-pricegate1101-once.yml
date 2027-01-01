@@ -1,0 +1,111 @@
+name: stage-pricegate-1101-once
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Stage build 1101 in its new folder or remove temporary source files
+        type: choice
+        options:
+          - stage
+          - cleanup
+        default: stage
+        required: true
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: ${{ inputs.phase == 'stage' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Verify sources and live base, then stage only the requested files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          test ! -e stage-pricegate1101
+          test "$(wc -c < index.html | tr -d ' ')" = '771932'
+          test "$(md5sum index.html | awk '{print $1}')" = '4ecef72cdb8557943b8fc8a2f6c33e40'
+          test "$(wc -c < pricegate.js | tr -d ' ')" = '33764'
+          test "$(md5sum pricegate.js | awk '{print $1}')" = 'fd9178383e38fa6d949e3ef830720ec0'
+          test "$(wc -c < build.json | tr -d ' ')" = '17'
+          test "$(md5sum build.json | awk '{print $1}')" = '18874cebeca133ba24483e2e4d611aba'
+          test "$(wc -c < build.txt | tr -d ' ')" = '4'
+          test "$(md5sum build.txt | awk '{print $1}')" = 'db2b4182156b2f1f817860ac9f409ad7'
+          test "$(wc -c < stage-pricegate1101-source.tar.gz | tr -d ' ')" = '200918'
+          test "$(md5sum stage-pricegate1101-source.tar.gz | awk '{print $1}')" = 'ad867bbb8b61713d59790f1f6e42ebb6'
+          archive_names="$(tar -tzf stage-pricegate1101-source.tar.gz | LC_ALL=C sort)"
+          expected_archive_names="$(printf '%s\n' build-6d1dfdff.json build-9697a807.txt index-0a17007b.html pricegate-d08de5c0.js)"
+          test "$archive_names" = "$expected_archive_names"
+          mkdir -m 700 -- /tmp/stage-pricegate1101-input
+          tar --extract --gzip --file stage-pricegate1101-source.tar.gz --directory /tmp/stage-pricegate1101-input --no-same-owner --no-same-permissions
+          test "$(wc -c < /tmp/stage-pricegate1101-input/index-0a17007b.html | tr -d ' ')" = '771381'
+          test "$(md5sum /tmp/stage-pricegate1101-input/index-0a17007b.html | awk '{print $1}')" = '44f9baedc720ec534e7196354bace14c'
+          test "$(wc -c < /tmp/stage-pricegate1101-input/pricegate-d08de5c0.js | tr -d ' ')" = '46636'
+          test "$(md5sum /tmp/stage-pricegate1101-input/pricegate-d08de5c0.js | awk '{print $1}')" = 'b3b3c474f38ff2a0d5d78549762aa831'
+          test "$(wc -c < /tmp/stage-pricegate1101-input/build-6d1dfdff.json | tr -d ' ')" = '17'
+          test "$(md5sum /tmp/stage-pricegate1101-input/build-6d1dfdff.json | awk '{print $1}')" = '74fd195c6a6b1d3967e76f24c1aecdf0'
+          test "$(wc -c < /tmp/stage-pricegate1101-input/build-9697a807.txt | tr -d ' ')" = '5'
+          test "$(md5sum /tmp/stage-pricegate1101-input/build-9697a807.txt | awk '{print $1}')" = '5b90afae03cfe867283104969d4e1f92'
+          mkdir -- stage-pricegate1101
+          cp -- /tmp/stage-pricegate1101-input/index-0a17007b.html stage-pricegate1101/index.html
+          cp -- /tmp/stage-pricegate1101-input/pricegate-d08de5c0.js stage-pricegate1101/pricegate.js
+          cp -- /tmp/stage-pricegate1101-input/build-6d1dfdff.json stage-pricegate1101/build.json
+          cp -- /tmp/stage-pricegate1101-input/build-9697a807.txt stage-pricegate1101/build.txt
+          test "$(wc -c < stage-pricegate1101/index.html | tr -d ' ')" = '771381'
+          test "$(md5sum stage-pricegate1101/index.html | awk '{print $1}')" = '44f9baedc720ec534e7196354bace14c'
+          test "$(wc -c < stage-pricegate1101/pricegate.js | tr -d ' ')" = '46636'
+          test "$(md5sum stage-pricegate1101/pricegate.js | awk '{print $1}')" = 'b3b3c474f38ff2a0d5d78549762aa831'
+          test "$(wc -c < stage-pricegate1101/build.json | tr -d ' ')" = '17'
+          test "$(md5sum stage-pricegate1101/build.json | awk '{print $1}')" = '74fd195c6a6b1d3967e76f24c1aecdf0'
+          test "$(wc -c < stage-pricegate1101/build.txt | tr -d ' ')" = '5'
+          test "$(md5sum stage-pricegate1101/build.txt | awk '{print $1}')" = '5b90afae03cfe867283104969d4e1f92'
+          git config user.name 'sohag-stage'
+          git config user.email 'stage@sohag-properties.local'
+          git add -- stage-pricegate1101/index.html stage-pricegate1101/pricegate.js stage-pricegate1101/build.json stage-pricegate1101/build.txt
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' stage-pricegate1101/build.json stage-pricegate1101/build.txt stage-pricegate1101/index.html stage-pricegate1101/pricegate.js)"
+          test "$actual" = "$expected"
+          git commit -m 'Stage pricegate build 1101'
+          git push origin HEAD:main
+          printf 'STAGE_COMMIT=%s\n' "$(git rev-parse HEAD)"
+  cleanup:
+    if: ${{ inputs.phase == 'cleanup' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Verify stage files and remove only the temporary sources and workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          test "$(wc -c < stage-pricegate1101/index.html | tr -d ' ')" = '771381'
+          test "$(md5sum stage-pricegate1101/index.html | awk '{print $1}')" = '44f9baedc720ec534e7196354bace14c'
+          test "$(wc -c < stage-pricegate1101/pricegate.js | tr -d ' ')" = '46636'
+          test "$(md5sum stage-pricegate1101/pricegate.js | awk '{print $1}')" = 'b3b3c474f38ff2a0d5d78549762aa831'
+          test "$(wc -c < stage-pricegate1101/build.json | tr -d ' ')" = '17'
+          test "$(md5sum stage-pricegate1101/build.json | awk '{print $1}')" = '74fd195c6a6b1d3967e76f24c1aecdf0'
+          test "$(wc -c < stage-pricegate1101/build.txt | tr -d ' ')" = '5'
+          test "$(md5sum stage-pricegate1101/build.txt | awk '{print $1}')" = '5b90afae03cfe867283104969d4e1f92'
+          stage_names="$(find stage-pricegate1101 -maxdepth 1 -type f -printf '%p\n' | LC_ALL=C sort)"
+          expected_stage_names="$(printf '%s\n' stage-pricegate1101/build.json stage-pricegate1101/build.txt stage-pricegate1101/index.html stage-pricegate1101/pricegate.js)"
+          test "$stage_names" = "$expected_stage_names"
+          test "$(wc -c < stage-pricegate1101-source.tar.gz | tr -d ' ')" = '200918'
+          test "$(md5sum stage-pricegate1101-source.tar.gz | awk '{print $1}')" = 'ad867bbb8b61713d59790f1f6e42ebb6'
+          git config user.name 'sohag-stage'
+          git config user.email 'stage@sohag-properties.local'
+          git rm -- stage-pricegate1101-source.tar.gz .github/workflows/stage-pricegate1101-once.yml
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' .github/workflows/stage-pricegate1101-once.yml stage-pricegate1101-source.tar.gz)"
+          test "$actual" = "$expected"
+          git commit -m 'Clean up temporary stage 1101 files'
+          git push origin HEAD:main
+          printf 'CLEANUP_COMMIT=%s\n' "$(git rev-parse HEAD)"
