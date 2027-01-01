@@ -2399,7 +2399,7 @@
       '<div class="v3SoonS">برقم تليفونك. السعر بيظهر للعملاء المسجلين.</div>' +
       (reg ? '<input id="v3CustName" class="v3Inp" placeholder="الاسم" autocomplete="name">' : '') +
       '<input id="v3CustPhone" class="v3Inp" placeholder="' + (reg ? 'رقم التليفون (01xxxxxxxxx)' : 'رقم التليفون أو اسم المستخدم') + '" autocomplete="tel">' +
-      '<input id="v3CustPin" class="v3Inp" inputmode="numeric" maxlength="64" placeholder="' + (reg ? 'PIN ٦ أرقام أو أكثر' : 'PIN أو باسورد') + '" autocomplete="off">' +
+      '<input id="v3CustPin" class="v3Inp" type="' + (reg ? 'text' : 'password') + '" inputmode="numeric" maxlength="64" placeholder="' + (reg ? 'PIN ٦ أرقام أو أكثر' : 'PIN أو باسورد') + '" autocomplete="off">' +
       '<label style="display:flex;align-items:center;gap:8px;margin:10px 2px 2px;font-size:12px;font-weight:800;color:var(--text-main)"><input type="checkbox" id="v3CustRemember" checked style="width:18px;height:18px;accent-color:var(--accent)"> حفظ تسجيل الدخول على الجهاز</label>' +
       '<div id="v3CustMsg" class="v3CustMsg"></div>' +
       '<button type="button" class="v3SoonB" id="v3CustGo">' + (reg ? 'تسجيل' : 'دخول') + '</button>' +
