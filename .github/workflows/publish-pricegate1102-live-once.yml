@@ -69,8 +69,8 @@ jobs:
           }
           fetch_stage pricegate.js 48935 bd43d37d17c3552220ba0d95aa492991
           grep -Fq 'visibleFrames' "$RUNNER_TEMP/pricegate.js"
-          fetch_stage build.json 17 18874cebeca133ba24483e2e4d611aba
-          fetch_stage build.txt 4 db2b4182156b2f1f817860ac9f409ad7
+          fetch_stage build.json 17 dc7c317e7209df32947a13e5758865ac
+          fetch_stage build.txt 5 e0faa5e59119e2efcc992e8a386ac0af
           cp "$RUNNER_TEMP/index.html" index.html
           cp "$RUNNER_TEMP/pricegate.js" pricegate.js
           cp "$RUNNER_TEMP/build.json" build.json
