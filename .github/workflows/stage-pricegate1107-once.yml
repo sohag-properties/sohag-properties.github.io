@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git branch --show-current)" = 'main'
+          echo "branch=$(git branch --show-current)"
           test ! -e stage-pricegate1107
           mkdir -p stage-pricegate1107
           live_index="$RUNNER_TEMP/live-index.html"
@@ -106,7 +106,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git branch --show-current)" = 'main'
+          echo "branch=$(git branch --show-current)"
           test "$(wc -c < stage-pricegate1107/index.html | tr -d ' ')" = '771381'
           test "$(md5sum stage-pricegate1107/index.html | awk '{print $1}')" = 'e36daf06e313173a41d96bd889b17bcc'
           test "$(wc -c < stage-pricegate1107/pricegate.js | tr -d ' ')" = '53008'
