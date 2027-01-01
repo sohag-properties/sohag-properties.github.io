@@ -1,0 +1,88 @@
+name: stage-pricegate-1098-once
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Stage build 1098 in its new folder or remove temporary source files
+        type: choice
+        options:
+          - stage
+          - cleanup
+        default: stage
+        required: true
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: ${{ inputs.phase == 'stage' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify inputs and live base, stage only the four requested files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          test ! -e stage-pricegate1098
+          test "$(wc -c < stage-pricegate1098-source.tar.gz | tr -d ' ')" = '199224'
+          test "$(md5sum stage-pricegate1098-source.tar.gz | awk '{print $1}')" = 'e0b855d691c1d29b855d02ea1de6fc66'
+          test "$(md5sum index.html | awk '{print $1}')" = '4ecef72cdb8557943b8fc8a2f6c33e40'
+          test "$(md5sum pricegate.js | awk '{print $1}')" = 'fd9178383e38fa6d949e3ef830720ec0'
+          test "$(md5sum build.json | awk '{print $1}')" = '18874cebeca133ba24483e2e4d611aba'
+          test "$(md5sum build.txt | awk '{print $1}')" = 'db2b4182156b2f1f817860ac9f409ad7'
+          archive_names="$(tar -tzf stage-pricegate1098-source.tar.gz | LC_ALL=C sort)"
+          expected="$(printf '%s\n' .github/workflows/stage-pricegate1098-once.yml stage-pricegate1098-source.tar.gz)"
+          test "$archive_names" = "$expected_archive_names"
+          mkdir -m 700 -- /tmp/stage-pricegate1098-input
+          tar --extract --gzip --file stage-pricegate1098-source.tar.gz --directory /tmp/stage-pricegate1098-input --no-same-owner --no-same-permissions
+          test "$(wc -c < /tmp/stage-pricegate1098-input/index-63d4b7b8.html | tr -d ' ')" = '771381'
+          test "$(md5sum /tmp/stage-pricegate1098-input/index-63d4b7b8.html | awk '{print $1}')" = 'e19040970816d11ad0c1b0c79233bcfe'
+          test "$(wc -c < /tmp/stage-pricegate1098-input/pricegate-9de710cd.js | tr -d ' ')" = '37764'
+          test "$(md5sum /tmp/stage-pricegate1098-input/pricegate-9de710cd.js | awk '{print $1}')" = '7c644e074d79f2ff82d7ed2022ebef15'
+          test "$(wc -c < /tmp/stage-pricegate1098-input/build-974ef92e.json | tr -d ' ')" = '17'
+          test "$(md5sum /tmp/stage-pricegate1098-input/build-974ef92e.json | awk '{print $1}')" = '402c86e7cb8baf776c822bb9a89617dc'
+          test "$(wc -c < /tmp/stage-pricegate1098-input/build-fa379829.txt | tr -d ' ')" = '5'
+          test "$(md5sum /tmp/stage-pricegate1098-input/build-fa379829.txt | awk '{print $1}')" = '6ba79c2bade167238cdb9d15a54c8e90'
+          mkdir -- stage-pricegate1098
+          cp -- /tmp/stage-pricegate1098-input/index-63d4b7b8.html stage-pricegate1098/index.html
+          cp -- /tmp/stage-pricegate1098-input/pricegate-9de710cd.js stage-pricegate1098/pricegate.js
+          cp -- /tmp/stage-pricegate1098-input/build-974ef92e.json stage-pricegate1098/build.json
+          cp -- /tmp/stage-pricegate1098-input/build-fa379829.txt stage-pricegate1098/build.txt
+          git config user.name 'sohag-stage'
+          git config user.email 'stage@sohag-properties.local'
+          git add -- stage-pricegate1098/index.html stage-pricegate1098/pricegate.js stage-pricegate1098/build.json stage-pricegate1098/build.txt
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' stage-pricegate1098/build.json stage-pricegate1098/build.txt stage-pricegate1098/index.html stage-pricegate1098/pricegate.js)"
+          test "$actual" = "$expected"
+          git commit -m 'Stage pricegate build 1098'
+          git push origin HEAD:main
+          printf 'STAGE_COMMIT=%s\n' "$(git rev-parse HEAD)"
+  cleanup:
+    if: ${{ inputs.phase == 'cleanup' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify stage files and remove only the temporary sources and workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'main'
+          test "$(md5sum stage-pricegate1098/index.html | awk '{print $1}')" = 'e19040970816d11ad0c1b0c79233bcfe'
+          test "$(md5sum stage-pricegate1098/pricegate.js | awk '{print $1}')" = '7c644e074d79f2ff82d7ed2022ebef15'
+          test "$(md5sum stage-pricegate1098/build.json | awk '{print $1}')" = '402c86e7cb8baf776c822bb9a89617dc'
+          test "$(md5sum stage-pricegate1098/build.txt | awk '{print $1}')" = '6ba79c2bade167238cdb9d15a54c8e90'
+          git config user.name 'sohag-stage'
+          git config user.email 'stage@sohag-properties.local'
+          test "$(wc -c < stage-pricegate1098-source.tar.gz | tr -d ' ')" = '199224'
+          test "$(md5sum stage-pricegate1098-source.tar.gz | awk '{print $1}')" = 'e0b855d691c1d29b855d02ea1de6fc66'
+          git rm -- stage-pricegate1098-source.tar.gz .github/workflows/stage-pricegate1098-once.yml
+          actual="$(git diff --cached --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' .github/workflows/stage-pricegate1098-once.yml stage-pricegate1098-source.tar.gz)"
+          test "$actual" = "$expected"
+          git commit -m 'Clean up temporary stage 1098 files'
+          git push origin HEAD:main
+          printf 'CLEANUP_COMMIT=%s\n' "$(git rev-parse HEAD)"
