@@ -341,6 +341,23 @@
         var r = redactMoney(txt);
         if (r !== txt) { e2.textContent = r; n++; }
       }
+      /* ==== ١١٠٧/١١١٠: صندوق سعر الجريد عند الزائر يتكتب بالجملة، زي الهيرو ====
+         الهيرو بيعمل الصح لأن bundle11's scrubPriceDom بيكتب «السعر للعملاء المسجلين» في .hs-price
+         و[data-price-txt]. لكن المسحة فوق بتحوّل خلية الجريد لـ«•••» الأول، والنمط بتاعه ما بيطابقش نقط،
+         والجريد مالوش رسم تاني لغير المستحق (redrawGrid بترجع من غير entitled) — فالنقط بتفضل للأبد.
+         اتقاس على ١١٠٦: ٣٤ كارت عند ٠ و١ و٧ و٨٠ و١٠٨ ثانية، والحارس أكد نفس الحالة على ١١٠٩. */
+      var pbs = document.querySelectorAll('#propertiesGrid [data-pricebox]');
+      for (var k = 0; k < pbs.length; k++) {
+        var gh = pbs[k].querySelector('[data-price-txt]') || pbs[k].querySelector('[data-gate]');
+        if (!gh) continue;
+        var gt = (gh.textContent || '').trim();
+        if (gt === gate) continue;
+        if (!gt || gt.indexOf('\u2022') !== -1 || /[0-9\u0660-\u0669]/.test(gt)) {
+          gh.removeAttribute('data-pgwait');
+          gh.textContent = gate;
+          n++;
+        }
+      }
     } catch (e) { }
     return n;
   }
