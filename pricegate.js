@@ -40,7 +40,7 @@
   var API = 'https://ddjdejmzuucdbsprigbz.supabase.co/rest/v1/rpc/';
   var API_KEY = 'sb_publishable_cAUPNPGXZyrRY5-UN2wI5w_dERXX7hE';
   var PKEYS = ['totalPrice', 'pricePerMeter', 'installments4Info', 'apartmentPaymentDelivery'];
-  var pf = { inFlight: 0, kind: '', last: '', at: 0, keys: 0, merged: 0, calls: 0, seq: 0, mergedSeq: 0, holds: 0, releases: 0 };
+  var pf = { inFlight: 0, kind: '', last: '', at: 0, keys: 0, merged: 0, calls: 0, seq: 0, mergedSeq: 0, holds: 0, releases: 0, priceGen: 0 };
   function premTok() { try { return sessionStorage.getItem('prem_tok') || localStorage.getItem('prem_tok') || ''; } catch (e) { return ''; } }
   function custTok() {
     try {
@@ -94,8 +94,10 @@
             pf.inFlight = 0;
             if (n) {
               pf.mergedSeq = pf.seq;
+              pf.priceGen = (pf.priceGen || 0) + 1;   /* ١٠٨٩: دفعة أسعار جديدة */
               redrawCards('prices-' + why);
-              redrawGrid('merge-' + why);
+              rebuildGridIfGated('merge-' + why);
+              try { armGridSettle('merge'); } catch (eGS2) { }
             }
             return;
           }
@@ -284,6 +286,7 @@
             var has = 0;
             try { for (var i = 0; i < (v || []).length; i++) { if (v[i] && ('totalPrice' in v[i])) { has++; break; } } } catch (eH) { }
             if (has && !st.pendingRedraw) {
+              pf.priceGen = (pf.priceGen || 0) + 1;   /* ١٠٨٩: داتا وصلت وفيها أسعار */
               st.pendingRedraw = 1;
               setTimeout(function () { st.pendingRedraw = 0; redrawCards('data-landed'); }, 120);
             } else if (!has) {
@@ -456,8 +459,12 @@
     forcedHeaderLogouts: function () { return st.headerLogoutForced || 0; },
     gridRedraws: function () { return st.gridRedraws || 0; },
     cacheDropped: function () { return st.cacheDropped || 0; },
+    cacheHadPrice: function () { return st.cacheHadPrice || 0; },
     inlineMsgs: function () { return st.inlineMsgs || 0; },
     sweep: sweepDom,
+    settleEligible: function () { return settleEligible(); },
+    settle: function () { return { runs: st.settleRuns || 0, stop: st.settleStop || null, ms: st.settleMs || 0, blocked: st.settleBlocked || 0, timedOut: st.settleTimedOut || 0, okAt: st.okAt || 0, cleanAt: st.cleanAt || 0, okToCleanMs: (st.okAt && st.cleanAt) ? (st.cleanAt - st.okAt) : 0 }; },
+    pend: function () { return { paints: st.pendPaints || 0, firstAt: st.pendFirstAt || 0, lastAt: st.pendLastAt || 0, sentenceAt: st.pendSentenceAt || 0, clearedAt: st.pendClearedAt || 0, visibleAt: st.pendVisibleAt || 0, visibleFrames: st.pendVisibleFrames || 0, observer: !!_pendObs, state: (authState() || {}).state || null }; },
     prices: function () { return { inFlight: pf.inFlight, kind: pf.kind, last: pf.last, keys: pf.keys, merged: pf.merged, calls: pf.calls, authAtCall: pf.authAtCall || null, authNow: (authState() || {}).state || null, swept: st.lastSwept || 0, lastSanitize: st.lastSanitize || null, hasPremTok: !!premTok(), hasCustTok: !!custTok() }; },
     scan: function () {
       var r = { guest: guest(), settled: settled(), auth: (authState() || {}).state || null, propsTotal: 0, propsWithPrice: 0, lsWithPrice: [], lsKeys: 0 };
@@ -500,7 +507,12 @@
   /* ١٠٨٦: الجريد ليه دالة واحدة، وبتتنادى في لحظتين بس: بعد الدمج، وبعد ما الكاش المتنزوع يتشال. */
   function redrawGrid(why) {
     try {
+      /* ١٠٨٩: البوابة لازم تكون مفتوحة، وبصمة الجريد لازم تتصفّر قبل النداء.
+         __pgSig مفيهاش لا حالة الدخول ولا وصول السعر، فكان النداء بيرجع من app-core:2339
+         من غير ما يرسم حاجة — والكروت تفضل مقفولة بعد ما البوابة تفتح. */
+      if (!entitled()) return false;
       if (typeof window.handleSearchFilter !== 'function') return false;
+      window.__pgSig = null;
       window.handleSearchFilter();
       st.gridRedraws = (st.gridRedraws || 0) + 1;
       st.lastGridWhy = why || '';
@@ -508,6 +520,212 @@
     } catch (e) { return false; }
   }
   window.__priceGrid = redrawGrid;
+  /* ١٠٨٩: الجريد محتاج رسم لو فيه كارت مقفول، أو لو ما اترسمش خالص والفلتر مفتوح والبيانات موجودة.
+     الحالة التانية هي اللي كانت ممكن تسيب الجريد فاضي للأبد: مفيش كارت مقفول يعني مفيش سبب للرسم. */
+  function hasDigit(t) {
+    for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); if ((c >= 48 && c <= 57) || (c >= 1632 && c <= 1641)) return true; }
+    return false;
+  }
+  /* ١٠٩٩: الحكم على النص مش على السمة. المسحة بتغيّر نص الخلية وبتسيب data-pricebox-pv زي ما هو،
+     فكارت مقنّع بيفضل شايل "1" والمقياس القديم كان بيعدّه سليم. */
+  function gridNeedsRebuild() {
+    try {
+      var g = document.querySelectorAll('#propertiesGrid article[data-pid]');
+      if (!g.length) {
+        var q = (document.getElementById('searchInput') || {}).value || '';
+        var sub = (document.getElementById('filterSubcat') || {}).value || '';
+        var stt = (document.getElementById('filterStatus') || {}).value || '';
+        return (!q && !sub && !stt && (window.__props || []).length > 0);
+      }
+      for (var i = 0; i < g.length; i++) {
+        var cell = g[i].querySelector('[data-price-txt]');
+        if (!cell) return true;                                  /* مفيش خانة سعر خالص */
+        if (!hasDigit(cell.textContent || '')) return true;       /* مقنّعة أو فاضية */
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  window.__priceGridNeeds = gridNeedsRebuild;
+
+  /* ١٠٨٩: كام كارت في الجريد لسه مقفول؟ (الكارت المقفول بيطلع data-pricebox-pv="0") */
+  function gridGatedCount() {
+    try {
+      var g = document.querySelectorAll('#propertiesGrid article[data-pid]');
+      var n = 0;
+      for (var i = 0; i < g.length; i++) { if (g[i].querySelector('[data-pricebox-pv="0"]')) n++; }
+      return n;
+    } catch (e) { return 0; }
+  }
+  window.__priceGridGated = gridGatedCount;
+
+  /* ١٠٨٩: الجريد يعيد الرسم لما (١) البوابة مفتوحة، (٢) الأسعار بقت في الذاكرة، (٣) فيه كارت مقفول.
+     مرة واحدة لكل دفعة أسعار — مش مؤقت بيلف. */
+  var _gridGen = '';
+  function rebuildGridIfGated(why) {
+    try {
+      if (!entitled()) return false;
+      var arr = window.__props || [], priced = false;
+      for (var i = 0; i < arr.length; i++) { if (arr[i] && ('totalPrice' in arr[i])) { priced = true; break; } }
+      if (!priced) return false;
+      if (!gridNeedsRebuild()) return false;
+      var gen = (pf.priceGen || 0) + '|' + (window.__pgToken || 0);
+      if (_gridGen === gen) return false;
+      _gridGen = gen;
+      return redrawGrid(why);
+    } catch (e) { return false; }
+  }
+  window.__priceGridRebuild = rebuildGridIfGated;
+
+  /* ١٠٩٩: المحاولة الواحدة مش كفاية. النداء القديم كان بيضرب مرة واحدة عند pass وبعدها مفيش حاجة
+     بتحاول تاني، فلو الأسعار ما كانتش وصلت ساعتها الجريد يفضل مقنّع للأبد (اتقاس: ١٤٣ ثانية).
+     هنا حلقة محدودة: كل ٤٠٠ مللي، بتقف أول ما الجريد يبقى سليم، وبحد أقصى ٥٠ محاولة (٢٠ ثانية).
+
+     ١١٠٠: شرطين توقّف بس — الجريد نضيف، أو الـ٢٠ ثانية خلصت. مفيش تالت.
+     النسخة اللي قبلها كانت بتقف لما __authState يبقى 'no'، والحالة دي الصفحة نفسها بتوصلها في البوت
+     (verify بينزل 'no' عند أي فشل نداء أو مفيش اعتماد)، فالحلقة كانت بتخرج في أول تكة من تحميل مشترك حقيقي.
+     حماية الزائر بقت من الاعتماد مش من الحالة: الصفحة دي كان فيها prem_tok أو سجل عميل وقت التحميل؟
+     لو أيوه الحلقة بتشتغل ٢٠ ثانية مهما حصل بعدها. لو لأ (زائر) الحلقة ما بتبدأش خالص. */
+  var _settleTimer = null, _settleLeft = 0, _settleRuns = 0, _settleT0 = 0;
+  var _bootCred = false;
+  try { _bootCred = !!(premTok() || custTok() || localStorage.getItem('sohag_cust')); } catch (eB0) { }
+  var _settleEligible = _bootCred;
+  function settleEligible() {
+    if (_settleEligible) return true;
+    try { if (premTok() || custTok()) { _settleEligible = true; return true; } } catch (eE1) { }
+    try { var a = authState(); if (a && a.state === 'ok') { _settleEligible = true; return true; } } catch (eE2) { }
+    return false;
+  }
+  function armGridSettle(why) {
+    try {
+      if (_settleTimer) return false;
+      if (!settleEligible()) { st.settleBlocked = (st.settleBlocked || 0) + 1; return false; }
+      _settleLeft = 50; _settleRuns++; _settleT0 = Date.now();
+      st.settleRuns = _settleRuns;
+      st.settleStop = null; st.settleMs = 0;
+      _settleTimer = setInterval(function () {
+        try {
+          _settleLeft--;
+          try { paintPending(); } catch (ePP) { }
+          rebuildGridIfGated('settle-' + (why || ''));
+          if (!gridNeedsRebuild()) {                       /* ١) نضيف */
+            try { if (entitled() && st.okAt && !st.cleanAt) st.cleanAt = Date.now(); } catch (eCC) { }
+            clearInterval(_settleTimer); _settleTimer = null;
+            st.settleStop = 'clean'; st.settleMs = Date.now() - _settleT0; return;
+          }
+          if (_settleLeft <= 0) {                          /* ٢) الـ٢٠ ثانية خلصت */
+            clearInterval(_settleTimer); _settleTimer = null;
+            st.settleStop = 'timeout'; st.settleMs = Date.now() - _settleT0;
+            st.settleTimedOut = (st.settleTimedOut || 0) + 1;
+          }
+        } catch (e) { }
+      }, 400);
+      return true;
+    } catch (e) { return false; }
+  }
+  window.__priceGridSettle = armGridSettle;
+  window.__priceGridSettleEligible = settleEligible;
+
+  /* ==== ١١٠١: «pending» مش «لا» ====
+     أثناء انتظار التحقق الكارت بيقول للعميل «سجّل» — جملة مش صحيحة إلا لما الحالة تبقى 'no' فعلاً.
+     العميل اللي بيدفع بيتقاله يسجّل وهو مسجّل. هنا بنستبدل نص البوابة بعنصر تحميل محايد أثناء 'pending'
+     فقط، وما بنلمسش حاجة في 'ok' ولا في 'no'. مفيش رقم ولا سعر ولا أي حاجة تتكشف: نص ثابت واحد.
+     الرسم بيحصل على نفس تكات الحلقة (٤٠٠ مللي) لأن الكروت بتترسم على دفعات. */
+  var PEND_TXT = '\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644\u2026';
+  function paintPending() {
+    try {
+      var a = authState();
+      if (!a || a.state !== 'pending') return 0;
+      var n = 0, i, t;
+      var boxes = document.querySelectorAll('#propertiesGrid [data-pricebox]');
+      for (i = 0; i < boxes.length; i++) {
+        var b = boxes[i];
+        if (b.querySelector('[data-price-txt]')) continue;      /* عنده سعر مرسوم خلاص — ما يتلمسش */
+        var host = b.querySelector('[data-gate]');
+        if (!host) continue;
+        if (host.getAttribute('data-pgwait') === '1') continue;
+        t = (host.textContent || '');
+        if (!st.pendSentenceAt && (t.indexOf('\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u0644\u0627\u0621') !== -1 || t.indexOf('\u0645\u062a\u0627\u062d \u0644\u0644\u0623\u0639\u0636\u0627\u0621') !== -1)) st.pendSentenceAt = Date.now();
+        host.setAttribute('data-pgwait', '1');
+        host.innerHTML = '<span style="display:flex;align-items:center;gap:6px;font:900 13px/20px Cairo,sans-serif;color:#B9C4D4">' + PEND_TXT + '</span>';
+        n++;
+      }
+      var pr = document.querySelectorAll('.hb-pr');
+      for (i = 0; i < pr.length; i++) {
+        var el = pr[i];
+        t = (el.textContent || '').trim();
+        if (!t) continue;
+        if (t.indexOf('\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u0644\u0627\u0621') === -1 && t.indexOf('\u0645\u062a\u0627\u062d \u0644\u0644\u0623\u0639\u0636\u0627\u0621') === -1) continue;
+        if (el.getAttribute('data-pgwait') === '1') continue;
+        if (!st.pendSentenceAt) st.pendSentenceAt = Date.now();
+        el.setAttribute('data-pgwait', '1');
+        el.textContent = PEND_TXT;
+        n++;
+      }
+      if (n) { st.pendPaints = (st.pendPaints || 0) + n; st.pendFirstAt = st.pendFirstAt || Date.now(); st.pendLastAt = Date.now(); }
+      return n;
+    } catch (e) { return 0; }
+  }
+  /* الحالة خرجت من 'pending': نشيل علامتنا. الـ.hb-pr اللي فضل على النص المحايد وغير مستحق
+     يترجّع لجملة البوابة — النص المحايد لغز تاني مش أصدق من الجملة. */
+  function clearPending() {
+    try {
+      var els = document.querySelectorAll('[data-pgwait="1"]'), n = 0;
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        el.removeAttribute('data-pgwait');
+        if (el.classList && el.classList.contains('hb-pr') && !entitled()) {
+          el.textContent = (window.PRICE_GATE_TEXT || '\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0633\u062c\u0644\u064a\u0646');
+        }
+        n++;
+      }
+      if (n) st.pendClearedAt = Date.now();
+      return n;
+    } catch (e) { return 0; }
+  }
+  window.__pgPaintPending = paintPending;
+  window.__pgClearPending = clearPending;
+
+  /* ١١٠٢: التكة كل ٤٠٠ مللي مش كفاية. الكارت بيتولد بالجملة ويفضل عليها لحد التكة الجاية،
+     يعني المستخدم ممكن يشوف «سجّل» لجزء من الثانية. مراقب على الجريد بيستبدلها في نفس التاسك
+     اللي الكارت اتولد فيه — قبل ما البراوز يرسم الفريم، فالجملة ما توصلش للشاشة أصلاً.
+     وبنقيس اللي اتشاف فعلاً: في كل فريم بنسأل هل فيه خلية عليها الجملة والحالة لسه pending. */
+  var _pendObs = null;
+  function startPendWatch() {
+    try {
+      if (_pendObs) return true;
+      if (typeof MutationObserver !== 'function') return false;
+      var grid = document.getElementById('propertiesGrid');
+      if (!grid) return false;
+      _pendObs = new MutationObserver(function () {
+        try { if ((authState() || {}).state === 'pending') paintPending(); } catch (e) { }
+      });
+      _pendObs.observe(grid, { childList: true, subtree: true });
+      return true;
+    } catch (e) { return false; }
+  }
+  window.__pgPendWatch = startPendWatch;
+  (function frameProbe() {
+    try {
+      if ((authState() || {}).state === 'pending') {
+        var g = document.querySelectorAll('#propertiesGrid article[data-pid]');
+        for (var i = 0; i < g.length; i++) {
+          if (g[i].querySelector('[data-price-txt]')) continue;
+          var host = g[i].querySelector('[data-gate]');
+          if (!host) continue;
+          var t = host.textContent || '';
+          if (t.indexOf('\u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0639\u0645\u0644\u0627\u0621') !== -1 || t.indexOf('\u0645\u062a\u0627\u062d \u0644\u0644\u0623\u0639\u0636\u0627\u0621') !== -1) {
+            if (!st.pendVisibleAt) st.pendVisibleAt = Date.now();
+            st.pendVisibleFrames = (st.pendVisibleFrames || 0) + 1;
+            break;
+          }
+        }
+      }
+    } catch (e) { }
+    if (!st.pendProbeStop) requestAnimationFrame(frameProbe);
+  })();
+  setTimeout(function () { st.pendProbeStop = 1; }, 90000);
+
+
   /* هل البوابة مفتوحة والكروت لسه مقفولة؟ (البصمة في الشبكة ما بتشوفش تغيّر الحالة) */
   function gateOpenButCardsGated() {
     try {
@@ -525,7 +743,7 @@
       try { if (_hook) _hook.apply(this, arguments); } catch (e) { }
       try {
         if (a && a.state === 'ok') {
-          st.lastOkAt = Date.now();
+          st.lastOkAt = Date.now(); st.okAt = Date.now(); st.cleanAt = 0;
           /* الجلسة بقت صالحة: هات الأسعار تاني (الكاش كان متنزوع للزائر) وبعدها ارسم.
              النزع كان بيشيل الأسعار من الداتا، فإعادة الرسم لوحدها بترسم خانة فاضية. */
           /* ١٠٨٣: ممنوع __priceRefresh هنا — إعادة الجلب بترجّع داتا متنزوعة وتمسح الدمج.
@@ -538,6 +756,10 @@
           [300, 900, 2000, 3500].forEach(function (ms) {
             setTimeout(function () { if (gateOpenButCardsGated()) redrawCards('auth-ok-' + ms); }, ms);
           });
+          /* ١٠٨٩: نفس اللحظة للجريد — بيمتنع لوحده لو الأسعار لسه ما وصلتش */
+          try { rebuildGridIfGated('auth-ok'); } catch (eGG) { }
+          /* ١٠٩٩: ولو ما اتعملش، حلقة محدودة تفضل تحاول لحد ما الأسعار توصل */
+          try { armGridSettle('auth-ok'); } catch (eGS) { }
         }
         else if (a && a.state && a.state !== 'pending') {
           /* ١٠٧٩: الخروج بيمشي على نفس مسار التحميل البارد بالظبط — sanitize(force).
@@ -568,7 +790,14 @@
       if (!hasTok) return;
       var raw = localStorage.getItem('abuelhamd_properties');
       if (!raw || raw.length < 10) return;
-      if (hasPriceText(raw)) return;                 /* الكاش فيه أسعار — سيبه */
+      /* ١٠٨٩: كاش فيه أسعار = الحالة اللي كانت بتفضل مقفولة، لأن الفرع ده كان بيرجع هنا
+         وخلاص. الكاش نفسه ما يتلمسش، بس الجريد بيعيد الرسم بعد ما البوابة تفتح —
+         محاولة واحدة، ونفس حارس rebuildGridIfGated بيمنع أي تكرار. */
+      if (hasPriceText(raw)) {
+        st.cacheHadPrice = 1;
+        setTimeout(function () { try { rebuildGridIfGated('cache-has-price'); } catch (eGP) { } }, 900);
+        return;
+      }
       var v = JSON.parse(raw);
       if (!v || !v.length) return;
       localStorage.removeItem('abuelhamd_properties');
@@ -585,6 +814,13 @@
       else { st.pendingSince = 0; }
     } catch (eP) { }
     try { if (!entitled()) sanitize('pass', false); else stripAll(); } catch (e) { }
+    /* ١١٠١: نص البوابة يتبع الحالة — 'pending' تحميل، 'no' تسجيل، 'ok' سعر */
+    try { startPendWatch(); } catch (ePW) { }
+    try { if ((authState() || {}).state === 'pending') paintPending(); else clearPending(); } catch (ePD) { }
+    try { if (entitled() && st.okAt && !st.cleanAt && !gridNeedsRebuild()) st.cleanAt = Date.now(); } catch (eCL) { }
+    /* ١٠٨٩: الجريد يعيد الرسم لما البوابة تفتح والأسعار تكون وصلت — بيمتنع لوحده بعد كده */
+    try { rebuildGridIfGated('pass'); } catch (ePG) { }
+    try { armGridSettle('pass'); } catch (ePS) { }   /* ١١٠٠: الأهلية جوّه الحلقة — مش شرط على الحالة هنا */
     /* تحميل بارد: الجلسة بتستقر بعد أول رسم — نعيد الرسم مرة واحدة لما البوابة تفتح */
     try {
       if (entitled() && !st.redrewForOk) { st.redrewForOk = true; setTimeout(function () { redrawCards('settle'); }, 0); }
