@@ -33,7 +33,7 @@ jobs:
           test "$(md5sum build.json | awk '{print $1}')" = '18874cebeca133ba24483e2e4d611aba'
           test "$(md5sum build.txt | awk '{print $1}')" = 'db2b4182156b2f1f817860ac9f409ad7'
           archive_names="$(tar -tzf stage-pricegate1098-source.tar.gz | LC_ALL=C sort)"
-          expected="$(printf '%s\n' .github/workflows/stage-pricegate1098-once.yml stage-pricegate1098-source.tar.gz)"
+          expected_archive_names="$(printf '%s\n' build-974ef92e.json build-fa379829.txt index-63d4b7b8.html pricegate-9de710cd.js)"
           test "$archive_names" = "$expected_archive_names"
           mkdir -m 700 -- /tmp/stage-pricegate1098-input
           tar --extract --gzip --file stage-pricegate1098-source.tar.gz --directory /tmp/stage-pricegate1098-input --no-same-owner --no-same-permissions
